@@ -1,0 +1,50 @@
+{
+ "schema_version": 1,
+ "arm": "odie-device-window-15-2026-11-18 part 1 (the coupled-loop idle model, and its forecast)",
+ "frozen_at": "2026-11-18T23:07:26Z",
+ "frozen_at_base_commit": "bda3498",
+ "frozen_before": "any window 15 record exists. The lead asked for this at 23:05Z and put it ahead of the split-by-budget table because window 15 part 1 lands first.",
+ "asked_by": "an agent at 23:05Z: model the two stages as a coupled loop, check it reproduces A, E and SA idle per stage from window 14 (fitted), then freeze its forecast for window 15's arms on window 14 A's REAL trace.",
+ "the_model": {
+  "shape": "a group alternates stage 0 -> stage 1 -> sampler host time -> hand-back -> stage 0. A stage is idle when no group is waiting for it. With G groups and a cycle C, a stage that serves all G is busy G x its window time, so idle = 1 - G x window_ms / C.",
+  "the_one_claim": "the two stages are coupled, so the cycle each implies from its own measured idle must be the SAME. That is the check, and it is what makes this a loop rather than two independent fits.",
+  "the_hand_back": "the residual a cycle leaves after the two window times and the sampler host time. It is MEASURED per arm, not fitted: it is what is left when the measured parts are subtracted. Window 14's README names it ('stage 1 carries the head, the sampler and the hand-back').",
+  "tool": "tools/coupled_loop.py, 12 tests in tests/test_coupled_loop.py"
+ },
+ "fitted_check_on_window_14": {
+  "note": "this is the FITTED part - the hand-back is solved from each arm's own measured idle, so reproducing that idle is not a prediction. What is not fitted is the cycle agreement.",
+  "arms": [
+   {"arm": "A", "cycle_ms": 151.4, "cycle_s0_ms": 152.2, "cycle_s1_ms": 150.6, "spread_ms": 1.6, "hand_back_ms": 26.2, "idle0": 0.165, "meas0": 0.169, "idle1": 0.226, "meas1": 0.222},
+   {"arm": "E", "cycle_ms": 148.3, "cycle_s0_ms": 151.9, "cycle_s1_ms": 144.7, "spread_ms": 7.2, "hand_back_ms": 23.2, "idle0": 0.079, "meas0": 0.101, "idle1": 0.279, "meas1": 0.261},
+   {"arm": "SA", "cycle_ms": 144.3, "cycle_s0_ms": 145.0, "cycle_s1_ms": 143.6, "spread_ms": 1.5, "hand_back_ms": 20.7, "idle0": 0.124, "meas0": 0.128, "idle1": 0.188, "meas1": 0.184},
+   {"arm": "SB", "cycle_ms": 144.8, "cycle_s0_ms": 145.7, "cycle_s1_ms": 143.9, "spread_ms": 1.8, "hand_back_ms": 21.2, "idle0": 0.127, "meas0": 0.132, "idle1": 0.191, "meas1": 0.186},
+   {"arm": "G", "cycle_ms": 146.0, "cycle_s0_ms": 146.5, "cycle_s1_ms": 145.5, "spread_ms": 1.0, "hand_back_ms": 20.9, "idle0": 0.134, "meas0": 0.137, "idle1": 0.198, "meas1": 0.195}
+  ],
+  "verdict": "the cycle agreement holds on four of five arms within 1.8 ms out of about 145 (1.2 %). E is the exception at 7.2 ms, and E is the arm whose split moved two layers - so the model is weakest exactly where the two stages are least alike.",
+  "the_finding_worth_keeping": "the hand-back falls from 26.2 ms on the base image to 20.7-21.2 ms on the reviewer's sampler images, a 5-6 ms cut, while the sampler host time falls only 3.36 -> 1.78 ms. So the sampler cut buys more than its own time, and that is the mechanism behind the 6-7 % steady decode gain."
+ },
+ "forecast_for_window_15": {
+  "inputs": {
+   "MEASURED": {"stage0_fit": [12.59, 1.688], "stage1_fit": [12.55, 1.534], "layers": [25, 23], "decode_share": 0.535, "pad_share": 0.028, "rows_a_window_at_32_slots": 30.0},
+   "ASSUMED": {
+    "hand_back_on_the_sampler_tip": "20.9 ms, the mean of SA and SB. Window 15's combined base is on the sampler tip, so it takes the sampler images' hand-back rather than the base image's 26.2.",
+    "rows_a_window_at_16_slots": "13.2, from the row-budget form 1.65 x slots / groups. This is the form's own prediction, not a measurement at 16 slots for this shape.",
+    "the_16_slot_arm_keeps_the_same_fits": "the stage fits are per window and do not depend on slot count, which the six-arm row-budget fit supports but does not prove for this shape."
+   }
+  },
+  "predictions": [
+   {"arm": "A repeat, 32 x 65,536", "rows_a_window": 30.0, "cycle_ms": 144.5, "idle0": 0.125, "idle1": 0.189, "pool_decode_rows_a_second": 218.6},
+   {"arm": "SA repeat, 32 x 65,536", "rows_a_window": 30.0, "cycle_ms": 144.5, "idle0": 0.125, "idle1": 0.189, "pool_decode_rows_a_second": 218.6},
+   {"arm": "combined base, 32 x 65,536", "rows_a_window": 30.0, "cycle_ms": 144.5, "idle0": 0.125, "idle1": 0.189, "pool_decode_rows_a_second": 218.6},
+   {"arm": "combined base, 16 x 131,072 (16 slots, 2 groups)", "rows_a_window": 13.2, "cycle_ms": 90.4, "idle0": 0.228, "idle1": 0.274, "pool_decode_rows_a_second": 192.9}
+  ],
+  "why_the_three_32_slot_arms_share_a_prediction": "the model has no term for the sampler image or the reader count - it takes the sampler host time and the hand-back as inputs, and on the sampler tip both are the same for all three. So it predicts them identically, and any measured difference between them is a term the model lacks. This is stated before the records exist.",
+  "the_16_slot_arm_is_the_real_test": "it is the only arm whose row count the model has not seen at this shape, and its idle is predicted to be nearly double the 32-slot arms' (0.228 against 0.125) because a shorter window leaves a larger share of the cycle idle."
+ },
+ "falsifiers": {
+  "idle": "outside the predicted value by more than 0.05 on either stage means the loop shape or the hand-back does not carry to this arm.",
+  "cycle_agreement": "if the two stages imply cycles more than 10 % apart on a window 15 arm, the coupling claim is wrong for that shape.",
+  "the_16_slot_arm": "if its idle is not clearly above the 32-slot arms', the row-budget form's 16-slot prediction is wrong and the idle follows the row count, not the cycle."
+ },
+ "scoring_rule": "Score the idle per stage first, then the cycle agreement. Do not score the three 32-slot arms against each other - the model predicts them identically by construction, so a difference between them is a missing term, not a miss."
+}

@@ -173,7 +173,7 @@ class ProbeUnreadable(unittest.TestCase):
         self.assertEqual(pb.cpulist_count('3'), 1)
 
 
-def write_gguf(path, kv, tensors, align=32, split=None):
+def write_gguf(path, kv, tensors, align=32, split=None, array_type=4):
     """minimal GGUF v3 writer for tests: kv {key: int|str|list[int]}, tensors [(name, dims, type, nbytes)]"""
     b = io.BytesIO()
     s = lambda x: b.write(struct.pack('<Q', len(x.encode())) + x.encode())
@@ -184,7 +184,7 @@ def write_gguf(path, kv, tensors, align=32, split=None):
         if isinstance(v, str):
             b.write(struct.pack('<I', 8)); s(v)
         elif isinstance(v, list):
-            b.write(struct.pack('<IIQ', 9, 4, len(v)) + struct.pack('<%dI' % len(v), *v))
+            b.write(struct.pack('<IIQ', 9, array_type, len(v)) + struct.pack('<%d%s' % (len(v), gguf.SCALAR[array_type][0]), *v))
         else:
             b.write(struct.pack('<II', 4, v))
     off = 0
@@ -229,6 +229,44 @@ class Gguf(unittest.TestCase):
                 h = gguf.read_header(fetch, os.path.getsize(p), chunk=1024)
         self.assertEqual(h['kv']['general.name'], 'x' * 5000)
         self.assertLess(sum(k for _, k in reads), 64 << 10)  # 1 MiB of tensor data never read
+
+    def test_long_architecture_arrays_survive_reader_and_intake(self):
+        # Today's Nemotron Ultra header has 108 per-layer head counts. The
+        # pattern below is synthetic: this checks preservation, not its KV size.
+        arch = 'nemotron_h_moe'
+        for count in (64, 65, 108):
+            for array_type in (4, 5):  # unsigned and the real header's signed int32
+                with self.subTest(count=count, array_type=array_type), tempfile.TemporaryDirectory() as d:
+                    heads = [0 if i % 3 else 8 for i in range(count)]
+                    key = arch + '.attention.head_count_kv'
+                    kv = {'general.architecture': arch, arch + '.block_count': count,
+                          key: heads, arch + '.attention.key_length': 128,
+                          arch + '.attention.value_length': 128,
+                          'tokenizer.ggml.token_type': [1] * count}
+                    path = os.path.join(d, 'header.gguf')
+                    write_gguf(path, kv, [], array_type=array_type)
+                    h = gguf.read_files([path])
+                    self.assertEqual(h['kv'][key], heads)
+                    tokenizer = h['kv']['tokenizer.ggml.token_type']
+                    self.assertEqual(tokenizer, [1] * count if count <= 64 else '[arr %d %d]' % (array_type, count))
+                    _rows, shape = mi.from_gguf(h, 'synthetic 108-layer regression shape')
+                    self.assertEqual(shape['kv']['v'], sum(heads) * (128 + 128) * 2)
+                    self.assertEqual(shape['kv']['tag'], 'READ')
+
+    def test_legacy_compacted_real_header_is_unknown_not_a_numeric_shape(self):
+        captured = json.loads(Path(os.path.join(FX, 'harvest', 'gguf-nemotron-ultra-1117-compacted.json')).read_text())
+        self.assertEqual(captured['header']['kv']['nemotron_h_moe.attention.head_count_kv'], '[arr 5 108]')
+        _rows, shape = mi.from_gguf(captured['header'], captured['source'])
+        self.assertIsNone(shape['kv']['v'])
+        self.assertEqual(shape['kv']['tag'], 'UNKNOWN')
+        self.assertIn('re-read', shape['kv']['src'])
+
+    def test_invalid_numeric_shapes_are_not_silently_coerced(self):
+        for heads in ('[arr 5 108]', '8', [8, '8'], [True], [-1], [None]):
+            with self.subTest(heads=heads):
+                result = mi.kv_estimate(108, heads, 128)
+                self.assertIsNone(result['v'])
+                self.assertEqual(result['tag'], 'UNKNOWN')
 
     def test_shard_paths(self):
         self.assertEqual(gguf.shard_paths('/a/M-00001-of-00003.gguf')[-1], '/a/M-00003-of-00003.gguf')

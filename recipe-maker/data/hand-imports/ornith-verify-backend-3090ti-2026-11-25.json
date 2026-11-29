@@ -1,0 +1,238 @@
+{
+ "format": "rm-hand-import-v1",
+ "run_id": "ornith-verify-backend-3090ti-1125",
+ "results_dir": "ornith-verify-backend-3090ti-2026-11-25",
+ "prediction": "PREDICTION.json",
+ "_doc": "An import map for `predict.py import RESULTS_DIR --map THIS`. PREDICTION.json was committed in lab notes before any device run (README.md:6, unchanged at 13e6509c4d); the score is retrospective by the tool's rule. Measured values are analysis.json cells (fa = fa1+fa2, fi = fi1+fi2+fi3 merged; median over prompts of per-prompt medians) and pairs (paired per-prompt ratios, bootstrap over prompts).",
+ "metrics": [
+  {
+   "id": "ctrl_fa_slope_ms_per_1k",
+   "what": "DFlash K=7, target and drafter FA2: verify step growth, OLS over every prompt",
+   "unit": "ms per 1k ctx",
+   "predicted": {
+    "pointer": "/forecasts/0/value"
+   },
+   "band": {
+    "pointer": "/forecasts/0/band"
+   },
+   "measured": {
+    "file": "analysis.json",
+    "pointer": "/cells/fa/ols_ms_per_1k"
+   }
+  },
+  {
+   "id": "fi_slope_ms_per_1k",
+   "what": "DFlash K=7, target FlashInfer, drafter FA2: verify step growth, OLS",
+   "unit": "ms per 1k ctx",
+   "predicted": {
+    "pointer": "/forecasts/3/value"
+   },
+   "band": {
+    "pointer": "/forecasts/3/band"
+   },
+   "measured": {
+    "file": "analysis.json",
+    "pointer": "/cells/fi/ols_ms_per_1k"
+   }
+  },
+  {
+   "id": "fi_drafter_fi_slope_ms_per_1k",
+   "what": "target and drafter FlashInfer (drafter eager): step growth, OLS",
+   "unit": "ms per 1k ctx",
+   "predicted": {
+    "pointer": "/forecasts/5/value"
+   },
+   "band": {
+    "pointer": "/forecasts/5/band"
+   },
+   "measured": {
+    "file": "analysis.json",
+    "pointer": "/cells/fifi/ols_ms_per_1k"
+   }
+  },
+  {
+   "id": "short_ratio_fi_over_fa",
+   "what": "paired per-prompt FI / FA2 decode on the 14 short agent turns",
+   "unit": "x",
+   "predicted": {
+    "pointer": "/forecasts/6/value"
+   },
+   "band": {
+    "pointer": "/forecasts/6/band"
+   },
+   "measured": {
+    "file": "analysis.json",
+    "pointer": "/pairs/fi:fa/short/median_ratio"
+   }
+  },
+  {
+   "id": "ctrl_fa_short_tok_s",
+   "what": "FA2 DFlash K=7 short-turn decode",
+   "unit": "tok/s",
+   "predicted": {
+    "pointer": "/forecasts/7/value"
+   },
+   "band": {
+    "pointer": "/forecasts/7/band"
+   },
+   "measured": {
+    "file": "analysis.json",
+    "pointer": "/cells/fa/buckets/short/tok_s"
+   }
+  },
+  {
+   "id": "agent_depth_tok_per_step",
+   "what": "FA2 DFlash K=7 tokens a step on the 16.4k padded agent turns",
+   "unit": "tok/step",
+   "predicted": {
+    "pointer": "/forecasts/8/value"
+   },
+   "band": {
+    "pointer": "/forecasts/8/band"
+   },
+   "measured": {
+    "file": "analysis.json",
+    "pointer": "/cells/fa/buckets/d16k/tok_per_step"
+   }
+  },
+  {
+   "id": "ctrl_fa_tok_s_d16k",
+   "what": "FA2 DFlash K=7 decode at 16.4k",
+   "unit": "tok/s",
+   "predicted": {
+    "pointer": "/forecasts/9/value"
+   },
+   "band": {
+    "pointer": "/forecasts/9/band"
+   },
+   "measured": {
+    "file": "analysis.json",
+    "pointer": "/cells/fa/buckets/d16k/tok_s"
+   }
+  },
+  {
+   "id": "ctrl_fa_tok_s_d28k",
+   "what": "FA2 DFlash K=7 decode at 28.6k",
+   "unit": "tok/s",
+   "predicted": {
+    "pointer": "/forecasts/10/value"
+   },
+   "band": {
+    "pointer": "/forecasts/10/band"
+   },
+   "measured": {
+    "file": "analysis.json",
+    "pointer": "/cells/fa/buckets/d28k/tok_s"
+   }
+  },
+  {
+   "id": "fi_tok_s_d16k",
+   "what": "FI DFlash K=7 decode at 16.4k",
+   "unit": "tok/s",
+   "predicted": {
+    "pointer": "/forecasts/11/value"
+   },
+   "band": {
+    "pointer": "/forecasts/11/band"
+   },
+   "measured": {
+    "file": "analysis.json",
+    "pointer": "/cells/fi/buckets/d16k/tok_s"
+   }
+  },
+  {
+   "id": "fi_tok_s_d28k",
+   "what": "FI DFlash K=7 decode at 28.6k",
+   "unit": "tok/s",
+   "predicted": {
+    "pointer": "/forecasts/12/value"
+   },
+   "band": {
+    "pointer": "/forecasts/12/band"
+   },
+   "measured": {
+    "file": "analysis.json",
+    "pointer": "/cells/fi/buckets/d28k/tok_s"
+   }
+  },
+  {
+   "id": "ar_fa_slope_ms_per_1k",
+   "what": "AR on FA2: step growth, OLS",
+   "unit": "ms per 1k ctx",
+   "predicted": {
+    "pointer": "/forecasts/13/value"
+   },
+   "band": {
+    "pointer": "/forecasts/13/band"
+   },
+   "measured": {
+    "file": "analysis.json",
+    "pointer": "/cells/arfa/ols_ms_per_1k"
+   }
+  },
+  {
+   "id": "ar_fi_slope_ms_per_1k",
+   "what": "AR on FlashInfer: step growth, OLS",
+   "unit": "ms per 1k ctx",
+   "predicted": {
+    "pointer": "/forecasts/14/value"
+   },
+   "band": {
+    "pointer": "/forecasts/14/band"
+   },
+   "measured": {
+    "file": "analysis.json",
+    "pointer": "/cells/arfi/ols_ms_per_1k"
+   }
+  },
+  {
+   "id": "ar_fa_tok_s_d16k",
+   "what": "AR on FA2 decode at 16.4k",
+   "unit": "tok/s",
+   "predicted": {
+    "pointer": "/forecasts/15/value"
+   },
+   "band": {
+    "pointer": "/forecasts/15/band"
+   },
+   "measured": {
+    "file": "analysis.json",
+    "pointer": "/cells/arfa/buckets/d16k/tok_s"
+   }
+  },
+  {
+   "id": "ar_fa_tok_s_d28k",
+   "what": "AR on FA2 decode at 28.6k",
+   "unit": "tok/s",
+   "predicted": {
+    "pointer": "/forecasts/16/value"
+   },
+   "band": {
+    "pointer": "/forecasts/16/band"
+   },
+   "measured": {
+    "file": "analysis.json",
+    "pointer": "/cells/arfa/buckets/d28k/tok_s"
+   }
+  },
+  {
+   "id": "dflash_gain_over_ar_d28k",
+   "what": "paired per-prompt FI DFlash / FI AR at 28.6k",
+   "unit": "x",
+   "predicted": {
+    "pointer": "/forecasts/17/value"
+   },
+   "band": {
+    "pointer": "/forecasts/17/band"
+   },
+   "measured": {
+    "file": "analysis.json",
+    "pointer": "/pairs/fi:arfi/d28k/median_ratio"
+   }
+  }
+ ],
+ "unscored": [
+  "fi_starts_and_serves, fi_full_cudagraph, fi_slope_pass_bar, screen_winner: probabilities and yes/no outcomes, read in README.md (forecast table): yes (after a CUDA_HOME for FlashInfer's JIT), FULL 1/1, pass (0.076 < 0.15), PASS",
+  "fi_drafter_fi_slope_ms_per_1k p_loads 0.5: it loaded on the second try (README.md, the extra arm)"
+ ]
+}

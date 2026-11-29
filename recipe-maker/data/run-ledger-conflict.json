@@ -1,0 +1,20 @@
+{
+ "schema_version": 1,
+ "written_at": "2026-11-19T02:56Z",
+ "what": "A conflict between the lead's instruction to record two run-ledger rows and the README's existing stated reason for recording none. Flagged, not resolved.",
+ "the_instruction": "an agent at 02:52Z: record the base and merged arms as run-ledger rows; the two per-request LoRA arms (pi and opencode, both 22.5) are NOT APPLICABLE to the gate (no runtime-adapter term).",
+ "the_existing_record": {
+  "where": "b70-rig/bench/results/qwen27-harness-adapters-rerun-2026-11-19/README.md line 5",
+  "what_it_says": "No tools/record_run.py row, for the reason the 11-18 README gives: the run ledger has no recipe for this dense model",
+  "the_11_18_reason": "the run ledger holds no recipe for this dense model (the planner prices it through tools/harvest.py, not report.js), so a ledger row would carry a post-hoc UNMODELLED prediction and add nothing"
+ },
+ "i_checked_the_claim_and_it_holds": {
+  "report_js": "0 occurrences of 'qwen27', 0 of 'qwen3.8-27b'",
+  "harvest_py": "1 occurrence of 'qwen27'",
+  "what_it_means": "The planner that prices this model is harvest.py, and report.js - the gate record_run.py consumes - has no recipe for it."
+ },
+ "the_conflict": "The instruction says record two rows; the README says a row would be UNMODELLED and add nothing. Both cannot be right, and the difference is NOT the LoRA term - it is whether a row with a post-hoc UNMODELLED prediction is worth having at all.",
+ "my_view": "The README is right on the substance. A row whose prediction is post-hoc and UNMODELLED records the measurement but grades nothing, and the measurement is already in the README table and in fit-viz data/predictions-qwen27-adapters-rerun-1119.json. Adding two such rows would put numbers in the ledger that no gate can check.",
+ "if_the_lead_wants_them_anyway": "The honest form is --no-check with the UNMODELLED marker, and the README line updated to say why the reason changed. That is a real change to a stated record, so it is not being made unilaterally.",
+ "the_lever_row_is_already_correct": "runs/levers.json row 156 says 'per-request LoRA 22.5 (pi and opencode alike)', so opencode is already in the note and nothing needs adding there."
+}

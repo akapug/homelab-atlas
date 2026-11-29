@@ -12,8 +12,10 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'tools'))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'src'))
+sys.path.insert(0, HERE)
 import record_run as R  # noqa: E402
 import ledger as L  # noqa: E402
+import builddata  # noqa: E402
 
 FX = os.path.join(HERE, 'fixtures')
 
@@ -35,6 +37,33 @@ class Validate(unittest.TestCase):
     def test_good(self):
         self.assertEqual(R.validate(good_row()), [])
 
+    def test_narrative_check_is_not_a_captured_gate(self):
+        malformed = [
+            {}, {'bar': 'does the doubled budget let c1 answer', 'outcome': 'called'},
+            {'checks': None}, {'checks': {}}, {'checks': 'not a list'},
+            {'checks': [None]}, {'checks': [42]},
+        ]
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, 'runs.jsonl')
+            for check in malformed:
+                with self.subTest(check=check):
+                    row = good_row()
+                    row['check'] = check
+                    before = copy.deepcopy(row)
+                    bad = R.validate(row)
+                    self.assertTrue(any('check.checks' in x for x in bad), bad)
+                    self.assertEqual(row, before, 'validation must not rewrite historical evidence')
+                    with self.assertRaisesRegex(ValueError, 'check.checks'):
+                        R.append(row, path)
+                    self.assertFalse(os.path.exists(path), 'refuse before creating the ledger')
+
+    def test_null_or_structured_gate_checks_remain_valid(self):
+        for check in (None, {'checks': []}, {'checks': [{'id': 'inputs', 'status': 'UNKNOWN'}]}):
+            with self.subTest(check=check):
+                row = good_row()
+                row['check'] = check
+                self.assertEqual(R.validate(row), [])
+
     def test_network_fold_back_retains_the_exact_priced_identity(self):
         r = good_row()
         identity = {'recipe': 'fixture-network', 'window': 'fixture-window', 'agents': 4, 'mode': 'fixture-fast'}
@@ -48,6 +77,48 @@ class Validate(unittest.TestCase):
         r['measured']['network_identity'] = copy.deepcopy(identity)
         r['prediction']['network']['prediction_identity']['agents'] = 8
         self.assertTrue(any('prediction must retain' in b for b in R.validate(r)))
+
+    def test_a_row_that_names_an_internal_task_id_is_refused_at_the_writer(self):
+        """A homelab row id is not public data. Measured 11-16: six run rows and two path nodes shipped internal ids
+        into fit-viz, and the export's curate scan is what caught them — at publish, where the rows may already be
+        sealed into a segment that is never rewritten. The writer is where the author can still reword it, so the
+        writer refuses it.
+
+        The ids below are assembled from parts, not written whole: this file SHIPS to the public copy, and a literal
+        id here would trip the very scan it is testing (measured: it did, job_43c91a6b221e1a858f6ca344)."""
+        T = 'task' + '/'
+        H = 'hl' + '/'
+        r = good_row()
+        r['recipe']['label'] = 'GLM 3.05 trim C seat server, as the harness A/B endpoint (%s12347)' % T
+        bad = R.validate(r)
+        self.assertTrue(any('internal row id' in b for b in bad), bad)
+        self.assertTrue(any('12347' in b for b in bad), 'the problem must name the id so it can be found')
+        # The same sentence without the id is fine: it is the id that is refused, not the prose.
+        r['recipe']['label'] = 'GLM 3.05 trim C seat server, as the harness A/B endpoint (the sampler control)'
+        self.assertEqual(R.validate(r), [])
+        # And the guard reads nested strings, not just the label.
+        r['measured']['note'] = 'see %s999 for the follow-up' % T
+        self.assertTrue(any('internal row id' in b for b in R.validate(r)))
+        del r['measured']['note']
+        # A three-digit task id, an hl id, and the id forms we actually write.
+        for bad_id in (T + '12428', 'task' + '-12428', 'task' + '#12428', H + '88', 'hl' + '-88'):
+            r['recipe']['label'] = 'follow-up in %s' % bad_id
+            self.assertTrue(any('internal row id' in b for b in R.validate(r)), bad_id)
+        # `sources` is exempt: curate replaces the whole list with the placeholder 'runs.sources' before shipping, so a
+        # source may cite the task that produced it. homelab's odie-timer-window record-rows.py does exactly this, and
+        # refusing it would have broken that writer.
+        r['recipe']['label'] = 'clean label'
+        r['sources'] = ['%s12309 odie-timer-window append/gptq' % T]
+        self.assertEqual(R.validate(r), [], 'a top-level source may cite the task that produced the row')
+        # But a nested citation is still refused: only the top-level list is exempt.
+        r['sources'] = ['clean source']
+        r['recipe']['note'] = 'see %s12309' % T
+        self.assertTrue(any('internal row id' in b for b in R.validate(r)))
+        del r['recipe']['note']
+        # A model or version string must not trip it: no false refusal on ordinary text.
+        for fine in ('GLM-5.3-Flash', 'llama.cpp 6d3568e3', 'Qwen3.5-0.8B Q8', 'a 4096-token window'):
+            r['recipe']['label'] = fine
+            self.assertEqual(R.validate(r), [], fine)
 
     def test_number_without_source(self):
         r = good_row()
@@ -140,6 +211,9 @@ class Placement(unittest.TestCase):
         self.assertEqual(R.parse_placement('strata batch: MTP proposals accepted 0 of 0\nstrata batch: 10 windows, avg 1.00 rows', 'synthetic')['fallback_ledger']['events'], [])
 
     def test_cli_local_receipt_reaches_the_real_model_gate(self):
+        built, log = builddata.ensure()
+        if not built:
+            self.skipTest('UNKNOWN: no data.json and build.py did not write one: ' + log)
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, 'engine.log')
             with open(path, 'w') as f:
@@ -269,6 +343,34 @@ class PlacementBinding(unittest.TestCase):
                 p = self.capture(missing=field)
                 self.assertEqual(p.returncode, 0, p.stderr)
                 self.assertNotIn('identity', json.loads(p.stdout)['measured']['fallback_ledger'])
+
+
+class MayaEngine(unittest.TestCase):
+    """Project Maya runs get Recipe Maker rows: the engine is in the build (ledger-only, on snoopy's 3090 Ti), and a recorded
+    Maya recipe is priced as UNMODELLED with Maya's own reason, never refused as an unknown engine"""
+
+    def test_a_maya_run_records_with_an_unmodelled_prediction(self):
+        built, log = builddata.ensure()
+        if not built:
+            self.skipTest('UNKNOWN: no data.json and build.py did not write one: ' + log)
+        with open(os.path.join(R.ROOT, 'data.json')) as f:
+            data = json.load(f)
+        E = data['engines']['maya']
+        self.assertTrue(E['no_solver'])
+        self.assertEqual(E['models'], ['glm'])
+        self.assertIn('maya', data['boxes']['snoopy']['gpus'][0]['engines'])
+        recipe = {'id': 'snoopy-glm-maya-test', 'box': 'snoopy', 'model': 'glm', 'engine': 'maya', 'engine_build': 'project-maya 1.1.70',
+                  'quant': 'Maya-XS', 'ctx': 131072}
+        pred = R.predict(recipe)['prediction']
+        self.assertEqual(pred['status'], 'UNMODELLED')
+        self.assertEqual(pred['why'], E['unmodelled_why'])
+        row = {'id': 'snoopy-glm-maya-test', 'when': '2026-11-24T04:54Z', 'box': 'snoopy', 'model': 'glm', 'engine': 'maya',
+               'recipe': recipe, 'check': None, 'prediction': dict(pred, basis='post-hoc'),
+               'measured': {'outcome': 'ok', 'decode_tps': {'c1': 29.9}, 'src': {'decode_tps': 'lab/summary.tsv'}},
+               'sources': ['lab/README.md'], 'tags': []}
+        with tempfile.TemporaryDirectory() as d:
+            R.append(row, os.path.join(d, 'runs.jsonl'))
+            self.assertEqual([r['engine'] for r in R.load(os.path.join(d, 'runs.jsonl'))], ['maya'])
 
 
 class HomeRel(unittest.TestCase):

@@ -1,0 +1,31 @@
+{
+ "schema_version": 1,
+ "written_at": "2026-11-19T01:08Z",
+ "what": "The unclaimed-gains audit the lead asked for: which of the 33 open pool levers are covered by a plan step or a window 15 arm, and which sit untouched. Plus the routing-trace search.",
+ "source": "fit-viz runs/levers.json (156 rows, 43 open, 33 of them pool: fnx 22, qfn 11), data/plans.json steps, and a search of every odie-device-window-1*/out/* for a routing artefact.",
+ "the_answer_to_the_owners_question": "The uncovered rows are almost all SETTINGS changes that were measured once and never turned into an arm. Eleven of the fourteen named rows are settings, and only one of those has a plan step. That is the untouched ledger.",
+ "uncovered_ranked_by_claimed_size": [
+  {"row": 44, "lever": "serial prompt reads with KV streamed (--kv-resident 32768 under MAX_CONTEXT 65536) vs all KV in VRAM", "size": "1,372-token read 1,812 -> 1,503 ms; cold 40k read 30.5 -> 23.2 s", "evidence": "MEASURED", "kind": "settings", "covered_by": null},
+  {"row": 80, "lever": "cold ~40k reads: the engine's own threads time-slice CPU 0", "size": "run delay 70-109 % of on-CPU time, the same at host load 7.8 and 52.6", "evidence": "MEASURED", "kind": "settings (STRATA_AUX_CPUS)", "covered_by": null},
+  {"row": 85, "lever": "aux threads on the pump's SMT sibling (STRATA_AUX_CPUS=auto)", "size": "34 threads on mask 24; the two busiest wait 60-88 % of on-CPU (L0) and 73-88 % (L1)", "evidence": "MEASURED", "kind": "settings", "covered_by": null},
+  {"row": 51, "lever": "one ~47 ms host stall a turn", "size": "6.7 % of a turn (675 over 30 ms across the run)", "evidence": "MEASURED, cause not separated", "kind": "source", "covered_by": "turnaround-stamps names it, but that step is a diagnostic, not a cure"},
+  {"row": 53, "lever": "staging when a window's row layout changes (graph re-capture)", "size": "5.1 % of a turn (2,438 windows, median 14 ms)", "evidence": "INFERRED", "kind": "build", "covered_by": "readers-with-larger-layout-cache is adjacent but is about readers, not capture; the 1,024-layout cache measured 0 evictions in window 14 and was not adopted"},
+  {"row": 40, "lever": "KV streaming at 40k vs all KV in VRAM", "size": "0.146 ms a row less on stage 0 (0.077 on stage 1); 344.8 against 328.6 tok/s at 32 x 40k (+4.9 %)", "evidence": "MEASURED", "kind": "settings", "covered_by": null},
+  {"row": 97, "lever": "the VRAM left idle at the planner's all-VRAM frontier", "size": "card 1 4.29 / 3.59 GiB free at 16 x 131,072 and 32 x 65,536; card 2 1.81 GiB", "evidence": "MEASURED", "kind": "settings", "covered_by": null},
+  {"row": 100, "lever": "batch windows of 4-6 rows take the MMQ dense decode product (STRATA_BATCH_DENSE_MMQ_MIN at or above 7)", "size": "~-6 ms a stage on 4-6-row windows, 0.5 % of window 4", "evidence": "INFERRED", "kind": "settings", "covered_by": null},
+  {"row": 107, "lever": "move card 2's coldest routed expert pairs out of VRAM to free 3 GiB", "size": "about 100 of the 3,680 picks a 16-row stage-1 window would land on the moved pairs", "evidence": "INFERRED", "kind": "settings", "covered_by": null},
+  {"row": 90, "lever": "the thinking wrap-up as a second admission (34 prompt tokens each time)", "size": "34 tokens an admission", "evidence": "MEASURED", "kind": "source", "covered_by": null},
+  {"row": 79, "lever": "host load from builds on the serving box during a measurement", "size": "83.6 ms period at 13 busy cores, 87.1 at 26, 89.5 at 30; 201.2 -> 191.0 -> 187.5 tok/s", "evidence": "MEASURED", "kind": "measurement condition, not a lever", "covered_by": "should be CLOSED as a condition, not covered"},
+  {"row": 47, "lever": "router + indexer BF16 products as one XMX GEMM a product, once form", "size": "the once-form does not build on libigc 2.28.4 (__spirv_AccessChain on the joint matrix); the two-pass form passes parity", "evidence": "CONFIG-SUSPECT", "kind": "build", "covered_by": null}
+ ],
+ "covered": [
+  {"row": 150, "lever": "window capacity: STRATA_BATCH_MAX_T accepts only 8, 16, 24 or 32 rows", "kind": "build", "covered_by": "plan step window-capacity-above-32"},
+  {"row": 89, "lever": "32 slots x 100,000 on the 32,768-cell host ring", "kind": "settings", "covered_by": "adjacent to the pool's own settings, but no step names it"}
+ ],
+ "job_2_routing_trace": {
+  "result": "NO ROUTING TRACE IS RETAINED",
+  "what_was_searched": "every odie-device-window-1*/out/* for a file whose name contains routing, pick or union",
+  "what_exists_instead": "preflight/expert-pairs.txt, a placement summary ('card 1 holds 6912 of 6912'), not per-window picks; and one engine-log line, 'PROFILE, ranked by routing frequency, no eviction', which is the profile's own description",
+  "consequence": "The real expert union cannot be computed from what is on disk. --dump-routing on one window 15 arm is the right next step."
+ }
+}

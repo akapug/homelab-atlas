@@ -1,0 +1,215 @@
+{
+ "_doc": "An import map for `predict.py import RESULTS_DIR --map THIS`: each metric binds a number of a hand PREDICTION file (a JSON pointer, or a stated value with the literal that must stand at the pointer) to one measured number of the same results directory (a JSON pointer into a file, or a stated value with a literal the file must hold). The score is always retrospective.",
+ "format": "rm-hand-import-v1",
+ "run_id": "odie-timer-window-1116",
+ "results_dir": "odie-timer-window-2026-11-16",
+ "metrics": [
+  {
+   "prediction": "PREDICTION-depth32-warm16.json",
+   "band": {
+    "pointer": "/tok_s_total",
+    "literal": "300-380",
+    "value": [
+     300,
+     380
+    ]
+   },
+   "id": "warm16-tok-s",
+   "what": "32 streams x ~40k contexts, total decode tok/s",
+   "unit": "tok/s",
+   "measured": {
+    "file": "README.md",
+    "literal": "334.08 tok/s",
+    "value": 334.08
+   }
+  },
+  {
+   "prediction": "PREDICTION-depth32-warm16.json",
+   "band": {
+    "pointer": "/tok_s_total",
+    "literal": "9.4-11.9 a stream",
+    "value": [
+     9.4,
+     11.9
+    ]
+   },
+   "id": "warm16-per-stream",
+   "what": "the same arm, slowest stream tok/s",
+   "unit": "tok/s",
+   "measured": {
+    "file": "README.md",
+    "literal": "10.42-10.49 each",
+    "value": 10.42
+   }
+  },
+  {
+   "prediction": "PREDICTION-depth32-warm16.json",
+   "band": {
+    "pointer": "/warm_pass",
+    "literal": "14-16 min",
+    "value": [
+     14,
+     16
+    ]
+   },
+   "id": "warm16-warm-min",
+   "what": "the 32 serial warm reads, minutes",
+   "unit": "min",
+   "measured": {
+    "file": "README.md",
+    "literal": "warm 13.6 min",
+    "value": 13.6
+   }
+  },
+  {
+   "prediction": "PREDICTION-timer-rm.json",
+   "band": {
+    "pointer": "/engine_prompt_ms_median_of_5/112",
+    "literal": "800-950",
+    "value": [
+     800,
+     950
+    ]
+   },
+   "id": "append-112",
+   "what": "engine prompt ms, 112 tokens read on a warm ~40k slot, median of 5",
+   "unit": "ms",
+   "measured": {
+    "file": "README.md",
+    "literal": "1,072 / 975 / 1,788",
+    "value": 1072
+   }
+  },
+  {
+   "prediction": "PREDICTION-timer-rm.json",
+   "band": {
+    "pointer": "/engine_prompt_ms_median_of_5/373",
+    "literal": "920-1,010",
+    "value": [
+     920,
+     1010
+    ]
+   },
+   "id": "append-373",
+   "what": "engine prompt ms, 373 tokens read, median of 5",
+   "unit": "ms",
+   "measured": {
+    "file": "README.md",
+    "literal": "1,072 / 975 / 1,788",
+    "value": 975
+   }
+  },
+  {
+   "prediction": "PREDICTION-timer-rm.json",
+   "band": {
+    "pointer": "/engine_prompt_ms_median_of_5/1372",
+    "literal": "1,650-1,800",
+    "value": [
+     1650,
+     1800
+    ]
+   },
+   "id": "append-1372",
+   "what": "engine prompt ms, 1,372 tokens read, median of 5",
+   "unit": "ms",
+   "measured": {
+    "file": "README.md",
+    "literal": "1,072 / 975 / 1,788",
+    "value": 1788
+   }
+  },
+  {
+   "prediction": "PREDICTION-timer.json",
+   "band": {
+    "pointer": "/split_112_tokens_ms/sp_run_total",
+    "literal": "120-250",
+    "value": [
+     120,
+     250
+    ]
+   },
+   "id": "timer-sp-run",
+   "what": "sp.run total ms of a 112-token append",
+   "unit": "ms",
+   "measured": {
+    "file": "README.md",
+    "literal": "sp.run 356-364",
+    "value": 356
+   }
+  },
+  {
+   "prediction": "PREDICTION-timer.json",
+   "band": {
+    "pointer": "/split_112_tokens_ms/final_refill",
+    "literal": "150-350",
+    "value": [
+     150,
+     350
+    ]
+   },
+   "id": "timer-final-refill",
+   "what": "final refill ms of a 112-token append",
+   "unit": "ms",
+   "measured": {
+    "file": "README.md",
+    "literal": "final refill 0, lend 0.1",
+    "value": 0
+   }
+  },
+  {
+   "prediction": "PREDICTION-timer.json",
+   "band": {
+    "pointer": "/split_112_tokens_ms/initial_lend_total",
+    "literal": "20-100",
+    "value": [
+     20,
+     100
+    ]
+   },
+   "id": "timer-lend",
+   "what": "initial lend ms of a 112-token append",
+   "unit": "ms",
+   "measured": {
+    "file": "README.md",
+    "literal": "final refill 0, lend 0.1",
+    "value": 0.1
+   }
+  },
+  {
+   "prediction": "PREDICTION-timer.json",
+   "band": {
+    "pointer": "/per_token_slope",
+    "literal": "0.7-0.9 ms a token",
+    "value": [
+     0.7,
+     0.9
+    ]
+   },
+   "id": "timer-slope",
+   "what": "prompt ms a token read",
+   "unit": "ms/token",
+   "measured": {
+    "file": "README.md",
+    "literal": "slope 0.74",
+    "value": 0.74
+   }
+  }
+ ],
+ "unscored": [
+  {
+   "id": "depth32",
+   "why": "PREDICTION-depth32.json: its arm was stopped when its falsifier hit, so no rate was measured",
+   "hand_verdict": "wrong"
+  },
+  {
+   "id": "prefill-timing",
+   "why": "PREDICTION-prefill-timing.json: shares of a floor, no point",
+   "hand_verdict": "right in shares, inconclusive in size"
+  },
+  {
+   "id": "timer-rm machine forecast",
+   "why": "PREDICTION-timer-rm.json quotes the Recipe Maker's own frozen forecast (844 / 917 / 1,723 ms); that one is a blind machine forecast and is not re-scored here as a hand import",
+   "hand_verdict": "measured 1,072 / 975 / 1,788"
+  }
+ ]
+}

@@ -1,0 +1,152 @@
+{
+ "format": "rm-hand-import-v1",
+ "run_id": "inkling2mini-loopcd-lcb-3090ti-1126",
+ "results_dir": "inkling2mini-loopcd-lcb-3090ti-2026-11-26",
+ "prediction": "PREDICTION.json",
+ "_doc": "An import map for `predict.py import RESULTS_DIR --map THIS`. PREDICTION.json was committed in lab notes before any card time (README.md Derived line); the score is retrospective by the tool's rule. Measured values: out/lcb/analysis.json (104 LiveCodeBench problems x 3 lockstep arms, paired; the forecast sized n = 342) and out/cost/cost.json (one slot, default effort, 3 problems x 2 builds).",
+ "metrics": [
+  {
+   "id": "off_pass_at_1",
+   "what": "LiveCodeBench pass@1, LoopCD off (omega 0), effort low, greedy",
+   "unit": "fraction",
+   "predicted": {
+    "literal": "\"off_pass_at_1\": {\n   \"low\": 0.3,\n   \"median\": 0.45,\n   \"high\": 0.65,\n   \"basis\": \"HE+ 92 % at effort none; a 3B-active 2026 model on LCB v5/v6 at low effort: easy ~0.9, medium ~0.55, hard ~0.15\"\n  ",
+    "value": 0.45
+   },
+   "band": {
+    "literal": "\"off_pass_at_1\": {\n   \"low\": 0.3,\n   \"median\": 0.45,\n   \"high\": 0.65,\n   \"basis\": \"HE+ 92 % at effort none; a 3B-active 2026 model on LCB v5/v6 at low effort: easy ~0.9, medium ~0.55, hard ~0.15\"\n  ",
+    "value": [
+     0.3,
+     0.65
+    ]
+   },
+   "measured": {
+    "file": "out/lcb/analysis.json",
+    "pointer": "/arms/off/pass"
+   }
+  },
+  {
+   "id": "delta_skip_pts",
+   "what": "paired pass@1 difference, LoopCD skip-thinking minus off",
+   "unit": "points",
+   "predicted": {
+    "literal": "\"delta_skip_minus_off_pts\": {\n   \"low\": -3,\n   \"median\": 0.5,\n   \"high\": 4\n  ",
+    "value": 0.5
+   },
+   "band": {
+    "literal": "\"delta_skip_minus_off_pts\": {\n   \"low\": -3,\n   \"median\": 0.5,\n   \"high\": 4\n  ",
+    "value": [
+     -3,
+     4
+    ]
+   },
+   "measured": {
+    "file": "out/lcb/analysis.json",
+    "pointer": "/skip_vs_off/delta_pts"
+   }
+  },
+  {
+   "id": "delta_think_pts",
+   "what": "paired pass@1 difference, LoopCD guided thinking minus off",
+   "unit": "points",
+   "predicted": {
+    "literal": "\"delta_think_minus_off_pts\": {\n   \"low\": -5,\n   \"median\": 1,\n   \"high\": 6\n  ",
+    "value": 1
+   },
+   "band": {
+    "literal": "\"delta_think_minus_off_pts\": {\n   \"low\": -5,\n   \"median\": 1,\n   \"high\": 6\n  ",
+    "value": [
+     -5,
+     6
+    ]
+   },
+   "measured": {
+    "file": "out/lcb/analysis.json",
+    "pointer": "/think_vs_off/delta_pts"
+   }
+  },
+  {
+   "id": "discordant_skip",
+   "what": "discordant fraction, skip vs off",
+   "unit": "fraction",
+   "predicted": {
+    "literal": "\"skip_vs_off\": {\n    \"low\": 0.06,\n    \"median\": 0.14,\n    \"high\": 0.25\n   ",
+    "value": 0.14
+   },
+   "band": {
+    "literal": "\"skip_vs_off\": {\n    \"low\": 0.06,\n    \"median\": 0.14,\n    \"high\": 0.25\n   ",
+    "value": [
+     0.06,
+     0.25
+    ]
+   },
+   "measured": {
+    "file": "out/lcb/analysis.json",
+    "pointer": "/skip_vs_off/discordant_frac"
+   }
+  },
+  {
+   "id": "discordant_think",
+   "what": "discordant fraction, think vs off",
+   "unit": "fraction",
+   "predicted": {
+    "literal": "\"think_vs_off\": {\n    \"low\": 0.1,\n    \"median\": 0.2,\n    \"high\": 0.32\n   ",
+    "value": 0.2
+   },
+   "band": {
+    "literal": "\"think_vs_off\": {\n    \"low\": 0.1,\n    \"median\": 0.2,\n    \"high\": 0.32\n   ",
+    "value": [
+     0.1,
+     0.32
+    ]
+   },
+   "measured": {
+    "file": "out/lcb/analysis.json",
+    "pointer": "/think_vs_off/discordant_frac"
+   }
+  },
+  {
+   "id": "tokens_mean_off",
+   "what": "mean generated tokens an answer, off arm, effort low, 10,240 cap",
+   "unit": "tokens",
+   "predicted": {
+    "literal": "\"tokens_mean_off\": {\n   \"low\": 1200,\n   \"median\": 2500,\n   \"high\": 5000\n  ",
+    "value": 2500
+   },
+   "band": {
+    "literal": "\"tokens_mean_off\": {\n   \"low\": 1200,\n   \"median\": 2500,\n   \"high\": 5000\n  ",
+    "value": [
+     1200,
+     5000
+    ]
+   },
+   "measured": {
+    "file": "out/lcb/analysis.json",
+    "pointer": "/arms/off/tokens_mean"
+   }
+  },
+  {
+   "id": "decode_cost_default_effort_pct",
+   "what": "LoopCD guided-thinking decode cost against the unpatched build at the default effort, one slot",
+   "unit": "percent",
+   "predicted": {
+    "literal": "\"decode_cost_default_effort_pct\": {\n   \"low\": 6,\n   \"median\": 11,\n   \"high\": 18,\n   \"basis\": \"10.5 % at tg128 (first record); 6 of 54 visits added at any depth; the coda holds 1 of the 9 global-attention visits, so deep KV reads grow by about the same share\"\n  ",
+    "value": 11
+   },
+   "band": {
+    "literal": "\"decode_cost_default_effort_pct\": {\n   \"low\": 6,\n   \"median\": 11,\n   \"high\": 18,\n   \"basis\": \"10.5 % at tg128 (first record); 6 of 54 visits added at any depth; the coda holds 1 of the 9 global-attention visits, so deep KV reads grow by about the same share\"\n  ",
+    "value": [
+     6,
+     18
+    ]
+   },
+   "measured": {
+    "file": "out/cost/cost.json",
+    "pointer": "/decode_cost_pct"
+   }
+  }
+ ],
+ "unscored": [
+  "off_by_difficulty, pilot_off_pass_of_20, truncated_off_pct, twin_identical_streams, skip_thinking_identical_to_off, p_*_interval_*, think_tokens_change_pct, aggregate_decode_tok_s_15_slots: read in README.md (forecast table): easy/medium/hard 1.000/0.774/0.298 (MISS/MISS/HIT), 14 of 20 (MISS high), 32.7 % (MISS high), first layout 0/5 then 5/5, 104/104 (HIT), no intervals off 0 (as forecast), -4.0 % (HIT), ~150 tok/s (HIT)"
+ ]
+}

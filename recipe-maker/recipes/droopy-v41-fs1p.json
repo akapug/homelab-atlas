@@ -5,7 +5,7 @@
  "engine": "ik",
  "decode_profile": "droopy-v41-v41fs",
  "decode_reads": {"shares": {"gpu0": 0.200, "dram": 0.730, "pmem": 0.070}, "tag": "READ", "src": "gen-bankaware.py retained q512 routed counts projected through exact hot7p0 banks and bank-aware placement; bankaware-shares.tsv 2026-10-21; fractions of ALL reads, not a live decode sample"},
- "label": "V41FS v41fs-fs1p-0848: fs1c with PK=~/optane-bin/droopy-prebind-unpublished",
+ "label": "V41FS v41fs-fs1p-0848: fs1c with PK=~/optane-bin/droopy-prebind-0a6e2906",
  "store": {
   "split": true,
   "types": [
@@ -122,7 +122,7 @@
   "cpu_reserve": "1 (~/.config/optane-kit/settings.env: CPU 39, every other task pinned to it by sys-pin.py)",
   "maint_timers": "paused for the load (srv-arm.sh MAINT_PAUSE=1), restored on exit",
   "cpu_order": "-cr 0-9,20-29,10-19,30-38 (threads 0-19 socket 0, 20-38 socket 1; GGML_MOE_GROUPS=2 -> group g = socket g)",
-  "package": "optane-bin/droopy-prebind-unpublished (ik droopy-prebind unpublished build = droopy-stack cf2b2b86 + llama_expert_numa_prebind: host weights bound before their read, no after-load migration)",
+  "package": "optane-bin/droopy-prebind-0a6e2906 (ik droopy-prebind 0a6e2906 = droopy-stack cf2b2b86 + llama_expert_numa_prebind: host weights bound before their read, no after-load migration)",
   "draft_placement": "cpumoe: -ngld 99 -draft \"-ncmoe 3\": draft experts (4.15 GiB Q2_K) on the CPU as rows:0,1, draft dense on CUDA0",
   "levers": {
    "LLAMA_NO_HOST_WEIGHTS": 1,
@@ -132,7 +132,7 @@
   "coten": "homelab-embed + homelab-classify-cpu stopped for the window (approved); arc-relevance on droopy inactive",
   "draft_node": "1",
   "loo_knobs": [
-   "PK=~/optane-bin/droopy-prebind-unpublished"
+   "PK=~/optane-bin/droopy-prebind-0a6e2906"
   ]
  },
  "heat": {

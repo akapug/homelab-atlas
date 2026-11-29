@@ -11,7 +11,8 @@ import os
 import re
 
 TAGS = ('MEASURED', 'PREDICTED', 'UNKNOWN')
-STATES = ('kept', 'dropped', 'blocked', 'open')
+STATES = ('kept', 'dropped', 'blocked', 'open', 'parked')
+PARKED_KEYS = ('by', 'when', 'src', 'resume')
 SRC_LINE = re.compile(r'\S+:\d+')
 VALUE_KEYS = ('per_agent', 'aggregate', 'ttft_s')
 
@@ -42,6 +43,20 @@ def _negative(v, where, ids):
             raise ValueError('%s: dropped with untried levers left (%s): that is blocked, not dropped' % (where, ', '.join(map(str, untried))))
         if not isinstance(v.get('ruled_out'), list) or not v['ruled_out']:
             raise ValueError('%s: dropped needs ruled_out: the configs and confounders checked before giving up' % where)
+
+
+def _parked(v, where):
+    """PARKED is an owner decision, not a measured result: work on the node stops on someone's word, whatever its evidence
+    says. A parked node names who parked it, when, where that was said and what resumes it (parked {by, when, src,
+    resume}); a parked record on any other state is refused, so a park is never left half-written (a blocked node
+    carrying parked was how the first park landed, 2026-11-24)."""
+    p = v.get('parked')
+    if v.get('state') != 'parked':
+        if p is not None:
+            raise ValueError('%s: a parked record on a %s node: set verdict.state to parked, or drop the record' % (where, v.get('state')))
+        return
+    if not isinstance(p, dict) or any(not isinstance(p.get(k), str) or not p[k] for k in PARKED_KEYS):
+        raise ValueError('%s: a parked node names who parked it, when, its source and what resumes it: parked {%s}' % (where, ', '.join(PARKED_KEYS)))
 
 
 def _num(x, where):
@@ -151,9 +166,13 @@ def load_target(path, catalog, ledger_ids, root):
         if not nd.get('results'):
             raise ValueError('%s: name the results dir or file (results)' % where)
         v = nd.get('verdict') or {}
-        if v.get('state') not in STATES or (v['state'] in ('dropped', 'blocked') and not v.get('why')):
-            raise ValueError('%s: verdict.state is one of %s, and a dropped or blocked node says why' % (where, STATES))
+        if v.get('state') not in STATES or (v['state'] in ('dropped', 'blocked', 'parked') and not v.get('why')):
+            raise ValueError('%s: verdict.state is one of %s, and a dropped, blocked or parked node says why' % (where, STATES))
         _negative(v, where, {n.get('id') for n in d['nodes']})
+        _parked(v, where)
+        b = v.get('binding')
+        if isinstance(b, dict) and not str(b.get('src') or '').strip():
+            b['src'] = nd['results']   # what binds a node is shown in the node's own results (required above)
         if not nd.get('points'):
             raise ValueError('%s: a node has at least one point' % where)
         for p in nd['points']:

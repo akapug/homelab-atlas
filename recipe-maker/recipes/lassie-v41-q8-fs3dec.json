@@ -88,7 +88,7 @@
    "access": "mmap"
   }
  ],
- "src": "run-lv41.sh arm fs3dec, B=build-fa-unpublished-sm61 (unpublished build) UB=512 N=300 SETS='std long' XENV='LLAMA_FA_TILE_NEW_SINKS=1 LLAMA_FA_TILE_NEW_SINKS_MIN_Q=2 LLAMA_FA_DEC=1'",
+ "src": "run-lv41.sh arm fs3dec, B=build-fa-38e734ee-sm61 (unpublished build) UB=512 N=300 SETS='std long' XENV='LLAMA_FA_TILE_NEW_SINKS=1 LLAMA_FA_TILE_NEW_SINKS_MIN_Q=2 LLAMA_FA_DEC=1'",
  "conditions": {
   "ctx": "8192 (-c 8192)",
   "kv_type": "f16 (ik default), KV on the GPU; the V4 D=512 FA runs on the CPU on sm_61 (fattn tile_new unsupported)",
@@ -110,7 +110,7 @@
   "ram": "dimm 16/16 (1073.6 GB, all 16 DDR4 channels; reseated 10-21 ~19:10Z, boot 19:14Z)",
   "condition": "dimm 16/16",
   "tmpfs_store": "/mnt/v41 tmpfs mpol interleave 0-7 (all 8 nodes; the 15/16 fs3 ran 0-3,5-7)",
-  "binary": "ik fa-dec unpublished build (unpublished build + fattn-dec-sinks: Pascal split-K decode attention, head size 512, sinks, K==V, src[5] row gather), incremental rebuild on lassie of build-fa-unpublished-sm61, llama-server sha256 722619dcf5da",
+  "binary": "ik fa-dec unpublished build (17b19866 + fattn-dec-sinks: Pascal split-K decode attention, head size 512, sinks, K==V, src[5] row gather), incremental rebuild on lassie of build-fa-38e734ee-sm61, llama-server sha256 722619dcf5da",
   "co_tenants": [
    "fab mc-u1 fixture minidregg-client-consent pid 631782 (a deliberate 16 h store-growth profile run) ~75 % CPU on CPU 123, the SMT sibling of pinned thread CPU 59 (node 7); left alone; CPU 59 stayed in -cr 0-63 because dropping it breaks the 8 threads x 8 nodes MoE group symmetry",
    "minidregg-client pid 468785 ~42-50 % CPU on CPU 5 (inside -cr 0-63, node 0); minidregg-host bursts to ~900 %; libvirtd ~42 %; pid 481491 ~16 % on CPU 71",

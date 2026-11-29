@@ -1,0 +1,2427 @@
+{
+ "about": "Variants registry: every copy of a model we run, price or watch (quants, expert prunes such as REAP, fine-tunes, re-quants by others), keyed by a stable variant id. The path tracker names a variant on every node (tools/variants.py) and Recipe Maker prices a variant (node report.js --variants). A variant with no fidelity, screen or speed reading shows UNMEASURED; nothing is borrowed from another variant or from a neighbour in the file. Paths are relative to the lab repo (b70-rig/, docs/ get the homelab/ prefix on the page) or to this repo (runs/, data/, README.md#anchor). Sizes marked HF were read from the keyless Hugging Face API on the date in settings.hf_verified.",
+ "settings": {
+  "hf_verified": "2026-11-16",
+  "unmeasured_label": "UNMEASURED",
+  "predicted_label": "PREDICTED",
+  "engine_line": "PREDICTED speed is the multibox model: llama.cpp layer split, one request, memory-balanced across the cards of the layout. A measured best may come from another engine, a draft model or another layout, so read the two as different questions.",
+  "quality_line": "Quality is not predicted: a pruned or requantized copy needs a screen (planted-defect or agent tasks) and a fidelity panel before it counts.",
+  "kinds": [
+   "quant",
+   "prune",
+   "finetune",
+   "requant",
+   "merge"
+  ],
+  "layouts": [
+   {
+    "id": "cards-3",
+    "label": "droopy RTX 6000 + odie 2x B70",
+    "candidate": "qfn-udq4kxl-3card"
+   },
+   {
+    "id": "cards-4",
+    "label": "droopy RTX 6000 + odie 2x B70 + lassie GTX 1080 Ti",
+    "candidate": "qfn-udq4kxl-4card"
+   },
+   {
+    "id": "cards-5",
+    "label": "those four + lassie MI25",
+    "candidate": "qfn-udq4kxl-5card"
+   },
+   {
+    "id": "cards-6",
+    "label": "those five + snoopy RTX 3090 Ti",
+    "candidate": "qfn-udq4kxl-6card"
+   }
+  ],
+  "ctx": 32768,
+  "kv_type": "q8_0",
+  "streams": 1,
+  "whatif_bases": [
+   "qfn-ud-q4kxl",
+   "qfn-ud-q5kxl",
+   "qfn-ud-q6kxl"
+  ],
+  "whatif_prunes": [
+   0.25,
+   0.5
+  ]
+ },
+ "families": [
+  {
+   "id": "qfn",
+   "name": "Qwen3.8 Flash-Next (QFN)",
+   "path_model": "qfn",
+   "rm_model": "fnx",
+   "base": {
+    "name": "Qwen3.8-Flash-Next",
+    "repo": "Qwen/Qwen3.8-Flash-Next",
+    "experts": 512
+   },
+   "variants": [
+    {
+     "id": "qfn-q8_0",
+     "label": "Q8_0 (reference)",
+     "kind": "quant",
+     "source": {
+      "repo": "unsloth/Qwen3.8-Flash-Next-GGUF",
+      "author": "unsloth",
+      "url": "https://huggingface.co/unsloth/Qwen3.8-Flash-Next-GGUF"
+     },
+     "quant": {
+      "type": "Q8_0",
+      "bpw": 8.5
+     },
+     "prune": null,
+     "total_bytes": 188225033248,
+     "bytes_src": "HF tree listing, verified 2026-11-16",
+     "levers": [],
+     "rm_store": "q8_0",
+     "price_from": null,
+     "fidelity": {
+      "reference": "itself: the Q8_0 every panel compares against",
+      "kl_generated": 0.0,
+      "arg_values_earf": 1.0,
+      "top1_generated": 1.0,
+      "path": "b70-rig/bench/results/fidelity-panel-2026-11-11-kxl/README.md",
+      "note": "the reference; two engines on Q8_0 differ by about 0.013 KL (panel 3)"
+     },
+     "screen": null,
+     "speed": null,
+     "note": null
+    },
+    {
+     "id": "qfn-ud-q6kxl",
+     "label": "UD-Q6_K_XL",
+     "kind": "quant",
+     "source": {
+      "repo": "unsloth/Qwen3.8-Flash-Next-GGUF",
+      "author": "unsloth",
+      "url": "https://huggingface.co/unsloth/Qwen3.8-Flash-Next-GGUF"
+     },
+     "quant": {
+      "type": "UD-Q6_K_XL",
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": 169165382688,
+     "bytes_src": "HF tree listing, verified 2026-11-16",
+     "levers": [],
+     "rm_store": "ud_q6kxl",
+     "price_from": null,
+     "fidelity": {
+      "reference": "unsloth Q8_0",
+      "kl_generated": 0.0085,
+      "arg_values_earf": 0.968,
+      "top1_generated": 0.974,
+      "path": "b70-rig/bench/results/fidelity-panel-2026-11-11-kxl/README.md"
+     },
+     "screen": null,
+     "speed": null,
+     "note": null
+    },
+    {
+     "id": "qfn-ud-q5kxl",
+     "label": "UD-Q5_K_XL",
+     "kind": "quant",
+     "source": {
+      "repo": "unsloth/Qwen3.8-Flash-Next-GGUF",
+      "author": "unsloth",
+      "url": "https://huggingface.co/unsloth/Qwen3.8-Flash-Next-GGUF"
+     },
+     "quant": {
+      "type": "UD-Q5_K_XL",
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": 158286406650,
+     "bytes_src": "HF tree listing, verified 2026-11-16",
+     "levers": [],
+     "rm_store": "ud_q5kxl",
+     "price_from": null,
+     "fidelity": {
+      "reference": "unsloth Q8_0",
+      "kl_generated": 0.0087,
+      "arg_values_earf": 0.966,
+      "top1_generated": 0.974,
+      "path": "b70-rig/bench/results/fidelity-panel-2026-11-11-kxl/README.md"
+     },
+     "screen": null,
+     "speed": null,
+     "note": null
+    },
+    {
+     "id": "qfn-ud-q4kxl",
+     "label": "UD-Q4_K_XL",
+     "kind": "quant",
+     "source": {
+      "repo": "unsloth/Qwen3.8-Flash-Next-GGUF",
+      "author": "unsloth",
+      "url": "https://huggingface.co/unsloth/Qwen3.8-Flash-Next-GGUF"
+     },
+     "quant": {
+      "type": "UD-Q4_K_XL",
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": 111334654778,
+     "bytes_src": "HF tree listing, verified 2026-11-16",
+     "levers": [],
+     "rm_store": "ud_q4kxl",
+     "price_from": null,
+     "fidelity": {
+      "reference": "unsloth Q8_0",
+      "kl_generated": 0.0155,
+      "arg_values_earf": 0.955,
+      "top1_generated": 0.965,
+      "path": "b70-rig/bench/results/fidelity-panel-2026-11-11-kxl/README.md"
+     },
+     "screen": null,
+     "speed": null,
+     "note": null
+    },
+    {
+     "id": "qfn-ud-iq4xs",
+     "label": "UD-IQ4_XS",
+     "kind": "quant",
+     "source": {
+      "repo": "unsloth/Qwen3.8-Flash-Next-GGUF",
+      "author": "unsloth",
+      "url": "https://huggingface.co/unsloth/Qwen3.8-Flash-Next-GGUF"
+     },
+     "quant": {
+      "type": "UD-IQ4_XS",
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": 93672359738,
+     "bytes_src": "HF tree listing, verified 2026-11-16",
+     "levers": [],
+     "rm_store": "ud_iq4xs",
+     "price_from": null,
+     "fidelity": null,
+     "screen": null,
+     "speed": null,
+     "note": null
+    },
+    {
+     "id": "qfn-ud-iq3xxs",
+     "label": "UD-IQ3_XXS",
+     "kind": "quant",
+     "source": {
+      "repo": "unsloth/Qwen3.8-Flash-Next-GGUF",
+      "author": "unsloth",
+      "url": "https://huggingface.co/unsloth/Qwen3.8-Flash-Next-GGUF"
+     },
+     "quant": {
+      "type": "UD-IQ3_XXS",
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": 83626438426,
+     "bytes_src": "HF tree listing, verified 2026-11-16",
+     "levers": [
+      "quant-ud-iq3xxs"
+     ],
+     "rm_store": null,
+     "price_from": "qfn-ud-q4kxl",
+     "fidelity": {
+      "reference": "unsloth Q8_0",
+      "kl_generated": 0.041,
+      "arg_values_earf": 0.925,
+      "top1_generated": 0.944,
+      "path": "b70-rig/bench/results/fidelity-panel-2026-11-11-iq3s/README.md"
+     },
+     "screen": null,
+     "speed": null,
+     "note": null
+    },
+    {
+     "id": "qfn-gsq-iq3xxs",
+     "label": "GSQ-RCO IQ3_XXS (R8)",
+     "kind": "requant",
+     "source": {
+      "repo": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+      "author": "ISTA-DASLab",
+      "url": "https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF"
+     },
+     "quant": {
+      "type": "GSQ-RCO IQ3_XXS",
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": 75839998528,
+     "bytes_src": "HF tree listing, verified 2026-11-16; includes the 26.82 GiB n-gram shard",
+     "levers": [
+      "quant-gsq-iq3xxs"
+     ],
+     "rm_store": null,
+     "price_from": "qfn-ud-q4kxl",
+     "fidelity": {
+      "reference": "unsloth Q8_0",
+      "kl_generated": 0.085,
+      "arg_values_earf": 0.894,
+      "top1_generated": 0.923,
+      "path": "b70-rig/bench/results/fidelity-panel-2026-11-11-iq3s/README.md"
+     },
+     "screen": {
+      "verdict": "PASS (code-review screen, 2 cards)",
+      "path": "b70-rig/bench/results/fnc-screen-2026-11-11/QUALITY.md"
+     },
+     "speed": {
+      "tok_s": 94.6,
+      "metric": "decode tok/s, one request",
+      "box": "odie 2x B70",
+      "path": "runs/runs.jsonl#odie-fnx-iq3xxs-2xb70-split-1022",
+      "note": "layers split over both cards, every expert in VRAM, MTP 4, median of 3 prompts"
+     },
+     "note": null,
+     "non_resident_bytes": 28797755720
+    },
+    {
+     "id": "qfn-gsq-iq3s",
+     "label": "GSQ-RCO IQ3_S",
+     "kind": "requant",
+     "source": {
+      "repo": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+      "author": "ISTA-DASLab",
+      "url": "https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF"
+     },
+     "quant": {
+      "type": "GSQ-RCO IQ3_S",
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": 83617662656,
+     "bytes_src": "HF tree listing, verified 2026-11-16; includes the 26.82 GiB n-gram shard",
+     "levers": [],
+     "rm_store": null,
+     "price_from": "qfn-ud-q4kxl",
+     "fidelity": {
+      "reference": "unsloth Q8_0",
+      "kl_generated": 0.049,
+      "arg_values_earf": 0.919,
+      "top1_generated": 0.943,
+      "path": "b70-rig/bench/results/fidelity-panel-2026-11-11-iq3s/README.md"
+     },
+     "screen": null,
+     "speed": {
+      "tok_s": 87.1,
+      "metric": "decode tok/s, one request",
+      "box": "odie 1x B70",
+      "path": "README.md#best-measured-result-per-model-2026-10-26",
+      "note": "about half the experts computed on the CPU (the Atlas card; not re-run here)"
+     },
+     "note": null,
+     "non_resident_bytes": 28797755720
+    },
+    {
+     "id": "qfn-gsq-iq2xs",
+     "label": "GSQ-RCO IQ2_XS",
+     "kind": "requant",
+     "source": {
+      "repo": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+      "author": "ISTA-DASLab",
+      "url": "https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF"
+     },
+     "quant": {
+      "type": "GSQ-RCO IQ2_XS",
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": 68026093024,
+     "bytes_src": "HF tree listing, verified 2026-11-16",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": null,
+     "speed": null,
+     "note": null
+    },
+    {
+     "id": "qfn-gsq-q2_0",
+     "label": "GSQ-RCO Q2_0",
+     "kind": "requant",
+     "source": {
+      "repo": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+      "author": "ISTA-DASLab",
+      "url": "https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF"
+     },
+     "quant": {
+      "type": "GSQ-RCO Q2_0",
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": 66423878624,
+     "bytes_src": "HF tree listing, verified 2026-11-16",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": null,
+     "speed": null,
+     "note": null
+    },
+    {
+     "id": "qfn-gsq-coder-iq1m",
+     "label": "GSQ-RCO Coder IQ1_M",
+     "kind": "finetune",
+     "source": {
+      "repo": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-Coder-GGUF",
+      "author": "ISTA-DASLab",
+      "url": "https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-Coder-GGUF"
+     },
+     "quant": {
+      "type": "GSQ-RCO IQ1_M",
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": 58408584928,
+     "bytes_src": "HF tree listing, verified 2026-11-16",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": {
+      "verdict": "PASS (5 of 5 planted defects, reliability round)",
+      "path": "b70-rig/bench/results/fnc-screen-2026-11-11/QUALITY.md"
+     },
+     "speed": {
+      "tok_s": 69.0,
+      "metric": "decode tok/s, one request",
+      "box": "odie 1x B70",
+      "path": "b70-rig/bench/results/fnc-screen-2026-11-11/README.md",
+      "note": "one copy per card, no --batch; 37.1 useful tok/s for one agent"
+     },
+     "note": null
+    },
+    {
+     "id": "qfn-reap288-q4km",
+     "label": "REAP-288 Q4_K_M",
+     "kind": "prune",
+     "source": {
+      "repo": "sh0wie/Qwen3.8-Flash-Next-REAP-288-GGUF",
+      "author": "sh0wie",
+      "url": "https://huggingface.co/sh0wie/Qwen3.8-Flash-Next-REAP-288-GGUF"
+     },
+     "quant": {
+      "type": "Q4_K_M",
+      "bpw": null
+     },
+     "prune": {
+      "fraction": 0.4375,
+      "method": "REAP",
+      "experts_kept": 288,
+      "experts_total": 512
+     },
+     "total_bytes": 83808468128,
+     "bytes_src": "HF tree listing, verified 2026-11-16",
+     "levers": [],
+     "rm_store": null,
+     "price_from": "qfn-ud-q4kxl",
+     "fidelity": null,
+     "screen": null,
+     "speed": null,
+     "note": null
+    },
+    {
+     "id": "qfn-reap320-q3kxl",
+     "label": "REAP-320 UD-Q3_K_XL",
+     "kind": "prune",
+     "source": {
+      "repo": "AnonimousA/Qwen3.8-Flash-Next-REAP-320-GGUF",
+      "author": "AnonimousA",
+      "url": "https://huggingface.co/AnonimousA/Qwen3.8-Flash-Next-REAP-320-GGUF"
+     },
+     "quant": {
+      "type": "UD-Q3_K_XL",
+      "bpw": null
+     },
+     "prune": {
+      "fraction": 0.375,
+      "method": "REAP",
+      "experts_kept": 320,
+      "experts_total": 512
+     },
+     "total_bytes": 68958145088,
+     "bytes_src": "HF tree listing, verified 2026-11-16",
+     "levers": [],
+     "rm_store": null,
+     "price_from": "qfn-ud-q4kxl",
+     "fidelity": null,
+     "screen": null,
+     "speed": null,
+     "note": null
+    },
+    {
+     "id": "qfn-abliterated-huihui",
+     "label": "Huihui abliterated v2",
+     "kind": "finetune",
+     "source": {
+      "repo": "huihui-ai/Huihui-Qwen3.8-Flash-Next-abliterated-v2-GGUF",
+      "author": "huihui-ai",
+      "url": "https://huggingface.co/huihui-ai/Huihui-Qwen3.8-Flash-Next-abliterated-v2-GGUF"
+     },
+     "quant": {
+      "type": "several (Q8_0 to IQ2_XS)",
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": null,
+     "bytes_src": "one repo, several files",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": null,
+     "speed": null,
+     "note": null
+    },
+    {
+     "id": "qfn-nvfp4-gptq-strata",
+     "label": "NVFP4 GPTQ (Strata)",
+     "kind": "requant",
+     "source": {
+      "repo": "Maximilian228/Qwen3.8-Flash-Next-NVFP4-GPTQ-Strata",
+      "author": "Maximilian228",
+      "url": "https://huggingface.co/Maximilian228/Qwen3.8-Flash-Next-NVFP4-GPTQ-Strata"
+     },
+     "quant": {
+      "type": "NVFP4 GPTQ",
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": 128773491244,
+     "bytes_src": "HF tree listing, verified 2026-11-16 (repo storage)",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": null,
+     "speed": null,
+     "note": null
+    },
+    {
+     "id": "qfn-w4a16-autoround-coder-mask",
+     "label": "Intel W4A16 AutoRound, masked to the Coder's 256 experts",
+     "kind": "prune",
+     "source": {
+      "repo": "Intel/Qwen3.8-Flash-Next-W4A16-AutoRound",
+      "author": "Intel",
+      "url": "https://huggingface.co/Intel/Qwen3.8-Flash-Next-W4A16-AutoRound/tree/4c67bf68"
+     },
+     "quant": {
+      "type": "W4A16 AutoRound (int4 g128 experts, BF16 rest)",
+      "bpw": 4.125
+     },
+     "prune": {
+      "fraction": 0.5,
+      "experts_kept": 256,
+      "experts_total": 512,
+      "method": "ISTA-DASLab Coder expert mask (the GSQ-RCO Coder card's per-expert allocation)"
+     },
+     "total_bytes": null,
+     "bytes_src": "78.8 GB without its PLE shard before the mask; the masked experts are 31.1 GB (b70-rig/bench/results/qfn-engine-currency-2026-11-22/README.md:62,67)",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": null,
+     "speed": {
+      "tok_s": 102.4,
+      "metric": "output tok/s at c1, vllm bench serve random 2,048 in / 512 out, DFlash2 w8a8 drafter, TP2",
+      "box": "odie 2x B70 (Lumnus vLLM 0.32 b70.7)",
+      "path": "b70-rig/bench/results/qfn-engine-currency-2026-11-22/README.md",
+      "note": "186.4 / 190.1 / 187.0 at c8 / c16 / c32; GPU KV 130,135 tokens"
+     },
+     "note": "quality UNKNOWN: the masked int4 copy has no screen"
+    }
+   ]
+  },
+  {
+   "id": "glm53",
+   "name": "GLM-5.3-Flash",
+   "path_model": "glm53",
+   "rm_model": null,
+   "base": {
+    "name": "GLM-5.3-Flash",
+    "repo": "zai-org/GLM-5.3-Flash",
+    "experts": 288
+   },
+   "variants": [
+    {
+     "id": "glm53-q8_0",
+     "label": "Q8_0 (reference)",
+     "kind": "quant",
+     "source": {
+      "repo": "unsloth/GLM-5.3-Flash-GGUF",
+      "author": "unsloth",
+      "url": "https://huggingface.co/unsloth/GLM-5.3-Flash-GGUF"
+     },
+     "quant": {
+      "type": "Q8_0",
+      "bpw": 8.5
+     },
+     "prune": null,
+     "total_bytes": 340981966208,
+     "bytes_src": "HF tree listing, verified 2026-11-16",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": {
+      "reference": "itself: the Q8_0 the d3 gate compares against",
+      "kl_generated": 0.0,
+      "arg_values_earf": null,
+      "top1_generated": 1.0,
+      "path": "b70-rig/bench/results/xestrata-glm5-bringup-2026-11-15/README.md"
+     },
+     "screen": null,
+     "speed": null,
+     "note": null
+    },
+    {
+     "id": "glm53-ud-q4kxl",
+     "label": "UD-Q4_K_XL",
+     "kind": "quant",
+     "source": {
+      "repo": "unsloth/GLM-5.3-Flash-GGUF",
+      "author": "unsloth",
+      "url": "https://huggingface.co/unsloth/GLM-5.3-Flash-GGUF"
+     },
+     "quant": {
+      "type": "UD-Q4_K_XL",
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": 199707321472,
+     "bytes_src": "HF tree listing, verified 2026-11-16",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": null,
+     "speed": null,
+     "note": "downloaded; 186 GB, fits only spread over the IB link"
+    },
+    {
+     "id": "glm53-ud-q3kxl",
+     "label": "UD-Q3_K_XL",
+     "kind": "quant",
+     "source": {
+      "repo": "unsloth/GLM-5.3-Flash-GGUF",
+      "author": "unsloth",
+      "url": "https://huggingface.co/unsloth/GLM-5.3-Flash-GGUF"
+     },
+     "quant": {
+      "type": "UD-Q3_K_XL",
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": 147535922080,
+     "bytes_src": "HF tree listing, verified 2026-11-16",
+     "levers": [
+      "quant-ud-q3kxl"
+     ],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": null,
+     "speed": {
+      "tok_s": 16.06,
+      "metric": "decode tok/s, mean of 4 prompts x 3 rounds",
+      "box": "droopy RTX 6000 + DDR4",
+      "path": "README.md#best-measured-result-per-model-2026-10-26"
+     },
+     "note": null
+    },
+    {
+     "id": "glm53-ud-q2kxl",
+     "label": "UD-Q2_K_XL",
+     "kind": "quant",
+     "source": {
+      "repo": "unsloth/GLM-5.3-Flash-GGUF",
+      "author": "unsloth",
+      "url": "https://huggingface.co/unsloth/GLM-5.3-Flash-GGUF"
+     },
+     "quant": {
+      "type": "UD-Q2_K_XL",
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": 108720071552,
+     "bytes_src": "HF tree listing, verified 2026-11-16",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": {
+      "reference": "unsloth Q8_0",
+      "kl_generated": 0.224,
+      "arg_values_earf": null,
+      "top1_generated": 0.902,
+      "path": "b70-rig/bench/results/xestrata-glm5-bringup-2026-11-15/README.md",
+      "note": "KL on 64 chunks of 512 code/prose tokens (not generated tokens); p99 3.14, 1 % of tokens above KL 3"
+     },
+     "screen": null,
+     "speed": null,
+     "note": null
+    },
+    {
+     "id": "glm53-ud-iq2xxs",
+     "label": "UD-IQ2_XXS",
+     "kind": "quant",
+     "source": {
+      "repo": "unsloth/GLM-5.3-Flash-GGUF",
+      "author": "unsloth",
+      "url": "https://huggingface.co/unsloth/GLM-5.3-Flash-GGUF"
+     },
+     "quant": {
+      "type": "UD-IQ2_XXS",
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": 101844951904,
+     "bytes_src": "HF tree listing, verified 2026-11-16",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": {
+      "reference": "unsloth Q8_0",
+      "kl_generated": 0.269,
+      "arg_values_earf": null,
+      "top1_generated": 0.888,
+      "path": "b70-rig/bench/results/xestrata-glm5-bringup-2026-11-15/README.md",
+      "note": "KL on 64 chunks of 512 code/prose tokens (not generated tokens); p99 3.67"
+     },
+     "screen": {
+      "verdict": "FAIL (3 of 5 planted; the misses ran out of a 32k budget)",
+      "path": "b70-rig/bench/results/glm-2bit-screen-2026-11-15/README.md"
+     },
+     "speed": null,
+     "note": null
+    },
+    {
+     "id": "glm53-exl3-3bpw",
+     "label": "EXL3 3.05 bpw (glmlite)",
+     "kind": "requant",
+     "source": {
+      "repo": "sybil-solutions/glm53-flash-offload",
+      "author": "sybil-solutions",
+      "url": "https://github.com/sybil-solutions/glm53-flash-offload"
+     },
+     "quant": {
+      "type": "EXL3",
+      "bpw": 3.05
+     },
+     "prune": null,
+     "total_bytes": null,
+     "bytes_src": "not recorded",
+     "levers": [
+      "quant-exl3-3bpw"
+     ],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": {
+      "reference": "the route-trim quality gate (its reference is not named in the note)",
+      "kl_generated": 0.0154,
+      "arg_values_earf": null,
+      "top1_generated": 0.975,
+      "path": "b70-rig/bench/results/xestrata-glm5-bringup-2026-11-15/README.md",
+      "note": "with the route trim (keep 4, layers 29-44) the seat served; the variant without the trim is not measured"
+     },
+     "screen": {
+      "verdict": "PARTIAL (answered the two items 2-bit ran out on; full screen not run)",
+      "path": "b70-rig/bench/results/glm-2bit-screen-2026-11-15/README.md"
+     },
+     "speed": {
+      "tok_s": 26.69,
+      "metric": "decode tok/s, one request",
+      "box": "snoopy RTX 3090 Ti + DDR5",
+      "path": "README.md#best-measured-result-per-model-2026-10-26",
+      "note": "with the route trim"
+     },
+     "note": null
+    },
+    {
+     "id": "glm53-d3-mixed",
+     "label": "UD-IQ2_XXS + hot experts at IQ3_XXS",
+     "kind": "requant",
+     "source": {
+      "repo": "local build",
+      "author": "lab",
+      "url": null
+     },
+     "quant": {
+      "type": "UD-IQ2_XXS with IQ3_XXS overlay",
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": null,
+     "bytes_src": "11.8 GB overlay on the UD-IQ2_XXS file; total not recorded",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": null,
+     "speed": null,
+     "note": "artifact built, correctness read READY; KL arms not yet run"
+    },
+    {
+     "id": "glm53-reap50-gguf",
+     "label": "REAP-50 (144 of 288) GGUF",
+     "kind": "prune",
+     "source": {
+      "repo": "patrickbdevaney/GLM-5.3-Flash-REAP50-GGUF",
+      "author": "patrickbdevaney",
+      "url": "https://huggingface.co/patrickbdevaney/GLM-5.3-Flash-REAP50-GGUF"
+     },
+     "quant": {
+      "type": "IQ4_XS",
+      "bpw": 4.27
+     },
+     "prune": {
+      "fraction": 0.5,
+      "method": "REAP",
+      "experts_kept": 144,
+      "experts_total": 288
+     },
+     "total_bytes": 88048752032,
+     "bytes_src": "downloaded IQ4_XS file, sha256 matches the HF LFS oid at rev cc7c2b5e, 2026-11-16",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": {
+      "reference": "matched unpruned Q8_0 (an agent q8.kld, 64 x 512 tokens)",
+      "kl_generated": 0.3755,
+      "arg_values_earf": null,
+      "top1_generated": 0.865,
+      "path": "b70-rig/bench/results/glm-reap50-screen-2026-11-16/README.md",
+      "note": "KL on the reference corpus tokens (not generated tokens); p99 4.92, PPL 1.31x Q8"
+     },
+     "screen": {
+      "verdict": "FAIL (p2, p5, c1 all ran out of budget with no answer; partial screen of 3 items)",
+      "path": "b70-rig/bench/results/glm-reap50-screen-2026-11-16/README.md"
+     },
+     "speed": null,
+     "note": null
+    },
+    {
+     "id": "glm53-reap-250b-fp8",
+     "label": "REAP 228 of 288, FP8",
+     "kind": "prune",
+     "source": {
+      "repo": "OpenMOSE/GLM-5.3-Flash-REAP-250B-A18B",
+      "author": "OpenMOSE",
+      "url": "https://huggingface.co/OpenMOSE/GLM-5.3-Flash-REAP-250B-A18B"
+     },
+     "quant": {
+      "type": "FP8 block-wise",
+      "bpw": null
+     },
+     "prune": {
+      "fraction": 0.2083,
+      "method": "domain-aware REAP",
+      "experts_kept": 228,
+      "experts_total": 288
+     },
+     "total_bytes": 264901527858,
+     "bytes_src": "HF tree listing, verified 2026-11-16 (repo storage)",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": null,
+     "speed": null,
+     "note": null
+    },
+    {
+     "id": "glm53-maya-xs",
+     "label": "Maya-XS (Project Maya, 1.73 bits)",
+     "kind": "requant",
+     "source": {
+      "repo": "peasantsmith/GLM-5.3-Flash-Maya-GGUF",
+      "author": "peasantsmith",
+      "url": "https://huggingface.co/peasantsmith/GLM-5.3-Flash-Maya-GGUF/tree/6728cf78"
+     },
+     "quant": {
+      "type": "Maya-XS",
+      "bpw": 1.73
+     },
+     "prune": null,
+     "total_bytes": null,
+     "bytes_src": "73.4 GB in 2 shards (b70-rig/bench/results/glm53-snoopy-dedicated-box-2026-11-24/README.md:110, approximate: no tree listing summed)",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": null,
+     "speed": {
+      "tok_s": 29.91,
+      "metric": "decode tok/s, one pi agent, Maya 1.1.70 GLM engine",
+      "box": "snoopy RTX 3090 Ti + 16-thread CPU lane",
+      "path": "b70-rig/bench/results/glm53-snoopy-dedicated-box-2026-11-24/README.md",
+      "note": "4 agents 8.76 each (35.05 total) with --parallel 4"
+     },
+     "note": "served by Project Maya (engine maya) only: its pack sizes the VRAM expert pool itself"
+    }
+   ]
+  },
+  {
+   "id": "glm-other",
+   "name": "GLM other bases (Cerebras REAP releases, reference only)",
+   "path_model": null,
+   "rm_model": null,
+   "base": {
+    "name": "several",
+    "repo": null,
+    "experts": null
+   },
+   "variants": [
+    {
+     "id": "glm47f-reap-23b",
+     "label": "GLM-4.7-Flash REAP 48 of 64",
+     "kind": "prune",
+     "source": {
+      "repo": "cerebras/GLM-4.7-Flash-REAP-23B-A3B",
+      "author": "cerebras",
+      "url": "https://huggingface.co/cerebras/GLM-4.7-Flash-REAP-23B-A3B"
+     },
+     "quant": {
+      "type": "BF16",
+      "bpw": null
+     },
+     "prune": {
+      "fraction": 0.25,
+      "method": "REAP",
+      "experts_kept": 48,
+      "experts_total": 64
+     },
+     "total_bytes": 46013362570,
+     "bytes_src": "HF tree listing, verified 2026-11-16 (repo storage)",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": null,
+     "speed": null,
+     "note": null,
+     "base": "GLM-4.7-Flash"
+    },
+    {
+     "id": "glm45air-reap-82b",
+     "label": "GLM-4.5-Air REAP 96 of 128",
+     "kind": "prune",
+     "source": {
+      "repo": "cerebras/GLM-4.5-Air-REAP-82B-A12B",
+      "author": "cerebras",
+      "url": "https://huggingface.co/cerebras/GLM-4.5-Air-REAP-82B-A12B"
+     },
+     "quant": {
+      "type": "BF16",
+      "bpw": null
+     },
+     "prune": {
+      "fraction": 0.25,
+      "method": "REAP",
+      "experts_kept": 96,
+      "experts_total": 128
+     },
+     "total_bytes": 185635163188,
+     "bytes_src": "HF tree listing, verified 2026-11-16 (repo storage)",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": null,
+     "speed": null,
+     "note": null,
+     "base": "GLM-4.5-Air"
+    },
+    {
+     "id": "glm46-reap-218b",
+     "label": "GLM-4.6 REAP 96 of 160",
+     "kind": "prune",
+     "source": {
+      "repo": "cerebras/GLM-4.6-REAP-218B-A32B",
+      "author": "cerebras",
+      "url": "https://huggingface.co/cerebras/GLM-4.6-REAP-218B-A32B"
+     },
+     "quant": {
+      "type": "BF16",
+      "bpw": null
+     },
+     "prune": {
+      "fraction": 0.4,
+      "method": "REAP",
+      "experts_kept": 96,
+      "experts_total": 160
+     },
+     "total_bytes": 436789676100,
+     "bytes_src": "HF tree listing, verified 2026-11-16 (repo storage)",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": null,
+     "speed": null,
+     "note": null,
+     "base": "GLM-4.6"
+    }
+   ]
+  },
+  {
+   "id": "ds41",
+   "name": "DeepSeek V4.1 Flash",
+   "path_model": "ds41",
+   "rm_model": null,
+   "base": {
+    "name": "DeepSeek V4.1 Flash",
+    "repo": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+    "experts": 384
+   },
+   "variants": [
+    {
+     "id": "ds41-release",
+     "label": "release precision",
+     "kind": "quant",
+     "source": {
+      "repo": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+      "author": "deepseek-ai",
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017"
+     },
+     "quant": {
+      "type": "release (FP4/FP8 experts)",
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": 510750942072,
+     "bytes_src": "HF tree listing, verified 2026-11-16 (repo storage)",
+     "levers": [
+      "quant-release"
+     ],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": {
+      "reference": "itself",
+      "kl_generated": 0.0,
+      "arg_values_earf": 1.0,
+      "top1_generated": 1.0,
+      "path": "README.md#best-measured-result-per-model-2026-10-26"
+     },
+     "screen": null,
+     "speed": {
+      "tok_s": 12.69,
+      "metric": "decode tok/s, one request",
+      "box": "droopy RTX 6000 + DDR4 + PMem",
+      "path": "runs/runs.jsonl#droopy-v41-v41fs-ts1-0026",
+      "note": "ledger fastest phase 13.06; lassie 12.09 with the same experts"
+     },
+     "note": null
+    },
+    {
+     "id": "ds41-gsq-iq2xs",
+     "label": "GSQ-RCO IQ2_XS",
+     "kind": "requant",
+     "source": {
+      "repo": "ISTA-DASLab/DeepSeek-V4.1-Flash-1017-GSQ-RCO-GGUF",
+      "author": "ISTA-DASLab",
+      "url": "https://huggingface.co/ISTA-DASLab/DeepSeek-V4.1-Flash-1017-GSQ-RCO-GGUF"
+     },
+     "quant": {
+      "type": "GSQ-RCO IQ2_XS",
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": 155225898368,
+     "bytes_src": "HF tree listing, verified 2026-11-16; the engram tables are another 110.6 GB",
+     "levers": [
+      "quant-gsq-iq2xs"
+     ],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": {
+      "verdict": "13 of 15 agent tasks (no KL check)",
+      "path": "README.md#best-measured-result-per-model-2026-10-26"
+     },
+     "speed": {
+      "tok_s": 27.39,
+      "metric": "decode tok/s, one request",
+      "box": "snoopy RTX 3090 Ti + DDR5",
+      "path": "runs/runs.jsonl#snoopy-v41-gsq-iq2xs-strata-ramcopy-eval"
+     },
+     "note": null
+    },
+    {
+     "id": "ds41-gsq-iq2xxs",
+     "label": "GSQ-RCO IQ2_XXS",
+     "kind": "requant",
+     "source": {
+      "repo": "ISTA-DASLab/DeepSeek-V4.1-Flash-1017-GSQ-RCO-GGUF",
+      "author": "ISTA-DASLab",
+      "url": "https://huggingface.co/ISTA-DASLab/DeepSeek-V4.1-Flash-1017-GSQ-RCO-GGUF"
+     },
+     "quant": {
+      "type": "GSQ-RCO IQ2_XXS",
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": 138238967104,
+     "bytes_src": "HF tree listing, verified 2026-11-16",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": null,
+     "speed": null,
+     "note": null
+    },
+    {
+     "id": "ds41-ud-iq3xxs",
+     "label": "UD-IQ3_XXS",
+     "kind": "quant",
+     "source": {
+      "repo": "unsloth/DeepSeek-V4.1-Flash-1017-GGUF",
+      "author": "unsloth",
+      "url": "https://huggingface.co/unsloth/DeepSeek-V4.1-Flash-1017-GGUF"
+     },
+     "quant": {
+      "type": "UD-IQ3_XXS",
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": 394736596867,
+     "bytes_src": "HF tree listing, verified 2026-11-16",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": null,
+     "speed": null,
+     "note": null
+    },
+    {
+     "id": "ds41-ud-iq2xxs",
+     "label": "UD-IQ2_XXS",
+     "kind": "quant",
+     "source": {
+      "repo": "unsloth/DeepSeek-V4.1-Flash-1017-GGUF",
+      "author": "unsloth",
+      "url": "https://huggingface.co/unsloth/DeepSeek-V4.1-Flash-1017-GGUF"
+     },
+     "quant": {
+      "type": "UD-IQ2_XXS",
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": 300475464795,
+     "bytes_src": "HF tree listing, verified 2026-11-16",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": null,
+     "speed": null,
+     "note": null
+    },
+    {
+     "id": "ds41-reap-256e",
+     "label": "REAP 256 of 384 (FP8)",
+     "kind": "prune",
+     "source": {
+      "repo": "LibertAIDAI/DeepSeek-V4.1-Flash-REAP-256E",
+      "author": "LibertAIDAI",
+      "url": "https://huggingface.co/LibertAIDAI/DeepSeek-V4.1-Flash-REAP-256E"
+     },
+     "quant": {
+      "type": "FP8",
+      "bpw": null
+     },
+     "prune": {
+      "fraction": 0.3333,
+      "method": "REAP",
+      "experts_kept": 256,
+      "experts_total": 384
+     },
+     "total_bytes": 210908652399,
+     "bytes_src": "HF tree listing, verified 2026-11-16 (repo storage)",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": null,
+     "speed": null,
+     "note": null
+    },
+    {
+     "id": "ds41-maya-xs-v2",
+     "label": "Maya-XS v2 (Project Maya, IQ1_S experts)",
+     "kind": "requant",
+     "source": {
+      "repo": "peasantsmith/DeepSeek-V4.1-Flash-1017-Maya-GGUF",
+      "author": "peasantsmith",
+      "url": "https://huggingface.co/peasantsmith/DeepSeek-V4.1-Flash-1017-Maya-GGUF/tree/c33d87b8"
+     },
+     "quant": {
+      "type": "Maya-XS v2 (routed experts IQ1_S, rest IQ2_XXS / Q8_0)",
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": null,
+     "bytes_src": "116.8 GB of model shards + 161.3 GB of Engram tables (Q6_K) + 4.25 GB drafter (b70-rig/bench/results/ds41-maya-snoopy-2026-11-20/README.md:219)",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": null,
+     "speed": {
+      "tok_s": 31.23,
+      "metric": "decode tok/s, median over one pi agent's 33 requests, maya-ds4 1.1.70, no drafter",
+      "box": "snoopy RTX 3090 Ti + 16-thread CPU lane",
+      "path": "b70-rig/bench/results/ds41-maya-snoopy-2026-11-20/README.md",
+      "note": "droopy RTX 6000 + both sockets 13.51; the B70 + odie CPU lane port (DESIGN-CPULANE) is a forecast"
+     },
+     "note": "served by Project Maya (maya-ds4); the B70 CPU-lane nodes plan Maya's method on this pack in XeStrata"
+    }
+   ]
+  },
+  {
+   "id": "ds40",
+   "name": "DeepSeek V4.0 Flash",
+   "path_model": "ds40",
+   "rm_model": null,
+   "base": {
+    "name": "DeepSeek V4.0 Flash",
+    "repo": null,
+    "experts": null
+   },
+   "variants": [
+    {
+     "id": "ds40-as-served",
+     "label": "as served (quant not recorded)",
+     "kind": "quant",
+     "source": {
+      "repo": "not recorded",
+      "author": null,
+      "url": null
+     },
+     "quant": {
+      "type": null,
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": null,
+     "bytes_src": "not recorded",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": null,
+     "speed": {
+      "tok_s": 7.73,
+      "metric": "decode tok/s, one request",
+      "box": "lassie CPU + DSpark",
+      "path": "data/path-families.json#lassie-cpu"
+     },
+     "note": "the model was dropped on quality; the file was not kept in the path record"
+    }
+   ]
+  },
+  {
+   "id": "orn35",
+   "name": "Ornith-1.5-35B-A3B",
+   "path_model": "orn35",
+   "rm_model": null,
+   "base": {
+    "name": "Ornith-1.5-35B-A3B",
+    "repo": "ornith-ai/Ornith-1.5-35B-A3B",
+    "experts": 256
+   },
+   "variants": [
+    {
+     "id": "orn35-q4km",
+     "label": "Q4_K_M",
+     "kind": "quant",
+     "source": {
+      "repo": "ornith-ai/Ornith-1.5-35B-A3B-GGUF",
+      "author": "ornith-ai",
+      "url": "https://huggingface.co/ornith-ai/Ornith-1.5-35B-A3B-GGUF"
+     },
+     "quant": {
+      "type": "Q4_K_M",
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": 21713463040,
+     "bytes_src": "HF tree listing, verified 2026-11-16",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": {
+      "verdict": "code-review screen 1 of 2",
+      "path": "README.md#best-measured-result-per-model-2026-10-26"
+     },
+     "speed": {
+      "tok_s": 60.01,
+      "metric": "decode tok/s, one request",
+      "box": "lassie GTX 1080 Ti + MI25",
+      "path": "runs/runs.jsonl#lassie-orn35-q4km-o6"
+     },
+     "note": null
+    },
+    {
+     "id": "orn35-gptq-int4",
+     "label": "int4 as served on one B70 (vLLM)",
+     "kind": "quant",
+     "source": {
+      "repo": "not recorded",
+      "author": null,
+      "url": null
+     },
+     "quant": {
+      "type": "int4 (GPTQ/AutoRound)",
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": null,
+     "bytes_src": "not recorded",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": {
+      "verdict": "17 of 24 agent tasks",
+      "path": "README.md#best-measured-result-per-model-2026-10-26"
+     },
+     "speed": {
+      "tok_s": 296.64,
+      "metric": "decode tok/s, one request",
+      "box": "one Arc Pro B70",
+      "path": "runs/runs.jsonl#odie-orn35-int4-1xb70-vllm-xpu-dflash7-single-1125",
+      "note": "stock DFlash K=7 on vLLM 0.32.0+b70.7 (AR 140.88); 416.6 on snoopy's RTX 3090 Ti on vLLM nightly (runs/runs.jsonl#snoopy-orn35-int4-3090ti-vllm-win-1125); earlier best 198 with MTP 3"
+     },
+     "note": null
+    },
+    {
+     "id": "orn35-nvfp4",
+     "label": "NVFP4",
+     "kind": "quant",
+     "source": {
+      "repo": "ornith-ai/Ornith-1.5-35B-A3B-NVFP4",
+      "author": "ornith-ai",
+      "url": "https://huggingface.co/ornith-ai/Ornith-1.5-35B-A3B-NVFP4"
+     },
+     "quant": {
+      "type": "NVFP4",
+      "bpw": 4.5
+     },
+     "prune": null,
+     "total_bytes": null,
+     "bytes_src": "not read",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": null,
+     "speed": null,
+     "note": null
+    },
+    {
+     "id": "orn35-reap20",
+     "label": "REAP 205 of 256",
+     "kind": "prune",
+     "source": {
+      "repo": "oxfrug/Ornith-1.5-35B-A3B-REAP-20pct",
+      "author": "oxfrug",
+      "url": "https://huggingface.co/oxfrug/Ornith-1.5-35B-A3B-REAP-20pct"
+     },
+     "quant": {
+      "type": "BF16",
+      "bpw": null
+     },
+     "prune": {
+      "fraction": 0.1992,
+      "method": "REAP",
+      "experts_kept": 205,
+      "experts_total": 256
+     },
+     "total_bytes": 59073752862,
+     "bytes_src": "HF tree listing, verified 2026-11-16 (repo storage)",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": null,
+     "speed": null,
+     "note": null
+    },
+    {
+     "id": "orn35-reap50-q4km",
+     "label": "REAP-50 (128 of 256) Q4_K_M",
+     "kind": "prune",
+     "source": {
+      "repo": "Ttimms/Ornith-1.5-35B-A3B-REAP-50-GGUF",
+      "author": "Ttimms",
+      "url": "https://huggingface.co/Ttimms/Ornith-1.5-35B-A3B-REAP-50-GGUF"
+     },
+     "quant": {
+      "type": "Q4_K_M",
+      "bpw": null
+     },
+     "prune": {
+      "fraction": 0.5,
+      "method": "REAP",
+      "experts_kept": 128,
+      "experts_total": 256
+     },
+     "total_bytes": 11373057600,
+     "bytes_src": "HF tree listing, verified 2026-11-16",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": null,
+     "speed": null,
+     "note": null
+    },
+    {
+     "id": "orn35-q2kl-bartowski",
+     "label": "Q2_K_L (bartowski)",
+     "kind": "quant",
+     "source": {
+      "repo": "bartowski/Ornith-1.5-35B-A3B-GGUF",
+      "author": "bartowski",
+      "url": "https://huggingface.co/bartowski/Ornith-1.5-35B-A3B-GGUF"
+     },
+     "quant": {
+      "type": "Q2_K_L",
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": 13582419616,
+     "bytes_src": "HF tree listing, verified 2026-11-26 (sha256 5680ed38b8dae06fec018e22d2b5bd7f2fdcd8e48de6c73c48c9e62d3447f0dc)",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": {
+      "verdict": "chat role eval 8.72 thinking on (exact 12/12, honesty fails 0/11)",
+      "path": "b70-rig/bench/results/ornith-mi25-assistant-2026-11-26/README.md"
+     },
+     "speed": {
+      "tok_s": 58.27,
+      "metric": "decode tok/s, one request (llama-bench tg128)",
+      "box": "lassie MI25 alone",
+      "path": "runs/runs.jsonl#lassie-orn35-q2kl-mi25-vk-assistant-1126"
+     },
+     "note": "whole on a 16 GB card with ~3 GB free; Q8_0 embed and output"
+    },
+    {
+     "id": "orn35-mix3-homelab",
+     "label": "mix3 (homelab, Q3_K down / Q2_K gate-up / Q5_K attention)",
+     "kind": "quant",
+     "source": {
+      "repo": "local: requantized from bartowski/Ornith-1.5-35B-A3B-GGUF Q8_0 with bartowski's imatrix",
+      "author": "homelab",
+      "url": "https://huggingface.co/bartowski/Ornith-1.5-35B-A3B-GGUF"
+     },
+     "quant": {
+      "type": "mixed K-quant (Q2_K base)",
+      "bpw": 3.12
+     },
+     "prune": null,
+     "total_bytes": 13875799744,
+     "bytes_src": "odie bulk master, 2026-11-26 (sha256 7de31b7fc21c2678dfadd2d1cb64a665d3e64e5c29cf11a2bc7cef59ac58f5c2); recipe b70-rig/bench/results/ornith-mi25-mixed3bit-2026-11-26/tensor-types.txt",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": {
+      "verdict": "chat role eval 9.13 thinking on (repeat pass 9.10; exact 12/12, honesty fails 0/11)",
+      "path": "b70-rig/bench/results/ornith-mi25-mixed3bit-2026-11-26/README.md"
+     },
+     "speed": {
+      "tok_s": 53.13,
+      "metric": "decode tok/s, one request (llama-bench tg128)",
+      "box": "lassie MI25 alone",
+      "path": "runs/runs.jsonl#lassie-orn35-mix3-mi25-vk-1126"
+     },
+     "note": "whole on a 16 GB card with ~2 GiB free at 8 x 10,240; token_embd Q4_K stays in host RAM. Teacher-forced KLD vs bartowski Q8_0 on Ornith chat text (not kl_generated): 0.145 (Q2_K_L 0.237), top-1 86.6 % (82.5 %), out/kl-*.log in the src dir"
+    },
+    {
+     "id": "orn35-mix3b-homelab",
+     "label": "mix3b (homelab, mix3 + Q3_K gate/up on layers 0-4 and 35-39)",
+     "kind": "quant",
+     "source": {
+      "repo": "local: requantized from bartowski/Ornith-1.5-35B-A3B-GGUF Q8_0 with bartowski's imatrix",
+      "author": "homelab",
+      "url": "https://huggingface.co/bartowski/Ornith-1.5-35B-A3B-GGUF"
+     },
+     "quant": {
+      "type": "mixed K-quant (Q2_K base)",
+      "bpw": 3.22
+     },
+     "prune": null,
+     "total_bytes": 14312007360,
+     "bytes_src": "odie bulk master, 2026-11-26 (sha256 744495440db95ad20aa0dc146ce46cdd8630f0b3fc6998d623685dfe4eaa7463); recipe b70-rig/bench/results/ornith-mi25-mix3b-2026-11-26/tensor-types.txt",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": {
+      "verdict": "chat role eval 8.98 thinking on (paired fresh pass 9.05 vs mix3 9.12; exact 12/12, honesty fails 0/11): no gain over mix3",
+      "path": "b70-rig/bench/results/ornith-mi25-mix3b-2026-11-26/README.md"
+     },
+     "speed": {
+      "tok_s": 52.97,
+      "metric": "decode tok/s, one request (llama-bench tg128)",
+      "box": "lassie MI25 alone",
+      "path": "runs/runs.jsonl#lassie-orn35-mix3b-mi25-vk-1126"
+     },
+     "note": "whole on a 16 GB card with 1.7 GiB free at 8 x 10,240; KLD vs bartowski Q8_0 on Ornith chat text 0.1325 (mix3 0.1451), top-1 86.8 % (86.6 %); kept as the measured step, mix3 stays the MI25 file"
+    }
+   ]
+  },
+  {
+   "id": "orn122",
+   "name": "Ornith-1.5-122B-A10B",
+   "path_model": "orn122",
+   "rm_model": null,
+   "base": {
+    "name": "Ornith-1.5-122B-A10B",
+    "repo": "ornith-ai/Ornith-1.5-122B",
+    "experts": null
+   },
+   "variants": [
+    {
+     "id": "orn122-q4km",
+     "label": "Q4_K_M",
+     "kind": "quant",
+     "source": {
+      "repo": "ornith-ai/Ornith-1.5-122B-GGUF",
+      "author": "ornith-ai",
+      "url": "https://huggingface.co/ornith-ai/Ornith-1.5-122B-GGUF"
+     },
+     "quant": {
+      "type": "Q4_K_M",
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": 75843911648,
+     "bytes_src": "HF tree listing, verified 2026-11-16",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": {
+      "verdict": "both planted defects found",
+      "path": "README.md#best-measured-result-per-model-2026-10-26"
+     },
+     "speed": {
+      "tok_s": 31.6,
+      "metric": "decode tok/s, one request, with MTP",
+      "box": "droopy RTX 6000 + DDR4",
+      "path": "runs/runs.jsonl#droopy-orn122-orn122-r0g9-1557"
+     },
+     "note": null
+    },
+    {
+     "id": "orn122-iq3xxs",
+     "label": "about 3-bit requant (IQ3_XXS), every expert in VRAM",
+     "kind": "requant",
+     "source": {
+      "repo": "local build",
+      "author": "lab",
+      "url": null
+     },
+     "quant": {
+      "type": "IQ3_XXS",
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": null,
+     "bytes_src": "not recorded",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": null,
+     "speed": {
+      "tok_s": 46.1,
+      "metric": "decode tok/s, one request",
+      "box": "odie 2x B70",
+      "path": "b70-rig/bench/results/sycl-launch-bound-2026-11-15/README.md",
+      "note": "directional: the box was not quiet; quality against Q4_K_M unmeasured"
+     },
+     "note": null
+    },
+    {
+     "id": "orn122-q8_0",
+     "label": "Q8_0",
+     "kind": "quant",
+     "source": {
+      "repo": "ornith-ai/Ornith-1.5-122B-GGUF",
+      "author": "ornith-ai",
+      "url": "https://huggingface.co/ornith-ai/Ornith-1.5-122B-GGUF"
+     },
+     "quant": {
+      "type": "Q8_0",
+      "bpw": 8.5
+     },
+     "prune": null,
+     "total_bytes": 132555710048,
+     "bytes_src": "HF tree listing, verified 2026-11-16",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": null,
+     "speed": null,
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": "flint",
+   "name": "Flint",
+   "path_model": "flint",
+   "rm_model": null,
+   "base": {
+    "name": "Flint",
+    "repo": "RecursiveSI/flint",
+    "experts": null
+   },
+   "variants": [
+    {
+     "id": "flint-ud-q3kxl",
+     "label": "UD-Q3_K_XL",
+     "kind": "quant",
+     "source": {
+      "repo": "unsloth/flint-GGUF",
+      "author": "unsloth",
+      "url": "https://huggingface.co/unsloth/flint-GGUF"
+     },
+     "quant": {
+      "type": "UD-Q3_K_XL",
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": 18494977472,
+     "bytes_src": "HF tree listing, verified 2026-11-16",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": null,
+     "speed": {
+      "tok_s": 148.9,
+      "metric": "decode tok/s, one request",
+      "box": "3090 Ti",
+      "path": "data/path-families.json#flint-3090",
+      "note": "speed only, no agent eval"
+     },
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": "q27",
+   "name": "Qwen3.8-27B",
+   "path_model": "q27",
+   "rm_model": null,
+   "base": {
+    "name": "Qwen3.8-27B",
+    "repo": null,
+    "experts": null
+   },
+   "variants": [
+    {
+     "id": "q27-as-served",
+     "label": "as served on vLLM CUDA (quant not recorded)",
+     "kind": "quant",
+     "source": {
+      "repo": "not recorded",
+      "author": null,
+      "url": null
+     },
+     "quant": {
+      "type": null,
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": null,
+     "bytes_src": "not recorded",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": {
+      "verdict": "22 of 24 battery; weak on real work",
+      "path": "data/path-families.json#q27-cuda"
+     },
+     "speed": {
+      "tok_s": 104.0,
+      "metric": "decode tok/s, one request",
+      "box": "3090 Ti",
+      "path": "data/path-families.json#q27-cuda",
+      "note": "103-105"
+     },
+     "note": null
+    },
+    {
+     "id": "q27-exl3-4bpw",
+     "label": "EXL3 4.00 bpw (turboderp)",
+     "kind": "requant",
+     "source": {
+      "repo": "turboderp/Qwen3.8-27B-exl3",
+      "author": "turboderp",
+      "url": "https://huggingface.co/turboderp/Qwen3.8-27B-exl3/tree/113cf7ab"
+     },
+     "quant": {
+      "type": "EXL3",
+      "bpw": 4.0
+     },
+     "prune": null,
+     "total_bytes": null,
+     "bytes_src": "not summed; 13.18 GB read a verify step (b70-rig/bench/results/trellis-serve-b70-screen-2026-11-24/README.md:7)",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": {
+      "verdict": "pi-style tool calls 3/3 (no planted-defect screen)",
+      "path": "b70-rig/bench/results/trellis-serve-b70-screen-2026-11-24/README.md"
+     },
+     "speed": {
+      "tok_s": 44.43,
+      "metric": "decode tok/s, one stream, median of 3, MTP k=3, trellis-serve exl3xpu",
+      "box": "odie 1x B70",
+      "path": "runs/runs.jsonl#odie-q27-exl3-4bpw-b70-trellis-c1-1124",
+      "note": "maker 91.2; 16 x 2k 342 best 30 s"
+     },
+     "note": null
+    },
+    {
+     "id": "q27-lora-per-request",
+     "label": "harness-hub pi / opencode LoRA adapters (r 32), per-request on a 4-bit GGUF",
+     "kind": "finetune",
+     "source": {
+      "repo": "harness-hub/Qwen3.8-27B-pi-adapted-GGUF",
+      "author": "harness-hub",
+      "url": "https://huggingface.co/harness-hub/Qwen3.8-27B-pi-adapted-GGUF"
+     },
+     "quant": {
+      "type": "base UD-Q4_K_XL (3090 Ti) / UD-IQ4_XS (RTX 6000) + F16 LoRA",
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": null,
+     "bytes_src": "adapter sizes not recorded (b70-rig/bench/results/qwen27-harness-adapters-2026-11-18/fetch.sh: harness-hub/Qwen3.8-27B-{pi,opencode}-adapted-GGUF)",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": {
+      "verdict": "one question an arm: base FAIL, pi adapter PASS, opencode adapter FAIL; pi harness 8 / 8 / 8 of 10 (base, pi, opencode)",
+      "path": "b70-rig/bench/results/qwen27-harness-adapters-2026-11-18/README.md"
+     },
+     "speed": {
+      "tok_s": 20.9,
+      "metric": "decode tok/s per stream, 8 pi agents at once, per-request LoRA",
+      "box": "3090 Ti",
+      "path": "b70-rig/bench/results/qwen27-harness-adapters-2026-11-18/README.md",
+      "note": "per-request LoRA costs 11-13 % decode against the base arm"
+     },
+     "note": "two adapters on one base: the opencode adapter is harness-hub/Qwen3.8-27B-opencode-adapted-GGUF"
+    }
+   ]
+  },
+  {
+   "id": "q36",
+   "name": "Qwen3.6-35B-A3B",
+   "path_model": "q36",
+   "rm_model": null,
+   "base": {
+    "name": "Qwen3.6-35B-A3B",
+    "repo": null,
+    "experts": null
+   },
+   "variants": [
+    {
+     "id": "q36-as-served",
+     "label": "as served on one B70 (quant not recorded)",
+     "kind": "quant",
+     "source": {
+      "repo": "not recorded",
+      "author": null,
+      "url": null
+     },
+     "quant": {
+      "type": null,
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": null,
+     "bytes_src": "not recorded",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": {
+      "verdict": "13-15 of 24 agent tasks: replaced",
+      "path": "data/path-families.json#q36-b70"
+     },
+     "speed": {
+      "tok_s": 186.0,
+      "metric": "decode tok/s, one request",
+      "box": "one Arc Pro B70",
+      "path": "data/path-families.json#q36-b70",
+      "note": "183-190 with MTP 3"
+     },
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": "bonsai",
+   "name": "Ternary Bonsai 2 27B",
+   "path_model": "bonsai",
+   "rm_model": null,
+   "base": {
+    "name": "Ternary Bonsai 2 27B",
+    "repo": null,
+    "experts": null
+   },
+   "variants": [
+    {
+     "id": "bonsai-ptq1_0",
+     "label": "PTQ1_0 ternary",
+     "kind": "quant",
+     "source": {
+      "repo": "not recorded",
+      "author": null,
+      "url": null
+     },
+     "quant": {
+      "type": "PTQ1_0",
+      "bpw": 1.58
+     },
+     "prune": null,
+     "total_bytes": null,
+     "bytes_src": "not recorded",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": {
+      "verdict": "17-18 of 24 agent tasks",
+      "path": "data/path-families.json#bonsai-b70"
+     },
+     "speed": {
+      "tok_s": 71.6,
+      "metric": "decode tok/s, one request",
+      "box": "one Arc Pro B70",
+      "path": "data/path-families.json#bonsai-b70",
+      "note": "MTP 2"
+     },
+     "note": null
+    },
+    {
+     "id": "bonsai25-ptq1_0-mtp",
+     "label": "Bonsai 2.5 PTQ1_0 ternary + MTP head",
+     "kind": "quant",
+     "source": {
+      "repo": "prism-ml/Ternary-Bonsai-2.5-27B-GGUF",
+      "author": "prism-ml",
+      "url": "https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF"
+     },
+     "quant": {
+      "type": "PTQ1_0",
+      "bpw": 1.58
+     },
+     "prune": null,
+     "total_bytes": 6232818944,
+     "bytes_src": "lab notes:13 (the GGUF as downloaded)",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": null,
+     "speed": {
+      "tok_s": 78.55,
+      "metric": "decode tok/s, one request",
+      "box": "one Arc Pro B70",
+      "path": "runs/runs.jsonl#odie-bonsai25-ptq10mtp-1xb70-prism-sycl-server-mtp2-1125",
+      "note": "MTP 2, short prompt, rep 2 (rep 1 68.88; 76.85 after 28k)"
+     },
+     "note": "Ternary Bonsai 2.5: a newer release of the same ternary Qwen3.8-27B line"
+    }
+   ]
+  },
+  {
+   "id": "memorilla",
+   "name": "Memorilla (latent memory tokens on Qwen3-8B)",
+   "path_model": "memorilla",
+   "rm_model": null,
+   "base": {
+    "name": "Qwen3-8B, frozen, plus a 194 M-parameter memory module",
+    "repo": "Qwen/Qwen3-8B",
+    "experts": null
+   },
+   "variants": [
+    {
+     "id": "memorilla-qwen3-8b-stage3",
+     "label": "released stage3 module, float16 base",
+     "kind": "finetune",
+     "source": {
+      "repo": "memorilla/Memorilla-Qwen3-8B",
+      "author": "memorilla",
+      "url": "https://huggingface.co/memorilla/Memorilla-Qwen3-8B"
+     },
+     "quant": {
+      "type": "F16",
+      "bpw": 16
+     },
+     "prune": null,
+     "total_bytes": 388258057,
+     "bytes_src": "the stage3 memory.pt alone (HF tree listing, 2026-11-17); the frozen base is 15.27 GiB and the encoder Qwen3-Embedding-4B 7.5 GiB",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": {
+      "verdict": "0 of 40 questions on the lab's own documents (top-5 retrieval 34 of 40); FactKG 84.0 % on 200 rows (paper 84.33 %)",
+      "path": "b70-rig/bench/results/memorilla-screen-2026-11-17/README.md"
+     },
+     "speed": {
+      "tok_s": 27.8,
+      "metric": "decode tok/s, one request",
+      "box": "Quadro RTX 6000",
+      "path": "b70-rig/bench/results/memorilla-screen-2026-11-17/README.md",
+      "note": "vLLM 0.9.1 older engine, float16; a 76-token prompt answers in 1.23 s against 8.30 s for a 17.5k-token re-read"
+     },
+     "note": "a memory module, not a quant: 16 soft tokens written into the frozen base model's input embeddings"
+    }
+   ]
+  },
+  {
+   "id": "lfm25",
+   "name": "LFM2.5-24B-A2B",
+   "path_model": "lfm25",
+   "rm_model": "lfm25",
+   "base": {
+    "name": "LFM2.5-24B-A2B",
+    "repo": "LiquidAI/LFM2.5-24B-A2B",
+    "experts": 64
+   },
+   "variants": [
+    {
+     "id": "lfm25-q4km",
+     "label": "Q4_K_M (LiquidAI GGUF; the pi-v2 merge requantized the same way)",
+     "kind": "quant",
+     "source": {
+      "repo": "LiquidAI/LFM2.5-24B-A2B-GGUF",
+      "author": "LiquidAI",
+      "url": "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B-GGUF"
+     },
+     "quant": {
+      "type": "Q4_K_M",
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": null,
+     "bytes_src": "13.52 GiB file (b70-rig/bench/results/lfm25-harness-adapters-2026-11-19/README.md:47)",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": {
+      "verdict": "FAIL: planted-defect screen 0 of 4 PASS (1 FAIL at temperature 0.8; FAIL, PARTIAL, PARTIAL at the card sampler)",
+      "path": "b70-rig/bench/results/lfm25-harness-adapters-2026-11-19/README.md"
+     },
+     "speed": {
+      "tok_s": 141.7,
+      "metric": "decode tok/s, fixed 4,015-token request then 256 tokens, 3 requests",
+      "box": "Quadro RTX 6000",
+      "path": "runs/runs.jsonl#droopy-lfm25-q4km-rtx6000-fixed-request-1119"
+     },
+     "note": "the merged harness-hub/LFM2.5-24B-A2B-pi-v2 Q4_K_M differs from this file in exactly the adapter's 106 of 428 tensors"
+    }
+   ]
+  },
+  {
+   "id": "inkling2mini",
+   "name": "Inkling 2 Mini",
+   "path_model": "inkling2mini",
+   "rm_model": null,
+   "base": {
+    "name": "Inkling 2 Mini",
+    "repo": "thinkingmachines/Inkling-2-Mini",
+    "experts": 128
+   },
+   "variants": [
+    {
+     "id": "inkling2-mini-nvfp4",
+     "label": "the makers' NVFP4 / MXFP8 checkpoint (rev ed40e7da)",
+     "kind": "quant",
+     "source": {
+      "repo": "thinkingmachines/Inkling-2-Mini",
+      "author": "thinkingmachines",
+      "url": "https://huggingface.co/thinkingmachines/Inkling-2-Mini"
+     },
+     "quant": {
+      "type": "NVFP4 / MXFP8",
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": null,
+     "bytes_src": "not summed from the tree listing; about 19.5 GB on a card (b70-rig/bench/results/inkling-droopy-replica-2026-11-25/README.md:48)",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": null,
+     "speed": {
+      "tok_s": 71.61,
+      "metric": "decode tok/s, one stream, DSpark k=7, vLLM XPU with the cookbook Apply 2-5",
+      "box": "Arc Pro B70",
+      "path": "data/path-families.json#ink-b70-vllm-xpu-apply2345-1125"
+     },
+     "note": "served on vLLM XPU (B70) and atlas-ingine (sm_75); vLLM CUDA has no sm_75 weight path for it"
+    },
+    {
+     "id": "inkling2-mini-nvfp4-l2023",
+     "label": "the makers' NVFP4 / MXFP8 checkpoint (rev ed40e7da) with the layer 20-23 experts re-quantized MXFP8 -> NVFP4 here (requant.py)",
+     "kind": "requant",
+     "source": {
+      "repo": "local: re-quantized from thinkingmachines/Inkling-2-Mini rev ed40e7da (the 16 expert tensors of layers 20-23 only)",
+      "author": "homelab",
+      "url": "https://huggingface.co/thinkingmachines/Inkling-2-Mini"
+     },
+     "quant": {
+      "type": "NVFP4 experts in every layer (20-23 re-quantized from MXFP8), the rest as shipped",
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": 17614995536,
+     "bytes_src": "b70-rig/bench/results/inkling2mini-n16-requant-3090ti-2026-11-27/out/requant.json (bytes_dst; the original 19,526,019,168 B; the other 1,228 tensors byte-identical, out/verify_copy.json)",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": {
+      "reference": "the makers' checkpoint rev ed40e7da, teacher-forced on its own greedy tokens (12 prompts x 256, DSpark off, vLLM CUDA on the 3090 Ti)",
+      "kl_generated": null,
+      "arg_values_earf": null,
+      "top1_generated": 0.9834,
+      "path": "b70-rig/bench/results/inkling2mini-n16-requant-3090ti-2026-11-27/README.md",
+      "note": "the original against itself 0.9844 (decode vs prefill numerics); the reference token in the top-5 at 100 %; mean |logprob difference| 0.009 nats"
+     },
+     "screen": null,
+     "speed": {
+      "tok_s": 75.96,
+      "metric": "per-reply decode median tok/s, 16 real pi agents on coding-bag v1 (231.1 server tok/s), DSpark k=7 at 512 batched tokens, vLLM nightly CUDA + sm_86 patch",
+      "box": "3090 Ti",
+      "path": "data/path-families.json#ink-n16-requant-3090ti-1127",
+      "note": "not a one-stream number; on 2x B70 (Lever #1, 2xN16) 561.2 server tok/s, 27.7 per-reply median (runs/runs.jsonl#odie-inkling2mini-l2023nvfp4-2xb70-vllm-codingbag-2xn16-lever1-1127)"
+     },
+     "note": "made 11-27 to free 1.8 GiB of weights for KV on 24 GB cards: DSpark k=7 fits on the 3090 Ti only with it"
+    },
+    {
+     "id": "inkling2-mini-q8_0",
+     "label": "Q8_0 GGUF (AtomicChat)",
+     "kind": "quant",
+     "source": {
+      "repo": "AtomicChat/Inkling-2-Mini-GGUF",
+      "author": "AtomicChat",
+      "url": "https://huggingface.co/AtomicChat/Inkling-2-Mini-GGUF"
+     },
+     "quant": {
+      "type": "Q8_0",
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": 27736934144,
+     "bytes_src": "b70-rig/bench/results/inkling2mini-loopcd-q8-b70-2026-11-26/README.md (Weights: odie /mnt/bulk/models/Inkling-2-Mini-GGUF/Inkling-2-Mini-Q8_0.gguf; the 23,973,056,512 B in its PREDICTION.json was read mid-download)",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": null,
+     "speed": {
+      "tok_s": 23.65,
+      "metric": "decode tok/s, one slot, default effort, 3 hard LiveCodeBench problems x 4,096 tokens, unpatched llama.cpp SYCL e58e0c7f7",
+      "box": "Arc Pro B70",
+      "path": "b70-rig/bench/results/inkling2mini-loopcd-q8-b70-2026-11-26/README.md",
+      "note": "LoopCD-patched 19.46 (17.7 % cost); between-pass drift x1.12 on the unpatched build"
+     },
+     "note": "the LoopCD fair-retest weights; its quality arms were interrupted by the 11-26 odie lockup (AA-Omniscience 43 of 200, LiveCodeBench hard 0 of 47), so no screen"
+    },
+    {
+     "id": "inkling2-mini-iq4nl",
+     "label": "IQ4_NL GGUF (ggml-org)",
+     "kind": "quant",
+     "source": {
+      "repo": "ggml-org/Inkling-2-Mini-GGUF",
+      "author": "ggml-org",
+      "url": "https://huggingface.co/ggml-org/Inkling-2-Mini-GGUF"
+     },
+     "quant": {
+      "type": "IQ4_NL",
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": 17627940768,
+     "bytes_src": "b70-rig/bench/results/inkling2mini-3090ti-calibration-2026-11-22/README.md:104 (the file on snoopy, copied to odie)",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": {
+      "verdict": "planted-defect 5/5 (B70 SYCL one at a time; RTX 6000 CUDA all five at once)",
+      "path": "b70-rig/bench/results/inkling-droopy-replica-2026-11-25/README.md"
+     },
+     "speed": {
+      "tok_s": 62.86,
+      "metric": "decode tok/s, one stream (tg128), llama.cpp CUDA e58e0c7f7",
+      "box": "3090 Ti",
+      "path": "data/path-families.json#inkling2mini-3090ti-calibration-1122"
+     },
+     "note": null
+    },
+    {
+     "id": "inkling2-mini-ud-q4kxl",
+     "label": "UD-Q4_K_XL GGUF (unsloth), pre-mainline layout (Old_Support/): NVFP4 experts for layers 0-19, Q8_0 for 20-23",
+     "kind": "quant",
+     "source": {
+      "repo": "unsloth/Inkling-2-Mini-GGUF",
+      "author": "unsloth",
+      "url": "https://huggingface.co/unsloth/Inkling-2-Mini-GGUF"
+     },
+     "quant": {
+      "type": "UD-Q4_K_XL",
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": 17629759456,
+     "bytes_src": "b70-rig/bench/results/inkling2mini-maya-3090ti-2026-11-26/README.md (Old_Support/Inkling-2-Mini-UD-Q4_K_XL.gguf_file, sha256 e62d463c...; the top-level file is the mainline layout, 17,629,760,736 B)",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": {
+      "verdict": "r1-screen-repeat PASS (maya-ik2, FP8 KV, temperature 1.0)",
+      "path": "b70-rig/bench/results/inkling2mini-maya-3090ti-2026-11-26/README.md"
+     },
+     "speed": {
+      "tok_s": 140.32,
+      "metric": "decode tok/s, one stream, 400 tokens after a cold 47-token prompt, maya-ik2 27daec5e60 FP8 KV",
+      "box": "3090 Ti",
+      "path": "data/path-families.json#ink-maya-3090ti-1126"
+     },
+     "note": "maya-ik2 reads only this layout (unsloth moved it to Old_Support/ on 11-23); llama.cpp reads the top-level mainline file"
+    },
+    {
+     "id": "inkling2-mini-strata-sq20",
+     "label": "Strata SQ-20 pack (SF4 + MX8, DSpark drafter embedded)",
+     "kind": "requant",
+     "source": {
+      "repo": "strata-engine/Inkling-2-Mini-Strata",
+      "author": "strata-engine",
+      "url": "https://huggingface.co/strata-engine/Inkling-2-Mini-Strata"
+     },
+     "quant": {
+      "type": "SQ-20 (SF4 + MX8)",
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": 19346685952,
+     "bytes_src": "b70-rig/bench/results/strata-inkling-b70-2026-11-22/README.md:81 (sha256 checked against the HF SHA256SUMS.txt)",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": null,
+     "speed": {
+      "tok_s": 90.5,
+      "metric": "decode tok/s, one stream, 2k prompt, DSpark on, strata-inkling 0.1.65",
+      "box": "3090 Ti",
+      "path": "b70-rig/bench/results/strata-inkling-b70-2026-11-22/README.md",
+      "note": "73.0 plain; one B70 26.5 with DSpark on or off"
+     },
+     "note": "the maker's \"bit-exact lossless\" repack of the NVFP4 original; served by Strata only"
+    },
+    {
+     "id": "inkling2-mini-ad-iq1m",
+     "label": "AtomicChat AD-IQ1_M",
+     "kind": "requant",
+     "source": {
+      "repo": "AtomicChat/Inkling-2-Mini-GGUF",
+      "author": "AtomicChat",
+      "url": "https://huggingface.co/AtomicChat/Inkling-2-Mini-GGUF/tree/309509848b"
+     },
+     "quant": {
+      "type": "AD-IQ1_M",
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": 7263669856,
+     "bytes_src": "the ledger rows lassie-inkling2mini-ad-iq1m-*-atomic-engine-1124 (recipe.quant)",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": null,
+     "speed": {
+      "tok_s": 24.02,
+      "metric": "decode tok/s, llama-bench tg128, Atomic Engine e110381 CUDA, plain",
+      "box": "GTX 1080 Ti",
+      "path": "runs/runs.jsonl#lassie-inkling2mini-ad-iq1m-1080ti-atomic-engine-1124",
+      "note": "not screened: slower than AD-IQ2_M on every card (b70-rig/bench/results/inkling2mini-atomic-engine-2026-11-24/README.md:87)"
+     },
+     "note": null
+    },
+    {
+     "id": "inkling2-mini-ad-iq2m",
+     "label": "AtomicChat AD-IQ2_M",
+     "kind": "requant",
+     "source": {
+      "repo": "AtomicChat/Inkling-2-Mini-GGUF",
+      "author": "AtomicChat",
+      "url": "https://huggingface.co/AtomicChat/Inkling-2-Mini-GGUF/tree/309509848b"
+     },
+     "quant": {
+      "type": "AD-IQ2_M",
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": 8665091680,
+     "bytes_src": "the ledger rows *-inkling2mini-ad-iq2m-*-atomic-engine-1124 (recipe.quant)",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": {
+      "verdict": "p3 planted defect: greedy NO-ANSWER (loops); the GGUF sampling finds the key, no final answer at the 24k cap",
+      "path": "b70-rig/bench/results/inkling2mini-atomic-engine-2026-11-24/README.md"
+     },
+     "speed": {
+      "tok_s": 27.26,
+      "metric": "decode tok/s, llama-bench tg128, Atomic Engine e110381 CUDA, plain",
+      "box": "GTX 1080 Ti",
+      "path": "runs/runs.jsonl#lassie-inkling2mini-ad-iq2m-1080ti-atomic-engine-1124",
+      "note": "42.3 with DSpark 3; MI25 20.45 and one B70 20.43 with the SCALE patches"
+     },
+     "note": null
+    },
+    {
+     "id": "inkling2-mini-ad-iq3s",
+     "label": "AtomicChat AD-IQ3_S",
+     "kind": "requant",
+     "source": {
+      "repo": "AtomicChat/Inkling-2-Mini-GGUF",
+      "author": "AtomicChat",
+      "url": "https://huggingface.co/AtomicChat/Inkling-2-Mini-GGUF/tree/309509848b"
+     },
+     "quant": {
+      "type": "AD-IQ3_S",
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": 13340510176,
+     "bytes_src": "the ledger rows lassie-inkling2mini-ad-iq3s-mi25-*-atomic-engine-* (recipe.quant)",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": null,
+     "speed": {
+      "tok_s": 19.66,
+      "metric": "decode tok/s, llama-bench tg128, Atomic Engine e110381 Vulkan + the strided SCALE patch",
+      "box": "MI25",
+      "path": "runs/runs.jsonl#lassie-inkling2mini-ad-iq3s-mi25-atomic-engine-scale-1124",
+      "note": "np 8 replica 11.41 cold / 15.38 warm, thermally bound (11-26)"
+     },
+     "note": "quality unknown: the 11-26 screen gate (np 8 warm >= 30) closed before the screen"
+    },
+    {
+     "id": "inkling2-mini-ad-iq3xxs",
+     "label": "AtomicChat AD-IQ3_XXS",
+     "kind": "requant",
+     "source": {
+      "repo": "AtomicChat/Inkling-2-Mini-GGUF",
+      "author": "AtomicChat",
+      "url": "https://huggingface.co/AtomicChat/Inkling-2-Mini-GGUF"
+     },
+     "quant": {
+      "type": "AD-IQ3_XXS (IQ3_XXS ffn_gate_up_exps, IQ4_NL ffn_down_exps, Q8_0 attention)",
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": 12576098272,
+     "bytes_src": "GGUF header (HF range read) and the lassie copy, sha256 4c064620...",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": {
+      "verdict": "chat role eval 9.17 reasoning high (paired pass 9.03 vs mix3 8.97; crypto 9.1 vs mix3 7.8; exact 12/12, honesty fails 0/11)",
+      "path": "b70-rig/bench/results/inkling2mini-mi25-role-eval-2026-11-26/README.md"
+     },
+     "speed": {
+      "tok_s": 21.83,
+      "metric": "decode tok/s, llama-bench tg128, llama.cpp fa9f928 Vulkan",
+      "box": "MI25",
+      "path": "runs/runs.jsonl#lassie-inkling2mini-ad-iq3xxs-mi25-vk-fa9f928-role-1126",
+      "note": "Atomic Engine + SCALE patch 20.91 on the same card; np 8 server 12.5 cold / 17.7 warm, thermally bound"
+     },
+     "note": "the largest Inkling file with >= 1 GiB free at 8 x 10,240 on 16 GB (1,129 MiB measured); loads on mainline llama.cpp unchanged (no NVFP4 .scale tensors)"
+    },
+    {
+     "id": "inkling2-mini-gsq-rco-iq3s",
+     "label": "ISTA-DASLab GSQ-RCO IQ3_S",
+     "kind": "quant",
+     "source": {
+      "repo": "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF",
+      "author": "ISTA-DASLab",
+      "url": "https://huggingface.co/ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF"
+     },
+     "quant": {
+      "type": "GSQ-RCO IQ3_S (per-tensor RCO allocation, tensor-allocation/*.rco-allocation.txt; BF16 token embedding)",
+      "bpw": 3.5
+     },
+     "prune": null,
+     "total_bytes": 11425259648,
+     "bytes_src": "HF tree listing at f0da1097 and the snoopy copy (sha256 in the record's out/custody.txt)",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": {
+      "verdict": "r1-screen-repeat PASS (names a file in our private repo:754, the missing left[host] update, the fix and a test; 15,229 tokens)",
+      "path": "b70-rig/bench/results/inkling2mini-leads-1127/README.md"
+     },
+     "speed": {
+      "tok_s": 93.08,
+      "metric": "decode tok/s, llama-bench tg128 -fa 1, llama.cpp 4c7344447 CUDA",
+      "box": "snoopy RTX 3090 Ti",
+      "path": "b70-rig/bench/results/inkling2mini-leads-1127/README.md"
+     },
+     "note": "llama-perplexity KLD vs the #33062 NVFP4 pass-through of the official checkpoint: code text 0.0147 (Same top p 97.98 %), prose 0.0403 (90.41 %); AD-IQ3_XXS 0.0098 / 0.0296 on the same texts; 10.49 GB on the GPU vs AD 12.07"
+    },
+    {
+     "id": "inkling2-mini-gsq-rco-iq3xxs",
+     "label": "ISTA-DASLab GSQ-RCO IQ3_XXS",
+     "kind": "quant",
+     "source": {
+      "repo": "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF",
+      "author": "ISTA-DASLab",
+      "url": "https://huggingface.co/ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF"
+     },
+     "quant": {
+      "type": "GSQ-RCO IQ3_XXS (per-tensor RCO allocation, tensor-allocation/*.rco-allocation.txt; BF16 token embedding)",
+      "bpw": 3.25
+     },
+     "prune": null,
+     "total_bytes": 10608205952,
+     "bytes_src": "HF tree listing at f0da1097 and the snoopy copy (sha256 in the record's out/custody.txt)",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": null,
+     "speed": {
+      "tok_s": 96.04,
+      "metric": "decode tok/s, llama-bench tg128 -fa 1, llama.cpp 4c7344447 CUDA",
+      "box": "snoopy RTX 3090 Ti",
+      "path": "b70-rig/bench/results/inkling2mini-leads-1127/README.md"
+     },
+     "note": "llama-perplexity KLD vs the #33062 NVFP4 pass-through of the official checkpoint: code text 0.0204 (Same top p 97.32 %), prose 0.0535 (88.84 %); AD-IQ3_XXS 0.0098 / 0.0296 on the same texts"
+    },
+    {
+     "id": "inkling2-mini-gsq-rco-iq2s",
+     "label": "ISTA-DASLab GSQ-RCO IQ2_S",
+     "kind": "quant",
+     "source": {
+      "repo": "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF",
+      "author": "ISTA-DASLab",
+      "url": "https://huggingface.co/ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF"
+     },
+     "quant": {
+      "type": "GSQ-RCO IQ2_S (per-tensor RCO allocation, tensor-allocation/*.rco-allocation.txt; BF16 token embedding)",
+      "bpw": 2.75
+     },
+     "prune": null,
+     "total_bytes": 8975863424,
+     "bytes_src": "HF tree listing at f0da1097 and the snoopy copy (sha256 in the record's out/custody.txt)",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": null,
+     "speed": {
+      "tok_s": 99.71,
+      "metric": "decode tok/s, llama-bench tg128 -fa 1, llama.cpp 4c7344447 CUDA",
+      "box": "snoopy RTX 3090 Ti",
+      "path": "b70-rig/bench/results/inkling2mini-leads-1127/README.md"
+     },
+     "note": "llama-perplexity KLD vs the #33062 NVFP4 pass-through of the official checkpoint: code text 0.0363 (Same top p 96.58 %), prose 0.1003 (85.75 %); AD-IQ3_XXS 0.0098 / 0.0296 on the same texts; 8.04 GB on the GPU (fits an 11 GB 1080 Ti)"
+    },
+    {
+     "id": "inkling2-mini-gsq-rco-q2kxl",
+     "label": "ISTA-DASLab GSQ-RCO Q2_K_XL",
+     "kind": "quant",
+     "source": {
+      "repo": "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF",
+      "author": "ISTA-DASLab",
+      "url": "https://huggingface.co/ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF"
+     },
+     "quant": {
+      "type": "GSQ-RCO Q2_K_XL (per-tensor RCO allocation, tensor-allocation/*.rco-allocation.txt; BF16 token embedding)",
+      "bpw": 3
+     },
+     "prune": null,
+     "total_bytes": 9792516224,
+     "bytes_src": "HF tree listing (LFS oid df264db4...) and the lassie download",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": null,
+     "speed": {
+      "tok_s": 34.24,
+      "metric": "decode tok/s, llama-bench tg128 -fa 1, llama.cpp 4c7344447 CUDA",
+      "box": "lassie GTX 1080 Ti",
+      "path": "b70-rig/bench/results/inkling2mini-gsq-1080ti-1127/README.md"
+     },
+     "note": "llama-perplexity KLD vs the #33062 NVFP4 pass-through of the official checkpoint (reference logits on lassie): code 0.0258 (Same top p 96.96 %), prose 0.0730 (87.65 %), between IQ2_S and IQ3_XXS; 8.85 GB on the GPU; planted-defect screen PASS; LiveCodeBench first 40 at effort low 23 (IQ4_NL 28)"
+    },
+    {
+     "id": "inkling2-mini-lucebox-fast-iq4nl",
+     "label": "Lucebox Inkling-2-Mini-Fast IQ4_NL",
+     "kind": "finetune",
+     "source": {
+      "repo": "Lucebox/Inkling-2-Mini-Fast-GGUF",
+      "author": "Lucebox",
+      "url": "https://huggingface.co/Lucebox/Inkling-2-Mini-Fast-GGUF"
+     },
+     "quant": {
+      "type": "IQ4_NL experts + Q8_0 attention (ggml-org IQ4_NL layout)",
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": 17627940768,
+     "bytes_src": "HF tree listing at 4586108e; header read over HTTP range",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": null,
+     "speed": null,
+     "note": "byte diff vs ggml-org IQ4_NL over HTTP range: only the 24 blk.N.attn_output.weight tensors differ (654 compared whole, 50 sampled); a concise-reasoning edit, unmeasured (b70-rig/bench/results/inkling2mini-leads-1127/README.md)"
+    }
+   ]
+  }
+ ]
+}

@@ -37,6 +37,7 @@ def target(nodes, goal=None, **kw):
 
 
 BASE = ['engine-xestrata', 'quant-ud-q3kxl', 'experts-host-ram']
+PARK = {'by': 'owner', 'when': '2026-11-24T04:29Z', 'src': 'lab/README.md:3', 'resume': 'an owner word'}
 
 
 def good():
@@ -77,7 +78,12 @@ class Load(unittest.TestCase):
             (lambda d: d['nodes'][0]['points'][0].pop('ttft_s'), 'a value is'),
             (lambda d: d['nodes'][0]['points'][0].update(agents=0), 'agent count'),
             (lambda d: d['nodes'][0].update(points=[]), 'at least one point'),
-            (lambda d: d['nodes'][0]['verdict'].update(state='dropped'), 'dropped or blocked node says why'),
+            (lambda d: d['nodes'][0]['verdict'].update(state='dropped'), 'dropped, blocked or parked node says why'),
+            (lambda d: d['nodes'][0]['verdict'].update(state='parked'), 'dropped, blocked or parked node says why'),
+            # parked is an owner decision: it names who, when, where it was said and what resumes it, and only a parked node carries it
+            (lambda d: d['nodes'][0]['verdict'].update(state='parked', why='the owner stopped it'), 'names who parked it'),
+            (lambda d: d['nodes'][0]['verdict'].update(state='parked', why='the owner stopped it', parked=dict(PARK, resume='')), 'names who parked it'),
+            (lambda d: d['nodes'][0]['verdict'].update(state='blocked', why='slower', binding={'what': 'x', 'tag': 'MEASURED'}, untried=['a'], parked=PARK), 'parked record on a blocked node'),
             # a negative is a lead until proven otherwise (owner 2026-11-15)
             (lambda d: d['nodes'][0]['verdict'].update(state='dropped', why='slower'), 'names what binds it'),
             (lambda d: d['nodes'][0]['verdict'].update(state='dropped', why='slower', binding={'what': 'x', 'tag': 'GUESS'}, untried=[]), 'names what binds it'),
@@ -109,7 +115,10 @@ class Load(unittest.TestCase):
     def test_negative_verdicts_that_carry_their_evidence_load(self):
         cases = [{'state': 'dropped', 'why': 'slower', 'superseded_by': 'b'},
                  {'state': 'dropped', 'why': 'slower', 'binding': {'what': 'host RAM', 'tag': 'MEASURED'}, 'ruled_out': ['sampling', 'KV'], 'untried': []},
-                 {'state': 'blocked', 'why': 'slower', 'binding': {'what': 'host submission', 'tag': 'INFERRED'}, 'untried': ['graphs']}]
+                 {'state': 'blocked', 'why': 'slower', 'binding': {'what': 'host submission', 'tag': 'INFERRED'}, 'untried': ['graphs']},
+                 {'state': 'parked', 'why': 'the owner stopped it', 'parked': PARK},
+                 # a parked node may keep the evidence it had when it was parked
+                 {'state': 'parked', 'why': 'the owner stopped it', 'parked': PARK, 'binding': {'what': 'host RAM', 'tag': 'MEASURED'}, 'untried': ['a']}]
         for v in cases:
             d = good()
             d['nodes'][0]['verdict'] = v
@@ -179,7 +188,7 @@ class Seeded(unittest.TestCase):
         self.assertEqual((p['per_agent']['tag'], p['per_agent']['v'], p['aggregate']['v']), ('PREDICTED', [16, 23], [130, 185]))
 
     def test_seeded_measured_heads_quote_the_record(self):
-        head = {(t, nd['id']): [p for p in nd['points'] if p['agents'] == nd['head']][0] for t, d in self.t.items() for nd in d['nodes']}
+        head = {(t, nd['id']): [p for p in nd['points'] if p['agents'] == nd['head']][0] for t, d in self.t.items() for nd in d['nodes'] if nd['head'] is not None}
         self.assertEqual(head[('glm53-batched', 'glmlite-b70-tier')]['aggregate']['v'], 39.99)
         self.assertEqual(head[('glm53-batched', 'odie-sycl')]['per_agent']['v'], 13.07)
         self.assertEqual(head[('qfn-odie-agents', 'door32')]['aggregate']['v'], 66.82)
@@ -189,6 +198,10 @@ class Seeded(unittest.TestCase):
         self.assertEqual(head[('ds41-one-agent', 'snoopy-iq2xs')]['per_agent']['v'], 27.4)
         ced = [nd for nd in self.t['ds41-one-agent']['nodes'] if nd['id'] == 'snoopy-ced'][0]['points'][0]
         self.assertEqual((ced['ttft_s']['v'], ced['ttft_s']['tag']), (19.88, 'MEASURED'))
+
+    def test_the_owner_parked_the_odie_cpu_lane_and_it_loads_as_parked(self):
+        nd = [nd for nd in self.t['glm53-batched']['nodes'] if nd['id'] == 'odie-cpulane'][0]
+        self.assertEqual((nd['verdict']['state'], nd['verdict']['parked']['by']), ('parked', 'owner'))
 
     def test_no_public_copy_hazard_in_the_seeded_files(self):
         # what the export scan refuses (task ids, short internal ids, our scratch dir) never enters a path file

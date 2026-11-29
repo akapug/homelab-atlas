@@ -1,0 +1,125 @@
+{
+ "about": "Frozen 2026-11-19T03:27:02Z before any file of this model is loaded or any trial runs: LFM2.5-24B-A2B base against the harness-hub pi-v2 adapter merged into its BF16 weights, both Q4_K_M from one quantiser, droopy Quadro RTX 6000, llama.cpp b12521, pi 1.5.2, the adapter makers' sampler, thinking on. Screen first (planted-defect question on the base); agent arms only if it passes. Prior: predictions-qwen27-adapters-rerun-1119.json (the 27B on the same six tasks).",
+ "model": "LFM2.5-24B-A2B (MoE: 64 experts top 4, 2.45 B active; 30 short-conv + 10 GQA layers)",
+ "lane_forecast": {
+  "screen_base_fails": {
+   "v": 1,
+   "p": 0.65,
+   "why": "the 27B base failed this question; 2.45 B active"
+  },
+  "droopy_q4km_decode_tps_base": {
+   "v": 160,
+   "band": [
+    120,
+    200
+   ],
+   "why": "1.54 GB a token on droopy's measured RTX 6000 line (1.36 ms + 2.07 ms/GB) plus ~39 us a MoE layer from Qwen3-30B-A3B on the same card"
+  },
+  "droopy_merged_q4km_decode_vs_base_pct": {
+   "v": 0,
+   "band": [
+    -3,
+    3
+   ],
+   "why": "same tensor types; the merge changes values only"
+  },
+  "control_q4km_equals_published_bytes": {
+   "v": 1,
+   "p": 0.55,
+   "why": "LiquidAI's Q4_K_M has no imatrix key"
+  },
+  "merge_changed_tensors": {
+   "v": 106,
+   "band": [
+    106,
+    106
+   ],
+   "why": "the adapter's 106 target tensors; no expert"
+  },
+  "base_passes_of_18": {
+   "v": 10,
+   "band": [
+    6,
+    14
+   ],
+   "why": "the 27B base 15/18 on these tasks; makers' SWE-bench Verified 51.0 against Qwen3.6-35B-A3B 66.2"
+  },
+  "merged_minus_base_passes_of_18": {
+   "v": 0,
+   "band": [
+    -3,
+    3
+   ]
+  },
+  "merged_vs_base_tool_call_ratio": {
+   "v": 0.9,
+   "band": [
+    0.7,
+    1.1
+   ],
+   "why": "makers: -20 % calls on solved data-analysis tasks, within noise on repository tasks; the 27B pi adapter merged read 0.94"
+  },
+  "control_card_sampler_passes_of_3": {
+   "v": 0,
+   "p": 0.6,
+   "frozen_utc": "2026-11-19T03:48:32Z",
+   "why": "temperature 0.1 makes the asks near-copies; the 0.8 ask read past the planted line"
+  }
+ },
+ "measured_rows": [
+  {
+   "key": "screen_base_fails",
+   "measured": "FAIL (wrong defect named)",
+   "grade": "hit",
+   "source": "lab notes screen section"
+  },
+  {
+   "key": "droopy_q4km_decode_tps_base",
+   "measured": 141.7,
+   "range": [
+    140.8,
+    142.0
+   ],
+   "grade": "hit (in band; point 13 % high)",
+   "source": "lab notes decode-plain-native.jsonl"
+  },
+  {
+   "key": "control_q4km_equals_published_bytes",
+   "measured": "yes, sha256 d3334405...",
+   "grade": "hit",
+   "source": "a build-farm job log"
+  },
+  {
+   "key": "merge_changed_tensors",
+   "measured": 106,
+   "grade": "hit",
+   "source": "a build-farm job log"
+  },
+  {
+   "key": "droopy_merged_q4km_decode_vs_base_pct",
+   "measured": null,
+   "grade": "not measured: screen failed"
+  },
+  {
+   "key": "base_passes_of_18",
+   "measured": null,
+   "grade": "not run: screen-first"
+  },
+  {
+   "key": "merged_minus_base_passes_of_18",
+   "measured": null,
+   "grade": "not run: screen-first"
+  },
+  {
+   "key": "merged_vs_base_tool_call_ratio",
+   "measured": null,
+   "grade": "not run: screen-first"
+  },
+  {
+   "key": "control_card_sampler_passes_of_3",
+   "measured": "0 of 3 (FAIL, PARTIAL, PARTIAL; planted defect named in 2)",
+   "grade": "hit (the near-copy reason missed: three different answers)",
+   "source": "lab notes control section"
+  }
+ ]
+}

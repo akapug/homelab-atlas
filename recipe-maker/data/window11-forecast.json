@@ -1,0 +1,208 @@
+{
+ "about": "A FROZEN FORECAST for window 11, written before the builder's table exists. Window 11 runs on the FIXED engine (684897b5), so the publish stall is zero in every arm. The model is tools/pool_loop.py at 92a0317 with the knock-on term.",
+ "frozen_at": "2026-11-18T17:46Z, before any window 11 result was read by anyone",
+ "model": {
+  "tool": "tools/pool_loop.py",
+  "commit": "92a0317",
+  "note": "the knock-on term is a fit AFTER window 10, so this reproduces rather than predicts. The unseen test is these four arms."
+ },
+ "fixture": {
+  "slots": "32 and 16",
+  "requests": 800,
+  "seed": 7,
+  "think_s": 8.0,
+  "row_mix": "swept 2.5:1 and three 1:1 mixes, because the 2.5:1 fixture under-stated window 10 by half"
+ },
+ "cost": {
+  "stage0": {
+   "fixed_ms": 13.51,
+   "ms_a_row": 1.659
+  },
+  "stage1": {
+   "fixed_ms": 13.74,
+   "ms_a_row": 1.503
+  },
+  "host_ms": 0.5,
+  "source": "least-squares fit of window 9's own stage-0 and stage-1 windows"
+ },
+ "publish_stall_ms": 0.0,
+ "forecast": {
+  "G32": {
+   "what": "four groups against the same-window control, 32 slots",
+   "pct": -17.0,
+   "interval": [
+    -18.0,
+    -14.0
+   ],
+   "basis": "-14.5% at a 2.5:1 mix, -16.4 to -17.0% at three 1:1 mixes"
+  },
+  "P32": {
+   "what": "prompt limit 128 against the control, 32 slots",
+   "pct": 0.0,
+   "interval": [
+    -1.0,
+    1.0
+   ],
+   "basis": "+0.0 to +0.1% across every mix and every control cap I swept (8, 16, 32)"
+  },
+  "G16": {
+   "what": "four groups against the control, 16 slots",
+   "pct": -24.0,
+   "interval": [
+    -26.0,
+    -18.0
+   ],
+   "basis": "-18.2 to -24.8% across four mixes"
+  },
+  "P16": {
+   "what": "prompt limit 128 against the control, 16 slots",
+   "pct": 0.0,
+   "interval": [
+    -1.0,
+    1.0
+   ],
+   "basis": "+0.0 to -0.1% across every mix and control cap"
+  }
+ },
+ "where_i_disagree_with_the_other_forecast": {
+  "G32": "mine -17.0% (band -18 to -14), theirs -6 to -13. Mine is LOWER and the bands barely overlap.",
+  "P32": "mine 0.0% (band -1 to +1), theirs -6 to -14. A flat disagreement: my model says the prompt cap does nothing.",
+  "G16": "mine -24.0% (band -26 to -18), theirs -18 to -30. These overlap.",
+  "P16": "mine 0.0% (band -1 to +1), theirs -2 to -8. Mine is higher and the bands do not overlap."
+ },
+ "why_the_prompt_cap_is_flat_in_my_model": "The cap is the per-slot prompt rows a window. In my model a window's row budget is set by the group count, and the cap only binds when a slot's prompt is longer than the budget - which at 200-token prompts and a 32-row window it rarely is. So raising the cap from 8 to 128 changes nothing. If the device shows a real loss, the cap binds in a way my model does not represent, and that is a finding about the model.",
+ "confidence": "LOW on the P arms, MEDIUM on the G arms. The G arms are the mechanism the model was built to carry and it is stable across mixes. The P arms are a knob the model says is inert, and a flat prediction is easy to be wrong about in either direction.",
+ "what_would_refute_it": "A P arm that loses more than 2% means the prompt cap binds in a way the model does not represent. A G32 outside -18 to -14 means the group-count term is mix-dependent in a way four mixes did not show.",
+ "shared_launch_thread_verdict": {
+  "question": "Is the shared launch thread the mechanism behind the long turnarounds?",
+  "verdict": "YES, the launch thread is serial - and that is measured, not inferred.",
+  "evidence": {
+   "launch spans overlapping the next launch span": "0 of 2,954 (0.0%)",
+   "distinct thread ids among launch spans": 1,
+   "source": "window 10's FP arm, out/fp/host-phases.txt.zst, span serve.stage_setup_and_submit",
+   "caveat": "FP is mostly warm-up, so this sizes the THREAD, not the steady-state cost. The thread's seriality does not depend on warm-up."
+  },
+  "what_it_does_not_settle": "Seriality is necessary for the shared-thread mechanism but not sufficient. A serial thread that is idle most of the time costs nothing. The S arms (STRATA_BATCH_STAGE_LAUNCH=1) are the test of whether the seriality COSTS anything, and my forecast for them is below.",
+  "my_forecast_for_the_S_arms": {
+   "S16": {
+    "pct": 0.0,
+    "interval": [
+     -2.0,
+     2.0
+    ],
+    "reason": "if the thread is serial but not saturated, sharing it changes nothing"
+   },
+   "S32": {
+    "pct": 0.0,
+    "interval": [
+     -2.0,
+     2.0
+    ],
+    "reason": "same"
+   },
+   "what_a_gain_would_mean": "a gain of 5% or more means the serial thread is a real cost and the shared-thread mechanism is confirmed as the cause of the long turnarounds. Under 2% means the thread is serial but not the bottleneck, and the long turnarounds are something else."
+  },
+  "the_other_forecast": {
+   "S16": "-1 to +4",
+   "S32": "-2 to +3",
+   "note": "these overlap mine; we agree the S arms are near flat"
+  },
+  "confidence": "MEDIUM on the seriality (it is a direct count), LOW on the S-arm size (a flat prediction is easy to be wrong about)."
+ },
+ "measured": {
+  "record": "lab notes:83-90",
+  "arms": {
+   "K32": 200.18,
+   "G32": 174.71,
+   "P32": 164.51,
+   "S32": 198.12,
+   "K16": 176.42,
+   "G16": 128.88,
+   "P16": 162.17,
+   "S16": 176.77
+  },
+  "vs_forecast": {
+   "G32": {
+    "forecast": -17.0,
+    "interval": [
+     -18,
+     -14
+    ],
+    "measured": -12.7,
+    "inside": false,
+    "note": "outside by 1.3 points; the loss was SMALLER than I said"
+   },
+   "P32": {
+    "forecast": 0.0,
+    "interval": [
+     -1,
+     1
+    ],
+    "measured": -17.8,
+    "inside": false,
+    "note": "a complete miss: I said flat, the device says a 17.8% loss"
+   },
+   "G16": {
+    "forecast": -24.0,
+    "interval": [
+     -26,
+     -18
+    ],
+    "measured": -26.9,
+    "inside": false,
+    "note": "outside by 0.9; the loss was LARGER"
+   },
+   "P16": {
+    "forecast": 0.0,
+    "interval": [
+     -1,
+     1
+    ],
+    "measured": -8.1,
+    "inside": false,
+    "note": "a complete miss"
+   },
+   "S32": {
+    "forecast": 0.0,
+    "interval": [
+     -2,
+     2
+    ],
+    "measured": -1.0,
+    "inside": true
+   },
+   "S16": {
+    "forecast": 0.0,
+    "interval": [
+     -2,
+     2
+    ],
+    "measured": 0.2,
+    "inside": true
+   }
+  },
+  "score": "2 of 6 inside the interval. The two S arms hit; the two G arms missed narrowly; the two P arms missed completely.",
+  "why_the_p_arms_missed": "MY MODEL HAS THE WRONG KNOB. prompt_cap is the per-slot prompt rows a window; STRATA_BATCH_PREFILL_MAX_TOKENS caps the prompt tokens a window. I added the second term and it still did not bite, because 128 tokens exceeds a 32-row window's budget, so the cap never binds in my model. THE RECORD NAMES THE REAL MECHANISM AND IT IS NOT A CAP AT ALL: the limit pushes requests onto the REQUEST PATH - 206 of 573 requests at 32 slots against the control's 33 of 645, and 175 of 527 at 16 against 17 of 545. A request-path read drains the batch, which is why stage-0 idle rises from 0.1185 to 0.5078. My model has a request path but nothing routes requests to it when the window cap is small.",
+  "why_the_g_arms_missed_narrowly": "G32 -12.7% against my -17.0 (band -18 to -14) and G16 -26.9% against my -24.0 (band -26 to -18). The sign and the rough size are right; the 32-slot loss is 4.3 points smaller than I said and the 16-slot loss is 2.9 points larger. So the group-count term is real and its mix-dependence is not what four mixes showed.",
+  "what_i_got_right": "The S arms, both inside the interval, and the decision rule I stated before the table: under 2% means the serial thread is not the bottleneck. S32 -1.0% and S16 +0.2% are both under 2%, so the launch thread is serial but NOT the cause of the long turnarounds. That verdict stands.",
+  "not_done": "The frozen forecast was NOT edited. It stays at 890a695 with this measured block beside it."
+ },
+ "structural_wait_correction": {
+  "when": "2026-11-18T19:35Z, after the builder's 57-72% figure was compared with my 0-10%",
+  "the_bug": "In the binned turnaround table I checked whether the other stage was running with `other[-400:]` - the last 400 stage-1 windows. A stage-0 window early in the arm could not match any of them, so the column read 0-10%. On window 10's f32 arm the same cut gives 5.8% with the slice and 78.6% without it.",
+  "the_corrected_numbers": {
+   "k32": {
+    "point_at_device_end": 0.751,
+    "time_weighted_over_the_gap": 0.268
+   },
+   "k16": {
+    "point_at_device_end": 0.729,
+    "time_weighted_over_the_gap": 0.303
+   }
+  },
+  "what_the_two_measures_are": "Mine is a POINT check: at the instant a stage-0 window ends, is a stage-1 window running? Theirs is TIME-WEIGHTED: over the whole gap, what share of the time has stage 1 running? They differ because the gap is long and stage 1 is running at its start but not for all of it.",
+  "what_is_withdrawn": "My conclusion that 'the structural wait is NOT the cause'. The structural wait is present at the start of most gaps and the time-weighted share is 27-30%, which is a real part of the gap.",
+  "what_stands": "The long turnarounds are prompt-window turnarounds (96-99% carry prompt rows) and the effect is much stronger at 16 slots. That cut used the window records alone and did not use the buggy slice.",
+  "the_lesson": "A negative slice is a silent truncation. It produced a confident wrong answer that I built a conclusion on, and the check that caught it was re-running the cut a different way rather than re-reading the code."
+ }
+}

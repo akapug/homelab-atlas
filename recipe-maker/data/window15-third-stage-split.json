@@ -1,0 +1,545 @@
+{
+ "schema_version": 3,
+ "written_at": "2026-11-19T06:32Z",
+ "supersedes": "v2, which modelled ONE window in flight (series), where a third stage can never help",
+ "what": "The third-stage split as a PIPELINE: with G groups each stage works on its own group's window, so the throughput is set by the slowest stage.",
+ "the_model": {
+  "window_busy_ms": "(L_s/25) x c_s x (f + r x p) + hops x hop_ms, with f = 29.45 ms and p = 1.653 ms a row fitted to real windows",
+  "rows_a_group": "r = 32 slots / G",
+  "G_ge_S": "throughput = r / max(busy_s + hop_s) x the measured busy share",
+  "G_lt_S": "throughput = G x r / (sum of busy + hops + sampler)",
+  "the_busy_share": "0.68 at G=2 and G=3, 0.80 at G=4. The lead's correction: window 12's t3 was three groups on TWO stages, so one group always waited and each stage stayed busier. Three groups on THREE stages is the same queueing shape as two on two, so the matching share is today's 0.66-0.70. The 0.80 applies only if a fourth group keeps three stages full without shrinking windows below 8 rows.",
+  "the_hop": {
+   "bytes_a_row": 5120,
+   "gb_s": 6.575,
+   "latency_ms": 0.01,
+   "the_caveat": "WITHDRAWN as a measurement. Codex's ABI correction: the existing verifier handoff is float32 R+bo+inject, handoff_floats = hc*n_embd + n_embd + hc (verify.hpp:177), not one n_embd row of FP16. The 5,120 bytes here is a NEW compressed-wire assumption. The FLOOR at hc=0 is 10,240 bytes a row, 2x this figure."
+  },
+  "the_card_factors_are_hypotheses": "Codex's source preflight (2026-11-19 07:14Z): src/kernels/batch_window_ubench.cpp:10-17 uses SYNTHETIC weights and no engine session, and its :1052 roll-up sums isolated kernels. A per-layer-scaled B70 synthetic roll-up and a real-weight CUDA stage are DIFFERENT measurements, so the 1.0x / 1.5x / 0.79x factors are hypotheses until stage composition, input/state, timing scope and head/draft accounting match. Every row inherits this caveat.",
+  "the_calibration": "fitted so the baseline check passes: 2 stages, G=2, r=16 gives 200.3 against the measured 198.3"
+ },
+ "the_baseline": {
+  "split": [
+   25,
+   23
+  ],
+  "factors": [
+   "b70",
+   "b70"
+  ],
+  "groups": 2,
+  "rows_a_group": 16.0,
+  "stage_ms": [
+   55.92,
+   51.45
+  ],
+  "period_ms": 55.92,
+  "rows_s": 194.6
+ },
+ "the_splits": [
+  {
+   "split": [
+    19,
+    19,
+    10
+   ],
+   "factors": [
+    "b70",
+    "b70",
+    "rtx6000"
+   ],
+   "groups": 3,
+   "rows_a_group": 10.67,
+   "stage_ms": [
+    35.8,
+    35.82,
+    28.27
+   ],
+   "period_ms": 35.82,
+   "rows_s": 202.5
+  },
+  {
+   "split": [
+    19,
+    19,
+    10
+   ],
+   "factors": [
+    "b70",
+    "b70",
+    "rtx6000"
+   ],
+   "groups": 4,
+   "rows_a_group": 8.0,
+   "stage_ms": [
+    32.45,
+    32.46,
+    25.62
+   ],
+   "period_ms": 32.46,
+   "rows_s": 197.1
+  },
+  {
+   "split": [
+    19,
+    19,
+    10
+   ],
+   "factors": [
+    "b70",
+    "b70",
+    "rtx6000_forms"
+   ],
+   "groups": 3,
+   "rows_a_group": 10.67,
+   "stage_ms": [
+    35.8,
+    35.82,
+    18.85
+   ],
+   "period_ms": 35.82,
+   "rows_s": 202.5
+  },
+  {
+   "split": [
+    19,
+    19,
+    10
+   ],
+   "factors": [
+    "b70",
+    "b70",
+    "rtx6000_forms"
+   ],
+   "groups": 4,
+   "rows_a_group": 8.0,
+   "stage_ms": [
+    32.45,
+    32.46,
+    17.09
+   ],
+   "period_ms": 32.46,
+   "rows_s": 197.1
+  },
+  {
+   "split": [
+    19,
+    19,
+    10
+   ],
+   "factors": [
+    "b70",
+    "b70",
+    "3090ti"
+   ],
+   "groups": 3,
+   "rows_a_group": 10.67,
+   "stage_ms": [
+    35.8,
+    35.82,
+    14.9
+   ],
+   "period_ms": 35.82,
+   "rows_s": 202.5
+  },
+  {
+   "split": [
+    19,
+    19,
+    10
+   ],
+   "factors": [
+    "b70",
+    "b70",
+    "3090ti"
+   ],
+   "groups": 4,
+   "rows_a_group": 8.0,
+   "stage_ms": [
+    32.45,
+    32.46,
+    13.5
+   ],
+   "period_ms": 32.46,
+   "rows_s": 197.1
+  },
+  {
+   "split": [
+    18,
+    18,
+    12
+   ],
+   "factors": [
+    "b70",
+    "b70",
+    "rtx6000"
+   ],
+   "groups": 3,
+   "rows_a_group": 10.67,
+   "stage_ms": [
+    33.92,
+    33.94,
+    33.92
+   ],
+   "period_ms": 33.94,
+   "rows_s": 213.7
+  },
+  {
+   "split": [
+    18,
+    18,
+    12
+   ],
+   "factors": [
+    "b70",
+    "b70",
+    "rtx6000"
+   ],
+   "groups": 4,
+   "rows_a_group": 8.0,
+   "stage_ms": [
+    30.74,
+    30.76,
+    30.74
+   ],
+   "period_ms": 30.76,
+   "rows_s": 208.1
+  },
+  {
+   "split": [
+    18,
+    18,
+    12
+   ],
+   "factors": [
+    "b70",
+    "b70",
+    "rtx6000_forms"
+   ],
+   "groups": 3,
+   "rows_a_group": 10.67,
+   "stage_ms": [
+    33.92,
+    33.94,
+    22.62
+   ],
+   "period_ms": 33.94,
+   "rows_s": 213.7
+  },
+  {
+   "split": [
+    18,
+    18,
+    12
+   ],
+   "factors": [
+    "b70",
+    "b70",
+    "rtx6000_forms"
+   ],
+   "groups": 4,
+   "rows_a_group": 8.0,
+   "stage_ms": [
+    30.74,
+    30.76,
+    20.5
+   ],
+   "period_ms": 30.76,
+   "rows_s": 208.1
+  },
+  {
+   "split": [
+    18,
+    18,
+    12
+   ],
+   "factors": [
+    "b70",
+    "b70",
+    "3090ti"
+   ],
+   "groups": 3,
+   "rows_a_group": 10.67,
+   "stage_ms": [
+    33.92,
+    33.94,
+    17.87
+   ],
+   "period_ms": 33.94,
+   "rows_s": 213.7
+  },
+  {
+   "split": [
+    18,
+    18,
+    12
+   ],
+   "factors": [
+    "b70",
+    "b70",
+    "3090ti"
+   ],
+   "groups": 4,
+   "rows_a_group": 8.0,
+   "stage_ms": [
+    30.74,
+    30.76,
+    16.2
+   ],
+   "period_ms": 30.76,
+   "rows_s": 208.1
+  },
+  {
+   "split": [
+    17,
+    17,
+    14
+   ],
+   "factors": [
+    "b70",
+    "b70",
+    "rtx6000"
+   ],
+   "groups": 3,
+   "rows_a_group": 10.67,
+   "stage_ms": [
+    32.03,
+    32.05,
+    39.57
+   ],
+   "period_ms": 39.57,
+   "rows_s": 183.3
+  },
+  {
+   "split": [
+    17,
+    17,
+    14
+   ],
+   "factors": [
+    "b70",
+    "b70",
+    "rtx6000"
+   ],
+   "groups": 4,
+   "rows_a_group": 8.0,
+   "stage_ms": [
+    29.03,
+    29.05,
+    35.86
+   ],
+   "period_ms": 35.86,
+   "rows_s": 178.5
+  },
+  {
+   "split": [
+    17,
+    17,
+    14
+   ],
+   "factors": [
+    "b70",
+    "b70",
+    "rtx6000_forms"
+   ],
+   "groups": 3,
+   "rows_a_group": 10.67,
+   "stage_ms": [
+    32.03,
+    32.05,
+    26.38
+   ],
+   "period_ms": 32.05,
+   "rows_s": 226.3
+  },
+  {
+   "split": [
+    17,
+    17,
+    14
+   ],
+   "factors": [
+    "b70",
+    "b70",
+    "rtx6000_forms"
+   ],
+   "groups": 4,
+   "rows_a_group": 8.0,
+   "stage_ms": [
+    29.03,
+    29.05,
+    23.91
+   ],
+   "period_ms": 29.05,
+   "rows_s": 220.3
+  },
+  {
+   "split": [
+    17,
+    17,
+    14
+   ],
+   "factors": [
+    "b70",
+    "b70",
+    "3090ti"
+   ],
+   "groups": 3,
+   "rows_a_group": 10.67,
+   "stage_ms": [
+    32.03,
+    32.05,
+    20.85
+   ],
+   "period_ms": 32.05,
+   "rows_s": 226.3
+  },
+  {
+   "split": [
+    17,
+    17,
+    14
+   ],
+   "factors": [
+    "b70",
+    "b70",
+    "3090ti"
+   ],
+   "groups": 4,
+   "rows_a_group": 8.0,
+   "stage_ms": [
+    29.03,
+    29.05,
+    18.9
+   ],
+   "period_ms": 29.05,
+   "rows_s": 220.3
+  },
+  {
+   "split": [
+    16,
+    16,
+    16
+   ],
+   "factors": [
+    "b70",
+    "b70",
+    "rtx6000"
+   ],
+   "groups": 3,
+   "rows_a_group": 10.67,
+   "stage_ms": [
+    30.15,
+    30.17,
+    45.22
+   ],
+   "period_ms": 45.22,
+   "rows_s": 160.4
+  },
+  {
+   "split": [
+    16,
+    16,
+    16
+   ],
+   "factors": [
+    "b70",
+    "b70",
+    "rtx6000"
+   ],
+   "groups": 4,
+   "rows_a_group": 8.0,
+   "stage_ms": [
+    27.33,
+    27.34,
+    40.98
+   ],
+   "period_ms": 40.98,
+   "rows_s": 156.2
+  },
+  {
+   "split": [
+    16,
+    16,
+    16
+   ],
+   "factors": [
+    "b70",
+    "b70",
+    "rtx6000_forms"
+   ],
+   "groups": 3,
+   "rows_a_group": 10.67,
+   "stage_ms": [
+    30.15,
+    30.17,
+    30.15
+   ],
+   "period_ms": 30.17,
+   "rows_s": 240.4
+  },
+  {
+   "split": [
+    16,
+    16,
+    16
+   ],
+   "factors": [
+    "b70",
+    "b70",
+    "rtx6000_forms"
+   ],
+   "groups": 4,
+   "rows_a_group": 8.0,
+   "stage_ms": [
+    27.33,
+    27.34,
+    27.33
+   ],
+   "period_ms": 27.34,
+   "rows_s": 234.1
+  },
+  {
+   "split": [
+    16,
+    16,
+    16
+   ],
+   "factors": [
+    "b70",
+    "b70",
+    "3090ti"
+   ],
+   "groups": 3,
+   "rows_a_group": 10.67,
+   "stage_ms": [
+    30.15,
+    30.17,
+    23.82
+   ],
+   "period_ms": 30.17,
+   "rows_s": 240.4
+  },
+  {
+   "split": [
+    16,
+    16,
+    16
+   ],
+   "factors": [
+    "b70",
+    "b70",
+    "3090ti"
+   ],
+   "groups": 4,
+   "rows_a_group": 8.0,
+   "stage_ms": [
+    27.33,
+    27.34,
+    21.59
+   ],
+   "period_ms": 27.34,
+   "rows_s": 234.1
+  }
+ ]
+}

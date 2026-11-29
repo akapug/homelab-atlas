@@ -120,6 +120,9 @@ and gave each link its own small subnet with MTU 9000. Run RoCE tests with perft
 
 - The point of the cards: a model split across two boxes at 56G against 10G, and a shared KV cache in one box's RAM
   for the others. Neither ran before the research paused (2026-10-26); the links are measured and ready for it.
+- Remote prompt reading for the Inkling agent pool was derived, not run (2026-11-29): the hand-off would use 1.64 Gb/s
+  at full offload, 3 % of one link, but the prefill card is too slow to beat a plain replica.
+  [The derive](../b70/inkling-2-mini.md#what-did-not-work)
 - Whether every setting comes back by itself after each box's next reboot.
 - Wall-plug power of the cards.
 

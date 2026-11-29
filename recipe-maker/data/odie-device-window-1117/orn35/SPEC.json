@@ -1,0 +1,115 @@
+{
+ "run_id": "odw1117-orn35-dense-xmx-one-b70",
+ "prediction_mode": "conditional",
+ "evidence_kind": "manual-source/pre-outcome",
+ "box": "odie",
+ "cards": [
+  {
+   "id": "0000:4c:00.0",
+   "model": "Arc Pro B70"
+  }
+ ],
+ "engine": "XeStrata",
+ "engine_build": "image sha256:5760748ae2919078ce1c8ce93f2b40cfac7421b786ed1cae3e7fd8a05f469edf; engine commit 6474d5fecead5dddaa9eb3f87c66076d00f68713; strata sha256:57b97f04e16e87bf1b39ba393c3d40bf074a2b8105d67b9bf84e4eb527f927cd",
+ "engine_args": "plain_batch_parity --native Ornith-1.5-35B-Q4_K_M.gguf --mmap-experts --all-resident --time-only [--clone-depth] --steps 20 --warm 3; STRATA_PLAIN_DENSE_XMX unset (off) or 4 (on)",
+ "slots": 13,
+ "ctx_tokens": 40000,
+ "agents": 13,
+ "metric": {
+  "id": "orn_fp16_40k_r13_on_tok_s",
+  "unit": "tok/s",
+  "scope": "aggregate-common-wall",
+  "definition": "the same windows at R=13 with STRATA_PLAIN_DENSE_XMX=4"
+ },
+ "workload": {
+  "sampling": {
+   "mode": "engine timing windows, no sampler, tokens discarded"
+  },
+  "prompt_corpus": null,
+  "prompt_set_sha256": null,
+  "captured_utc": "2026-11-17T05:52:17Z",
+  "src": "synthetic token ids of plain_batch_parity (--time-prompt), one read copied to every slot; the 24-row arms use 24 slots (k8v4 at 40k, fp16 at 64 tokens)"
+ },
+ "maker_settings": {
+  "src": "engine timing arm; no chat template, sampler or thinking setting is exercised; no model-quality claim",
+  "published": null,
+  "used": {
+   "sampler": {
+    "mode": "none"
+   },
+   "context": 40000,
+   "effort": "n/a",
+   "engine": "XeStrata",
+   "template": null,
+   "thinking_tags": null,
+   "stops": null
+  },
+  "departures": []
+ },
+ "source_artifacts": [
+  "data/opmodel-header-ornith-1.5-35b-q4km.json",
+  "data/odie-device-window-1117/orn35/points.json"
+ ],
+ "scientific_basis": "Hand prediction frozen before the window. predict.py run has no machine forecast for this arm: its phase law is the two-B70 split25/group2 QFN layout with a measured two-row-count profile, and this is a one-card plain model with no such cost bundle. Header-only identity; conditional on the same card, model and tool arguments as odie-timer-window-2026-11-16.",
+ "model_sha256": null,
+ "geometry_sha256": null,
+ "model_identity_kind": "gguf-header-only",
+ "manual_bindings": [
+  {
+   "id": "orn_fp16_40k_r4_off_tok_s",
+   "unit": "tok/s",
+   "scope": "aggregate-common-wall",
+   "definition": "plain_batch_parity --time-only --clone-depth, 40,000-token contexts, fp16 K/V, 13 slots, R=4: rows over the median window ms, knob off",
+   "pointer": "/points/orn_fp16_40k_r4_off_tok_s"
+  },
+  {
+   "id": "orn_fp16_40k_r4_on_tok_s",
+   "unit": "tok/s",
+   "scope": "aggregate-common-wall",
+   "definition": "the same windows at R=4 with STRATA_PLAIN_DENSE_XMX=4",
+   "pointer": "/points/orn_fp16_40k_r4_on_tok_s"
+  },
+  {
+   "id": "orn_fp16_40k_r13_off_tok_s",
+   "unit": "tok/s",
+   "scope": "aggregate-common-wall",
+   "definition": "the same windows at R=13, knob off",
+   "pointer": "/points/orn_fp16_40k_r13_off_tok_s"
+  },
+  {
+   "id": "orn_fp16_40k_r13_on_tok_s",
+   "unit": "tok/s",
+   "scope": "aggregate-common-wall",
+   "definition": "the same windows at R=13 with STRATA_PLAIN_DENSE_XMX=4",
+   "pointer": "/points/orn_fp16_40k_r13_on_tok_s"
+  },
+  {
+   "id": "orn_k8v4_40k_r24_off_tok_s",
+   "unit": "tok/s",
+   "scope": "aggregate-common-wall",
+   "definition": "plain_batch_parity --time-only --clone-depth, 40,000-token contexts, k8v4 K/V, 24 slots, R=24: rows over the median window ms, knob off",
+   "pointer": "/points/orn_k8v4_40k_r24_off_tok_s"
+  },
+  {
+   "id": "orn_k8v4_40k_r24_on_tok_s",
+   "unit": "tok/s",
+   "scope": "aggregate-common-wall",
+   "definition": "the same windows at R=24 with STRATA_PLAIN_DENSE_XMX=4",
+   "pointer": "/points/orn_k8v4_40k_r24_on_tok_s"
+  },
+  {
+   "id": "orn_short_r24_off_tok_s",
+   "unit": "tok/s",
+   "scope": "aggregate-common-wall",
+   "definition": "plain_batch_parity --time-only, 64-token contexts, fp16, 24 slots, R=24: rows over the median window ms, knob off",
+   "pointer": "/points/orn_short_r24_off_tok_s"
+  },
+  {
+   "id": "orn_short_r24_on_tok_s",
+   "unit": "tok/s",
+   "scope": "aggregate-common-wall",
+   "definition": "the same windows at R=24 with STRATA_PLAIN_DENSE_XMX=4",
+   "pointer": "/points/orn_short_r24_on_tok_s"
+  }
+ ]
+}

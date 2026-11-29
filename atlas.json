@@ -1,6 +1,6 @@
 {
  "schema": "homelab-atlas/1",
- "updated": "2026-11-27",
+ "updated": "2026-11-29",
  "notes": "Mirrors the card pages; if they disagree the card page wins. decode_tps/prefill_tps are tokens per second for one request unless streams>1 (then summed). status: measured | unpublished-code (the build includes changes not in public branches). quality_on_this_build: false marks a result whose quality check ran on another build, card or configuration than the speed figure (its conditions and quality text say which); absent means the check ran on the configuration the result names. A result that needs several cards lists them all in cards; card is the one whose page it cites. workload: bench (fixed prompts, one request at a time), agent-served (per-request decode measured while serving a coding agent; the agent's wall time also holds prompt reading and tool time), synthetic-many-agents (every agent reads one prompt once, then writes: decode capacity, not what agents doing real work get), agent-pool (live coding agents, each its own session, working a task set with a grader; decode_tps is the server's generated tokens summed over agents over the window, prompt reading and tool time included in the window), agent-replay (recorded coding-agent sessions replayed with their own prompts, outputs and tool time; agent_useful_tps is output tokens over the measured window, summed over agents). agent_useful_tps: what agents got, prompt reading and tool time included.",
  "boxes": [
   {
@@ -565,6 +565,45 @@
    "cards": [
     "arc-pro-b70-1",
     "arc-pro-b70-2",
+    "rtx-3090-ti",
+    "quadro-rtx-6000"
+   ],
+   "model": "Inkling 2 Mini",
+   "weights": "the pool checkpoint (layers 20-23 re-quantized to NVFP4, our script, unpublished) with Lucebox's LuceLoop-26B-Fast attention-output tensors grafted on (24 tensors, our script, unpublished) on the vLLM cards; ggml-org IQ4_NL (the base model) on the Quadro RTX 6000",
+   "engine": "vLLM nightly XPU with the Inkling plugin on each B70 and vLLM nightly CUDA with agent2x0r's sm_86 patch on the RTX 3090 Ti, DFlash 2 k=7; llama.cpp 4c7344447 CUDA on the RTX 6000; behind our sticky gateway (unpublished)",
+   "decode_tps": 1082.5,
+   "streams": 45,
+   "conditions": "45 real pi coding agents, 16 : 16 : 5 : 8 by card, our private coding-task set, effort low, 24,576-token history budget, thinking closed at 10k; one 20-minute arm; steady window from 2 min in to 30 s before the end (315.0 + 309.2 + 393.5 + 64.9); 1,047.7 over the whole wall; first token p50 0.71 s; 0 preemptions, 0 GPU faults",
+   "quality": "1,017 of 1,075 attempts accepted (3,024.5 an hour, all 150 distinct tasks, 98.64 % uncensored); the LuceLoop edit on the RTX 3090 Ti: 17 against 12 of 40 hard LiveCodeBench problems at effort low (p 0.18)",
+   "date": "2026-11-29",
+   "status": "unpublished-code",
+   "source": "b70/inkling-2-mini.md#three-and-four-cards",
+   "workload": "agent-pool"
+  },
+  {
+   "card": "arc-pro-b70-1",
+   "cards": [
+    "arc-pro-b70-1",
+    "arc-pro-b70-2",
+    "rtx-3090-ti"
+   ],
+   "model": "Inkling 2 Mini",
+   "weights": "the pool checkpoint with Lucebox's LuceLoop-26B-Fast attention-output tensors grafted on (24 tensors, our script, unpublished)",
+   "engine": "vLLM nightly XPU with the Inkling plugin on each B70 and vLLM nightly CUDA with agent2x0r's sm_86 patch on the RTX 3090 Ti, DFlash 2 k=7, behind our sticky gateway (unpublished)",
+   "decode_tps": 989.6,
+   "streams": 37,
+   "conditions": "37 real pi coding agents, 16 : 16 : 5 by card, our private coding-task set, effort low; one 20-minute arm; steady window (311.7 + 314.7 + 363.2); 957.1 over the whole wall; first token p50 0.69 s; the 3090 Ti's desktop slept (58,795-token KV pool)",
+   "quality": "941 of 983 attempts accepted (2,799.7 an hour, 98.94 % uncensored)",
+   "date": "2026-11-29",
+   "status": "unpublished-code",
+   "source": "b70/inkling-2-mini.md#three-and-four-cards",
+   "workload": "agent-pool"
+  },
+  {
+   "card": "arc-pro-b70-1",
+   "cards": [
+    "arc-pro-b70-1",
+    "arc-pro-b70-2",
     "rtx-3090-ti"
    ],
    "model": "Inkling 2 Mini",
@@ -576,7 +615,7 @@
    "quality": "214 of 280 attempts accepted; quality as the two-B70 pool",
    "date": "2026-11-27",
    "status": "unpublished-code",
-   "source": "b70/inkling-2-mini.md#three-cards",
+   "source": "b70/inkling-2-mini.md#three-and-four-cards",
    "workload": "agent-pool"
   },
   {

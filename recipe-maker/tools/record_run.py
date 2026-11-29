@@ -45,8 +45,35 @@ sys.path.insert(0, os.path.join(ROOT, 'src'))
 import ledger as LEDGER  # noqa: E402
 RUNS = os.path.join(ROOT, 'runs', 'runs.jsonl')
 OUTCOMES = ('ok', 'oom', 'stopped', 'invalid', 'crash')
+PLACEMENT_VERDICTS = ('PASS', 'FALLBACK', 'UNKNOWN')
 ID_RE = re.compile(r'^[a-z0-9][a-z0-9._-]*$')
 WHEN_RE = re.compile(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?Z$')
+# An internal row id never belongs in public data. This is the same class the export's curate step refuses (`internal
+# id` in tools/export_atlas.sh); the guard here stops one at the writer, where the author can reword it, rather than at
+# publish time, where the row may already be sealed into a segment that is never rewritten.
+#
+# `sources` is exempt because it is internal by DESIGN: curate.py replaces each row's source list with the literal
+# 'runs.sources' before anything ships, so a source may cite the task that produced it. Guarding it would refuse the
+# writers that legitimately do (homelab's odie-timer-window record-rows.py passes a --source naming its task).
+INTERNAL_ID_RE = re.compile(r'\btask[/#-]?\d{3,}\b|\bhl[/-]\d+\b', re.IGNORECASE)
+INTERNAL_ID_EXEMPT = frozenset(('sources',))
+
+
+def internal_ids(obj, path=''):
+    """Every string in obj that names an internal row id, as (path, value) pairs."""
+    found = []
+    if isinstance(obj, str):
+        if INTERNAL_ID_RE.search(obj):
+            found.append((path or '.', obj[:120]))
+    elif isinstance(obj, dict):
+        for k, v in obj.items():
+            if k in INTERNAL_ID_EXEMPT and not path:
+                continue  # a top-level source list is replaced at curate, never shipped
+            found.extend(internal_ids(v, '%s.%s' % (path, k) if path else str(k)))
+    elif isinstance(obj, (list, tuple)):
+        for i, v in enumerate(obj):
+            found.extend(internal_ids(v, '%s[%d]' % (path, i)))
+    return found
 # the run kit's node0 watch prints a line every 30 s while node0 MemFree is below this (run-b1d.sh)
 KIT_WATCH_BAR_GIB = 3
 MIB_PER_GIB = 1024
@@ -59,17 +86,16 @@ def _num(x):
 
 def validate(row):
     """Return a list of problems (empty = valid)."""
-    bad = []
-    for k, t in (('id', str), ('when', str), ('box', str), ('model', str), ('engine', str), ('recipe', dict),
-                 ('measured', dict), ('sources', list), ('tags', list)):
-        if not isinstance(row.get(k), t):
-            bad.append('%s: missing or not %s' % (k, t.__name__))
+    bad = LEDGER.run_row_problems(row)
     if bad:
         return bad
     if not ID_RE.match(row['id']):
         bad.append('id %r: lower-case letters, digits, . _ - only' % row['id'])
     if not WHEN_RE.match(row['when']):
         bad.append('when %r: UTC ISO like 2026-10-17T15:52Z' % row['when'])
+    for where, value in internal_ids(row):
+        bad.append('%s: internal row id in public data (%r) — say what it was ("the sampler control"), not which '
+                   'row it was' % (where, value))
     for k in ('box', 'model', 'engine'):
         if row['recipe'].get(k) != row[k]:
             bad.append('recipe.%s %r != row %s %r' % (k, row['recipe'].get(k), k, row[k]))
@@ -78,6 +104,10 @@ def validate(row):
             bad.append('%s: missing (null allowed)' % k)
         elif row[k] is not None and not isinstance(row[k], dict):
             bad.append('%s: object or null' % k)
+    check = row.get('check')
+    if isinstance(check, dict) and (not isinstance(check.get('checks'), list)
+                                   or any(not isinstance(c, dict) for c in check['checks'])):
+        bad.append('check.checks: captured gate check list required; use check=null and measured.notes for narrative')
     if not row['sources'] or not all(isinstance(s, str) and s for s in row['sources']):
         bad.append('sources: at least one non-empty string')
     m = row['measured']
@@ -132,6 +162,10 @@ def validate(row):
                     bad.append('fallback_ledger event needs class, source and observed/configured proof')
                 elif 'value' in event and (not _num(event['value']) or not math.isfinite(event['value']) or event['value'] < 0):
                     bad.append('fallback_ledger event value must be finite and nonnegative')
+    pl = row.get('placement')
+    if pl is not None and (not isinstance(pl, dict) or pl.get('verdict') not in PLACEMENT_VERDICTS or not pl.get('src')
+                           or not isinstance(pl.get('fallbacks', []), list)):
+        bad.append('placement: tools/placement_proof.py summary (verdict PASS|FALLBACK|UNKNOWN, src, fallbacks list)')
     d = m.get('decode_tps', {})
     if not isinstance(d, dict):
         bad.append('measured.decode_tps: {phase: tok/s}')
@@ -166,11 +200,14 @@ def append(row, path=RUNS):
     if any(r['id'] == row['id'] for r in load(path)):
         raise ValueError('duplicate id %s in %s' % (row['id'], path))
     os.makedirs(os.path.dirname(path), exist_ok=True)
+    before = LEDGER.segments(path)
     with open(path, 'a') as f:
         f.write(json.dumps(row, separators=(',', ':'), sort_keys=False) + '\n')
-    k, seg = LEDGER.pack(path)   # the writer keeps the open file under its size bound (src/ledger.py)
+    k, seg = LEDGER.pack(path, track_git=True)   # the writer keeps the open file under its size bound (src/ledger.py)
     if k:
         print('sealed %d older rows into %s' % (k, seg))
+    for line in LEDGER.hint(path, before, [row['id']], 'runs: record %s' % row['id']):
+        print(line, file=sys.stderr)
 
 
 # ---------------- reading logs (local or host:path over ssh, read-only) ----------------
@@ -688,6 +725,16 @@ PARSERS = {'kit': parse_kit, 'bench-log': parse_bench_log, 'bench-json': parse_b
            'placement': parse_placement, 'replay': parse_replay}
 
 
+def placement_summary(proof, src):
+    """the ledger's optional `placement` field from a tools/placement_proof.py --json proof: the verdict, every FALLBACK
+    (class, tier/path it took and should take, detail, receipts) and the held UNKNOWN classes; the full proof stays in its file"""
+    items = proof.get('items') or []
+    return {'verdict': proof['verdict'], 'src': src, 'counts': proof.get('counts') or {},
+            'fallbacks': [{k: i.get(k) for k in ('kind', 'class', 'arm', 'tier', 'path', 'should_be', 'detail', 'src') if i.get(k) is not None}
+                          for i in items if i['status'] == 'FALLBACK'][:24],
+            'unknown': sorted({i['class'] for i in items if i['status'] == 'UNKNOWN' and not i.get('blind')})}
+
+
 def home_rel(text):
     """a path under this user's home as ~/... (ledger rows name no user)"""
     return text.replace(os.path.expanduser('~') + '/', '~/')
@@ -772,6 +819,7 @@ def main(argv=None):
     ap.add_argument('--source', action='append', default=[])
     ap.add_argument('--tag', action='append', default=[])
     ap.add_argument('--runs', default=RUNS)
+    ap.add_argument('--placement', help='tools/placement_proof.py --json output for this run: stored as the row\'s placement summary')
     ap.add_argument('--dry-run', action='store_true')
     a = ap.parse_args(argv)
     meas = {}
@@ -820,6 +868,9 @@ def main(argv=None):
            'sources': a.source + [x for s in a.from_log for x in (
                [replay['src']] + ([replay['traces_src']] if replay['traces_src'] else []) if s.startswith('replay:') and replay else [home_rel(s)])],
            'tags': a.tag}
+    if a.placement:
+        with open(a.placement) as f:
+            row['placement'] = placement_summary(json.load(f), home_rel(os.path.abspath(a.placement)))
     if a.dry_run:
         bad = validate(row)
         print(json.dumps(row, indent=1))

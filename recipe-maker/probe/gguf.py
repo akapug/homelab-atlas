@@ -9,7 +9,8 @@ FILE may be the first shard of a split model ("...-00001-of-00010.gguf"): the ot
 
 Output (the format src/hdr-*.json use):
   files:   [[basename, file size, tensor count], ...]
-  kv:      {key: value}; arrays longer than 64 entries (or string arrays longer than 16) become "[arr <type> <n>]"
+  kv:      {key: value}; numeric architecture arrays stay lists, including per-layer shapes longer than 64 entries.
+           Tokenizer numeric arrays longer than 64 and string arrays longer than 16 become "[arr <type> <n>]"
            ("[arr str <n>]" string arrays are left out), first shard's value wins
   tensors: [[name, dims, ggml type id, bytes, basename], ...]; bytes = distance to the next tensor's offset (the last
            tensor: to the end of the file), so padding is included and every type, known or not, gets a size
@@ -71,7 +72,7 @@ class Reader:
         return self.read(self.u64()).decode('utf8', 'replace')
 
 
-def value(r, t):
+def value(r, t, *, preserve_numeric_array=False):
     if t == STR:
         return r.s()
     if t == ARR:
@@ -83,7 +84,7 @@ def value(r, t):
             raise ValueError('nested GGUF arrays are not supported')
         fmt, sz = SCALAR[et]
         b = r.read(sz * cnt)
-        if cnt <= 64:
+        if cnt <= 64 or preserve_numeric_array:
             return list(struct.unpack('<%d%s' % (cnt, fmt), b))
         return '[arr %d %d]' % (et, cnt)
     fmt, sz = SCALAR[t]
@@ -100,7 +101,9 @@ def read_header(fetch, size, chunk=64 << 10):
     kv, align = {}, 32
     for _ in range(nkv):
         k = r.s()
-        v = value(r, r.u32())
+        # Per-layer architecture arrays are shape data, not display text. Keep
+        # the old bounded summaries for large tokenizer tables only.
+        v = value(r, r.u32(), preserve_numeric_array=not k.startswith('tokenizer.'))
         if k == 'general.alignment':
             align = v
         kv[k] = v

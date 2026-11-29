@@ -1,0 +1,271 @@
+{
+ "schema_version": 1,
+ "written_at": "2026-11-19T06:44Z",
+ "what": "The sensitivity table on MATCHED arms: the span, p and the band are all window 15 A1, from the reviewer's same-arm join.",
+ "the_splice_is_gone": "my earlier table divided window 11 p32's moved bands by window 15 A1's span and p. Codex's join (a build-farm job) gives the band from the SAME arm: A1 158 reads / 35,255 tokens in the 129<=suffix<440 band, with 350 boundary-preserving chunks at cap 256 and 316 at 512/1024.",
+ "the_inputs": {
+  "span_s": 330.180328125,
+  "p_ms_a_prompt_row": 1.67116,
+  "reads": 158,
+  "tokens": 35255,
+  "chunks": {
+   "256": 350,
+   "512": 316,
+   "1024": 316
+  },
+  "the_chunk_caveat": "CALCULATED boundary-preserving counts, not observed bulk-runtime chunks. Successful saves and additional scheduler cuts remain unknown, so every chunk figure is a LOWER bound."
+ },
+ "the_rows": [
+  {
+   "cap": 256,
+   "fixed_ms": 8,
+   "share": 0.28,
+   "chunks": 350,
+   "read_s": 16.52,
+   "window_s": 58.92,
+   "loss_s": -42.4,
+   "mult": 1.1473
+  },
+  {
+   "cap": 256,
+   "fixed_ms": 8,
+   "share": 0.45,
+   "chunks": 350,
+   "read_s": 23.15,
+   "window_s": 58.92,
+   "loss_s": -35.77,
+   "mult": 1.1215
+  },
+  {
+   "cap": 256,
+   "fixed_ms": 15,
+   "share": 0.28,
+   "chunks": 350,
+   "read_s": 21.42,
+   "window_s": 58.92,
+   "loss_s": -37.5,
+   "mult": 1.1281
+  },
+  {
+   "cap": 256,
+   "fixed_ms": 15,
+   "share": 0.45,
+   "chunks": 350,
+   "read_s": 28.05,
+   "window_s": 58.92,
+   "loss_s": -30.87,
+   "mult": 1.1031
+  },
+  {
+   "cap": 256,
+   "fixed_ms": 30,
+   "share": 0.28,
+   "chunks": 350,
+   "read_s": 31.92,
+   "window_s": 58.92,
+   "loss_s": -27.0,
+   "mult": 1.0891
+  },
+  {
+   "cap": 256,
+   "fixed_ms": 30,
+   "share": 0.45,
+   "chunks": 350,
+   "read_s": 38.55,
+   "window_s": 58.92,
+   "loss_s": -20.37,
+   "mult": 1.0658
+  },
+  {
+   "cap": 256,
+   "fixed_ms": 65,
+   "share": 0.28,
+   "chunks": 350,
+   "read_s": 56.42,
+   "window_s": 58.92,
+   "loss_s": -2.5,
+   "mult": 1.0076
+  },
+  {
+   "cap": 256,
+   "fixed_ms": 65,
+   "share": 0.45,
+   "chunks": 350,
+   "read_s": 63.05,
+   "window_s": 58.92,
+   "loss_s": 4.13,
+   "mult": 0.9876
+  },
+  {
+   "cap": 512,
+   "fixed_ms": 8,
+   "share": 0.28,
+   "chunks": 316,
+   "read_s": 15.97,
+   "window_s": 58.92,
+   "loss_s": -42.94,
+   "mult": 1.1495
+  },
+  {
+   "cap": 512,
+   "fixed_ms": 8,
+   "share": 0.45,
+   "chunks": 316,
+   "read_s": 22.6,
+   "window_s": 58.92,
+   "loss_s": -36.31,
+   "mult": 1.1236
+  },
+  {
+   "cap": 512,
+   "fixed_ms": 15,
+   "share": 0.28,
+   "chunks": 316,
+   "read_s": 20.4,
+   "window_s": 58.92,
+   "loss_s": -38.52,
+   "mult": 1.1321
+  },
+  {
+   "cap": 512,
+   "fixed_ms": 15,
+   "share": 0.45,
+   "chunks": 316,
+   "read_s": 27.03,
+   "window_s": 58.92,
+   "loss_s": -31.89,
+   "mult": 1.1069
+  },
+  {
+   "cap": 512,
+   "fixed_ms": 30,
+   "share": 0.28,
+   "chunks": 316,
+   "read_s": 29.88,
+   "window_s": 58.92,
+   "loss_s": -29.04,
+   "mult": 1.0964
+  },
+  {
+   "cap": 512,
+   "fixed_ms": 30,
+   "share": 0.45,
+   "chunks": 316,
+   "read_s": 36.51,
+   "window_s": 58.92,
+   "loss_s": -22.41,
+   "mult": 1.0728
+  },
+  {
+   "cap": 512,
+   "fixed_ms": 65,
+   "share": 0.28,
+   "chunks": 316,
+   "read_s": 52.0,
+   "window_s": 58.92,
+   "loss_s": -6.92,
+   "mult": 1.0214
+  },
+  {
+   "cap": 512,
+   "fixed_ms": 65,
+   "share": 0.45,
+   "chunks": 316,
+   "read_s": 58.63,
+   "window_s": 58.92,
+   "loss_s": -0.29,
+   "mult": 1.0009
+  },
+  {
+   "cap": 1024,
+   "fixed_ms": 8,
+   "share": 0.28,
+   "chunks": 316,
+   "read_s": 15.97,
+   "window_s": 58.92,
+   "loss_s": -42.94,
+   "mult": 1.1495
+  },
+  {
+   "cap": 1024,
+   "fixed_ms": 8,
+   "share": 0.45,
+   "chunks": 316,
+   "read_s": 22.6,
+   "window_s": 58.92,
+   "loss_s": -36.31,
+   "mult": 1.1236
+  },
+  {
+   "cap": 1024,
+   "fixed_ms": 15,
+   "share": 0.28,
+   "chunks": 316,
+   "read_s": 20.4,
+   "window_s": 58.92,
+   "loss_s": -38.52,
+   "mult": 1.1321
+  },
+  {
+   "cap": 1024,
+   "fixed_ms": 15,
+   "share": 0.45,
+   "chunks": 316,
+   "read_s": 27.03,
+   "window_s": 58.92,
+   "loss_s": -31.89,
+   "mult": 1.1069
+  },
+  {
+   "cap": 1024,
+   "fixed_ms": 30,
+   "share": 0.28,
+   "chunks": 316,
+   "read_s": 29.88,
+   "window_s": 58.92,
+   "loss_s": -29.04,
+   "mult": 1.0964
+  },
+  {
+   "cap": 1024,
+   "fixed_ms": 30,
+   "share": 0.45,
+   "chunks": 316,
+   "read_s": 36.51,
+   "window_s": 58.92,
+   "loss_s": -22.41,
+   "mult": 1.0728
+  },
+  {
+   "cap": 1024,
+   "fixed_ms": 65,
+   "share": 0.28,
+   "chunks": 316,
+   "read_s": 52.0,
+   "window_s": 58.92,
+   "loss_s": -6.92,
+   "mult": 1.0214
+  },
+  {
+   "cap": 1024,
+   "fixed_ms": 65,
+   "share": 0.45,
+   "chunks": 316,
+   "read_s": 58.63,
+   "window_s": 58.92,
+   "loss_s": -0.29,
+   "mult": 1.0009
+  }
+ ],
+ "the_best": {
+  "cap": 512,
+  "fixed_ms": 8,
+  "share": 0.28,
+  "chunks": 316,
+  "read_s": 15.97,
+  "window_s": 58.92,
+  "loss_s": -42.94,
+  "mult": 1.1495
+ },
+ "the_reading": "the best row is 1.1495x at cap 512, fixed 8 ms, share 0.28. At the fixed costs the reviewer calls plausible (15-30 ms) the range is 1.0658-1.1321. So the matched-arm table does NOT reach 1.2x."
+}

@@ -10,8 +10,8 @@
    "tag": "ESTIMATE",
    "src": "ESTIMATE: no SYCL decode kernel of these grid types is measured; they decode through the same codebook-grid lookup as IQ3_S (homelab lab notes: 'the same class of cost as the IQ4 table lookup measured on the B70s'), so they borrow its rate"},
   {"backend": "sycl", "cards": ["odie/b70_1", "odie/b70_2"], "ref_gbs": 571, "per": "byte",
-   "gbs": {"PTQ1_0": 219.5}, "tag": "MEASURED",
-   "src": "lab notes step 5 (chain-bench, B70 #1, every weight from DRAM, one token): a 17,408 x 5,120 PTQ1_0 weight (19.5 MB) in 88.83 us on the prism upstream MMVQ kernel (arm A-278) = 219.5 GB/s, against the Q4_K control (50.1 MB) in 87.8 us = 571 GB/s (ref). Our base-3 reorder kernel (arm B) reads it in 40.06 us (487 GB/s) but carries 15 more patches, so it stays context"}
+   "gbs": {"PTQ1_0": 486.7}, "tag": "MEASURED",
+   "src": "lab notes step 5 (homelab 77b5f40168; chain-bench, B70 #1, every weight from DRAM, one token): a 17,408 x 5,120 PTQ1_0 weight (19,496,960 B) in 40.06 us on our base-3 reorder kernel (arm B, b70-rig/bonsai-sycl/patches-rebased 0001-0019) = 486.7 GB/s, against the Q4_K control (50,135,040 B) in 87.8 us = 571 GB/s (ref). This is the build our B70 recipe runs (atlas/drafts/b70-llamacpp-sycl-bonsai.md); PTQ1_0 has no mainline llama.cpp kernel, so every PTQ1_0 run is a fork. The prism fork's own paths on the same weight: MMVQ (arm A-278) 88.83 us = 219.5 GB/s, PR #294's DPAS path (arm A-xmx, merged into prism 2026-10-02) 63.96 us = 304.8 GB/s of file bytes. Arm B's whole-model tg64 (53.31) also carries 15 non-mat-vec patches, so it is the holdout that tests this rate with the rest of the step"}
  ],
  "terms": [
   {"id": "sycl_kv_read_eff", "kind": "kv_eff", "backend": "sycl", "cards": ["odie/b70_1", "odie/b70_2"], "fit_on": ["sycl-qwen27-udq4kxl-e4077b9-d1k5", "sycl-qwen27-udq4kxl-e4077b9-d16k5"],
@@ -19,7 +19,10 @@
   {"id": "sycl_linear_layer_ms", "kind": "layer_ms", "layer": "linear", "backend": "sycl", "cards": ["odie/b70_1", "odie/b70_2"], "fit_on": ["sycl-qwen27-udq4kxl-e4077b9-d1k5"],
    "src": "ms a linear-attention (Gated DeltaNet) layer adds to a decode step beyond its weight bytes: the measured step less host, every weight at its kernel rate and the KV, over the linear layers. The 2026-09-23 profile of the same build splits it: DeltaNet state + conv ~3.5 ms, 96 tiny Q8_0 DeltaNet projections at 21 GB/s ~1.2 ms, small elementwise ops a few ms (1,505 kernels a token against Qwen3-4B's 616)"},
   {"id": "turing_iq_ms_per_gweight", "kind": "weight_ms", "types": ["IQ4_XS", "IQ4_NL", "IQ3_S", "IQ3_XXS", "IQ2_S", "IQ2_XS", "IQ2_XXS", "IQ1_S", "IQ1_M"], "backend": "cuda", "cards": ["droopy/rtx6000"], "fit_on": ["cuda-turing-gsq-iq3s-b11175"],
-   "src": "ms per billion IQ weights on the Quadro RTX 6000 (Turing sm_75, CUDA): its IQ kernels are bound by the codebook dequantization, not the bytes, so the cost follows the weight count (GSQ IQ2_XS is 28 % smaller than IQ3_S and decodes at the same 25 tok/s). Fitted on one GSQ file, held out on the other"}
+   "src": "ms per billion IQ weights on the Quadro RTX 6000 (Turing sm_75, CUDA): its IQ kernels are bound by the codebook dequantization, not the bytes, so the cost follows the weight count (GSQ IQ2_XS is 28 % smaller than IQ3_S and decodes at the same 25 tok/s). Fitted on one GSQ file, held out on the other"},
+  {"id": "turing_ternary_ms_per_gweight", "kind": "weight_ms", "types": ["PQ2_0"], "borrow": {"PTQ1_0": "PQ2_0"}, "backend": "cuda", "cards": ["droopy/rtx6000"], "fit_on": ["cuda-turing-bonsai-pq20-prism"],
+   "src": "ms per billion ternary PQ2_0 weights on the Quadro RTX 6000 (Turing sm_75, CUDA, the prism fork's kernels): Bonsai 2 PQ2_0 decodes at 42.4 tok/s where its 7.2 GB at the line would give ~63, so the kernel, not the bytes, sets the step. Held out at 16k depth",
+   "borrow_src": "no plain PTQ1_0 decode is measured on this card (the served PTQ1_0 runs drafted with MTP); PTQ1_0 holds the same 26.87 G ternary weights packed 5 to a byte (base-3 decode, more arithmetic a weight than PQ2_0's 2-bit codes), so its per-weight cost is at least PQ2_0's"}
  ],
  "assumed": [
   {"kind": "layer_ms", "layer": "linear", "backend": "cuda", "v": 0, "tag": "ESTIMATE", "measured_on": ["snoopy/3090ti"],
@@ -29,8 +32,8 @@
   {"kind": "kv_eff", "backend": "*", "v": 1, "tag": "ESTIMATE",
    "src": "ESTIMATE: KV read at the weight-read rate where no depth pair is measured (the snoopy 3090 Ti Nanbeige depth range holds within the dense test's bounds at 1)"}
  ],
- "bpw": {"v": {"IQ4_XS": 4.25, "IQ4_NL": 4.5, "IQ3_S": 3.4375, "IQ3_XXS": 3.0625, "IQ2_S": 2.5625, "IQ2_XS": 2.3125, "IQ2_XXS": 2.0625, "IQ1_S": 1.5625, "IQ1_M": 1.75},
-         "src": "ggml type_traits: block bytes x 8 / block weights (IQ4_XS 136/256, IQ4_NL 18/32, IQ3_S 110/256, IQ3_XXS 98/256, IQ2_S 82/256, IQ2_XS 74/256, IQ2_XXS 66/256, IQ1_S 50/256, IQ1_M 56/256)"},
+ "bpw": {"v": {"IQ4_XS": 4.25, "IQ4_NL": 4.5, "IQ3_S": 3.4375, "IQ3_XXS": 3.0625, "IQ2_S": 2.5625, "IQ2_XS": 2.3125, "IQ2_XXS": 2.0625, "IQ1_S": 1.5625, "IQ1_M": 1.75, "PQ2_0": 2.125, "PTQ1_0": 1.75},
+         "src": "ggml type_traits: block bytes x 8 / block weights (IQ4_XS 136/256, IQ4_NL 18/32, IQ3_S 110/256, IQ3_XXS 98/256, IQ2_S 82/256, IQ2_XS 74/256, IQ2_XXS 66/256, IQ1_S 50/256, IQ1_M 56/256); the prism fork's ternary types from the GGUF headers of HF prism-ml/Ternary-Bonsai-2-27B-gguf (bytes x 8 / elements over every tensor of the type: PQ2_0 7,137,280,000 B / 26,869,760,000 = 2.125, PTQ1_0 5,877,760,000 B = 1.75)"},
  "kernel_bound": {"v": "^(IQ|PTQ|PQ|TQ)", "src": "quant types whose decode kernel can run below the bytes line (codebook / table / ternary decode): on a card with no measured rate for one, the stated error widens"},
  "plan": {
   "free_test_cards": {"v": true, "src": "a resident service on a card marked test_card (data.boxes ... other[].test_card) is planned as stopped: the owner's standing rule is that odie's B70s are test cards and an experiment outranks a local seat's uptime (homelab lab notes odie row: both B70s serve tests since 2026-10-24). The plan names the service it displaces (prediction.displaces). knobs.freeTestCards false plans around the resident instead"}
@@ -42,7 +45,7 @@
   "deep_layers": {"v": 36, "src": "the most layers of a model the bench lines were fitted on (Qwen3-1.7B 28, Llama-3-8B 32, Qwen3-8B 36)"},
   "no_holdout_pct": {"v": 15, "src": "a card backend with no holdout point (no dense measurement off the line's own rows): its error is the line's alone, untested on a model this size"},
   "cpu_spill_pct": {"v": 45, "src": "layers on the CPU: the measured spill (snoopy Nanbeige 81,920, ~12 of 52 layers on the CPU) decoded 5.7-6.2 tok/s where the plan with the spill measured reads 8.4 at that depth"},
-  "borrowed_kernel_plus": {"v": "fastest measured kernel-bound rate on the card", "src": "a borrowed rate (no measurement of the type itself) can be wrong both ways: the faster side of the stated error is the step with every borrowed byte read at the fastest kernel-bound rate MEASURED on that card (SYCL: IQ4_XS 324 GB/s against the borrowed IQ3_S 105)"},
+  "borrowed_kernel_plus": {"v": "fastest measured kernel-bound rate on the card", "src": "a borrowed rate (no measurement of the type itself) can be wrong both ways: the faster side of the stated error is the step with every borrowed byte read at the fastest kernel-bound rate MEASURED on that card in the borrowed type's kernel family (codebook IQ, or ternary PTQ / PQ / TQ; SYCL: IQ4_XS 324 GB/s against the borrowed IQ3_S 105; the ternary PTQ1_0 rate near the line never stands in for a codebook type)"},
   "floor_pct": {"v": 10, "src": "the least stated error: the median line residual of the plain rows (bench.gpu) is a few %, and builds move a step by 5-10 % (lab notes patch series)"}
  },
  "points": [
@@ -72,12 +75,21 @@
    "model": "Qwen3.8-27B Q8_0 (29.05 GB file)", "build": "llama.cpp 1692f9e50 (build 361), SYCL, card capped at 150 W",
    "layers": {"linear": {"n": 48, "types": {"Q8_0": 19.5443, "F32": 0.0099}}, "full": {"n": 16, "types": {"Q8_0": 6.3282, "F32": 0.0007}}, "output": {"types": {"Q8_0": 1.3509}}},
    "src": "runs/external.jsonl arc-b70-qwen38-27b-q80-sycl-150w (MEASURED-BY-THEM); bytes READ from HF unsloth/Qwen3.8-27B-GGUF Qwen3.8-27B-Q8_0.gguf (29,047,086,048 B, the size of their file)"},
-  {"id": "sycl-bonsai-ptq10-prism-a278", "use": "holdout", "card": "odie/b70_1", "backend": "sycl", "tps": 26.99, "depth": 32, "kv": {"type": "f16", "f16_bytes_per_token": 4096},
+  {"id": "sycl-bonsai-ptq10-prism-a278", "use": "context", "card": "odie/b70_1", "backend": "sycl", "tps": 26.99, "depth": 32, "kv": {"type": "f16", "f16_bytes_per_token": 4096},
    "model": "Ternary Bonsai 2 27B PTQ1_0 (5,946,648,928 B; Qwen3.8-27B layout: 48 linear + 16 full layers)", "build": "PrismML prism 88c4bc60b + PR #294 tree, GGML_SYCL_DISABLE_XMX=1 (the prism upstream path, MMVQ kernel)",
    "layers": {"linear": {"n": 48, "types": {"PTQ1_0": 4.0187, "BF16": 0.0472, "F32": 0.0099}}, "full": {"n": 16, "types": {"PTQ1_0": 1.3029, "F32": 0.0007}}, "output": {"types": {"PTQ1_0": 0.2781}}},
-   "src": "lab notes step 2: llama-bench tg64 26.99 +- 0.05 (B70 #1, -ngl 99 -fa on); bytes READ from HF prism-ml/Ternary-Bonsai-2-27B-gguf"},
-  {"id": "sycl-bonsai-ptq10-ours-b", "use": "context", "card": "odie/b70_1", "backend": "sycl", "tps": 53.31, "depth": 32, "same_as": "sycl-bonsai-ptq10-prism-a278",
-   "build": "prism 88c4bc60b + our patches 0001-0019 (base-3 reorder mat-vec at 487 GB/s and 15 more: Hadamard, bf16 mat-vec, get_rows, concat, flash attention)", "src": "same file step 2: arm B tg64 53.31"},
+   "src": "lab notes step 2: llama-bench tg64 26.99 +- 0.05 (B70 #1, -ngl 99 -fa on); bytes READ from HF prism-ml/Ternary-Bonsai-2-27B-gguf. Context since the PTQ1_0 kernel rate is our build's (the prism MMVQ path it ran is no longer prism's default); run ledger snoopy-bonsai2-ptq10-b70-a278-1001"},
+  {"id": "sycl-bonsai-ptq10-prism-axmx", "use": "context", "card": "odie/b70_1", "backend": "sycl", "tps": 32.70, "depth": 32, "same_as": "sycl-bonsai-ptq10-prism-a278",
+   "build": "PrismML prism 88c4bc60b + PR #294 head 09385c45e (the DPAS path prism merged on 2026-10-02; it reads an expanded 2-bit copy of each weight)", "src": "same file step 2: arm A-xmx tg64 32.70 +- 0.06; run ledger snoopy-bonsai2-ptq10-b70-axmx-1001"},
+  {"id": "sycl-bonsai-ptq10-ours-b", "use": "holdout", "card": "odie/b70_1", "backend": "sycl", "tps": 53.31, "depth": 32, "same_as": "sycl-bonsai-ptq10-prism-a278",
+   "build": "prism 88c4bc60b + our patches 0001-0019 (base-3 reorder mat-vec at 487 GB/s and 15 more: Hadamard, bf16 mat-vec, get_rows, concat, flash attention)", "src": "same file step 2: arm B tg64 53.31 +- 0.05; run ledger snoopy-bonsai2-ptq10-b70-ours-1001"},
+  {"id": "sycl-bonsai-ptq10-ours-0018-d16k", "use": "context", "card": "odie/b70_1", "backend": "sycl", "tps": 47.7, "depth": 16384, "same_as": "sycl-bonsai-ptq10-prism-a278",
+   "build": "PrismML PR #235 head 42ce76d01 + our patches 0001-0018 (145fded60), on the -mtp file with MTP unused; 0013-0019 rework long-context flash attention (decode FA on the XMX engines), which the stock-fitted sycl KV read rate does not see, so depth points of this build are context",
+   "src": "homelab atlas/drafts/b70-llamacpp-sycl-bonsai.md 'Long context' table: llama-bench tg32 at depth 16k 47.7 tok/s, f16 K/V; run ledger snoopy-bonsai2-ptq10-b70-ours0018-bench-0927"},
+  {"id": "sycl-bonsai-ptq10-ours-0018-d32k", "use": "context", "card": "odie/b70_1", "backend": "sycl", "tps": 43.8, "depth": 32768, "same_as": "sycl-bonsai-ptq10-prism-a278",
+   "build": "as sycl-bonsai-ptq10-ours-0018-d16k", "src": "same table: tg32 at depth 32k 43.8 tok/s"},
+  {"id": "sycl-bonsai-ptq10-ours-0018-d64k", "use": "context", "card": "odie/b70_1", "backend": "sycl", "tps": 37.3, "depth": 65536, "same_as": "sycl-bonsai-ptq10-prism-a278",
+   "build": "as sycl-bonsai-ptq10-ours-0018-d16k", "src": "same table: tg32 at depth 64k 37.3 tok/s"},
   {"id": "cuda-turing-gsq-iq3s-b11175", "use": "fit", "card": "droopy/rtx6000", "backend": "cuda", "tps": 24.5, "depth": 64, "kv": {"type": "f16", "f16_bytes_per_token": 4096},
    "model": "Qwen3.8-27B GSQ-RCO IQ3_S (-mtp file, 12,120,016,960 B)", "build": "mainline llama.cpp b11175 CUDA 12.8",
    "layers": {"linear": {"n": 48, "types": {"IQ3_S": 2.798, "IQ4_XS": 2.2811, "IQ3_XXS": 1.5775, "Q4_K": 0.64, "IQ2_S": 0.3342, "IQ2_XS": 0.144, "Q2_K": 0.117, "IQ2_XXS": 0.0825, "BF16": 0.0472, "IQ1_M": 0.0195, "F32": 0.0099}},
@@ -90,10 +102,12 @@
               "full": {"n": 16, "types": {"Q2_K": 0.3716, "IQ2_S": 0.2603, "IQ3_S": 0.2591, "IQ2_XXS": 0.2541, "IQ2_XS": 0.1652, "IQ3_XXS": 0.1626, "IQ4_XS": 0.1532, "IQ1_S": 0.1526, "IQ1_M": 0.0745, "Q4_K": 0.0088, "F32": 0.0007}},
               "output": {"types": {"IQ4_XS": 0.6754}}},
    "src": "same table: IQ2_XS tg128 24.9 tok/s; bytes READ from the HF header"},
-  {"id": "cuda-turing-bonsai-pq20-prism", "use": "context", "card": "droopy/rtx6000", "backend": "cuda", "tps": 42.4, "depth": 64, "kv": {"type": "f16", "f16_bytes_per_token": 4096},
-   "model": "Ternary Bonsai 2 27B PQ2_0 (7,206,168,928 B)", "build": "PrismML prism-b10735-842b188 CUDA 12.8 (fork kernels; no PQ2_0 rate measured)",
+  {"id": "cuda-turing-bonsai-pq20-prism", "use": "fit", "card": "droopy/rtx6000", "backend": "cuda", "tps": 42.4, "depth": 64, "kv": {"type": "f16", "f16_bytes_per_token": 4096},
+   "model": "Ternary Bonsai 2 27B PQ2_0 (7,206,168,928 B)", "build": "PrismML prism-b10735-842b188 CUDA 12.8 release (the fork's own PQ2_0 kernels)",
    "layers": {"linear": {"n": 48, "types": {"PQ2_0": 4.8798, "BF16": 0.0472, "F32": 0.0099}}, "full": {"n": 16, "types": {"PQ2_0": 1.582, "F32": 0.0007}}, "output": {"types": {"PQ2_0": 0.3377}}},
-   "src": "homelab lab notes Speed (same card): 42.4 tok/s decode; bytes READ from HF prism-ml/Ternary-Bonsai-2-27B-gguf"},
+   "src": "homelab lab notes:21 (homelab 32d4107fca; llama-bench -ngl 99 -fa 1 -r 2, tg128 42.4 tok/s; also lab notes:29); bytes READ from HF prism-ml/Ternary-Bonsai-2-27B-gguf; run ledger droopy-bonsai2-pq20-rtx6000-prism-0924"},
+  {"id": "cuda-turing-bonsai-pq20-prism-d16k", "use": "holdout", "card": "droopy/rtx6000", "backend": "cuda", "tps": 39.3, "depth": 16384, "same_as": "cuda-turing-bonsai-pq20-prism",
+   "src": "same table, lab notes:23: decode at 16k depth 39.3 tok/s (tests the ternary term with the KV read at depth)"},
   {"id": "cuda-turing-llama2-7b-q40-ext", "use": "holdout", "card": "droopy/rtx6000", "backend": "cuda", "tps": 102.77, "depth": 64, "kv": {"type": "f16", "f16_bytes_per_token": 16384},
    "model": "Llama-2-7B Q4_0 (llama.cpp's standard bench file, 3.56 GiB)", "build": "llama.cpp CUDA (community scoreboard)",
    "layers": {"full": {"n": 32, "types": {"Q4_0": 3.6430}}, "output": {"types": {"Q6_K": 0.1075}}},

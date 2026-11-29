@@ -16,14 +16,30 @@ were measured in tokens per second, and some in pages of confident garbage text.
 Pick one of our four boxes and see which layouts of a big MoE model fit it, how fast each should run, and how
 the predictions compare with our measured runs. Nothing to install.
 
-## Where it stands (2026-11-27)
+## Where it stands (2026-11-29)
 
 The target since 11-10: many coding agents at once from the boxes that run around the clock. Newest first:
 
-- **32 real coding agents on two B70s: 645.1 tok/s for two hours.** Inkling 2 Mini on vLLM for XPU, 16 pi agents a
-  card on our coding-task set, no drift between quarters (630 to 647), 943 of 1,073 attempts accepted; the B70 stack
-  agrees with a CUDA reference at that reference's own noise floor (98.8 % top-1). Adding the RTX 3090 Ti as a third
-  card: 874.7 tok/s for 40 agents in a 20-minute smoke. [Inkling 2 Mini pool](b70/inkling-2-mini.md)
+- **45 coding agents on four cards: 1,082.5 tok/s.** The two B70s, the RTX 3090 Ti and the Quadro RTX 6000 behind one
+  gateway, Inkling 2 Mini with the LuceLoop edit grafted on, 16 : 16 : 5 : 8 agents: 1,082.5 tok/s in the steady part
+  of a 20-minute arm (1,047.7 over the wall) and 3,024.5 accepted attempts an hour. Every card runs at its decode
+  ceiling, and the fourth card adds its own 65 tok/s without slowing the other three; three cards made 989.6.
+  [Three and four cards](b70/inkling-2-mini.md#three-and-four-cards)
+- **A 24-tensor edit, grafted without a requant: 1.18x the accepted work.** Lucebox's LuceLoop-26B-Fast differs from
+  Inkling 2 Mini in 24 attention-output tensors. On the 3090 Ti it does the same hard agent work in 0.81x the tokens
+  and solved 17 against 12 of 40 hard LiveCodeBench problems (not significant at 40); grafted onto the pool's
+  checkpoint it does 1.18x the accepted coding work at the same tok/s.
+  [The LuceLoop edit](b70/inkling-2-mini.md#the-luceloop-edit-fewer-tokens-the-same-quality)
+- **The pool on real work.** Drafting pieces of a Python-to-Rust port of our own tooling, the two B70s passed 74 of 109
+  parity-test cards at 84 cards an hour; a fix pass checked by the real judge kept 4 of 8 fixes, against 5 of 31 when
+  proxy tests did the checking. [Real work](b70/inkling-2-mini.md#real-work-the-pool-drafting-a-port-of-our-own-tooling)
+- **Remote prompt reading over the 56 Gb/s triangle would not pay** (derived, no card time). In the pool, prefill costs
+  ~28 % of a B70's time, not half, and the RTX 6000 reads prompts at about a quarter of what an offload needs; as a plain
+  replica it adds the same ~66 tok/s with no new software. [What did not work](b70/inkling-2-mini.md#what-did-not-work)
+- **32 real coding agents on two B70s for two hours: 650.7 tok/s, 1,610.6 accepted attempts an hour** (3,226 of
+  3,293), Inkling 2 Mini on vLLM for XPU at effort low with its DFlash 2 drafter and reply-tail prefix caching: the
+  certified number. The B70 stack agrees with a CUDA reference at that reference's own noise floor (98.8 % top-1).
+  [Inkling 2 Mini pool](b70/inkling-2-mini.md)
 - **Close the thinking instead of lengthening it.** On LiveCodeBench (104 problems), ending a reply's thinking at
   10,000 tokens and letting it answer took effort high from 53.8 % to 64.4 % (p 0.031 against effort low's 54.8 %), at
   1.27x low's tokens; a 31.5k cap gave 58.7 % at 3.12x. Effort low with the same close: 63.5 %, the best hard score, at
@@ -77,7 +93,7 @@ measured it, what agents doing real work get. The card pages hold every conditio
 
 | model | best one-request decode | prompt reading | where | real agent work | quality evidence | date |
 |---|---|---|---|---|---|---|
-| Inkling 2 Mini (looped MoE, NVFP4) | **140.3** | 3,020 at 4k | [RTX 3090 Ti](3090-ti/#inkling-2-mini-one-fast-agent-and-a-pool-replica), alesha-pro's maya-ik2 engine, every expert in VRAM; 115.8 at 64k | **645.1** tok/s in total for **32 real coding agents** over two hours (28.2 each at the median) on [two B70s](b70/inkling-2-mini.md), vLLM XPU with its draft head; 874.7 for 40 on three cards (20 min) | B70 stack 98.8 % top-1 against a CUDA reference (its floor 98.8 %); LiveCodeBench 104: 64.4 % with thinking closed at 10k | 2026-11-27 |
+| Inkling 2 Mini (looped MoE, NVFP4) | **140.3** | 3,020 at 4k | [RTX 3090 Ti](3090-ti/#inkling-2-mini-one-fast-agent-and-a-pool-replica), alesha-pro's maya-ik2 engine, every expert in VRAM; 115.8 at 64k | **1,082.5** tok/s steady for **45 real coding agents** on [four cards](b70/inkling-2-mini.md#three-and-four-cards) (two B70s, RTX 3090 Ti, Quadro RTX 6000; 20 min, LuceLoop graft, 3,024.5 accepted attempts an hour); certified over two hours: **650.7** for 32 on [two B70s](b70/inkling-2-mini.md), vLLM XPU with its DFlash 2 drafter (1,610.6 accepted an hour) | B70 stack 98.8 % top-1 against a CUDA reference (its floor 98.8 %); LiveCodeBench 104: 64.4 % with thinking closed at 10k; the LuceLoop edit 17 against 12 of 40 hard LCB on the 3090 Ti | 2026-11-29 |
 | Ornith-1.5-35B-A3B with its DFlash drafter | **416.6** on short agent turns; 215.5 at 63k | not measured in this run | [RTX 3090 Ti](3090-ti/#ornith-15-35b-a3b-with-dflash-one-agent-at-417-toks), vLLM nightly, int4 + DFlash K=7, FlashInfer target attention; 296.6 on [one B70](3090-ti/#ornith-15-35b-a3b-with-dflash-one-agent-at-417-toks) | 226.0 tok/s a turn over a replayed 29-49k pi session (1.43x without the drafter) | planted-defect screen passes in this config | 2026-11-26 |
 | DeepSeek V4.1 Flash (748B MoE) | **27.39** | 240.5 | [RTX 3090 Ti](3090-ti/#deepseek-v41-flash-27-toks-on-a-gaming-card) + 192 GB DDR5, 2-bit experts; our sm_86 Strata build, not published | not measured | 13 of 15 agent tasks; no KL check | 2026-10-24 |
 | the same, release-precision hot experts | 12.69 (4,096-token window); 7.18 at 189k tokens | 69.0; 57.7 at 110-190k | [Quadro RTX 6000](rtx-6000/#deepseek-v41-flash-the-best-run) + DDR4 + Optane, public fork | not measured | KL 0.0169, top-1 0.975 (earlier build of the same store); 16 of 16 facts at 189k | 2026-10-22 |

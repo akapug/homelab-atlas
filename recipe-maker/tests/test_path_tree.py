@@ -18,7 +18,9 @@ class PathTree(unittest.TestCase):
         data = path_tree.build(os.path.join(ROOT, 'data', 'path-families.json'), ROOT)
         assert data['families'] and any(m['rm_path'] for m, _ in nodes(data))
         states = {n['state'] for _, n in nodes(data)}
-        assert states <= {'kept', 'caveat', 'blocked', 'open', 'dead', 'untested', 'live'}, states
+        # 'planned' is a state the data uses (a path with a plan and no result yet); the set omitted it, so this
+        # test failed on the base tree before the dead-state gate was added.
+        assert states <= set(path_tree.STATES), states
 
 
     def test_rm_verdicts_carry_through(self):
@@ -33,6 +35,76 @@ class PathTree(unittest.TestCase):
                 assert n['state'] == 'blocked', n['id']
                 assert n['next'].startswith('untried: '), n['id']
 
+
+    def test_an_rm_park_reaches_the_page_as_parked_with_its_record(self):
+        """the owner parked odie-cpulane (11-24): the node is parked on the page, whatever a curated overlay says"""
+        data = path_tree.build(os.path.join(ROOT, 'data', 'path-families.json'), ROOT, predict=False)
+        n = next(n for _, n in nodes(data) if n['id'] == 'odie-cpulane')
+        self.assertEqual((n['state'], n['parked']['by']), ('parked', 'owner'))
+        with tempfile.TemporaryDirectory() as d:
+            fam = json.load(open(os.path.join(ROOT, 'data', 'path-families.json')))
+            glm = next(m for f in fam['families'] for m in f['models'] if m.get('rm_path') == 'glm53-batched')
+            glm['overlay']['odie-cpulane']['state'] = 'open'
+            p = os.path.join(d, 'fam.json')
+            json.dump(fam, open(p, 'w'))
+            n = next(n for _, n in nodes(path_tree.build(p, ROOT, predict=False)) if n['id'] == 'odie-cpulane')
+            self.assertEqual(n['state'], 'parked', 'an overlay may not unpark an owner park')
+
+    def test_a_parked_extra_needs_its_park_record(self):
+        rec = {'by': 'owner', 'when': '2026-11-24T04:29Z', 'src': 'meld', 'resume': 'an owner word'}
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, 'fam.json')
+            for extra, ok in (({'id': 'e1', 'short': 'x', 'state': 'parked'}, False),
+                              ({'id': 'e1', 'short': 'x', 'state': 'parked', 'parked': dict(rec, resume='')}, False),
+                              ({'id': 'e1', 'short': 'x', 'state': 'parked', 'parked': rec}, True)):
+                json.dump({'about': 'x', 'families': [{'id': 'f', 'name': 'F', 'models': [{'id': 'm', 'name': 'M', 'extra': [extra]}]}]}, open(p, 'w'))
+                with self.subTest(extra=extra):
+                    if ok:
+                        self.assertEqual(path_tree.build(p, ROOT, predict=False)['families'][0]['models'][0]['nodes'][0]['state'], 'parked')
+                    else:
+                        self.assertRaisesRegex(ValueError, 'names who parked it', path_tree.build, p, ROOT, None, False)
+
+    def test_every_state_the_data_uses_has_a_page_glyph_and_renders(self):
+        """an enum member joins every table that lists the states: the page template's STATES map must name each state the
+        built data uses (an unknown one throws in render), and the written page carries the parked node"""
+        import re
+        tpl = open(os.path.join(ROOT, 'src', 'path-tree.html')).read()
+        m = re.search(r'const STATES=\{(.*?)\};', tpl)
+        page_states = set(re.findall(r'(\w+):\[', m.group(1)))
+        data = path_tree.build(os.path.join(ROOT, 'data', 'path-families.json'), ROOT, predict=False)
+        used = {n['state'] for _, n in nodes(data)} | {mm['state'] for f in data['families'] for mm in f['models'] if mm['state']}
+        self.assertEqual(page_states, set(path_tree.STATES), 'path_tree.STATES and the page STATES map name the same states')
+        self.assertLessEqual(used, page_states, 'states with no page glyph: %s' % (used - page_states))
+        self.assertIn('parked', page_states)
+        for cls in ('.g-parked', '.node.b-parked', '.n.parked', '.g-planned', '.node.b-planned'):
+            self.assertIn(cls, tpl)
+        with tempfile.TemporaryDirectory() as d:
+            out = os.path.join(d, 'pt.html')
+            r = subprocess.run([sys.executable, '-I', os.path.join(ROOT, 'tools', 'path_tree.py'), '--out', out, '--no-predict'],
+                               capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            page = json.loads(re.search(r'const DATA=(.*?);\nconst STATES', open(out).read(), re.S).group(1).replace('<\\/', '</'))
+            n = next(n for _, n in nodes(page) if n['id'] == 'odie-cpulane')
+            self.assertEqual((n['state'], n['parked']['resume']), ('parked', 'an owner word only; no runs on this node until then'))
+
+    def test_a_record_the_page_cannot_draw_is_a_build_flag(self):
+        """11-27: an extra node in state 'win' (no glyph), an untried written as a stringified list, and an overlay next on a
+        node RM calls blocked all reached master unflagged; each is now a flag naming the node, so --strict fails on it"""
+        with tempfile.TemporaryDirectory() as d:
+            fam = json.load(open(os.path.join(ROOT, 'data', 'path-families.json')))
+            glm = next(m for f in fam['families'] for m in f['models'] if m.get('rm_path') == 'glm53-batched')
+            rm = json.load(open(os.path.join(ROOT, 'data', 'paths', 'glm53-batched.json')))
+            blocked = next(n['id'] for n in rm['nodes'] if n['verdict']['state'] == 'blocked')
+            glm.setdefault('overlay', {}).setdefault(blocked, {})['next'] = 'a curated next'
+            glm.setdefault('extra', []).append({'id': 'x-win', 'short': 'x', 'state': 'win', 'untried': "['a', 'b']"})
+            p = os.path.join(d, 'fam.json')
+            json.dump(fam, open(p, 'w'))
+            flags = path_tree.build(p, ROOT, predict=False)['flags']
+        for want in ("glm53/x-win: state 'win' has no page glyph", 'glm53/x-win: untried is a list of levers, not str',
+                     f'glm53/{blocked}: overlay next on a node Recipe Maker calls blocked'):
+            self.assertTrue(any(f.startswith(want) for f in flags), (want, flags))
+        clean = path_tree.build(os.path.join(ROOT, 'data', 'path-families.json'), ROOT, predict=False)['flags']
+        self.assertFalse([f for f in clean if 'page glyph' in f or 'untried is a list' in f or 'overlay next' in f], clean)
 
     def test_a_dead_end_always_lists_its_evidence(self):
         data = path_tree.build(os.path.join(ROOT, 'data', 'path-families.json'), ROOT)
@@ -50,6 +122,44 @@ class PathTree(unittest.TestCase):
             data = path_tree.build(p, ROOT)
             n = data['families'][0]['models'][0]['nodes'][0]
             assert n['state'] == 'blocked' and n['next'].startswith('unproven negative')
+
+
+    def test_a_dead_node_needs_mechanism_ruled_out_and_no_untried_lever(self):
+        """The failing tooth: a "dead" node missing any of the three is refused, and a complete one passes.
+
+        The earlier check asked only for ruled_out OR superseded_by, so a node could be called dead with a mechanism
+        nobody had measured and levers still open. Each case below is one field short of the bar.
+        """
+        cases = [
+            ({'id': 'e1', 'short': 'no mechanism', 'state': 'dead',
+              'ruled_out': ['a'], 'untried': []}, 'blocked'),
+            ({'id': 'e2', 'short': 'no ruled_out', 'state': 'dead',
+              'mechanism': 'the hop costs 1.2 ms', 'untried': []}, 'blocked'),
+            ({'id': 'e3', 'short': 'a lever left', 'state': 'dead',
+              'mechanism': 'the hop costs 1.2 ms', 'ruled_out': ['a'], 'untried': ['try a transport']}, 'blocked'),
+            ({'id': 'e4', 'short': 'complete', 'state': 'dead',
+              'mechanism': 'the hop costs 1.2 ms', 'ruled_out': ['a'], 'untried': []}, 'dead'),
+            ({'id': 'e5', 'short': 'superseded', 'state': 'dead', 'superseded_by': 'e4'}, 'dead'),
+        ]
+        with tempfile.TemporaryDirectory() as d:
+            fam = {'about': 'x', 'families': [{'id': 'f', 'name': 'F', 'models': [
+                {'id': 'm', 'name': 'M', 'extra': [c[0] for c in cases]}]}]}
+            p = os.path.join(d, 'fam.json')
+            json.dump(fam, open(p, 'w'))
+            data = path_tree.build(p, ROOT)
+            got = {n['id']: n['state'] for n in data['families'][0]['models'][0]['nodes']}
+            for node, want in cases:
+                self.assertEqual(got[node['id']], want,
+                                 "%s (%s) must be %s, got %s" % (node['id'], node['short'], want, got[node['id']]))
+
+    def test_plans_bind_to_their_real_models_and_recipe_nodes(self):
+        data = path_tree.build(os.path.join(ROOT, 'data', 'path-families.json'), ROOT, predict=False)
+        models = {m['id']: m for f in data['families'] for m in f['models']}
+        self.assertIn('neuron-tracer', models['qfn']['plans'])
+        self.assertIn('quant-patching', models['glm53']['plans'])
+        target = next(n for n in models['qfn']['nodes'] if n['id'] == 'qfn-odie-mixed-coder')
+        self.assertIn('neuron-tracer', target['plans'])
+        self.assertIn('planning', data)
 
 
     def test_cli_writes_one_self_contained_page(self):

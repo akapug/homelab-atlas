@@ -1,0 +1,4 @@
+[strata] 2026-10-24 09:00:00 engine started: /opt/strata --serve --pack /x/packs/q2 --native /mnt/usb/v41/m-00001-of-00004.gguf --expert-cache auto --mmap-experts on --ssd-cache 64
+strata generate: experts via mmap (--mmap-experts; the GGUF shards in place, no experts.bin)
+strata generate: the file tier reads unbuffered (a RAM budget of 48 GiB beside the file cache)
+strata serve: 900 MiB of VRAM free with everything loaded

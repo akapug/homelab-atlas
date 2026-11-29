@@ -1,0 +1,69 @@
+{
+ "schema_version": 1,
+ "written_at": "2026-11-19T04:03Z",
+ "what": "The request-path cost curve, fitted on P32's 206 request-path reads. The lead's question: request-path time = a + b x tokens; is a the drain or is b the chunk?",
+ "the_source": "b70-rig/bench/results/odie-device-window-11-2026-11-18/out/p32/requests.tsv, 573 rows, 206 with path=request, decision_end_ns - decision_begin_ns against suffix_tokens",
+ "the_fits": [
+  {
+   "band": "all 206",
+   "a_ms": 494,
+   "b_ms_a_token": 0.675,
+   "rms_ms": 48
+  },
+  {
+   "band": "tokens >= 50",
+   "a_ms": 498,
+   "b_ms_a_token": 0.673,
+   "rms_ms": 33
+  },
+  {
+   "band": "tokens 129-512 (the band the lead named)",
+   "a_ms": 543,
+   "b_ms_a_token": 0.495,
+   "rms_ms": 27,
+   "n": 173,
+   "median_ms": 650
+  },
+  {
+   "band": "tokens >= 1000",
+   "a_ms": 3551,
+   "b_ms_a_token": -0.262,
+   "rms_ms": 23,
+   "note": "the intercept is meaningless here: every large read is the same 3,261-token size, so the band has no token range to fit"
+  }
+ ],
+ "the_answer": "a = 543 ms and b = 0.495 ms a token in the band that matters. THE DRAIN IS 84 % OF THE MEDIAN READ (543 of 650 ms). The loss in P32 was the DRAIN, not the chunk.",
+ "the_crossover": "543 + 0.495 t = 4.5 t gives t = 136 tokens. Above 136 tokens the request path is cheaper PER READ than the window path. P32's reads are 129-512, so most are above it - and P32 still lost 17.8 %, which is the proof that per-read cost is the wrong metric.",
+ "the_right_metric": "The drain STOPS THE POOL. At 32 rows the pool does 208 rows/s, so 543 ms of drain loses 113 decode rows. A 233-token read at 0.495 ms is 115 ms of work. So the drain costs 4.7x the read it serves. That is why P32 lost: it moved 206 reads to a path that charges 4.7x their work in stopped decode.",
+ "what_it_means_for_the_two_branches": {
+  "if_a_is_most_of_it": "a IS most of it, so this branch is live. The design target is not a cheaper read, it is a read that does not stop the pool.",
+  "if_b_is_near_4_5_ms": "b is 0.495, which is 9x BELOW the window path, so bulk reading DOES buy per-token. It buys nothing in wall time because the drain dominates."
+ },
+ "what_i_cannot_say_from_this_file": "Whether the 543 ms is a fixed setup or a drain proportional to the pool's state. Every read in P32 is at 32 rows, so the intercept and the pool size are confounded. A read at 8 rows would separate them, and that is a device question, not a records question.",
+ "the_corrections": {
+  "at": "2026-11-19T04:06Z",
+  "codex_correction_taken": "543 ms is a fitted TOKEN-INDEPENDENT request-path component at fixed pool size, not an isolated drain timer. It includes state/checkpoint copies, loan layout, residency changes, launch/synchronization and any token-independent expert work, as well as the scheduling barrier. So 543/650 = 84 % does NOT identify 84 % removable by eliminating pipe_drain, and the 113 lost decode rows is a counterfactual capacity cost, not a measured timer. The '84 % removable' reading and the '4.7x' as a measured ratio are WITHDRAWN.",
+  "the_bimodality_i_should_have_caught": {
+   "small_reads": "<= 512 tokens: n=174, 1-440 tokens, fit 525 + 0.553 t, rms 49",
+   "big_reads": "> 512 tokens: n=32, all 3,258 tokens, mean 2,642 ms",
+   "the_gap_distribution": "bimodal too: p50 3.1 ms, p95 852.9 ms, max 943.3 ms; 25 of 400 gaps are over 500 ms and carry 21.9 s of the 26.6 s total",
+   "why_it_matters": "a single line through the reads is an average of two populations, so the 543 ms intercept is not one drain cost"
+  },
+  "the_honest_form": "TWO REGIMES, not one line: small reads are a token-independent component of 525 ms plus 0.553 ms a token; large reads are 2,642 ms for 3,258 tokens, and if the same 525 ms applies the token is 0.650 ms.",
+  "what_the_bimodality_does_not_break": "The two per-token costs agree (0.553 and 0.650), so b is real and near 0.6 ms a token. What is NOT established is what the 525 ms is made of, and the source report is the only way to separate the required ownership barrier from avoidable main-session work.",
+  "what_is_kept": "The crossover arithmetic (525 + 0.553 t = 4.5 t gives t = 120 tokens) is still valid as arithmetic, but it compares a per-read cost to a per-token cost and ignores the pool stop, so it is not a design criterion. The design criterion is how much of the 525 ms is a barrier the design cannot avoid."
+ },
+ "the_timer_correction": {
+  "at": "2026-11-19T04:09Z, the reviewer's stronger correction, verified at source 684897b5",
+  "the_source_lines": {
+   "10973": "the initial pipe_drain, before the request path",
+   "11512-11515": "'const Clock::time_point r0 = Clock::now(); // request trace: this existing prompt clock starts after drain, before preparation and restore.' So request_begin is AFTER the drain.",
+   "12883-12886": "'request trace: preparation, prompt reads and refills ended; the first decode window has not begun.' So request_end is after prompt/refill and BEFORE the first decode.",
+   "13953": "the main-to-slot copy, later"
+  },
+  "what_it_means": "decision_end - decision_begin EXCLUDES BOTH the initial drain and the final slot write-back. The 525/543 ms intercept cannot measure the drain at all. It prices preparation, restore, prompt and refill, and any interleaved decode - not the pool interruption. The drain reading is WITHDRAWN entirely.",
+  "what_the_fit_is_still_good_for": "It prices the WORK of a request-path read - preparation, restore, prompt, refill - at 525 ms plus 0.553 ms a token for small reads. That is a real cost and it is the part a design can attack. What it does NOT price is the barrier, and the barrier is what P32 lost 17.8 % to.",
+  "the_cpu_correction": "<2048 enables short CPU sharing only IF a CPU pool was bound, and generate.cpp:7203 requires !multi_gpu AND batch<=0. The measured batch/split path does NOT bind that short pool. So small chunks in THIS pool stream missing experts on GPU, and 2048 is a large prefetch/ring policy boundary, not a CPU-vs-GPU or GEMM-amortisation threshold. Any ladder rung that assumed a 2,048-token CPU-sharing threshold was assuming a pool this configuration does not bind.",
+  "the_barrier_measured_elsewhere": "The drain is a host interval the records already carry: window 11's gaps-detail.json has 25 gaps over 500 ms carrying 21.9 s of 26.6 s, bimodal at about 900 ms. So the barrier is about 900 ms a drain, not 525 ms, and it is 1.7x the work the fit prices."
+ }
+}

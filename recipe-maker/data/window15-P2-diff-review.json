@@ -1,0 +1,40 @@
+{
+ "schema_version": 1,
+ "what": "An independent read of the reviewer's first-root seeding commit d063a212, the arm P2 image. Read 2026-11-19T00:40Z.",
+ "verification": {
+  "bundle_sha256": "bc98d487cdbe641dcc7d13aa32cc0180901ff9f84f6db209a23569b5e3e305dc - matches what the reviewer posted",
+  "tree": "cfb0012c5a19e45c9f20b0d5ce2dfc8605e9fc15 - matches what the reviewer posted",
+  "parent": "ff2703ceb0dcd723b1c85f97537195fa323bceb5",
+  "diff_size": "7 files, 283 insertions, 4 deletions; the source is 18 lines (8 in generate.cpp, 10 in shared_prefix.hpp), the rest tests and docs"
+ },
+ "the_narrowing_check": {
+  "why": "The hunk REPLACES the old share condition rather than adding beside it, so a narrowing of the existing path was possible.",
+  "old": "if (shp_common > 0 && (int64_t) c.ids.size() <= shp_common && c.imgs.empty()) c.shared = true;",
+  "new": "if (share_read && c.imgs.empty() && share_checkpoint(len, shp_common, root_at, shp)) c.shared = true;",
+  "share_checkpoint": "s.on && len > 0 && ((common > 0 && len <= common) || (system_root > 0 && len == system_root))",
+  "verdict": "NO NARROWING. share_read is shp_on && req_ckpt && req_imgs.empty() && want_cvec == cvec_cached, and shp_common can only be nonzero if the block at generate.cpp:12801 ran, whose guard IS share_read. So share_read is implied by the old condition. s.on is implied too, because shp_common is only nonzero when shp_on, and shp_on includes shp.on."
+ },
+ "what_actually_changed": [
+  "ADDS the feature: len == system_root marks the first read's system root shared.",
+  "TIGHTENS to len > 0. The old code could mark a ZERO-length checkpoint shared, because 0 <= shp_common. A zero-length root is meaningless, so this is a fix rather than a regression - but it is a behavior change on the existing path and worth naming."
+ ],
+ "the_caveat_for_the_arm": {
+  "what": "share_checkpoint's second clause is len == system_root, an EXACT match. The seed only fires when a checkpoint sits exactly at root_at.",
+  "why_it_matters": "If the read's chunk grid puts no checkpoint at root_at, the first read seeds nothing and P2 behaves like P. A null result would then be ambiguous between 'the feature does not help' and 'the feature did not fire'.",
+  "what_the_arm_should_count": "How many first reads actually publish a root. That number separates the two outcomes.",
+  "withdrawn": {
+   "at": "2026-11-19T00:49Z, by the reviewer's correction, verified in the source",
+   "why_it_was_wrong": "root_at is in the cuts list unconditionally (generate.cpp:12814) and checkpoint_at is called at every cut equal to root_at (12876-12879), so a checkpoint IS created exactly at root_at whenever root_at >= 0. The chunk grid cannot skip it, because root_at is a cut, not a grid point.",
+   "the_real_precondition": "root_at is only set when ALL of these hold (generate.cpp:12760): o.prompt_cache > 0; o.turn_token >= 0 (default 248045); o.prompt_cache_root > 0 (default 2048); read_from == 0 || resumed_from0; and a token equal to turn_token is found at index i >= prompt_cache_root before last_turn. So the seed fires only for a prompt that CONTAINS the turn token at or beyond 2,048 tokens.",
+   "what_the_arm_should_count": "TWO numbers, not one: (a) the first turn token's index is >= 2,048, and (b) a root is published on the first eligible completed read. For a chat template whose system block is 3,255 tokens the first turn token is normally at the end of the system block, so (a) should pass - but it is now a thing to check, not to assume.",
+   "a_ready_made_counter": "The per-pool summary line 'shared prefix: N learned cuts, N request-path starts from a slot, N window starts from another slot's root, N roots held' is already printed. On window 14 arm A it reads 0 learned cuts and 0 roots held throughout. 'roots held' should go above zero on P2 and stay zero on P.",
+   "two_more_corrections_from_codex": {
+    "at": "2026-11-19T00:51Z, verified in the source",
+    "roots_held_does_not_stay_zero_on_P": "WRONG AS I STATED IT. Unseeded P can learn from raw slot/live histories and publish roots later, so 'roots held stays zero on P' is false. P2's distinguishing observation is a root immediately after the FIRST eligible completed read, before any learned common history exists - not eventual roots held.",
+    "the_loop_breaks_at_the_first_turn_token": "SHARPER, AND A REAL BUG IN MY READING. generate.cpp:12761-12765 is: for (i = 1; i < last_turn; ++i) if (ids[i] == turn_token) { if (i >= prompt_cache_root) root_at = i; break; }. The break is INSIDE the if, so the loop stops at the FIRST turn token wherever it is. If that first turn token sits below 2,048, root_at stays -1 and the loop does not look further. So root_at >= 0 requires the FIRST turn token in the prompt to be at or past 2,048 - not merely that some turn token is.",
+    "necessary_not_sufficient": "root_at >= 0 is necessary, not sufficient: request/image/control-vector eligibility and the existing stage/minimum/origin/byte/count gates must still pass. The patch and the ten negative host controls preserve those gates; no source change is needed."
+   }
+  }
+ },
+ "agreement": "The lead gave READY at 00:39Z with no findings. This independent read agrees."
+}

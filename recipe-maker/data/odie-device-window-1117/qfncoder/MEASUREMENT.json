@@ -1,0 +1,192 @@
+{
+ "format": "rm-measurement-v1",
+ "run_id": "odw1117-qfncoder-engine-next-two-b70",
+ "identity": {
+  "model_sha256": "3a4a31ff6deadbf8d03c37643675b5d75d7ffe5f50be8ddbfedebd318adc3601",
+  "geometry_sha256": "9a3b53bf26f6053cc5645e349d2da9938893a8b09273db64e61c1d121babcbc3",
+  "box": "odie",
+  "cards": [
+   {
+    "id": "0000:4c:00.0",
+    "model": "Arc Pro B70"
+   },
+   {
+    "id": "0000:23:00.0",
+    "model": "Arc Pro B70"
+   }
+  ],
+  "engine": "XeStrata",
+  "engine_build": "image sha256:5760748ae2919078ce1c8ce93f2b40cfac7421b786ed1cae3e7fd8a05f469edf; engine commit 6474d5fecead5dddaa9eb3f87c66076d00f68713; strata sha256:57b97f04e16e87bf1b39ba393c3d40bf074a2b8105d67b9bf84e4eb527f927cd; old arm image sha256:e96e3f0de7aebd134399198293579462f81aa390feb198885d6ffd8fca1ca866",
+  "slots": 32,
+  "ctx_tokens": 40000,
+  "agents": 32,
+  "workload": {
+   "sampling": {
+    "reasoning_budget_tokens": 4096
+   },
+   "prompt_corpus": null,
+   "prompt_set_sha256": null,
+   "captured_utc": "2026-11-17T05:52:17Z",
+   "src": "agent-long-16 recorded contexts near 40k engine tokens (decode-scale-client.py depth_bodies); private corpus not exported; synthetic closed-loop turns, not real agents"
+  },
+  "engine_args": "--prefill auto --batch 32 --no-batch-mtp --batch-groups 2 --kv k8v4; layer split 25; comp1 levers + STRATA_BATCH_RAW_WINDOWS=1 STRATA_BATCH_PREFILL_GEMM_MIN=0 STRATA_BATCH_QSA_MIXED_ROWS=1; ladder: MAX_CONTEXT 65536 --kv-resident 32768 + the three trace switches; turns: MAX_CONTEXT 49152 --kv-resident 49152",
+  "metric": {
+   "id": "turns32x20_new_tok_s",
+   "unit": "tok/s",
+   "scope": "aggregate-common-wall",
+   "definition": "turns-client.py: 32 streams x 20 turns x 150 max_tokens on ~40k contexts held in their slots, MAX_CONTEXT 49152 = --kv-resident 49152; all completion tokens over the wall from the first send to the last end; image 5760748ae291 (6474d5fe)"
+  },
+  "maker_settings": {
+   "src": "data/cards/fnx-coder.json; the client sends only reasoning_budget_tokens, the rest are the server's defaults; no parity claim",
+   "published": null,
+   "used": {
+    "sampler": {
+     "reasoning_budget_tokens": 4096
+    },
+    "context": 49152,
+    "effort": "reasoning budget 4096",
+    "engine": "XeStrata",
+    "template": null,
+    "thinking_tags": null,
+    "stops": null
+   },
+   "departures": []
+  },
+  "model_identity_kind": "gguf-header-only"
+ },
+ "spec_sha256": "26e6dd420403e610619a953860a02d53e37d68bb5bf0d5484a7c3fb899dbb9c2",
+ "manual_artifact_sha256": "4a1ebdaeafc429c669e62d835f37a6d2dc1b798ac4df581ec9fcd84b561c17ee",
+ "manual_adapter_sha256": "b5b5e480a38b56a33dc254698f1f745f4294b68b59df35dae0d8745feaad492b",
+ "freeze": {
+  "commit": "eccf69d9f6e58500290c321bfe5b4a2954167600",
+  "path": "data/odie-device-window-1117/qfncoder/ADAPTER.json"
+ },
+ "capture_sha256": "bdca1f56a305399d2fb9daba758e16c271b5ce74f88c1585f85bb950ea48ed7e",
+ "src": "homelab lane/odie-device-window 70e3c9674d b70-rig/bench/results/odie-device-window-2026-11-17/out/analysis.json sha256:bdca1f56a305399d2fb9daba758e16c271b5ce74f88c1585f85bb950ea48ed7e",
+ "outcome": "ok",
+ "outcome_known_at_prediction": false,
+ "metrics": [
+  {
+   "id": "append112_median5_ms",
+   "unit": "ms/request",
+   "scope": "whole-request-engine",
+   "definition": "ENGINE prompt_ms whole request; median of all five 112-token unread appends; warm 40k slot, one request at a time, STRATA_TRACE=1 STRATA_TRACE_READ_PART=1 STRATA_TRACE_SETUP_HOST=1",
+   "value": 1367,
+   "src": "homelab lane/odie-device-window 70e3c9674d b70-rig/bench/results/odie-device-window-2026-11-17/out/analysis.json sha256:bdca1f56a305399d2fb9daba758e16c271b5ce74f88c1585f85bb950ea48ed7e",
+   "observations": [
+    {
+     "tokens_read": 112,
+     "engine_prompt_ms": 1097
+    },
+    {
+     "tokens_read": 112,
+     "engine_prompt_ms": 1220
+    },
+    {
+     "tokens_read": 112,
+     "engine_prompt_ms": 1369
+    },
+    {
+     "tokens_read": 112,
+     "engine_prompt_ms": 1414
+    },
+    {
+     "tokens_read": 112,
+     "engine_prompt_ms": 1367
+    }
+   ]
+  },
+  {
+   "id": "append373_median5_ms",
+   "unit": "ms/request",
+   "scope": "whole-request-engine",
+   "definition": "ENGINE prompt_ms whole request; median of all five 373-token unread appends; warm 40k slot, one request at a time, STRATA_TRACE=1 STRATA_TRACE_READ_PART=1 STRATA_TRACE_SETUP_HOST=1",
+   "value": 1686,
+   "src": "homelab lane/odie-device-window 70e3c9674d b70-rig/bench/results/odie-device-window-2026-11-17/out/analysis.json sha256:bdca1f56a305399d2fb9daba758e16c271b5ce74f88c1585f85bb950ea48ed7e",
+   "observations": [
+    {
+     "tokens_read": 373,
+     "engine_prompt_ms": 1746
+    },
+    {
+     "tokens_read": 373,
+     "engine_prompt_ms": 1623
+    },
+    {
+     "tokens_read": 373,
+     "engine_prompt_ms": 1638
+    },
+    {
+     "tokens_read": 373,
+     "engine_prompt_ms": 1686
+    },
+    {
+     "tokens_read": 373,
+     "engine_prompt_ms": 1745
+    }
+   ]
+  },
+  {
+   "id": "append1372_median5_ms",
+   "unit": "ms/request",
+   "scope": "whole-request-engine",
+   "definition": "ENGINE prompt_ms whole request; median of all five 1372-token unread appends; warm 40k slot, one request at a time, STRATA_TRACE=1 STRATA_TRACE_READ_PART=1 STRATA_TRACE_SETUP_HOST=1",
+   "value": 2670,
+   "src": "homelab lane/odie-device-window 70e3c9674d b70-rig/bench/results/odie-device-window-2026-11-17/out/analysis.json sha256:bdca1f56a305399d2fb9daba758e16c271b5ce74f88c1585f85bb950ea48ed7e",
+   "observations": [
+    {
+     "tokens_read": 1372,
+     "engine_prompt_ms": 2670
+    },
+    {
+     "tokens_read": 1372,
+     "engine_prompt_ms": 2646
+    },
+    {
+     "tokens_read": 1372,
+     "engine_prompt_ms": 2622
+    },
+    {
+     "tokens_read": 1372,
+     "engine_prompt_ms": 2734
+    },
+    {
+     "tokens_read": 1372,
+     "engine_prompt_ms": 2692
+    }
+   ]
+  },
+  {
+   "id": "turns32x20_old_tok_s",
+   "unit": "tok/s",
+   "scope": "aggregate-common-wall",
+   "definition": "turns-client.py: 32 streams x 20 turns x 150 max_tokens on ~40k contexts held in their slots, MAX_CONTEXT 49152 = --kv-resident 49152; all completion tokens over the wall from the first send to the last end; image e96e3f0de7ae (9fbf1567)",
+   "value": 181.6,
+   "src": "homelab lane/odie-device-window 70e3c9674d b70-rig/bench/results/odie-device-window-2026-11-17/out/analysis.json sha256:bdca1f56a305399d2fb9daba758e16c271b5ce74f88c1585f85bb950ea48ed7e"
+  },
+  {
+   "id": "turns32x20_new_tok_s",
+   "unit": "tok/s",
+   "scope": "aggregate-common-wall",
+   "definition": "turns-client.py: 32 streams x 20 turns x 150 max_tokens on ~40k contexts held in their slots, MAX_CONTEXT 49152 = --kv-resident 49152; all completion tokens over the wall from the first send to the last end; image 5760748ae291 (6474d5fe)",
+   "value": 195.15,
+   "src": "homelab lane/odie-device-window 70e3c9674d b70-rig/bench/results/odie-device-window-2026-11-17/out/analysis.json sha256:bdca1f56a305399d2fb9daba758e16c271b5ce74f88c1585f85bb950ea48ed7e"
+  }
+ ],
+ "controls": {
+  "card_settings_matched": {
+   "status": "UNKNOWN",
+   "src": "an engine-lane arm: no maker-settings, render or placement control certificate"
+  },
+  "render_parity": {
+   "status": "UNKNOWN",
+   "src": "an engine-lane arm: no maker-settings, render or placement control certificate"
+  },
+  "engine_placement_control": {
+   "status": "UNKNOWN",
+   "src": "an engine-lane arm: no maker-settings, render or placement control certificate"
+  }
+ },
+ "chronology": "Adapter frozen in fit-viz eccf69d before the device window (R8 stopped 2026-11-17T05:54:33Z); the measurement was written after. Git chronology only: no native timing receipt.",
+ "notes": "The three append points are the first ladder of the window (tr), whose request setup span read 830-1,030 ms once; the repeat ladder (tr2, same image and settings) read 1,025 / 1,019 / 1,812 ms."
+}

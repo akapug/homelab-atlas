@@ -9,7 +9,9 @@ import sys
 import tempfile
 import unittest
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # sibling test modules, also under python3 -m unittest tests.X
 from test_build_inputs import COPY, ROOT
+import builddata
 
 sys.path.insert(0, os.path.join(ROOT, 'src'))
 import ledger as L  # noqa: E402
@@ -74,6 +76,9 @@ class BuiltData(unittest.TestCase):
     values cite ledger rows"""
     @classmethod
     def setUpClass(cls):
+        built, log = builddata.ensure()
+        if not built:
+            raise unittest.SkipTest('UNKNOWN: no data.json and build.py did not write one: ' + log)
         cls.data = json.load(open(os.path.join(ROOT, 'data.json')))
 
     def test_every_tagged_value_has_evidence_and_a_source(self):

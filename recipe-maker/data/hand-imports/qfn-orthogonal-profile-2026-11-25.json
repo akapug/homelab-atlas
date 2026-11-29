@@ -1,0 +1,50 @@
+{
+ "format": "rm-hand-import-v1",
+ "run_id": "qfn-orthogonal-profile-1125",
+ "results_dir": "qfn-orthogonal-profile-2026-11-25",
+ "prediction": "PREDICTION.json",
+ "_doc": "An import map for `predict.py import RESULTS_DIR --map THIS`. The hypotheses were frozen in PREDICTION.json at 10:49Z before the first attach; H1 and H2 state thresholds, scored here against smoke 3 (18 reads, CPU 0 watched whole). The cure forecast (+1.2 to +2.4 %) is scored where its arm ran: the w35-combined import (slotfill_server_gain_pct, that lever's own frozen forecast). Retrospective by the tool's rule.",
+ "metrics": [
+  {
+   "id": "H1_main_asleep_share_in_reads_pct",
+   "what": "H1 (reads are device-bound): MAIN asleep share of the read wall, forecast >= 50 %",
+   "unit": "%",
+   "band": {
+    "pointer": "/hypotheses/H1_reads_are_device_bound",
+    "literal": "MAIN spends >= 50 % of the wall asleep",
+    "value": [
+     50,
+     100
+    ]
+   },
+   "measured": {
+    "file": "README.md",
+    "literal": "**asleep 39.7 %**",
+    "value": 39.7
+   }
+  },
+  {
+   "id": "H2_main_runnable_share_in_reads_pct",
+   "what": "H2 (no CPU contention): MAIN runnable-not-running share, forecast under 3 %",
+   "unit": "%",
+   "band": {
+    "pointer": "/hypotheses/H2_no_cpu_contention",
+    "literal": "under 3 %",
+    "value": [
+     0,
+     3
+    ]
+   },
+   "measured": {
+    "file": "README.md",
+    "literal": "**ready but not running 35.0 %**",
+    "value": 35
+   }
+  }
+ ],
+ "unscored": [
+  "H3_fixed_part_is_host, H4_in_window_unnamed: qualitative verdicts in PREDICTION.json /scored (H3 refuted, H4 half held)",
+  "sampler_overhead: in-run bracket unresolved against drift (README.md section 2)",
+  "cure: scored in the w35-combined import as slotfill_server_gain_pct"
+ ]
+}

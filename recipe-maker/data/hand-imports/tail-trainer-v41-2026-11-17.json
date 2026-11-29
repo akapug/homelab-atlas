@@ -1,0 +1,27 @@
+{
+ "_doc": "An import map for `predict.py import RESULTS_DIR --map THIS` (see r8-kv-ring-2026-11-17.json). The hand forecast was committed before the first gate (79c9fe3613); the score is retrospective by the tool's rule. Host memory is read from /usr/bin/time -v (peak) and the 2-s sampler (steady) of the smoke's train process, summarised in out/host-mem-summary.json.",
+ "format": "rm-hand-import-v1",
+ "run_id": "tail-trainer-v41-1117",
+ "results_dir": "tail-trainer-v41-2026-11-17",
+ "prediction": "PREDICTION.json",
+ "metrics": [
+  {"id": "P1", "what": "train step seconds, mean after the first (1024-token window, shexp LoRA), overfit smoke", "unit": "s",
+   "predicted": {"pointer": "/predictions/0/value"}, "band": {"pointer": "/predictions/0/band"},
+   "measured": {"file": "out/train-smoke.json", "pointer": "/step_s_mean_after_first"}},
+  {"id": "P2", "what": "peak card memory allocated by torch during training", "unit": "GiB",
+   "predicted": {"pointer": "/predictions/1/value"}, "band": {"pointer": "/predictions/1/band"},
+   "measured": {"file": "out/train-smoke.json", "pointer": "/peak_gb"}},
+  {"id": "P3", "what": "peak host memory of the training process (VmHWM)", "unit": "GiB",
+   "predicted": {"pointer": "/predictions/2/value"}, "band": {"pointer": "/predictions/2/band"},
+   "measured": {"file": "out/host-mem-summary.json", "pointer": "/train_smoke/vmhwm_gib"}},
+  {"id": "P4", "what": "steady host memory of the training process during the steps (VmRSS, median of the samples after the first step)", "unit": "GiB",
+   "predicted": {"pointer": "/predictions/3/value"}, "band": {"pointer": "/predictions/3/band"},
+   "measured": {"file": "out/host-mem-summary.json", "pointer": "/train_smoke/vmrss_steady_median_gib"}},
+  {"id": "P5", "what": "gate --match q8 on the held-out windows, the card: top-1 agreement", "unit": "fraction",
+   "predicted": {"pointer": "/predictions/4/value"}, "band": {"pointer": "/predictions/4/band"},
+   "measured": {"file": "out/gate-q8.json", "pointer": "/all/top1"}},
+  {"id": "P6", "what": "gate --match q8, the card: mean KL(engine || torch)", "unit": "nats",
+   "predicted": {"pointer": "/predictions/5/value"}, "band": {"pointer": "/predictions/5/band"},
+   "measured": {"file": "out/gate-q8.json", "pointer": "/all/kl_mean"}}
+ ]
+}

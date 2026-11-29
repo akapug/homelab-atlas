@@ -1,0 +1,65 @@
+{
+ "schema_version": 1,
+ "arm": "odie-device-window-15-2026-11-18 part 2 (resident FP16 with a layer split)",
+ "frozen_at": "2026-11-18T23:05:16Z",
+ "frozen_at_base_commit": "0f9643f",
+ "frozen_before": "any window 15 record exists. Graded when the reviewer's image prints its own admission and bytes at start-up.",
+ "asked_by": "an agent at 23:03Z, with the correction that my memory line had the stages swapped: stage 1 fits whole and stage 0 fits half, so the limiter is stage 0's budget.",
+ "inputs": {
+  "MEASURED": {
+   "stage0_fit_at_25_layers": {"fixed_ms": 12.59, "ms_a_row": 1.688, "source": "window 14 arm a, stage 0, n=5903"},
+   "stage1_fit_at_23_layers": {"fixed_ms": 12.55, "ms_a_row": 1.534, "source": "window 14 arm a, stage 1, n=5903"},
+   "slots": 32,
+   "decode_share": 0.535,
+   "pad_share": 0.028,
+   "steady_idle": 0.118,
+   "whole_arm_idle": 0.227
+  },
+  "CODEX": {
+   "spare_gib_at_32x65536": {"stage0": 1.3, "stage1": 2.9},
+   "resident_gib": {"stage0": 2.598, "stage1_body": 2.383},
+   "kv_gib_at_16_slots": {"stage0": 5.707, "stage1": 5.609}
+  },
+  "LEAD": {
+   "fixed_ms_a_window_a_layer": 0.514,
+   "ms_a_row_a_layer": 0.0647,
+   "head_ms_on_last_stage": 1.22,
+   "resident_saving_ms_a_row": 0.45,
+   "resident_saving_range_ms_a_row": [0.4, 0.5]
+  },
+  "ASSUMED_BY_ME": {
+   "kv_scales_linearly_with_slots": "K/V at 32 slots = the 16-slot figure x 2. Codex gave 16-slot figures; window 14 runs 32 slots. If K/V does not scale linearly this whole table moves.",
+   "resident_bytes_scale_linearly_with_layers": "2.598 GiB / 25 layers and 2.383 / 23. A layer's weights are not identical in size, so a real split moves by the actual per-layer bytes.",
+   "stage_fit_scales_linearly_with_layers": "fixed and per-row both scale as layers/25 from the window 14 stage-0 fit. The 3090 Ti three-point fit supports near-proportionality (intercept -1.71 ms), but this is an extrapolation from one layer count.",
+   "moving_a_layer_frees_its_kv_and_resident_bytes_on_the_donor": "and costs the same on the receiver. The head stays on the last stage and does not move.",
+   "reading_2_shape": "for 'saving proportional to admitted products, smallest first' I model the saving as scaling with the SQUARE of the admitted byte share, on the reasoning that the smallest products carry the least row cost. This is a shape I chose, not a measured curve, and it is the pessimistic reading."
+  }
+ },
+ "table": {
+  "note": "spare and need are GiB; admitted is min(1, spare/need); pool rate is min(stage0, stage1) at capacity 32.",
+  "rows": [
+   {"split": "25+23", "spare0": 1.30, "need0": 2.598, "admitted0": 0.50, "spare1": 2.90, "need1": 2.383, "admitted1": 1.00,
+    "pool_idle0_reading1": 280.1, "pool_steady_reading1": 247.1, "pool_idle0_reading2": 264.1, "pool_steady_reading2": 233.0},
+   {"split": "24+24", "spare0": 1.86, "need0": 2.494, "admitted0": 0.75, "spare1": 2.31, "need1": 2.487, "admitted1": 0.93,
+    "pool_idle0_reading1": 312.8, "pool_steady_reading1": 275.9, "pool_idle0_reading2": 297.5, "pool_steady_reading2": 262.4},
+   {"split": "23+25", "spare0": 2.42, "need0": 2.390, "admitted0": 1.00, "spare1": 1.72, "need1": 2.590, "admitted1": 0.66,
+    "pool_idle0_reading1": 285.5, "pool_steady_reading1": 251.8, "pool_idle0_reading2": 270.6, "pool_steady_reading2": 238.7},
+   {"split": "22+26", "spare0": 2.98, "need0": 2.286, "admitted0": 1.00, "spare1": 1.13, "need1": 2.694, "admitted1": 0.42,
+    "pool_idle0_reading1": 258.1, "pool_steady_reading1": 227.7, "pool_idle0_reading2": 244.8, "pool_steady_reading2": 215.9}
+  ]
+ },
+ "prediction": {
+  "best_split": "24+24",
+  "why": "it is the only split where BOTH stages are mostly admitted (75 % and 93 %), and the pool runs at the slower stage - so a split that fully admits one stage and starves the other is worse than one that half-admits both. 23+25 fully admits stage 0 and drops stage 1 to 66 %, and the pool falls to 285.5 / 270.6.",
+  "pool_rate_idle_zero": {"reading1": 312.8, "reading2": 297.5, "interval": [297.5, 312.8]},
+  "pool_rate_steady_idle_0_118": {"reading1": 275.9, "reading2": 262.4, "interval": [262.4, 275.9]},
+  "against_the_target": "32 streams at 10 tok/s needs 320 decode rows a second. The best split reaches 297.5-312.8 at idle zero, so it does NOT reach 320 on these inputs - it lands 2-7 % short. At the steady idle it is 262.4-275.9, well short.",
+  "what_would_close_it": "the layer move alone is worth about +25 % over the 25+23 split (249.8 -> 312.8 at idle zero, reading 1). The remaining gap to 320 is the idle: at 0.118 the same split gives 275.9. So the target needs the layer split AND the idle cut, not either alone."
+ },
+ "falsifiers": {
+  "admitted_share": "the image's own start-up bytes differ from the table by more than 15 % on either stage means the K/V slot scaling or the per-layer resident scaling is wrong.",
+  "pool_rate": "outside 262.4-312.8 by more than 10 % means the layer-scaling extrapolation or the saving shape is wrong.",
+  "best_split": "if a split other than 24+24 measures best, the pool-runs-at-the-slower-stage reasoning is wrong and the two stages are not independent."
+ },
+ "scoring_rule": "Score the admitted shares first (they are the inputs the image prints), then the pool rate. A wrong admitted share invalidates the rate comparison and must be reported as an input error, not a model miss."
+}

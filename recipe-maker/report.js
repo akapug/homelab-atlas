@@ -486,6 +486,34 @@ if (pri >= 0) {
 // --engine E [--store S] [--tokens T] [--depth D] [--chunk C] [--ctx X] [--unlock stock|unlocked] [--draft] [--fresh F]
 // [--placement cpu_only --threads N --expert-quant q2_K,q3_K] it bounds one
 // query: prefill and decode at batch 1 and N, then the landscape B = 1 ... 128 with the agent prefill/decode mix
+// Variants registry (data/variants.json, src/model.js variantReport): node report.js --variants [--family F] [--json]
+// every variant of a model (quant, expert prune, fine-tune, re-quant) with its measured fidelity / screen / best speed or UNMEASURED,
+// and, where the multibox model prices the family, the PREDICTED decode tok/s at one stream on each layout of settings.layouts
+// (the same pipelinePlan / pipelineRoof as --multibox). settings.whatif_bases adds untried prunes (settings.whatif_prunes).
+// Quality is never predicted: a pruned or requantized copy needs a screen first.
+if (args.includes('--variants')) {
+  const want = (() => { const i = args.indexOf('--family'); return i >= 0 ? args[i + 1] : null; })();
+  const R = FM.variantReport(data);
+  R.families = R.families.filter(f => !want || f.family === want);
+  if (args.includes('--json')) { fs.writeSync(1, JSON.stringify(R, null, 1) + '\n'); process.exit(0); }
+  const gb = (b, d) => b === null || b === undefined ? 'bytes not recorded' : (d ? '~' : '') + (b / 1e9).toFixed(1) + ' GB' + (d ? ' (derived)' : '');
+  const rd = r => {
+    const fi = r.fidelity, f = fi.status === 'MEASURED' ? 'KL ' + fi.kl_generated + (fi.arg_values_earf !== null ? ', arg EARf ' + fi.arg_values_earf : '') : 'UNMEASURED';
+    return 'fidelity ' + f + '; screen ' + (r.screen.status === 'MEASURED' ? r.screen.verdict : 'UNMEASURED') + '; best speed ' + (r.speed.status === 'MEASURED' ? r.speed.tok_s + ' tok/s (' + r.speed.box + ')' : 'UNMEASURED');
+  };
+  R.families.forEach(f => {
+    console.log('\n' + f.name + ' (' + f.family + ')');
+    f.rows.forEach(x => {
+      console.log('  ' + x.id + ' [' + x.kind + (x.whatif ? ', what-if' : '') + '] ' + x.label + ', ' + gb(x.total_bytes, x.bytes_derived));
+      console.log('      ' + rd(x.readings));
+      const p = x.predicted.map(y => y.label + ': ' + (y.status === 'PREDICTED' ? 'PREDICTED ' + y.tok_s.toFixed(1) + ' tok/s' : y.status + (y.status === 'DOES NOT FIT' || y.status === 'NOT PRICED' ? ' (' + y.why.slice(0, 80) + ')' : '')));
+      if (x.predicted.length && x.predicted.every(y => y.status === 'NOT PRICED')) console.log('      speed: NOT PRICED (' + x.predicted[0].why + ')');
+      else p.forEach(l => console.log('      ' + l));
+    });
+  });
+  console.log('\n' + R.engine_line + '\n' + R.quality_line);
+  process.exit(0);
+}
 // Multi-box serving plans (data/multibox.json candidates, src/model.js pipelineLandscape): node report.js --multibox [--id ID] [--json]
 // each candidate's layer split per card (refused when a stage passes its card or a hop has no measured round trip), decode at
 // every B (serial llama.cpp RPC and the ring arm), the hop share, the stream capacity at the plan's depth, prefill, and the
@@ -560,6 +588,56 @@ if (args.includes('--cardcurve')) {
     console.log('  median |err|: evict branch ' + f1(A.evict_branch_median_abs_pct) + ' % (n ' + A.evict_branch_n + '), today no refit ' + f1(A.median_abs_pct) + ' %' + (A.decode_step_increment ? ', step-increment arm on the hold-outs ' + f1(A.scaled_holdout_median_abs_pct) + ' % (n ' + A.scaled_holdout_n + '; lambda ' + A.decode_step_increment.v.toFixed(3) + (A.decode_step_increment.count === 'VERIFIED' ? '' : ' UNVERIFIED-COUNT') + ', calibration residual ' + pc(A.decode_step_increment.cal_residual) + ', ' + A.decode_step_increment.src + ')' : ''));
     if (A.unverified_count.length) console.log('  UNVERIFIED-COUNT (measured.turn_counted_if is not ' + A.count_rule + '): ' + A.unverified_count.join(', '));
   }
+  process.exit(0);
+}
+// SCOPE, from the window-8 hold-out: LOCAL PLACEMENT ONLY. The calculator has no term for serving experts from another
+// card, and on window 8's three remote-expert arms it was 157% to 519% out (R2: 48.1 measured against 298.2 predicted).
+// Do not use it on any arm that moves experts off the cards.
+// WHAT THIS CALCULATOR DOES AND DOES NOT CLAIM. It prices PLACEMENT - which card holds which layers, experts and state -
+// for a workload whose row mix and idle share are GIVEN. It does NOT predict what an engine setting does to the mix: a
+// PREFILL_ROWS or MAX_TOKENS change moves the prompt and decode row rates, and this model has no term for that. So a
+// plan's rate is a rate AT THE MIX IT WAS GIVEN, and comparing two plans is only meaningful at the same mix. The
+// steady-decode check below is the honest test of the cost model: each arm is fed its OWN measured prompt load and idle
+// share, and the model must reproduce its measured steady decode rate. A miss there points at the cost model, not at a
+// missing settings term.
+// The XeStrata engine's plans (data/multibox.json xestrata, src/model.js xePlans / xeRescore): node report.js --xestrata
+// [--json] [--whatif SCALE] [--slots 16,32]. Each plan prints its total tok/s and tok/s a stream at every slot count, the
+// largest context that fits with everything in VRAM, and which stage sets the pace; then the measured pool points scored
+// against the plan they ran on (one calibration, the rest hold-outs). --whatif scales the remote card's window time
+// (1.0 = today, lower = after a kernel port), so the same table shows what a port buys
+if (args.includes('--xestrata')) {
+  const str = f => { const i = args.indexOf(f); return i >= 0 ? args[i + 1] : undefined; };
+  const wi = str('--whatif'), slots = str('--slots') ? str('--slots').split(',').map(Number) : [16, 32];
+  const whatif = wi !== undefined ? { remote_window_scale: Number(wi) } : undefined;
+  const plans = FM.xePlans(data, { slots, whatif }), R = FM.xeRescore(data);
+  if (args.includes('--json')) { fs.writeSync(1, JSON.stringify({ plans, rescore: R }, null, 1) + '\n'); process.exit(0); }
+  const f1 = x => x === null || x === undefined ? '-' : x >= 100 ? x.toFixed(0) : x.toFixed(1), pc = x => x === null || x === undefined ? '-' : (x >= 0 ? '+' : '') + (100 * x).toFixed(1) + ' %';
+  console.log('XeStrata plans (window pipeline; the measured B70 table, a remote card at its measured whole-window ratio' + (whatif ? ', the what-if remote window scale ' + whatif.remote_window_scale : '') + ')');
+  console.log('  ' + 'plan'.padEnd(18) + slots.map(s => ('  ' + s + ' slots: tok/s, a stream, ctx').padEnd(30)).join('') + '  pace');
+  plans.forEach(p => {
+    if (p.status !== 'OK') { console.log('  ' + p.id.padEnd(18) + ' ' + p.status + ': ' + p.why); return; }
+    console.log('  ' + p.id.padEnd(18) + slots.map(s => { const a = p.at[s], f = p.frontier[s]; return ('  ' + f1(a.server_tps).padStart(5) + ', ' + f1(a.per_stream_tps).padStart(5) + ', ' + String(f.ctx).padStart(6) + (f.tag === 'FORECAST' ? '*' : ' ')).padEnd(30); }).join('') + '  ' + p.at[slots[0]].pace);
+  });
+  console.log('  * the context is FORECAST (the xs_kv_plan law with the plan\'s own session budget); an unstarred one is the measured frontier');
+  // the function rows: which bytes are worth moving across the network, and which the records cannot size
+  const F0 = plans.find(p => p.status === 'OK' && p.functions);
+  if (F0) {
+    console.log('\nfunction budget (window 5 run t1, 16 x 131,072): where it runs, its bytes, its time share, the candidate');
+    console.log('  ' + 'function'.padEnd(22) + 'where'.padEnd(26) + 'bytes GiB'.padStart(10) + 'time %'.padStart(8) + '  candidate');
+    F0.functions.forEach(f => console.log('  ' + f.id.padEnd(22) + String(f.where).padEnd(26) + (f.bytes_gib === null ? 'UNKNOWN' : f.bytes_gib.toFixed(2)).padStart(10) + (f.time_share_pct === null ? '-' : f.time_share_pct.toFixed(1)).padStart(8) + '  ' + f.candidate));
+  }
+  if (R.status === 'OK') {
+    console.log('\npool points (server tok/s; the plan they ran on): use, measured, predicted, err, rows a second, pace');
+    R.rows.forEach(r => console.log('  ' + r.id.padEnd(10) + ' ' + r.use.padEnd(10) + ' ' + f1(r.measured).padStart(6) + ' ' + f1(r.predicted).padStart(6) + ' ' + pc(r.err).padStart(9) + '  ' + f1(r.rows_per_s).padStart(6) + '  ' + r.pace));
+    console.log('  hold-out: n ' + R.holdout.n + ', median |err| ' + (R.holdout.median_abs_pct === null ? '-' : R.holdout.median_abs_pct.toFixed(1) + ' %') + ', median err ' + (R.holdout.bias_pct === null ? '-' : R.holdout.bias_pct.toFixed(1) + ' %') + '; efficiency ' + R.efficiency.v.toFixed(4) + ' (' + R.efficiency.src + ')');
+    // the steady-decode check: each arm fed its OWN measured mix. This is the honest test of the cost model, because the
+    // mix is an input - a miss points at the cost model, not at a settings term the model does not have.
+    if (R.steady && R.steady.n) {
+      console.log('\nsteady decode (each arm fed its own measured prompt load and idle share; the model must reproduce its rate)');
+      R.rows.filter(r => r.steady).forEach(r => console.log('  ' + r.id.padEnd(10) + ' measured ' + f1(r.steady.measured).padStart(6) + ' predicted ' + (r.steady.predicted === null ? '-' : f1(r.steady.predicted)).padStart(6) + ' err ' + (r.steady.err === null ? '-' : pc(r.steady.err)).padStart(7) + '  | prompt rows/s ' + f1(r.steady.prompt_rows_s).padStart(6) + '  idle ' + (100 * r.steady.idle).toFixed(1) + ' %  rows a window ' + f1(r.steady.rows_a_window)));
+      console.log('  steady decode: n ' + R.steady.n + ', median |err| ' + (R.steady.median_abs_pct === null ? '-' : R.steady.median_abs_pct.toFixed(1) + ' %') + ', median err ' + (R.steady.bias_pct === null ? '-' : (R.steady.bias_pct >= 0 ? '+' : '') + R.steady.bias_pct.toFixed(1) + ' %'));
+    }
+  } else console.log('\npool points: ' + R.why);
   process.exit(0);
 }
 const rfi = args.indexOf('--roofline');
@@ -705,7 +783,7 @@ if (ai >= 0) {
     const now = FM.checkRecipe(data, run.recipe, null, { measured: run.measured }), today = now.checks;
     const pred = launch ? run.prediction : now.prediction || FM.predictRecipe(data, run.recipe);
     // a launch capture keeps its own verdicts; a check added after it (accuracy.replay_checks) is replayed post hoc and labelled
-    const ck = run.check ? run.check.checks.concat(today.filter(c => replay.indexOf(c.id) >= 0 && !run.check.checks.some(x => x.id === c.id)).map(c => Object.assign({ replayed: true }, c))) : today;
+    const ck = run.check && Array.isArray(run.check.checks) ? run.check.checks.concat(today.filter(c => replay.indexOf(c.id) >= 0 && !run.check.checks.some(x => x.id === c.id)).map(c => Object.assign({ replayed: true }, c))) : today;
     const lab = labels[run.id], bad = ACC.wentBad(run, lab);
     const predNow = now.prediction || FM.predictRecipe(data, run.recipe);
     return { id: run.id, when: run.when, box: run.box, model: run.model, engine: run.engine, run, pred, pred_basis: launch ? 'launch' : 'post-hoc', pairs_now: ACC.pairs(run, predNow),

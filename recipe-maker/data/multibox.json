@@ -1,6 +1,24 @@
 {
  "about": "Multi-box serving plans (src/model.js pipelinePlan, pipelineRoof, pipelineLandscape; node report.js --multibox). One model split by layers over cards on several boxes (llama.cpp RPC: the client holds the last stage, every other box runs an rpc-server; lab notes README engine verdict, an agent 2026-11-11 08:45Z), each stage priced with its card's measured llama.cpp decode line (data.bench.gpu by backend: bytes / rate + the per-step intercept + a per-MoE-layer cost), every remote stage paying one blocking round trip a step at its payload (data/interconnects.json hop_rtt), and the batch landscape run through the agent duty cycle (agentLandscape). A plan is refused when a stage's memory passes its card or a hop has no measured round trip in data/interconnects.json. Every number carries {v, tag, src}.",
  "settings": {
+  "host_tiers": {
+   "v": {
+    "dram": {
+     "bandwidth_gb_s": 23.7,
+     "src": "MEASURED odie 2026-11-18: a 4 GiB buffer read at a 64 B stride, gcc -O2, 0.181 s = 23.7 GB/s. This is a single-threaded read; a multi-threaded stream would be higher, so it is a FLOOR for the tier, not its ceiling."
+    },
+    "pmem": {
+     "bandwidth_gb_s": null,
+     "src": "UNMEASURED: odie's pmem is null in data/boxes/odie.json; no box in the repo has a measured persistent-memory rate."
+    },
+    "nvme": {
+     "bandwidth_gb_s": 6.6,
+     "src": "MEASURED odie 2026-11-18: a 1 GiB file read with O_DIRECT after dropping the page cache, 0.162 s = 6.6 GB/s. Sequential read, single stream."
+    }
+   },
+   "tag": "MEASURED",
+   "src": "the host tiers a stage can hold expert tensors on, each with its measured bandwidth from the box file. All three are null today: the box files record capacity, not bandwidth, and a plan that prices a host-held expert read needs the rate. A null here makes the plan UNCALIBRATED rather than wrong."
+  },
   "card_reserve_gib": {
    "v": 1.5,
    "tag": "ESTIMATE",
@@ -539,6 +557,159 @@
      }
     }
    }
+  },
+  "hy4flash": {
+   "label": "Hy4 flash (Tencent, 220B / 11.3B active text, 512 latent experts, k 16)",
+   "coding_rung": {
+    "v": null,
+    "tag": "UNKNOWN",
+    "src": "UNKNOWN: not on the owner coding-floor ladder; the makers' table (benchmark.png on the HF card) has it below Qwen3.8-Flash-Next on DeepSWE v1.1 64.6 / 65.1, ProgramBench 16.0 / 22.0, Terminal-Bench 4.0 19.2 / 29.5 at full precision"
+   },
+   "hidden_stream": {
+    "v": 12288,
+    "tag": "INFERRED",
+    "src": "HF tencent/Hy4-flash config.json + model card (2026-11-17): hidden_size 3072 x hc_mult 4 (iHC with 4 residual streams); INFERRED (CL 70) as for QFN that the split carries the 4-stream residual"
+   },
+   "kv_values_per_token_layer": {
+    "v": 576,
+    "tag": "ESTIMATE",
+    "src": "HF tencent/Hy4-flash config.json + model card (2026-11-17): MLA kv_lora_rank 512 + qk_rope_head_dim 64, one latent a token a sparse layer (ESTIMATE: the latent cache llama.cpp keeps for MLA)"
+   },
+   "attn_layers": {
+    "v": 12,
+    "tag": "READ",
+    "src": "HF tencent/Hy4-flash config.json + model card (2026-11-17): layer_types, 12 deepseek_sparse_attention layers (the other 30 are 512-token sliding-window layers, priced as a fixed state)"
+   },
+   "indexer_values_per_token_layer": {
+    "v": 128,
+    "tag": "ESTIMATE",
+    "src": "HF tencent/Hy4-flash config.json + model card (2026-11-17): index_head_dim 128 (compressed_indexer_compress_ratio 4 would cut this to 32; how PR 32517 caches it is UNKNOWN)"
+   },
+   "state_bytes_per_stream": {
+    "v": 17694720,
+    "tag": "ESTIMATE",
+    "src": "ESTIMATE: 30 sliding-window layers x 512-token window x 576 latent values x 2 B (f16)"
+   },
+   "active_params_per_token": {
+    "v": 11300000000.0,
+    "tag": "READ",
+    "src": "HF tencent/Hy4-flash config.json + model card (2026-11-17): activated text parameters 11.3B"
+   },
+   "trunk_params": {
+    "v": 6285709568,
+    "tag": "ESTIMATE",
+    "src": "ESTIMATE: 11.3B active - routed 16 x 7,077,888 (3 x 1536 x 1536 latent expert) x 41 - head 120,832 x 3,072"
+   },
+   "head_params": {
+    "v": 371195904,
+    "tag": "READ",
+    "src": "HF tencent/Hy4-flash config.json + model card (2026-11-17): vocab_size 120,832 x hidden 3,072 (tie_word_embeddings false)"
+   },
+   "L": {
+    "v": 42,
+    "tag": "READ",
+    "src": "HF tencent/Hy4-flash config.json + model card (2026-11-17): num_hidden_layers 42 (1 dense + 41 MoE)"
+   },
+   "E": {
+    "v": 512,
+    "tag": "READ",
+    "src": "HF tencent/Hy4-flash config.json + model card (2026-11-17): n_routed_experts 512"
+   },
+   "k": {
+    "v": 16,
+    "tag": "READ",
+    "src": "HF tencent/Hy4-flash config.json + model card (2026-11-17): num_experts_per_tok 16"
+   },
+   "stores": {
+    "iq2_ah": {
+     "experts_bytes": {
+      "v": 53396107166,
+      "tag": "READ",
+      "src": "READ: GGUF tensor table of HF AngelSlim/Hy4-flash-GGUF IQ2_AH (first-shard header via probe/model_intake.py --hf, 2026-11-17; 2 shards): every *_exps tensor"
+     },
+     "trunk_bytes": {
+      "v": 9263170716,
+      "tag": "READ",
+      "src": "READ: GGUF tensor table of HF AngelSlim/Hy4-flash-GGUF IQ2_AH (first-shard header via probe/model_intake.py --hf, 2026-11-17; 2 shards): attention, shared expert, router, latent projections, iHC mixers, engram projections; EXCLUDES the 6.972 GiB mtp-class tensors (DFly2 drafter + unexamined, not read by a main-model step; whether llama.cpp loads them into VRAM is UNKNOWN)"
+     },
+     "head_bytes": {
+      "v": 741955600,
+      "tag": "READ",
+      "src": "READ: GGUF tensor table of HF AngelSlim/Hy4-flash-GGUF Q3_K (first-shard header via probe/model_intake.py --hf, 2026-11-17; 2 shards): output.weight bf16"
+     },
+     "host_bytes": {
+      "v": 64102386893,
+      "tag": "READ",
+      "src": "READ: GGUF tensor table of HF AngelSlim/Hy4-flash-GGUF Q3_K (first-shard header via probe/model_intake.py --hf, 2026-11-17; 2 shards): token_embd + the Engram n-gram tables (59.009 GiB, the identical second shard of every quant): input lookups (get_rows), about 6 KB a token, held in client host RAM like QFN per_layer_token_embd; INFERRED that PR 32517 keeps them on the CPU"
+     }
+    },
+    "q3_k": {
+     "experts_bytes": {
+      "v": 76516989862,
+      "tag": "READ",
+      "src": "READ: GGUF tensor table of HF AngelSlim/Hy4-flash-GGUF Q3_K (first-shard header via probe/model_intake.py --hf, 2026-11-17; 2 shards): every *_exps tensor"
+     },
+     "trunk_bytes": {
+      "v": 6864431481,
+      "tag": "READ",
+      "src": "READ: GGUF tensor table of HF AngelSlim/Hy4-flash-GGUF Q3_K (first-shard header via probe/model_intake.py --hf, 2026-11-17; 2 shards): attention, shared expert, router, latent projections, iHC mixers, engram projections; EXCLUDES the 6.972 GiB mtp-class tensors (DFly2 drafter + unexamined, not read by a main-model step; whether llama.cpp loads them into VRAM is UNKNOWN)"
+     },
+     "head_bytes": {
+      "v": 741955600,
+      "tag": "READ",
+      "src": "READ: GGUF tensor table of HF AngelSlim/Hy4-flash-GGUF Q3_K (first-shard header via probe/model_intake.py --hf, 2026-11-17; 2 shards): output.weight bf16"
+     },
+     "host_bytes": {
+      "v": 63754494542,
+      "tag": "READ",
+      "src": "READ: GGUF tensor table of HF AngelSlim/Hy4-flash-GGUF Q3_K (first-shard header via probe/model_intake.py --hf, 2026-11-17; 2 shards): token_embd + the Engram n-gram tables (59.009 GiB, the identical second shard of every quant): input lookups (get_rows), about 6 KB a token, held in client host RAM like QFN per_layer_token_embd; INFERRED that PR 32517 keeps them on the CPU"
+     }
+    },
+    "q4_k_m": {
+     "experts_bytes": {
+      "v": 89493159805,
+      "tag": "READ",
+      "src": "READ: GGUF tensor table of HF AngelSlim/Hy4-flash-GGUF Q4_K_M (first-shard header via probe/model_intake.py --hf, 2026-11-17; 2 shards): every *_exps tensor"
+     },
+     "trunk_bytes": {
+      "v": 6864431481,
+      "tag": "READ",
+      "src": "READ: GGUF tensor table of HF AngelSlim/Hy4-flash-GGUF Q4_K_M (first-shard header via probe/model_intake.py --hf, 2026-11-17; 2 shards): attention, shared expert, router, latent projections, iHC mixers, engram projections; EXCLUDES the 6.972 GiB mtp-class tensors (DFly2 drafter + unexamined, not read by a main-model step; whether llama.cpp loads them into VRAM is UNKNOWN)"
+     },
+     "head_bytes": {
+      "v": 741955600,
+      "tag": "READ",
+      "src": "READ: GGUF tensor table of HF AngelSlim/Hy4-flash-GGUF Q3_K (first-shard header via probe/model_intake.py --hf, 2026-11-17; 2 shards): output.weight bf16"
+     },
+     "host_bytes": {
+      "v": 63754494542,
+      "tag": "READ",
+      "src": "READ: GGUF tensor table of HF AngelSlim/Hy4-flash-GGUF Q3_K (first-shard header via probe/model_intake.py --hf, 2026-11-17; 2 shards): token_embd + the Engram n-gram tables (59.009 GiB, the identical second shard of every quant): input lookups (get_rows), about 6 KB a token, held in client host RAM like QFN per_layer_token_embd; INFERRED that PR 32517 keeps them on the CPU"
+     }
+    },
+    "iq2xxs_made": {
+     "experts_bytes": {
+      "v": 38310937500,
+      "tag": "ESTIMATE",
+      "src": "ESTIMATE: a store we would make: 148.6e9 routed-expert weights (READ from the BF16 safetensors headers) x 2.0625 bpw (iq2_xxs gate/up/down), no imatrix quant exists yet"
+     },
+     "trunk_bytes": {
+      "v": 6864431481,
+      "tag": "ESTIMATE",
+      "src": "ESTIMATE: the Q3_K store's trunk (q8_0 attention, shared experts, latent projections): attention, shared expert, router, latent projections, iHC mixers, engram projections; EXCLUDES the 6.972 GiB mtp-class tensors (DFly2 drafter + unexamined, not read by a main-model step; whether llama.cpp loads them into VRAM is UNKNOWN)"
+     },
+     "head_bytes": {
+      "v": 741955600,
+      "tag": "READ",
+      "src": "READ: GGUF tensor table of HF AngelSlim/Hy4-flash-GGUF Q3_K (first-shard header via probe/model_intake.py --hf, 2026-11-17; 2 shards): output.weight bf16"
+     },
+     "host_bytes": {
+      "v": 63754494542,
+      "tag": "READ",
+      "src": "READ: GGUF tensor table of HF AngelSlim/Hy4-flash-GGUF Q3_K (first-shard header via probe/model_intake.py --hf, 2026-11-17; 2 shards): token_embd + the Engram n-gram tables (59.009 GiB, the identical second shard of every quant): input lookups (get_rows), about 6 KB a token, held in client host RAM like QFN per_layer_token_embd; INFERRED that PR 32517 keeps them on the CPU"
+     }
+    }
+   }
   }
  },
  "candidates": [
@@ -951,6 +1122,236 @@
     "qwenlocal (Ornith-1.5-35B-A3B GPTQ, vLLM XPU, :8081; homelab lab notes B70 #2 row)"
    ],
    "mode": "serial"
+  },
+  {
+   "client": "odie",
+   "ctx": 56445,
+   "streams": 1,
+   "kv_type": "q8_0",
+   "split": "memory",
+   "transport": "tcp",
+   "transport_by_box": {
+    "snoopy": "tcp-lan"
+   },
+   "mode": "serial",
+   "model": "hy4flash",
+   "id": "hy4-iq2xxs-made-2card",
+   "label": "Hy4 flash, a 2.06 bpw expert store we would make, on odie 2x B70 (one box, no hop)",
+   "store": "iq2xxs_made",
+   "cards": [
+    {
+     "box": "odie",
+     "gpu": "b70_2"
+    },
+    {
+     "box": "odie",
+     "gpu": "b70_1"
+    }
+   ]
+  },
+  {
+   "client": "odie",
+   "ctx": 56445,
+   "streams": 1,
+   "kv_type": "q8_0",
+   "split": "memory",
+   "transport": "tcp",
+   "transport_by_box": {
+    "snoopy": "tcp-lan"
+   },
+   "mode": "serial",
+   "model": "hy4flash",
+   "id": "hy4-iq2ah-2card",
+   "label": "Hy4 flash IQ2_AH on odie 2x B70 (one box)",
+   "store": "iq2_ah",
+   "cards": [
+    {
+     "box": "odie",
+     "gpu": "b70_2"
+    },
+    {
+     "box": "odie",
+     "gpu": "b70_1"
+    }
+   ]
+  },
+  {
+   "client": "odie",
+   "ctx": 56445,
+   "streams": 1,
+   "kv_type": "q8_0",
+   "split": "memory",
+   "transport": "tcp",
+   "transport_by_box": {
+    "snoopy": "tcp-lan"
+   },
+   "mode": "serial",
+   "model": "hy4flash",
+   "id": "hy4-iq2ah-3card",
+   "label": "Hy4 flash IQ2_AH over droopy RTX 6000 + odie 2x B70",
+   "store": "iq2_ah",
+   "cards": [
+    {
+     "box": "droopy",
+     "gpu": "rtx6000"
+    },
+    {
+     "box": "odie",
+     "gpu": "b70_2"
+    },
+    {
+     "box": "odie",
+     "gpu": "b70_1"
+    }
+   ]
+  },
+  {
+   "client": "odie",
+   "ctx": 56445,
+   "streams": 1,
+   "kv_type": "q8_0",
+   "split": "memory",
+   "transport": "tcp",
+   "transport_by_box": {
+    "snoopy": "tcp-lan"
+   },
+   "mode": "serial",
+   "model": "hy4flash",
+   "id": "hy4-iq2ah-4card",
+   "label": "Hy4 flash IQ2_AH over snoopy 3090 Ti + droopy RTX 6000 + odie 2x B70",
+   "store": "iq2_ah",
+   "cards": [
+    {
+     "box": "snoopy",
+     "gpu": "3090ti"
+    },
+    {
+     "box": "droopy",
+     "gpu": "rtx6000"
+    },
+    {
+     "box": "odie",
+     "gpu": "b70_2"
+    },
+    {
+     "box": "odie",
+     "gpu": "b70_1"
+    }
+   ]
+  },
+  {
+   "client": "odie",
+   "ctx": 56445,
+   "streams": 1,
+   "kv_type": "q8_0",
+   "split": "memory",
+   "transport": "tcp",
+   "transport_by_box": {
+    "snoopy": "tcp-lan"
+   },
+   "mode": "serial",
+   "model": "hy4flash",
+   "id": "hy4-q3k-4card",
+   "label": "Hy4 flash Q3_K over snoopy 3090 Ti + droopy RTX 6000 + odie 2x B70",
+   "store": "q3_k",
+   "cards": [
+    {
+     "box": "snoopy",
+     "gpu": "3090ti"
+    },
+    {
+     "box": "droopy",
+     "gpu": "rtx6000"
+    },
+    {
+     "box": "odie",
+     "gpu": "b70_2"
+    },
+    {
+     "box": "odie",
+     "gpu": "b70_1"
+    }
+   ]
+  },
+  {
+   "client": "odie",
+   "ctx": 56445,
+   "streams": 1,
+   "kv_type": "q8_0",
+   "split": "memory",
+   "transport": "tcp",
+   "transport_by_box": {
+    "snoopy": "tcp-lan"
+   },
+   "mode": "serial",
+   "model": "hy4flash",
+   "id": "hy4-q4km-5card",
+   "label": "Hy4 flash Q4_K_M over snoopy 3090 Ti + lassie MI25 + droopy RTX 6000 + odie 2x B70",
+   "store": "q4_k_m",
+   "cards": [
+    {
+     "box": "snoopy",
+     "gpu": "3090ti"
+    },
+    {
+     "box": "lassie",
+     "gpu": "mi25"
+    },
+    {
+     "box": "droopy",
+     "gpu": "rtx6000"
+    },
+    {
+     "box": "odie",
+     "gpu": "b70_2"
+    },
+    {
+     "box": "odie",
+     "gpu": "b70_1"
+    }
+   ]
+  },
+  {
+   "client": "odie",
+   "ctx": 56445,
+   "streams": 1,
+   "kv_type": "q8_0",
+   "split": "memory",
+   "transport": "tcp",
+   "transport_by_box": {
+    "snoopy": "tcp-lan"
+   },
+   "mode": "serial",
+   "model": "hy4flash",
+   "id": "hy4-q4km-6card",
+   "label": "Hy4 flash Q4_K_M over all six cards",
+   "store": "q4_k_m",
+   "cards": [
+    {
+     "box": "snoopy",
+     "gpu": "3090ti"
+    },
+    {
+     "box": "lassie",
+     "gpu": "1080ti"
+    },
+    {
+     "box": "lassie",
+     "gpu": "mi25"
+    },
+    {
+     "box": "droopy",
+     "gpu": "rtx6000"
+    },
+    {
+     "box": "odie",
+     "gpu": "b70_2"
+    },
+    {
+     "box": "odie",
+     "gpu": "b70_1"
+    }
+   ]
   }
  ],
  "card_curves": {
@@ -2182,6 +2583,1033 @@
      "both1-nobatch": "INVALID for useful tok/s and turns: the replay client's network to odie degraded during the window (TTFT p50 6.1-6.3 s against 1.4 s on card-b1-nobatch, B_eff 0.27-0.31, 'server not responding' in the replay log); its server decode counters (70.6 and 67.7 tok/s a stream) are valid but are not an agent point"
     }
    }
+  }
+ },
+ "xestrata": {
+  "about": "The XeStrata engine's own measured curves, a second engine beside the llama.cpp card curves (card_curves): the planner prices a QFN-Coder plan with either engine (src/model.js xePlan / xeRoof / xeLandscape). XeStrata runs the model as a two-stage batch window pipeline (stage 0 layers 0-24, stage 1 layers 25-47 on odie's two B70s), so its unit is a WINDOW of rows, not a decode step of streams: a window of R rows costs the measured window time at R rows, and the pipeline's rate is R / the slowest stage's window time. Every number carries {v, tag, src}; a card with no measured curve is UNMEASURED and is never planned. The link round trips are data/interconnects.json hop_rtt, not repeated here.",
+  "engine": {
+   "v": "xestrata",
+   "tag": "READ",
+   "src": "READ: the engine that served odie's coder pool in lab notes (image t12309-*, XeStrata xe0.1.45-1; the same engine the xstack probe built for NVIDIA cards)"
+  },
+  "functions": {
+   "v": [
+    {
+     "id": "decode-windows",
+     "where": "both B70s, stage 0 and 1",
+     "bytes_gib": null,
+     "time_share_pct": 41.0,
+     "time_share_pct_32slots": 8.3,
+     "candidate": "stays on the card",
+     "tag": "MEASURED",
+     "src": "lab notes, the function budget: stage-0 decode-only windows 522.3 s of 1274.1 s"
+    },
+    {
+     "id": "prompt-windows",
+     "where": "both B70s, stage 0 and 1",
+     "bytes_gib": null,
+     "time_share_pct": 27.9,
+     "time_share_pct_32slots": 53.8,
+     "candidate": "stays on the card. The expert-once saving is NOT a candidate: window 6 arm B2 measured it at -2.6%. The live candidates are the 512-token admission threshold (window 7 arms) and moving prompt rows off the B70s",
+     "tag": "MEASURED",
+     "src": "the same budget: stage-0 prompt-carrying windows 355.2 s of 1274.1 s"
+    },
+    {
+     "id": "expert-cache",
+     "where": "card VRAM, 6,400 slots",
+     "bytes_gib": 11.54,
+     "time_share_pct": null,
+     "candidate": "stays on the card; the cold pairs are the ones a third card could take. The MI25 is MEASURED for that role: routed experts bitwise at 0.34x a B70, attention 0.04x so it takes no K/V role (xstack-mi25-2026-11-18)",
+     "tag": "MEASURED",
+     "src": "out/t1/metrics-end.json engine.expert_cache_mib 11818, and the startup line 'filling the GPU's expert cache (6400 experts, 11.54 GiB of VRAM)'"
+    },
+    {
+     "id": "conversation-cache",
+     "where": "card VRAM, 2 slots",
+     "bytes_gib": 2.0,
+     "time_share_pct": null,
+     "candidate": "stays on the card",
+     "tag": "MEASURED",
+     "src": "out/t1/metrics-end.json engine.conversation_cache_mib 2048"
+    },
+    {
+     "id": "kv-of-waiting-slots",
+     "where": "host RAM (kv_resident 0)",
+     "bytes_gib": null,
+     "time_share_pct": null,
+     "candidate": "the row that answers which bytes are worth moving across the network - and it cannot be sized from these records",
+     "tag": "UNKNOWN",
+     "src": "out/t1/metrics-end.json engine.kv_resident 0 says the K/V is on the host, but no counter gives its bytes. The window-4 record measured 2.65 GiB for 16 x 131,072 all-VRAM and 22.97 GiB for the 32,768-cell ring; this arm is the ring case, so 20+ GiB is a cross-arm INFERENCE, not a measurement of this run"
+    },
+    {
+     "id": "dense-and-buffers",
+     "where": "card VRAM",
+     "bytes_gib": 15.27,
+     "time_share_pct": null,
+     "candidate": "stays on the card",
+     "tag": "MEASURED",
+     "src": "the residual: card 0 mem_used 28.81 GiB minus the expert cache 11.54 and the conversation cache 2.00. Card 1's residual is 17.77 GiB. The engine does not break this class out, so it is dense weights + K/V + buffers together"
+    },
+    {
+     "id": "idle",
+     "where": "-",
+     "bytes_gib": null,
+     "time_share_pct": 31.1,
+     "time_share_pct_32slots": 37.9,
+     "candidate": "not a function to move: demand idle, zero admissions inside all 11 long gaps",
+     "tag": "MEASURED",
+     "src": "the same budget, and the burst classification in the same README"
+    }
+   ],
+   "window_cost_fit": {
+    "fixed_ms": 16.25,
+    "ms_a_decode_row": 1.62,
+    "ms_a_prompt_row": 1.58,
+    "residual_sd_ms": 3.09,
+    "tag": "MEASURED",
+    "src": "least squares over window 6 arm B0's 4,553 stage-0 windows: device ms = fixed + a x decode rows + b x prompt rows. The two coefficients are NOT separable at a 3.09 ms residual, so the honest reading is that a prompt row and a decode row cost the same to within what the trace resolves."
+   },
+   "tag": "MEASURED",
+   "src": "the function budget for window 5 run t1 (16 x 131,072), from the engine's own counters and the window records. The K/V row is UNKNOWN and says why; every other row is measured."
+  },
+  "window_rows": {
+   "v": [
+    {
+     "rows": 1,
+     "stage0_ms": 9.83,
+     "stage1_ms": 15.04
+    },
+    {
+     "rows": 2,
+     "stage0_ms": 12.43,
+     "stage1_ms": 12.43
+    },
+    {
+     "rows": 3,
+     "stage0_ms": 14.74,
+     "stage1_ms": 14.76
+    },
+    {
+     "rows": 4,
+     "stage0_ms": 23.13,
+     "stage1_ms": 23.06
+    },
+    {
+     "rows": 5,
+     "stage0_ms": 25.46,
+     "stage1_ms": 24.94
+    },
+    {
+     "rows": 6,
+     "stage0_ms": 27.65,
+     "stage1_ms": 26.63
+    },
+    {
+     "rows": 7,
+     "stage0_ms": 24.23,
+     "stage1_ms": 22.83
+    },
+    {
+     "rows": 8,
+     "stage0_ms": 26.33,
+     "stage1_ms": 24.76
+    },
+    {
+     "rows": 9,
+     "stage0_ms": 29.84,
+     "stage1_ms": 28.45
+    },
+    {
+     "rows": 10,
+     "stage0_ms": 30.35,
+     "stage1_ms": 28.85
+    },
+    {
+     "rows": 11,
+     "stage0_ms": 32.59,
+     "stage1_ms": 30.81
+    },
+    {
+     "rows": 13,
+     "stage0_ms": 33.36,
+     "stage1_ms": 31.44
+    },
+    {
+     "rows": 14,
+     "stage0_ms": 36.12,
+     "stage1_ms": 33.76
+    },
+    {
+     "rows": 15,
+     "stage0_ms": 37.95,
+     "stage1_ms": 35.34
+    },
+    {
+     "rows": 22,
+     "stage0_ms": 48.37,
+     "stage1_ms": 45.13
+    },
+    {
+     "rows": 23,
+     "stage0_ms": 50.75,
+     "stage1_ms": 46.71
+    }
+   ],
+   "tag": "MEASURED",
+   "src": "MEASURED lab notes:7-24 (the replay-1b fit: mean window duration by stage and row count, t1; the same table is in README.md:316-328). Encoded as measured, never fitted: the 4-6-row step is a step (4 rows 23.13 ms against 7 rows 24.23 and 8 rows 26.33), so a row count between two measured ones takes the nearer measured count, never an interpolation (lab notes:59-67)"
+  },
+  "window_layers": {
+   "v": {
+    "stage0": 25,
+    "stage1": 23
+   },
+   "tag": "MEASURED",
+   "src": "MEASURED lab notes:79 (25 layers (0-24) on stage 0 and 23 (25-47) on stage 1 for every window)"
+  },
+  "kernels": {
+   "v": [
+    {
+     "kernel": "hc read (Q8_0) x2",
+     "b70_ms": 4.182,
+     "gtx1080ti_ms": 37.048,
+     "rtx6000_ms": 32.336
+    },
+    {
+     "kernel": "quantize mixed q8_1",
+     "b70_ms": 0.121,
+     "gtx1080ti_ms": 0.092,
+     "rtx6000_ms": 0.092
+    },
+    {
+     "kernel": "gdn qkv",
+     "b70_ms": 3.335,
+     "gtx1080ti_ms": 17.286,
+     "rtx6000_ms": 5.031
+    },
+    {
+     "kernel": "gdn conv+l2 (+alpha/beta)",
+     "b70_ms": 0.62,
+     "gtx1080ti_ms": 40.445,
+     "rtx6000_ms": 42.476
+    },
+    {
+     "kernel": "gdn z",
+     "b70_ms": 1.669,
+     "gtx1080ti_ms": 9.459,
+     "rtx6000_ms": 2.898
+    },
+    {
+     "kernel": "gdn step+norm",
+     "b70_ms": 7.63,
+     "gtx1080ti_ms": 80.671,
+     "rtx6000_ms": 89.828
+    },
+    {
+     "kernel": "gdn ssm_out",
+     "b70_ms": 2.212,
+     "gtx1080ti_ms": 18.183,
+     "rtx6000_ms": 6.901
+    },
+    {
+     "kernel": "router gemv",
+     "b70_ms": 2.44,
+     "gtx1080ti_ms": 4.974,
+     "rtx6000_ms": 1.202
+    },
+    {
+     "kernel": "router top-10",
+     "b70_ms": 0.223,
+     "gtx1080ti_ms": 0.189,
+     "rtx6000_ms": 0.128
+    },
+    {
+     "kernel": "resident plan",
+     "b70_ms": 1.641,
+     "gtx1080ti_ms": 1.361,
+     "rtx6000_ms": 0.909
+    },
+    {
+     "kernel": "quantize xm q8_1",
+     "b70_ms": 0.077,
+     "gtx1080ti_ms": 0.189,
+     "rtx6000_ms": 0.079
+    },
+    {
+     "kernel": "shared expert",
+     "b70_ms": 1.555,
+     "gtx1080ti_ms": 29.185,
+     "rtx6000_ms": 3.825
+    },
+    {
+     "kernel": "routed experts (random)",
+     "b70_ms": 26.506,
+     "gtx1080ti_ms": 63.314,
+     "rtx6000_ms": 36.495
+    },
+    {
+     "kernel": "parts copy-or-zero",
+     "b70_ms": 0.142,
+     "gtx1080ti_ms": 0.287,
+     "rtx6000_ms": 0.226
+    },
+    {
+     "kernel": "moe combine",
+     "b70_ms": 0.448,
+     "gtx1080ti_ms": 0.775,
+     "rtx6000_ms": 0.616
+    },
+    {
+     "kernel": "qsa idx k_proj",
+     "b70_ms": 0.472,
+     "gtx1080ti_ms": 0.538,
+     "rtx6000_ms": 0.242
+    },
+    {
+     "kernel": "qsa k",
+     "b70_ms": 0.871,
+     "gtx1080ti_ms": 1.291,
+     "rtx6000_ms": 0.591
+    },
+    {
+     "kernel": "qsa v",
+     "b70_ms": 0.868,
+     "gtx1080ti_ms": 1.061,
+     "rtx6000_ms": 0.511
+    },
+    {
+     "kernel": "qsa k norm+rope",
+     "b70_ms": 0.036,
+     "gtx1080ti_ms": 0.022,
+     "rtx6000_ms": 0.019
+    },
+    {
+     "kernel": "qsa K/V append (per row)",
+     "b70_ms": 2.915,
+     "gtx1080ti_ms": 1.311,
+     "rtx6000_ms": 0.898
+    },
+    {
+     "kernel": "qsa indexer append",
+     "b70_ms": 0.139,
+     "gtx1080ti_ms": 0.045,
+     "rtx6000_ms": 0.031
+    },
+    {
+     "kernel": "qsa q|gate",
+     "b70_ms": 0.927,
+     "gtx1080ti_ms": 5.856,
+     "rtx6000_ms": 1.054
+    },
+    {
+     "kernel": "qsa q norm+rope",
+     "b70_ms": 0.182,
+     "gtx1080ti_ms": 0.069,
+     "rtx6000_ms": 0.042
+    },
+    {
+     "kernel": "qsa idx q_proj",
+     "b70_ms": 0.7,
+     "gtx1080ti_ms": 1.897,
+     "rtx6000_ms": 0.488
+    },
+    {
+     "kernel": "qsa idx q norm+rope",
+     "b70_ms": 0.098,
+     "gtx1080ti_ms": 0.022,
+     "rtx6000_ms": 0.019
+    },
+    {
+     "kernel": "qsa block scores",
+     "b70_ms": 2.017,
+     "gtx1080ti_ms": 23.975,
+     "rtx6000_ms": 5.972
+    },
+    {
+     "kernel": "qsa block top-k",
+     "b70_ms": 0.168,
+     "gtx1080ti_ms": 0.491,
+     "rtx6000_ms": 0.277
+    },
+    {
+     "kernel": "qsa kv resolve (per row)",
+     "b70_ms": 1.598,
+     "gtx1080ti_ms": 3.209,
+     "rtx6000_ms": 1.589
+    },
+    {
+     "kernel": "qsa attention",
+     "b70_ms": 1.923,
+     "gtx1080ti_ms": 23.999,
+     "rtx6000_ms": 22.988
+    },
+    {
+     "kernel": "qsa gate apply",
+     "b70_ms": 0.057,
+     "gtx1080ti_ms": 0.069,
+     "rtx6000_ms": 0.042
+    },
+    {
+     "kernel": "qsa quantize attn",
+     "b70_ms": 0.105,
+     "gtx1080ti_ms": 0.045,
+     "rtx6000_ms": 0.031
+    },
+    {
+     "kernel": "qsa o",
+     "b70_ms": 0.679,
+     "gtx1080ti_ms": 5.536,
+     "rtx6000_ms": 2.266
+    }
+   ],
+   "tag": "MEASURED",
+   "src": "MEASURED lab notes:1-39 (the full per-kernel table, stage-0 window, sum of isolated kernels over 25 layers, ms, at 32 rows; the key rows are repeated in lab notes:89-103). The B70 column is the existing c40k run (lab notes); all three cards ran the same spec, ctx 40000 and 32768 resident cells"
+  },
+  "window_by_layers": {
+   "v": {
+    "rtx6000": {
+     "25": {
+      "rows8": 38.0,
+      "rows16": 59.1,
+      "rows32": 100.1
+     },
+     "16": {
+      "rows8": 23.7,
+      "rows16": 37.1,
+      "rows32": 63.0
+     },
+     "12": {
+      "rows8": 17.6,
+      "rows16": 27.5,
+      "rows32": 46.8
+     }
+    }
+   },
+   "tag": "MEASURED",
+   "src": "MEASURED lab notes:214-220, the RTX 6000's stage-0 window END TO END with the card free, at 25, 16 and 12 layers and 8, 16 and 32 rows (median of 3). This is the table a third stage must be priced from: a 12-layer stage is 17.6 / 27.5 / 46.8 ms, which is neither the 15.7 ms a linear layer scaling predicts nor the 35.5 ms a non-scaling intercept predicts. The B70 floor follows bytes read rather than launch count (odie-window-floor-ablation-2026-11-18: a 1-row window is 9.38 ms, R2 0.86-0.88 against bytes), so it does scale with the layers held."
+  },
+  "window_total_ported": {
+   "v": {
+    "rows8": {
+     "rtx6000_ms": 37.4
+    },
+    "rows16": {
+     "rtx6000_ms": 57.6
+    },
+    "rows32": {
+     "rtx6000_ms": 97.8
+    },
+    "layers_at_a_b70_stage_pace": {
+     "rows8": 17.7,
+     "rows16": 17.2,
+     "rows32": 16.3
+    }
+   },
+   "tag": "MEASURED",
+   "src": "MEASURED lab notes:36-44: the RTX 6000's 25-layer stage-0 window after the nv_forms kernel port, 37.4 ms at 8 rows, 57.6 at 16, 97.8 at 32 (from 86.4 / 140.6 / 260.1 before), every variant bitwise equal to the existing form. The cause was per-row tables passed by value landing in each work-item's local memory under the NVIDIA compiler. This SUPERSEDES window_total's rtx6000_ms for planning: the old numbers are the pre-port form and are kept only as the before side."
+  },
+  "window_total": {
+   "v": {
+    "rows8": {
+     "random": {
+      "b70_ms": 27.561,
+      "gtx1080ti_ms": 135.334,
+      "rtx6000_ms": 86.415
+     },
+     "shared": {
+      "b70_ms": 23.367,
+      "gtx1080ti_ms": 122.092,
+      "rtx6000_ms": 79.005
+     }
+    },
+    "rows32": {
+     "random": {
+      "b70_ms": 66.557,
+      "gtx1080ti_ms": 372.895,
+      "rtx6000_ms": 260.106
+     },
+     "shared": {
+      "b70_ms": 59.078,
+      "gtx1080ti_ms": 343.848,
+      "rtx6000_ms": 244.473
+     }
+    }
+   },
+   "tag": "MEASURED",
+   "src": "MEASURED lab notes:37-38 (TOTAL (random routing) and TOTAL (rows share experts) at 8 and 32 rows, stage-0 window, sum of isolated kernels over 25 layers, ms) and lab notes:102-103 (the 32-row totals)"
+  },
+  "expert_rows_a_second": {
+   "v": [
+    {
+     "pair": "t18/20 random (QFN-Coder's main pair)",
+     "b70": 27911,
+     "gtx1080ti": 9205,
+     "rtx6000": 15106
+    },
+    {
+     "pair": "t18/20 shared",
+     "b70": 49020,
+     "gtx1080ti": 17213,
+     "rtx6000": 28026
+    },
+    {
+     "pair": "t22/20 random",
+     "b70": 28715,
+     "gtx1080ti": 14274,
+     "rtx6000": 25417
+    },
+    {
+     "pair": "t22/42 random",
+     "b70": 35496,
+     "gtx1080ti": 17811,
+     "rtx6000": 33257
+    },
+    {
+     "pair": "t22/42 shared",
+     "b70": 40614,
+     "gtx1080ti": 31882,
+     "rtx6000": 54136
+    },
+    {
+     "pair": "t18/42 random",
+     "b70": 34472,
+     "gtx1080ti": 10410,
+     "rtx6000": 17606
+    },
+    {
+     "pair": "t21/20 random",
+     "b70": 30022,
+     "gtx1080ti": 12984,
+     "rtx6000": 23252
+    },
+    {
+     "pair": "t21/42 random",
+     "b70": 38086,
+     "gtx1080ti": 16034,
+     "rtx6000": 29756
+    }
+   ],
+   "tag": "MEASURED",
+   "src": "MEASURED lab notes:105-116 (expert rows a second at 32 rows, ratio to the B70; the per-call microseconds behind each rate are lab notes:41-80)"
+  },
+  "frontier": {
+   "v": [
+    {
+     "slots": 16,
+     "ctx": 131072,
+     "tag": "MEASURED",
+     "src": "MEASURED lab notes:153 (V1: 16 x 131,072 all in VRAM, 175.0 tok/s, 11.64 a stream, host pins 2.65 GiB)"
+    },
+    {
+     "slots": 24,
+     "ctx": 90112,
+     "tag": "FORECAST",
+     "src": "FORECAST lab notes:154 (the xs_kv_plan arithmetic: 93,595 exact, 90,112 on the 4,096-cell step; TRACED formula, idle INFERRED, not run)"
+    },
+    {
+     "slots": 32,
+     "ctx": 65536,
+     "tag": "MEASURED",
+     "src": "MEASURED lab notes:155 (VC32: 32 x 65,536 all in VRAM, 220.3 tok/s, 7.23 a stream, host pins 2.59 GiB)"
+    },
+    {
+     "slots": 48,
+     "ctx": 36864,
+     "tag": "FORECAST",
+     "src": "FORECAST lab notes:156 (the xs_kv_plan arithmetic: 39,818 exact, 36,864 on the 4,096-cell step; TRACED formula, idle INFERRED, not run)"
+    }
+   ],
+   "tag": "MEASURED",
+   "src": "MEASURED/FORECAST lab notes:144-156 (the all-in-VRAM frontier: the largest context with every K/V cell in VRAM, by slot count; 16 and 32 slots were run, 24 and 48 are the planner's arithmetic only)"
+  },
+  "holdout_window8": {
+  "v": {
+   "model_frozen_at": "7974059",
+   "rows": [
+    {"arm": "R0", "slots": 32, "measured": 178.0, "predicted": 174.7, "err_pct": -1.8, "note": "all local, control"},
+    {"arm": "R1", "slots": 32, "measured": 99.6, "predicted": 256.2, "err_pct": 157.2, "note": "coldest 3,000 pairs on the MI25"},
+    {"arm": "R2", "slots": 32, "measured": 48.1, "predicted": 298.2, "err_pct": 519.4, "note": "ring + 7,400 pairs on the MI25"},
+    {"arm": "R3", "slots": 16, "measured": 76.6, "predicted": 209.4, "err_pct": 173.5, "note": "16 slots + 3,000 pairs on the MI25"},
+    {"arm": "P1", "slots": 16, "measured": 153.7, "predicted": 174.4, "err_pct": 13.5, "note": "PREFILL_ROWS=8 + MAX_TOKENS=128"},
+    {"arm": "P2", "slots": 16, "measured": 136.3, "predicted": 158.0, "err_pct": 15.9, "note": "PREFILL_ROWS=8 + MAX_TOKENS=32"},
+    {"arm": "P3", "slots": 32, "measured": 152.6, "predicted": 167.3, "err_pct": 9.6, "note": "32 slots + MAX_TOKENS=128"}
+   ],
+   "median_abs_pct": 15.9,
+   "worst_pct": 519.4,
+   "verdict": "THE FROZEN MODEL FAILS THE HOLD-OUT. The control is right (-1.8%) and the prompt-path arms are within 16%, but the three remote-expert arms are 157% to 519% out. That is not a calibration error, it is a missing term: the model has no cost for serving experts from another card, and R1/R2/R3 all move expert pairs to the MI25. R2 is 48.1 measured against 298.2 predicted - the remote tier costs 6x what the model assumes.",
+   "scope": "The model prices PLACEMENT for a workload whose rows are served locally. It has no term for a remote expert fetch and must not be used on any arm that moves experts off the cards. That is narrower than the claim made when it was frozen, and the hold-out is what narrowed it.",
+   "prompt_path": "P1/P2/P3 are +9.6% to +15.9%, all the same direction, on arms whose settings the model does not model. So the error on a settings change is a consistent ~10-16% over-prediction, not a wild miss.",
+   "next": "Read window 8's remote-tier table and fit the hop from it, then score on window 9. Do NOT add a remote-expert term fitted to these three arms - that would be fitting the answer key."
+  },
+  "tag": "MEASURED",
+  "src": "MEASURED lab notes:118-124 (server and steady decode) and :137-143 (the function table: steady idle, prompt and decode rows a second). The model is the one frozen at fit-viz 7974059, unchanged."
+ },
+ "idle_split": {
+  "v": {
+   "measured": {
+    "a0": {"span_s": 354.2, "idle_prompt_share": 0.166, "idle_decode_share": 0.059, "median_gap_prompt_ms": 16.04, "median_gap_decode_ms": 0.73},
+    "a1": {"span_s": 320.5, "idle_prompt_share": 0.143, "idle_decode_share": 0.039, "median_gap_prompt_ms": 2.07, "median_gap_decode_ms": 0.67},
+    "a5": {"span_s": 340.6, "idle_prompt_share": 0.154, "idle_decode_share": 0.049, "median_gap_prompt_ms": 1.71, "median_gap_decode_ms": 0.78},
+    "a6": {"span_s": 290.0, "idle_prompt_share": 0.138, "idle_decode_share": 0.030, "median_gap_prompt_ms": 0.67, "median_gap_decode_ms": 0.69},
+    "a7": {"span_s": 282.3, "idle_prompt_share": 0.115, "idle_decode_share": 0.016, "median_gap_prompt_ms": 0.68, "median_gap_decode_ms": 0.66},
+    "a3": {"span_s": 291.1, "idle_prompt_share": 0.132, "idle_decode_share": 0.011, "median_gap_prompt_ms": 0.88, "median_gap_decode_ms": 0.61},
+    "a4": {"span_s": 263.8, "idle_prompt_share": 0.135, "idle_decode_share": 0.044, "median_gap_prompt_ms": 1.07, "median_gap_decode_ms": 0.65},
+    "b0": {"span_s": 325.4, "idle_prompt_share": 0.180, "idle_decode_share": 0.022, "median_gap_prompt_ms": 1.28, "median_gap_decode_ms": 0.77},
+    "b5": {"span_s": 366.2, "idle_prompt_share": 0.087, "idle_decode_share": 0.000, "median_gap_prompt_ms": 0.65, "median_gap_decode_ms": null},
+    "b3": {"span_s": 327.5, "idle_prompt_share": 0.153, "idle_decode_share": 0.008, "median_gap_prompt_ms": 0.73, "median_gap_decode_ms": 0.69},
+    "c3": {"span_s": 326.8, "idle_prompt_share": 0.185, "idle_decode_share": 0.020, "median_gap_prompt_ms": 2.54, "median_gap_decode_ms": 0.72},
+    "c4": {"span_s": 327.6, "idle_prompt_share": 0.185, "idle_decode_share": 0.020, "median_gap_prompt_ms": 3.09, "median_gap_decode_ms": 0.79},
+    "c5": {"span_s": 325.4, "idle_prompt_share": 0.193, "idle_decode_share": 0.020, "median_gap_prompt_ms": 4.21, "median_gap_decode_ms": 0.77}
+   },
+   "scores": {
+    "A_committed_busy_is_1_minus_idle": {"median_abs_pct": 8.6, "bias_pct": 2.5},
+    "G_idle_before_a_prompt_window_is_structural": {"median_abs_pct": 12.1, "bias_pct": 11.8},
+    "H_decode_rows_in_prompt_windows_ride_the_prompt_rate": {"median_abs_pct": 9.4, "bias_pct": 3.6},
+    "J_decode_cost_scaled_by_structural_idle": {"median_abs_pct": 8.7, "bias_pct": -5.5},
+    "K_only_decode_capable_idle_available": {"median_abs_pct": 46.1, "bias_pct": 46.1}
+   },
+   "step": {
+    "finding": "The gap before a window is a STEP at prompt rows > 0, not a superlinear function of the row count. 70% of windows have a ~0.7 ms gap and 30% have a 16-26 ms gap; 93% of the total gap sits in the second mode, and 100% of the big-gap windows carry prompt rows while the small-gap ones are decode-only. The median gap is flat across the prompt row count (a0: 24.4 / 24.7 / 16.8 / 13.8 / 13.4 / 23.4 ms at 1-2 / 3-4 / 5-8 / 9-12 / 13-16 / over 16 rows), so the apparent superlinearity between arms was a difference in prompt-window RATE, not row count.",
+    "driver": "the NEXT window's prompt rows (whether it carries any), not the distinct slot count and not the total rows. Pearson r against each candidate is weak for every arm (prompt rows +0.28 a0, +0.06 a4, +0.10 a1, +0.00 a3, -0.05 b0, -0.07 b3) because the relationship is a threshold, which a linear correlation cannot see.",
+    "idle_behind_it": {"a0": {"slots": 16, "idle_pct": 22.5, "gap_before_prompt_s": 58.8, "share_of_idle_pct": 74, "prompt_windows_s": 9.6},
+                       "a1": {"slots": 16, "idle_pct": 18.2, "gap_before_prompt_s": 45.8, "share_of_idle_pct": 79, "prompt_windows_s": 15.5},
+                       "a3": {"slots": 16, "idle_pct": 14.3, "gap_before_prompt_s": 38.4, "share_of_idle_pct": 92, "prompt_windows_s": 23.9},
+                       "b0": {"slots": 32, "idle_pct": 20.2, "gap_before_prompt_s": 58.5, "share_of_idle_pct": 89, "prompt_windows_s": 11.3},
+                       "b3": {"slots": 32, "idle_pct": 16.1, "gap_before_prompt_s": 50.0, "share_of_idle_pct": 95, "prompt_windows_s": 14.8}},
+    "consequence": "At 32 slots 89-95% of all idle is the gap before a prompt window; decode-capable idle is 2.6-7.3 s against 50-58 s of prompt gap. The gap is a per-prompt-window cost of 15-25 ms paid once per prompt window regardless of its size, so it is already inside the per-window fixed cost the fit was made on - which is why charging it again as lost decode time double-counted. The right term is a per-prompt-window fixed cost, and the fit's 16.25 ms fixed cost is very close to the 15-25 ms measured here.",
+    "caveat": "a3 is the outlier: its gap is 0.6-1.8 ms in every bin, so the step is nearly absent at 4 prompt rows.",
+    "mechanism": {
+     "finding": "The gap is STAGE 0 WAITING FOR STAGE 1 to finish the window it is running. It is the pipeline's serialisation, not a host cost. For each gap, the test is whether a stage-1 window STARTS inside it and how long that window is: on a0 the gap is 1.01x that window's duration (1,366 such gaps, 61% of all idle), on b0 1.04x (939 gaps, 79% of idle), on b3 1.43x (80%), on c3 1.15x (71%). The arms below 1.0 (a1 0.52, a3 0.33, a4 0.54) are the ones where stage 0 resumes before stage 1 finishes, so the wait is partial.",
+     "explains": "Every fact in the binned read at once: the step (the gap is a stage-1 window's duration, ~25 ms on a0 and ~60 ms on b0, regardless of stage 0's next prompt rows); the bimodality (either a stage-1 window starts inside the gap or it does not); a3's absent step (its stage-1 windows are short enough that stage 0 resumes mid-window); and the 89-95% share at 32 slots (the stage-1 windows are longer there, so the wait is longer).",
+     "rules_out": "The four host-side candidates: `captured` is False on every window (no graph re-record), `ckpt_inflight` and `ckpt_wait_ns` are 0 on every window (no checkpoint sync), `launch_ns` differs by only 0.5 ms between the modes, and the wait is not a drain - it is a wait for a window already running.",
+     "consequence": "The cost is not a host cost to remove; it is the two stages not overlapping. The lever is the pipeline's depth, not the prompt path: if stage 0 could start its next window while stage 1 is still finishing, the wait disappears. That is the same gain the third-stage plan models, which puts the third-stage harness back in front of a prompt-path cut.",
+     "caveat": "The ratio is 1.0 on a0 and b0 but 0.33-0.54 on a1/a3/a4. What separates them is the stage-1 window's LENGTH: a3's stage-1 windows are short (11 rows median) so stage 0 resumes mid-window, c3's are long (31 rows) so the wait is the whole window.",
+     "dependency": {
+      "test": "in a big gap, is the stage-1 window the SAME group as the next stage-0 window? Same group means the next window waits for its OWN previous window to leave stage 1 (the dependency); different group means the other group's window is in stage 1 (a length mismatch).",
+      "same_group_share": {"a0": 0.58, "a1": 0.72, "a4": 0.62, "b0": 0.57, "b3": 0.54, "a3": 0.42, "c3": 0.43},
+      "row_counts_match": "in the same-group gaps the stage-1 window's rows and the next stage-0 window's rows are the SAME median on every arm (a0 23 and 23, a1 15 and 15, b0 31 and 31, b3 23 and 23): the next window is the same work, one stage later.",
+      "finding": "The dependency is the majority on five of seven arms (54-72%); the length mismatch is the majority on a3 and c3 (42-43% same-group)."
+     },
+     "stage1_idle": {
+      "finding": "Stage 1 is idle MORE than stage 0 on every arm, and 85-90% of its gaps have stage 0 running. So stage 1 waits for stage 0, not the reverse, and the pipeline is stage-0-bound - the opposite of what the stage-0 gap alone suggested.",
+      "idle_pct": {"a0": {"s1": 27.6, "s0": 22.5}, "a1": {"s1": 23.4, "s0": 18.2}, "a3": {"s1": 19.2, "s0": 14.3}, "a4": {"s1": 23.5, "s0": 17.9}, "b0": {"s1": 32.5, "s0": 20.2}, "b3": {"s1": 29.2, "s0": 16.1}, "c3": {"s1": 31.0, "s0": 20.5}},
+      "reading": "The two stages are close to balanced in total work (stage 0 busy 249-276 s, stage 1 busy 235-255 s on the same spans) but they are not overlapped: each waits for the other, and stage 1 waits more. That is the signature of a pipeline whose stages are the same length but whose handoff is single-depth - stage 0 fills it, stage 1 drains it, and neither can run ahead.",
+      "withdrawn": "The +10% to +33% upper bound computed as 'fill stage 0's wait with prompt rows' is WITHDRAWN as a gain estimate: it assumed stage 0 has the spare time, and stage 1 has more. Filling stage 0's wait would make stage 1 wait longer. The honest statement is that both stages wait, stage 1 waits more, and the total wait is 20-25% of the span at 32 slots."
+     }
+    }
+   },
+   "verdict": "The split idle term does NOT improve the model. The committed form (busy = 1 - idle) scores 8.6% median on the same 13 arms; every split formulation is worse: 12.1% (idle before a prompt window is structural), 9.4% (decode rows in prompt windows ride the prompt rate), 8.7% (decode cost scaled by structural idle), 46.1% (only decode-capable idle is available). The split is real and large - the gap before a prompt window is 16.0 ms median on a0 against 0.73 ms before a decode window, a 22x difference - but charging it as lost decode time over-corrects, because the pipeline is not idle during that gap in the way the model assumes: it is assembling the next prompt window. The honest conclusion is that the residual is not an idle-split error, and the next candidate is the per-row cost varying with the arm's own rows a window."
+  },
+  "tag": "MEASURED",
+  "src": "MEASURED lab notes: the gap before each stage-0 window (device_start_ns minus the previous device_end_ns) on the steady span (60 s after the first window, or the end of the last cold-read gap), split by whether the NEXT window carries prompt rows. The steady spans and idle shares reproduce the README's own function table exactly (a0 22.5%, b5 8.7%)."
+ },
+ "stage_vram": {
+   "v": {
+    "free_gib_with_embed": 17.08,
+    "free_gib_embed_moved": 22.08,
+    "src": "the free memory is MEASURED (lab notes hold section: the card totals 23,040 MiB, the embed service holds 5,004 MiB and could move, so 17.08 GiB free beside it and 22.08 with it moved); the derived bytes below are CALCULATED from the engine's formulas.",
+    "derived_gib": {
+     "8": {
+      "16": {
+       "65536": 6.12,
+       "131072": 8.2
+      },
+      "32": {
+       "65536": 8.49,
+       "131072": 12.64
+      }
+     },
+     "11": {
+      "16": {
+       "65536": 7.45,
+       "131072": 9.53
+      },
+      "32": {
+       "65536": 9.97,
+       "131072": 14.13
+      }
+     },
+     "12": {
+      "16": {
+       "65536": 8.96,
+       "131072": 12.08
+      },
+      "32": {
+       "65536": 12.52,
+       "131072": 18.75
+      }
+     },
+     "13": {
+      "16": {
+       "65536": 9.42,
+       "131072": 12.54
+      },
+      "32": {
+       "65536": 13.03,
+       "131072": 19.26
+      }
+     }
+    },
+    "estimate_band_gib": {
+     "dense_shared": [
+      0.24,
+      0.78
+     ],
+     "workspace": [
+      0.5,
+      1.5
+     ]
+    },
+    "tag": "CALCULATED",
+    "src2": "CALCULATED from the engine's own size formulas (include/strata/plan/plan.hpp kv_bytes_per_token and state_bytes, include/strata/kernels/kv_q8.hpp kv_q8_bytes_per_cell) by b70-rig/bench/results/xstack-nvidia-kernels-2026-11-18/stage_vram.py: routed experts from the spec's tensor types and dims, K/V + indexer keys a cell a layer, GDN state a slot a layer. Dense weights, the shared expert and the compute workspace are NOT in the spec's dims and are an ESTIMATE band. CALCULATED, not measured: no stage has been loaded at these sizes."
+   },
+   "tag": "CALCULATED",
+   "src": "the third card's memory terms, replacing a scaled law that assumed the card's K/V scales as the B70s' does. That assumption was wrong: at 12 layers and 32 slots x 65,536 the engine's formulas give 12.52 GiB derived (13.3-14.6 with the estimate band) against 17.08 GiB free, where the scaled law said the card could hold only 32,768 cells."
+  },
+  "frontier_law": {
+   "v": {
+    "budget_gib": 13.5,
+    "session_base_gib": 0.073,
+    "session_gib_a_1k_cells": 0.00523,
+    "max_ctx": 131072,
+    "step_cells": 4096
+   },
+   "tag": "TRACED",
+   "src": "TRACED lab notes:146-148 (xs_kv_plan: the largest context with every K/V cell in VRAM is floor((13.5 / N - 0.073) / 0.00523 x 1000) cells, rounded down to the 4,096-cell step; the 13.5 GiB budget is the engine's configured XS_SESSION_BUDGET_GIB; the served MAX_CONTEXT is 131,072). The formula reproduces all four frontier rows above"
+  },
+  "expert_pair": {
+   "mib": {
+    "v": 2.09,
+    "tag": "MEASURED",
+    "src": "MEASURED lab notes:67 (moving 3 GiB on card 2 means its 1,468 coldest of 5,888 pairs, 2.09 MiB a pair)"
+   },
+   "pairs_a_layer": {
+    "v": 256,
+    "tag": "READ",
+    "src": "READ lab notes:165 (QFN-Coder has 256 experts a layer: 6,400 = 25 x 256 and 5,888 = 23 x 256)"
+   }
+  },
+  "groups": {
+   "v": 2,
+   "tag": "READ",
+   "src": "READ: every measured arm ran \"in 2 groups of N\" (window 6 README:115-119 startup proof: A0 \"in 2 groups of 8\", B0 \"in 2 groups of 16\")"
+  },
+  "cards": {
+   "b70": {
+    "v": "MEASURED",
+    "src": "MEASURED lab notes:7-24 (the window table) and lab notes:1-39 (the per-kernel table); the card the engine was built for"
+   },
+   "rtx6000": {
+    "v": "MEASURED",
+    "src": "MEASURED lab notes:1-39 and README.md:89-116 (per-kernel and whole-window times and expert rows a second at 32 rows, through the engine's SYCL CUDA route, sm_75)"
+   },
+   "gtx1080ti": {
+    "v": "MEASURED",
+    "src": "MEASURED lab notes:1-39 and README.md:89-116 (per-kernel and whole-window times and expert rows a second at 32 rows, through the engine's SYCL CUDA route, sm_61)"
+   },
+   "mi25": {
+    "v": "UNMEASURED",
+    "src": "UNMEASURED: lab notes:203-221 (the MI25 is plan only, not built: the engine's HIP route is RDNA2+ and it requires 32-wide sub-groups, GCN/Vega is wave64). No curve, so never planned"
+   },
+   "rtx3090ti": {
+    "v": "UNMEASURED",
+    "src": "UNMEASURED: no XeStrata build or run on snoopy's 3090 Ti is retained in any results directory"
+   }
+  },
+  "pool_points": {
+   "v": [
+    {
+     "id": "w5-t0",
+     "slots": 16,
+     "ctx": 131072,
+     "server_tps": 130.5,
+     "use": "calibrates",
+     "src": "MEASURED lab notes:163 (T0 16 x 131,072, trace off: 130.5 server tok/s, 121.9 ledger, 11.29 a stream, 16 agents)"
+    },
+    {
+     "id": "w5-t2",
+     "slots": 32,
+     "ctx": 65536,
+     "server_tps": 157.5,
+     "use": "holdout",
+     "src": "MEASURED lab notes:165 (T2 32 x 65,536, trace: 157.5 server tok/s, 147.5 ledger, 7.10 a stream, 32 agents)"
+    },
+    {
+     "id": "w6-a0",
+     "slots": 16,
+     "ctx": 131072,
+     "server_tps": 136.1,
+     "use": "holdout",
+     "src": "MEASURED lab notes:107 (A0 16 x 131,072, 2 groups, control: 136.1 server tok/s, 130.9 ledger, 10.95 a stream)"
+    },
+    {
+     "id": "w6-b0",
+     "slots": 32,
+     "ctx": 65536,
+     "server_tps": 132.6,
+     "use": "holdout",
+     "src": "MEASURED lab notes:110 (B0 32 x 65,536, 2 groups, control: 132.6 server tok/s, 124.0 ledger, 6.94 a stream)"
+    },
+    {
+     "id": "w7-a0",
+     "slots": 16,
+     "ctx": 131072,
+     "server_tps": 138.3,
+     "steady_decode_tps": 157.5,
+     "prompt_rows_s": 136.8,
+     "decode_rows_s": 157.4,
+     "steady_idle_share": 0.2254,
+     "use": "holdout",
+     "src": "MEASURED lab notes:128-140 (server tok/s) and :159-171 (the function table: steady decode tok/s, steady prompt and decode rows a second, steady idle share (stage 0, per arm))",
+     "steady_idle_stage": "stage 0"
+    },
+    {
+     "id": "w7-a1",
+     "slots": 16,
+     "ctx": 131072,
+     "server_tps": 141.4,
+     "steady_decode_tps": 161.1,
+     "prompt_rows_s": 133.2,
+     "decode_rows_s": 161.0,
+     "steady_idle_share": 0.1799,
+     "use": "holdout",
+     "src": "MEASURED lab notes:128-140 (server tok/s) and :159-171 (the function table: steady decode tok/s, steady prompt and decode rows a second, steady idle share (stage 0, per arm))",
+     "steady_idle_stage": "stage 0"
+    },
+    {
+     "id": "w7-a5",
+     "slots": 16,
+     "ctx": 131072,
+     "server_tps": 107.4,
+     "steady_decode_tps": 125.7,
+     "prompt_rows_s": 193.7,
+     "decode_rows_s": 125.5,
+     "steady_idle_share": 0.2043,
+     "use": "holdout",
+     "src": "MEASURED lab notes:128-140 (server tok/s) and :159-171 (the function table: steady decode tok/s, steady prompt and decode rows a second, steady idle share (stage 0, per arm))",
+     "steady_idle_stage": "stage 0"
+    },
+    {
+     "id": "w7-a6",
+     "slots": 16,
+     "ctx": 131072,
+     "server_tps": 94.5,
+     "steady_decode_tps": 111.0,
+     "prompt_rows_s": 193.5,
+     "decode_rows_s": 110.9,
+     "steady_idle_share": 0.1784,
+     "use": "holdout",
+     "src": "MEASURED lab notes:128-140 (server tok/s) and :159-171 (the function table: steady decode tok/s, steady prompt and decode rows a second, steady idle share (stage 0, per arm))",
+     "steady_idle_stage": "stage 0"
+    },
+    {
+     "id": "w7-a7",
+     "slots": 16,
+     "ctx": 131072,
+     "server_tps": 100.4,
+     "steady_decode_tps": 117.3,
+     "prompt_rows_s": 200.1,
+     "decode_rows_s": 117.2,
+     "steady_idle_share": 0.1455,
+     "use": "holdout",
+     "src": "MEASURED lab notes:128-140 (server tok/s) and :159-171 (the function table: steady decode tok/s, steady prompt and decode rows a second, steady idle share (stage 0, per arm))",
+     "steady_idle_stage": "stage 0"
+    },
+    {
+     "id": "w7-a3",
+     "slots": 16,
+     "ctx": 131072,
+     "server_tps": 134.3,
+     "steady_decode_tps": 151.7,
+     "prompt_rows_s": 130.6,
+     "decode_rows_s": 151.6,
+     "steady_idle_share": 0.1409,
+     "use": "holdout",
+     "src": "MEASURED lab notes:128-140 (server tok/s) and :159-171 (the function table: steady decode tok/s, steady prompt and decode rows a second, steady idle share (stage 0, per arm))",
+     "steady_idle_stage": "stage 0"
+    },
+    {
+     "id": "w7-a4",
+     "slots": 16,
+     "ctx": 131072,
+     "server_tps": 140.0,
+     "steady_decode_tps": 164.1,
+     "prompt_rows_s": 126.5,
+     "decode_rows_s": 164.0,
+     "steady_idle_share": 0.178,
+     "use": "holdout",
+     "src": "MEASURED lab notes:128-140 (server tok/s) and :159-171 (the function table: steady decode tok/s, steady prompt and decode rows a second, steady idle share (stage 0, per arm))",
+     "steady_idle_stage": "stage 0"
+    },
+    {
+     "id": "w7-b0",
+     "slots": 32,
+     "ctx": 65536,
+     "server_tps": 134.9,
+     "steady_decode_tps": 173.7,
+     "prompt_rows_s": 183.1,
+     "decode_rows_s": 174.1,
+     "steady_idle_share": 0.2021,
+     "use": "holdout",
+     "src": "MEASURED lab notes:128-140 (server tok/s) and :159-171 (the function table: steady decode tok/s, steady prompt and decode rows a second, steady idle share (stage 0, per arm))",
+     "steady_idle_stage": "stage 0"
+    },
+    {
+     "id": "w7-b5",
+     "slots": 32,
+     "ctx": 65536,
+     "server_tps": 60.8,
+     "steady_decode_tps": 69.3,
+     "prompt_rows_s": 309.5,
+     "decode_rows_s": 69.2,
+     "steady_idle_share": 0.0872,
+     "use": "holdout",
+     "src": "MEASURED lab notes:128-140 (server tok/s) and :159-171 (the function table: steady decode tok/s, steady prompt and decode rows a second, steady idle share (stage 0, per arm))",
+     "steady_idle_stage": "stage 0"
+    },
+    {
+     "id": "w7-b3",
+     "slots": 32,
+     "ctx": 65536,
+     "server_tps": 130.1,
+     "steady_decode_tps": 166.0,
+     "prompt_rows_s": 179.7,
+     "decode_rows_s": 166.4,
+     "steady_idle_share": 0.1605,
+     "use": "holdout",
+     "src": "MEASURED lab notes:128-140 (server tok/s) and :159-171 (the function table: steady decode tok/s, steady prompt and decode rows a second, steady idle share (stage 0, per arm))",
+     "steady_idle_stage": "stage 0"
+    },
+    {
+     "id": "w7-c3",
+     "slots": 32,
+     "ctx": 100000,
+     "server_tps": 122.9,
+     "steady_decode_tps": 157.5,
+     "prompt_rows_s": 177.6,
+     "decode_rows_s": 157.5,
+     "steady_idle_share": 0.205,
+     "use": "holdout",
+     "src": "MEASURED lab notes:128-140 (server tok/s) and :159-171 (the function table: steady decode tok/s, steady prompt and decode rows a second, steady idle share (stage 0, per arm))",
+     "steady_idle_stage": "stage 0"
+    },
+    {
+     "id": "w7-c4",
+     "slots": 32,
+     "ctx": 81920,
+     "server_tps": 129.0,
+     "steady_decode_tps": 164.8,
+     "prompt_rows_s": 178.9,
+     "decode_rows_s": 165.0,
+     "steady_idle_share": 0.2049,
+     "use": "holdout",
+     "src": "MEASURED lab notes:128-140 (server tok/s) and :159-171 (the function table: steady decode tok/s, steady prompt and decode rows a second, steady idle share (stage 0, per arm))",
+     "steady_idle_stage": "stage 0"
+    },
+    {
+     "id": "w7-c5",
+     "slots": 32,
+     "ctx": 100000,
+     "server_tps": 124.7,
+     "steady_decode_tps": 160.5,
+     "prompt_rows_s": 179.4,
+     "decode_rows_s": 160.6,
+     "steady_idle_share": 0.2131,
+     "use": "holdout",
+     "src": "MEASURED lab notes:128-140 (server tok/s) and :159-171 (the function table: steady decode tok/s, steady prompt and decode rows a second, steady idle share (stage 0, per arm))",
+     "steady_idle_stage": "stage 0"
+    }
+   ],
+   "tag": "MEASURED",
+   "src": "MEASURED lab notes:159-165 and lab notes:100-113 (the pool arms: server tok/s, the pool's own counter). One point calibrates the planner's efficiency; every other is a hold-out",
+   "note": {
+    "v": "the two 32-slot arms disagree by 19 % (window 5 T2 157.5, window 6 B0 132.6) on the same shape, so no single efficiency can land inside 25 % on both: the planner is calibrated on the 16-slot point and the 32-slot hold-outs carry that spread. The 16-slot arms agree within 4 % (130.5, 136.1)",
+    "tag": "MEASURED",
+    "src": "MEASURED lab notes:163-165 and lab notes:107-110 (the four pool arms)"
+   }
+  },
+  "whatif": {
+   "remote_window_scale": {
+    "v": 1.0,
+    "tag": "READ",
+    "src": "READ: a what-if multiplier on a remote card's window time (1.0 = today's measured table; lower = after a kernel port). It scales the remote stage's measured window time only, never the B70's, and the plan prints the scale it used"
+   }
+  },
+  "window_rows_32slots": {
+   "v": [
+    {
+     "rows": 16,
+     "stage0_ms": 39.746,
+     "stage1_ms": 37.306,
+     "arm": "w5-t2"
+    },
+    {
+     "rows": 17,
+     "stage0_ms": 45.673,
+     "stage1_ms": 44.201,
+     "arm": "w5-t2"
+    },
+    {
+     "rows": 19,
+     "stage0_ms": 48.691,
+     "stage1_ms": 46.198,
+     "arm": "w5-t2"
+    },
+    {
+     "rows": 23,
+     "stage0_ms": 53.505,
+     "stage1_ms": 50.341,
+     "arm": "w5-t2"
+    },
+    {
+     "rows": 30,
+     "stage0_ms": 62.627,
+     "stage1_ms": 58.895,
+     "arm": "w5-t2"
+    },
+    {
+     "rows": 31,
+     "stage0_ms": 65.392,
+     "stage1_ms": 60.498,
+     "arm": "w5-t2"
+    }
+   ],
+   "tag": "MEASURED",
+   "src": "MEASURED lab notes (the [strata-batch-window] records: mean duration_ns a window by stage and row count, every row count with 10 or more windows; the two arms agree within 1.5 % at 16, 17, 19, 23 and 31 rows, so the table is the window-5 T2 arm and the window-6 B0 arm is its hold-out). The replay-1b table stops at 23 rows because the 16-slot arms never made a wider window; a 32-slot plan needs the wider rows"
+  },
+  "pool_fill": {
+   "v": [
+    {
+     "slots": 16,
+     "mean_rows": 13.66,
+     "arm": "w5-t0",
+     "src": "MEASURED lab notes (7,035 windows, 96,086 rows: 13.66 rows a window, 16 slots)"
+    },
+    {
+     "slots": 16,
+     "mean_rows": 13.69,
+     "arm": "w6-a0",
+     "src": "MEASURED lab notes (8,202 windows, 112,309 rows: 13.69 rows a window, 16 slots)"
+    },
+    {
+     "slots": 32,
+     "mean_rows": 25.65,
+     "arm": "w5-t2",
+     "src": "MEASURED lab notes (7,252 windows, 186,011 rows: 25.65 rows a window, 32 slots)"
+    },
+    {
+     "slots": 32,
+     "mean_rows": 26.21,
+     "arm": "w6-b0",
+     "src": "MEASURED lab notes (4,553 windows, 119,323 rows: 26.21 rows a window, 32 slots)"
+    }
+   ],
+   "tag": "MEASURED",
+   "src": "MEASURED: the mean rows a window carries, from each arm's own [strata-batch-window] trace (rows summed / windows). A window is capped at the slot count, so a plan at another slot count scales the nearest measured fill by its slot ratio"
+  },
+  "cold_pick_share": {
+   "v": 0.03,
+   "tag": "MEASURED",
+   "src": "MEASURED lab notes:149-150 (Table C: the 1,468 coldest of card 2's 5,888 pairs carry 0.030 of its picks in T1 and 0.026 in T2; the higher arm is used, so the fetch is not under-priced)"
   }
  }
 }

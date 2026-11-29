@@ -1,5 +1,5 @@
 {
- "about": "Measured levers: each before/after names ledger runs (runs.jsonl ids) and the measured fields to show; build.py renders the text from the runs. A plain string is a hand-only cell (no ledger run behind it). show: n4/n0/n3/n4b/c1 = decode phase, prefill, kl, top1, memfree (node MemFree min), vram (post-warm-up GiB), swapin, c8, outcome, draft_x (n4 / n0).",
+ "about": "Measured levers: each before/after names ledger runs (runs.jsonl ids) and the measured fields to show; build.py renders the text from the runs. A plain string is a hand-only cell (no ledger run behind it). show: n4/n0/n3/n4b/c1 = decode phase, prefill, kl, top1, memfree (node MemFree min), vram (post-warm-up GiB), swapin, c8, outcome, draft_x (n4 / n0). Each row also carries a class (memory-tier | compute-slow-path | scheduler-slot | prompt-read | config-sampler | harness | ops) and a verdict (cured | worked-around | ruled-out | open), so build.py can group them into the Bottlenecks table by kind.",
  "levers": [
   {
    "box": "droopy",
@@ -22,7 +22,9 @@
       "prefill"
      ]
     }
-   ]
+   ],
+   "class": "compute-slow-path",
+   "verdict": "cured"
   },
   {
    "box": "droopy",
@@ -46,7 +48,9 @@
       "prefill"
      ]
     }
-   ]
+   ],
+   "class": "compute-slow-path",
+   "verdict": "cured"
   },
   {
    "box": "droopy",
@@ -75,7 +79,9 @@
       "prefill"
      ]
     }
-   ]
+   ],
+   "class": "memory-tier",
+   "verdict": "cured"
   },
   {
    "box": "droopy",
@@ -112,7 +118,9 @@
       "accept"
      ]
     }
-   ]
+   ],
+   "class": "compute-slow-path",
+   "verdict": "cured"
   },
   {
    "box": "droopy",
@@ -134,7 +142,9 @@
      ],
      "note": "costs ~4 GiB VRAM (KV + compute 5.43 vs ~1.4 GiB at ub512)"
     }
-   ]
+   ],
+   "class": "compute-slow-path",
+   "verdict": "cured"
   },
   {
    "box": "droopy",
@@ -160,7 +170,9 @@
      ],
      "note": "kswapd; B1c retries at headroom 16"
     }
-   ]
+   ],
+   "class": "memory-tier",
+   "verdict": "cured"
   },
   {
    "box": "droopy",
@@ -186,7 +198,9 @@
      ],
      "note": "PMem share 8.8 %"
     }
-   ]
+   ],
+   "class": "memory-tier",
+   "verdict": "cured"
   },
   {
    "box": "droopy",
@@ -214,7 +228,9 @@
      ],
      "note": "PMem share 9.8 %: slower; bank size vs PMem share unseparated"
     }
-   ]
+   ],
+   "class": "memory-tier",
+   "verdict": "cured"
   },
   {
    "box": "droopy",
@@ -237,7 +253,9 @@
      ],
      "note": "on the first timed prompt"
     }
-   ]
+   ],
+   "class": "memory-tier",
+   "verdict": "cured"
   },
   {
    "box": "snoopy",
@@ -265,7 +283,9 @@
      ],
      "note": "1408 slots"
     }
-   ]
+   ],
+   "class": "compute-slow-path",
+   "verdict": "cured"
   },
   {
    "box": "snoopy",
@@ -292,7 +312,9 @@
       "c1"
      ]
     }
-   ]
+   ],
+   "class": "compute-slow-path",
+   "verdict": "cured"
   },
   {
    "box": "snoopy",
@@ -314,7 +336,9 @@
       "c8"
      ]
     }
-   ]
+   ],
+   "class": "memory-tier",
+   "verdict": "cured"
   },
   {
    "box": "snoopy",
@@ -337,7 +361,9 @@
       "top1"
      ]
     }
-   ]
+   ],
+   "class": "compute-slow-path",
+   "verdict": "cured"
   },
   {
    "box": "snoopy",
@@ -345,7 +371,10 @@
    "lever": "CPU lane now DRAM-bound",
    "before": "AVX2 lane 0.228 ms/expert (compute-bound, 41 GB/s)",
    "after": "K=3 0.167 / K=2 0.117 ms/expert = 95 % of the 59.5 GB/s roofline",
-   "src": "lab notes (lab notes 14:40Z): AVX-512 lane, 14 threads, cold experts: K=3 best shape 0.1665 ms/expert at 56.7 GB/s, K=2 0.1169 ms at 53.8 GB/s, pure-load roofline 59.5 GB/s; lab notes (kernel benches, not served runs)"
+   "src": "lab notes (lab notes 14:40Z): AVX-512 lane, 14 threads, cold experts: K=3 best shape 0.1665 ms/expert at 56.7 GB/s, K=2 0.1169 ms at 53.8 GB/s, pure-load roofline 59.5 GB/s; lab notes (kernel benches, not served runs)",
+   "class": "memory-tier",
+   "verdict": "open",
+   "note": "a FINDING, not a cure: the CPU lane is DRAM-bound. Recorded so the next lever starts from it."
   },
   {
    "box": "snoopy",
@@ -369,7 +398,10 @@
      ],
      "note": "QUALITY FAIL"
     }
-   ]
+   ],
+   "class": "memory-tier",
+   "verdict": "ruled-out",
+   "note": "ended QUALITY FAIL, so ruled out rather than cured."
   },
   {
    "box": "droopy",
@@ -377,7 +409,9 @@
    "lever": "K1 CPU kernel efficiency in DRAM (Cascade Lake)",
    "before": "odie AVX2 smoke priors",
    "after": "mxfp4 .46, q2_K:q3_K .53, q4_K .54, iq4_ks .65, iq3_ks .52, iq2_ks .34, iq2_kl .38, mxfp4_r8 .69 (kernel only)",
-   "src": "droopy K1 kernel bench (Cascade Lake, 20 threads on cores 0-19, experts in DRAM first-touch, batch 1; frac of the 144 GB/s read ceiling; lab notes k1-results.jsonl, lab notes 09:4xZ)"
+   "src": "droopy K1 kernel bench (Cascade Lake, 20 threads on cores 0-19, experts in DRAM first-touch, batch 1; frac of the 144 GB/s read ceiling; lab notes k1-results.jsonl, lab notes 09:4xZ)",
+   "class": "compute-slow-path",
+   "verdict": "cured"
   },
   {
    "box": "snoopy",
@@ -420,7 +454,1576 @@
      "note": "keep 4 on 29-44 (the map's proposal after A, B): +17.2 % (26.69), quality PASS (KL 0.0154, top-1 0.975): fastest passing GLM point; agent briefs 24.65"
     }
    ],
-   "src": "lab notes + trim-0307 + trim-0335 report.txt (same-server interleaved A/B); planner calibration: data/layer-maps.json glm.trim transfer + top1_per_kl MEASURED"
+   "src": "lab notes + trim-0307 + trim-0335 report.txt (same-server interleaved A/B); planner calibration: data/layer-maps.json glm.trim transfer + top1_per_kl MEASURED",
+   "class": "compute-slow-path",
+   "verdict": "cured"
+  },
+  {
+   "box": "snoopy",
+   "model": "glm",
+   "lever": "llama.cpp default sampler (top_k 40, min_p 0.05) vs the GLM card sampler (--top-k 0 --min-p 0) on the 2-bit UD-IQ2_XXS screen",
+   "class": "config-sampler",
+   "verdict": "open",
+   "note": "SUPERSEDED 11-17: the verdict was cured on n=1. A second sample of the same p5 with the same sampler on lassie ran to the 32,768 cap with no answer, and the 3.05 bpw control loops on c1/c2 at the same budget, so the sampler is not sufficient on its own and the outcome varies across the cliff. Original finding, still true for that sample: p5: no answer at the 32,768 cap with the defaults, ANSWERED at 32,537 tokens with the card sampler, naming scratch_evict.py:437 add O_EXCL. p1 also answered (18,997 tok). The sampler was the whole difference on those items.",
+   "src": "b70-rig/bench/results/glm-2bit-sampler-reask-2026-11-16/README.md",
+   "quote": "MEASURED at start: `top_k=0, min_p=0.0, temperature=1.0, top_p=0.95`"
+  },
+  {
+   "box": "snoopy",
+   "model": "glm",
+   "lever": "REAP-50 at 4.27 bpw under the same default sampler",
+   "class": "config-sampler",
+   "verdict": "open",
+   "note": "REAP-50 failed p2/p5/c1 the way pure 2-bit did; the sampler re-ask for REAP-50 is queued, so this is open, not ruled out.",
+   "src": "b70-rig/bench/results/glm-reap50-screen-2026-11-16/README.md",
+   "quote": "The bar is NOT MET, and REAP-50 does not buy back the 2-bit misses."
+  },
+  {
+   "box": "odie",
+   "model": "orn35",
+   "lever": "plain batched decode, one B70, ladder 1-24 rows at 40k and 100k",
+   "class": "scheduler-slot",
+   "verdict": "cured",
+   "before": [
+    {
+     "run": "odie-orn35-q4km-1xb70-plainbatch-decode-n1-1116",
+     "show": [
+      "n1"
+     ]
+    }
+   ],
+   "after": [
+    {
+     "run": "odie-orn35-q4km-1xb70-plainbatch-decode-n16-1116",
+     "show": [
+      "n4"
+     ]
+    }
+   ],
+   "note": "the Ornith batched engine: 60/134/168/182 tok/s at 1/4/8/13 rows (fp16)."
+  },
+  {
+   "box": "odie",
+   "model": "orn35",
+   "lever": "k8v4 K/V (int8 K + Q4_0 V) at 32k",
+   "class": "memory-tier",
+   "verdict": "open",
+   "note": "CONFIG-SUSPECT in its README: it missed the KL bound at 32k (mean 0.0112 > 0.01, top-1 0.954 < 0.98) but buys slots, so it is open, not ruled out.",
+   "src": "b70-rig/bench/results/plain-batch-2026-11-16/README.md",
+   "quote": "QFN's k8v4 K/V (int8 keys, 4-bit values) would cut a cell from 2,048 B to 768 B a layer, which is 2.7x less K/V"
+  },
+  {
+   "box": "odie",
+   "model": "orn35",
+   "lever": "prompt slices (L1) and GDN rows (L3) on the plain batch",
+   "class": "prompt-read",
+   "verdict": "cured",
+   "note": "the levers that took the plain batch from 60 to 182 tok/s at 13 rows.",
+   "src": "b70-rig/bench/results/plain-batch-2026-11-16/README.md",
+   "quote": "per stream tok/s 86.8 / 69.4 / 47.8 (the plain-batch ladder rows)"
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "32 x 40k warm pass at max_tokens 1/2 kept no context in its slot",
+   "class": "scheduler-slot",
+   "verdict": "cured",
+   "note": "generate.cpp:13238 drops a max_new 1 BGEN and server.py:2011-2014/:2047-2050 forgets a slot whose client leaves during admission, so every 4/8/16/32 x 40k arm re-read its contexts. Cured by the read_part split: 32 x 40k held 334 tok/s.",
+   "src": "b70-rig/bench/results/odie-timer-window-2026-11-16/README.md",
+   "quote": "the 32 x 40k warm pass at max_tokens 1 / 2 kept no context in its slot (generate.cpp:13238 drops a max_new 1 BGEN; server.py:2011-2014 + :2047-2050 forget a slot whose consumer left in admission)"
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "the FP16 dense GEMM in batch windows (STRATA_BATCH_PREFILL_GEMM_MIN 8/16)",
+   "class": "compute-slow-path",
+   "verdict": "ruled-out",
+   "note": "DEAD END: turning the dense GEMM off did not help; the cost is elsewhere.",
+   "src": "b70-rig/bench/results/r8-mixed-coder-2026-11-16/README.md",
+   "quote": "DEAD END: the FP16 dense GEMM in batch windows (STRATA_BATCH_PREFILL_GEMM_MIN 8 / 16) and STRATA_DMMQ_SPLIT16 lose at every row count measured"
+  },
+  {
+   "box": "lassie",
+   "model": "glm",
+   "lever": "CPU expert tier batch scaling N=1..16, attention on the 1080 Ti",
+   "class": "scheduler-slot",
+   "verdict": "ruled-out",
+   "before": [
+    {
+     "run": "lassie-glm-udq4kxl-cpuexperts-1080ti-batch-n1-1116",
+     "show": [
+      "n1"
+     ]
+    }
+   ],
+   "after": [
+    {
+     "run": "lassie-glm-udq4kxl-cpuexperts-1080ti-batch-n8-1116",
+     "show": [
+      "n4"
+     ]
+    }
+   ],
+   "note": "ruled out per lab notes MEASURED, not open. My earlier \"measurement stopped early\" read the README's own caveat as the verdict."
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "per-row work that does not amortize: window cost is linear in rows, so products run as GEMVs not batched GEMMs",
+   "class": "compute-slow-path",
+   "verdict": "open",
+   "note": "MEASURED 11-16 from 89,832 windows: host_ms = 11.09 + 2.124*rows, residuals unsystematic. A prompt row costs a full decode row (2.12 ms per row per stage), so prompt tokens read through windows run at about 470 tok/s per stage — slower than the serial path (850-1,185 tok/s) and far from what a GEMM over a prompt chunk should cost, since a chunk reads the weights once for many tokens. Linear per-row cost says products run per row, as GEMVs, rather than batched. Same class as Ornith's mixer (native_mmvq in passes of 8). Trimming rows is NOT the cure: a window's useful output is its decode rows.",
+   "src": "homelab-wt/qfn-coder-pipool/b70-rig/bench/results/qfn-coder-pipool-odie-2026-11-17/out/windows-summary.json (89,832 windows; raw on odie ~/qfn-coder-pipool-12309/out/pool/raw-windows.txt.zst)",
+   "quote": "host_ms = 11.09 + 2.1242 * rows over 89,832 windows, residuals unsystematic; a prompt row costs a full decode row"
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "sp.run per-call floor in the serial read path",
+   "class": "prompt-read",
+   "verdict": "open",
+   "note": "~279 ms per call plus ~200 ms untimed setup; loan and refill cost < 1 ms. Likely a device-to-host sync per MoE layer for expert grouping (prefill.cpp:2397-2472). Open.",
+   "src": "b70-rig/bench/results/odie-timer-window-2026-11-16/README.md",
+   "quote": "sp.run ~279 ms per call (the biggest fixed term) + 0.74 ms a token, request setup ~200 ms"
+  },
+  {
+   "box": "snoopy",
+   "model": "glm",
+   "lever": "pi-local harness vs Claude Code on the same local server",
+   "class": "harness",
+   "verdict": "cured",
+   "note": "the harness A/B: pi-local with token visibility and memory.",
+   "src": "b70-rig/bench/results/harness-ab-pi-vs-cc-2026-11-15/README.md",
+   "quote": "Run the same tasks with the thin pi harness (harness/pi-local, landed c2b11c7ec6). Its ledger records what was sent and how many tokens were used per request."
+  },
+  {
+   "box": "snoopy",
+   "model": "orn35",
+   "lever": "pi-local agent pool on one batched vLLM server, N=4/8/16",
+   "class": "harness",
+   "verdict": "cured",
+   "before": [
+    {
+     "run": "snoopy-orn35-vllm-gptq-pipool-n4-1116",
+     "show": [
+      "n4"
+     ]
+    }
+   ],
+   "after": [
+    {
+     "run": "snoopy-orn35-vllm-gptq-pipool-n8-1116",
+     "show": [
+      "n4"
+     ]
+    }
+   ],
+   "note": "real agent traffic rather than synthetic streams; N=16 thrashes KV at 901 preemptions, so the honest ceiling is 8 concurrent agents."
+  },
+  {
+   "box": "snoopy",
+   "model": "orn35",
+   "lever": "vLLM GPTQ int4 reference serve, 32k window",
+   "class": "compute-slow-path",
+   "verdict": "reference",
+   "before": [
+    {
+     "run": "snoopy-orn35-vllm-gptq-ref-decode-n1-1116",
+     "show": [
+      "n1"
+     ]
+    }
+   ],
+   "after": [
+    {
+     "run": "snoopy-orn35-vllm-gptq-ref-decode-n4-1116",
+     "show": [
+      "n4"
+     ]
+    }
+   ],
+   "note": "a BASELINE, not a bottleneck: the reference the pi-pool runs are measured against."
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "depth cost at 40k (p_dp) in the R8 batched decode",
+   "class": "compute-slow-path",
+   "verdict": "ruled-out",
+   "note": "depth cost ruled out as the lever.",
+   "src": "b70-rig/bench/results/r8-batch-mtp-2026-11-16/README.md",
+   "quote": "Batch draft depth is fixed at 1 (one proposal a slot a window, TRACED). Depth 2 or 3 does not exist in batch mode: that is a build, not a flag."
+  },
+  {
+   "box": "droopy",
+   "model": "glm",
+   "lever": "the fab /mnt sandbox and client timeouts",
+   "class": "ops",
+   "verdict": "cured",
+   "note": "the harness could not reach the model files or wait long enough; both cured.",
+   "src": "b70-rig/bench/results/glm-reap50-screen-2026-11-16/README.md",
+   "quote": "Library master: odie /mnt/bulk/models/GLM-5.3-Flash-REAP50-GGUF"
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "SPLIT16 off in the batch windows",
+   "class": "compute-slow-path",
+   "verdict": "cured",
+   "src": "b70-rig/bench/results/odie-timer-window-2026-11-16/README.md",
+   "quote": "R8's comp1 levers + STRATA_BATCH_RAW_WINDOWS=1, GEMM_MIN 0, SPLIT16 off, STRATA_BATCH_QSA_MIXED_ROWS=1"
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "QSA mixed rows",
+   "class": "compute-slow-path",
+   "verdict": "cured",
+   "src": "b70-rig/bench/results/odie-timer-window-2026-11-16/README.md",
+   "quote": "both with STRATA_TRACE_READ_PART=1 and QSA_MIXED_ROWS=1: IDENTICAL in every slot (out/parity/verdict-timer.txt)",
+   "note": "the parity held, which is what let it ship as a lever."
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "cold graph captures in the first ladders",
+   "class": "compute-slow-path",
+   "verdict": "ruled-out",
+   "src": "b70-rig/bench/results/r8-mixed-coder-2026-11-16/README.md",
+   "quote": "The 75-90 ms \"prompt windows\" of the first ladders were cold captures, not prompt arithmetic: a window with a row layout not seen before spends 12-24 ms on the host before its device start tag",
+   "note": "directly relevant to the prompt-row question: part of what looked like prompt arithmetic was capture cost."
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "the host-RAM guard killing runs (R8 pins + a 33 GiB fab job)",
+   "class": "ops",
+   "verdict": "cured",
+   "src": "b70-rig/bench/results/plain-batch-2026-11-16/README.md",
+   "quote": "A host-RAM guard (flashnext-guard.sh: 56 GiB of GPUActive over its start, 12 GiB MemAvailable floor) watched each card's container."
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "KV ring capped below the context while VRAM sat idle",
+   "class": "memory-tier",
+   "verdict": "open",
+   "src": "homelab-wt/qfn-coder-pipool/b70-rig/bench/results/qfn-coder-pipool-odie-2026-11-17/out/up/startup.txt:1,12 + engine layer.cpp:796-816",
+   "quote": "kv streamed by --kv-resident 32768: 32768 of 65536 cells a QSA layer in VRAM, the other 32768 only in pinned RAM (about 9.89 GiB of the 19.79 GiB host copy has no VRAM home); 9.77 GiB of gpu sat idle after load (unit 1.0 GiB): set --kv-resident 0 if the whole K/V fits, else raise --kv-resident into the idle VRAM",
+   "note": "agents ran at 40-45k context against a 32,768-cell ring. After-run pending: the row-profile lane tests --kv-resident 0."
+  },
+  {
+   "box": "snoopy",
+   "model": "glm",
+   "lever": "2-bit GLM routed experts in DRAM while 15 GiB of the 3090 Ti sat idle",
+   "class": "memory-tier",
+   "verdict": "open",
+   "src": "b70-rig/bench/results/glm-2bit-sampler-reask-2026-11-16/glm-fullscreen-sampler.sh:43 + nvidia-smi after load",
+   "quote": "nvidia-smi after load: 9,236 MiB used of 24,564 on the RTX 3090 Ti, with -ot exps=CPU keeping every routed expert in DRAM",
+   "note": "my own run: I copied the 11-15 script's placement instead of measuring what fits, so 15.3 GiB of VRAM sat idle and the 2.15 tok/s is a CPU-expert number, not the card's. The screen verdicts stand (placement changes speed, not whether the defect is found). After-run pending: refill VRAM by moving -ot layers to GPU until near full."
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "per-row cost of a QFN-Coder batch window: routed-expert per-entry work, K/V append host copy, dense decode tiles, BF16 GEMV tiles",
+   "class": "compute-slow-path",
+   "verdict": "open",
+   "src": "b70-rig/bench/results/qfn-coder-rowprofile-2026-11-17/README.md",
+   "quote": "Routed experts are 43 % of the per-row cost (0.746 ms a row on stage 0, 0.703 on stage 1), then the GDN recurrence (0.239), the QSA K/V append's in-kernel host copy (0.137), the dense projections (0.131), the router and indexer BF16 GEMVs (0.108)",
+   "note": "decode-only stage 0 = 12.99 + 1.737 x rows ms, GPU-bound; only the GDN recurrence is at its byte floor; INFERRED batched cut ~0.75-0.9 ms a row"
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "KV streaming at 40k (--kv-resident 32768, the 16-agent pool's setting) vs all KV in VRAM (--kv-resident = MAX_CONTEXT 49152)",
+   "class": "memory-tier",
+   "verdict": "open",
+   "src": "b70-rig/bench/results/qfn-coder-rowprofile-2026-11-17/README.md",
+   "quote": "0.146 ms a row less on stage 0 (0.077 on stage 1), the ubench's 0.137 for the in-kernel host copy; 344.8 against 328.6 tok/s at 32 x 40k (+4.9 %)",
+   "note": "host KV reads are MiB per run, not a per-row cost; the cost is the host copy every row writes; 6.5 / 3.3 GiB VRAM still free at 49152"
+  },
+  {
+   "box": "odie",
+   "model": "orn35",
+   "lever": "mixer dense products as XMX tiles in plain batch windows (STRATA_PLAIN_DENSE_XMX=4, engine-line-next 6474d5fe)",
+   "class": "compute-slow-path",
+   "verdict": "open",
+   "src": "b70-rig/bench/results/odie-device-window-2026-11-17/README.md",
+   "quote": "24 rows at 40k (k8v4): 193.1 -> 213.9 tok/s (+10.8 %); 64-token contexts: 369.2 -> 427.4 (+15.8 %); 4 rows: no gain",
+   "note": "mixer 0.763 -> 0.286 ms a row (8 to 24 rows); bitwise self-consistent at knob 1, but not the native arithmetic: KL 0.00995, top-1 0.969 under the 0.98 bound, so the knob stays off until it has its own quality gate; vLLM's 4 x 107 at 40k not reached (214.1 at best)",
+   "before": [
+    {
+     "run": "odie-orn35-q4km-1xb70-densexmx-40k-k8v4-24slots-off-1117",
+     "show": [
+      "outcome"
+     ]
+    }
+   ],
+   "after": [
+    {
+     "run": "odie-orn35-q4km-1xb70-densexmx-40k-k8v4-24slots-xmx4-1117",
+     "show": [
+      "outcome"
+     ]
+    }
+   ]
+  },
+  {
+   "box": "odie",
+   "model": "orn35",
+   "lever": "24 fp16 slots at 40k on one B70: the K/V pools leave room for only half the experts",
+   "class": "memory-tier",
+   "verdict": "worked-around",
+   "src": "b70-rig/bench/results/odie-device-window-2026-11-17/README.md",
+   "quote": "40k fp16, 24 slots: 5,040 of 10,240 experts on the card | 24 | 267.0 | 214.6 | 89.9 | 111.8",
+   "note": "17,168-27,014 routed entries missed a timed window; k8v4 K/V keeps 24 slots at 40k with every expert on the card (193.1 tok/s knob off), at k8v4's own quality cost (KL 0.0112, top-1 0.954)",
+   "before": [
+    {
+     "run": "odie-orn35-q4km-1xb70-densexmx-40k-fp16-24slots-halfresident-off-1117",
+     "show": [
+      "outcome"
+     ]
+    }
+   ],
+   "after": [
+    {
+     "run": "odie-orn35-q4km-1xb70-densexmx-40k-k8v4-24slots-off-1117",
+     "show": [
+      "outcome"
+     ]
+    }
+   ]
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "slot retention: a warmed context whose client leaves during admission stays in its slot (engine 01afa43f)",
+   "class": "scheduler-slot",
+   "verdict": "cured",
+   "src": "b70-rig/bench/results/odie-device-window-2026-11-17/README.md",
+   "quote": "measured pass re-reads 2 of 3 warmed contexts (43.7 s) -> 0 of 3 (2.06 s)",
+   "note": "3 x ~40k contexts warmed with max_tokens 2 on QFN-Coder; 0 of 32 slots left busy and 0 orphan lines on both images; no ledger row: a three-request check"
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "router + indexer BF16 products as one XMX GEMM a product, once form (STRATA_BATCH_BF16_XMX=1 ROLES=6, engine 251e17d5)",
+   "class": "compute-slow-path",
+   "verdict": "open",
+   "src": "b70-rig/bench/results/odie-device-window-2026-11-17/README.md",
+   "quote": "`bf16_gemv_parity --xmx-once`: abort, rc 134, 0 cases executed",
+   "note": "CONFIG-SUSPECT: the once-form kernel does not build on the B70 compiler stack (libigc 2.28.4, __spirv_AccessChain on the joint matrix); the two-pass form passes parity (rel_l1 <= 2.65e-6, 0.09-0.29 ms a product); no timing and no decode arm; the frozen batch forecast for this cut stays unscored"
+  },
+  {
+   "box": "droopy",
+   "model": "qwen3_8b",
+   "lever": "latent memory tokens in place of re-read context (Memorilla: 16 soft tokens from a trained memory module, released Qwen3-8B stage3 checkpoint)",
+   "class": "prompt-read",
+   "verdict": "ruled-out",
+   "src": "b70-rig/bench/results/memorilla-screen-2026-11-17/README.md",
+   "quote": "memory tokens, stage3 | L | 0/20 (0 %) | 0/20 (0 %) ... top-5 retrieval | L | 18/20 (90 %) | 16/20 (80 %); FactKG 84.0 % (168/200) against the paper's 84.33 %",
+   "note": "CONFIG-SUSPECT, not a dead end for the method: the released module is tuned on its own eight benchmarks and reproduces its number here (FactKG 84.0 % on 200 rows), but on our own documents it answers 0 of 20 exact-fact and 0 of 20 gist questions, the same as no documents, while top-5 retrieval on the same frozen model scores 18 and 16 of 20; the stage2 module, a second prompt and a 46-passage store also score zero. The speed is real (1.23 s against 8.30 s for a 17.5k-token re-read, 6.7x; the question embedding is extra) and worthless at that accuracy. The named setting is the module's training distribution: only a module trained on our own documents can clear it, and that training runs forward and backward through the whole frozen base model",
+   "before": [
+    {
+     "run": "droopy-qwen3-8b-vllm-fp16-fullctx-17k-1117",
+     "show": [
+      "outcome"
+     ],
+     "note": "8.30 s an answer, 17.5k prompt tokens; 17 and 16 of 20 right"
+    }
+   ],
+   "after": [
+    {
+     "run": "droopy-qwen3-8b-vllm-fp16-memtokens-1117",
+     "show": [
+      "outcome"
+     ],
+     "note": "1.23 s an answer, 76 prompt tokens; 0 and 0 of 20 right"
+    }
+   ]
+  },
+  {
+   "box": "odie",
+   "model": "qfn",
+   "lever": "stop re-reading the model's own reply: the chat template drops the reply's thinking, so ~80 of 114 prompt rows a turn are the reply read again",
+   "class": "prompt-read",
+   "verdict": "ruled-out",
+   "src": "homelab lab notes, section \"Bottleneck ledger (2026-11-17)\"",
+   "quote": "prompt rows, 113.6 a turn (80.3 turn re-read + 32.3 wrap-up text, client.json) | 204.4 | 27.7 %",
+   "note": "RULED OUT by count 11-18: the reply is not read a second time; the prompt rows a turn are first reads of fresh conversations, user messages and tool results. Earlier note: The largest single part of a QFN stream-turn. Slot-continue (arm E1) attacks exactly this; if it lands near the ledger's ceiling the next cut is the host gap, not dense32."
+  },
+  {
+   "box": "odie",
+   "model": "qfn",
+   "lever": "one ~47 ms host stall a turn (675 over 30 ms across the run)",
+   "class": "ops",
+   "verdict": "open",
+   "src": "homelab lab notes, section \"Bottleneck ledger (2026-11-17)\"",
+   "quote": "gap: one host stall a turn (675 over 30 ms, ~47 ms each) | 49.3 | 6.7 % | MEASURED; cause not separated",
+   "note": "Measured, cause not separated. 6.7 % of a turn."
+  },
+  {
+   "box": "odie",
+   "model": "qfn",
+   "lever": "the pump launches stage 1 before stage 0",
+   "class": "scheduler-slot",
+   "verdict": "open",
+   "src": "homelab lab notes, section \"Bottleneck ledger (2026-11-17)\"",
+   "quote": "gap: the pump launches stage 1 before stage 0 | 40.8 | 5.5 % | MEASURED; order TRACED (generate.cpp@6474d5fe start loop, last stage first)",
+   "note": "5.5 % of a turn, and the order is traced to a named line rather than inferred."
+  },
+  {
+   "box": "odie",
+   "model": "qfn",
+   "lever": "staging when a window's row layout changes (graph re-capture, INFERRED)",
+   "class": "compute-slow-path",
+   "verdict": "open",
+   "src": "homelab lab notes, section \"Bottleneck ledger (2026-11-17)\"",
+   "quote": "in window: staging on a new row layout (2,438 windows, median 14 ms; capture INFERRED) | 37.6 | 5.1 %",
+   "note": "5.1 % of a turn. The capture reading is INFERRED, not measured."
+  },
+  {
+   "box": "odie",
+   "model": "orn35",
+   "lever": "attention at depth: 40k context costs 45.9 ms of a 102.8 ms window, and depth costs us 6x vLLM's per-row step",
+   "class": "compute-slow-path",
+   "verdict": "open",
+   "src": "homelab lab notes, section \"Bottleneck ledger (2026-11-17)\"",
+   "quote": "deep attention + KV reads | 45.9 | 44.7 % ... Depth costs vLLM 1.8 ms a 4-row step (7.46 -> 9.31) and us 10.9 (18.78 -> 29.68): 6x, the largest gap",
+   "note": "The largest single part of an Ornith window and the largest gap to a mature engine. DESIGN ITEM N asks why. Codex named the cheapest falsifier 12-00Z: at 4 rows/40k/all experts resident, fixed k8v4/prompt/placement, compare the existing default against STRATA_QSA_ATTN_LANES=1 (bit-order-preserving) with kernel timing and parity, both in 6d1dcc7. SPENT 12-22Z: the lanes/fast dispatch is already measured, so that ablation is closed and must not be rerun (review). What is still UNKNOWN is score's share inside qsa_decode_attn: score, softmax and V folding are fused in one launch, so the event window is their combined envelope and a subtraction from whole-window logs cannot test it. The honest cut is a diagnostic fixed-input ubench timing score production and softmax/PV consumption separately on the same scores, with the split control required to reconstruct the fused output, keeping the 32-head grouping (four agents, one query each: head reuse yes, same-slot multi-query amortization no). The 4-row fp16-vs-k8v4 control (29.92 vs 29.76 ms) already argues against dequant alone. CL 90 % on the mechanism (dense attention over every cell, not QFN's selected ~2048), not on the causal share of the 6x: B70-vs-3090-Ti hardware and backend are confounded."
+  },
+  {
+   "box": "odie",
+   "model": "orn35",
+   "lever": "the LM head grows 0.40 ms per added row, where vLLM's is one product a step",
+   "class": "compute-slow-path",
+   "verdict": "open",
+   "src": "homelab lab notes, section \"Bottleneck ledger (2026-11-17)\"",
+   "quote": "LM head (0.40 ms a row) | 10.2 | 9.9 %",
+   "note": "9.9 % of a window at 24 rows, and it scales with rows, so it grows with the pool."
+  },
+  {
+   "box": "droopy",
+   "model": "v41",
+   "lever": "tail trainer: page-lock the routed expert stacks in place (cudaHostRegister) instead of torch pin_memory()",
+   "class": "memory-tier",
+   "verdict": "cured",
+   "src": "lab notes",
+   "quote": "pin_memory: rss 16.55 GiB, pinned=True / cudaHostRegister rc=cudaError.success: rss 9.00 GiB, pinned=True",
+   "note": "torch's caching host allocator rounds each pinned block up to a power of two (8.44 GiB stack -> 16 GiB); same 4 windows x 20 steps, one run each: host peak 76.5 -> 28.5 GiB, steady RSS 49.5 -> 26.9 GiB, load 96.6 -> 69.9 s, step 4.35 -> 4.53 s",
+   "before": "host peak 76.5 GiB, steady 49.5 GiB (smoke, 300 steps)",
+   "after": "host peak 28.5 GiB, steady 26.9 GiB (20 steps)"
+  },
+  {
+   "box": "lassie",
+   "model": "v41",
+   "lever": "engine dump for the tail trainer: every shard in tmpfs (418 GB) instead of HDD + page cache",
+   "class": "memory-tier",
+   "verdict": "worked-around",
+   "src": "lab notes",
+   "quote": "sdb read 8.3 MB/s (dump faulting) / tail-dump-ik: seq-00000 1024 tokens, 48.5 s",
+   "note": "lassie's tmpfs load (778 GB shmem, swap full) evicted the HDD copies from the page cache (0.4-20 % resident) and the HDD reads 41 MB/s; with all ten shards in RAM a 1024-token window took 55-57 s at 32 threads beside a GLM screen. Costs 418 GB of RAM for the dump's hour",
+   "before": "about 8 MB/s of weight faults: no window finished in 11 min",
+   "after": "55-57 s a window (40 windows in 37 min)"
+  },
+  {
+   "box": "droopy",
+   "model": "v41",
+   "lever": "tail trainer weights (28 GB) on the root NVMe instead of the HDD: each command reloads them",
+   "class": "ops",
+   "verdict": "worked-around",
+   "src": "lab notes",
+   "quote": "\"load_s\": 328.9 (gate, HDD) / \"load_s\": 69.9 (train, NVMe, cured pinning)",
+   "note": "every gate/eval/train command re-reads the tail (the page cache is dropped on purpose), and the card idles while it loads: 5-7 min a command from the HDD, 70-118 s from NVMe. The cure is one process that trains and evaluates",
+   "before": "329-421 s a load",
+   "after": "70-118 s a load"
+  },
+  {
+   "box": "droopy",
+   "model": "v41",
+   "lever": "block 39 attention in the torch tail (a tail longer than the MoE half)",
+   "class": "compute-slow-path",
+   "verdict": "open",
+   "src": "lab notes",
+   "note": "not ported: block 39 reads the compressed K/V and the carried top-512 index of earlier layers (ds4_attention: yarn rope at the compressed base, sink softmax, ROPE_BACK, grouped output projection); about a day with its own gate. The MoE-half tail passes the gate without it",
+   "before": "MoE half + head only",
+   "after": "not built"
+  },
+  {
+   "box": "lassie",
+   "model": "glm",
+   "lever": "the 32,768 budget itself: every GLM arm measured (2-bit, REAP-50, and the 3.05 bpw glmlite control) runs the clean screen items to the cap",
+   "class": "config-sampler",
+   "verdict": "ruled-out",
+   "src": "b70-rig/bench/results/glm-reap50-screen-2026-11-16/lab notes.md; b70-rig/bench/results/glm-2bit-sampler-reask-2026-11-16/README.md",
+   "quote": "http 200, finish length, 0 answer chars, completion_tokens 65536, prompt_tokens 4018, 3717 s (glmlite c1 at a doubled budget); and completion_tokens 32768 for glmlite c1/c2 and lassie p5 at the original",
+   "note": "MEASURED, and the doubled budget settles it for this arm: glmlite EXL3 3.05 bpw c1 ran to 32,768 with no answer and then to 65,536 with no answer (3,717 s, finish length, 0 answer chars). Doubling the budget did not produce an answer, so 'the budget is too small' is RULED OUT for glmlite c1: the model does not converge on this clean item at this precision, it is not merely truncated. Still OPEN: whether precision moves it at all — Q8_0 c1 is running on lassie at -ngl 35 (a placement that differs from the 2-bit arm's -ngl 99, so that control carries a named confound). Also measured at the original budget: glmlite c2 (32,768, no answer) and lassie 2-bit p5 and p2 (32,768 each, no answer), against the 11-16 arm where the same 2-bit p5 answered at 32,537."
+  },
+  {
+   "box": "snoopy",
+   "model": "qfn",
+   "lever": "edit site for the false-defect habit picked by hand (block 31 attention output, shared-expert outputs) with no intervention reading",
+   "class": "harness",
+   "verdict": "ruled-out",
+   "src": "b70-rig/bench/results/tracer-harness-2026-11-17/README.md",
+   "quote": "Layer-31 attention output is last of 48 (-0.261). The two shared-expert sites carry +0.034 and +0.015.",
+   "note": "MEASURED by patch replay on the served quant: the site three earlier edits used pushes the verdict the wrong way or carries nothing, while block 43 attention carries +0.63. The cure is the instrument: every edit now starts from a tracer reading with exact self-patch, restore and donor-parity controls."
+  },
+  {
+   "box": "snoopy",
+   "model": "qfn",
+   "lever": "CPU side of a card-holding research run under fab builds: docker cpu-shares against the seat slice",
+   "class": "scheduler-slot",
+   "verdict": "worked-around",
+   "src": "b70-rig/bench/results/tracer-harness-2026-11-17/README.md",
+   "quote": "sweep, docker weight 128, load 23 to 63: median 28.2 ms, mean 138 ms, p99 1,864 ms; gate in glm53.slice, load 21 to 107: median 39.0 ms, mean 109 ms, p99 557 ms; idle 24.0 ms",
+   "note": "MEASURED: raising docker cpu-shares mid-run gave 720 result lines a minute for 30 s and then 130 a minute, because shares only rank a container inside system.slice while builds sit in another slice. Launching in the seat slice cut the long stalls (p99 1,864 -> 557 ms) under about twice the load but did not restore the idle pass time. Two measurements at different load, not an A/B."
+  },
+  {
+   "box": "snoopy",
+   "model": "qfn",
+   "lever": "steering vector at the verdict: the train-mean teacher-context direction at block 43 attention (the tracer's top site; also the four-block set 43/35/27/38 and blk.31), alpha 0.5-4, against the false-defect habit",
+   "class": "config-sampler",
+   "verdict": "ruled-out",
+   "src": "b70-rig/bench/results/tracer-steer-2026-11-17/README.md",
+   "quote": "check AUC(clean > planted) 0.676 base; v43 at train alpha +0.000 (-0.031 to +0.083); v4 alpha 4 0.475 (paired -0.333 to -0.111); v43 alpha 1 shift clean +1.79, planted +2.23",
+   "note": "MEASURED on the served IQ1_M (snoopy 3090 Ti, single-token passes at the forced verdict position, 96 frozen rows). The direction is a compressive bias that moves planted-defect rows more than clean ones and never flips a verdict (no clean row reaches NO at any alpha); the teacher context it came from is non-selective too. Scoped DEAD END for this direction and alpha range at these sites (an agent's wording); untested: a direction fit on clean vs planted rows, other positions, steering during generation. Class: the nearest of the fixed set (a decode-time activation write).",
+   "before": "base: check AUC 0.676, every clean row reads DEFECT",
+   "after": "best arm: check AUC 0.688, every clean row still reads DEFECT"
+  },
+  {
+   "box": "snoopy",
+   "model": "qfn",
+   "lever": "edit or steer along the late-residual clean-vs-planted direction at the verdict position (knows versus says: the residual may carry a judgement the verdict does not express)",
+   "class": "config-sampler",
+   "verdict": "open",
+   "src": "b70-rig/bench/results/tracer-probe-2026-11-17/README.md",
+   "quote": "check AUC: verdict log-odds 0.694; l_last-38 projection 0.889, train-chosen l_last-44 0.873; label-shuffled best-of-48 band 0.935; random direction best 0.886",
+   "note": "MEASURED readout on the served IQ1_M (snoopy 3090 Ti, one dump, 96 sites x 240 positions). The point estimates favour a hidden judgement, but with 3 items per class on check the frozen K1 rule fired (margin -0.24), so the write was not tried. Open until the readout is repeated on more families. Class: the nearest of the fixed set (a decode-time activation write).",
+   "before": "verdict log-odds: check AUC 0.694",
+   "after": "not run (K1 fired at this sample)"
+  },
+  {
+   "box": "odie",
+   "model": "orn35",
+   "lever": "attention over a deep context in plain batch windows as lanes (STRATA_QSA_ATTN_LANES=1) or the grouped fast form (STRATA_QSA_ATTN_FAST=1), engine-line-next 6474d5fe",
+   "class": "compute-slow-path",
+   "verdict": "cured",
+   "src": "b70-rig/bench/results/odie-device-window-2-2026-11-17/README.md",
+   "quote": "| LANES | 41.45 (193.0) | 70.72 (226.2) | 102.80 (**233.5**) |",
+   "note": "24 rows at 40k k8v4: 111.35 ms a window knobs off (mean of two runs) -> 102.80 LANES (+8.3 % tok/s), 103.35 FAST (+7.7 %); nothing at 64-token contexts. Gate on real text (32,000 + 64): LANES KL 0, top-1 65 of 65 (the outputs of knobs off); FAST KL 0.00399, top-1 0.985 (passes 0.01 / 0.98). Both set = FAST (the dispatch returns first). LANES is the keeper. vLLM's 4 x 107 at 40k not reached (54.6 %)",
+   "before": [
+    {
+     "run": "odie-orn35-q4km-1xb70-attn-40k-k8v4-24slots-off-odw2-1117",
+     "show": [
+      "outcome"
+     ]
+    }
+   ],
+   "after": [
+    {
+     "run": "odie-orn35-q4km-1xb70-attn-40k-k8v4-24slots-lanes-odw2-1117",
+     "show": [
+      "outcome"
+     ]
+    }
+   ]
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "idle page cache is reclaimed on odie with 20+ GiB free, so a GGUF read before the load does not stay: hold the experts file with mlock, re-locked every 2 s",
+   "class": "ops",
+   "verdict": "worked-around",
+   "src": "b70-rig/bench/results/odie-device-window-2-2026-11-17/README.md",
+   "quote": "`routed_experts on nvme`, 10 % then 2 % of the GGUF experts not in the page cache with 45-49 GiB of RAM idle",
+   "note": "the placement pre-flight stopped two R8-shape loads and one QFN-Coder load before any request; a 43.8 GiB file read with cat kept 0.7-16 GiB resident and kept falling (12.4 -> 11.4 GiB in 20 s). pagecache-hold.py as a root transient unit kept 43.8 of 43.8 GiB (27.6 of 27.6 for the Coder file) resident and every later load passed. One mlock call is not enough: Mlocked fell from 39 to 30 GiB under an engine load. Why kswapd reclaims with memory free was not traced"
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "greedy identity set as a knob gate: 8 seeded temperature-0 prompts against one control load",
+   "class": "harness",
+   "verdict": "open",
+   "src": "b70-rig/bench/results/odie-device-window-2-2026-11-17/README.md",
+   "quote": "- So a knob cannot be passed or failed by \"8 of 8 against one control load\": the control does not reproduce itself",
+   "note": "MEASURED: two loads of one configuration agree on 5 of 8 and 7 of 8 replies (image 058d7568) and on 4 of 8 and 3 of 8 (image b8ecf068); the reply families follow the load, not the knob (ten loads share one set of 16 replies, three another). Every arm's replies were ones some knobs-off load gave. A gate that can fail needs a reference that reproduces across loads (the speculative draft off, or several control loads). Cause INFERRED, not traced"
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "host load from builds on the serving box during a measurement (odie stayed a fab build box)",
+   "class": "ops",
+   "verdict": "measured",
+   "src": "b70-rig/bench/results/odie-device-window-2-2026-11-17/README.md",
+   "quote": "- **The host load shows here as period, not as device time.** Knobs off: 83.6 ms at 13 busy cores (E0), 87.1 at 26",
+   "note": "Closed 11-19 as a measurement condition, not a lever: compare arms only inside one busy-core band. MEASURED: knobs off, the window period is 83.6 ms at 13 busy cores, 87.1 at 26, 89.5 at 30, with device time a window unchanged (60.4-61.5 ms); 201.2 -> 191.0 -> 187.5 tok/s. The pump thread is not starved in the turns phase (run delay 0.8-2.1 % of on-CPU time) with the container in serving.slice, so it is not scheduling (INFERRED: memory bandwidth and core frequency; no counter read). docker cpu-shares after launch does nothing here. Arms above about 20 busy cores are not compared with arms below it"
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "cold ~40k reads: the engine's own threads time-slice CPU 0 (the host thread pins itself there and the threads it starts inherit the pin)",
+   "class": "scheduler-slot",
+   "verdict": "open",
+   "src": "b70-rig/bench/results/odie-device-window-2-2026-11-17/README.md",
+   "quote": "- **In the warm phase (32 cold ~40k reads) the engine contends with itself on CPU 0.** The host thread pins itself",
+   "note": "MEASURED with per-thread schedstat: two threads at 62,000-84,000 slices a second each, run delay 70-109 % of their on-CPU time, the same at host load 7.8 and 52.6, so it is not the builds. STRATA_AUX_CPUS=auto ran once (inside the split arm, 21 threads placed on CPU 24): pump warm-phase run delay 71.5 % at host load 62, no cure shown; not run alone or at low load. Device window 3: in the warm pass 13 threads carry the pump's CPU-0 mask on image b8ecf068 (M2b: a 255 ms/s thread at 70 % run delay beside the pump at 118 %; slice cpu pressure 75 %); an explicit aux list (25-29) moves them off CPU 0 and the slice pressure falls to ~24 %, but the pump still waits 51-64 % with no listed thread over 5 ms/s on its CPU: not named"
+  },
+  {
+   "box": "odie",
+   "model": "orn35",
+   "lever": "attention score kernel as XMX GEMM candidates (attention split ubench, image c7fc2f11, one B70, no model)",
+   "class": "compute-slow-path",
+   "verdict": "ruled-out",
+   "src": "b70-rig/bench/results/odie-device-window-2-2026-11-17/README.md",
+   "quote": "| C1 over the lanes score path, copy included [GEMM alone], grid 40,960 | 0.17x [0.49] | 0.11x [0.33] | 0.09x [0.28] | 0.08x [0.24] |",
+   "note": "MEASURED on the depths that ran (1,000 and 10,000): at depth 10,000, 24 rows, the served grid of 40,960 cells, the score share is 0.487 (default form) and 0.415 (lanes), and both XMX candidates are slower than the current score path: C1 (BF16) 0.08x with its copy, 0.24x GEMM alone; C2 (Q8_0) 0.07x with its repack, 0.19x GEMM alone. With the grid equal to the depth the GEMM alone still reads 0.49x. The ubench ended rc 1 at 40k+ depths, so the served depth itself was not measured"
+  },
+  {
+   "box": "odie",
+   "model": "orn35",
+   "lever": "attention split ubench refuses 40k+ depths (rope refusal), so the served depth cannot be sized with the tool",
+   "class": "harness",
+   "verdict": "open",
+   "src": "b70-rig/bench/results/odie-device-window-2-2026-11-17/README.md",
+   "quote": "**Exit code 1 on every run: `native_qsa_rms_norm_rope: invalid arguments` at depth 40,000 and at 100,000**, also",
+   "note": "MEASURED: exit code 1 on every run, native_qsa_rms_norm_rope: invalid arguments at depth 40,000 and 100,000, also when either depth runs alone, with and without --grid-cells; depths 1,000 and 10,000 ran. The tool's bug, open; no rerun in this window"
+  },
+  {
+   "box": "lassie",
+   "model": "orn35",
+   "lever": "sparse V-fold: fold V only over the (query, key) cells holding 1 - 1e-4 of the softmax mass (attention mass measured on real agent prompts, BF16 in float32 on CPU)",
+   "class": "compute-slow-path",
+   "verdict": "ruled-out",
+   "src": "b70-rig/bench/results/ornith-attn-mass-2026-11-17/README.md",
+   "quote": "| 40000 (3: 39974, 40323, 40329) | generated | 17.4 % / 38.9 % / 60.3 % / 76.8 % | 0.6 / 0.0 / 99.4 % of 160 |",
+   "note": "MEASURED: at 1e-4 dropped mass a generated decode row needs 58.7 % (~15k) and 60.3 % (40k) of its key cells, whole fold over 10 full attention layers x 16 heads; 99.4 % of (layer, head) pairs need more than 25 % (falsifier bar); GQA union per KV head 88-93 %; reuse of row t's kept set misses 1e-4 in 84-88 % of rows. At most ~1.7x fewer fold cells before compaction cost. CONFIG-SUSPECT: served Q4_K_M + k8v4 not measured; output-error-bounded sparsity untested"
+  },
+  {
+   "box": "snoopy",
+   "model": "glm53",
+   "lever": "harness: CC-4 issues 58 requests and recomputes 20,008 uncached prompt tokens on configure-git-webserver where pi issues 8 and 3,802 (cc 17 and 5,035)",
+   "class": "harness",
+   "verdict": "measured",
+   "src": "b70-rig/bench/results/harness-ab-cc4-cache-2026-11-16/TOKEN-TABLE.md",
+   "quote": "| cc4 | configure-git-webserver | 58 | 571,432 | 20,008 | 96.5% | 379.4 | 52.7 |",
+   "note": "MEASURED: on the one task all three arms ran, CC-4 recomputes 5.3x pi's uncached prompt tokens by issuing 7.3x its requests, and all three cache well (96.5 to 98.4 %), so the cost is more turns carrying more context, not a cache failure. Prefill throughput is comparable across arms (52.7 / 46.7 / 69.8 tok/s), so prefill seconds track the uncached volume. n=1 per arm-task; the quarantined three-driver runs are excluded."
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "stage 0 card idle sits in the gap before windows that admit a slot or carry prompt rows (idle-split.py over the raw window lines and the client's turn stamps)",
+   "class": "prompt-read",
+   "verdict": "open",
+   "src": "b70-rig/bench/results/odie-device-window-3-2026-11-17/README.md",
+   "quote": "| L0b, prompt | 4,486 | 14.1 | 4.3 | 61.7 | 86.0 | **82.0 %** |",
+   "note": "MEASURED: share of all stage-0 idle by the next window's class, admit / prompt rows / turn-edge / pure decode: Z 12.4 / 81.8 / 0.2 / 5.6 %, L0b 13.5 / 82.0 / 0.2 / 4.2 %, M2b (32 x ~85k) 13.2 / 82.0 / 0.5 / 4.4 %, M1 (16 x 100k) 11.4 / 70.7 / 0.7 / 17.1 %. Mean gap 14-18 ms before a prompt window against 5.6-7.6 before a pure decode one; windows with 1-8 prompt rows are a quarter of all idle. The idle is a tail (median 2.4-3.6 ms, mean 12.8-15.2, p90 34-59). Lever: fewer prompt rows a turn and fuller prompt windows, not the launch path. Source candidates (an agent): a group in stage 1 is not eligible for stage 0; admissions continue the input loop without pumping"
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "a spare batch group so stage 0 always has an eligible group (--batch-groups 4 at 32 slots; 3 does not divide 32 and turns groups off)",
+   "class": "scheduler-slot",
+   "verdict": "open",
+   "src": "b70-rig/bench/results/odie-device-window-3-2026-11-17/README.md",
+   "quote": "- **The engine never served** (MEASURED, `out/g3-fresh1/startup-stall.txt` and the serve log): after \"31023 MiB of",
+   "note": "CONFIG-SUSPECT, no measurement: at --batch-groups 4 one engine thread ran at 100 % CPU for 7.5 min after the start-up VRAM read and before the layer split's loads, and the serve script's startup bound stopped it; the same image at 2 groups reached its pre-flight in 20 s"
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "the thinking wrap-up as a second admission: 34 prompt tokens each time a reply's thinking hits its budget",
+   "class": "prompt-read",
+   "verdict": "open",
+   "src": "b70-rig/bench/results/odie-device-window-3-2026-11-17/README.md",
+   "quote": "- **The 34 tokens are the wrap-up text as served.** The serving image sets `STRATA_REASONING_WRAP_UP` (every arm's",
+   "note": "MEASURED from the engine's admission lines: admissions minus server requests = wrap-up admissions, each reading 34 tokens (the served STRATA_REASONING_WRAP_UP text with its framing; the server's default would be 18). Window 2's PT 74.2 prompt rows a turn = 51.6 for the request + 22.5 for wrap-ups (424 of 640 turns); H2 and Z 79.3 + 32.7-33.6. Remedies: a shorter wrap-up text, or no budget at this reply length; slot continue saves the admission, not the rows"
+  },
+  {
+   "box": "snoopy",
+   "model": "glm53",
+   "lever": "forced close at 8,192 tokens (--force-close-at, close=\"\\n</think\") as a cure for the open-ended loop on the GLM screen",
+   "class": "config-sampler",
+   "verdict": "ruled-out",
+   "src": "b70-rig/bench/results/glm-forced-close-2026-11-17/GRADES.md",
+   "note": "RULED OUT 11-17/18: the bound does produce an answer every time, but it fails the clean controls at BOTH precisions. glmlite 3.05 bpw: c1 and c2 (key 'no defect') both INVENTED a defect, refuted by executing the code; planted p2 and p5 both CORRECT. Q8_0 on lassie: c1 also INVENTED. So precision 0/2 on clean code, recall 2/2 on planted, and the bits do not move it. The bound converts 'no answer' into a confident false positive, which is worse for a defect finder than a capped run that announces itself. Both arms cited: b70-rig/bench/results/glm-forced-close-2026-11-17/ (glmlite) and the Q8_0 c1 grade in the same GRADES.md."
+  },
+  {
+   "box": "snoopy",
+   "model": "qfn",
+   "lever": "keep the reply's thinking in the agent's history so the next turn's prompt matches the cached prefix",
+   "class": "harness",
+   "verdict": "ruled-out",
+   "src": "b70-rig/bench/results/keep-thinking-pi-2026-11-17/README.md + RESULT.md",
+   "note": "RULED OUT 11-17 by RESULT.md: the history form is not a lever. TRACED 11-17: stock pi 1.2.0 already replays each reply's thinking on the assistant message under the provider's reasoning field, so this lever is the default for real agents, not something to switch on. Whether R8 is thereby cache-aligned is being measured; this row is upgraded in place when the probe's numbers land."
+  },
+  {
+   "box": "odie",
+   "model": "qfn",
+   "lever": "the fixed cost of a decode window on the device: ~12 ms floor at rows<=2, plus 1.5-1.75 ms per row (one-slope fit, R2 0.97-0.99)",
+   "class": "compute-slow-path",
+   "verdict": "measured",
+   "src": "b70-rig/bench/results/odie-device-window-3-2026-11-17/README.md (the fixed window floor and the two slopes)",
+   "note": "MEASURED 11-17 from window 3 raw records. 44 windows at rows<=2: device 10.39-13.00 ms, median 12.75; the two single-row windows 10.39 and 11.44. One-slope l0b n=11444: stage0 12.14 + 1.7513/row, stage1 12.33 + 1.5790/row; P n=102938: stage0 13.36 + 1.6575/row, stage1 13.08 + 1.4758/row (R2 0.97-0.99). Four row terms (decode, prompt, prompt-pad, idle-pad) on the same samples: 0.88-1.85 ms a row with no consistent ordering, so per-row cost is a property of the window, not the row type; nesting holds (SSR falls on every arm and stage). An earlier two-term fit reporting a 1.3-1.6x prompt/decode ratio was WRONG: rows = decode + prompt + prompt_pad + idle_pad on all 11444 records, so a two-term model is not nested and may fit worse, which it did (R2 0.93-0.96)."
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "the VRAM left idle at the planner's all-VRAM frontier: card 1 keeps 3.6-4.3 GiB free while card 2 binds (its expert cache fills to a 2 GiB reserve and its share of the slot sessions)",
+   "class": "memory-tier",
+   "verdict": "open",
+   "src": "b70-rig/bench/results/odie-device-window-4-2026-11-18/README.md",
+   "quote": "| 32 | 66,707 | 65,536 |",
+   "note": "MEASURED at 16 x 131,072 and 32 x 65,536: VRAM free with everything loaded card 1 4.29 / 3.59 GiB, card 2 1.81 / 1.81 GiB. Card 1's cache stops at its 6,400 profiled pairs (layers 0-24); card 2's auto cache takes all but 2,048 MiB. The planner's 13.5 GiB session budget is what keeps card 2's 5,888 profiled pairs; past it card 2 evicts pairs (V2: 5,571 of 5,888). Open (INFERRED, not run): move layers to card 1 (LAYER_SPLIT above 25) or let card 1 hold more sessions, so the 32-slot all-VRAM context grows past 65,536"
+  },
+  {
+   "box": "odie",
+   "model": "qfn",
+   "lever": "what the host does in the gap before a prompt-row window: 97.6-99.5% of that time has no stamped event, so it cannot be attributed from the logs",
+   "class": "scheduler-slot",
+   "verdict": "unattributed: no stamps in the gap",
+   "src": "b70-rig/bench/results/odie-device-window-4-2026-11-18/README.md (what the host does in the gaps before prompt windows)",
+   "note": "MEASURED 11-17/18 on two arms. l0b (window 3): 4,486 prompt gaps, 58.7 s, 0.3 s with an event inside = 0.49%; median 2.67 ms, p90 59.67, max 113.07. R (window 4): 3,879 prompt gaps, 63.2 s, 1.5 s inside = 2.37%; median 14.93 ms, p90 25.37, max 94.01. The only stamped event type in either engine log is [strata-batch-admit], and those land inside windows, not gaps (29 of l0b's 5,721 gaps of any class contain one), so the gaps are genuinely empty rather than misaligned. No tokenise, template-render, prefix-cache, checkpoint, graph-build, PLE or handoff stamp exists in either log. The next cut is the stamps themselves; arm R is the better validation arm (longer median gaps, and its dump flag proves the engine emits structured records on request)."
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "the fixed device cost of a 1-row QFN-Coder batch window (9.4 ms a stage): weight reads of the dense projections, routed experts and hc reads at ~335 GB/s (62 % of the card's copy rate), plus ~470 small-kernel graph nodes",
+   "class": "compute-slow-path",
+   "verdict": "open",
+   "src": "b70-rig/bench/results/odie-window-floor-ablation-2026-11-18/README.md",
+   "quote": "| **window (base)** | **9.383** | 763 |",
+   "before": "MEASURED 11-18, stage 0, 1-row decode windows (n = 509 each, IQR under 0.03 ms), engine STRATA_BATCH_SKIP ablations: window 9.383 ms, 763 graph nodes; dense projections 2.750 ms (1.00 GB), routed experts 2.054 (0.48 GB), hc reads 1.237 (0.43 GB), QSA select + attention 0.290 (0.05 GB), everything else 3.025 ms in 470 nodes (0.29 GB); the four singles sum to the all-four ablation within 0.03 ms. Stage 1: 9.554 ms, 702 nodes, the rest 3.610 (its window also holds the LM head)",
+   "after": "not built",
+   "note": "Time tracks bytes, not kernel count: a bytes-only model of the four ablated classes fits R2 0.86 / 0.88 (3.0 ms a GB, ~335 GB/s) and a nodes-only model R2 -0.67 / -0.72; the host submits one graph a window (0.37 ms, flat from 402 to 763 nodes). Byte floor of the whole stage at 1 row 4.16 ms at the 542 GB/s copy rate (44 %). INFERRED largest single cut: fold the per-layer MoE tail (router GEMV, top-10, resident plan, quantize, shared expert, parts copy, combine: 1.83 ms of isolated kernel time for 0.2 ms of bytes) into one or two launches a layer, ~1.6 ms (17 %) of the floor; next, bring the dense decode product and the grouped expert kernel to the copy rate at 1-2 rows (~2.1 ms together). No submit-only switch exists to measure a node's bare device cost."
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "batch windows of 4-6 rows take the MMQ dense decode product (STRATA_BATCH_DENSE_MMQ_MIN=4 below STRATA_BATCH_DENSE_XMX=7 in the comp1 levers): +6.5 ms a stage window",
+   "class": "compute-slow-path",
+   "verdict": "open",
+   "src": "b70-rig/bench/results/odie-window-floor-ablation-2026-11-18/README.md",
+   "quote": "a 4-row window costs more than an 8-row one",
+   "before": "MEASURED 11-18, stage 0: 3 rows 14.02 ms, 4 rows 22.06, 5 rows 23.91, 7 rows 21.73; the dense projections take 3.59 ms at 3 rows and 10.12 at 4 (their ablation's own window grows only 1.49 ms 3 -> 4 rows). Kernel bench at 4 rows: ssm_out t14 MMQ 230.7 us against MMVQ 62.1 and XMX 67.5; dense class 10.44 ms at 4 rows against 4.14 at 2 and 5.56 at 8",
+   "after": "not run",
+   "note": "INFERRED cure, a levers change and no engine cut: STRATA_BATCH_DENSE_MMQ_MIN at or above the XMX switch (7), ~-6 ms a stage on 4-6-row windows. Worth little to the 16-agent pool (0.5 % of window 4's arm R stage-0 windows had 4-6 rows); it matters to a pool of 4-12 streams"
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "a whole remote stage on a non-Intel card: can an RTX 6000 or 1080 Ti carry a stage the B70 carries",
+   "class": "compute-slow-path",
+   "verdict": "open",
+   "src": "b70-rig/bench/results/xstack-nvidia-kernels-2026-11-18/README.md",
+   "quote": "260 -> 98 ms at 32 rows",
+   "before": "MEASURED 11-18: a whole remote stage runs 3.9x (RTX 6000) and 5.6x (1080 Ti) slower than the same stage on the B70, with four kernels unported",
+   "after": "MEASURED 11-18 (RTX 6000, the four kernels plus qsa block scores ported, sum of isolated kernels): the stage-0 window 86.4 / 140.6 / 260.1 -> 37.4 / 57.6 / 97.8 ms at 8 / 16 / 32 rows, 3.06 ms a row at 32 against the B70's 2.08 (1.47x); at a B70 stage's pace the card holds 16.3 of a stage's layers at 32 rows (17.7 at 8)",
+   "note": "REOPENED: the probe ruled this out until the four kernels were ported; they are, bit-exact, and the card now carries about 16 layers at the B70 pace, so a three-stage split (about 12 layers on it, 18 on each B70 if transfer were free, INFERRED) is the next measurement; the rest of its window is routed experts, ssm_out and gdn qkv (66.5 of 97.8 ms at 32 rows). MEASURED follow-up with the card free of the household assistant (32768 cells): every kernel in one process 38.0 / 59.1 / 100.1 ms at 8 / 16 / 32 rows (the bench cannot chain a layer); a 12-layer stage 46.8 ms at 32 rows (1.46 ms a row), 16 layers 63.0; QSA attention 1.10 ms a launch at 32 rows; a 12-layer stage at 32 x 65,536 needs 13.3-14.6 GiB (derived) against 17.1 GiB free beside the embed service, so it fits"
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "the expert kernel itself on a non-Intel card, measured against the B70 on the same shapes",
+   "class": "compute-slow-path",
+   "verdict": "open",
+   "src": "b70-rig/bench/results/xstack-sycl-cuda-probe-2026-11-18/README.md",
+   "quote": "RTX 6000 0.54-1.33x the B70 on the expert kernel, 1080 Ti 0.30-0.78x, bit-exact on both",
+   "before": "MEASURED 11-18: the expert kernel alone runs at 0.54-1.33x the B70's rate on the RTX 6000 and 0.30-0.78x on the 1080 Ti, bit-exact on both",
+   "after": "not run",
+   "note": "OPEN because the kernel is competitive while the whole stage is not: the gap is in the split and the unported kernels, not in the expert math. The next measurement is a whole-model split with one expert tier on the RTX 6000 against the all-B70 baseline at the same batch."
+  },
+  {
+   "box": "lassie",
+   "model": "fnx",
+   "lever": "the expert kernel on lassie's MI25 (gfx900, wave64) through SYCL HIP, two 32-lane warps a 64-wide sub-group",
+   "class": "compute-slow-path",
+   "verdict": "open",
+   "src": "b70-rig/bench/results/xstack-mi25-2026-11-18/README.md",
+   "quote": "0.29-0.36x the B70's rows a second",
+   "before": "MEASURED 11-18: the MI25 was unreachable by the CUDA probe's route (wave64, the HIP route took RDNA2+ only)",
+   "after": "MEASURED 11-18: bit-exact against the CPU canonical rows (0 of 7680, 616 grouped cases); expert rows a second at 32 rows 0.29-0.36x the B70 (main pair 0.34x); stage-0 expert roll-up 77.7 ms against the B70's 26.5 and the 1080 Ti's 63.3; copy kernel 372 / 395 GB/s",
+   "note": "OPEN: integer-issue bound (no dot instruction on gfx900, the kernel reads at 30-40 % of the copy rate), so a gfx9 byte-dot is the next kernel cut; the K/V read side, ported the same way, passes its guards (0 failures) but its attention chunk runs at 0.04x the B70 (block scores 0.29x), so the role is an expert server until a wave64 attention form exists"
+  },
+  {
+   "box": "droopy",
+   "model": "fnx",
+   "lever": "NVIDIA variants of the engine's Xe-shaped hot kernels: the per-row table read through its device copy instead of by value (STRATA_NV_FORMS, auto on CUDA)",
+   "class": "compute-slow-path",
+   "verdict": "cured",
+   "src": "b70-rig/bench/results/xstack-nvidia-kernels-2026-11-18/README.md",
+   "quote": "The four kernels were slow on NVIDIA for one reason, and the same cure fixes all four.",
+   "before": "MEASURED 11-18 (base, same session, RTX 6000, us a launch at 32 rows): gdn conv+l2 2238.0, gdn step+norm 4751.2, hc read 647.7; QSA attention 3831.3 (the probe; the base cannot launch beside the live service: its 1576-byte local frame reserved for every resident thread); ptxas frames 1000-1576 bytes",
+   "after": "MEASURED 11-18: conv 63.2, step 528.1 (at the card's byte rate), hc read 202.4, QSA attention ~1132 (extrapolated from 8 -> 16 rows), block scores 19.8 at 1 row (732.7); NV frames 0 (step 8); bitwise equal in four guards (nv_forms_parity 1408, gdn_slots 384, qsa_slots 237, hc_read16 10104 checks, 0 failures); STRATA_NV_FORMS=0 in the same binary gives back the base numbers",
+   "note": "CURED for these five kernels: Intel's compiler keeps an indexed by-value array in registers, NVPTX puts the whole kernel functor in local memory; the same class may sit in any other kernel that indexes a by-value table by a run-time row (scan ptxas -v for nonzero frames). Still above the B70: hc read 2.4x, QSA attention 3.5x (no 16-lane fast form on NVIDIA)"
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "three prompt phrasings against the clean-code false alarm: does a short line stop the invented defect",
+   "class": "config/sampler",
+   "verdict": "ruled-out",
+   "src": "b70-rig/bench/results/cross-model-defect-probe-2026-11-18/README.md",
+   "quote": "every arm scores exactly 2 of 4, and the two it gets right are the two planted defects",
+   "before": "MEASURED 11-18, 4 items x 4 arms under a 2,048-token cap: base 2/4, valid 2/4, verdict 2/4, budget 2/4. Both clean controls called DEFECT under all four; both planted defects caught and sited under all four. Median completion 2,048 (base/valid/verdict) and 1,893 (budget).",
+   "after": "not run",
+   "note": "ruled out UNDER A 2,048-TOKEN CAP, and the cap is the confound: 15 of 16 replies hit it while still reasoning, which is the forced-close condition where GLM also invents. So this says no short prompt line rescues a forced close, not that phrasing can never help. The 16k arm ran on the GLM seat and MEASURED 16,384 thinking tokens with NO answer text at temperature 0 - that is the whole measurement, and it is not 'the model hunts': the probe dropped the thinking channel, so nobody had read what it did. Two confounds are being tested: the probe sent temperature 0 while the card says 1.0/0.95 (this model's run-to-the-cap failure was already measured as a sampler fault on 11-17), and the seat has no thinking budget where the coder's engine wraps at 1,536 tokens. The tool now saves reasoning_content, sends the card sampler, and reports 'no answer emitted' rather than a verdict word."
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "the host gap before a prompt-row batch window is mostly stage 0 waiting for the same group's previous stage-1 window (a long prompt window), not host work",
+   "class": "scheduler-slot",
+   "verdict": "open",
+   "src": "b70-rig/bench/results/odie-device-window-5-2026-11-18/README.md",
+   "quote": "The prompt gaps are mostly the pipeline waiting for itself, not host work.",
+   "before": "MEASURED 11-18, real Pi agents, all experts and K/V in VRAM. T1 (16 x 131,072, 20 min, trace on): 7,287 stage-0 prompt gaps, 123.9 s; 85.3 s (69 %) between the gap's start and the last stage-1 notice inside it, which belongs to the incoming window's own group in 4,482 of 4,483 cases; the host tail after that notice p50 2.5 ms; the phase stamps cover 2.31 s (1.9 %), top stamped phase the trace writer (1.55 s), stage setup and submit 0.21 s. T0 (same shape, trace off) 65 %; T2 (32 x 65,536) 32 %. Stage-0 busy share 0.686-0.691",
+   "after": "not built",
+   "note": "INFERRED cures, none built: keep stage 1's prompt windows no longer than the other group's stage-0 window (smaller prompt chunks when the other group is decoding); or let stage 0 run a group's prompt-only rows before that group's stage-1 result returns (prompt rows take no sampled token); a third batch group never served before (CONFIG-SUSPECT). The window lines alone carry this split (analyze-gapdep5.py), so a cure is measurable without the trace. The unstamped remainder (steady gaps, the tail) is not attributed: a 60 s perf sample shows the scheduler thread in sched_yield under the Level Zero queue/event queries and in anonymous page-fault churn."
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "move card 2's coldest routed expert pairs out of VRAM to free 3 GiB (card 2 binds the all-in-VRAM K/V frontier)",
+   "class": "memory-tier",
+   "verdict": "open",
+   "src": "b70-rig/bench/results/odie-device-window-5-2026-11-18/README.md",
+   "quote": "Freeing 3 GiB on card 2 means moving its 1,468 coldest of 5,888 pairs",
+   "before": "MEASURED 11-18 from the routing dump of real Pi agent traffic (T1 16 x 131,072, 20 min; T2 32 x 65,536, 10 min): 1,468 coldest of card 2's 5,888 pairs (2.09 MiB a pair) carry 3.0 % / 2.6 % of card 2's picks; 11 / 22 never picked; the hottest 25 % of a layer's experts take 58-61 % of its picks, half-to-half overlap of that set 0.75 / 0.81; rows per distinct expert 1.33 at 8 rows, 1.64 at 16 (uniform 1.15 / 1.33)",
+   "after": "not built",
+   "note": "About 100 of the 3,680 picks a 16-row stage-1 window makes would land on the moved pairs (INFERRED); what that costs depends on the tier (card 1's idle 3.6-4.3 GiB, or host) and is not measured. The cold set spreads over all 23 card-2 layers (35-105 a layer)."
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "expert-once byte arithmetic on window 5's routed ids: sum(ceil(entries/4)) against sum(ceil(entries/16))",
+   "class": "compute-slow-path",
+   "verdict": "measured",
+   "src": "b70-rig/bench/results/odie-device-window-5-2026-11-18/README.md",
+   "quote": "| t1 all | 96,885,973 reads at 4 entries against 91,925,821 at 16, a 5.1% reduction | | t2 all | 44,754,456 against 39,462,240, an 11.8% reduction |",
+   "note": "MEASURED, offline, from the routed ids in the .bin at each index line's offset (not the index records - a first version counted records and got a false 0.0%). 5.1% of expert weight reads at 16 streams, 11.8% at 32, and almost all of it is in PROMPT windows (13-14%, picks/expert 2.3-2.4); decode windows gain 0.3-0.4% at 8 rows. Positive control: picks/expert 1.313 (t1, exactly 8 rows) and 1.620 (t2, exactly 16) against the measured 1.328/1.640. This is a READ-COUNT arithmetic, not a rate: the device arm that tried expert-once measured it SLOWER (+4.4-5.6 ms a window), so the two are not in conflict - the reads saved are real and the kernel that saves them costs more than it saves."
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "the row-count step: 4-6-row windows cost as much as 7-8-row windows (the MMQ dense product)",
+   "class": "compute-slow-path",
+   "verdict": "measured",
+   "src": "b70-rig/bench/results/odie-device-window-5-2026-11-18/README.md",
+   "quote": "| rows | stage 0 ms | | 4 | 23.13 | | 5 | 25.46 | | 6 | 27.65 | | 7 | 24.23 | | 8 | 26.33 |",
+   "note": "MEASURED from window 5's own window records, mean duration by row count per stage. A 4-row window costs 23.13 ms while a 7-row window costs 24.23 and an 8-row 26.33: 4 rows is nearly as expensive as 8, and 6 rows is MORE expensive than 7. This is the MMQ dense form the window-floor ablation found, and it is why every window-shape arm in replay 1b costs more stage-0 busy time (chunk 4 +43.6% on t1, +89.8% on t2)."
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "STRATA_BATCH_PREFILL_ROWS=8 (prompt rows a window capped at 8 in place of 16), 16 slots x 131,072, real pi agents: the repeat on engine a5c63eb",
+   "class": "scheduler-slot",
+   "verdict": "measured",
+   "src": "b70-rig/bench/results/odie-device-window-7-2026-11-18/README.md",
+   "quote": "**Prefill rows 8 repeats at 16 slots, smaller (MEASURED).** A1 vs A0: steady +2.3 %, server +2.2 %, late +3.0 %",
+   "note": "MEASURED, odie device window 7: 141.4 server tok/s against A0's 138.3, steady decode 161.1 against 157.5, late span (from 180 s) 171.4 against 166.4, 0 failed turns; window 6 had +4.6 % steady. Prompt-window share of stage-0 wall (steady) 58.3 % against 45.5 %; idle 0.180 / 0.232 against 0.225 / 0.276. A small repeat win at 16 slots.",
+   "before": "odie-fnxcoder-iq1m-2xb70-odw7-a0-h16-c131072-pipool-n16-1118",
+   "after": "odie-fnxcoder-iq1m-2xb70-odw7-a1-h16-c131072-pipool-n16-1118"
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "STRATA_BATCH_PREFILL_ROWS=8 at 32 slots x 65,536, real pi agents",
+   "class": "scheduler-slot",
+   "verdict": "ruled-out",
+   "src": "b70-rig/bench/results/odie-device-window-7-2026-11-18/README.md",
+   "quote": "**At 32 slots rows 8 loses (MEASURED):** B3 vs B0 -4.4 % steady, -3.6 % server, -4.0 % late",
+   "note": "MEASURED, odie device window 7: 130.1 server tok/s against B0's 134.9, steady decode 166.0 against 173.7; 5,150 steady stage-0 windows against 4,422 pay the fixed window floor more often (INFERRED). Rows 8 is a 16-slot lever only; the served 32-slot coder should keep the default 16.",
+   "before": "odie-fnxcoder-iq1m-2xb70-odw7-b0-h32-c65536-pipool-n32-1118",
+   "after": "odie-fnxcoder-iq1m-2xb70-odw7-b3-h32-c65536-pipool-n32-1118"
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "STRATA_BATCH_PREFILL_ROWS=4, 16 slots x 131,072, real pi agents",
+   "class": "scheduler-slot",
+   "verdict": "ruled-out",
+   "src": "b70-rig/bench/results/odie-device-window-7-2026-11-18/README.md",
+   "quote": "rows 4 (A3) -3.7 % steady / -2.9 % server / -2.7 % late, a loser (10,373 windows against 8,355)",
+   "note": "MEASURED, odie device window 7: 134.3 server tok/s against 138.3, steady decode 151.7 against 157.5; the lowest idle of the 16-slot arms (0.141 / 0.190) with less output: more, smaller windows pay the floor (window 6's pattern).",
+   "before": "odie-fnxcoder-iq1m-2xb70-odw7-a0-h16-c131072-pipool-n16-1118",
+   "after": "odie-fnxcoder-iq1m-2xb70-odw7-a3-h16-c131072-pipool-n16-1118"
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "STRATA_BATCH_PREFILL_ROWS=12, 16 slots x 131,072, real pi agents",
+   "class": "scheduler-slot",
+   "verdict": "measured",
+   "src": "b70-rig/bench/results/odie-device-window-7-2026-11-18/README.md",
+   "quote": "rows 12 (A4) +4.2 / +1.2 / +1.6",
+   "note": "MEASURED, odie device window 7: 140.0 server tok/s against 138.3 (+1.2 %), late span +1.6 %, steady +4.2 % on a span that starts at 118.7 s (a later stage-0 gap ended warm-up). Inside rows 8's noise; rows 8 stays the pick at 16 slots.",
+   "before": "odie-fnxcoder-iq1m-2xb70-odw7-a0-h16-c131072-pipool-n16-1118",
+   "after": "odie-fnxcoder-iq1m-2xb70-odw7-a4-h16-c131072-pipool-n16-1118"
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "STRATA_BATCH_PREFILL_MAX_TOKENS=8192 (the window path admits prompt suffixes up to 8,192 tokens, default 512), 16 slots x 131,072, real pi agents",
+   "class": "prompt-read",
+   "verdict": "ruled-out",
+   "src": "b70-rig/bench/results/odie-device-window-7-2026-11-18/README.md",
+   "quote": "**Raising STRATA_BATCH_PREFILL_MAX_TOKENS is a strong loser at every shape (MEASURED).** A5 (8,192) -20.2 % steady",
+   "note": "MEASURED, odie device window 7: 107.4 server tok/s against 138.3, steady decode 125.7 against 157.5, late -8.0 %. The agents' cold ~3,250-token first prompts move from the request path (~2.8 s each, ~1,250 tok/s, draining the batch) into the windows, which read them at ~414 prompt rows/s for ~150 s while decode runs at 7-70 rows/s (30 s bins). Steady reads over 512 were 0 in A0, so the limit had almost nothing to admit.",
+   "before": "odie-fnxcoder-iq1m-2xb70-odw7-a0-h16-c131072-pipool-n16-1118",
+   "after": "odie-fnxcoder-iq1m-2xb70-odw7-a5-h16-c131072-pipool-n16-1118"
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "STRATA_BATCH_PREFILL_MAX_TOKENS=8192 with STRATA_BATCH_PREFILL_ROWS=8, 16 slots x 131,072, real pi agents",
+   "class": "prompt-read",
+   "verdict": "ruled-out",
+   "src": "b70-rig/bench/results/odie-device-window-7-2026-11-18/README.md",
+   "quote": "A6 (8,192 + rows 8) -29.5 / -31.7 / -13.7",
+   "note": "MEASURED, odie device window 7: 94.5 server tok/s against 138.3, steady decode 111.0 against 157.5; with rows 8 the cold prompts are read even slower in the windows (prompt-window share 69.5 % of stage-0 steady wall).",
+   "before": "odie-fnxcoder-iq1m-2xb70-odw7-a0-h16-c131072-pipool-n16-1118",
+   "after": "odie-fnxcoder-iq1m-2xb70-odw7-a6-h16-c131072-pipool-n16-1118"
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "STRATA_BATCH_PREFILL_MAX_TOKENS=65536 with STRATA_BATCH_PREFILL_ROWS=8, 16 slots x 131,072, real pi agents",
+   "class": "prompt-read",
+   "verdict": "ruled-out",
+   "src": "b70-rig/bench/results/odie-device-window-7-2026-11-18/README.md",
+   "quote": "A7 (65,536 + rows 8) -25.5 % steady against A0 (+5.6 % against A6",
+   "note": "MEASURED, odie device window 7: 100.4 server tok/s, steady decode 117.3 (A6's 111.0, A0's 157.5); 65,536 against 8,192 is noise-level, both lose to the default 512.",
+   "before": "odie-fnxcoder-iq1m-2xb70-odw7-a6-h16-c131072-pipool-n16-1118",
+   "after": "odie-fnxcoder-iq1m-2xb70-odw7-a7-h16-c131072-pipool-n16-1118"
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "STRATA_BATCH_PREFILL_MAX_TOKENS=8192 with STRATA_BATCH_PREFILL_ROWS=8 at 32 slots x 65,536, real pi agents",
+   "class": "prompt-read",
+   "verdict": "ruled-out",
+   "src": "b70-rig/bench/results/odie-device-window-7-2026-11-18/README.md",
+   "quote": "B5 (32 slots, 8,192 + rows 8) -60.1 / -54.9 / -51.2 with 80 turns against 236",
+   "note": "MEASURED, odie device window 7: 60.8 server tok/s against B0's 134.9, steady decode 69.3 against 173.7; 32 cold prompts read through the windows at 270-385 prompt rows/s never finish inside the 420 s bound (prompt-window share 91.3 %).",
+   "before": "odie-fnxcoder-iq1m-2xb70-odw7-b0-h32-c65536-pipool-n32-1118",
+   "after": "odie-fnxcoder-iq1m-2xb70-odw7-b5-h32-c65536-pipool-n32-1118"
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "--kv-full-layers 3,7,11,27,31 at 32 x 100,000 on a 20,480-cell ring, every expert pair kept on the cards (2 GiB expert reserve)",
+   "class": "memory-tier",
+   "verdict": "measured",
+   "src": "b70-rig/bench/results/odie-device-window-7-2026-11-18/README.md",
+   "quote": "**C3: 32 x 100,000 with every expert pair on the cards (MEASURED).**",
+   "note": "MEASURED, odie device window 7: 6,400 + 5,888 pairs on the cards, 0 off, 0 CPU expert calls; VRAM free 3,633 / 2,340 MiB; host pins 20.18 GiB. 122.9 server / 157.5 steady tok/s against B0's (32 x 65,536) 134.9 / 173.7: -9.3 %, the same deficit as window 6's C2 with 93 pairs on the CPU, so the ring streaming, not the CPU experts, is the cost (INFERRED).",
+   "before": "odie-fnxcoder-iq1m-2xb70-odw7-b0-h32-c65536-pipool-n32-1118",
+   "after": "odie-fnxcoder-iq1m-2xb70-odw7-c3-h32-c100000-pipool-n32-1118"
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "--kv-full-layers 3,7,11,15,27,31,35 at 32 x 81,920 on a 20,480-cell ring (as many layers as fit with every pair on the cards)",
+   "class": "memory-tier",
+   "verdict": "measured",
+   "src": "b70-rig/bench/results/odie-device-window-7-2026-11-18/README.md",
+   "quote": "**C4: 32 x 81,920 with seven promoted layers (MEASURED).**",
+   "note": "MEASURED, odie device window 7: the list chosen from the ring-only load's free VRAM (10,198 / 6,884 MiB): 4 + 3 layers; every pair on the cards, 0 CPU expert calls; VRAM free 3,901 / 2,161 MiB; host pins 12.88 GiB (ring-only 27.26). 129.0 server / 164.8 steady tok/s: -5.1 % steady against 32 x 65,536.",
+   "before": "odie-fnxcoder-iq1m-2xb70-odw7-b0-h32-c65536-pipool-n32-1118",
+   "after": "odie-fnxcoder-iq1m-2xb70-odw7-c4-h32-c81920-pipool-n32-1118"
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "--vram-reserve-mib 1024 --vram-reserve-later-mib 1024 (expert cache reserve 1 GiB in place of 2): one more promoted K/V layer at 32 x 100,000",
+   "class": "memory-tier",
+   "verdict": "measured",
+   "src": "b70-rig/bench/results/odie-device-window-7-2026-11-18/README.md",
+   "quote": "**C5: the 1,024 MiB reserve buys one more layer (MEASURED).**",
+   "note": "MEASURED, odie device window 7: layers 3,7,11,15,27,31 loaded on the first try with every pair on the cards and 0 CPU expert calls, no allocation failure; card 1 1,596 MiB free; host pins 17.67 GiB against C3's 20.18; 124.7 server / 160.5 steady tok/s, +2.0 % against C3.",
+   "before": "odie-fnxcoder-iq1m-2xb70-odw7-c3-h32-c100000-pipool-n32-1118",
+   "after": "odie-fnxcoder-iq1m-2xb70-odw7-c5-h32-c100000-pipool-n32-1118"
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "the coldest 3,000 expert pairs (2.8 % of picks) served by lassie's MI25 through the connected-socket expert worker over 56G InfiniBand, at 32 x 65,536",
+   "class": "memory-tier",
+   "verdict": "ruled-out",
+   "src": "b70-rig/bench/results/odie-device-window-8-2026-11-18/README.md",
+   "quote": "**R1, the coldest 3,000 pairs (2.8 % of the arm's picks) on the MI25: 99.6 steady decode tok/s against R0's 178.0",
+   "note": "MEASURED, odie device window 8: -44.0 % steady decode, server 139.6 -> 78.8; hop wall p50 1.96 ms, p99 4.44, 7.7 picks a hop, 98 % of layer-windows carry a remote pick; card 1 +2,621 MiB free, card 2 +0; identities matched, 0 routed pairs on a CPU; greedy text differs from all-local at char 827 of 1,608. A config loser as built (the hop is serial in the layer path).",
+   "before": "odie-fnxcoder-iq1m-2xb70-odw8-r0-h32-c65536-pipool-n32-1118",
+   "after": "odie-fnxcoder-iq1m-2xb70-odw8-r1-h32-c65536-pipool-n32-1118"
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "window 7's C5 shape (32 x 100,000, ring 20,480, reserve 1,024) with the coldest 7,400 pairs (22 % of picks) on lassie's MI25 and the freed card-1 room given to all 12 full-attention K/V layers",
+   "class": "memory-tier",
+   "verdict": "ruled-out",
+   "src": "b70-rig/bench/results/odie-device-window-8-2026-11-18/README.md",
+   "quote": "**R2, window 7's C5 shape with the coldest 7,400 pairs (22.3 % of picks) remote and every full-attention layer",
+   "note": "MEASURED, odie device window 8: 48.1 steady decode against window 7's C5 160.5 (-70.0 %), server 36.1; hop p50 6.07 ms (past the 3 ms kill line), 59.6 picks a hop; all 12 full-attention layers promoted at mode=0 (94.5 MB a layer), card 1 4,630 MiB free, card 2 833.",
+   "before": "odie-fnxcoder-iq1m-2xb70-odw7-c5-h32-c100000-pipool-n32-1118",
+   "after": "odie-fnxcoder-iq1m-2xb70-odw8-r2-h32-c100000-pipool-n32-1118"
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "STRATA_BATCH_PREFILL_MAX_TOKENS=128 (below the default 512) with STRATA_BATCH_PREFILL_ROWS=8 at 16 x 131,072",
+   "class": "prompt-read",
+   "verdict": "ruled-out",
+   "src": "b70-rig/bench/results/odie-device-window-8-2026-11-18/README.md",
+   "quote": "**P1, 16 x 131,072, rows 8, limit 128: 153.7 steady decode (-4.6 % against window 7's A1, 161.1), server 134.6",
+   "note": "MEASURED, odie device window 8 against window 7's A1: -4.6 % steady, -4.8 % server; 172 request-path reads against 322 window admits (A1 18 / 487); stage-0 idle 0.43 (A1 0.18); first token 0.70 s (A1 1.64).",
+   "before": "odie-fnxcoder-iq1m-2xb70-odw7-a1-h16-c131072-pipool-n16-1118",
+   "after": "odie-fnxcoder-iq1m-2xb70-odw8-p1-h16-c131072-pipool-n16-1118"
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "STRATA_BATCH_PREFILL_MAX_TOKENS=32 with STRATA_BATCH_PREFILL_ROWS=8 at 16 x 131,072",
+   "class": "prompt-read",
+   "verdict": "ruled-out",
+   "src": "b70-rig/bench/results/odie-device-window-8-2026-11-18/README.md",
+   "quote": "**P2, limit 32: 136.4 steady (-15.4 %), server 119.2 (-15.7 %).**",
+   "note": "MEASURED, odie device window 8 against window 7's A1: -15.4 % steady; 262 request-path reads against 200 window admits; stage-0 idle 0.52; first token 0.66 s.",
+   "before": "odie-fnxcoder-iq1m-2xb70-odw7-a1-h16-c131072-pipool-n16-1118",
+   "after": "odie-fnxcoder-iq1m-2xb70-odw8-p2-h16-c131072-pipool-n16-1118"
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "STRATA_BATCH_PREFILL_MAX_TOKENS=128 at 32 x 65,536 (default rows)",
+   "class": "prompt-read",
+   "verdict": "ruled-out",
+   "src": "b70-rig/bench/results/odie-device-window-8-2026-11-18/README.md",
+   "quote": "**P3, 32 x 65,536, default rows, limit 128: 152.6 steady (-12.1 % against window 7's B0, 173.7), server 118.9",
+   "note": "MEASURED, odie device window 8 against window 7's B0: -12.1 % steady, -11.9 % server; 189 request-path reads against 359 window admits (B0 35 / 567); stage-0 idle 0.53 (B0 0.20); first token 0.92 s (B0 2.92). With window 7's raise this brackets the default: leave the limit unset.",
+   "before": "odie-fnxcoder-iq1m-2xb70-odw7-b0-h32-c65536-pipool-n32-1118",
+   "after": "odie-fnxcoder-iq1m-2xb70-odw8-p3-h32-c65536-pipool-n32-1118"
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "the coldest 3,000 expert pairs on lassie's MI25 at 16 x 131,072 (16 slots, ~16-row windows)",
+   "class": "memory-tier",
+   "verdict": "ruled-out",
+   "src": "b70-rig/bench/results/odie-device-window-8-2026-11-18/README.md",
+   "quote": "**R3, 16 x 131,072 with the same 3,000 remote: 76.6 steady, -51.4 % against window 7's A0**",
+   "note": "MEASURED, odie device window 8 against window 7's A0 (no all-local 16-slot control in window 8): -51.4 % steady, -50.1 % late; hop p50 1.55 ms, 5.0 picks a hop, 93.5 % of layer-windows carry a remote pick; stage-0 window 26.7 -> 61.3 ms; one hop took 2.04 s (the 30 s deadline absorbed it).",
+   "before": "odie-fnxcoder-iq1m-2xb70-odw7-a0-h16-c131072-pipool-n16-1118",
+   "after": "odie-fnxcoder-iq1m-2xb70-odw8-r3-h16-c131072-pipool-n16-1118"
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "--batch-groups 4 (4 groups of 8) at 32 slots x 65,536, real pi agents: the repeat with the per-request trace on, engine 3651efc0",
+   "class": "scheduler-slot",
+   "verdict": "ruled-out",
+   "src": "b70-rig/bench/results/odie-device-window-9-2026-11-18/README.md",
+   "quote": "32 slots in 4 groups of 8 (T1) ran -10.9 % steady decode against 2 groups of 16 (T0), server -11.7 %; idle s0 / s1 0.201 / 0.255 -> 0.178 / 0.227",
+   "note": "MEASURED, odie device window 9: repeats window 6's B1 (-10.0 %) within a point. INFO batch_groups=4, 'in 4 groups of 8'. Slots stay ~99 % occupied; 96 % of the stage-0 gap time falls after stage 1 has returned the next group (JOINED), so more groups cannot fill a gap that is host time.",
+   "before": "odie-fnxcoder-iq1m-2xb70-odw9-t0-h32-c65536-g2-pipool-n32-1118",
+   "after": "odie-fnxcoder-iq1m-2xb70-odw9-t1-h32-c65536-g4-pipool-n32-1118"
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "--batch-groups 4 (4 groups of 4) at 16 slots x 131,072 with comp1's dense threshold, real pi agents",
+   "class": "scheduler-slot",
+   "verdict": "ruled-out",
+   "src": "b70-rig/bench/results/odie-device-window-9-2026-11-18/README.md",
+   "quote": "16 slots in 4 groups of 4 (T4) ran -27.7 % against 2 groups of 8 (T3); its idles fell by about half (0.220 / 0.273 -> 0.118 / 0.145) and the decode fell anyway",
+   "note": "MEASURED, odie device window 9: a 4-row window costs 23.6 ms against 26.7 ms for 8 rows, so the window's fixed cost is paid twice as often. Window 6's A2 (same groups with STRATA_BATCH_DENSE_MMQ_MIN=7) lost -8.7 %.",
+   "before": "odie-fnxcoder-iq1m-2xb70-odw9-t3-h16-c131072-g2-pipool-n16-1118",
+   "after": "odie-fnxcoder-iq1m-2xb70-odw9-t4-h16-c131072-g4-pipool-n16-1118"
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "STRATA_BATCH_PREFILL_ROWS=8 at 32 slots in 4 groups of 8, real pi agents",
+   "class": "scheduler-slot",
+   "verdict": "ruled-out",
+   "src": "b70-rig/bench/results/odie-device-window-9-2026-11-18/README.md",
+   "quote": "Prefill rows 8 at 4 groups (T2) triples the short requests' median wait against T1 (0-64 tokens 1.53 s against 0.50 s) and loses 1.8 % decode, though both idles fall (0.136 / 0.192)",
+   "note": "MEASURED, odie device window 9, against T1 (4 groups of 8 without the cap).",
+   "before": "odie-fnxcoder-iq1m-2xb70-odw9-t1-h32-c65536-g4-pipool-n32-1118",
+   "after": "odie-fnxcoder-iq1m-2xb70-odw9-t2-h32-c65536-g4-pipool-n32-1118"
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "STRATA_BATCH_RAW_WINDOWS=1 with the per-request admission trace (engine 3651efc0), 32 x 65,536 and 16 x 131,072",
+   "class": "ops",
+   "verdict": "measured",
+   "src": "b70-rig/bench/results/odie-device-window-9-2026-11-18/README.md",
+   "quote": "T0 with the trace on is -1.3 % steady against window 8's R0 (inside both forecasts) and T3 +2.8 % against window 7's A0",
+   "note": "MEASURED, odie device window 9: the trace costs within day-to-day spread. It names BGEN/BGENI attempts only; a request alone on the server takes the solo path and prints none. On/off checked with four concurrent requests: off 0/0/0 lines, on 4 request / 4 decision / 836 window lines.",
+   "before": "odie-fnxcoder-iq1m-2xb70-odw8-r0-h32-c65536-pipool-n32-1118",
+   "after": "odie-fnxcoder-iq1m-2xb70-odw9-t0-h32-c65536-g2-pipool-n32-1118"
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "STRATA_HOST_PROFILE=1 with perf stacks of the command thread (engine 3651efc0), 32 x 65,536 and 16 x 131,072, 2 groups",
+   "class": "ops",
+   "verdict": "measured",
+   "src": "b70-rig/bench/results/odie-device-window-9-2026-11-18/README.md",
+   "quote": "The turn-checkpoint publish deep-copies the checkpoint on the command thread: 102 of 102 sampled delays are 80 % or more in Saver::try_publish",
+   "note": "MEASURED, odie window 9 addendum (H0, H1): the once-a-request stage-0 delay (~65 ms, 544 in H0) is the async saver's publish copying the checkpoint (vector::assign(1, std::move(ck)) binds to const T&), page faults and zero-filled pages, then unmapping the original; not slot setup (1 of 544), not a wait on stage 1 (0 of 544), not prompt length (r -0.11). The profile's own spans cover 0.8 % of the delay time (no span around the saver); it costs -2.2 % steady decode at both shapes.",
+   "before": "odie-fnxcoder-iq1m-2xb70-odw9-t0-h32-c65536-g2-pipool-n32-1118",
+   "after": "odie-fnxcoder-iq1m-2xb70-odw9-h0-h32-c65536-g2-pipool-n32-1118"
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "turn-checkpoint publish by move, not copy (engine 684897b5: clear then emplace_back of the moved checkpoint at both publish sites, in place of assign(1, std::move(ck)), which binds to const T& and copied every payload)",
+   "class": "compute-slow-path",
+   "verdict": "cured",
+   "src": "b70-rig/bench/results/odie-device-window-10-2026-11-18/README.md",
+   "quote": "The fix gives +11.0 % steady decode at 32 x 65,536 and +11.7 % at 16 x 131,072 ... The once-a-request delays are gone.",
+   "before": "odie-fnxcoder-iq1m-2xb70-odw10-c32-h32-c65536-g2-pipool-n32-1118",
+   "after": "odie-fnxcoder-iq1m-2xb70-odw10-f32-h32-c65536-g2-pipool-n32-1118",
+   "note": "MEASURED, odie window 10, paired against the fix's exact parent with the same recipe: 32 x 65,536 steady 175.64 -> 194.95 (+11.0 %), stage-0 / stage-1 idle 0.198 / 0.253 -> 0.103 / 0.173, launch delays over 20 ms 554 (37.4 s) -> 7 (0.27 s); 16 x 131,072 159.90 -> 178.59 (+11.7 %), delays 468 -> 6 (4 of them request-path reads); 32 x 100,000 in window 7's C5 shape 186.57 (C5 160.54, cross-window); 0 failed turns in every arm; the publish span now median 0.004 ms. What is left in the long gaps: request-path reads of suffixes over 512 tokens (~1.1 s, the batch drained), a hand-back checkpoint copy on that path, the GPU event wait."
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "turn-checkpoint publish by move at 16 slots x 131,072 (engine 684897b5)",
+   "class": "compute-slow-path",
+   "verdict": "cured",
+   "src": "b70-rig/bench/results/odie-device-window-10-2026-11-18/README.md",
+   "quote": "16 x 131,072, 2 groups | 159.90 | 178.59 | +11.7 %",
+   "before": "odie-fnxcoder-iq1m-2xb70-odw10-c16-h16-c131072-g2-pipool-n16-1118",
+   "after": "odie-fnxcoder-iq1m-2xb70-odw10-f16-h16-c131072-g2-pipool-n16-1118",
+   "note": "MEASURED, odie window 10: +11.7 % steady, past the 8.1 % stage-0 share window 9's addendum gave as a ceiling; part of it is the closed loop (prompt rows a second 137.1 -> 131.2) and stage 1 also gained (idle 0.265 -> 0.217)."
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "--batch-groups 4 (4 groups of 8) at 32 slots x 65,536 on the fixed engine (684897b5, the checkpoint publish by move), real pi agents",
+   "class": "compute-slow-path",
+   "verdict": "ruled-out",
+   "src": "b70-rig/bench/results/odie-device-window-11-2026-11-18/README.md",
+   "quote": "G32 | K32 + `--batch-groups 4` | 174.71 | **-12.7 %**",
+   "before": "odie-fnxcoder-iq1m-2xb70-odw11-k32-h32-c65536-g2-pipool-n32-1118",
+   "after": "odie-fnxcoder-iq1m-2xb70-odw11-g32-h32-c65536-g4-pipool-n32-1118",
+   "note": "MEASURED, odie window 11, same-window control: -12.7 % steady (window 9 on the stalled engine: -10.9 %). By counts: a stage-0 window holds 6.97 decode rows against 13.01 and costs 32.3 ms against 63.3; each group's turn 6.27 a second against 7.69; stage-0 idle falls 0.119 -> 0.069, so the cards are busier and make fewer rows (a fixed cost a window: ~11 ms fixed, 1.8 ms a row, INFERRED from two points). Closed on the fixed engine; reopens only if the per-window fixed cost falls (fewer launches a window, a cheaper graph replay)."
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "--batch-groups 4 (4 groups of 4) at 16 slots x 131,072 on the fixed engine (684897b5), real pi agents",
+   "class": "compute-slow-path",
+   "verdict": "ruled-out",
+   "src": "b70-rig/bench/results/odie-device-window-11-2026-11-18/README.md",
+   "quote": "G16 | K16 + `--batch-groups 4` | 128.88 | **-26.9 %**",
+   "before": "odie-fnxcoder-iq1m-2xb70-odw11-k16-h16-c131072-g2-pipool-n16-1118",
+   "after": "odie-fnxcoder-iq1m-2xb70-odw11-g16-h16-c131072-g4-pipool-n16-1118",
+   "note": "MEASURED, odie window 11: -26.9 % (window 9: -27.7 %). A window holds 3.67 decode rows against 7.25 and still costs 23.6 ms against 26.7; each group's turn 8.78 a second against 12.16; ~18 ms fixed a window, 1.3 ms a row (INFERRED, two points). Closed on the fixed engine with the same reopen test as at 32 slots."
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "STRATA_BATCH_PREFILL_MAX_TOKENS=128 at 32 x 65,536 (default rows) on the fixed engine (684897b5), real pi agents",
+   "class": "scheduler-slot",
+   "verdict": "ruled-out",
+   "src": "b70-rig/bench/results/odie-device-window-11-2026-11-18/README.md",
+   "quote": "P32 | K32 + `STRATA_BATCH_PREFILL_MAX_TOKENS=128` | 164.51 | **-17.8 %**",
+   "before": "odie-fnxcoder-iq1m-2xb70-odw11-k32-h32-c65536-g2-pipool-n32-1118",
+   "after": "odie-fnxcoder-iq1m-2xb70-odw11-p32-h32-c65536-g2-pipool-n32-1118",
+   "note": "MEASURED, odie window 11: -17.8 % steady against a same-window control (window 8: -12.1 % cross-window). 206 of 573 requests take the request path (control 33 of 645), 200.8 s of request-path host time against 86.5; 179 launch delays over 20 ms (133.5 s, 81 % of stage-0 gap time), 174 of them request-path drains; stage-0 idle 0.51. It buys first tokens: 257-512 suffix tokens wait 1.05 s at the median against 7.5 s. Closed as a throughput lever; a latency trade. Reopens if a short-suffix read joins the batch window instead of draining it."
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "STRATA_BATCH_PREFILL_ROWS=8 + STRATA_BATCH_PREFILL_MAX_TOKENS=128 at 16 x 131,072 (window 8's P1) on the fixed engine, against default rows",
+   "class": "scheduler-slot",
+   "verdict": "ruled-out",
+   "src": "b70-rig/bench/results/odie-device-window-11-2026-11-18/README.md",
+   "quote": "P16 | K16 + `STRATA_BATCH_PREFILL_ROWS=8` + `STRATA_BATCH_PREFILL_MAX_TOKENS=128` (window 8's P1) | 162.17 | **-8.1 %**",
+   "before": "odie-fnxcoder-iq1m-2xb70-odw11-k16-h16-c131072-g2-pipool-n16-1118",
+   "after": "odie-fnxcoder-iq1m-2xb70-odw11-p16-h16-c131072-g2-pipool-n16-1118",
+   "note": "MEASURED, odie window 11: -8.1 % against default rows (window 8: -4.6 % against rows 8 alone; rows 8 alone measured +2.3 % in window 7, so the limit's own loss is likely near -10 %, INFERRED). 175 of 527 requests on the request path (control 17 of 545); 155 launch delays over 20 ms (112.4 s, 80 % of stage-0 gap time); first tokens for 257-512 suffix tokens 0.93 s against 2.8 s. Closed as a throughput lever, same reopen test as at 32 slots."
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "STRATA_BATCH_STAGE_LAUNCH=1 (each stage's launch on its own poll thread) at 16 x 131,072, fixed engine, real pi agents",
+   "class": "scheduler-slot",
+   "verdict": "ruled-out",
+   "src": "b70-rig/bench/results/odie-device-window-11-2026-11-18/README.md",
+   "quote": "S16 | K16 + `STRATA_BATCH_STAGE_LAUNCH=1` | 176.77 | **+0.2 %**",
+   "before": "odie-fnxcoder-iq1m-2xb70-odw11-k16-h16-c131072-g2-pipool-n16-1118",
+   "after": "odie-fnxcoder-iq1m-2xb70-odw11-s16-h16-c131072-g2-pipool-n16-1118",
+   "note": "MEASURED, odie window 11: +0.2 % steady, under the lead's 2 % line: the shared launch thread is not the mechanism of the long cache-hit turnarounds. The setting took (every raw window row carries stage_launch true; queue wait 0.01 ms). Cache-hit turnarounds over 10 ms on stage 0: 23.3 % against 23.9 %; a cache-hit launch itself is ~1 ms (p99 under 5 ms), so the long hit turnarounds lie outside the launch. Caveat: the window-12 image build ran on the agents' host during S16, not during K16. Closed; reopens only if a stamp shows launch preparation queued behind the other stage."
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "STRATA_BATCH_STAGE_LAUNCH=1 at 32 x 65,536, fixed engine, real pi agents",
+   "class": "scheduler-slot",
+   "verdict": "ruled-out",
+   "src": "b70-rig/bench/results/odie-device-window-11-2026-11-18/README.md",
+   "quote": "S32 | K32 + `STRATA_BATCH_STAGE_LAUNCH=1` | 198.12 | **-1.0 %**",
+   "before": "odie-fnxcoder-iq1m-2xb70-odw11-k32-h32-c65536-g2-pipool-n32-1118",
+   "after": "odie-fnxcoder-iq1m-2xb70-odw11-s32-h32-c65536-g2-pipool-n32-1118",
+   "note": "MEASURED, odie window 11: -1.0 % steady (window 3 on the pre-fix engine, synthetic client: 0.991 of control). Hit turnarounds over 10 ms on stage 0: 22.1 % against 24.7 %. Closed, same reopen test as at 16 slots."
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "--batch-groups 3 (3 groups of 10) at 30 slots x 65,536 on the diagnostic image (396d743e = the fixed engine 684897b5 plus profile stamps), real pi agents, against 2 groups of 15",
+   "class": "compute-slow-path",
+   "verdict": "ruled-out",
+   "src": "b70-rig/bench/results/odie-device-window-12-2026-11-18/README.md",
+   "quote": "| T3 | 30 x 65,536, 3 groups of 10, on | 3 | 153.2 | 191.94 (-3.3 % on T2)",
+   "before": "odie-fnxcoder-iq1m-2xb70-odw12-t2-h30-c65536-g2-pipool-n30-1118",
+   "after": "odie-fnxcoder-iq1m-2xb70-odw12-t3-h30-c65536-g3-pipool-n30-1118",
+   "note": "MEASURED, odie window 12, same-window control: -3.3 % steady (server -2.7 %), inside the lead's -8 to +4 band; the server confirmed batch_groups=3. The wait falls (stage-0 idle 0.109 -> 0.070, hit turnarounds over 10 ms 24.8 -> 6.5 %) but stage-0 windows a second rise 1.38x (22.18 against 16.03) at a fixed ~13.5 ms device cost a window (least-squares intercept over hit windows; 1.5-1.6 ms a row): ~8 points of extra fixed time against ~4 points of idle recovered. Closed under the measured condition; reopens if the per-window fixed device cost falls."
+  },
+  {
+   "box": "snoopy",
+   "model": "fnx",
+   "lever": "the engine's NVIDIA kernel forms (STRATA_NV_FORMS, auto on a CUDA device) for a pool stage on an RTX 3090 Ti through the SYCL CUDA route",
+   "class": "compute-slow-path",
+   "verdict": "cured",
+   "src": "b70-rig/bench/results/xstack-3090ti-reference-2026-11-18/README.md",
+   "quote": "| 3090 Ti | NV forms off (STRATA_NV_FORMS=0), random | 39.9 (39.9-40.0) | 59.2 (59.1-59.3) | 100.8 (100.7-100.8) | 19.1 | 2.54 | 3.15 |",
+   "before": "MEASURED 11-18, kernel bench on synthetic weights (no ledger run): stage-0 window at 32 rows 100.8 ms with the forms off",
+   "after": "MEASURED 11-18, same bench: 55.5 ms with the forms on (fit 14.8 ms + 1.28 ms a row; the B70 is 15.0 + 1.62)",
+   "note": "A fast CUDA card runs a 25-layer stage window at 0.79x the B70's row cost once the forms are on. Still slower than the B70 on QSA attention (1.56x), the shared expert (2.17x) and the four dense products (1.3-2.4x): no tensor-core dense form and no wide-lane attention form yet. Memory caps the card near 19 layers at 32 x 65,536 and the box is on 10GbE outside the InfiniBand triangle. Transfers to droopy's RTX 6000 (same forms, Turing)."
+  },
+  {
+   "box": "snoopy",
+   "model": "fnx",
+   "lever": "tensor-core dense products and a wide-lane QSA attention form for NVIDIA stages",
+   "class": "compute-slow-path",
+   "verdict": "open",
+   "src": "b70-rig/bench/results/xstack-3090ti-reference-2026-11-18/README.md",
+   "quote": "Together they cost 20.6 ms of the 55.5, against the B70's 12.4 for the same seven",
+   "before": "MEASURED 11-18: seven kernels cost 20.6 ms of the 3090 Ti's 55.5 ms window at 32 rows, against 12.4 ms on the B70",
+   "after": "not built",
+   "note": "If the seven matched the B70 the window would be near 47 ms. Next: build the two forms and re-run the same bench on a free RTX-class card."
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "STRATA_BATCH_PREFILL_GEMM_MIN 2 / 16 / 17 / 24 (the verifier's FP16 dense GEMM path for products of that many rows or more; unset = off, the int8 path) at 32 x 65,536 on the diagnostic image (396d743e), real pi agents, against the control",
+   "class": "compute-slow-path",
+   "verdict": "ruled-out",
+   "src": "b70-rig/bench/results/odie-device-window-13-2026-11-18/README.md",
+   "quote": "| B | GEMM_MIN 17 | 104.4 | 119.42 (-44.0 %) | 12.99 / 12.78 | 7.301 (3.461 + 3.841) | 0.714 | 4,370 / 4,371 (353,970 / 332,196) | 225.9 / 253.8 | 1,903 / 5,651 / 11,242 | 0 / 300 |",
+   "before": "odie-fnxcoder-iq1m-2xb70-odw13-a-h32-c65536-g2-pipool-n32-1118",
+   "after": "odie-fnxcoder-iq1m-2xb70-odw13-b-h32-c65536-g2-pipool-n32-1118",
+   "note": "MEASURED, odie window 13, same-window control: steady decode -44.0 % (B, from 17 rows), -51.5 % (B2), -50.1 % (B16), -48.1 % (B24); ms a prompt token 4.279 -> 6.76-7.30. Closed at window capacity 32: fixed 42 + 64 ms a window against 0.4-0.5 ms a row saved; reopens if capacity passes about 100 rows or the per-product fixed cost falls."
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "STRATA_BATCH_PREFILL_SLOTS 2 and 4 with STRATA_BATCH_PREFILL_SPLIT even (2 or 4 readers share the spare rows) at 32 x 65,536 on the diagnostic image (396d743e), real pi agents, against one reader",
+   "class": "scheduler-slot",
+   "verdict": "measured",
+   "src": "b70-rig/bench/results/odie-device-window-13-2026-11-18/README.md",
+   "quote": "| C1 | PREFILL_SLOTS 2, SPLIT even | 182.2 | 210.31 (-1.4 %) | 13.6 / 11.26 | 4.243 (2.190 + 2.053) | 0.453 | 0 / 0 | 131.0 / 159.0 | 549 / 2,847 / 7,043 | 0 / 395 |",
+   "before": "odie-fnxcoder-iq1m-2xb70-odw13-a-h32-c65536-g2-pipool-n32-1118",
+   "after": "odie-fnxcoder-iq1m-2xb70-odw13-c1-h32-c65536-g2-pipool-n32-1118",
+   "note": "MEASURED, odie window 13, same-window control: first token for short prompts -42 % at -1.4 % steady decode; token cost unchanged (4.279 -> 4.243 ms a prompt token; first token p50 at 0-64 tokens 952 -> 549 ms, longer prompts slower: 257-512 tokens 5,200 -> 7,043 ms). 4 readers (C2): -4.8 % steady, 0-64 tokens 658 ms. The prefill graph cache (256) churns with more readers: C1 1,712 layouts captured, 1,200 evicted (A 394 / 0); window 14 raises it."
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "window capacity: STRATA_BATCH_MAX_T accepts only 8, 16, 24 or 32 rows (include/strata/kernels/window_capacity.hpp:13-21, kVerifyMaxT 32); the control already runs 32",
+   "class": "scheduler-slot",
+   "verdict": "open",
+   "src": "b70-rig/bench/results/odie-device-window-13-2026-11-18/README.md",
+   "quote": "It accepts only 8, 16, 24 or 32 (`include/strata/kernels/window_capacity.hpp:13-21`),",
+   "before": "MEASURED 11-18 (window 13): every arm ran C = 32 (the maximum); the FP16 dense GEMM path's fixed 42 + 64 ms a window cannot pay back at 0.4-0.5 ms a row saved inside 32 rows",
+   "after": "not built",
+   "note": "It is a limit we chose in window_capacity.hpp, so it is a build target, not a wall: a larger capacity (about 100 rows) is what would reopen the dense GEMM path and give more readers rows."
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "layer split 27 + 21 (LAYER_SPLIT=27, the most the cards hold at 65,536 with every expert pair resident and all K/V in VRAM) against 25 + 23, 32 x 65,536 on the diagnostic image (396d743e), real pi agents",
+   "class": "scheduler-slot",
+   "verdict": "measured",
+   "src": "b70-rig/bench/results/odie-device-window-14-2026-11-18/README.md",
+   "quote": "| E | split 27 + 21 | 152.8 (+0.1 %) | 190.32 (+3.1 %) |",
+   "before": "odie-fnxcoder-iq1m-2xb70-odw14-a-h32-c65536-g2-pipool-n32-1118",
+   "after": "odie-fnxcoder-iq1m-2xb70-odw14-e-h32-c65536-g2-pipool-n32-1118",
+   "note": "MEASURED, odie window 14, same-window control: steady decode +3.1 % (server +0.1 %); stage-0 idle 0.169 -> 0.101, stage-0 gap time 56.8 -> 34.1 s; windows 63.2 / 58.6 -> 67.1 / 54.7 ms. INFERRED: the pace follows both stages' whole turnarounds (stage 1 carries the head, the sampler and the hand-back), not the larger stage's device time. One run each (window 12's repeat spread 2.4-2.9 %). Card 1 free 3,681 -> 2,248 MiB; layer 27 (full attention) does not fit."
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "skip the output head (mixer, vocabulary product, greedy pick) for prompt rows whose token nobody consumes: the last stage runs it for every row of a window (verify.cpp:2118-2180)",
+   "class": "compute-slow-path",
+   "verdict": "ruled-out",
+   "src": "b70-rig/bench/results/odie-device-window-14-2026-11-18/README.md",
+   "quote": "The head's ms a row is near zero in every form: from -0.07 to +0.01 ms.",
+   "before": "MEASURED 11-18 (window 14): four stage fits at split 25 and 27 give 0.0647 ms a row a layer + 0.008 ms a row for the head on stage 1 (no intercept; with an intercept -0.067), residuals under 0.03 ms; fixed 0.514 ms a window a layer + 1.22 ms for the head",
+   "after": "not built",
+   "note": "Closed: about 13 unconsumed prompt rows a window x at most ~0.01 ms = ~0.1 ms of a 55-60 ms window. Reopens if the head's per-row cost is measured larger (a bigger vocabulary product, or another card)."
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "the reviewer's sampler commit A 1e85cd43 (the stochastic sampler skipped for rows whose token nobody consumes) and commit B 5fa9d703 atop it (the sampler completion nonblocking on the stage's poll thread), A's recipe at 32 x 65,536, real pi agents",
+   "class": "compute-slow-path",
+   "verdict": "measured",
+   "src": "b70-rig/bench/results/odie-device-window-14-2026-11-18/README.md",
+   "quote": "| SA | sampler commit A | 156.9 (+2.8 %) | 197.27 (+6.9 %) |",
+   "before": "odie-fnxcoder-iq1m-2xb70-odw14-a-h32-c65536-g2-pipool-n32-1118",
+   "after": "odie-fnxcoder-iq1m-2xb70-odw14-sa-h32-c65536-g2-pipool-n32-1118",
+   "note": "MEASURED, odie window 14, same-window control: SA +6.9 % steady (server +2.8 %), SB +6.0 % (server +1.8 %); stage 1's sampler host time a sampled window 3.36 -> 1.78 ms (sum 7.29 -> 3.24 s), device envelope 2.87 -> 1.29 ms; window device time and prompt-token cost unchanged. B adds nothing over A here. A fixed-seed set in mixed windows differs from 396d743e in 11 / 10 of 16 replies, inside 396d743e's own repeat (13) and a fresh-load floor (12): token identity is not shown either way. Not in the served engine; lands after a deterministic token check."
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "STRATA_BATCH_PREFILL_SLOTS 2 (split even) with STRATA_BATCH_PREFILL_GRAPHS 1024 (the layout cache; 256 before) at 32 x 65,536, real pi agents",
+   "class": "scheduler-slot",
+   "verdict": "measured",
+   "src": "b70-rig/bench/results/odie-device-window-14-2026-11-18/README.md",
+   "quote": "| G | 2 readers, 1,024 layouts | 149.1 (-2.4 %) | 191.98 (+4.0 %) |",
+   "before": "odie-fnxcoder-iq1m-2xb70-odw14-a-h32-c65536-g2-pipool-n32-1118",
+   "after": "odie-fnxcoder-iq1m-2xb70-odw14-g-h32-c65536-g2-pipool-n32-1118",
+   "note": "MEASURED, odie window 14, same-window control: 1,010 layouts captured, 0 recaptured, 0 evicted (window 13's C1 at 256: 1,712 / 434 / 1,200); first token p50 for 0-64-token suffixes 622 against 1,259 ms, 257-512 tokens 9,203 against 7,140 ms; steady +4.0 % but server -2.4 % (G's warm-up ended sooner): level on throughput; decode interval p95 +11 %; prompt-token cost unchanged (4.242 ms). The cache cost no VRAM visible at start."
+  },
+  {
+   "box": "snoopy",
+   "model": "q27",
+   "lever": "per-harness RL LoRA adapter (public opencode-adapted, r 32) served as a per-request LoRA under the pi harness, 3090 Ti UD-Q4_K_XL, n = 10 tasks",
+   "class": "harness",
+   "verdict": "measured",
+   "src": "b70-rig/bench/results/qwen27-harness-adapters-2026-11-18/README.md",
+   "before": null,
+   "after": null,
+   "note": "MEASURED 11-18: passes level (8 of 10 base, 8 of 10 with the adapter), tool calls a task 29.8 -> 14.6 (fewer on 8 of 10 tasks), generated tokens a task 5,612 -> 1,993; per-request LoRA costs 10-13 % decode (43.4 -> 38.7 tok/s). The pi-adapted one under pi: 20.2 calls, 6,456 tokens, no saving in tokens. Under the opencode harness on the RTX 6000 (IQ4_XS, n = 8): passes 6 -> 4, calls 61.8 -> 14.8. The bottleneck it works around is tokens and turns a task, not tok/s; no ledger run ids (agent task arms, not pool runs). Open: merged adapter at Q6_K, three attempts a task."
+  },
+  {
+   "box": "droopy",
+   "model": "q27",
+   "lever": "merge a LoRA adapter into the weights before quantising, in place of serving it as a per-request LoRA (27B pi adapter, RTX 6000, UD-IQ4_XS recipe)",
+   "class": "config-sampler",
+   "verdict": "cured",
+   "src": "b70-rig/bench/results/qwen27-harness-adapters-rerun-2026-11-19/README.md",
+   "before": null,
+   "after": null,
+   "note": "MEASURED 11-19, fixed-request decode on one card: base 25.8, per-request LoRA 22.5 (pi and opencode alike), merged 25.7 tok/s: the 13 % runtime-LoRA decode cost goes to 0.2 %. RULED OUT in the same run: runtime LoRA as the reason the pi adapter shows no behaviour change (merged 0.94x calls, 90 % interval 0.76-1.22, passes 14/15 both arms). Also MEASURED: the opencode adapter's calls cut on six short tasks x 3 attempts is 0.84x (0.69-1.14), not the -51 % of one attempt on long tasks; one attempt a task cannot judge a cut. Agent trials carry no run-ledger rows (no recipe gate ran); the tables are in the results dir."
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "wider routed-expert passes (STRATA_GROUPED_WIDE_TYPES=18,21,22 and STRATA_BATCH_EXPERT_ONCE=1) to cut expert weight reloads",
+   "class": "compute-slow-path",
+   "verdict": "ruled-out",
+   "src": "b70-rig/bench/results/odie-device-window-15-2026-11-18/README.md",
+   "before": null,
+   "after": null,
+   "note": "MEASURED 11-19 by an experts-only kernel bench on one B70 (150 points, forecast frozen first) and the first real routing dump (arm SD): reload passes are 11.5 % of expert passes on real windows (passes / distinct 1.135); at the same union and entries the 8-wide body is slower whenever it is not full and the once body slower everywhere (49 of 60 comparable points); real routing fills a body with 1.7-2.8 entries. Closed at that condition; reopens when a wide body's time at 4 live entries matches the 4-wide body's. The same bench gives the kernel's form: a pass costs about its blob bytes at the copy rate, the apply about 1.0 us an entry, a new distinct expert nothing beyond its pass."
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "STRATA_MMVF_WIDE=4 (the wide BF16 product form) in a 32 x 65,536 pool",
+   "class": "compute-slow-path",
+   "verdict": "ruled-out",
+   "src": "b70-rig/bench/results/odie-device-window-15-2026-11-18/README.md",
+   "before": "198.6 steady decode tok/s (A2)",
+   "after": "162.0 (S)",
+   "note": "MEASURED 11-19 window 15 arms S / SW against control A2, real pi agents: with it steady decode 162.0 against 198.6 (-18.4 %), server 126.4 against 154.6; decode-only 16-row group windows 106.2 / 76.7 ms on stages 0 / 1 against 38.9 / 37.0. The same bundle without it: +0.7 %, greedy replies 0 of 16 different. Same bits by contract, so the loss is time only. The single-condition row behind it does not carry to 16-row windows on the B70."
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "resident FP16 dense weights (engine commit ff2703ce, per-stage byte budget from free VRAM)",
+   "class": "compute-slow-path",
+   "verdict": "cured",
+   "src": "b70-rig/bench/results/odie-device-window-15-2026-11-18/README.md",
+   "before": "198.3 steady decode tok/s (R2 unset)",
+   "after": "208.4 (R2 resident)",
+   "note": "MEASURED 11-19 window 15, real pi agents, each beside the same image with the budget unset: 16 x 65,536 whole cache +4.3 % steady (182.9 against 175.4), server 160.4 against 153.5; 32 x 65,536 budgets 3,041 / 1,217 MiB +5.1 % steady (208.4 against 198.3; +5.0 % with fresh reads taken out), server 161.8 against 153.6; stage 1 held 35 of 76 products. Greedy 16 of 16 identical through 128 tokens. Slope a row fell 0.18 / 0.11 ms, fixed cost rose 2.6 / 1.4 ms at 32 slots. Forecast frozen first: +4 to +10 % at 32 slots confirmed; +12-25 % at 16 slots missed. Split 24 + 24 not run (placement pre-flight refused the load)."
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "sampler commit A 1e85cd43, second and third repeats with fresh reads normalised",
+   "class": "scheduler-slot",
+   "verdict": "ruled-out",
+   "src": "b70-rig/bench/results/odie-device-window-15-2026-11-18/README.md",
+   "before": null,
+   "after": null,
+   "note": "MEASURED 11-19 window 15: +2.8 % (195.9 -> 201.3) then -1.7 % (198.6 -> 195.1), mean +0.6 %, inside the 1.4 % spread between the two controls. The sampler's host time a window still halves; it does not show as pool throughput. Window 14's +6.9 % raw was fresh-read confounding plus repeat spread. Closed at: level within 2 % at 32 x 65,536; reopens when the sampler is on the critical path (stage idle near zero)."
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "interleaved fresh-conversation read (windows run inside a split request-path read)",
+   "class": "prompt-read",
+   "verdict": "ruled-out",
+   "src": "b70-rig/bench/results/odie-device-window-15-2026-11-18/README.md",
+   "before": null,
+   "after": null,
+   "note": "MEASURED 11-19 window 15 arm I: 6-7 windows run inside each read at 11 % of the rate before; the read takes 3.8-3.9 s (1.42x); all 31 reads split in 2 parts with about 720 ms of decoding between; start-up 114 s against 87; server tok/s -7.0 %; steady decode -1.7 %. It moves the stall and does not remove it. Control fact: a fresh conversation's first read (about 3,260 tokens, 2.7 s) stops every window on both stages."
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "shared prefix (STRATA_SHARED_PREFIX=1) with the launcher's --prefill auto",
+   "class": "prompt-read",
+   "verdict": "ruled-out",
+   "src": "b70-rig/bench/results/odie-device-window-15-2026-11-18/README.md",
+   "before": null,
+   "after": null,
+   "note": "MEASURED 11-19: on in every arm of windows 14 and 15 and never fired (0 learned cuts, 0 starts from a slot, 0 roots held). Cause read from source and the log: the learned cut aligns down to the prompt chunk, which --prefill auto makes 16,384 tokens, above the 3,261-token system prompt. Alignment 256 (arm P) and first-read root seeding (P2, engine d063a212) both stopped at a one-request identity check that the control engine also fails (same image on two loads differs in 2-5 of 16 greedy replies), and one request at a time the base prompt cache reuses the prefix so the lever cannot fire. Pool effect of P / P2: NOT MEASURED. Closed at: inert at chunk 16,384; reopens with a pool arm at alignment 256 gated on the load-to-load floor."
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "int8 dense minimum (STRATA_BATCH_DENSE_MMQ_MIN) off / 2 / 4 / 8, one-stage row sweep",
+   "class": "compute-slow-path",
+   "verdict": "measured",
+   "src": "b70-rig/bench/results/odie-device-window-15-2026-11-18/README.md",
+   "before": null,
+   "after": null,
+   "note": "MEASURED 11-19 row sweep, stage 0 (25 layers), device ms a window at 1 / 4 / 8 / 17 / 32 rows: off 9.41 / 16.14 / 24.51 / 36.54 / 61.35; minimum 4 costs 22.35 at 4 rows and 23.88 at 5 (about +6 ms on every 4-6-row window); from 7 rows the decode XMX product takes over at every minimum, so 8 equals off. Pool windows are 16-row group windows, so the pool does not move (inside SW's +0.7 %). Kernel-ledger forecast 12.3 / 41.4 / 66.6 at 1 / 16 / 32 rows was 24 / 16 / 8 % high."
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "1,024 prefill layouts with one reader (STRATA_BATCH_PREFILL_GRAPHS=1024)",
+   "class": "scheduler-slot",
+   "verdict": "ruled-out",
+   "src": "b70-rig/bench/results/odie-device-window-15-2026-11-18/README.md",
+   "before": null,
+   "after": null,
+   "note": "MEASURED 11-19 window 15 arm SW: inside +0.7 % steady; short-suffix first token p50 1,131 ms against 986 (no gain). With two readers and sampler commit B (arm N32) steady -3.3 %, first token p50 547 against 1,060 ms; at 16 x 131,072 (N16) steady +1.7 %, first token p90 648 against 1,483 ms. A first-token lever, not a throughput lever."
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "one-stage bulk prompt chunk (Prefill::run on one layer-split stage, the slot-owned suffix read's unit cost)",
+   "class": "prompt-read",
+   "verdict": "ruled-out",
+   "src": "b70-rig/bench/results/odie-prefill-chunk-bench-2026-11-19/README.md",
+   "before": null,
+   "after": null,
+   "note": "MEASURED 11-19 (lab notes, R2R placement, request-path slot loan, 20 reps a point): chunk ms = f + b T with f 101.9 / 86.9 ms (stages 0 / 1, 8,192 context; 102.4 / 89.1 at 49,152) and b 0.342 / 0.315 ms a token (0.353 / 0.324). A 16-token chunk is 75.1 / 70.8 ms a stage, more than a 32-row decode window (61.35 ms, window 15). The frozen rule (b < 0.6 and f < 30 on both stages) is not met: the build stops. Parity (separate) passed: 0 of 16 greedy next tokens differ, chunk against 32-row windows, floor 0 over two loads. Forecast f 7.76-30 missed 3x; b 0.199-0.348 hit (stage 0 at 49,152 just above)."
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "stage batch window on real weights, a range alone (the third-stage card factor)",
+   "class": "scheduler-slot",
+   "verdict": "open",
+   "src": "b70-rig/bench/results/stage-window-card-factor-2026-11-19/README.md",
+   "before": null,
+   "after": null,
+   "note": "MEASURED 11-19 (lab notes, R2R levers, 32 slots at depth 8,192-9,339 real text, slot state restored before every run, stage alone, verifier + head no draft): B70 window ms at 8 / 11 / 16 / 32 rows, layers 36-47 13.04 / 16.10 / 19.66 / 32.54, layers 32-47 16.53 / 19.72 / 24.59 / 41.22, layers 25-47 22.66 / 26.94 / 33.57 / 56.00; the mode's stage 0 (0-24) is within 5.0 / 10.6 % of window 15's row sweep at 8 / 32 rows. The RTX 6000 side is UNMEASURED: the engine has no single-card range-only load (split_same loads the whole model, about 23.7 GiB of expert cache), so the 1.5x card factor stays a hypothesis."
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "split 24 + 24 with --vram-reserve-later-mib 1600 (stage 1's expert cache whole on the card)",
+   "class": "memory-tier",
+   "verdict": "neutral",
+   "src": "b70-rig/bench/results/odie-device-window-16-2026-11-19/README.md",
+   "before": 158.4,
+   "after": 159.8,
+   "note": "MEASURED 11-19 (lab notes, resident FP16 image ff2703ce, 32 real Pi agents x 65,536, 420 s pools, same window): the later stage's reserve 2,048 -> 1,600 MiB gives stage 1 6,157 slots, 6,144 of 6,144 profiled pairs (window 15: 5,942, refused at pre-flight). Server tok/s 158.4 (split 25 + 23) -> 159.8 (+0.9 %), steady decode 203.85 -> 205.51 (+0.8 %), inside the load-to-load spread; the bottleneck moves to stage 1. Over a 3,600 s span stage 1 ran out of VRAM once with the resident budget's 640 MiB margin."
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "stage-1 resident FP16 budget 0 (STRATA_BATCH_RESIDENT_GEMM_MIB=3717,0; window 16: 3717,770): the last stage's VRAM margin for long request-path reads",
+   "class": "memory-tier",
+   "verdict": "positive",
+   "src": "b70-rig/bench/results/odie-device-window-17-2026-11-19/README.md",
+   "before": 192.4,
+   "after": 209.0,
+   "note": "MEASURED 11-19 (lab notes, resident FP16 image ff2703ce, split 24 + 24, --vram-reserve-later-mib 1600, 32 real Pi agents x 65,536, one 3,600 s pool each, window 16 cert -> window 17 c17): stage 1's free VRAM after the load 641 -> 1,410 MiB; engine restarts 1 -> 0 (window 16 failed a cold 18,735-token request-path read at 273 MiB free; window 17 passed cold reads of 42,307 and 60,382 tokens first and 19 request-path reads over 10k in the hour). Server tok/s over the hour 192.4 -> 209.0 (+8.6 %), common wall 189.6 -> 201.7. Over the same first 3,012 s (no crash in either) it costs 4.0 %: 226.8 -> 217.8, 7.31 -> 7.12 a stream; stage 1 is the slower stage at split 24 (median window 50.47 -> 52.41 ms)."
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "Intel B70 under torch XPU as a QFN-Coder tail-adapter training card (the post-train plan's card question)",
+   "class": "compute-slow-path",
+   "verdict": "ruled-out",
+   "src": "b70-rig/bench/results/tail-trainer-xpu-2026-11-19/README.md",
+   "quote": "So the B70s can train tail adapters in the gaps between pool windows; the card is not the limit.",
+   "before": "MEASURED 11-14, torch 2.10.0+xpu on compute-runtime 26.05: gate PASS, 9.81 s a step, 21.1 GB; torch 2.15 failed the gate on that runtime",
+   "after": "MEASURED 11-19, torch 2.15.0+xpu on runtime 26.40, B70 #1: gate PASS (top-1 0.995, KL 0.00035), 6.76 s a step (2.7x the RTX 6000's 18.2 s), 21.1 GiB card, 13.4 GiB host; overfit smoke closure 0.686 on 2 trained sequences",
+   "note": "Ruled out as a bottleneck: the card trains. Open beside it, not a card cost: the packaged b70-rig/tail-trainer does not implement qwen4exp, so the focus model trains only through verdict/tail_train.py; which of torch 2.15 or runtime 26.40 gave the 31 % faster step is not split."
+  },
+  {
+   "box": "droopy",
+   "model": "fnx",
+   "lever": "stage replay on captured windows, a range alone on a B70 and on the RTX 6000 (the third-stage card factor)",
+   "class": "scheduler-slot",
+   "verdict": "ruled-out",
+   "src": "b70-rig/bench/results/stage-replay-card-factor-2026-11-19/README.md",
+   "before": null,
+   "after": null,
+   "note": "MEASURED 11-19 (lab notes; engine 2b6bc2c3 capture + B70, composition 4e078ebe CUDA sm_75 on the RTX; R2R levers, 32 x 16,384 capture at depth 8,192 + 37 t, 18 consecutive windows; same captured slot states, hand-in, resident experts and resident FP16 products on both cards; verifier + head, no draft): RTX 6000 / B70 window time 3.32 / 3.28-3.30 / 3.65 (layers 36-47) and 3.20 / 3.37 / 3.75 (32-47) at 8 / 11 / 16 rows; B70 12.91 / 15.91 / 19.87 and 16.42 / 20.07 / 24.86 ms, RTX 42.94 / 52.10 / 72.61 and 52.58 / 67.65 / 93.30. Row cost 4.3-4.8x the B70's. Gate: B70 bitwise 6 of 6; RTX cross (tokens equal + rel L-inf under the frozen 0.1725) 7 of 8 windows, 36-47 / 11 window 0 refused on one row's token. Over the 1.63-1.80 stop range in every cell: the remote third stage on the RTX 6000 (no NVIDIA forms) stops. Forecast 1.5 (1.0-1.8): 0 of 6."
+  },
+  {
+   "box": "odie",
+   "model": "orn35",
+   "lever": "vLLM b70.7 use_replayssm=True with MTP 3 on one B70 (GDN replay instead of one state snapshot per draft position)",
+   "class": "memory-tier",
+   "verdict": "open",
+   "src": "lab notes (an agent, another agent 2026-11-24 18:40Z: llama.cpp PR 31669 derivation, derive-only)",
+   "before": null,
+   "after": null,
+   "note": "FORECAST 11-24, derive-only: KV pool 200,169 -> ~255k tokens, short-chat concurrency ~2.5x (21 -> ~50-60); ~64 % of the MTP pool loss is the BF16 MTP weights, which replay does not touch. Speed needs > 1.8 of 3 accepted (1.18 today) to beat MTP-off 1,038 tok/s. Gate and next act: path tracker orn35-mtp-replayssm-b70."
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "pool drafter arm (K=1) with GDN replay on the Strata fork at N=32",
+   "class": "memory-tier",
+   "verdict": "open",
+   "src": "lab notes (an agent, another agent 2026-11-24 18:40Z: llama.cpp PR 31669 derivation, derive-only)",
+   "before": null,
+   "after": null,
+   "note": "FORECAST 11-24, derive-only: net ~0 % (-3 to +3 %, 257-273 tok/s against window 31's 264.9) at 74 % acceptance; replay cuts the snapshot VRAM ~1-3 GiB -> < 30 MiB; MAX_T 32 evicts guest-prefill rows (-10 to -15). Earns card time only with MAX_T 64 and a drafter >= 2.2 tok/step; big win at N=1-8. Recipe Maker node qfn-odie-agents/strata-drafter-replay; path tracker qfn-pool-drafter-gdn-replay-1124."
+  },
+  {
+   "box": "odie",
+   "model": "fnx",
+   "lever": "SYCL port of llama.cpp PR 31669 (GDN replay in speculative verify) for llama.cpp MTP on the B70s",
+   "class": "memory-tier",
+   "verdict": "open",
+   "src": "lab notes (an agent, another agent 2026-11-24 18:40Z: llama.cpp PR 31669 derivation, derive-only); https://github.com/ggml-org/llama.cpp/pull/31669",
+   "before": null,
+   "after": null,
+   "note": "FORECAST 11-24 of size only: ~150-220 lines over 3 files (ggml-sycl has gated_delta_net.{hpp,cpp}; PR backends CUDA +216, OpenCL +153, Vulkan +103), ~2-4 h + test-backend-ops. The memory it frees a slot is not derived yet: that is the first gate. Path tracker qfn-llamacpp-sycl-gdn-replay-1124."
+  },
+  {
+   "box": "snoopy",
+   "model": "orn35",
+   "lever": "own DFlash drafter: the stock Ornith DFlash drafter finetuned on 100k on-policy tokens (Colab L4), vLLM 0.34 on the 3090 Ti, K=8",
+   "class": "compute-slow-path",
+   "verdict": "open",
+   "src": "b70-rig/bench/results/ornith-dflash-pilot-2026-11-24/README.md",
+   "before": null,
+   "after": null,
+   "note": "MEASURED 11-24: +0.035 tok/step at T=0 N=1 (stock 3.460 -> 3.495, frozen arm; best arm +0.17 at T=0.6 N=8) against the +0.30 scale-up bar, ~0.04 noise; FP8 transport gap 0.012 %; 8/8 tool calls every cell. CONFIG-SUSPECT, the dose (~20 optimizer steps an epoch): next a 1-2M-token run on snoopy. Path tracker orn35-dflash-drafter-pilot-1124."
+  },
+  {
+   "box": "snoopy",
+   "model": "orn35",
+   "lever": "DFlash K=8 speculation vs none on the 24 GB 3090 Ti (vLLM 0.34, int4 Ornith)",
+   "class": "memory-tier",
+   "verdict": "measured",
+   "src": "b70-rig/bench/results/ornith-dflash-pilot-2026-11-24/README.md",
+   "before": null,
+   "after": null,
+   "note": "MEASURED 11-24: the KV pool falls 65,536 -> 4,312 tokens (vLLM keeps 1+K GDN states a request and pads attention pages to 1,152), so one request runs at a time: N=8 308 tok/s with DFlash vs 733 without (TTFT p50 11.9 vs 0.08 s); N=1 306 vs 186 (1.65x). Cure candidates: GDN replay (PR 31669 class) or a lower K; the gateway on this card serves without speculation."
   }
  ],
  "about_next": "next: the planned next step per box and model (box-booking reads it into the box map as next_step / next_lever): step = what runs next, ref = its ledger row, blocker = what stops the lane today when no quality-gate FAIL says it. One entry per box and model; replace it when the step changes.",

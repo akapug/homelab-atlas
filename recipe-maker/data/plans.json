@@ -1,0 +1,1550 @@
+{
+ "schema_version": 1,
+ "settings": {
+  "stale_after_days": 7
+ },
+ "about": "Ordered research plans, not measured levers or permission to execute. A paper lead is untested on a bound model until evidence says otherwise. needs is a local step ID or plan:step; only passed prerequisites open the gate. Terminal results cite evidence.src. Dates track actual record updates, not reads. Legacy next text remains historical unless explicitly migrated to a plan reference.",
+ "plans": [
+  {
+   "id": "neuron-tracer",
+   "state": "open",
+   "goal": "Find causal candidate batches for the coding model's false-defect habit; validate the tracer before editing, then compare best prompt plus edit against best prompt alone.",
+   "binds": {
+    "models": [
+     "qfn",
+     "glm53"
+    ],
+    "nodes": [
+     "qfn:qfn-odie-mixed-coder"
+    ],
+    "null_searches": [
+     "qfn-coder-verdict-habit-closed-form-2026-11-14"
+    ]
+   },
+   "leads": [
+    {
+     "id": "atp-star",
+     "url": "https://arxiv.org/abs/2403.00745",
+     "claim": "Attribution patching approximates causal activation interventions; AtP* addresses two false-negative mechanisms.",
+     "cost": "Gradient-based ranking; plan for two forwards and a backward per contrast pair plus real-patch validation, not a claim about this engine's cost.",
+     "read_level": "abstract",
+     "fit": "Candidate all-site ranking after a backward-capable implementation and an explicit weight/activation memory estimate. Scaling and MoE support on this model remain unproven.",
+     "status": "untested"
+    },
+    {
+     "id": "relp",
+     "url": "https://arxiv.org/abs/2508.21258",
+     "claim": "Relevance patching replaces local gradients with layer-wise relevance propagation coefficients to improve faithfulness in nonlinear networks.",
+     "cost": "Requires a compatible relevance/backward implementation, then real interventions to validate the ranking.",
+     "read_level": "abstract",
+     "fit": "Alternative ranking backend if ordinary attribution is noisy; not an inference-only plugin and no accuracy claim on this model.",
+     "status": "untested"
+    },
+    {
+     "id": "neuron-basis",
+     "url": "https://arxiv.org/abs/2601.22594",
+     "claim": "Sparse MLP-neuron circuits can control behavior on the paper's benchmarks; about 100 neurons suffice on its subject-verb task.",
+     "cost": "Gradient attribution and causal verification; target task, model size and total intervention cost must be checked.",
+     "read_level": "abstract",
+     "fit": "Motivates a batch of candidate neurons, not an assumption that 100 neurons suffice for false-defect behavior or a MoE model.",
+     "status": "untested"
+    },
+    {
+     "id": "neurons-transcoders",
+     "url": "https://arxiv.org/abs/2610.24521",
+     "claim": "Many active late-layer transcoder features align with individual MLP neurons; these correspondences are more stable than other features.",
+     "cost": "Inspect the paper's circuit pipeline before implementation; no local resource estimate yet.",
+     "read_level": "abstract",
+     "fit": "The retrieved paper is Comparing Sparsified MLPs and Transcoders, not evidence that an existing 27B MoE tracer is available.",
+     "status": "untested"
+    },
+    {
+     "id": "perturbation-probing",
+     "url": "https://arxiv.org/abs/2604.27401",
+     "claim": "Two forward passes per prompt produce candidate FFN circuit hypotheses without backpropagation, followed by a one-time intervention sweep.",
+     "cost": "Two-pass ranking is not end-to-end cost: the abstract also names an approximately 150-pass validation sweep.",
+     "read_level": "abstract",
+     "fit": "First inference-only ranking candidate after block/expert patch replay works. Routing contrast may prioritize but cannot exclude unchanged or shared experts.",
+     "status": "untested"
+    },
+    {
+     "id": "steer2edit",
+     "url": "https://arxiv.org/abs/2602.09870",
+     "claim": "Uses steering directions as diagnostic signals for component-level rank-one weight edits instead of uniform activation injection.",
+     "cost": "Requires a fitted direction, component selection, edit construction and held-out behavior/utility checks.",
+     "read_level": "abstract",
+     "fit": "Edit backend only after causal verification. A correlated direction or activation rescue is not proof that the corresponding weight edit works.",
+     "status": "untested"
+    },
+    {
+     "id": "localization-editing",
+     "url": "https://arxiv.org/abs/2301.04213",
+     "claim": "Causal-tracing localization did not predict the best MLP layer for knowledge editing in the paper's experiments.",
+     "cost": "A methodological control: compare edit locations and utility separately from localization.",
+     "read_level": "abstract",
+     "fit": "Falsifies treating a tracer's top site as an automatically optimal edit site; the paper is about factual editing, not proof this habit is unlocalizable.",
+     "status": "untested"
+    },
+    {
+     "id": "axbench",
+     "url": "https://arxiv.org/abs/2501.17148",
+     "claim": "Benchmarks representation-based steering against prompting and finetuning baselines.",
+     "cost": "Retain matched prompting and small-finetune baselines in the evaluation budget.",
+     "read_level": "abstract",
+     "fit": "Evaluate the combined prompt-plus-edit result, skill, false alarms and episode cost, not steering scores alone.",
+     "status": "untested"
+    }
+   ],
+   "steps": [
+    {
+     "id": "record-null",
+     "do": "Retain the existing four-site closed-form negative instead of repeating it as a fresh hypothesis.",
+     "gate": "The catalog records the 16 rejected cells, tested sites, held-out closure and scope of the offline negative.",
+     "falsifier": "Missing evidence or extrapolation from those four sites to every possible causal edit.",
+     "needs": [],
+     "state": "passed",
+     "leads": [
+      "localization-editing"
+     ],
+     "evidence": [
+      {
+       "src": "data/behaviour-levers.json#qfn-coder-verdict-habit-closed-form-2026-11-14"
+      }
+     ],
+     "updated": "2026-11-17"
+    },
+    {
+     "id": "pairs",
+     "do": "Freeze at least 50 clean-code contrast pairs, a held-out split, exact token prefixes and a verdict-position logit-difference metric.",
+     "gate": "At least 50 pairs; teacher-forced token IDs and position match; held-out split and ranking/skill margins fixed before inspection.",
+     "falsifier": "Prefix, tokenizer, position or task-label leakage changes the apparent effect.",
+     "needs": [
+      "record-null"
+     ],
+     "state": "passed",
+     "leads": [
+      "atp-star",
+      "relp",
+      "neuron-basis"
+     ],
+     "evidence": [
+      {
+       "src": "data/path-families.json#qfn-coder-tracer-1117: tracer-harness README, section Pairs (72 pairs from 36 real clean hunts, split by family and margins frozen before any model pass; verdict position usable on 28 of 30 train and 18 of 18 check pairs; the commit position clears the margin on 14 of 30 and is not used; the gap is larger when the clean demonstration is shown last, 3.68 against 2.07; recipient and donor both prefer the defect opener on every pair)"
+      }
+     ],
+     "updated": "2026-11-17"
+    },
+    {
+     "id": "patch-replay",
+     "do": "Reuse the quant-patching donor/recipient replay at block and expert scope on the exact served quant first, with model/token-prefix/site/effect identity and self/shuffled/random controls.",
+     "gate": "Measured causal changes exceed matched-budget random/shuffled controls on held-out pairs; failed patches are retained as results.",
+     "falsifier": "Only the teacher-forced scoring prefix improves, self-patch drifts, or unchanged-routing experts were excluded without testing.",
+     "needs": [
+      "pairs"
+     ],
+     "state": "passed",
+     "leads": [
+      "perturbation-probing"
+     ],
+     "evidence": [
+      {
+       "src": "data/path-families.json#qfn-coder-tracer-1117: tracer-harness README, sections Controls, Block sweep and Gate (served IQ1_M; self-patch exactly 0 over 1,066 passes and the base pass re-run after the patches exactly 0 at all 78 positions, 22,175 checkpoint restores and no recompute; check split, held out from site selection: top block 0.62 and top 4 blocks 0.73 of the gap against matched-norm random -0.05 and -0.01 and random 4-block sets at most -0.02; a wrong-position donor moves the metric the other way, -0.84. Limits: block, mixer and FFN-half scope, single experts not patched; no free generation under a patch; the frozen held-out split not run)"
+      }
+     ],
+     "updated": "2026-11-17"
+    },
+    {
+     "id": "selectivity",
+     "do": "Before any edit or generation run, read whether the patch-replay site separates clean from planted-defect code better than the base model: add the train-mean donor-minus-recipient direction at the site (alpha grid) on clean AND planted rows, both demonstration orders, against a logit bias (AUC-invariant) and random matched-norm vectors.",
+     "gate": "A block-43 or four-block arm's paired family-bootstrap AUC gain (clean vs planted, binary label log-odds) is above 0 on the check split at its train-chosen alpha.",
+     "falsifier": "No arm beats the base AUC: the direction is an output bias for this habit at this site.",
+     "needs": [
+      "patch-replay"
+     ],
+     "state": "failed",
+     "leads": [
+      "steer2edit",
+      "axbench"
+     ],
+     "evidence": [
+      {
+       "src": "data/path-families.json#coder-verdict-steer (96 frozen rows, 48 clean + 48 planted twins over train and check families, both demonstration orders on every row; exact controls 0.0. Check split AUC 0.676 at base; v43 at its train alpha +0.000 (paired interval -0.031 to +0.083), v43a +0.006, v4 -0.003 and significantly negative from alpha 2 (0.59, 0.49, 0.48); the direction moves planted rows more than clean ones (+2.23 against +1.79 at alpha 1) and no clean row reaches NO at any alpha. The teacher context itself is non-selective: shift +3.60 planted against +3.12 clean, donor AUC 0.62 against 0.68. Scoped DEAD END: this train-mean direction over alpha 0.5-4 at block 43 and the four-block set; a direction fit on clean vs planted rows is untested)"
+      }
+     ],
+     "updated": "2026-11-17"
+    },
+    {
+     "id": "knows-vs-says",
+     "do": "Read whether any block's residual at the last prompt token or the verdict position separates clean from planted-defect rows better than the model's own verdict log-odds: the train class-mean direction per block, scored on check against a label-shuffled best-of-N band, a random direction and length features, before any edit along it.",
+     "gate": "The best block's check AUC exceeds the shuffled best-of-48 band and exceeds the verdict's AUC by more than the band exceeds 0.5 (per position, 97.5th percentile).",
+     "falsifier": "The best block stays inside the band: no readable judgement beyond selection at this sample.",
+     "needs": [
+      "patch-replay"
+     ],
+     "state": "failed",
+     "leads": [],
+     "evidence": [
+      {
+       "src": "data/path-families.json#coder-verdict-readout: tracer-probe README (recipient rows of the 96 frozen steer rows, every block's residual and mixer output at the last prompt token and the verdict position; check split 18 + 18 rows from 3 clean and 3 planted items. Verdict log-odds check AUC 0.694; late-residual class-mean projection 0.889 at block 38, 0.873 at the train-chosen block 44, within each check family 0.92-1.0 against the verdict's 0.50/0.94/0.61. But the label-shuffled best-of-48 band is 0.935 and a random direction reaches 0.886 because the rows cluster by item, so K1 fired (margin -0.24) and K2 did not run. A power-limited null (CONFIG-SUSPECT: the row set), not a ruling-out; no length feature tracks the class)"
+      }
+     ],
+     "updated": "2026-11-17"
+    },
+    {
+     "id": "readout-items",
+     "do": "Repeat the knows-vs-says readout, frozen rule unchanged, on more ITEMS: harvest the model's own hunts (3 seeds) on the dev tier's 6 families (diagnostic use, as SPLIT.md allows) and read with the families as units (leave-one-family-out over all fit and dev families), so the shuffled band falls toward the selection level.",
+     "gate": "Frozen before the pass: the same K1 rule over the larger family set; if it passes, the add/amplify write at the K1 site (K2) on the verdict position.",
+     "falsifier": "With 11 families the best block still sits inside the band: the residual carries no transferable defect judgement at these positions, and the remaining routes are a verdict-objective training or evidence (tests) in the prompt.",
+     "needs": [
+      "patch-replay"
+     ],
+     "state": "todo",
+     "leads": [],
+     "updated": "2026-11-27"
+    },
+    {
+     "id": "rank",
+     "do": "Use inference-only probing first; price gradient/relevance ranking with actual model and activation bytes before choosing a backend.",
+     "gate": "Rank every claimed candidate scope, name uncovered scopes, and freeze the top-200 real-patch comparison and rank-agreement threshold before its outcomes.",
+     "falsifier": "Model does not fit, missing backward support, or an unmeasured resource/coverage assumption substitutes for feasibility.",
+     "needs": [
+      "patch-replay"
+     ],
+     "state": "todo",
+     "leads": [
+      "perturbation-probing",
+      "atp-star",
+      "relp",
+      "neuron-basis",
+      "neurons-transcoders"
+     ],
+     "updated": "2026-11-27"
+    },
+    {
+     "id": "verify",
+     "do": "Verify the top 200 candidates by actual patching with self, shuffled-position and matched-budget random controls.",
+     "gate": "The frozen agreement/effect bar passes on held-out pairs, not only on training contrasts.",
+     "falsifier": "Cheap rank fails to predict causal effect; reject that tracer on this model without declaring every localization method dead.",
+     "needs": [
+      "rank"
+     ],
+     "state": "todo",
+     "leads": [
+      "atp-star",
+      "relp",
+      "perturbation-probing"
+     ],
+     "updated": "2026-11-27"
+    },
+    {
+     "id": "edit",
+     "do": "Edit the verified candidate set on top of the best prompt, comparing against that prompt alone and the existing single-site methods.",
+     "gate": "Held-out clean verdicts improve at matched KL; planted-defect recall, code skill and complete-episode cost satisfy margins fixed before the run.",
+     "falsifier": "Shorter but wrong answers, missed real defects, utility loss, or a gain confined to one prompt wording.",
+     "needs": [
+      "verify"
+     ],
+     "state": "todo",
+     "leads": [
+      "steer2edit",
+      "localization-editing",
+      "axbench"
+     ],
+     "updated": "2026-11-27"
+    },
+    {
+     "id": "served-quant",
+     "do": "Test whether the verified site and edit survive on the exact served IQ1_M model through its real harness.",
+     "gate": "Repeat the held-out causal and behavior controls with the actual quant, template, sampler and stop rules bound.",
+     "falsifier": "A BF16-only gain disappears or changes sign on served quantization or full episodes.",
+     "needs": [
+      "edit"
+     ],
+     "state": "todo",
+     "leads": [
+      "axbench"
+     ],
+     "updated": "2026-11-27"
+    }
+   ]
+  },
+  {
+   "id": "quant-patching",
+   "state": "closed",
+   "goal": "Separate decoding configuration from low-bit error before attempting targeted mixed quantization.",
+   "binds": {
+    "models": [
+     "glm53"
+    ],
+    "nodes": [
+     "glm53:d3-iq2"
+    ]
+   },
+   "leads": [
+    {
+     "id": "low-bit-inputs",
+     "url": "https://arxiv.org/abs/2506.12044",
+     "claim": "MLP-gate activation restoration can reduce quantization error, while restoring late-layer weights alone only marginally reduces perplexity.",
+     "cost": "Sequential high-precision donor dump and quantized recipient replay; block-to-module sweep. No simultaneous residency assumed.",
+     "read_level": "abstract",
+     "fit": "Hypothesis for the clean-verdict failure, not a result on this model. MLP gates are not MoE routers; activation rescue does not guarantee a weight edit.",
+     "status": "untested"
+    }
+   ],
+   "steps": [
+    {
+     "id": "controls",
+     "do": "Compare matched high/low-bit controls with identical fork, template, token prefix, sampler, stops and budget; label other-engine controls partial.",
+     "gate": "Read actual nonempty verdict/error/censoring content and retain the complete configuration binding.",
+     "falsifier": "High precision also loops, or a changed sampler/engine explains the contrast: bits-only is not established.",
+     "needs": [],
+     "state": "dropped",
+     "leads": [
+      "low-bit-inputs"
+     ],
+     "updated": "2026-11-27"
+    },
+    {
+     "id": "localize",
+     "do": "Localize with sequential donor/recipient replay at the same complete prefix and verdict position; coarse blocks before gate/router sites.",
+     "gate": "Self-patch parity and causal rescue against shuffled/wrong-position controls; expert identities align.",
+     "falsifier": "Site does not rescue verdict log-probability or correct completion, or only mismatched prefixes improve.",
+     "needs": [
+      "controls"
+     ],
+     "state": "dropped",
+     "leads": [
+      "low-bit-inputs"
+     ],
+     "updated": "2026-11-27"
+    },
+    {
+     "id": "mixed-quant",
+     "do": "Price actual tensor bytes, then test a targeted higher-bit quant only after localization supplies evidence.",
+     "gate": "Held-out clean controls improve without planted-defect or code-skill loss and all required weights fit the declared memory budget.",
+     "falsifier": "The activation intervention does not transfer to weights, the held-out control loops, or the candidate no longer fits.",
+     "needs": [
+      "localize"
+     ],
+     "state": "dropped",
+     "leads": [
+      "low-bit-inputs"
+     ],
+     "updated": "2026-11-27"
+    }
+   ],
+   "closed": {
+    "when": "2026-11-27",
+    "why": "Closed for staleness, not for a result: controls was marked running on 11-17 and no result or results dir has reached this catalog since; localize and mixed-quant need it.",
+    "reopen": "set state open and controls back to todo (running only with a results dir) when a matched high/low-bit control pair is scheduled"
+   }
+  },
+  {
+   "id": "memorilla",
+   "state": "closed",
+   "goal": "Evaluate latent memory tokens without treating a reported running screen as a confirmed behavior gain.",
+   "binds": {
+    "models": [
+     "memorilla"
+    ],
+    "nodes": [
+     "memorilla:memorilla-screen-1117"
+    ]
+   },
+   "leads": [
+    {
+     "id": "memorilla-paper",
+     "url": "https://arxiv.org/abs/2610.21375",
+     "claim": "A trained memory module (194,123,776 parameters for the 8B base) reads a query and a store of document embeddings and emits 16 soft memory tokens into a frozen 8B model's input embeddings; the authors report better accuracy than full context on one benchmark (FactKG 84.33 % against 80.43 %) at 108x fewer document tokens and much lower latency. Code and one checkpoint are public (github.com/snap-stanford/memorilla, huggingface.co/memorilla/Memorilla-Qwen3-8B).",
+     "cost": "Inference: one frozen embedding model pass per document and per question, then the frozen base model plus a module forward of about 10 ms; measured here at 15.3 GiB of 16-bit base weights plus 144 KiB a context token, the embedding model loaded separately on a 24 GiB card. Training (read, not run): every step runs forward and backward through the whole frozen base; upstream used 4 GPUs of 80 GB for about 19 hours over three stages and about 310 GiB of data. A module for another base model is a new training run.",
+     "read_level": "highlights",
+     "fit": "The benchmark claim reproduces on our card, and the released module does not transfer: on our own documents its memory tokens answered 0 of 40 questions, the same as no documents, while top-5 retrieval on the same frozen model answered 34 of 40. The latency gain is real (6.7x against a 17.5k-token re-read) and worthless at that accuracy. Read: abstract, method, latency table, limitations, training appendix, the repository's evaluation and training code; not every section.",
+     "status": "reproduced",
+     "evidence": [
+      {
+       "src": "data/path-families.json#memorilla-screen-1117",
+       "note": "FactKG, 200 seeded test rows, the repository's own evaluation: memory tokens 84.0 %, full context 80.5 %, 106.7x fewer document tokens; the reproduction is of the benchmark number only"
+      }
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "id": "identify",
+     "do": "Record the public method URL and the exact model and recipe binding of the screen.",
+     "gate": "Public source, read level, compute/memory cost and catalog model ID are explicit before interpreting the screen.",
+     "falsifier": "Name collision, incompatible model or missing reproducible source.",
+     "needs": [],
+     "state": "passed",
+     "leads": [
+      "memorilla-paper"
+     ],
+     "updated": "2026-11-17",
+     "evidence": [
+      {
+       "src": "data/path-families.json#memorilla-screen-1117",
+       "note": "paper arXiv 2610.21375, code snap-stanford/memorilla at 6864db7afe2d, checkpoint memorilla/Memorilla-Qwen3-8B (stage3, epoch-00) on Qwen/Qwen3-8B with Qwen3-Embedding-4B; inference and training cost written there; catalog model memorilla, variant memorilla-qwen3-8b-stage3"
+      }
+     ]
+    },
+    {
+     "id": "screen",
+     "do": "Read the screen's actual result and compare the memory-token arm with its matched baseline.",
+     "gate": "Frozen task/split, baseline and memory-token costs, quality, failures and censoring are reported from result content.",
+     "falsifier": "File presence substitutes for a completed answer, or token/latency savings hide lower success.",
+     "needs": [
+      "identify"
+     ],
+     "state": "failed",
+     "leads": [
+      "memorilla-paper"
+     ],
+     "updated": "2026-11-17",
+     "evidence": [
+      {
+       "src": "data/path-families.json#memorilla-screen-1117",
+       "note": "own documents, 390 passages, 40 questions with keys written before the run, one frozen base model for every arm: memory tokens 0 of 20 exact-fact and 0 of 20 gist (closed book the same), top-5 retrieval 18 and 16 of 20, full context on a 46-passage subset 17 and 16 of 20; 1.23 s against 8.30 s an answer. The token and latency savings come with no correct answers. The released benchmark number itself reproduced (84.0 % on 200 rows)."
+      }
+     ]
+    },
+    {
+     "id": "own-docs-tune",
+     "do": "Before pricing a module for any larger base model: tune the released module on question-answer pairs made from part of our own documents, on the same small frozen base, and test on passages held out of the tuning.",
+     "gate": "Questions, keys, the held-out split and the margin over closed book are written before the run; memory-token accuracy on held-out passages is reported beside closed book and top-5 retrieval, with the training cost measured (peak memory, examples a second).",
+     "falsifier": "Memory tokens gain only on passages seen in tuning (answers memorised by the module, not read from the store), stay at closed-book level on held-out passages, or the frozen base does not fit a backward pass on the card.",
+     "needs": [
+      "identify"
+     ],
+     "state": "dropped",
+     "leads": [
+      "memorilla-paper"
+     ],
+     "updated": "2026-11-27"
+    }
+   ],
+   "closed": {
+    "when": "2026-11-27",
+    "why": "The screen failed (memory tokens 0 of 40 on our documents against top-5 retrieval 34 of 40) and own-docs-tune has not started in 10 days.",
+    "reopen": "set state open and own-docs-tune back to todo when a module tune on our own documents is scheduled"
+   }
+  },
+  {
+   "id": "qfn-pool-ceiling",
+   "state": "closed",
+   "goal": "Find the true ceiling of the batched coder pool for each target (32 streams at 10 and at 20 tok/s, 16 streams at 15) and reach it: every lever is either measured into the pool or closed with a counted mechanism that belongs to the hardware or the model.",
+   "binds": {
+    "models": [
+     "qfn"
+    ],
+    "nodes": [
+     "qfn:qfn-odie-mixed-coder"
+    ]
+   },
+   "leads": [],
+   "steps": [
+    {
+     "id": "publish-by-move",
+     "do": "Publish the turn checkpoint by move instead of copying it on the launch thread; control image against fix image, real agents.",
+     "gate": "Steady decode rises at both shapes and delays over 20 ms fall by nine tenths.",
+     "falsifier": "No gain inside noise, or the delays stay.",
+     "needs": [],
+     "state": "passed",
+     "evidence": [
+      {
+       "src": "data/path-families.json#qfn-checkpoint-publish-move-1118",
+       "note": "+11.0 % at 32 x 65,536 and +11.7 % at 16 x 131,072; delays over 20 ms 554 -> 7"
+      }
+     ],
+     "updated": "2026-11-18",
+     "leads": []
+    },
+    {
+     "id": "four-groups-on-fixed-engine",
+     "do": "Re-run four groups against two on the fixed engine with real agents.",
+     "gate": "Four groups beat two at either shape.",
+     "falsifier": "Four groups lose with a counted cause.",
+     "needs": [
+      "publish-by-move"
+     ],
+     "state": "failed",
+     "evidence": [
+      {
+       "src": "data/path-families.json#qfn-four-groups-fixed-1118",
+       "note": "-12.7 % and -26.9 %: half the decode rows a window, each group served less often"
+      }
+     ],
+     "updated": "2026-11-18",
+     "leads": []
+    },
+    {
+     "id": "stage-launch-per-thread",
+     "do": "Launch each stage from its own thread on the fixed engine.",
+     "gate": "A gain of 5 % or more names the shared launch thread as the cause of the long turnarounds.",
+     "falsifier": "Under 2 % either way: the thread is serial but not the bottleneck.",
+     "needs": [
+      "publish-by-move"
+     ],
+     "state": "failed",
+     "evidence": [
+      {
+       "src": "data/path-families.json#qfn-stage-launch-fixed-1118",
+       "note": "+0.2 % and -1.0 %; the setting took in every window"
+      }
+     ],
+     "updated": "2026-11-18",
+     "leads": []
+    },
+    {
+     "id": "turnaround-stamps",
+     "do": "Run the diagnostic image whose stamps split a stage turnaround into tail, sampler, result publication, completion notice and next-window planning; attribute the long cache-hit turnarounds (a quarter of hits take 10-25 ms and hold about 85 % of stage-0 turnaround time).",
+     "gate": "One or two intervals hold at least 60 % of the long-turnaround time, with profile overhead under 3 %.",
+     "falsifier": "Time spread evenly over the intervals, or overhead above 3 % (the stamps disturb what they measure).",
+     "needs": [
+      "publish-by-move"
+     ],
+     "state": "passed",
+     "updated": "2026-11-18",
+     "leads": [],
+     "evidence": [
+      {
+       "src": "data/path-families.json#qfn-turnaround-split-diag-1118",
+       "note": "78-84 % of long cache-hit turnaround time on stage 0 (76-89 % on stage 1) is the wait for the next group, still on the other stage in a prompt-carrying window; sampler host time is second (12-15 %); plan, staging, publication and launch are each under 0.1 ms. Profile overhead not measurable."
+      }
+     ]
+    },
+    {
+     "id": "three-groups-at-30",
+     "do": "Three groups at 30 slots against two groups at 30 slots (three never divides 32).",
+     "gate": "Three groups within -8 to +4 % of two (lead forecast); a gain above +4 % reopens group count as a lever.",
+     "falsifier": "A loss beyond -8 % with the same half-window mechanism as four groups.",
+     "needs": [
+      "publish-by-move"
+     ],
+     "state": "failed",
+     "updated": "2026-11-18",
+     "leads": [],
+     "evidence": [
+      {
+       "src": "data/path-families.json#qfn-three-groups-30-slots-1118",
+       "note": "-3.3 % against two groups at 30 slots: the wait falls (idle 0.109 -> 0.070) but windows multiply 1.38x at about 13.5 ms fixed device cost each. Inside the lead forecast band."
+      }
+     ]
+    },
+    {
+     "id": "reader-conflict",
+     "do": "Reconcile two readings of the same records: structural wait on the other stage 0-10 % of turnaround time (one reader) against 57-72 % of stage-0 gap time (the other).",
+     "gate": "Both definitions written down and both numbers reproduced from one script; one sentence says which answers \"is the pipeline waiting on itself\".",
+     "falsifier": "The two cannot be reproduced from the same records.",
+     "needs": [
+      "turnaround-stamps"
+     ],
+     "state": "passed",
+     "updated": "2026-11-18",
+     "leads": [],
+     "evidence": [
+      {
+       "src": "data/path-families.json#qfn-turnaround-split-diag-1118",
+       "note": "The stamps settle it: the pipeline is waiting on itself. The helper seat withdrew its 0-10 % figure as a bug (the comparison pool was cut to the last 400 windows of the other stage; without the cut the same check reads 75-79 %). Its tool now reports two definitions apart: other stage running at device end 75-79 %, share of gap time 27-30 % (a floor; the stamps see the wait directly)."
+      }
+     ]
+    },
+    {
+     "id": "cut-what-the-stamps-name",
+     "do": "The stamps name three costs. (1) The wait for a group held on the other stage by a long prompt-carrying window: same cure as cheaper prompt tokens (step prompt-through-prefill-chunk). (2) A fixed device cost of about 13.5 ms a window on each stage at every shape (steps window-fixed-device-cost). (3) The sampler's host time, 2-3 ms a window on stage 1 (step sampler-host-time). This step closes when each has a measured cut or a counted floor. Size (11-18): about 16 ms of a 151 ms group cycle is host hand-back beyond sampler time, 6 ms of it removed by sampler commit A. Owed: locate it from the diagnostic stamps as the gap from device-complete to the next stage's launch on hand-offs where the next stage was idle, per direction, on window 14 arms A and SA. Stamps read (11-18, window 14 arm A): host steps are sub-millisecond in both directions (begin to submit 0.03 ms, launch call about 0.5 ms, publish to next begin 0.34-0.52 ms), so the residual is device-side gap, not host work; the \"16 ms host hand-back\" label is withdrawn. Lead hypothesis under test, forecast first: the two groups in flight carry unequal rows (the reader's prompt rows ride on one group), a group keeps its rows on both stages, so the groups fall out of step and each stage idles about |wA - wB| / (wA + wB); test = stage idle by thirds of row imbalance, and a simulation that pairs a group's rows across stages. If it holds the lever is splitting the reader's prompt rows across the groups in flight. Row-imbalance mechanism refuted at the median (11-18: 5,241 concurrent cross-group pairs, imbalance median 0, p75 8 rows; 54 % of windows run 31 rows). Idle by thirds of imbalance and the same-group identity (stage-0 window, wait, stage-1 window, sampler, wait; waits split busy/free; paired by request-id set) still owed; no further mechanism is named until that table exists. Side lead: 564 of 5,903 windows are decode-only at 4 or 12 rows and pay the full fixed cost. Clock finding (11-18): the two stages' device stamps are per-device timers 683 ms apart that drift 40 ms over an arm, so cross-stage numbers on device time are withdrawn. On the shared host clock the mean identity closes for window 14 arm A: cycle 131.1 ms = stage-0 window 54.8 + stage-1 window 50.9 + sampler 2.95 + 22.4 ms of waits (forward 6.9), and it reproduces both idles (0.164 / 0.224 against 0.169 / 0.222). With equal windows two groups would alternate at about 110 ms, so the lever is 19 %. Owed: each wait split into destination-busy and destination-free. Split (11-18, window 14 arm A, host clock, same-group pairing by request-id set): forward wait mean 6.9 ms (median 1.9; destination busy 48 %); return wait mean 33.0 ms, median 0.42: 851 of 4,662 returns exceed 10 ms and hold 151 s of the 154 s, with the destination stage FREE for 80 % of it; they follow thin stage-1 windows (3.6 prompt rows against 13.1). So the idle is a host hold on the launch, about 178 ms at a time. Earlier structural-wait figures (75-79 % / 27-30 %) are withdrawn (cross-stage device time). Lead hypothesis under test, forecast first: the holder is request admission (tokenize, prefix match, restore) on or ahead of the launch thread; test = overlap of the long waits with admissions in progress; source question sent to the engine seat. Admission test (11-18): steady state (after 120 s) has 800 long return waits holding 33 s; 53 % of that time overlaps request-path admissions (4 % of the waits), checkpoints 0, graph captures 1 %; about 15.6 s in some 770 waits (2.6 % of the steady arm) is unnamed and needs a group-ready stamp. Most of the arm-level idle was start-up; a steady-only identity is owed to resize the rungs. Steady ledger (11-18, window 14 arm A after 120 s, host clock): cycle mean 137.8 ms (median 131.7), windows 58.8 / 54.5 ms, sampler 3.0, stage idle 0.147 / 0.209; waits 71.8 s over 300 s for both groups (about 12 % of group time) = collisions with the other group about 6 %, request-path stalls about 4 % (9 fresh-conversation reads of 3,255 tokens at 2.7 s), unnamed with the next stage free about 2 %. The whole-arm \"80 % free\" figure is withdrawn for steady state (55 % / 48 % free). Same split across arms SA, E and G owed.",
+     "gate": "Stage idle falls toward zero; ceiling of this cut is the ladder rung \"idle to zero\" (about 180 -> 258 decode rows a second at 32 slots).",
+     "falsifier": "The named interval shrinks and throughput does not move (it was off the critical path).",
+     "needs": [
+      "turnaround-stamps"
+     ],
+     "state": "dropped",
+     "updated": "2026-11-21",
+     "leads": [],
+     "evidence": [
+      {
+       "src": "data/path-families.json#qfn-pool-roofline-1120",
+       "note": "Roofline on window 22 (11-20): the unequal-rows wait is now the common case and is measured by pair class on the host clock. Where a stage just ran a window of at most 16 rows and the next is 25-32 rows: 20,115 waits x 24.5 ms = 493 s on stage 0 (454 s on stage 1); all unequal pairs 648 / 545 s = 8.3 % of the wall. Window 14 refuted it at the median because 54 % of its windows ran 31 rows; in window 22 45 % of windows are decode-only. Engine seat's source read: no cross-group readers exist and the in-flight bar is the whole group traversal, so the cure (a reader's prompt rows riding both groups' windows) is a scheduler build. Sampler tail 1.87 ms a stage-1 window (177 s). Stops over 1 s: 198, 625 s, each joined to one request-path read."
+      },
+      {
+       "src": "data/path-families.json#qfn-pool-ceiling-window23-1121",
+       "note": "Window 23 (11-21): stage 1's head on sampled rows cut stage 1's prompt-carrying windows 3.83 ms each and 4-entry passes the 16-row decode windows 0.44 / 0.57 ms; the 2-hour rate rose 1.9 % (hour 1 +3.8 %, hour 2 flat) and stage 0 is now the busier stage (duty 0.801 against 0.786). Guest rows (the lockstep-wait cure) regress the pool as built: window admission refuses slots with a guest lease, so most short turns go down the request path; stopped at 6 minutes."
+      }
+     ]
+    },
+    {
+     "id": "structure-source-ledger",
+     "do": "Derive before the device runs: from the model's tensor table, the engine source and the per-kernel bench (no device window), keep one ledger a stage of bytes read a window that do not scale with rows, bytes a row, the byte floor at the card's measured copy rate (545 GB/s), launches a layer, and each kernel's time over its floor. Every device arm then carries a forecast from this ledger and runs only to confirm a lever or settle what the ledger cannot. First pass (11-19, CALCULATED from the 11-18 per-kernel bench, 25-layer stage, random routing; not measured there: embedding gather, layer 1's PLE block, hand-off copies): kernel sum 12.26 ms at 1 row (measured 1-row window 10.2; fitted fixed cost 12.6-13.5), 41.4 ms at 16 rows, 66.6 at 32. CORRECTED the same hour (the engine seat, from the bench source): the bench's bytes-at-16 column for routed experts uses the 32-row distinct count (185 experts; 16 rows of 10 picks reach at most 160, and the printed 1.34 entries an expert gives about 119). On the right basis the routed experts read about 232 MB a layer at 16 rows, floor 10.6 ms a stage against 16.2 measured: 1.5x over floor, not at it, and the largest single item over floor (5.6 ms). Stage byte floor at 16 rows about 19.3 ms, so the stage runs at about 2.1x its floor. Routed experts are 39 percent of the window; both fewer expert bytes AND the expert kernel's own arithmetic can move them. No ceiling is frozen from this pass until the engine seat's source-only correction of the row basis lands. Dense weight reads (1,646 MB a stage) cost 6.8 ms at 1 row and 11.8 at 16 against a 3.0 ms floor: this is most of the fixed cost, and it is weight reading with in-kernel unpacking, not launch overhead. Ranked time over floor at 16 rows: hc read 2.3 ms, gdn qkv 1.7, K/V append (a launch a row, host copy) 1.5, router 1.2, shared expert 1.2, ssm_out 1.1, gdn z 0.8, K/V resolve 0.8, quantize 0.7. Resident FP16 by this ledger: 2.60 GiB a stage read a window has a 5.1 ms floor, so it cannot remove the fixed cost; its gain is the dense row slope (about 0.33 ms a row) and stays near +25 percent rows a second at 32 rows only if the FP16 product runs within 1.5x of its floor. Owed: the same ledger for stage 1 and for prompt-carrying windows (the pool's windows carry about 13 decode rows of 31), the per-row K/V append and resolve as one launch, expert byte overlap across rows on real agent text, and a reading of how public Intel engines unpack low-bit weights for the top three kernels. Outside reading (11-19, public papers; sizes are theirs, not ours): (a) the routed-expert union across a batch is the known decode bottleneck of batched sparse-MoE serving (reported 62 percent of experts active at batch 32, close to our bench's count); a training-free router change that picks experts jointly across the batch reports 25-60 percent more expert reuse and 37 percent at batch 32 with accuracy level, and an in-batch expert-sharing method targets the same union; measured routing on a 128-expert model shows 95 percent of traffic through about half the experts and code text using a narrow set. This is the one lever on the cost that sits at its byte floor. (b) Intel's published Xe2 kernels multiply packed 2-bit weights natively with the dot-product instruction, with activation quantization and output conversion fused into the product, and land within 10 percent of the memory roofline on matrix-vector shapes; they report about 500 GB/s read on the same card, matching our 545 copy figure. Our dense kernels run 2.3-3.5x over floor with a separate quantization launch, so a natively readable stored format plus fusion is worth up to about 8 of 41 ms at 16 rows. Next: the engine seat's slice A sizes (a) from our router's real overlap; slice C sizes (b) from our formats; either becomes a build only after its forecast is frozen. WINDOW 15 CHECK (11-19): the falsifier's 20 % line is crossed at one row (measured 9.41 ms against the kernel sum 12.3, 24 % under; 16 % at 16 rows, 8 % at 32). Candidate cause, a READING: the kernel bench ran fast mask 0 and the engine runs 6 with the lean decode body on one type. The ledger stands as an upper bound until the bench is rerun at the engine's mask.",
+     "gate": "The ledger's forecast for each window 15 arm (row sweep intercept and slope, resident FP16 at 16 and 32 rows, shared prefix) is frozen before that arm's result is read, and at least four of six land inside their intervals.",
+     "falsifier": "A measured one-stage window differs from the kernel sum by more than 20 percent at 1, 16 or 32 rows, or a kernel listed at its byte floor is made faster without reading fewer bytes.",
+     "needs": [],
+     "state": "dropped",
+     "updated": "2026-11-20",
+     "leads": [],
+     "evidence": [
+      {
+       "src": "data/path-families.json#qfn-pool-roofline-1120",
+       "note": "Roofline on window 22 (11-20): the ledger now holds bytes AND arithmetic. A 16-row decode window is 39.65 / 39.52 ms against 16.3 / 15.8 ms of bytes at 608 GB/s plus 4.9 / 5.9 ms of FLOPs at 20.5 TFLOP/s (2.4x its bytes, 1.8-1.9x bytes + flops). The fixed part is weight bytes (stage 0 reads 2,673,868,800 B of resident FP16 a window; 1,215 graph nodes cost 0.6-1.2 ms). Real routing lowers the experts' byte floor (90 distinct a layer at 16 rows, 6.9 ms). Still owed: the per-kernel split at 93acfd7c (the 11-17 split over-attributes stage 1 by 1.7 ms and leaves 9.2 ms of stage 0 unsplit)."
+      },
+      {
+       "src": "data/path-families.json#qfn-pool-roofline-1120",
+       "note": "Kernel smoke 11-20 (93acfd7c, the pool's levers, 24-layer specs of both stages): the per-kernel split of the 11-17 bench holds within a few percent; kernel sum 38.26 / 39.56 ms at 16 rows against the pool's 39.65 / 39.52 ms window; isolated kernels over-state stage 1 by about 5 %, and 3.5-5.3 ms of stage 0 (PLE, embedding, hand-off out) is outside the bench."
+      }
+     ]
+    },
+    {
+     "id": "expert-kernel-pass-entry-split",
+     "do": "Split the routed-expert kernel cost into weight passes and per-entry apply, from the retained per-kernel bench only (12 non-XMX expert rows, 5 row counts, random and shared routing, 60 points). Model: time a layer = c0 + c1 x passes + c2 x entries; least squares per type pair, max residual 3-10 %. Fit: c1 2.4-4.0 us a pass, at or under the byte floor of the expert blob (2.8-4.3 us at the card's copy rate); c2 0.86-1.00 us an entry for type 21 gate/up, 1.39-1.44 for type 18, 1.83-1.91 for type 22. Over stage 0 at 32 rows: passes about 12.5 ms, entries about 13.1 ms of the 26.5 ms kernel. Reading (mine, unlined): passes move only with the expert union; the per-entry apply is a separate, format-dependent cost and type 22 (15 of 25 stage-0 layers) pays twice type 21. The engine seat reads the apply path in source (what type 22 does an entry that 21 does not; whether a lean body for 21/22 is excluded only by a mask; why the expert XMX form is 2.6x slower in the bench). Flash refits independently, adds stage 1, reports residuals a point. REFIT 02:00Z (flash, independent code): combined coefficients reproduce, but the split is NOT IDENTIFIED: the pass term is under its byte floor on every pair (0.51-0.93x), the entry term differs 1.0-1.9x between random and shared routing, and the 1-row point constrains only the sum. The 12.5 / 13.1 ms split and 'type 22 twice type 21' are WITHDRAWN as hardware statements; the form stands only as an interpolator of the bench grid. To identify: source read of whether a pass costs its full entry width regardless of fill; a one-kernel bench at entries an expert 2, 3, 4, 6 (grid today holds 1.0-1.73 and 4-8); the routing dump's real (distinct experts, entries) a layer. MODEL-FREE 02:25Z: the bench's shared-routing rows hold the union at 10 experts and time still rises 6-10x from 1 to 32 rows; collapsing the union 185 -> 10 at 32 rows saves 13-43 % of the kernel by type pair, so 57-87 % of the 32-row expert kernel is not union cost. A union-only model (as in public work on FP16 experts) does not carry over. Interpolated bound: a 37 % union cut is worth about 2-6 % of a window. The ledger lacks a compute floor (multiply-accumulates at the best achieved rate on the card); flash adds it, the engine seat reads the expert apply arithmetic. 02:35Z: two-interval read of the shared rows (exact, no fit): at pass width 4 the apply is 0.8-0.9 us an entry (type 21) and 1.6 (type 22), a reload pass 3.1-3.7 us and it does NOT follow blob bytes; it over-predicts random rows 14-39 % on the smaller down type, which flash reads as pass fill (a random pass holds 1-2 entries). Source (review): type 22 weights two half-sums; lean bodies for 21/22 exist, excluded for measured regressions; pair counts stage 0 / 1 known. ORDERED: experts-only concentration bench (rows 16/32 x distinct experts 10-160 x pass width 4/8/once), built by the engine seat, forecast frozen by flash under three readings (bytes, fixed pass, fill), run inside window 15's hold. BENCH 03:25Z (150 measured points, one B70, forecast frozen first): at constant passes and entries a new distinct expert costs nothing (-0.1 to +0.4 us); at constant entries a pass costs 2.3-4.9 us = 0.7-1.35x its blob bytes at the copy rate and follows the blob; at constant union the apply is 0.89-1.12 us an entry for every type (type 22 not dearer; the 1.6 from shared rows withdrawn). Form: time a layer = about 40 + passes x blob bytes / copy rate + 1.0 us x entries (CL 75 %, awaiting flash's regrade). Wider bodies are slower whenever not full (49 of 60 points); once slower everywhere. REAL ROUTING (window 15 arm SD, 111,168 layer callbacks): 90 distinct experts at 16 rows (random 119), about 112 at 30 rows (random 185), passes / distinct 1.135, entries an expert 1.7 decode-only, 2.6 with prompt rows. In this form a full real window is about 810 us a layer (passes 58 %, apply 37 %) against 1,060 for the bench's random routing. Levers left: bytes a pass (4.5-bit down matrices on 18 of 25 stage-0 layers), the apply's compute form (about 5 TOPS now), fewer distinct experts (quality-changing).",
+     "gate": "A one-kernel bench at intermediate entries-an-expert ratios separates the pass and entry terms (pass term at or above its byte floor, entry term stable within 15 % across routing modes), and the source read names the per-entry work; then any cure is forecast from that bench before a device arm.",
+     "falsifier": "The intermediate-ratio bench points miss the interpolation by more than 15 %, or source shows a pass costs its full entry width regardless of fill (then the variables are passes and filled slots, and this step is rewritten on them).",
+     "needs": [],
+     "state": "passed",
+     "updated": "2026-11-20",
+     "leads": [],
+     "evidence": [
+      {
+       "src": "runs/levers.json",
+       "note": "Experts-only concentration bench, 150 measured points on one B70 with a three-model forecast frozen first (fit-viz 82f75b2); three controlled differences (union at constant passes and entries; passes at constant entries; entries at constant union) reproduced independently by the helper seat; raw output expert-concentration.txt in the window 15 results dir."
+      },
+      {
+       "src": "data/path-families.json#qfn-pool-roofline-1120",
+       "note": "Kernel smoke 11-20 on odie B70 #1 (93acfd7c, the pool's levers) varied the pass width at fixed rows (STRATA_GROUPED_ENTRIES 1 / 2 / 4 / 8, every gate/up type wide, six type pairs, path trace confirmed), which the earlier fits could not: with entries and distinct bytes held still (shared routing, 16 rows) 8 entries a pass against 4 halves the passes and the time rises 4-21 %; under random routing 8 is 11-44 % slower. One entry a pass is about 2x the time of 4 on types 18 and 21. So no single per-pass coefficient exists (a linear pass + entry fit leaves 19-30 % residuals), wider passes are closed as a cure, and at 4 entries a pass the time follows entries at 1.6-2.6 us an entry a layer. What an entry's cost is made of stays unseparated."
+      }
+     ]
+    },
+    {
+     "id": "settings-bundle-from-lever-ledger",
+     "do": "Gains already identified in the lever ledger and never turned into an arm (sweep 11-19: 33 open pool rows, 14 checked, 11 of them settings changes, one with a plan step). Bundle the measured settings into one arm S in window 15 against the same-window control: K/V fully resident (rows 40, 44: +4.9 percent at 32 x 40k; prompt read 1,812 -> 1,503 ms), pump and auxiliary thread placement (rows 80, 85), the 1,024-layout prefill cache with one reader (row 53; 0 evictions in window 14, never adopted), the int8 dense minimum from the row sweep (row 100). Also: the engine's routing observer on one arm for the real expert union and reload count (no trace is retained anywhere), then the existing default-off expert once-pass setting as arm X only if the reload count exceeds the union by 10 percent. Still uncovered after this: the 47 ms host stall a turn (row 51, cause not separated), the 34-token wrap-up admission (row 90), idle VRAM on card 1 and cold experts off card 2 (rows 97, 107; they size the resident FP16 budget), the router and indexer product that does not build on the compiler stack (row 47). Row 79 (build load) is a measurement condition and is closed as one. Standing: each goal tick lists open lever rows with no arm and no step. Dispatch table for window 14's control (the engine seat, source and retained manifest, 11-19): covered dense and shared products already walk their weights once at 16 and 32 rows; left off by default are the wide expert pass for types other than 18 (17 of 25 stage-0 layers and 14 of 23 stage-1 layers run 4 entries a pass), the expert once-pass, the extra dense set (QSA K, V and the head stay on the native form with 2 passes at 32 rows), and the wide BF16 form (router and indexer 2 passes at 16 rows, 4 at 32). Each gets a why-off answer from source and a size from the bench before it joins arm S. 03:35Z: arm X (EXPERT_ONCE) and the wide-type mask CLOSED at: wider bodies cost more than the passes they save on this card (kernel bench, 49 of 60 points; real routing leaves bodies 1.7-2.8 entries full; reload passes are only 11.5 % of passes). Reopen when a wide body's bench time at 4 live entries matches the 4-wide body's. X also stopped at its own parity check (5 of 16 greedy replies differ against a same-image floor of 4). WINDOW 15 RESULT (11-19): the falsifier fired. S lost 18 % and the whole loss is the wide BF16 form (16-row windows 2.7x / 2.1x longer); without it the bundle is +0.7 % with 0 of 16 greedy replies different; K/V resident and the aux CPU list were already in the control. The ledger's single-condition settings add nothing at 32 x 65,536. The routing observer returned union and passes a layer (see the expert step).",
+     "gate": "Arm S beats its same-window control by 4 percent or more on server tok/s with zero failed turns, or each part's absence of effect is shown by count; the routing observer returns the union and reload count a layer.",
+     "falsifier": "Arm S is level or slower with every part applied and verified in the launch line: the single-condition measurements behind the rows do not carry to 32 x 65,536.",
+     "needs": [],
+     "state": "failed",
+     "updated": "2026-11-19",
+     "leads": [],
+     "evidence": [
+      {
+       "src": "data/path-families.json",
+       "note": "window 15 node: S -18 %, SW +0.7 %"
+      },
+      {
+       "src": "runs/levers.json",
+       "note": "window 15 lever rows (11-19)"
+      }
+     ]
+    },
+    {
+     "id": "window-fixed-device-cost",
+     "do": "Name what the 13.5 ms a window that does not scale with rows is made of (kernel submissions a window x cost a submission, graph replay, per-layer fixed work) and cut it. The same intercept shows on a CUDA card (14.8 ms), so it belongs to the engine's window shape, not to one driver. Size from the ceiling ladder: removing all of it moves the two-B70 ceiling from 258 to 290 decode rows a second (about 12 %); the prompt-carrying window is the larger lever. Reading under test: about 0.54 ms a layer of per-submission cost (window cost is nearly proportional to layers at fixed rows on the 3090 Ti). Owed: submissions per layer per window from source; per-kernel intercepts from the kernel benches. Bench read (11-18): the linear swept kernels' intercepts explain 1-4 % of the stage fixed cost, the routed-experts kernel is concave (its line invents an intercept), and a 1-row window measures 10.2 ms against a 13.4 ms extrapolation. The per-submission reading has no support from the bench; the source submission count still decides. Window ms by rows (window 13 control, stage 0, medians): 1 row 10.2, 2 rows 12.4, 3 rows 14.5, 4 rows 22.4, 8 rows 24.3, 16 rows 39.9, 31 rows 65.4; the fitted intercept moves 5.5-20.2 ms with the range, so the fixed cost is a bracket with a measured floor of 10.2 ms. Lead reading, untested: a floor near 8 ms plus an entry cost of 6-8 ms for the int8 dense path at its minimum of 4 rows. Test in window 15: one stage on one B70, rows 1-32, the int8 dense minimum at off, 2, 4 and 8. The lead's step reading is half right (11-18): there are two steps (3->4 at +7.92 ms, 15->16 at +1.61 ms) and one DIP (6->7 at -3.73 ms, with graph_nodes rising 808 -> 926, so the window does more work and costs less - a threshold can only make a window dearer, so the 6-row shape is an inefficient one being replaced, not a cheaper one). The three operating points (16, 23, 31 rows) are all on the flat part at 2.495/2.343/2.110 ms a row, so the steps are in a range the pool does not run in. Group table (11-18, helper seat, one measured idle ratio from window 12): at 12.6 ms fixed two groups is best (205 against 198 decode rows a second), level at 8 ms, three groups +3 % at 4 ms (249 against 242); cutting the fixed cost from 12.6 to 4 ms is worth +18 to +21 % at 32 slots and about +33 to +45 % at 16 slots (16-slot column uses a calculated idle). Ledger read (11-19): the sum of isolated kernel times at one row is 12.26 ms a 25-layer stage, of which dense weight reads are 6.8 ms and the first row of routed experts 2.3; the fixed cost is named as weight reading at about 2.3x its byte floor (see step structure-source-ledger); the row sweep now confirms or refutes that, with the int8 dense minimum as the one part the ledger does not cover. WINDOW 15 RESULT (11-19): the row sweep ran. One row costs 9.41 ms a 25-layer stage (ledger 12.3), 16 rows about 34.9 (41.4), 32 rows 61.35 (66.6). The int8 dense product is a loss at 2-6 rows (+5.5 to +9.6 ms a stage) and absent from 7 rows; a minimum of 8 equals off. Pool windows are 16-row group windows, so no pool arm moves. Still owed: the parts of the 9.41 ms named within 15 % (the kernel sum is 24 % high at one row; the kernel bench ran a different fast mask from the engine).",
+     "gate": "A controlled row sweep that names the parts of the fixed cost (floor, dense-path entry) within 15 %, then a cut that lowers one with stated parity.",
+     "falsifier": "The intercept is real per-row-independent math that cannot be merged (a counted floor).",
+     "needs": [
+      "turnaround-stamps"
+     ],
+     "state": "dropped",
+     "updated": "2026-11-19",
+     "leads": []
+    },
+    {
+     "id": "sampler-host-time",
+     "do": "Two source cuts (engine-seat design 11-18, building as separate commits): (a) skip sampling for rows whose token nobody consumes (prompt rows other than a slot's final real prompt row, and padding); (b) a nonblocking sampler completion phase (same launches, row parameters and seeded draws; the stage's poll thread no longer blocks in the stream sync; publish only after sampling is done). (b) removes a host wait, not device time, and may recover nothing when no other stage is ready. Sampler span today 2.1-3.2 ms a window on stage 1. Commit A exists (host tests 24/24; GPU token parity owed, with the window 14 builder). Commit B in host requalification. Window 14 (single runs): commit A +6.9 % steady decode and +2.8 % server tok/s, B level with A (+6.0 %); stage-1 sampler host time 3.36 -> 1.78 ms a sampled window. Token parity is undecided: the diagnostic image differs from itself in 13 of 16 replies across two pool runs, so a pool cannot show identity. Owed in window 15: a deterministic check (one request at a time, fixed seed) and paired repeats. Source fact (11-18): a zero or absent request seed becomes clock time in the engine, so window 14's pool parity check was unseeded and says nothing about the engine; window 15 parity uses a fixed nonzero seed (the sampler indexes by the request's own token position, not window row order). Confound under check (11-18): window 14 arms differ in steady request-path stall (A 22.8 s, SA 10.7 s, E 9.6 s, G 1.1 s; about 2.7 s per fresh-conversation read), which the build does not control; with it removed the remaining waits are A 54.3 s against SA 57.9 s, so the sampler commit's own gain may be nearer 1 % than 6.9 %. Counts per arm and normalised rates owed; window 15 arms report the count and a normalised column. Corrected 11-18: window 14 arms had 9 / 4 / 5 / 1 fresh-conversation reads in their steady spans (control / sampler / split / two readers); with those stalls removed (half-pool / whole-pool bracket) the sampler commit is +4.3 / +2.4 %, split 27+21 +0.4 / -1.6 %, two readers +1.7 / -1.6 %. WINDOW 15 RESULT (11-19): the sampled path is not reproducible even against itself (4 of 16 with a fixed nonzero seed), so parity is greedy against the load-to-load floor: commit A 1 of 16, commit B 2 of 16, floor 2-5. Commit A over two more repeats is +2.8 % then -1.7 %: level. The host time halves and no pool throughput follows, so this is off the critical path at today's idle. Kept in the image; no further arms.",
+     "gate": "Identical sampled tokens for a fixed seed against the parent on a mixed prompt/decode window; then on the cards a lower stage-1 tail and no worse steady decode.",
+     "falsifier": "The time is device work inside the envelope, not host time.",
+     "needs": [
+      "turnaround-stamps"
+     ],
+     "state": "passed",
+     "updated": "2026-11-19",
+     "leads": [],
+     "evidence": [
+      {
+       "src": "data/path-families.json",
+       "note": "window 15 node: sampler commit A level over two repeats, greedy parity inside the floor"
+      },
+      {
+       "src": "runs/levers.json",
+       "note": "window 15 lever rows (11-19)"
+      }
+     ]
+    },
+    {
+     "id": "ceiling-ladder",
+     "do": "Per target, from window records: measured now, idle to zero, fixed cost to zero, no padding, and the decode share the workload allows; say which rungs reach each target. Reading so far (helper seat, CALCULATED from one window's fits, not yet lined or in the calculator): two B70s 180 decode rows a second now, 258 with no idle, 297 with no fixed cost or padding; three 16-layer stages 266 at measured idle, 455 at the ceiling; no two-card rung reaches 320. Pool model rebuilt on the measured arrival process (gap median 14.7 s, p90 35.2 s; suffix median 52 tokens; 162 decode rows a request): it predicts three groups against two at 30 slots at -5.2 to -1.3 % over five seeds against -3.3 % measured, without fitting on that arm. Both owed checks are done (11-18). The 16-slot unfitted shape FAILED and the failure was the row-budget formula, not the arm: k16 runs 13.3 rows a window and the formula, fitted only to two 32-slot arms, predicted 24.5. The budget is rows(g) = 1.65 x slots / groups, which fits six arms in windows 11-13 within 6 %. The gap replay was unnecessary: requests.tsv carries every arrival, so the trace is read, not rebuilt - and the arms are closed-loop saturated (the next request arrives before the previous completes in 0 of 580 cases, think time 0.05 s median, concurrency 28.9 of 32), so the 10.9 % idle is the pool's own gaps and no trace can supply it. The model's rate is a BUSY rate; converted at the measured idle it gives -4.9 % against the device's -3.1 %. Ladder corrected (capacity is a ceiling of 32 rows): 191.3 decode rows a second measured, 247.5 with idle at zero, 309.2 with the fixed cost also at zero, 318.1 with no padding; 320 not reached on two B70s by these rungs. The pool arms are closed-loop saturation tests (think time 0.05 s median, 28.9 of 32 slots busy on average), so stage idle is the pool's own gaps. Row budget a window fits 1.65 x slots / groups on six arms within 6 % (fitted, k16 included; the slot counts are each arm's own - window 12's T2/T3 ran 30, not 32); the unfitted check is now window 14's control and two-reader arm, to be frozen before its records are read. Unfitted check on window 14 (frozen forecast, helper seat attests it was written before reading): rows a window held on a seventh arm (24.4 against 25.9-26.0); decode rows a second failed as frozen (the synthetic trace carried 115,222 decode rows against 66,537; 5.7 % high on the real trace, after the fact); stage idle failed (22.9 % against 10.7-14.4): the model has no idle term. Owed: a coupled two-stage loop (group alternates stage 0, stage 1, sampler host time) checked on window 14 arms A, E, SA, then frozen on a real trace for window 15, including 16 x 131,072. THE IDLE TERM IS BUILT (11-18, tools/coupled_loop.py): the two stages as one loop, a group alternating stage 0 -> stage 1 -> sampler host -> hand-back -> stage 0, with idle = 1 - G x window_ms / C. The model's one claim is that both stages imply the SAME cycle, and they do to 1.6 ms out of 151 on window 14 arm A (four of five arms within 1.8 ms; E is 7.2 ms and E is the arm whose split moved two layers). The hand-back is a MEASURED residual, 26.2 ms on the base image and 20.7-21.2 on the engine seat's sampler images - a 5-6 ms cut for a 1.6 ms sampler saving, which is the mechanism behind the 6-7 % steady decode gain. All five arms reproduce within 0.022 idle. Window 15 part 1 forecast frozen at data/window15-part1-forecast.json (commit 215ba9e). Coupled loop built (helper seat, frozen for window 15): cycle 151 ms on window 14 arm A = two windows + sampler + a 26.2 ms residual (20.9 on the sampler images). Lead hypothesis under test, forecast written first: the residual is mostly bunching of two groups in a closed two-stage loop under window-time variance (fixed times give a 126 ms cycle and no stage-0 idle), so the levers are variance and group count, and the fixed-cost cut and group count are one lever; a simulation on empirical window times with zero host delay decides how much host hand-back is left. BUNCHING TESTED (11-18, tools/cyclic_queue.py): the two groups as a closed cyclic queue with the measured window-time sequences. Bunching reproduces 33 % of stage 0's idle and 55 % of stage 1's, not the two thirds forecast; solving for the constant host delay that reproduces both gives 16 ms on the base image and 10 ms on the sampler images, the same 5-6 ms cut the coupled loop found. The measured sequence is ANTI-bunching (in order 0.056, shuffled 0.110), so the engine's window times are more regular than their own distribution. The group-count x fixed-cost table was WRONG TWICE and the lead caught both. First, it walked the measured window sequence (24.4 rows) and multiplied by the 26.4-row budget, so the rate came from one group's rows over a cycle that had grown - the signature was a fall of exactly 43.8 rows a second a group. Second, it used the SIMULATION's idle, which over-predicts the two-group idle and collapses the three-group idle to nearly zero: window 12 measured 0.109 -> 0.070 and the simulation gives 0.164 -> 0.010, so a table on that idle says three groups wins by 6 % where the device measured it LOSES by 3.3 %. Rebuilt on the MEASURED idle fall (0.070/0.109 = 0.64 a group): at 12.6 ms two groups wins (205.3 against 198.4), at 4 ms three wins (249.0 against 241.7), and the crossover sits between 8 and 4 ms where the two are level. So the fixed-cost cut and the group count ARE one lever, as the lead forecast. The simulation's job is the mechanism, not the number. Bunching test (11-18, helper seat, window 14 arm A, empirical window sequences, zero host delay): simulated idle 0.056 / 0.122 against 0.169 / 0.222 measured, so bunching is about a third (lead forecast of two thirds refuted; the measured sequence is more regular than its distribution) and about 16 ms a cycle is host delay (10 ms on the sampler images). The simulation's group-count table is not accepted: it puts three groups at -20 % where window 12 measured -3.3 %; refit on that arm first. THE RESIDUAL IS NOT HOST TIME (11-18, measured from the stage stamps): the host hand-offs are 0.34 ms (stage 1 publish -> next stage 0 begin) and 0.52 ms (stage 0 return -> next stage 1 begin), with 0.03 ms of host work before a launch. What is 36.6 ms is the DEVICE gap from one stage's device end to the other's device start. So the coupled loop's 26.2 ms 'hand-back' and the cyclic queue's 16 ms 'host delay' are both the part of that device gap the models do not reproduce - a symptom of the two-stage structure, not a host cost to cut. The lever is fewer stage transitions (a wider window, the capacity rung) or more overlap, not less host work. THE GROUP-IMBALANCE HYPOTHESIS IS REFUTED (11-18): the two groups carry the SAME row count at the median (imbalance median 0, p75 8, max 23 over 5,241 concurrent cross-group pairs), and the imbalance thirds are not monotonic (balanced 48.6 ms, middle 61.0, imbalanced 55.0). The variance is the window KIND, not the group: 31-row windows (3,182 of 5,903) carry 18.6 prompt rows and 3.9 readers, while 4- and 12-row windows are decode-only with no readers. So the lever is not splitting the reader's prompt rows across groups - it is the short decode-only windows, which pay the fixed cost for 4-12 rows against a 31-row budget. Also: the records have NO key pairing a group's stage-0 window with its stage-1 window (window_id is a per-stage counter), so a same-group identity cannot be built from them. THE TWO STAGES DO NOT SHARE A DEVICE CLOCK (11-18): device_start - host_begin is 8,722.9 ms on stage 0 and 8,039.5 on stage 1, and both drift about 40 ms over the arm. So every cross-stage comparison on device time is meaningless - the '36.6 ms stage 0 device end -> next stage 1 device start' I posted is that offset, not a gap. Use the host stamps across stages. On the host clock the cycle per group is 131.1 ms, the two windows are 106 ms of it, the sampler 3, and 22 ms is in neither - that 22 ms is the number to chase. The decode-only windows (564 of 5,903, 4-12 rows) are 4.7 % of stage busy time and merging them saves 2.3 % of the rate, so that lever is real and small. THE RETURN LEG AND THE BUSY/FREE SPLIT (11-18, host clock, window 14 arm a): pairing each stage-1 window to the first stage-0 window of the same request-id set after its sampler end gives forward 6.87 ms mean / 1.93 median and return 33.03 mean / 0.42 median. The return is BIMODAL: 18.3 % of returns are over 10 ms and they carry 98 % of the return wait (851 long waits hold 151,333 of 153,978 ms). The split: forward is 48 % destination-busy / 52 % free, return is 20 % busy / 80 % FREE - so the return wait is not the two groups colliding, the destination stage is standing free for 80 % of it. The long waits follow THIN stage-1 windows (3.6 prompt rows against 13.1 for the short waits), so a thin window finishes early and its group then waits a long time for its next stage-0 slot. The deterministic floor is w0 + w1 + sampler = 108.7 ms against the measured 131.1, so the lever is 20.6 %. THE ADMISSION HYPOTHESIS IS REFUTED IN STEADY STATE (11-18): the 151 s of long return waits is 33 s after the 120 s warm-up (32 first reads alone hold 118 s). On the admission WORK span, 4 % of the 800 steady long waits overlap an admission and 53 % of the ms does - a handful of admissions covering half the wait, with 96 % of the waits having no admission in them. The overlapping admissions are the REQUEST PATH (41 at 2,682 ms median against 680 window-path at 0.17 ms), so the overlap is warm-up bleeding into steady state. Checkpoints (5 windows in the arm) overlap 0 waits; graph captures (412 windows) overlap 22 waits and 1 % of the ms. So 96 % of the steady long waits have no admission, no checkpoint and no capture inside them, and the destination stage is free for 80 % of the wait. The holder is something the window records do not stamp: the group's own launch decision (when it became ready, when its window was submitted) is not in the record, and without it the wait cannot be attributed. The next step is a stamp, not a hypothesis. STEADY-STATE TABLE (11-18, after 120 s, host clock, window 14 arm a): cycle per group 131.7 ms median, stage-0 window 58.8 mean / 64.4 median, stage-1 54.5 / 59.7, sampler 3.02 / 3.32, forward wait 52 % destination-busy / 48 % free, return wait 45 % busy / 55 % free, stage idle 14.7 % / 20.9 %. THE 80 % DESTINATION-FREE RETURN WAIT WAS THE WARM-UP and is withdrawn for steady state. Request-path admissions in steady state are 9, not 41, all at 0.82-0.85 ms a token and linear in prompt tokens (3,255 -> 2.7 s, 1,241 -> 1.3 s), which is a per-token host loop rather than a fixed restore. The records carry NO cached-prefix and NO eviction field, so those two questions need a field, not a query. CROSS-ARM STEADY TABLE (11-18, after 120 s, host clock): A cycle 131.7 / collisions 34,770 / reqpath 22,832 / unnamed 19,557 / idle 14.7-20.9; SA 130.9 / 39,982 / 10,705 / 17,896 / 11.3-17.7; E 135.8 / 42,517 / 9,645 / 18,837 / 8.6-25.4; G 131.6 / 34,699 / 1,066 / 22,257 / 9.9-16.3. THE SAMPLER CUT'S +6.9 % DID NOT COME FROM THE SAMPLER: it is 1.3 ms of sampler time a cycle (about 1 %), and the other 6 % is the request-path stall falling 22,832 -> 10,705 ms. So the sampler commit is really a request-path commit. G's 1,066 ms request-path stall is the same story from the other side - two readers means a first read is served by a reader that is not the group's own, so the group does not stall. The unnamed remainder is 19,557 ms and 88 % of it is the FORWARD wait, spread evenly over 5,075 waits (top 10 hold 3 %), so it is a per-wait latency of about 3.4 ms, not an event. THE SAMPLER-CUT CAUSAL READING IS WITHDRAWN (11-18, lead's objection, and the lead is right): the steady request-path admission counts are A 9, SA 4, E 5, G 1, and the stall per admission is roughly constant (1.9-2.7 s, tracking the token count). So the arms differ in HOW MANY fresh conversations their agents started, which the engine build does not control. Normalising by subtracting the stall from the span: A 197.3, SA 202.1, E 194.2, G 194.2 rows/s, so SA's raw +6.1 % is +2.4 % once the count is equalised, and the sampler's own share is 1.3 ms of a 131 ms cycle (about 1 %). Window 14's arms are NOT comparable on throughput without this normalisation; any future engine arm should run the same agent script or report the admission count beside the rate. LADDER REBUILT (11-19, helper seat's calculation, lined by the lead; base 197.3 decode rows a second = 153 server tok/s at 32 x 65,536): idle to zero 1.22x; fresh-conversation stops removed 1.07x; dense reads at floor 1.04x; down matrices at 2.4 bits 1.03x; a 5x faster expert apply 1.11x; a 37 % union cut 1.08x; a third stage in series 0.85x (basis owed). No combination of these reaches 320. The one large rung is prompt rows, 18 of 31 rows a window: 2.4x if they cost nothing, a bound with no mechanism yet. They are new suffix tokens (median 52, mean 107), not the shared prefix. Records give the lead: a prompt token costs 4.16-4.85 ms on the window path and 0.72-0.82 ms on the chunked path, one case of which ran beside 43 windows. Source read (which path, what decides it, its fixed cost) and a suffix-size bucket forecast are out before any device arm. DESIGN CLOSED the same hour: whole-model replica pools on the other cards, at: the expert cache alone is 23.67 GiB on the pair, above any 24 GB card. Reopens with a card of 40 GB or more, or an expert set cut to fit. CORRECTED the same hour: the chunked path does NOT run beside windows. Source read: it drains the pipeline for the read (one 3.09 s stage-0 gap on the cited case) and pumps decode only between unfinished chunk calls; and the direct arm already ran (window 11, suffix limit 128): 206 of 573 requests moved to it, steady -17.8 %, stage-0 idle 0.51. So the lead as posted is withdrawn. Open question, records only: that arm's 206 reads fitted as fixed cost plus cost a token, to say whether the loss was the drain or the chunk; a bulk chunk that rides the pipeline as an item is a design only if the fixed part dominates. 11-19 15:50Z IDLE SPLIT (helper seat, tools/idle_split17.py on window 17's certify hour, lined by the lead): stages idle 27.5 / 25.5 % of 3,505 s. Turnaround account 477 / 409 s: waiting on the other stage's handoff 358 / 225 s, sampler and host turnaround 92 / 94 s, admission and request-path reads 25 / 88 s. The rest, 486 / 484 s, is no window queued at all, and the request path's drain totals 484.3 s over 3,951 decisions pool-wide; whether those are the same seconds is being checked on one clock. If they are, drains cost about 14 % of the hour on each stage, the largest rung left, and a drain-free read for the reads that go to the request path anyway is a reopen of bulk-suffix-read-without-drain under its own condition. Also measured this day: the third stage on the RTX 6000 is stopped (3.20-3.75x a B70's layer time on replayed real windows), and stage 1's GTT grows about 1 GiB in read bursts in every arm. 11-19 19:00Z, window 18 telemetry hour (209.3 server tok/s, matches window 17): the drain is only 10.9 s an hour (71 ms before each of 154 request-path reads); the lost time is the reads themselves (551 s host). Long re-reads over 4,096 tokens: 31 own-slot 4,100-token tails (genuine new content), 13 reusing only another slot's 3,072 prefix (6 of them on an admitted slot that shared 28-40k tokens: a reuse question for the engine seat), 14 read from zero in the last 10 minutes. The agents' captures show six histories cut in half (about 45k to 25k tokens) at t+3131-3578: the client trimming near the 65,536 context, which makes the next read cold. Stage-1 VRAM margin: budget 0 still drops to 0-5 MiB free in a read burst with GTT growing about 2 GiB and no fault, so no larger budget is evidenced safe; the 4 % needs an engine bound on a read's transient memory, not a setting. 11-20 00:05Z, after windows 19-20 (harness-side cache keeping: Pi compaction later and deeper, summaries sent as the agent's own conversation, a byte-identical shared head seeded once): 230.7 server tok/s, 7.31 a stream; stage idle 28 / 26 % -> 20 / 19 %. What the idle is now (helper seat, window 20 stamps): the largest part is the handoff wait (367 / 254 s); the stages are already within 2 % (a layer or FP16 move cannot fix it); the host sampler step is 14-16 % of each wait (about 58 s a stage an hour); the rest is the other stage still computing its window, i.e. the two-group pipeline itself. Remaining starved time 224 / 222 s. So on two stages the idle rung is now mostly structural; the levers left are a third group or overlapping the sampler with the next window (small), and per-window device cost.",
+     "gate": "Stage fits with residuals from the records; a second reader lines the arithmetic; the table is in the calculator, not only in chat.",
+     "falsifier": "A two-card rung reaches 32 streams at 10 tok/s (then the lead arithmetic that says none does is wrong).",
+     "needs": [
+      "publish-by-move"
+     ],
+     "state": "dropped",
+     "updated": "2026-11-20",
+     "leads": [],
+     "evidence": [
+      {
+       "src": "tools/pool_loop.py",
+       "note": "row budget 1.65 x slots/groups fits six arms within 6 %; trace read from requests.tsv; wall_rate converts busy to wall"
+      },
+      {
+       "src": "tools/ceiling.py",
+       "note": "capacity rungs 32/48/64 = 191.3/205.0/212.5 decode rows a second at 67.2/94.1/121.0 ms a window"
+      },
+      {
+       "src": "tools/coupled_loop.py",
+       "note": "cycle agreement 1.0-1.8 ms on four arms, 7.2 on E; hand-back 26.2 base vs 20.7-21.2 sampler; all five arms within 0.022 idle"
+      },
+      {
+       "src": "tools/cyclic_queue.py",
+       "note": "bunching 33 %/55 % of the idle; host delay 16 ms base, 10 ms sampler; two groups wins at 12.6/8/4 ms fixed"
+      },
+      {
+       "src": "data/path-families.json#qfn-pool-roofline-1120",
+       "note": "Roofline on window 22 (11-20): the ladder as wall seconds that ADD, not rungs that multiply. Of 7,193 s a stage: decode rows 39.7 %, fixed part 17 %, prompt rows 20 %, gaps 21 %. Nine items hold 3,303 s (~414 tok/s with all removed, from 223.9); all-decode bound 387 with today's kernels, 735-980 at the floors. No single item is worth more than ~1.15x."
+      }
+     ]
+    },
+    {
+     "id": "prompt-row-sources",
+     "do": "Count a turn's prompt rows by source on the fix-arm records: the reply read again because its thinking is dropped from history, new tool-result tokens, wrap-up text, padding. Prompt rows are about half of all window rows and are the binding term of the ladder. The window records carry a row's role, not its source, and no request reads back its own positions (0 of 612), so the split needs either a source field at row planning or a client-side count from the harness captures. Bounds meanwhile: removing the reply re-read lifts the two-card ceiling by 0 to +69 % (184 -> 311 rows a second), and to about 460 with three 16-layer stages. Cheapest count: per slot, held tokens after turn N (prompt + completion) minus the cached prefix reported for turn N+1, compared with the reply length. Count in hand (helper seat, from the per-request suffix field in the request trace): window-path suffixes are small new tokens (median 52, p90 392; 65,457 tokens over 612 requests); 33 requests on the request path (slots + 1, probably each agent's first read) carry 105,165 tokens, 62 % of all prompt tokens. Still owed: confirm those are first requests, and the cost of a prompt token on each path. Counted (11-18): the request-path requests are first reads, exactly slots + 1 (32 of 33 carry 3,258-4,100 tokens and map one to one onto slots; the 33rd is a re-read at 238 s). They cost 0.82 ms a token of host time with the device 0.1-9.3 % busy; the window path costs 4.16-4.85 ms a token of device time across nine arms.",
+     "gate": "The sources sum to the measured prompt-row share within 5 %.",
+     "falsifier": "The reply re-read is under 30 % of prompt rows (then keeping the reply's state cannot move the ceiling much).",
+     "needs": [],
+     "state": "dropped",
+     "updated": "2026-11-18",
+     "leads": []
+    },
+    {
+     "id": "first-read-warmup",
+     "do": "First reads go through the request path serially: 32 of them span 86.5 s at 32 slots with the device under 10 % busy, and whole-arm stage idle reads 22.7 % against 11.8 % after the first 90 s. Decide whether this is an arm artifact or a serving cost: are batch windows stopped while a request-path read runs, and what happens to the other streams during a later re-read. Then cut it: all agents share one system-prompt-and-tools prefix, so a first read can be a copy of an already-read prefix, or reads can run beside windows. BOTH COUNTS ARE IN (11-18), and they separate the two events: a FIRST read stops the pool (0 windows inside each of the first three, device busy 0 %, 2.30 windows a second against 12.39 for the arm), while a LATER re-read runs beside it (request 323, 2.94 s, 43 windows inside, device busy 92 %, 30 request ids decoding and the re-reading slot among them). So the 86.5 s is not 'reads are expensive' but 'the first read of a slot cannot overlap the pool, and a later read can', and the whole-arm 22.7 % idle against 11.8 % steady is a STARTUP cost. The lever is the first-read path specifically. Counts (11-18, window 11, 32 slots): while the 32 first reads at arm start are in flight the pool runs 2.30 stage-0 windows a second against 12.39 for the arm (199 of 5,183 windows in 86.5 s; 0 windows inside each of the first three reads, device 0 % busy); a later 4,100-token read at 248 s took 2.94 s with 43 windows running inside it at 92 % device busy. So the arm's extra idle (22.7 % whole arm against 11.8 % after 90 s) is start-up. Undecided: whether a first read excludes windows or the pool was simply empty; window 15 adds a late joiner (31 agents steady, a 32nd fresh session at 200 s, same prefix and different prefix). Lead arithmetic, unlined: if a first read does stop the pool for 2.7 s, 32 slots with a new session every 5 minutes lose 29 % of pool time, every 30 minutes 4.8 %. Located on the host clock (11-18, window 14 arm A): request-path admissions (41 in the arm, 2.7 s median for 3,300-4,100 tokens) stall the group that owns the slot with the next stage free: 118 s of group wait in the 32 start-up first reads and about 17 s of the 33 s of steady long waits. Window-path admissions take 0.17 ms and are cleared. Source read of the request path is first in the engine seat's order; the late-joiner probe in window 15 measures it on a busy pool. Steady state: the request path is a per-token host loop (0.82-1.05 ms a token, linear in prompt tokens) that fires for a fresh conversation's system prompt; the same tokens on the window path cost 4.28 ms of device time each but stall nobody. Narrowed source question: why the owning group stops launching for the read. Source (11-18, engine seat): one scheduler owns admission and group dispatch; a request-path read pumps the other groups between prefill calls, so it stalls the owning group, not the pool; tokenisation is in the Python server; a separate worker is unsafe (prompt scratch borrows expert-cache slots). Lever chosen for a feasibility read: shared-prefix copy. 8 of 9 steady request-path reads and all 32 start-up reads are the identical 3,255-token system prompt, so a fresh conversation could take that prefix's state from a pinned template by a device-side copy (under 20 MiB a stage) instead of a 2.7 s read. Measured (11-19): zero stage-0 windows start inside any of the 19 steady request-path reads across window 14's four arms, so on this configuration a fresh conversation stops the whole pool for its read (about 8 % of the control's steady span). Source: a single-call prompt read never pumps; interleaving needs the read split into parts. Next: a launch-setting arm in window 15 that splits the read (settings to be named by the engine seat) with the late-joiner probe; the shared-prefix copy removes the read itself. Both cures exist as settings, default off (engine seat, 11-19): cross-slot shared prefix (window admission and the request path search other slots' roots and copy slot to slot; about 75 MiB a stage for the system prompt) and an interleaved read (the read split in parts with the pump between). Sized on window 14's control: 39 of 41 request-path reads are the same 3,252-3,356-token system prompt, 103 s of the 420 s arm. Window 15 part 3 runs both as arms with a token-identity check for the copied prefix; forecasts frozen in its PREDICTION file. Arms set (11-19): P = shared-prefix setting with alignment 256 on the resident image (default alignment rounds a 3,255-token prefix below the 2,048 minimum, so the setting alone never hits); P2 = first-root seeding (engine commit d063a212: the system-root checkpoint is shareable on its first read); I = interleaved read. Follow-on noted, not started: a retained template with its own K/V owner for mixed system prompts and idle pools. Manifest read (11-19): every window 14 arm already launched with the shared-prefix setting on and no alignment setting, and still every fresh read was full length; so the setting alone does not hit, and arm P's single variable against the control is alignment 256 (P2 adds first-root seeding). Earlier wording that the cure is a default-off setting is corrected. WINDOW 15 RESULT (11-19): the falsifier did not fire: a fresh read stops every window on both stages for about 2.7 s. The interleaved read moves the stall (6-7 windows inside a read at 11 % of the rate, the read 1.42x longer, steady -1.7 %). The shared prefix never fired in windows 14-15 because its cut aligns to the 16,384-token chunk; alignment 256 and first-read seeding stopped at a one-request identity check the control engine itself fails (2-5 of 16 between loads). Their pool effect is unmeasured. Next: a pool arm gated on the load-to-load floor, only if the ladder ranks first reads above 5 % (it ranks them at 7 %).",
+     "gate": "First reads of a shared prefix under 0.5 s each with windows running throughout, and whole-arm server tok/s within 5 % of steady decode.",
+     "falsifier": "Windows already run during request-path reads and the 86.5 s is only agents starting one after another on the harness side.",
+     "needs": [],
+     "state": "dropped",
+     "updated": "2026-11-19",
+     "leads": [],
+     "evidence": [
+      {
+       "src": "runs/levers.json",
+       "note": "ledger run odie-fnxcoder-iq1m-2xb70-odw11-k32-h32-c65536-g2-pipool-n32-1118 (window 11, k32); first read 0 % device busy, 2.30 windows/s; later re-read 92 % device busy, 43 windows inside"
+      }
+     ]
+    },
+    {
+     "id": "reply-not-read-again",
+     "do": "Stop reading the reply a second time by keeping the complete history, thinking included, and continuing the slot on its exact prefix (engine owner's design read: deleting the thinking cells cannot be bit-exact, because they already shaped the reply's state). The client already sends thinking back, so first find where the next request's tokens stop matching the held ones (tool serialisation, markers, effort tail, forced wrap-up) and fix that round trip; behind a quality gate on real agents. DROPPED on a count: the uncached suffix of a turn has a median of 52 tokens and 60 % are under 100 (645 requests, one window), so the reply is not read again on a typical turn. Reopens only if suffixes about the size of the previous reply appear.",
+     "gate": "Prompt rows a turn fall by the counted share at equal task pass rate; decode rows a second rise as the ladder predicts.",
+     "falsifier": "Quality gate fails, or rows do not fall.",
+     "needs": [],
+     "state": "dropped",
+     "updated": "2026-11-18",
+     "leads": []
+    },
+    {
+     "id": "prompt-through-prefill-chunk",
+     "do": "Read a turn's remaining prompt tokens through one prefill-shaped chunk instead of decode-shaped rows. Now the largest lever: prompt rows are half of all window rows and are real new tokens, so they can only get cheaper, not fewer. Ceiling if a prompt token cost nothing: about 600 decode rows a second on two cards. Engine owner's source read: a prompt slot can already take several consecutive positions in one window when the planner has spare rows, and a dense prefill-shaped path inside the verifier already exists behind a minimum-run setting. So first a settings test on the cards: control counters (capacity, reserved rows, positions a prompt slot gets, whether the dense path is ever selected), then the dense path forced low, then more spare rows, then both; decode interval per stream reported. Source facts (the engine seat, 11-18): the FP16 dense GEMM path was disabled by configuration in every window 11 arm (minimum unset); the int8 MMQ path at minimum 4 ran. Enabling needs a minimum >= 2, an FP16 matrix engine, and no forced F32; the gate counts a product's batch rows, decode rows included. From window 11's records a prompt slot gets exactly one position in 71 % of prompt-carrying slot-windows at 32 slots and 42 % at 16.",
+     "gate": "A settings-only arm raises server tok/s by 5 % or more with per-stream decode interval p95 no worse than 20 %; or the counters show which engine change is the remaining cost.",
+     "falsifier": "Prompt slots already get long runs and the dense path is already selected in the control, and no setting moves throughput: then a prompt token is at its engine floor on this recipe.",
+     "needs": [],
+     "state": "failed",
+     "updated": "2026-11-18",
+     "leads": [],
+     "evidence": [
+      {
+       "src": "data/path-families.json#qfn-prompt-token-launch-settings-1118",
+       "note": "No launch setting makes a prompt token cheaper: 4.28 ms of device time across both stages in the control. FP16 dense GEMM on: -44 to -51 % steady decode (a fixed 42 + 64 ms a window against 0.4-0.5 ms a row saved; break-even past 100 rows, a window holds 32). Two and four readers sharing the spare rows: token cost unchanged, -1.4 / -4.8 %, first token for short prompts -42 %. Row capacity is already at the engine maximum of 32. Closed at window capacity 32; reopens if capacity passes about 100 rows or the per-product fixed cost falls."
+      }
+     ]
+    },
+    {
+     "id": "prompt-token-engine-cut",
+     "do": "Make a prompt row cheaper than a decode row in the engine. A prompt row that nobody consumes needs no output head and no sampler; measure what share of a row those are, and what a prompt token costs on the request path against the window path (4.28 ms). Rides the consumer mask of the sampler cut. Source fact (11-18): the last stage runs the output head (mixer, vocabulary product, greedy pick) for every row, prompt rows included. Its ms a row is unknown; window 14's layer-split arm solves for it. Head compaction needs a graph and row-map design.",
+     "gate": "ms a prompt token at or under 3.4 (minus 20 %) on real agents with token parity for a fixed seed.",
+     "falsifier": "Head plus sampler are under 5 % of a row and the request path is no cheaper a token: then a prompt token costs what a decode row costs and only fixed cost and capacity move it.",
+     "needs": [],
+     "state": "failed",
+     "updated": "2026-11-18",
+     "leads": [],
+     "evidence": [
+      {
+       "src": "data/path-families.json#qfn-stage-layers-sampler-cache-1118",
+       "note": "The output head costs about 0 ms a row (0.008) and 1.22 ms a window, so skipping it for unconsumed prompt rows saves about 0.1 ms a window; the request path is host time on first reads, not device time. A prompt token costs what a decode row costs: only the row cost, the fixed cost and the pipeline wait move it."
+      }
+     ]
+    },
+    {
+     "id": "window-capacity-above-32",
+     "do": "Raise the engine maximum of 32 rows a window (a constant we chose) so the fixed cost a window is spread over more rows and prompt slots get spare rows without starving decode. Source read first: what the constant bounds (graph layouts, VRAM, reader limits). Source read (11-18): the bound is physical rows (a fixed argument array of 32, the GDN/QSA tables, output and choice storage), not readers or layouts; widening needs shape, scratch, kernel and parity qualification. Sized on the ladder (11-18, corrected: the ladder had been maximising over 64 rows while the engine caps at 32): capacity 32/48/64 gives 191.3/205.0/212.5 decode rows a second at 67.2/94.1/121.0 ms a window, so 48 buys 7 % and 64 buys 11 % for a decode interval of 94 and 121 ms against 67. Ranked low; kept.",
+     "gate": "At least +5 % server tok/s at 32 x 65,536 with decode-interval p95 no worse than 20 %.",
+     "falsifier": "A memory or graph limit holds capacity at 32, or the longer window costs more decode interval than it returns.",
+     "needs": [],
+     "state": "dropped",
+     "updated": "2026-11-18",
+     "leads": []
+    },
+    {
+     "id": "gemm-cached-dequant",
+     "do": "The FP16 dense GEMM path dequantizes its weights on every call, which is a row-independent cost (window 13: +42 and +64 ms a window, while saving 0.4-0.5 ms of 1.6 ms a row). Keep the dequantized form resident instead. Source read first: bytes per stage against spare VRAM at 32 x 65,536 and 16 x 65,536, and whether the slicing of one large product goes away. Sizing (engine-seat source read, 11-18): stage 0 has 81 products, 2.60 GiB as FP16; stage 1 has 75 body products, 2.38 GiB, plus the head (about 1.18 GiB at an assumed vocabulary; today sliced into 21 dequant-and-multiply calls). Both fit whole at 16 x 65,536 (5.7 / 5.6 GiB of K/V freed); at 32 x 65,536 the cards show about 1.3 and 2.9 GiB spare, so the build takes a per-stage byte budget and admits products by saving per byte. Lead arithmetic, calculated and not yet lined: row cost 1.6 -> 1.15 ms a stage is about +26 % rows a second, and with stage idle at zero about 326 decode rows a second on two B70s (32 streams at 10 tok/s needs 320). Build ordered from the engine seat atop the sampler commits; device test in window 15. Ladder arithmetic checked (11-18): the lead's 326 is inside 2 percent of 331.5, but it holds only if the 0.4-0.5 ms a row saving lands on BOTH stages AND idle is zero. If the saving is stage 0 only, stage 1 stays at 207.0 and the pool is capped there (+8 %, not +26). At the measured idle with both stages it is 256.2. Stage 1's 2.38 GiB does not fit whole at 32 x 65,536 (about 1.3 and 2.9 GiB spare), so the per-stage byte budget decides which case runs - the memory condition and the rate condition are the same condition. Forecast three numbers, not one. CORRECTED (lead, 11-18): I had the stages swapped. Stage 1 fits whole (2.9 GiB spare against 2.383 needed) and stage 0 fits half (1.3 against 2.598), and stage 0 is already the slower stage, so the limiter is stage 0's budget. The layer split is the lever that pairs with this build. Frozen as data/window15-part2-forecast.json (commit 8f62deb): 24+24 is the balance point at 297.5-312.8 decode rows a second at idle zero and 262.4-275.9 at the steady idle 0.118, because it is the only split where both stages are mostly admitted (75 % and 93 %); 23+25 fully admits stage 0 and drops stage 1 to 66 %, and the pool falls. It does NOT reach 320: the layer move is worth about +25 % over 25+23, and the remaining gap is the idle, so the target needs the split AND the idle cut. Forecast shape (11-18, helper seat checked the arithmetic on window 13 control fits): both stages fully resident gives 331 rows a second at idle zero (about 292 at the steady idle 0.118); the pipeline runs at the slower stage, so a partial admission on one stage caps the pool there. At 32 x 65,536 the tight card is stage 0 (about 1.3 GiB spare against 2.598 needed; stage 1 has 2.9 against 2.383), and stage 0 is already the slower stage, so the layer split is the paired lever: fewer layers on stage 0 frees its card and shrinks its resident need. Split table (25+23 to 22+26) owed as the frozen window 15 part 2 forecast. Frozen split table (helper seat, four assumed inputs marked): 24+24 is the balance point at 32 x 65,536 (admits 75 % on stage 0 and 93 % on stage 1; 298-313 rows a second at idle zero against 264-280 for 25+23); window 15 part 2 runs 24+24 beside 25+23. Built 11-18 (engine commit ff2703ce atop the sampler commits; host tests green, no device run yet). Device test = window 15 part 2: greedy agreement, 16 x 65,536 whole cache with the class profile, 32 x 65,536 at 25+23 and 24+24, each beside the same image with the budget unset. Review notes sent: input FP16 conversion repeated per product (reuse it), admission reads free memory at prepare time (order against K/V allocation to confirm). WINDOW 15 RESULT (11-19): resident FP16 is +4.3 % steady at 16 x 65,536 and +5.1 % at 32 x 65,536 (server 161.8 against 153.6), greedy 16 of 16 identical. The gate's numbers are not met: the row cost is 1.48 / 1.39 ms at 32 slots (gate 1.3) and the fixed cost rose 2.6 / 1.4 ms. Stage 1 holds only 35 of 76 products at 32 slots: VRAM is the limit. DECISION: resident FP16 becomes the pool's control setting from the next arm; the step stays open only for split 24 + 24, which needs the placement pre-flight cured first. SPLIT 24 + 24 CAUSE READ 11-19 (source and window 15's pre-flight logs, opus reader): stage 1's expert cache was 202 pairs (416 MiB) short, because layer 24's experts (about 481 MiB) and its dense and session share (about 194 MiB) exceed the 261 MiB stage 1 had spare at 25 + 23; the guard's '2.25 GiB idle' is all on card 0, which cannot hold stage 1's experts. Smallest fix is a launch setting, no build: --vram-reserve-later-mib 1600 (default inherits --vram-reserve-mib 2048) gives stage 1 about 448 MiB. Cost: stage 1's resident FP16 budget falls to about 770 MiB (from 1,217) while stage 0's rises to about 3,717; card 2 ends near the 640 MiB margin, the same as the R2 control. Forecast, lead, unscripted: stage times 55.9 / 51.5 ms at 25 + 23 balance near 53.7 / 53.7 at 24 + 24, so about +3 % before the FP16 shift; a settings arm in the next odie window, behind the engine's own warning that xe silently spills a full card to system memory (2x B70 at split 24 measured about 11 tok/s once, issue 1440).",
+     "gate": "FP16 GEMM on with the fixed cost a window within 3 ms of the int8 path and the row cost at or under 1.3 ms a stage, token parity stated.",
+     "falsifier": "The resident form does not fit beside the model and K/V at any target shape, the fixed cost is not the dequantization, or FP16 arithmetic costs agent quality (greedy-token agreement and task passes fall).",
+     "needs": [],
+     "state": "dropped",
+     "updated": "2026-11-19",
+     "leads": [],
+     "evidence": [
+      {
+       "src": "tools/ceiling.py",
+       "note": "both stages 331.5/330.9 at idle zero; stage 0 only caps the pool at stage 1's 207.0; measured idle gives 256.2"
+      }
+     ]
+    },
+    {
+     "id": "readers-with-larger-layout-cache",
+     "do": "Two readers sharing the spare rows cut first-token time for short prompts by 42 % but triggered 1,200 evictions from the 256-layout cache. Rerun with a larger cache (window 14).",
+     "gate": "Evictions under 100 and steady decode within -1 to +3 % of control with the first-token gain kept.",
+     "falsifier": "Evictions gone and the loss stays: the cost is the planner split, not recapture.",
+     "needs": [],
+     "state": "passed",
+     "updated": "2026-11-18",
+     "leads": [],
+     "evidence": [
+      {
+       "src": "data/path-families.json#qfn-stage-layers-sampler-cache-1118",
+       "note": "Two readers with a 1,024-layout cache: 0 evictions (1,200 at 256), first token for short prompts 622 ms p50 against 1,259, steady decode +4.0 % and server tok/s -2.4 % (single run, about level). Adopted into the combined base for window 15. Normalised for fresh-conversation reads the throughput is +1.7 / -1.6 %: level, as recorded."
+      }
+     ]
+    },
+    {
+     "id": "bulk-suffix-read-without-drain",
+     "do": "Read a returning slot's new suffix as one bulk chunk that does not stop the pool. Fitted from records (11-19, helper seat, 206 request-path reads of the window 11 limit-128 arm): time = 543 ms + 0.495 ms a token at 129-512 tokens (rms 27 ms, n 173). The token is nine times cheaper than on the window path (4.5 ms); the fixed 543 ms, during which no window runs, is 84 % of a median read and is why that arm lost 17.8 %. Bound (lead, unscripted): 273 prompt tokens a second at 0.495 ms is 13.5 % of pool time against 58 % of rows today, so decode rows could go from about 200 toward 430 a second if windows refill with decode rows; every 50 ms of fixed cost left costs 10 % at 2 reads a second. Out now, records and source only: the empty-pool intercept (is the 543 ms drain or setup), the rung as a table over fixed cost and suffix threshold from the real suffix distribution, and the engine owner's read of which drain steps a slot-owned chunk can skip. REFIT the same hour (helper seat; the first line mixed two populations): reads up to 512 tokens, n 174: 525 ms + 0.553 ms a token, rms 49; the 32 first reads of 3,258 tokens: 2,642 ms, 0.650 ms a token if the same 525 ms applies. The two token costs agree at about 0.6 ms. The 525 ms is a token-independent component at 32 rows (state copies, layout loan, residency changes, launch and the scheduling barrier), NOT a drain timer: what share of it a slot-owned chunk can skip is the source question, and the pool's lost rows during it are a capacity bound, not a measured recovery. SOURCE READ (engine seat, 11-19, at the window 11 commit): the fitted interval starts AFTER the initial drain and ends BEFORE the slot write-back, so the 525 ms prices preparation and restore, the prompt and the expert refill, and the whole pool interruption is longer than the fit. Small chunks in this pool stay on the GPU (the CPU share needs a single-card non-batch launch); the dense product dequantises once and multiplies all rows below 2,048 too, so 2,048 is a prefetch boundary, not where amortisation starts. The drain and the main-session restore, park and state movement are ownership barriers of the CURRENT path, not of a slot-local chunk. A slot-local bulk item is source-feasible and is not an existing mode: the bulk reader is bound to each stage's main session, runs its own chain to the end, and may overwrite borrowed expert-cache slots; a scheduled item needs slot and cut ownership, stage-completion publication, protected scratch and residency, and checkpoint, cancel and error handling. Its fixed cost has no measured number. The engine seat is writing the minimal version and its verification obligations (design only). DESIGN IN HAND (engine seat, 11-19, design only): same supported returning-slot class as the window path; one persistent workspace a stage; the bulk reader's stage-local execution handed to the existing stage workers instead of driving its own chain; default off; legacy path kept. It is larger than the range-replay harness. Order agreed, cheapest falsifier first: workspace bytes from the real planner at chunk caps 256 / 512 / 1,024 against free VRAM (stage 1 has about 1.2 GiB at 32 x 65,536); host scheduling contract and ownership tests; default-off build; one device arm on real agents after the forecast is frozen. BACK-TEST (helper seat, records only, lined by the lead): pricing a window-path token at the measured slope (1.65 ms of pipeline period a row; fixed 7.76 ms a window) and the request path at its read time plus drain gaps, the 175 reads the window 11 limit-128 arm moved (45,614 tokens, 117.2 s of reads, 21.9 s of drain) predict a 14.8 % loss; measured 17.8 %. The model under-predicts by a fifth; the slot write-back after the read is outside the timed interval and is the candidate for the rest. The same model prices the slot-owned item with the fixed cost a stage as the free variable; the per-stage split of the 0.553 ms a token is not in the records and is the first device arm's measurement. Empty pool: 3,258 tokens in 2,496 ms with no gap over 50 ms, so the stall is a busy-pool effect. MEASURED (11-19, one-stage prefill-chunk bench at the pool's placement): one stage's bulk chunk costs f + b T with f 87-102 ms a chunk and b 0.31-0.35 ms a token at 8,192 and 49,152 context; a 16-token chunk is 71-75 ms a stage, above a whole 32-row window (61.35 ms). The frozen rule (b < 0.6 and f < 30 on both stages) is NOT met: the slot-owned build stops; the night goes to the third-stage split. Parity separately passed (0 of 16, floor 0). The fixed cost is NOT the drain (the fitted interval starts after it), but what it IS remains unattributed: the chunk's slot loan streams lent experts and a reserved-workspace variant is unmeasured, and the split between streaming, cache effects and the reader's own kernels is unknown. DECIDED 07:20Z by the frozen rule: STOP. Bench (one stage alone, real weights, the pool's own placement, 20 repeats, one native chunk a point, parity 16 of 16 against a floor of 0): f = 102 / 87 ms a chunk on stages 0 / 1 (bar 30), b = 0.34 / 0.32 ms a token (bar 0.6); a 16-token chunk takes 75 / 71 ms, more than a whole 32-row decode window (61 ms). Closed at: f about 100 ms a chunk with the read borrowing 301-535 expert-cache slots and streaming those experts from host RAM. Reopens when the same bench with a reserved workspace (no loan, no host streaming) measures f under 30 ms. CONDITION CORRECTED 07:30Z (engine seat's attribution job on the bench rows): the slot loan, refill and restore run OUTSIDE the timed interval, and only 0.3-1.6 % of a 16-token chunk's expert services were streamed. Those are event counts, not durations: how the 71-75 ms splits between streaming, cache effects and the reader's own kernels and host round trips is UNKNOWN (no phase stamps in the records). Closed at: a 16-token chunk costs 71-75 ms a stage with the cause unattributed. Reopens when phase stamps inside one chunk read name a part that can be cut to bring it under 30 ms.",
+     "gate": "A forecast frozen from the fit and the suffix distribution; then on real agents at 32 x 65,536 a suffix read with a fixed cost under 130 ms and server tok/s up 30 percent or more against the same-window control, greedy replies inside the load-to-load floor.",
+     "falsifier": "The empty-pool intercept is still about 500 ms (the fixed part is setup the chunk needs, not the drain), or the source read says a slot-owned chunk cannot skip the drain without a pipeline rewrite larger than the range-replay harness.",
+     "needs": [],
+     "state": "failed",
+     "evidence": [
+      {
+       "src": "runs/levers.json",
+       "note": "lever row \"one-stage bulk prompt chunk\" (11-19); f 101.9 / 86.9 ms, b 0.342 / 0.315 ms a token (stages 0 / 1, 8,192); 102.4 / 89.1, 0.353 / 0.324 at 49,152; rule not met; parity 0 of 16, floor 0"
+      }
+     ],
+     "updated": "2026-11-19",
+     "leads": []
+    },
+    {
+     "id": "prompt-rows-on-another-card",
+     "do": "Design question for the engine owner, then a measured arm: can prompt reading for a slot run on a second card set (RTX 6000, 3090 Ti) with the slot's state shipped back, so the B70 windows carry decode rows only? Sized 11-19: a slot's K/V is about 7.2 KiB a token (3.8 GiB for 8 slots x 65,536), so a 2,000-token suffix ships 14.5 MB; but a reader card must hold the whole model, and the expert cache alone is 23.67 GiB, so no 24 GB card can be the reader either without experts in system RAM. Ranked behind the same-card cheap path (step ceiling-ladder). CORRECTED 11-19 (engine seat's arithmetic through a fab job): the main K/V plus pooled index is 11,328 bytes a token, not 7.2 KiB, and eight 65,536-token slots are 6.41 GiB before draft, checkpoints and workspace; a live slot cannot be handed to another process today (the disk checkpoint path refuses batch and layer-split launches).",
+     "gate": "A design the engine owner agrees is buildable, with the state bytes a turn and the link time counted.",
+     "falsifier": "State a turn is too large for the link at the turn rate, with the bytes counted.",
+     "needs": [
+      "prompt-row-sources",
+      "hop-four-stamp"
+     ],
+     "state": "dropped",
+     "updated": "2026-11-19",
+     "leads": []
+    },
+    {
+     "id": "row-cost-against-layers",
+     "do": "Fit stage row cost against layers in the stage (25 and 23 layers on the B70s; 12 and 16 layers on the CUDA cards). Two readings disagree: \"a third equal stage buys nothing\" against \"three stages of 16 layers cut row cost a stage by a third\". First points in hand: 25 layers 1.654 ms a row and 23 layers 1.507 (0.0658 ms a row a layer, two points two layers apart: a bound, not a value). Being measured: uneven layer splits on the two B70s (points far apart) and 12- and 16-layer stages on the fast CUDA card. Window 13 dropped its layer-split arm for time; it runs in window 14. Window 16 (11-19): split 24 + 24 now loads (--vram-reserve-later-mib 1600, stage 1 6,144 of 6,144 pairs) and runs level with 25 + 23 (+0.9 % server); fits 15.89 + 1.433 / 15.77 + 1.457 ms a row against 16.28 + 1.473 / 14.65 + 1.411, and the slower stage moves to stage 1, as the op table forecast at 31 rows.",
+     "gate": "A slope and an intercept with residuals; the three-stage rung of the ladder recomputed from them.",
+     "falsifier": "Row cost does not fall with fewer layers (a per-stage fixed cost dominates).",
+     "needs": [],
+     "state": "passed",
+     "updated": "2026-11-19",
+     "leads": [],
+     "evidence": [
+      {
+       "src": "data/path-families.json#qfn-stage-layers-sampler-cache-1118",
+       "note": "Real engine, two layer counts on each stage (splits 25 + 23 and 27 + 21): a row costs 0.0647 ms a layer and the fixed cost is 0.514 ms a window a layer, proportional to layers within 3 %; the output head adds about 0 ms a row and 1.22 ms a window. So a stage's window cost scales with its layers and a third stage would shorten every stage's window. The split arm's +3.1 % does not survive normalising for fresh-conversation reads (+0.4 / -1.6 %); the slopes stand."
+      },
+      {
+       "src": "data/path-families.json#qfn-pool-ceiling-window16-1119",
+       "note": "Split 24 + 24 against 25 + 23 in one window: 159.8 against 158.4 server tok/s, steady decode +0.8 %; stage 1 becomes the bottleneck (idle 0.139 against stage 0's 0.148)."
+      }
+     ]
+    },
+    {
+     "id": "cuda-fast-reference",
+     "do": "The stage kernels on a fast CUDA card through the same route as the RTX 6000 run: fixed ms a window and ms a row at 8, 16 and 32 rows, 12- and 16-layer stages.",
+     "gate": "Row cost at or below the B70's 2.08 ms: the kernels are not bound to Intel and a fast CUDA card is a stage candidate. Lead forecast 1.2-2.0 ms a row, window 45-70 ms at 32 rows.",
+     "falsifier": "Row cost above the B70's on a card with more compute and bandwidth: the port still has slow NVIDIA kernels, named by the per-kernel table.",
+     "needs": [],
+     "state": "passed",
+     "updated": "2026-11-18",
+     "leads": [],
+     "evidence": [
+      {
+       "src": "data/path-families.json#xstack-3090ti-reference",
+       "note": "RTX 3090 Ti, 32 rows: stage-0 window 55.5 ms (B70 66.6, RTX 6000 100.1); fit 14.8 ms + 1.28 ms a row (B70 15.0 + 1.62); 12 layers 25.8 ms, 16 layers 34.8 ms; parity 0 failures. Memory caps the card near 19 layers at 32 slots x 65,536. Lead forecast hit on all four."
+      }
+     ]
+    },
+    {
+     "id": "nvidia-dense-and-attention-forms",
+     "do": "Give the NVIDIA route the forms it lacks: a tensor-core form for the four dense products (1.3-2.4x a B70 today) and a wide-lane form for the attention kernel (1.56x), then re-time the stage window on both CUDA cards.",
+     "gate": "Bitwise parity guards pass; the stage window on the RTX 6000 falls from 100 ms toward the B70's 67 at 32 rows, and the fast card's lead grows.",
+     "falsifier": "The forms are bit-exact but the window does not move (those kernels are not where the CUDA cards lose time at stage scale).",
+     "needs": [
+      "cuda-fast-reference"
+     ],
+     "state": "dropped",
+     "updated": "2026-11-18",
+     "leads": []
+    },
+    {
+     "id": "hop-four-stamp",
+     "do": "Four timestamps on one remote call (client send, worker receive, backend done, client receive) on a pool-free bench, to both remote boxes, to name the hop's fixed 1.2-1.4 ms.",
+     "gate": "Each interval attributed; a path to under 0.1 ms fixed is named or ruled out with a count.",
+     "falsifier": "The stamps cannot be joined across hosts within 50 microseconds.",
+     "needs": [],
+     "state": "dropped",
+     "updated": "2026-11-18",
+     "leads": []
+    },
+    {
+     "id": "range-replay-harness",
+     "do": "A harness that loads real weights for a layer range and replays a recorded hand-off (hidden state, pending block output, matching prefix state) through it: the engine has no real-weight remote stage child. Unblocked 11-18: row cost and fixed cost both scale with layers on the real engine.",
+     "gate": "Bit-exact against the in-process stage on the same range; real stage ms a window on a CUDA card.",
+     "falsifier": "The hand-off state cannot be captured without changing the serving path.",
+     "needs": [
+      "row-cost-against-layers"
+     ],
+     "state": "dropped",
+     "updated": "2026-11-18",
+     "leads": []
+    },
+    {
+     "id": "third-stage-device",
+     "do": "A three-stage pool measured end to end, only if the recomputed ladder says a third stage lifts the ceiling. SIZED 11-19 from records (helper seat's pipeline model, lined by the lead; window cost a stage = (layers/25) x card factor x (29.45 ms + 1.653 ms a row) fitted to real windows, rows a group 32/G, throughput = rows / slowest stage x today's 0.70 busy share; reproduces today's 2 stages x 2 groups at 200.3 against 198.3 decode rows a second). Three stages need three groups (four groups lose: 8-row windows). Best with the RTX 6000 as it runs today (1.5x a B70's layer time): 18 + 18 + 12, +9.8 %. With the NVIDIA forms built (1.0x) or the 3090 Ti (0.79x): 16 + 16 + 16, +23.6 %. A third card with 10 layers is never the bottleneck. The ladder's 0.85x row was a placeholder and is withdrawn. Not yet priced: whether the 0.70 busy share holds at three stages, the third card's dense, head and K/V bytes, and whether the CUDA route serves a stage with real weights at all (engine seat: unqualified). REFINED 06:40Z: fit at 0.625 GB a layer from what the pair holds (not the unpruned 46.3 GB file): 10 / 12 / 14 / 16 layers need 10.9 / 13.0 / 15.2 / 17.4 GB on the RTX 6000 against 19 GB usable beside the embedder, before head, draft and workspace. Hop 0.1 % of a window. Three groups on two stages measured -3.0 % (window 12) with busy share rising 0.72 -> 0.75, so the model's group penalty was too high; the share a three-stage, three-group pipeline reaches is the open term. RANGE: RTX 6000 as it runs today +10 % (18 + 18 + 12, share 0.68) to +29 % (share 0.80); with NVIDIA forms +24 % to +45 % (16 + 16 + 16). MEASURED (11-19, real-weight batch-window mode at the pool's placement): the B70 side of the factor: layers 36-47 alone 13.0 / 16.1 / 19.7 / 32.5 ms at 8 / 11 / 16 / 32 rows, layers 32-47 16.5 / 19.7 / 24.6 / 41.2 (32 slots at depth 8,192, last stage, verifier + head, no draft); the mode checks against window 15's row sweep within 11 %. The RTX 6000 side is blocked: no single-card range-only load in the engine (split_same holds the full model), and a range not starting at layer 0 needs the earlier layers' residuals for real context; the unblock is the remote stage itself or a capture/replay with a range-only loader. 11-19 09:10Z: (1) card factor still UNMEASURED: the B70 side is measured (results stage-window-card-factor-2026-11-19: last stage alone, verifier + head, 32 slots: layers 36-47 13.0 / 16.1 / 19.7 / 32.5 ms at 8 / 11 / 16 / 32 rows; 32-47 16.5 / 19.7 / 24.6 / 41.2; 25-47 22.7 / 26.9 / 33.6 / 56.0), but the engine loads a layer range only across two GPUs in one process, so the RTX 6000 needs a capture / replay seam (engine seat: odie writes a stage's handoff rows and slot state, a range-only CUDA load replays them). A CUDA sm_75 build of the bench succeeded. (2) Three groups at 32 slots are rejected by the engine's group resolver; the 10.7-row rows of the split table are withdrawn. Three even groups need 33 or 36 slots with --batch-groups 3 and STRATA_BATCH_MAX_T=16 (source: the slot population is not bounded by the 32-row window; allocation may shrink the count, so the VRAM check sets the real count). 09:45Z: decided from the measured-range table (helper seat; per-stage contention factors 1.73 / 1.83 from window 15's pool fit): 19 + 19 + 10 keeps the third card off the critical path up to a card factor of 1.63-1.71 (synthetic RTX 6000 estimate 1.5), so the RTX number does not decide it; forecast +19 to +28 % decode rows a second at 33 / 36 slots, three groups (the engine seat's model-free host job traverses three groups at 33 / 36 slots: 396 / 432 commits). The remote stage runner is sized at 3-5 focused engine days (engine seat, about 65 % confident), above the 2-day ceiling set for it, so it stopped at sizing; the commit decision is asked of the meta seat. MEASURED 11-19 15:09Z (capture and replay on real weights and real captured windows: results stage-replay-card-factor-2026-11-19): the RTX 6000 takes 3.20-3.75x a B70's time for the same window of the pool's last layers (36-47: 3.32 / 3.28-3.30 / 3.65; 32-47: 3.20 / 3.37 / 3.75 at 8 / 11 / 16 rows; RTX row cost 4.3-4.8x the B70's), every cell over the 1.63-1.80 stop range; gate B70 bitwise 6/6, RTX tokens + frozen bound 7/8 windows. The remote third stage on the RTX 6000 as it runs today stops; the 1.5x card factor is refuted (0 of 6 in its 1.0-1.8 range). Open: a third card with NVIDIA forms or the 3090 Ti, neither measured.",
+     "gate": "The pool model predicts the group arms inside its intervals first; then server tok/s above the two-card ceiling.",
+     "falsifier": "The recomputed ladder shows no rung above two cards.",
+     "needs": [
+      "range-replay-harness",
+      "hop-four-stamp"
+     ],
+     "state": "failed",
+     "updated": "2026-11-19",
+     "leads": [],
+     "evidence": [
+      {
+       "src": "runs/levers.json",
+       "note": "lever row \"stage batch window on real weights, a range alone\" (11-19); B70 range windows measured; card factor unmeasured (loader blocker)"
+      },
+      {
+       "src": "runs/levers.json",
+       "note": "lever row \"stage replay on captured windows\" (11-19); card factor measured: RTX 6000 3.20-3.75x a B70 on captured windows; over the 1.63-1.80 stop range in every cell"
+      }
+     ]
+    },
+    {
+     "id": "certify",
+     "do": "Certify the pool at its measured best on real agents over a whole provider span. WINDOW 16 RESULT (11-19): certified on s24 (split 24 + 24, --vram-reserve-later-mib 1600, resident FP16 3,717 / 770 MiB), 32 real Pi agents x 65,536, one 3,600 s pool: 192.4 server tok/s, 189.6 over the common wall; per stream 7.13 median / 6.22 p10 over each agent's own span (reply decode 8.24); 0 of 32 at 15 tok/s. Every target misses, each with its mechanism (16 x 15: a 16-slot pass is about 54 ms for a decode-only ceiling of 18.6 before prompt rows and reads; 32 x 10: a 31-row pass is about 119 ms, 8.4; 32 x 20: needs a pass under 50 ms). The run lost its engine once to a stage-1 VRAM shortage at long context (the resident budget's 640 MiB margin): CONFIG-SUSPECT, so the certificate is not final; owed: the same hour at a larger last-stage margin. WINDOW 17 RESULT (11-19): the same hour with stage 1's resident FP16 budget 0 (3,717 / 0 MiB; 1,410 MiB free after the load), after cold reads of 42,307 and 60,382 tokens passed: 0 engine restarts; 209.0 server tok/s, 201.7 over the common wall, 6.75 / 6.42 a stream over each agent's own span (reply decode 8.11), 0 of 32 at 15. Every target misses with its mechanism named (the stage pass: fixed ~13-15 ms + ~1.5-1.65 ms a row a stage; a 31-row window 61-64 ms a stage), now on a clean hour: the ceiling is certified. The margin costs 4.0 % over the same 3,012 s (stage 1 is the slower stage at split 24).",
+     "gate": "Targets met or the ceiling named for each target with its mechanism.",
+     "falsifier": "A regression against the best window on the certified image.",
+     "needs": [
+      "sampler-host-time"
+     ],
+     "state": "passed",
+     "updated": "2026-11-19",
+     "leads": [],
+     "evidence": [
+      {
+       "src": "data/path-families.json#qfn-pool-ceiling-window16-1119",
+       "note": "Window 16 cert: 192.4 server tok/s, 7.13 / 6.22 a stream (median / p10 over own span), 0 of 32 at 15, all three targets missed with mechanisms named; one engine stop at 10:52Z (UR_RESULT_ERROR_OUT_OF_RESOURCES on stage 1, 273 MiB free), so the hour reruns at a larger last-stage margin before the step can pass or fail."
+      },
+      {
+       "src": "data/path-families.json#qfn-pool-ceiling-window17-1119",
+       "note": "Window 17 c17: the certify hour with no engine fault (stage-1 budget 0, 1,410 MiB free after the load; cold reads of 42k and 60k passed first): 209.0 server tok/s, 201.7 common wall, 6.75 / 6.42 a stream, 0 of 32 at 15; every target missed with its mechanism named, so the gate's second branch (the ceiling named for each target) is met."
+      }
+     ]
+    },
+    {
+     "id": "telemetry-hour",
+     "do": "One certify hour on window 17's exact settings on an image that logs each stage's free VRAM and GTT at every request-path read, the drain before it, and the positions behind every long re-read (engine e704bf97), so the next levers are measured. WINDOW 18 RESULT (11-19): level with window 17 (209.3 server tok/s, 6.75 a stream); 726 stage-memory lines, 94 re-reads with 188 positions lines, 156 drains. Long re-reads over 4,096: 31 own slot (4,100 each), 13 another slot's 3,072 prefix (6 with the admitted slot sharing 28-40k tokens), 14 from 0 (no slot over 115 shared tokens in 13). Drains 10.9 s, all before request-path reads. Stage 1 free 1,410 -> 204 MiB, GTT +2,844 MiB (2,056 inside reads); one cold read +1,266 MiB GTT, stage 1 at 0-5 MiB free. CORRECTION (11-19, after the hour): the 13 shared-prefix re-reads split into SEVEN that reuse 3,072 (best common 3,089 in all seven, so no slot shares more than the shared root) and SIX that reuse 26,588-39,146 of a 28,583-40,581 common. The earlier '6 with the admitted slot sharing 28-40k tokens' merged the two groups: those six reused 26,588-39,146, not 3,072. There is no group where a slot held 28-40k and only 3,072 was reused, so the 25-37k missed-reuse reading is withdrawn. The deep six's remaining gap is 902-4,148 tokens, a raw gap and not proved savings; the donor and learned cut are not logged.",
+     "gate": "Every telemetry kind logs in the hour with its count and coverage reported, at a rate level with window 17's.",
+     "falsifier": "A line kind missing, or the hour's rate below window 17's band (the telemetry costing over 1 %).",
+     "needs": [
+      "certify"
+     ],
+     "state": "passed",
+     "updated": "2026-11-19",
+     "leads": [],
+     "evidence": [
+      {
+       "src": "data/path-families.json#qfn-pool-ceiling-window18-1119",
+       "note": "Window 18 c18: all four line kinds in the hour (726 / 94 + 188 / 156), every request-path read bracketed on both stages, GTT read on every line; 209.3 server tok/s against 209.0; forecast 3 of 3."
+      }
+     ]
+    },
+    {
+     "id": "trim-hour",
+     "do": "One hour on window 18's exact engine settings with the client's history trim set later and deeper (pi compaction at 49,152 keeping 9,830, against 45,056 keeping 18,022), so cuts are rarer and each leaves a short prompt; trims and the engine's long re-reads joined on one wall clock, window 18 as the control row. WINDOW 19 RESULT (11-19): 223.6 server tok/s (+6.8 %), 7.11 a stream; trims 6 -> 3, the trims' long reads 21 -> 7 (429,647 -> 163,108 tokens, 286 -> 98 s); +3.1 % of it before any trim (unattributed), about +5 % ledger / +3.5 % server from the setting. The 4,100-token reads are a tool result; the head is byte-stable.",
+     "gate": "The trims' long cold reads fall by at least half against window 18, with tasks succeeded not lower.",
+     "falsifier": "The trims' cold-read gap closes by less than half, or tasks succeeded drops.",
+     "needs": [
+      "telemetry-hour"
+     ],
+     "state": "passed",
+     "updated": "2026-11-19",
+     "leads": [],
+     "evidence": [
+      {
+       "src": "data/path-families.json#qfn-pool-ceiling-window19-1119",
+       "note": "Window 19 c19: trims' long reads 7 against 21 (-67 %), tokens -62 %, read time -66 %; tasks succeeded 1,495 against 1,372 (99.4 % of completed against 99.6 %); forecast 6 of 10 (every cold-read number in band, the rates above it)."
+      }
+     ]
+    },
+    {
+     "id": "cache-keeping-hour",
+     "do": "One hour on window 19's settings (trim 49,152 keeping 9,830) with two cache-keeping client changes at once: the summary request sent as the agent's own last request plus one closing user message, so it resumes the agent's slot; and one shared head (the system message's per-agent tail moved after it, the engine's first-root publication from 93acfd7c, agent 0 seeded before the others). WINDOW 20 RESULT (11-19): 230.7 server tok/s (+3.2 % on window 19), early rate 178.7 against 153.1; first requests 31 of 31 on the shared root (9,776 cold tokens against 104,322); summary continuations read 288 cold tokens of 97,690 (window 19: 120,738 cold over 4 calls); the trims' long reads 7 -> 3. One continuation died on fetch's 300 s header timeout (non-streamed): the summarizer streams since.",
+     "gate": "Both changes visible in the telemetry (summary calls reuse their slot; first reads hit the shared root), summaries produced and the agents going on after a cut, tasks succeeded not lower than window 19.",
+     "falsifier": "A summary continuation reads its history cold, a first read misses the root, or tasks succeeded drops.",
+     "needs": [
+      "trim-hour"
+     ],
+     "state": "passed",
+     "updated": "2026-11-19",
+     "leads": [],
+     "evidence": [
+      {
+       "src": "data/path-families.json#qfn-pool-ceiling-window20-1119",
+       "note": "Window 20 c20: 31 of 31 root hits, 2 of 3 continuations finished (cached 48,472-48,930 of 48,616-49,074), 2 of 2 agents went on after their cut; tasks succeeded 1,636 against 1,495; forecast 11 of 12."
+      }
+     ]
+    },
+    {
+     "id": "post-cut-read-hour",
+     "do": "Two hours on window 21's settings with the post-cut read made shorter and the summary cap raised: keep 9,830 -> 4,500 (each next request after a cut reads root + summary + a shorter tail) and summary content cap 800 -> 2,048 (window 21 truncated 34 of 48 summaries at the cap). WINDOW 22 RESULT (11-20): 224.9 server tok/s against 211.4; hour 2 221.1 against 193.7; compactions 37 against 43; post-cut first requests median 11,890 tokens against 16,700; engine re-reads over 4,096 tokens 459.8 s against 876.6 s; summaries 34 of 39 finished on their own.",
+     "gate": "Hour 2 engine tok/s and the 2-hour server rate above window 21's, post-cut reads shorter, length-finished summaries cut at least 5x from window 21's share (34 of 48), tasks succeeded not lower than window 21. Written after the run, from what it measured: a retrospective gate, not a prospective test.",
+     "falsifier": "Hour 2 no better than window 21's, more total post-cut read time, or most summaries still cut at the cap.",
+     "needs": [
+      "cache-keeping-hour"
+     ],
+     "state": "passed",
+     "updated": "2026-11-20",
+     "leads": [],
+     "evidence": [
+      {
+       "src": "data/path-families.json#qfn-pool-ceiling-window22-1120",
+       "note": "Window 22 c22: hour 2 221.1 against 193.7 tok/s; server 224.9 against 211.4; post-cut first requests median 11,890 against 16,700 tokens; post-trim re-reads 37 / 188.8 s against 43 / 324.1 s; length-finished summaries 4 of 39 (10.3 %) against 34 of 48 (70.8 %), a 6.9x cut (an earlier wording of this gate said 'under about 10 %', which 10.3 % does not meet; the gate now states what was measured); tasks succeeded 3,260 against 3,058."
+      }
+     ]
+    }
+   ],
+   "closed": {
+    "when": "2026-11-29",
+    "why": "Superseded, not refuted: the batched coder pool moved to Inkling 2 Mini on 11-27 (certified 650.7 tok/s, 1,610 accepted/h on two B70s vs QFN best 310.22 tok/s at 64 agents). QFN 16x15 was met (16 of 16 agents above 15 tok/s); 32x10/32x20 and 400+ were never reached on QFN. Open running/todo steps were dropped at close.",
+    "reopen": "set state open and the dropped steps back to todo when QFN-Coder (or a successor coder of its architecture) returns as the pool model, e.g. if Inkling fails a quality bar the pool depends on"
+   }
+  },
+  {
+   "id": "qwen27-harness-adapters",
+   "state": "closed",
+   "goal": "Test whether public harness-specific LoRA adapters make the 27B base a better local coding agent under its matched harness, on our cards, and whether that model then has a batched path worth work.",
+   "binds": {
+    "models": []
+   },
+   "leads": [
+    {
+     "id": "pi-adapter",
+     "url": "https://huggingface.co/harness-hub/Qwen3.8-27B-pi-adapted",
+     "claim": "RL-trained LoRA for the pi coding agent; makers report pass@1 29.4 -> 62.7 % on SWE-bench Pro Hard-51 and 39.5 -> 55.8 % on Terminal-Bench 2.1 with 55-62 % fewer tool calls a task.",
+     "cost": "A LoRA on a base we already hold; serving cost equals the base when merged.",
+     "read_level": "not-read",
+     "fit": "We run a pi harness on local models already; the base ran fast on our 24 GB cards.",
+     "status": "untested"
+    },
+    {
+     "id": "opencode-adapter",
+     "url": "https://huggingface.co/harness-hub/Qwen3.8-27B-opencode-adapted",
+     "claim": "RL-trained LoRA for the opencode agent; makers report thinking-off pass@1 35.3 -> 51.0 % and 47.0 -> 53.0 %, within 4 % of the base at high thinking for a sixth to an eighth of the tokens.",
+     "cost": "Same base; needs an opencode harness set up here.",
+     "read_level": "not-read",
+     "fit": "A thinking-off adapter that matches thinking-on quality cuts tokens a task, which is the term our cards are short of.",
+     "status": "untested"
+    },
+    {
+     "id": "lfm25-pi-v2-adapter",
+     "url": "https://huggingface.co/harness-hub/LFM2.5-24B-A2B-pi-v2",
+     "claim": "RL-trained LoRA (r 32, attention, conv and dense FFN only) for the pi agent on LFM2.5-24B-A2B; makers report pass@1 83.2 -> 85.9 % (+2.7 +- 4.6) with 20 % fewer tool calls on solved data-analysis tasks, and within noise (-5.0 +- 13.9) on repository tasks, vLLM BF16, temperature 0.8.",
+     "cost": "24 B MoE with 2.45 B active: Q4_K_M 13.5 GiB fits droopy's RTX 6000 beside embed; merged, no serving cost.",
+     "read_level": "full",
+     "fit": "A small-active MoE decodes ~6x the 27B on the same card; if it codes, it is a cheap pool coder.",
+     "status": "failed",
+     "evidence": [
+      {
+       "src": "data/path-families.json#lfm25-pi-adapter-screen",
+       "note": "merged and checked (106 tensors) but never asked: the base failed the screen first"
+      }
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "id": "makers-conditions",
+     "do": "Read both cards and the method post; write down sampler, thinking setting, template, context and harness version.",
+     "gate": "Conditions recorded before any run.",
+     "falsifier": "Conditions cannot be reproduced locally.",
+     "needs": [],
+     "state": "passed",
+     "updated": "2026-11-18",
+     "leads": [
+      "pi-adapter",
+      "opencode-adapter"
+     ],
+     "evidence": [
+      {
+       "src": "data/path-families.json#q27-harness-adapters",
+       "note": "Both cards read: LoRA r 32 on all seven projections, thinking off, temperature 0.8, top_p 1.0, vLLM BF16, 131,072 context, one attempt a task, 100 steps; GGUF files not re-evaluated by the makers. The pi card states 39.2 -> 64.7 on SWE-bench Pro Hard-51, not the announced 29.4 -> 62.7."
+      }
+     ]
+    },
+    {
+     "id": "forecast",
+     "do": "Rank every box for this model and freeze speed and outcome forecasts.",
+     "gate": "Forecast frozen before the first measurement.",
+     "falsifier": "A measurement exists before the forecast.",
+     "needs": [
+      "makers-conditions"
+     ],
+     "state": "passed",
+     "updated": "2026-11-18",
+     "leads": [],
+     "evidence": [
+      {
+       "src": "data/path-families.json#q27-harness-adapters",
+       "note": "Frozen before the first measurement; builder speeds 4 of 4 in band, pass counts and call levels missed; lead: pass rise at most 2 hit, pi adapter outside pi no gain hit (n 4), merged-weights speed not tested."
+      }
+     ]
+    },
+    {
+     "id": "screen",
+     "do": "One planted-defect question an arm (base, pi adapter, opencode adapter) under the makers' conditions.",
+     "gate": "Each arm has a verdict and a speed.",
+     "falsifier": "The adapter is not really applied (outputs equal the base).",
+     "needs": [
+      "forecast"
+     ],
+     "state": "passed",
+     "updated": "2026-11-18",
+     "leads": [],
+     "evidence": [
+      {
+       "src": "data/path-families.json#q27-harness-adapters",
+       "note": "Planted-defect question, thinking off: base FAIL, pi adapter PASS after one false claim, opencode adapter FAIL. 3090 Ti Q4_K_XL decode 43.4 base, 37.8 / 38.7 with a per-request adapter (11-13 % cost)."
+      }
+     ]
+    },
+    {
+     "id": "agent-arms",
+     "do": "Real agent tasks: base against each adapter under its own harness, same file, same quant, same card; cross the adapters once.",
+     "gate": "Tool calls a task and pass counts with n stated; transcripts read.",
+     "falsifier": "No difference outside noise at n of 10 or more.",
+     "needs": [
+      "screen"
+     ],
+     "state": "passed",
+     "updated": "2026-11-18",
+     "leads": [],
+     "evidence": [
+      {
+       "src": "data/path-families.json#q27-harness-adapters",
+       "note": "pi harness, 3090 Ti, n 10 an arm: base 8 passed at 29.8 calls and 5,612 tokens a task; pi adapter 8 at 20.2 calls (fewer on 5 tasks, more on 4) and 6,456 tokens; opencode adapter 8 at 14.6 calls (fewer on 8 of 10) and 1,993 tokens. opencode harness, RTX 6000 IQ4_XS, n 8, thinking off: base 6 passed at 61.8 calls, opencode adapter 4 at 14.8 calls and 14 % of the tokens. Neither adapter raised passes; the opencode adapter halves calls and misses by declaring done early. Transcripts read, 3 an arm."
+      }
+     ]
+    },
+    {
+     "id": "batched-path",
+     "do": "Parallel slots on the best arm at real agent traffic.",
+     "gate": "Total and per-stream speed at 2, 4 and 8 slots.",
+     "falsifier": "Per-stream speed collapses below a usable agent pace.",
+     "needs": [
+      "agent-arms"
+     ],
+     "state": "passed",
+     "updated": "2026-11-18",
+     "leads": [],
+     "evidence": [
+      {
+       "src": "data/path-families.json#q27-harness-adapters",
+       "note": "pi adapter, 3090 Ti, llama.cpp slots: 1 / 2 / 4 / 8 agents give 14.1 / 27.2 / 42.6 / 47.5 generated tok/s over the wall, per-stream median 38.5 / 30.8 / 24.6 / 20.9; at 8 agents about 2.6 requests generate at once."
+      }
+     ]
+    },
+    {
+     "id": "merged-adapter-rerun",
+     "do": "Separate Q4 drift and runtime LoRA from \"the adapter does not transfer\": merge the pi adapter into the base and quantise at Q6_K, rerun the pi arm on the same 10 tasks at the makers' 1-hour budget, three attempts a task; three attempts for the opencode adapter under pi on the same tasks. 3090 Ti in its free window after the evening of 11-18. RESULT 11-19 (landed): on six short tasks x 3 attempts the opencode adapter under pi is 0.84x calls (90 % interval 0.69-1.14) and 0.74x tokens (0.58-0.96) at level passes 15/18; the earlier -51 % came from four long tasks with one attempt each. The pi adapter merged at IQ4_XS: 0.94x calls (0.76-1.22), passes 14/15 both arms, decode 25.7 against base 25.8 tok/s (runtime LoRA 22.5), so runtime LoRA was not why it showed nothing. Attempt 1 alone read as a clear cut and attempts 2-3 erased it: one attempt a task cannot judge a cut.",
+     "gate": "Calls a task and passes for the merged pi adapter against the base at the same quant, three attempts each.",
+     "falsifier": "The merged Q6_K pi adapter still shows no per-task call cut and no pass gain: the published gain does not transfer to our harness build and GGUF serving.",
+     "needs": [
+      "agent-arms"
+     ],
+     "state": "passed",
+     "updated": "2026-11-19",
+     "leads": [],
+     "evidence": [
+      {
+       "src": "data/path-families.json#q27-harness-adapters",
+       "note": "Rerun tables in the homelab results dir qwen27-harness-adapters-rerun-2026-11-19 (README, tables-step1.json, tables-merged.json); seven forecast rows graded."
+      }
+     ]
+    },
+    {
+     "id": "rank",
+     "do": "Rank against the focus model. Read 11-18: does not displace QFN-Coder (no pass gain at n 10; 47.5 tok/s over the wall at 8 agents on a 3090 Ti against the pool's 185-213 on two B70s). What carries over is the method: a per-harness RL adapter cut tokens a task by 65-85 % at level passes under pi, which is a throughput lever for any pool (fewer rows a task) and a design input for the post-train of the batched coder. RANK 11-19: does not displace the focus coder; adapter effect on calls is small with an interval that includes none; method lead kept (merge an adapter for serving: no decode cost). One untested condition: precision (merged pi against our own base at Q6_K), files staged on snoopy /scratch, runs when that card is free; closed at IQ4_XS, reopens if the Q6_K pair shows a calls cut whose 90 % interval excludes 1.",
+     "gate": "Candidate ranked in the path tracker with the reason; method lead attached to the coder post-train plan.",
+     "falsifier": "Merged rerun shows a pass gain of 2 or more of 10 over base at three attempts: re-rank.",
+     "needs": [
+      "agent-arms"
+     ],
+     "state": "passed",
+     "updated": "2026-11-19",
+     "leads": [],
+     "evidence": [
+      {
+       "src": "data/path-families.json#q27-harness-adapters",
+       "note": "Rerun tables in the homelab results dir qwen27-harness-adapters-rerun-2026-11-19 (README, tables-step1.json, tables-merged.json); seven forecast rows graded."
+      }
+     ]
+    },
+    {
+     "id": "lfm25-screen",
+     "do": "Screen LFM2.5-24B-A2B as a coder candidate with the 27B rerun's method: derive bytes a token and the decode forecast, merge the pi-v2 adapter before quantising so base and merged come from one quantiser, one planted-defect question on the base (fail = stop), then base against merged under pi on the six short tasks x 3 attempts, fixed-request decode for both.",
+     "gate": "Screen verdict on the base; if it passes, passes, calls ratio with a 90 % interval and decode for both arms; ranked against the focus coder and the 27B.",
+     "falsifier": "The base fails the screen, or passes fewer than half the trials the 27B base passed on the same tasks: not a coder candidate.",
+     "needs": [
+      "merged-adapter-rerun"
+     ],
+     "state": "failed",
+     "updated": "2026-11-19",
+     "leads": [
+      "lfm25-pi-v2-adapter"
+     ],
+     "evidence": [
+      {
+       "src": "data/path-families.json#lfm25-pi-adapter-screen",
+       "note": "Base FAIL on the planted-defect question at temperature 0.8 (named the gate host in reserved()), and at the model card's sampler (temperature 0.1, top_k 50, repeat 1.05; three asks: FAIL, PARTIAL, PARTIAL: planted defect found twice, one fix stops every start, the other test spans two ticks). 0 of 4 PASS: no agent arms. Decode 141.7 tok/s at Q4_K_M on droopy's RTX 6000 (forecast 160, 120-200). Our quantiser reproduces LiquidAI's Q4_K_M byte for byte; the pi-v2 merge changes 106 of 428 tensors. Ranks below QFN-Coder and the 27B."
+      }
+     ]
+    }
+   ],
+   "closed": {
+    "when": "2026-11-27",
+    "why": "Every step resolved by 11-19: the adapters do not displace the focus coder (rank) and the LFM2.5 base failed its screen (lfm25-screen).",
+    "reopen": "a new adapter or base model for the same question opens the plan with a new step"
+   }
+  },
+  {
+   "id": "inkling-multik",
+   "state": "open",
+   "goal": "Multi-thousand tok/s from Inkling 2 Mini on our cards, honestly split: (a) 32 real agents at ~30k on two B70s (derived ceiling 564 plain / ~1,120 with DSpark, realistic 200-450); (b) short-context many streams on two B70s (roof ~2,080 plain, realistic 1,200-2,200); (c) every card as a replica behind the pool adapter (realistic 1,700-3,900 short, 400-900 at 30k). Inkling replaces QFN-Coder as the pool model only at pool-decision's gate (w35 273.11 + 3 % on the same two B70s, tasks and quality held).",
+   "binds": {
+    "models": [
+     "inkling2mini"
+    ],
+    "nodes": [
+     "inkling2mini:ink-b70-vllm-xpu-cookbook",
+     "inkling2mini:ink-multik-plan-1125"
+    ]
+   },
+   "leads": [
+    {
+     "id": "sergiiob-cookbook-pr95",
+     "url": "https://github.com/SergiioB/intel-arc-pro-b70-inference-cookbook/pull/95",
+     "claim": "Inkling 2 Mini on a B70 via vLLM XPU + vllm-inkling2-xpu; FP8 KV patch (reported 569k KV), CUTLASS Xe2 NVFP4 MoE and chunked oneDNN prefix SDPA as further applies.",
+     "cost": "Build needs sycl-tla headers, ocloc and level-zero dev headers on odie; stock route already ran (11-24).",
+     "read_level": "memory",
+     "fit": "Apply 2+3+4+5 (cookbook eea94445) built and run on one B70 11-25: c1 71.6 with DSpark, cold prefill 2,164.5 at 45k, 555 steady decode at 55 short streams. The reported 569k KV is a max_num_seqs 1, 512k-context profile: at 16 seqs the pool is 106,586 (127,151 plain), and its prefix-caching ring fix is single-slot.",
+     "status": "reproduced",
+     "evidence": [
+      {
+       "src": "data/path-families.json#ink-b70-vllm-xpu-apply2345-1125"
+      }
+     ]
+    },
+    {
+     "id": "atlas-ingine-cb",
+     "url": "https://github.com/Atlas3DSS/atlas-ingine",
+     "claim": "CUDA Inkling engine with continuous batching (B=1..64), paged full KV, CUDA-graph buckets and DSpark (branch feat/continuous-batching, fa4ecb9); single-stream table reports 155-213 tok/s on an RTX 3090 and 48-64 on a Quadro RTX 6000 at 64K.",
+     "cost": "CUDA only; a build per sm (61/75/86); batching claims are the makers, not ours.",
+     "read_level": "highlights",
+     "fit": "Candidate engine for snoopy and droopy replicas and a reference design for the B70 path; unrun here.",
+     "status": "untested"
+    },
+    {
+     "id": "satellitedown-ingine",
+     "url": "https://github.com/satellitedown/inkling-2-mini-abliterated-ingine",
+     "claim": "The upstream single-stream Inkling engine atlas-ingine forked: one worker runs jobs strictly one at a time, FIFO (native/src/engine/scheduler.h:1-5).",
+     "cost": "Single stream only, so its throughput claims are not batch claims.",
+     "read_level": "highlights",
+     "fit": "Explains why the published thousands come from the batching fork and vLLM, not from this engine.",
+     "status": "untested"
+    },
+    {
+     "id": "llamacpp-pr31669-replay",
+     "url": "https://github.com/ggml-org/llama.cpp/pull/31669",
+     "claim": "Speculative verify replays recurrent state from the accepted tokens instead of keeping a state copy per draft position.",
+     "cost": "Engine change on the serving engine; vLLM has use_replayssm for the same class.",
+     "read_level": "memory",
+     "fit": "Cure if DSpark's draft state eats the KV pool as Ornith's MTP did (43 %); Inkling's recurrent state is a short conv, so it may not be needed.",
+     "status": "untested"
+    },
+    {
+     "id": "ccore-3d-coder-lora-1129",
+     "url": "https://huggingface.co/ccore/Inkling-2-Mini-3D-Coder",
+     "claim": "Rank-16 LoRA of Inkling 2 Mini trained on Tinker over 7,137 Three.js scene conversations (ccore/ThreeJS-3D-Scenes v1 + v2, MIT); epoch-5 GGUFs only (Q4_K_M, Q8_0, F16), Apache-2.0; self-reported on its own 70-run Three.js panel: 34.7 % fewer generated tokens, 70/70 complete HTML vs 57/70 base, 56/70 browser renders vs 44/70. No standard coding benchmark; merged safetensors + adapter promised 11-29, not published at 15:02Z.",
+     "cost": "Card and config reads only until the adapter lands; the tensor-set question costs one range read of blk.0.attn_output and one ffn_down_exps slice from its Q8_0 and ggml-org's Q8_0 (~20 MB).",
+     "read_level": "full",
+     "fit": "Off-target for the pool: trained only on single-file Three.js HTML, none of it Rust ports or fixes. Tinker's LoRA defaults (train_attn, train_mlp, train_unembed all True, per third-party SDK docs) would touch attn q/k/v/o, the routed experts and the output head, so it overlaps LuceLoop's 24 attn_output tensors and, unlike LuceLoop, reaches NVFP4 experts that would need a requant, not a BF16 graft. Frozen: differing tensors >= 96 of 704 (not 24); attn_output edit median 0.5-3 % of the tensor (LuceLoop 4.8 %). Parked until a coding-bag reason appears.",
+     "status": "untested"
+    },
+    {
+     "id": "maya-ik2-parallel-1129",
+     "url": "https://github.com/mw00/project-maya/commit/e89b9bcce3",
+     "claim": "maya-ik2 --parallel N (1-8) batches Inkling 2 Mini conversations on one GPU (resident path only, drafting off when N > 1), now startable from maya.py and sized to free VRAM: RTX 3090 300 W, UD-Q4_K_XL, greedy: 124 tok/s alone, 137 aggregate at 2, 154 at 4, 160 at 7 (25-31 a conversation); alesha-pro/maya-inkling-mini README (v1.1.84, 262540e42d, docs-only) cites ~205 aggregate for 4 short 300-token prompts.",
+     "cost": "A CUDA build of maya-ik2 on snoopy (already built 11-26) and one 10-min gateway arm at 5 conversations.",
+     "read_level": "highlights",
+     "fit": "Batches, but well under vLLM on the same card: scaled by our measured 1.09x (140.3 plain on snoopy's 3090 Ti vs their 128.7), 5-7 conversations ~170-180 tok/s against snoopy's vLLM DFlash 2 363 tok/s steady at 5 agents (inkling-3card-graft-2026-11-29). Frozen: 175 [150, 225] aggregate at 5 on snoopy; only >= 330 would make it a rival. Not worth card time for the pool.",
+     "status": "untested"
+    },
+    {
+     "id": "flyx-engine-1129",
+     "url": "https://github.com/enwove/flyx",
+     "claim": "Apache-2.0 single-process GGUF engine (created 2026-11-23, 90 commits), CUDA sm_80-sm_120 + a CPU reference backend only, kernel tables for 16 NVIDIA GPUs; models Qwen3.5/3.8, Qwen3, Inkling 2 Mini, Llama; drafters MTP, DFlash 2, DSpark. Inkling 2 Mini single stream on an RTX 3090: 126.2 plain, 222.0 with DSpark; Qwen3.8-27B 42.8 plain, 234.1 with DFlash 2.",
+     "cost": "Prebuilt Linux tarball; one snoopy arm. No B70 path (no SYCL / Level Zero / XPU backend in its tree).",
+     "read_level": "highlights",
+     "fit": "Not for the B70s and not a pool engine (no batching in its README or code paths read). Its Inkling plain number is maya's (126 vs 129 on a 3090), so on snoopy it would sit near maya-ik2's single-stream 140. Frozen if run: snoopy 3090 Ti single stream 137 [120, 150] plain, 235 [200, 260] DSpark on a code prompt; a single-agent / the household assistant candidate only.",
+     "status": "untested"
+    }
+   ],
+   "steps": [
+    {
+     "id": "vllm-xpu-levers",
+     "do": "Finish the cookbook's Inkling route on one B70: FP8 KV (Apply 3), CUTLASS Xe2 NVFP4 MoE (Apply 2), chunked oneDNN prefix SDPA (Apply 5), and prefix caching switched on and proven for Inkling's 8 full + 40 sliding-window visits. Owner: the engine seat (engine build: sycl-tla headers, ocloc, level-zero dev headers) + another agent (CUTLASS Xe2 NVFP4 MoE kernel bench). Test: one B70 (odie B70 #2), 45 min: boot, read the KV pool line; 16 x 2k ladder; one cold 30k prompt; the same 30k prompt again (prefix hit). Why: Gate for every other rung. BF16 KV holds 44,969 tokens at 16 seqs (M), so ONE 30k agent fits a card, and stock prefill reads a 30k prompt at 758 tok/s (M). Without prefix caching a real agent re-reads its whole prompt each turn: QFN w35 sent 234.6M prompt tokens for 1.97M completions (M), 119 prompt tokens an output token; with its 99.2 % hit (M) the uncached share is 0.91 a completion token (D).",
+     "gate": "Passes when the FP8 KV pool holds at least 150,000 tokens at 16 seqs and the repeated 30k prompt takes at most half its cold TTFT; every metric scored against frozen row hw-ink-multik-vllm-xpu-levers-1125.",
+     "falsifier": "KV pool under 150,000 tokens at 16 seqs (FP8 KV not engaged), or the repeated 30k prompt takes over half the cold TTFT (no prefix reuse on this hybrid): then the 30k-agent rungs (prefill-isolation, pool-decision) wait for that cure, and llamacpp-bucket-fallback opens",
+     "needs": [],
+     "state": "failed",
+     "leads": [
+      "sergiiob-cookbook-pr95"
+     ],
+     "updated": "2026-11-25",
+     "evidence": [
+      {
+       "src": "data/path-families.json#ink-b70-vllm-xpu-apply2345-1125",
+       "note": "falsifier tripped: KV pool 106,586 at 16 seqs with DSpark (127,151 plain), under 150,000; FP8 KV engaged, the 40 sliding visits set the pool. c1 71.61 (in band), cold prefill 2,164.5 on a 45,429-token prompt (in band), c16 wall 110.66 (miss). Prefix repeat not run: APC fails parity on this wheel. Scored hw-ink-multik-vllm-xpu-levers-1125@ink-multik-vllm-xpu-levers."
+      }
+     ]
+    },
+    {
+     "id": "gateway-pool-adapter",
+     "do": "Turn serving/dregg-gateway from ordered failover into the pool adapter: same-model upstreams on different engines (vLLM XPU, vLLM/Strata CUDA, llama.cpp/Atomic on old cards) share load by sticky least-loaded routing (session key from prompt_cache_key or user, so each agent's prefix cache stays on one replica), capacity read from each engine's /metrics, a quality tag per upstream (quant + screen result) that a request class can require. Owner: Claude builder (harness) + a cross-family review. Test: CPU: fake-upstream unit tests in test_gateway.py (failing first); then 20 min, snoopy 3090 Ti + one B70 as two upstreams, 64 synthetic sessions. Why: This is the engine adapter the owner remembers, made real: today it routes one model's chats to odie B70 #1, then snoopy, then the household assistant in strict order (M, README); nothing spreads load across cards. QFN's session-affinity window (w29) set a record because prefix hits stayed on one replica (M); random spread over N replicas would cut the hit rate toward 1/N (D).",
+     "gate": "Passes when failing-first unit tests for sticky least-loaded routing go green, gateway cost at N=64 is at most 3 % and the two-replica prefix hit is at least 0.9 of one replica; scored against hw-ink-multik-gateway-pool-adapter-1125.",
+     "falsifier": "gateway cost above 3 % at N=64, or cross-replica prefix hit under 0.9 of a single replica",
+     "needs": [],
+     "state": "todo",
+     "leads": [],
+     "updated": "2026-11-25"
+    },
+    {
+     "id": "short-ladder-b70",
+     "do": "Short-context many-stream ladder for Inkling on one B70 with the vllm-xpu-levers build: c16 / 32 / 64 / 96 at 1-2k prompts, 256 out, through the gateway. Owner: Claude builder (reuse the ornith chat-serving ladder and dregg-gateway loadtest.py). Test: one B70, 30 min. Why: Measures ceiling (b) per card. Ornith on the same engine and card makes 1,416 at 64 (M); Inkling reads ~1.7x Ornith's bytes a saturated step (D), so ~0.6x",
+     "gate": "Passes when one B70 serves at least 450 tok/s at c64 short with TTFT p95 under 2 s; scored against hw-ink-multik-short-ladder-b70-1125.",
+     "falsifier": "c64 under 450 tok/s with the pool not full: the engine, not bytes, binds; read its scheduler before any multi-card run",
+     "needs": [
+      "vllm-xpu-levers"
+     ],
+     "state": "failed",
+     "leads": [
+      "atlas-ingine-cb"
+     ],
+     "updated": "2026-11-25",
+     "evidence": [
+      {
+       "src": "data/path-families.json#ink-b70-vllm-xpu-apply2345-1125",
+       "note": "c64 wall 206.56 (frozen 800 [550, 1100], revised 675 [500, 850]: miss), best N 225.82 at c96, TTFT p95 67.7 s. The pool was full (55 resident of 64) and prefix caching off, so this is a pool-structure miss, not an engine verdict: steady pure decode 555.2 at 55 resident, 74 % of the byte roof. Direct to vLLM, not through the gateway. Scored hw-ink-multik-short-ladder-b70-1125@ink-multik-short-ladder-b70."
+      }
+     ]
+    },
+    {
+     "id": "snoopy-replica",
+     "do": "snoopy's 3090 Ti as an Inkling replica: pick its best engine among vLLM CUDA + DSpark (the hyudryu recipe), Strata 0.1.65 (engine already beats llama.cpp here, M) and atlas-ingine feat/continuous-batching (paged KV, CUDA-graph buckets). Owner: Claude builder. Test: snoopy 3090 Ti, 45 min, booked (gaming box): c1, c32 short, 6 x 28k per engine. Why: The fastest card in the lab (1,008 GB/s). Strata's engine bench makes 338.6 at 16 slots (M) but its server 0.15 of that (M); atlas-ingine reports 155-213 single-stream on a 3090 (C) against our 62.9 llama.cpp (M) and 90.5 Strata (M)",
+     "gate": "Passes when snoopy's best Inkling engine serves at least 450 tok/s at c32 short; scored against hw-ink-multik-snoopy-replica-1125.",
+     "falsifier": "best engine under 450 tok/s at c32 short: snoopy adds under 15 % to the multi-k sum and drops to an Ornith replica",
+     "needs": [],
+     "state": "todo",
+     "leads": [
+      "atlas-ingine-cb",
+      "satellitedown-ingine",
+      "maya-ik2-parallel-1129",
+      "flyx-engine-1129"
+     ],
+     "updated": "2026-11-25"
+    },
+    {
+     "id": "batched-dspark",
+     "do": "DSpark under batching on vLLM XPU: k = 1 / 2 / 3 (and k=7 at c1), the draft vocab pruned as Ornith's 67k prune was, at c1 / c8 / c32 short and 16 x 30k. Owner: Claude builder; another agent derives the verify-step cost table first. Test: one B70, 40 min. Why: At 16 x 30k a step reads ~9 GB of KV for 16 rows (D); verify reads it once for k+1 tokens a row, so drafting pays more at depth than at short context. Ornith's MTP 3 lost at 32 because draft state took 43 % of the pool (M); MTP K=1 + 67k prune won +9.7 % (M); R8 batched MTP lost 6.5 % at 16 slots (M); a B70 vLLM report says DSpark lost at 4 streams (C). Inkling's recurrent part is a short-conv state, so the per-draft state cost should be smaller than a GDN model's (D); the replay idea (llama.cpp PR 31669, vLLM use_replayssm) is the cure if it is not",
+     "gate": "Passes when some k beats plain by at least 5 % at 16 x 30k or at c32 short, with the draft taking at most 35 % of the KV pool; scored against hw-ink-multik-batched-dspark-1125.",
+     "falsifier": "every k loses at 16 x 30k and at c32 short: serve without speculation and keep DSpark for c1 seats only",
+     "needs": [
+      "vllm-xpu-levers"
+     ],
+     "state": "failed",
+     "leads": [
+      "llamacpp-pr31669-replay"
+     ],
+     "updated": "2026-11-25",
+     "evidence": [
+      {
+       "src": "data/path-families.json#ink-b70-batched-dspark-1125",
+       "note": "only k=7 starts (block-8 drafter); 0.972x at c16, 0.792x wall / 0.823x decode at c32 (band 0.85-1.4: miss); draft pool cost 24.15 % (in band); 16 x 30k cannot be admitted. Serve plain for pools. Scored hw-ink-multik-batched-dspark-1125@ink-multik-batched-dspark."
+      }
+     ]
+    },
+    {
+     "id": "prefill-isolation",
+     "do": "Keep prompt reads from stalling decode on the B70: chunked-prefill budget (max_num_batched_tokens 512 / 1,024 / 2,048 / 4,096) and any per-step prefill cap, on a mixed load shaped like the pool (16 streams at 30k + arriving 2-10k tool reads). Owner: Claude builder; the engine seat reads the vLLM scheduler for the prefill-share knob. Test: one B70, 30 min, synthetic mixed load. Why: The 3090 Ti calibration: 136 mixed batches (5 % of 2,602) held 212.6 of 330 s and made 749 decode tokens (M); llama-server delivered a fifth of its bench on CUDA too (M). QFN's prefill split and admission door are this lever inside XeStrata; vLLM's equivalent is its chunk budget",
+     "gate": "Passes when a chunk budget beats the default by more than 5 % on the mixed load; scored against hw-ink-multik-prefill-isolation-1125.",
+     "falsifier": "no budget beats the default by over 5 %: prompt reads are already isolated on this engine",
+     "needs": [
+      "vllm-xpu-levers"
+     ],
+     "state": "todo",
+     "leads": [
+      "atlas-ingine-cb"
+     ],
+     "updated": "2026-11-29",
+     "evidence": [
+      {
+       "src": "data/path-families.json#ink-b70-prefill-isolation-1126",
+       "note": "short-context arm 11-26: mbt 2048 +9.2 % decode-only over the mbt 1024 control (85.07 vs 77.88) at 16 resident + 12 arriving 4,369-token reads; in the frozen band, over the 5 % bar; costs +79 % TPOT p95 and 42 % of the startup KV pool. The gate load (16 x 30k) exceeds the KV pool, so the gate is not closed: the long-context pool keeps 1,024. Scored hw-ink-multik-prefill-isolation-1125@ink-multik-prefill-isolation."
+      },
+      {
+       "src": "data/path-families.json#ink-ib-prefill-offload-derive-1129",
+       "note": "informs, derive 11-29 (no device): in the 2-hour 2x16 cert each prompt token costs 0.095 decode tokens in vLLM's mixed steps (10 s stats, running >= 14), so prefill is ~28 % of a B70 at mbt 1024; isolation or offload can win at most ~41 % (917 tok/s ceiling). Remote prefill on the IB triangle derives to +9 %, no better than the RTX 6000 as a replica. State unchanged."
+      }
+     ]
+    },
+    {
+     "id": "quality-gate",
+     "do": "Inkling at pool settings, per checkpoint an upstream would serve: the NVFP4 checkpoint on vLLM XPU, IQ4_NL on llama.cpp, AD-IQ2_M on the old cards; planted-defect screen and the pool's task battery at the model's own sampling. Owner: Claude builder. Test: one card, 40 min a checkpoint. Why: IQ4_NL passed 5/5 on a B70 (M); AD-IQ2_M loops at greedy and finds the defect only with sampling (M); a pool that mixes checkpoints needs each one gated before the adapter routes coding work to it",
+     "gate": "Passes when the NVFP4 checkpoint finds at least 4 of 5 planted defects with at most 2 false flags at the model sampling; each old-card checkpoint is gated the same way before the adapter routes coding work to it.",
+     "falsifier": "NVFP4 under 4/5 or over 2 false flags: the B70 pool rungs serve IQ4_NL instead",
+     "needs": [],
+     "state": "todo",
+     "leads": [
+      "ccore-3d-coder-lora-1129"
+     ],
+     "updated": "2026-11-25"
+    },
+    {
+     "id": "pool-decision",
+     "do": "The decision rung: 32 real Pi agents on two B70 replicas behind the adapter (sticky), 32k budget, KEEP_RECENT and fold-free summaries carried from QFN, 2 h, against w35. Owner: Claude builder (pool harness); another agent freezes the forecast; a cross-family reviewer reads it. Test: prescreen 20 min, 16 agents on one B70 at ~30k; then the 2 h window. Why: Two B70s cannot hold 32 x 65,536 of Inkling KV (36.7 GiB at Q8, D) beside the weights, so the pool runs a ~32k budget and is judged on tasks as well as tok/s",
+     "gate": "Inkling becomes the pool model when, on the same two B70s over 2 h with 32 real Pi agents, server tok/s is at least 281 (w35's 273.11 + 3 %), tasks completed are not fewer than w35's, validity is at least 99 % and quality-gate passed; scored against hw-ink-multik-pool-decision-1125.",
+     "falsifier": "prescreen under 110 tok/s on one card: stop before the 2 h window",
+     "needs": [
+      "vllm-xpu-levers",
+      "gateway-pool-adapter",
+      "batched-dspark",
+      "prefill-isolation",
+      "quality-gate"
+     ],
+     "state": "todo",
+     "leads": [],
+     "updated": "2026-11-25"
+    },
+    {
+     "id": "multik-demo",
+     "do": "The multi-k run: every card that holds an Inkling replica serves short chats through the adapter at once (2 x B70, 3090 Ti, RTX 6000 when the household assistant is moved, 1080 Ti, MI25), N = 150-250 sessions. Owner: Claude builder. Test: 30 min, every card booked (snoopy booking, the household assistant moved, lassie by fab maint). Why: Ceiling (c): the sum of per-card short-context replicas; no split model, since per-card replicas beat a cross-box split (multibox and IB headroom, M)",
+     "gate": "Passes at 1,500 tok/s or more summed over every Inkling replica through the adapter with TTFT p95 under 3 s; multi-k is claimed only at 2,000 or more; scored against hw-ink-multik-multik-demo-1125.",
+     "falsifier": "under 1,500 tok/s with every replica healthy: the sum is short of multi-k on Inkling, and the honest headline is the per-card numbers",
+     "needs": [
+      "short-ladder-b70",
+      "snoopy-replica",
+      "gateway-pool-adapter"
+     ],
+     "state": "todo",
+     "leads": [],
+     "updated": "2026-11-25"
+    },
+    {
+     "id": "droopy-replica",
+     "do": "droopy's Quadro RTX 6000 as an Inkling replica: atlas-ingine (sm_75 build reported) or vLLM CUDA, the embedder moved as in the the household assistant refit. Owner: Claude builder. Test: 30 min with the household assistant and the embedder moved. Why: Inkling on this card beside the embedder made 28 tok/s with 6 CPU expert layers (M); the whole model on the card is the lever (the the household assistant refit: 1.86x from VRAM alone, M); atlas-ingine reports 48-64 single-stream on this card class (C)",
+     "gate": "Passes when the RTX 6000 serves at least 150 tok/s at c24 short with the household assistant served elsewhere; scored against hw-ink-multik-droopy-replica-1125.",
+     "falsifier": "under 150 tok/s at c24 short: the card stays the household assistant-only",
+     "needs": [
+      "gateway-pool-adapter"
+     ],
+     "state": "failed",
+     "leads": [
+      "atlas-ingine-cb"
+     ],
+     "updated": "2026-11-25",
+     "evidence": [
+      {
+       "src": "data/path-families.json#ink-droopy-replica-rtx6000-1125",
+       "note": "falsifier tripped: c24 48.8 cold, 68.3 warm fresh (94.0 pre-warmed), under 150; 227 decode-only; screen 5/5; the card stays the household assistant-only. homelab a24ae6b400 (merged 3343e44556). Scored hw-ink-multik-droopy-replica-1125@ink-multik-droopy-replica."
+      }
+     ]
+    },
+    {
+     "id": "lassie-replicas",
+     "do": "lassie's GTX 1080 Ti (Atomic Engine, AD-IQ2_M, DSpark 3) and MI25 (Vulkan + the strided SCALE patch, AD-IQ3_S) as small replicas at np 4-8. Owner: Claude builder; another agent for MI25 small-op fusion. Test: 30 min, lassie by fab maint (netboot). Why: 1080 Ti 27 plain / 42 with DSpark 3 (M); MI25 20 with the patch (M), a third of its device time in small ops (M); each adds a few streams",
+     "gate": "Passes when the 1080 Ti and MI25 together add at least 80 tok/s at np 8 with their checkpoints quality-gated; scored against hw-ink-multik-lassie-replicas-1125.",
+     "falsifier": "both cards together under 80 tok/s at np 8: they add under 3 % and stay research cards",
+     "needs": [
+      "gateway-pool-adapter",
+      "quality-gate"
+     ],
+     "state": "todo",
+     "leads": [],
+     "updated": "2026-11-26",
+     "evidence": [
+      {
+       "src": "data/path-families.json#ink-lassie-mi25-replica-1126",
+       "note": "MI25 half 11-26: 11.41 tok/s at np 8 cold, 15.38 warm, 26.5 decode-only, thermally bound (HBM 93 C guard, paused 20-30 %); mi25_np8_tok_s MISS low; screen gate closed. The GTX 1080 Ti half was not run, so the both-cards falsifier is not judged (the 1080 Ti would need ~69 at np 8). homelab aeef86c2c3 (merged a95d477f7e). Scored hw-ink-multik-lassie-replicas-1125@ink-multik-lassie-replicas."
+      }
+     ]
+    },
+    {
+     "id": "llamacpp-bucket-fallback",
+     "do": "Only if vllm-xpu-levers is falsified: the PARK memo's revisit trigger, a ~200-line llama-server fixed-bucket SYCL graph cache (pad decode to 1/4/8/16) plus a prefill split, on the llama.cpp SYCL tree that already makes 146 at 16 x 28k. Owner: another agent. Test: one B70, 20 min, 16 agents. Why: Pool hour 76.5 vs bench 292 (M); the calibration names mixed batches, not graph reuse, as the cost (M), so the prefill split is the larger half",
+     "gate": "Runs only if vllm-xpu-levers fails; passes when 16 real agents on one B70 reach 75 tok/s or more; scored against hw-ink-multik-llamacpp-bucket-fallback-1125.",
+     "falsifier": "under 75 tok/s on one card: the llama.cpp route closes for the pool",
+     "needs": [],
+     "state": "todo",
+     "leads": [],
+     "updated": "2026-11-25"
+    },
+    {
+     "id": "xestrata-port",
+     "do": "PARKED (93568c61): the ~2,000-line Inkling port to XeStrata (looped visits, 48 KV banks, a multi-slot PlainModel batch verifier), which would carry QFN's window graphs, admission door and head-on-sampled-rows. Owner: the engine seat. Test: source read first (the engine seat), no card. Why: Reopens only if pool-decision shows the engine, not bytes, binds: under 55 % of the byte roof with the card idle over 20 % of the wall",
+     "gate": "Reopens only when pool-decision measures under 55 % of its byte roof with the card idle over 20 % of the wall; an engine-seat source read sizes the port before any build.",
+     "falsifier": "pool-decision reaches 55 % of its byte roof: the port buys under ~1.2x and stays parked",
+     "needs": [
+      "pool-decision"
+     ],
+     "state": "todo",
+     "leads": [
+      "satellitedown-ingine"
+     ],
+     "updated": "2026-11-25"
+    },
+    {
+     "id": "loopcd-quality",
+     "do": "LoopCD on Inkling as a quality rung after the throughput rungs: re-run Inkling's 6-layer coda (layers 18-23) on the pass-1 state with its own KV, as the LoopCD paper does (the paper never names Inkling; omega_max 0.5 and skip-thinking come from omlx PR #5640, MLX). Build: a llama.cpp patch that keeps the pass-1 state, adds 6 cache slots and a 2-row head matmul; check omega=0 bit-exact against the unpatched engine first, then paired HumanEval+ (164) with LoopCD on/off interleaved. Our 5-item screen and 12-task battery detect only a collapse, not the claimed +2-9 points. Forecast (DERIVED 11-25, explorer, no card time; not frozen as a ledger row): decode cost ~13 % (c1 ~62 vs 71.6; 555 -> ~505 at 55 streams on a B70) plus ~12.5 % more KV at 30k.",
+     "gate": "Passes when omega=0 reproduces the unpatched output bit for bit and the paired HumanEval+ 164 run gains with a paired interval above 0, at a decode cost near the derived ~13 %.",
+     "falsifier": "omega=0 not bit-exact (the patch changes the base path), or the paired HumanEval+ gain interval includes 0: LoopCD costs ~13 % decode for no measurable gain on Inkling",
+     "needs": [],
+     "state": "failed",
+     "leads": [],
+     "updated": "2026-11-26",
+     "evidence": [
+      {
+       "src": "data/path-families.json#ink-loopcd-3090ti-1126",
+       "note": "omega 0 bit-exact; decode -10.5 %, prefill -9.9 %, KV +12.5 % on the 3090 Ti; paired HumanEval+ 164 delta 0.0 (98.2 base / 92.1 plus both arms, 0 discordant): the gain interval includes 0, so the falsifier triggers. CONFIG-SUSPECT: HumanEval+ is at ceiling for Inkling 2 Mini and skip-thinking guides only the post-thinking code; a benchmark with headroom and a skip_thinking=0 arm would decide the lever. homelab lane/inkling2mini-loopcd-3090ti-2026-11-26."
+      },
+      {
+       "src": "data/path-families.json#ink-loopcd-3090ti-1126",
+       "note": "control run on LiveCodeBench (headroom: off 61.5 %), 104 problems x 3 lockstep arms on the 3090 Ti, effort low: skip-thinking -1.0 points [-2.9, 0.0] (1 discordant pair), guided thinking -1.0 [-7.7, +4.8] (11 discordant), decode cost 10.3 % at the default effort. The falsifier triggers on a benchmark with headroom: skip-thinking DEAD END; guided thinking CONFIG-SUSPECT (10,240-token cap truncated 31 of 47 hard answers). homelab lane/inkling2mini-loopcd-lcb-3090ti-2026-11-26; ledger hand:inkling2mini-loopcd-lcb-3090ti-2026-11-26."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

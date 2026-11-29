@@ -1,0 +1,349 @@
+{
+ "_doc": "Turn shapes for the turn forecast (tools/turn_contract.py). A turn forecast is the batch window forecast of data/window-ops.json seen through a measured turn shape: a stream's turn moves decode, prompt and pad rows through group windows that hold rows_a_group_step rows; a step costs the table's period at that many rows; serial prompt reads (a floor a read and a cost a token) are added; the sum is divided by the pool duty, the share of the wall the modelled work explains. Pool client tok/s = 1000 x completion tokens a turn x duty / (rows a turn / rows a step x period + serial read ms). Every number is MEASURED (from a run, src named) or DERIVED (arithmetic over measured values and the table's own period). Admissions are recorded and scored as a shape check; they carry no cost term, because the three measured arms do not need one (see tables.*.duty). A forecast outside a shape's domain is refused.",
+ "format": "rm-turn-shapes-v1",
+ "tables": {
+  "qfn-coder-iq1m/odie-2xb70/xestrata": {
+   "duty": {
+    "value": 0.8,
+    "band": [
+     0.74,
+     0.85
+    ],
+    "tag": "DERIVED",
+    "src": "modelled ms a stream-turn (rows a turn / rows a step x the table period, plus serial reads) over the measured wall a stream-turn, three arms",
+    "points": [
+     {
+      "run_id": "odie-device-window-1117",
+      "arm": "t20old",
+      "value": 0.7616,
+      "host_cores_busy": 39.2,
+      "stage0_busy_share": 0.82
+     },
+     {
+      "run_id": "odie-device-window-1117",
+      "arm": "t20new",
+      "value": 0.8258,
+      "host_cores_busy": 20.3,
+      "stage0_busy_share": 0.84
+     },
+     {
+      "run_id": "qfn-coder-pipool-1117",
+      "arm": "run-n16",
+      "value": 0.8073,
+      "stage0_busy_share": 0.6,
+      "serial_read_share": 0.257
+     }
+    ],
+    "why": "the table period (with its long-context churn) lands on stage 0's own launch + run ms a window within +1 / +8 / +5 % on the three arms; the rest of the wall is time between windows. The pool of real agents has 0.034 admissions a group step against 0.23 in the closed loops and the same duty, so the gap is not priced per admission. The band is the three points widened by 0.02 each side; it carries the table's period error on these arms, so the table's aggregate band is not applied a second time."
+   },
+   "serial_read": {
+    "streamed": {
+     "floor_ms": {
+      "value": 288.5,
+      "band": [
+       279.7,
+       288.5
+      ],
+      "tag": "MEASURED",
+      "src": "lab notes qfn.tr2.ladder.sp_run_fit (serial read ladder, 112 / 368 / 1,372 tokens read at ~40k held; first ladder qfn.tr: 279.7)"
+     },
+     "token_ms": {
+      "value": 0.7527,
+      "band": [
+       0.7527,
+       0.7858
+      ],
+      "tag": "MEASURED",
+      "src": "lab notes qfn.tr2.ladder.sp_run_fit (first ladder qfn.tr: 0.7858)"
+     }
+    },
+    "vram": {
+     "floor_ms": {
+      "value": 255.9,
+      "band": [
+       255.9,
+       255.9
+      ],
+      "tag": "MEASURED",
+      "src": "lab notes qfn.trvram.ladder.sp_run_fit (every K/V cell in VRAM)"
+     },
+     "token_ms": {
+      "value": 0.6072,
+      "band": [
+       0.6072,
+       0.6072
+      ],
+      "tag": "MEASURED",
+      "src": "lab notes qfn.trvram.ladder.sp_run_fit"
+     }
+    }
+   },
+   "bands": {
+    "stage0_busy_ms_pct": [
+     -5,
+     10
+    ],
+    "why": "the table window band, widened upward: with 39 of 48 host cores busy stage 0 launched in 10.3 ms a window against 7.7 and ran +8 % over the period"
+   }
+  }
+ },
+ "shapes": {
+  "closed-loop-32x20x150-40k": {
+   "table": "qfn-coder-iq1m/odie-2xb70/xestrata",
+   "loop": "closed",
+   "streams": 32,
+   "ctx_tokens": 40000,
+   "what": "32 streams, each holding a ~40k context in its slot, in a closed loop of 20 turns: the reply and a short user message appended, max_tokens 150, reasoning budget 4096; the server clamps the thinking budget and admits its wrap-up text as a second admission; prompt rows ride the group windows",
+   "client": "lab notes, trace agent-long-16",
+   "domain": {
+    "streams": [
+     32,
+     32
+    ],
+    "ctx_tokens": [
+     39000,
+     44000
+    ],
+    "note": "rows a group step is measured, not derived, so the shape holds only for the stream count, window cap (32 rows, two groups of 16) and turn it was measured with; the op table is measured to 44,000 context tokens (the streams end the 20 turns holding 39k-47k)"
+   },
+   "per_turn": {
+    "decode_rows": {
+     "value": 112.4,
+     "band": [
+      107.0,
+      118.0
+     ],
+     "tag": "MEASURED",
+     "src": "lab notes qfn.t20old / qfn.t20new turns-n32 engine counters over 640 turns: 111.62 and 113.17 rows decoded a turn; the band is the two arms widened to about 5 %"
+    },
+    "prompt_rows": {
+     "value": 113.75,
+     "band": [
+      108.0,
+      120.0
+     ],
+     "tag": "MEASURED",
+     "src": "lab notes qfn.t20old / qfn.t20new turns-n32 engine counters over 640 turns: 113.55 and 113.94 prompt rows a turn; the band is the two arms widened to about 5 %"
+    },
+    "pad_rows": {
+     "value": 6.25,
+     "band": [
+      5.9,
+      6.6
+     ],
+     "tag": "MEASURED",
+     "src": "lab notes qfn.t20old / qfn.t20new turns-n32 engine counters over 640 turns: 6.20 and 6.29 pad rows a turn; the band is the two arms widened to about 5 %"
+    },
+    "admissions": {
+     "value": 1.985,
+     "band": [
+      1.9,
+      2.05
+     ],
+     "tag": "MEASURED",
+     "src": "lab notes qfn.t20old / qfn.t20new turns-n32 engine counters over 640 turns: 1.978 and 1.991 admissions a turn; the band is the two arms widened to about 5 %"
+    },
+    "completion_tokens": {
+     "value": 144.9,
+     "band": [
+      143.9,
+      145.9
+     ],
+     "tag": "MEASURED",
+     "src": "lab notes qfn.t20old / qfn.t20new turns-n32 client output_tokens over 640 turns: 145.90 and 143.93, of which about 32 a turn are the wrap-up text and never decoded; the band is the two arms"
+    },
+    "serial_reads": {
+     "value": 0.0,
+     "band": [
+      0.0,
+      0.0
+     ],
+     "tag": "MEASURED",
+     "src": "no serial read after the warm pass in either arm"
+    },
+    "serial_read_tokens": {
+     "value": 0.0,
+     "band": [
+      0.0,
+      0.0
+     ],
+     "tag": "MEASURED",
+     "src": "no serial read after the warm pass in either arm"
+    }
+   },
+   "rows_a_group_step": {
+    "value": 26.88,
+    "band": [
+     26.0,
+     27.8
+    ],
+    "tag": "MEASURED",
+    "src": "lab notes qfn.t20old / qfn.t20new turns-n32 engine: (decode + prompt + pad rows) / group steps = 27.24 and 26.52; the band is the two arms widened to about 3 %"
+   },
+   "measured": {
+    "conditioned_run_ids": [
+     "odie-device-window-1117",
+     "odie-device-window-1117-t20old",
+     "odie-device-window-1117-t20new"
+    ],
+    "arms": [
+     {
+      "run_id": "odie-device-window-1117-t20old",
+      "arm": "t20old",
+      "cuts": [
+       "kv-all-vram"
+      ],
+      "engine_image": "qsa-mixed 9fbf1567",
+      "host_cores_busy": 39.2,
+      "metrics": {
+       "client_tok_s": 181.5995,
+       "turn_wall_ms_p50": 25585.58,
+       "decoded_tok_s": 140.8639,
+       "group_step_ms": 93.6484,
+       "rows_a_group_step": 27.2385,
+       "stage0_busy_ms": 77.11,
+       "prompt_rows_a_turn": 113.9391,
+       "admissions_a_turn": 1.9906
+      }
+     },
+     {
+      "run_id": "odie-device-window-1117-t20new",
+      "arm": "t20new",
+      "cuts": [
+       "kv-all-vram"
+      ],
+      "engine_image": "engine-next 6474d5fe",
+      "host_cores_busy": 20.3,
+      "metrics": {
+       "client_tok_s": 195.1486,
+       "turn_wall_ms_p50": 23384.6,
+       "decoded_tok_s": 151.3378,
+       "group_step_ms": 84.4316,
+       "rows_a_group_step": 26.5186,
+       "stage0_busy_ms": 70.6,
+       "prompt_rows_a_turn": 113.5531,
+       "admissions_a_turn": 1.9781
+      }
+     }
+    ],
+    "src": "lab notes<arm>/turns-n32/client.json and engine-batch.txt (the busiest pipelined period)"
+   }
+  },
+  "pi-pool-16-real": {
+   "table": "qfn-coder-iq1m/odie-2xb70/xestrata",
+   "loop": "open",
+   "streams": 16,
+   "ctx_tokens": 27000,
+   "what": "16 real coding agents on 32 slots in two groups, one request a turn, contexts growing to 45k with compactions; a turn here is one server request; 209 serial prompt reads in 3,253 requests; the agents wait on their own tools, so the forecast is the saturated pool and an upper bound where they think",
+   "client": "lab notes",
+   "domain": {
+    "streams": [
+     16,
+     16
+    ],
+    "ctx_tokens": [
+     20000,
+     44000
+    ],
+    "note": "the median agent held 26,972 prompt tokens on average; the churn term of the table starts at 20,000"
+   },
+   "per_turn": {
+    "decode_rows": {
+     "value": 211.51,
+     "band": [
+      201.0,
+      222.0
+     ],
+     "tag": "MEASURED",
+     "src": "lab notes pipelined period: 688,035 rows decoded over 3,253 requests (out/analysis.json pool.metrics_delta.requests)"
+    },
+    "prompt_rows": {
+     "value": 111.3,
+     "band": [
+      105.7,
+      116.9
+     ],
+     "tag": "MEASURED",
+     "src": "lab notes: 362,053 prompt rows in the windows over 3,253 requests"
+    },
+    "pad_rows": {
+     "value": 4.51,
+     "band": [
+      4.3,
+      4.7
+     ],
+     "tag": "MEASURED",
+     "src": "lab notes: 14,668 pad rows over 3,253 requests"
+    },
+    "admissions": {
+     "value": 0.955,
+     "band": [
+      0.9,
+      1.0
+     ],
+     "tag": "MEASURED",
+     "src": "lab notes: 3,106 admissions over 3,253 requests"
+    },
+    "completion_tokens": {
+     "value": 211.62,
+     "band": [
+      198.3,
+      211.62
+     ],
+     "tag": "MEASURED",
+     "src": "lab notes pool.metrics_delta: 688,411 completion tokens over 3,253 requests (the agents' own ledgers hold 644,974)"
+    },
+    "serial_reads": {
+     "value": 0.0642,
+     "band": [
+      0.061,
+      0.0675
+     ],
+     "tag": "MEASURED",
+     "src": "lab notes engine.prompt_lines: 209 logged prompt reads over 3,253 requests"
+    },
+    "serial_read_tokens": {
+     "value": 536.4,
+     "band": [
+      509.5,
+      563.2
+     ],
+     "tag": "MEASURED",
+     "src": "lab notes engine.read_tokens: 1,744,765 tokens read over 3,253 requests"
+    }
+   },
+   "rows_a_group_step": {
+    "value": 11.78,
+    "band": [
+     11.4,
+     12.15
+    ],
+    "tag": "MEASURED",
+    "src": "lab notes: (688,035 + 362,053 + 14,668) rows over 90,398 group steps"
+   },
+   "measured": {
+    "conditioned_run_ids": [
+     "qfn-coder-pipool-1117"
+    ],
+    "arms": [
+     {
+      "run_id": "qfn-coder-pipool-1117",
+      "arm": "run-n16",
+      "cuts": [],
+      "engine_image": "qsa-mixed 9fbf1567",
+      "metrics": {
+       "client_tok_s": 114.48,
+       "decoded_tok_s": 114.42,
+       "group_step_ms": 66.3579,
+       "rows_a_group_step": 11.7786,
+       "stage0_busy_ms": 39.89,
+       "prompt_rows_a_turn": 111.2982,
+       "admissions_a_turn": 0.9548
+      }
+     }
+    ],
+    "src": "lab notes (wall 6,013.3 s) and engine-batch.txt (the pipelined period, 5,998.6 s)"
+   }
+  }
+ }
+}

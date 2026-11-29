@@ -1,0 +1,1471 @@
+{
+ "_doc": "An import map for `predict.py import RESULTS_DIR --map THIS`. Each hand forecast was committed before its arm's first request (PREDICTION.json carries each arm's write time); none is blind, and the score is retrospective by the tool's rule. Forecasts with a host-load condition that was not met (J1, R1, P3) are scored on the number as measured.",
+ "format": "rm-hand-import-v1",
+ "run_id": "odie-device-window-2-1117",
+ "results_dir": "odie-device-window-2-2026-11-17",
+ "prediction": "PREDICTION.json",
+ "metrics": [
+  {
+   "id": "A1",
+   "what": "40k k8v4, 24 slots, 24 rows, attention knobs off (mixer XMX 1): ms a window, median of 20",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/predictions/0/value"
+   },
+   "band": {
+    "pointer": "/predictions/0/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/A1"
+   }
+  },
+  {
+   "id": "A2",
+   "what": "the same, STRATA_QSA_ATTN_FAST=1: ms a window",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/predictions/1/value"
+   },
+   "band": {
+    "pointer": "/predictions/1/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/A2"
+   }
+  },
+  {
+   "id": "A3",
+   "what": "the same, STRATA_QSA_ATTN_LANES=1: ms a window",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/predictions/2/value"
+   },
+   "band": {
+    "pointer": "/predictions/2/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/A3"
+   }
+  },
+  {
+   "id": "A4",
+   "what": "the same, FAST and LANES both set: ms a window divided by the FAST-only arm's",
+   "unit": "ratio",
+   "predicted": {
+    "pointer": "/predictions/3/value"
+   },
+   "band": {
+    "pointer": "/predictions/3/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/A4"
+   }
+  },
+  {
+   "id": "A5",
+   "what": "40k k8v4, 24 rows, FAST: tok/s",
+   "unit": "tok/s",
+   "predicted": {
+    "pointer": "/predictions/4/value"
+   },
+   "band": {
+    "pointer": "/predictions/4/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/A5"
+   }
+  },
+  {
+   "id": "A6",
+   "what": "40k k8v4, 16 rows, off -> FAST: ms a window, FAST",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/predictions/5/value"
+   },
+   "band": {
+    "pointer": "/predictions/5/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/A6"
+   }
+  },
+  {
+   "id": "A7",
+   "what": "40k k8v4, 8 rows, FAST: ms a window",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/predictions/6/value"
+   },
+   "band": {
+    "pointer": "/predictions/6/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/A7"
+   }
+  },
+  {
+   "id": "A8",
+   "what": "64-token contexts, 24 rows, off (mixer XMX 1): ms a window",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/predictions/7/value"
+   },
+   "band": {
+    "pointer": "/predictions/7/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/A8"
+   }
+  },
+  {
+   "id": "A9",
+   "what": "64-token contexts, 24 rows, FAST: ms a window divided by off",
+   "unit": "ratio",
+   "predicted": {
+    "pointer": "/predictions/8/value"
+   },
+   "band": {
+    "pointer": "/predictions/8/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/A9"
+   }
+  },
+  {
+   "id": "A10",
+   "what": "64-token contexts, 24 rows, LANES: ms a window divided by off",
+   "unit": "ratio",
+   "predicted": {
+    "pointer": "/predictions/9/value"
+   },
+   "band": {
+    "pointer": "/predictions/9/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/A10"
+   }
+  },
+  {
+   "id": "A11",
+   "what": "quality gate, FAST against knobs off, k8v4, real text 32,000 + 64: top-1 agreement",
+   "unit": "share",
+   "predicted": {
+    "pointer": "/predictions/10/value"
+   },
+   "band": {
+    "pointer": "/predictions/10/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/A11"
+   }
+  },
+  {
+   "id": "A12",
+   "what": "the same: mean KL",
+   "unit": "nats",
+   "predicted": {
+    "pointer": "/predictions/11/value"
+   },
+   "band": {
+    "pointer": "/predictions/11/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/A12"
+   }
+  },
+  {
+   "id": "A13",
+   "what": "quality gate, LANES against knobs off, k8v4: top-1 agreement",
+   "unit": "share",
+   "predicted": {
+    "pointer": "/predictions/12/value"
+   },
+   "band": {
+    "pointer": "/predictions/12/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/A13"
+   }
+  },
+  {
+   "id": "A14",
+   "what": "best 24-row arm at 40k against vLLM's 4 x 107 = 428 tok/s: share reached",
+   "unit": "share",
+   "predicted": {
+    "pointer": "/predictions/13/value"
+   },
+   "band": {
+    "pointer": "/predictions/13/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/A14"
+   }
+  },
+  {
+   "id": "B1",
+   "what": "stage 0 ms an added row, two-pass form on minus off, short prompts, 8/16/24/32 rows (64 slots)",
+   "unit": "ms/row",
+   "predicted": {
+    "pointer": "/predictions/14/value"
+   },
+   "band": {
+    "pointer": "/predictions/14/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/B1"
+   }
+  },
+  {
+   "id": "B2",
+   "what": "stage 0 window at 16 rows, ~40k, pool shape, two-pass on: device ms, median",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/predictions/15/value"
+   },
+   "band": {
+    "pointer": "/predictions/15/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/B2"
+   }
+  },
+  {
+   "id": "B3",
+   "what": "32 decode-only streams at ~40k, pool shape, two-pass on: tok/s over the common span",
+   "unit": "tok/s",
+   "predicted": {
+    "pointer": "/predictions/16/value"
+   },
+   "band": {
+    "pointer": "/predictions/16/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/B3"
+   }
+  },
+  {
+   "id": "B4",
+   "what": "the same, on divided by off",
+   "unit": "ratio",
+   "predicted": {
+    "pointer": "/predictions/17/value"
+   },
+   "band": {
+    "pointer": "/predictions/17/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/B4"
+   }
+  },
+  {
+   "id": "B5",
+   "what": "once form (collective tile stores, image 2c259980): bf16_gemv_parity --xmx-once on the card, failures",
+   "unit": "failures",
+   "predicted": {
+    "pointer": "/predictions/18/value"
+   },
+   "band": {
+    "pointer": "/predictions/18/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/B5"
+   }
+  },
+  {
+   "id": "B6",
+   "what": "once form: router + indexer ms an added row on stage 0 (batch_window_ubench BF16 roll-up, or the row profile's on-minus-off slope + 0.108)",
+   "unit": "ms/row",
+   "predicted": {
+    "pointer": "/predictions/19/value"
+   },
+   "band": {
+    "pointer": "/predictions/19/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/B6"
+   }
+  },
+  {
+   "id": "B7",
+   "what": "once form: stage 0 ms an added row, on minus off, short prompts, 8/16/24/32 rows",
+   "unit": "ms/row",
+   "predicted": {
+    "pointer": "/predictions/20/value"
+   },
+   "band": {
+    "pointer": "/predictions/20/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/B7"
+   }
+  },
+  {
+   "id": "E0a",
+   "what": "E0 all new knobs off: client tok/s over the wall",
+   "unit": "tok/s",
+   "predicted": {
+    "pointer": "/predictions/21/value"
+   },
+   "band": {
+    "pointer": "/predictions/21/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/E0a"
+   }
+  },
+  {
+   "id": "E0b",
+   "what": "E0: admissions a turn",
+   "unit": "admissions/turn",
+   "predicted": {
+    "pointer": "/predictions/22/value"
+   },
+   "band": {
+    "pointer": "/predictions/22/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/E0b"
+   }
+  },
+  {
+   "id": "E1a",
+   "what": "E1 STRATA_SLOT_CONTINUE=1: client tok/s divided by E0",
+   "unit": "ratio",
+   "predicted": {
+    "pointer": "/predictions/23/value"
+   },
+   "band": {
+    "pointer": "/predictions/23/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/E1a"
+   }
+  },
+  {
+   "id": "E1b",
+   "what": "E1: admissions a turn",
+   "unit": "admissions/turn",
+   "predicted": {
+    "pointer": "/predictions/24/value"
+   },
+   "band": {
+    "pointer": "/predictions/24/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/E1b"
+   }
+  },
+  {
+   "id": "E1c",
+   "what": "E1: prompt rows a turn",
+   "unit": "rows/turn",
+   "predicted": {
+    "pointer": "/predictions/25/value"
+   },
+   "band": {
+    "pointer": "/predictions/25/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/E1c"
+   }
+  },
+  {
+   "id": "E1d",
+   "what": "E1: BFEED refused share",
+   "unit": "share",
+   "predicted": {
+    "pointer": "/predictions/26/value"
+   },
+   "band": {
+    "pointer": "/predictions/26/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/E1d"
+   }
+  },
+  {
+   "id": "E1e",
+   "what": "E1: greedy/seeded outputs equal E0 token for token on the fixed set",
+   "unit": "share",
+   "predicted": {
+    "pointer": "/predictions/27/value"
+   },
+   "band": {
+    "pointer": "/predictions/27/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/E1e"
+   }
+  },
+  {
+   "id": "E2a",
+   "what": "E2 PREFILL_SLOTS=1 PREFILL_GRAPHS=256 STAGE0_FIRST=1: client tok/s divided by E0",
+   "unit": "ratio",
+   "predicted": {
+    "pointer": "/predictions/28/value"
+   },
+   "band": {
+    "pointer": "/predictions/28/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/E2a"
+   }
+  },
+  {
+   "id": "E2b",
+   "what": "E2: decoded rows a second",
+   "unit": "rows/s",
+   "predicted": {
+    "pointer": "/predictions/29/value"
+   },
+   "band": {
+    "pointer": "/predictions/29/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/E2b"
+   }
+  },
+  {
+   "id": "E2c",
+   "what": "E2: graph captures a stage in the turns phase",
+   "unit": "captures",
+   "predicted": {
+    "pointer": "/predictions/30/value"
+   },
+   "band": {
+    "pointer": "/predictions/30/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/E2c"
+   }
+  },
+  {
+   "id": "E3a",
+   "what": "E3 = E1 + E2: client tok/s divided by E0",
+   "unit": "ratio",
+   "predicted": {
+    "pointer": "/predictions/31/value"
+   },
+   "band": {
+    "pointer": "/predictions/31/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/E3a"
+   }
+  },
+  {
+   "id": "C1",
+   "what": "first cold ~40k read after the restart with the GGUF read into the page cache first: engine ms",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/predictions/32/value"
+   },
+   "band": {
+    "pointer": "/predictions/32/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/C1"
+   }
+  },
+  {
+   "id": "C2",
+   "what": "~1.4k read at 41-47k depth, median of 5: engine ms",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/predictions/33/value"
+   },
+   "band": {
+    "pointer": "/predictions/33/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/C2"
+   }
+  },
+  {
+   "id": "C3",
+   "what": "~10k read, median of 3: engine ms",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/predictions/34/value"
+   },
+   "band": {
+    "pointer": "/predictions/34/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/C3"
+   }
+  },
+  {
+   "id": "C4",
+   "what": "~40k read at 85k and 130k depth, median of 2: engine ms",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/predictions/35/value"
+   },
+   "band": {
+    "pointer": "/predictions/35/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/C4"
+   }
+  },
+  {
+   "id": "C5",
+   "what": "first token after a read: ms",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/predictions/36/value"
+   },
+   "band": {
+    "pointer": "/predictions/36/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/C5"
+   }
+  },
+  {
+   "id": "C6",
+   "what": "host pins at load",
+   "unit": "GiB",
+   "predicted": {
+    "pointer": "/predictions/37/value"
+   },
+   "band": {
+    "pointer": "/predictions/37/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/C6"
+   }
+  },
+  {
+   "id": "C7",
+   "what": "VRAM free with everything loaded, the tighter card",
+   "unit": "MiB",
+   "predicted": {
+    "pointer": "/predictions/38/value"
+   },
+   "band": {
+    "pointer": "/predictions/38/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/C7"
+   }
+  },
+  {
+   "id": "C8",
+   "what": "4 streams x 10 turns: tok/s over the common span",
+   "unit": "tok/s",
+   "predicted": {
+    "pointer": "/predictions/39/value"
+   },
+   "band": {
+    "pointer": "/predictions/39/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/C8"
+   }
+  },
+  {
+   "id": "C9",
+   "what": "4 x 10 turns: time to first chunk, turns 2-10, median",
+   "unit": "s",
+   "predicted": {
+    "pointer": "/predictions/40/value"
+   },
+   "band": {
+    "pointer": "/predictions/40/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/C9"
+   }
+  },
+  {
+   "id": "C10",
+   "what": "KV streaming lines printed by the engine after reads (the KV read counter)",
+   "unit": "lines",
+   "predicted": {
+    "pointer": "/predictions/41/value"
+   },
+   "band": {
+    "pointer": "/predictions/41/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/C10"
+   }
+  },
+  {
+   "id": "D1",
+   "what": "client tok/s over the wall",
+   "unit": "tok/s",
+   "predicted": {
+    "pointer": "/predictions/42/value"
+   },
+   "band": {
+    "pointer": "/predictions/42/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/D1"
+   }
+  },
+  {
+   "id": "D2",
+   "what": "turns done of 640 under the 20 GiB floor and the 56 GiB GPUActive limit",
+   "unit": "turns",
+   "predicted": {
+    "pointer": "/predictions/43/value"
+   },
+   "band": {
+    "pointer": "/predictions/43/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/D2"
+   }
+  },
+  {
+   "id": "D3",
+   "what": "decoded rows a second",
+   "unit": "rows/s",
+   "predicted": {
+    "pointer": "/predictions/44/value"
+   },
+   "band": {
+    "pointer": "/predictions/44/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/D3"
+   }
+  },
+  {
+   "id": "F1",
+   "what": "F: batch_window_ubench 'experts t18/20 shared once' at 32 rows on B70 #1 (hot routing: every row the same 10 experts), median us",
+   "unit": "us",
+   "predicted": {
+    "pointer": "/predictions/45/value"
+   },
+   "band": {
+    "pointer": "/predictions/45/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/F1"
+   }
+  },
+  {
+   "id": "F2",
+   "what": "F: the same for 'experts t22/20 shared once' at 32 rows",
+   "unit": "us",
+   "predicted": {
+    "pointer": "/predictions/46/value"
+   },
+   "band": {
+    "pointer": "/predictions/46/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/F2"
+   }
+  },
+  {
+   "id": "F3",
+   "what": "F: expert_grouped_parity --once on the B70 (entries 4, entries 8, and rows 24,32 at entries 8): failures",
+   "unit": "failures",
+   "predicted": {
+    "pointer": "/predictions/47/value"
+   },
+   "band": {
+    "pointer": "/predictions/47/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/F3"
+   }
+  },
+  {
+   "id": "F4",
+   "what": "F: real routing, knob on, row-profile shape: stage 0 device ms an added row (8 -> 32 rows a window)",
+   "unit": "ms/row",
+   "predicted": {
+    "pointer": "/predictions/48/value"
+   },
+   "band": {
+    "pointer": "/predictions/48/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/F4"
+   }
+  },
+  {
+   "id": "F5",
+   "what": "F: real routing, knob on minus knob off: stage 0 device ms a window at 32 rows",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/predictions/49/value"
+   },
+   "band": {
+    "pointer": "/predictions/49/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/F5"
+   }
+  },
+  {
+   "id": "F6",
+   "what": "F: real routing, 64 short streams: knob on over knob off, client tok/s",
+   "unit": "ratio",
+   "predicted": {
+    "pointer": "/predictions/50/value"
+   },
+   "band": {
+    "pointer": "/predictions/50/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/F6"
+   }
+  },
+  {
+   "id": "F7",
+   "what": "F: 'strata batch expert once: ... not covered' lines in the knob-on arm's engine log",
+   "unit": "lines",
+   "predicted": {
+    "pointer": "/predictions/51/value"
+   },
+   "band": {
+    "pointer": "/predictions/51/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/F7"
+   }
+  },
+  {
+   "id": "G1",
+   "what": "G compose image e964fd67, STRATA_SLOT_CONTINUE=1 + STRATA_BATCH_EXPERT_ONCE=1, 32x20x150 at ~40k, container at cpu-shares 262144: client tok/s over the wall",
+   "unit": "tok/s",
+   "predicted": {
+    "pointer": "/predictions/52/value"
+   },
+   "band": {
+    "pointer": "/predictions/52/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/G1"
+   }
+  },
+  {
+   "id": "G2",
+   "what": "G: admissions a turn",
+   "unit": "admissions/turn",
+   "predicted": {
+    "pointer": "/predictions/53/value"
+   },
+   "band": {
+    "pointer": "/predictions/53/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/G2"
+   }
+  },
+  {
+   "id": "G3",
+   "what": "G: prompt rows a turn",
+   "unit": "rows/turn",
+   "predicted": {
+    "pointer": "/predictions/54/value"
+   },
+   "band": {
+    "pointer": "/predictions/54/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/G3"
+   }
+  },
+  {
+   "id": "G4",
+   "what": "G: BFEED refused share",
+   "unit": "share",
+   "predicted": {
+    "pointer": "/predictions/55/value"
+   },
+   "band": {
+    "pointer": "/predictions/55/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/G4"
+   }
+  },
+  {
+   "id": "G5",
+   "what": "G: 'strata batch expert once: ... not covered' lines in the engine log of the pass",
+   "unit": "lines",
+   "predicted": {
+    "pointer": "/predictions/56/value"
+   },
+   "band": {
+    "pointer": "/predictions/56/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/G5"
+   }
+  },
+  {
+   "id": "G7",
+   "what": "G: graph captures a stage in the turns phase (prefill knobs off)",
+   "unit": "captures",
+   "predicted": {
+    "pointer": "/predictions/58/value"
+   },
+   "band": {
+    "pointer": "/predictions/58/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/G7"
+   }
+  },
+  {
+   "id": "H0a",
+   "what": "H0 ckpt-save image b8ecf068, every knob off, STRATA_BATCH_RAW_WINDOWS=1, 32x20x150 at ~40k: client tok/s over the wall",
+   "unit": "tok/s",
+   "predicted": {
+    "pointer": "/predictions/59/value"
+   },
+   "band": {
+    "pointer": "/predictions/59/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/H0a"
+   }
+  },
+  {
+   "id": "H0b",
+   "what": "H0: checkpoint save cost a stream-turn (turn ledger row 'turn checkpoints saved', wp_save_ns)",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/predictions/60/value"
+   },
+   "band": {
+    "pointer": "/predictions/60/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/H0b"
+   }
+  },
+  {
+   "id": "H1a",
+   "what": "H1 STRATA_CKPT_SAVE_PINNED=1: client tok/s over the wall",
+   "unit": "tok/s",
+   "predicted": {
+    "pointer": "/predictions/61/value"
+   },
+   "band": {
+    "pointer": "/predictions/61/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/H1a"
+   }
+  },
+  {
+   "id": "H1r",
+   "what": "H1: client tok/s divided by H0",
+   "unit": "ratio",
+   "predicted": {
+    "pointer": "/predictions/62/value"
+   },
+   "band": {
+    "pointer": "/predictions/62/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/H1r"
+   }
+  },
+  {
+   "id": "H2a",
+   "what": "H2 STRATA_CKPT_SAVE_ASYNC=1: client tok/s over the wall",
+   "unit": "tok/s",
+   "predicted": {
+    "pointer": "/predictions/63/value"
+   },
+   "band": {
+    "pointer": "/predictions/63/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/H2a"
+   }
+  },
+  {
+   "id": "H2r",
+   "what": "H2: client tok/s divided by H0",
+   "unit": "ratio",
+   "predicted": {
+    "pointer": "/predictions/64/value"
+   },
+   "band": {
+    "pointer": "/predictions/64/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/H2r"
+   }
+  },
+  {
+   "id": "H2b",
+   "what": "H2: save cost a stream-turn = wp_save_copy_ns + wp_save_host_ns + ckpt_wait_ns + ckpt_unstage_ns",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/predictions/65/value"
+   },
+   "band": {
+    "pointer": "/predictions/65/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/H2b"
+   }
+  },
+  {
+   "id": "H2c",
+   "what": "H2: turn ledger row 'gap: its group still on the other stage', ms a stream-turn, minus H0's",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/predictions/66/value"
+   },
+   "band": {
+    "pointer": "/predictions/66/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/H2c"
+   }
+  },
+  {
+   "id": "H1g",
+   "what": "H1: greedy fixed-seed identity set, replies equal to H0 token for token",
+   "unit": "share",
+   "predicted": {
+    "pointer": "/predictions/67/value"
+   },
+   "band": {
+    "pointer": "/predictions/67/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/H1g"
+   }
+  },
+  {
+   "id": "H2g",
+   "what": "H2: the same against H0",
+   "unit": "share",
+   "predicted": {
+    "pointer": "/predictions/68/value"
+   },
+   "band": {
+    "pointer": "/predictions/68/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/H2g"
+   }
+  },
+  {
+   "id": "H12s",
+   "what": "H1 and H2: 'saved without pinned staging' lines in the engine's stderr",
+   "unit": "lines",
+   "predicted": {
+    "pointer": "/predictions/69/value"
+   },
+   "band": {
+    "pointer": "/predictions/69/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/H12s"
+   }
+  },
+  {
+   "id": "G2a",
+   "what": "G2 = G + STRATA_CKPT_SAVE_ASYNC=1 (run only if H2 gained): client tok/s divided by G",
+   "unit": "ratio",
+   "predicted": {
+    "pointer": "/predictions/70/value"
+   },
+   "band": {
+    "pointer": "/predictions/70/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/G2a"
+   }
+  },
+  {
+   "id": "J1",
+   "what": "G2 (combined): client completion tok/s over the wall, 32 x 20 x 150 at ~40k, at no more than 20 busy host cores",
+   "unit": "tok/s",
+   "predicted": {
+    "pointer": "/predictions/71/value"
+   },
+   "band": {
+    "pointer": "/predictions/71/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/J1"
+   }
+  },
+  {
+   "id": "J2",
+   "what": "G2: client tok/s divided by H2's 203.6 (H2 ran at 13.7 busy cores)",
+   "unit": "ratio",
+   "predicted": {
+    "pointer": "/predictions/72/value"
+   },
+   "band": {
+    "pointer": "/predictions/72/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/J2"
+   }
+  },
+  {
+   "id": "J3",
+   "what": "G2: client tok/s divided by G's 189.3 (G ran at 14.0 busy cores)",
+   "unit": "ratio",
+   "predicted": {
+    "pointer": "/predictions/73/value"
+   },
+   "band": {
+    "pointer": "/predictions/73/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/J3"
+   }
+  },
+  {
+   "id": "J4",
+   "what": "G2: stage 0 window period, ms (span of the turns block / windows, card-idle.py)",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/predictions/74/value"
+   },
+   "band": {
+    "pointer": "/predictions/74/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/J4"
+   }
+  },
+  {
+   "id": "J5",
+   "what": "G2: stage 0 card idle a window, ms (device clock, card-idle.py)",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/predictions/75/value"
+   },
+   "band": {
+    "pointer": "/predictions/75/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/J5"
+   }
+  },
+  {
+   "id": "J6",
+   "what": "G2: stage 0 busy share (device time / span)",
+   "unit": "share",
+   "predicted": {
+    "pointer": "/predictions/76/value"
+   },
+   "band": {
+    "pointer": "/predictions/76/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/J6"
+   }
+  },
+  {
+   "id": "J7",
+   "what": "G2: replies of the 8-prompt greedy set, both passes, that equal a reply some knobs-off load gave to the same prompt in the same pass",
+   "unit": "of 16",
+   "predicted": {
+    "pointer": "/predictions/77/value"
+   },
+   "band": {
+    "pointer": "/predictions/77/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/J7"
+   }
+  },
+  {
+   "id": "R1",
+   "what": "h0r: client completion tok/s over the wall at no more than 20 busy host cores",
+   "unit": "tok/s",
+   "predicted": {
+    "pointer": "/predictions/78/value"
+   },
+   "band": {
+    "pointer": "/predictions/78/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/R1"
+   }
+  },
+  {
+   "id": "R2",
+   "what": "h0r: stage 0 card idle a window, ms (card-idle.py)",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/predictions/79/value"
+   },
+   "band": {
+    "pointer": "/predictions/79/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/R2"
+   }
+  },
+  {
+   "id": "R3",
+   "what": "H2's tok/s (203.6) divided by h0r's",
+   "unit": "ratio",
+   "predicted": {
+    "pointer": "/predictions/80/value"
+   },
+   "band": {
+    "pointer": "/predictions/80/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/R3"
+   }
+  },
+  {
+   "id": "S1",
+   "what": "split: client completion tok/s over the wall divided by H2's 203.6",
+   "unit": "ratio",
+   "predicted": {
+    "pointer": "/predictions/81/value"
+   },
+   "band": {
+    "pointer": "/predictions/81/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/S1"
+   }
+  },
+  {
+   "id": "S2",
+   "what": "split: stage 0 device start + notice latency a window, ms (card-idle.py)",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/predictions/82/value"
+   },
+   "band": {
+    "pointer": "/predictions/82/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/S2"
+   }
+  },
+  {
+   "id": "S3",
+   "what": "split: the load comes up and answers the greedy set (1 = yes)",
+   "unit": "bool",
+   "predicted": {
+    "pointer": "/predictions/83/value"
+   },
+   "band": {
+    "pointer": "/predictions/83/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/S3"
+   }
+  },
+  {
+   "id": "P1",
+   "what": "PT: prompt rows a turn (the engine's count, pad apart)",
+   "unit": "rows",
+   "predicted": {
+    "pointer": "/predictions/84/value"
+   },
+   "band": {
+    "pointer": "/predictions/84/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/P1"
+   }
+  },
+  {
+   "id": "P2",
+   "what": "PT: request prompt tokens read past the reused prefix, median over turns 2+ (usage prompt_tokens - cached_tokens)",
+   "unit": "tokens",
+   "predicted": {
+    "pointer": "/predictions/85/value"
+   },
+   "band": {
+    "pointer": "/predictions/85/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/P2"
+   }
+  },
+  {
+   "id": "P3",
+   "what": "PT: client completion tok/s over the wall, at no more than 20 busy host cores",
+   "unit": "tok/s",
+   "predicted": {
+    "pointer": "/predictions/86/value"
+   },
+   "band": {
+    "pointer": "/predictions/86/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/P3"
+   }
+  },
+  {
+   "id": "P4",
+   "what": "PT: client tok/s divided by H2's 203.6",
+   "unit": "ratio",
+   "predicted": {
+    "pointer": "/predictions/87/value"
+   },
+   "band": {
+    "pointer": "/predictions/87/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/P4"
+   }
+  },
+  {
+   "id": "P5",
+   "what": "PT: context growth a turn, tokens (usage prompt_tokens, turn k+1 minus turn k, median)",
+   "unit": "tokens",
+   "predicted": {
+    "pointer": "/predictions/88/value"
+   },
+   "band": {
+    "pointer": "/predictions/88/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/P5"
+   }
+  },
+  {
+   "id": "P6",
+   "what": "PT: admissions a turn",
+   "unit": "per turn",
+   "predicted": {
+    "pointer": "/predictions/89/value"
+   },
+   "band": {
+    "pointer": "/predictions/89/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/P6"
+   }
+  },
+  {
+   "id": "P7",
+   "what": "PT: turns done without error",
+   "unit": "turns",
+   "predicted": {
+    "pointer": "/predictions/90/value"
+   },
+   "band": {
+    "pointer": "/predictions/90/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/P7"
+   }
+  },
+  {
+   "id": "Z1h",
+   "what": "BEST: the same IF it runs above 20 busy host cores",
+   "unit": "tok/s",
+   "predicted": {
+    "pointer": "/predictions/92/value"
+   },
+   "band": {
+    "pointer": "/predictions/92/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/Z1h"
+   }
+  },
+  {
+   "id": "Z2",
+   "what": "BEST: stage 0 window period, ms (card-idle.py); either load",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/predictions/93/value"
+   },
+   "band": {
+    "pointer": "/predictions/93/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/Z2"
+   }
+  },
+  {
+   "id": "Z3",
+   "what": "BEST: stage 0 card idle a window, median ms (device clock)",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/predictions/94/value"
+   },
+   "band": {
+    "pointer": "/predictions/94/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/Z3"
+   }
+  },
+  {
+   "id": "Z4",
+   "what": "BEST: graph captures a stage in the arm",
+   "unit": "captures",
+   "predicted": {
+    "pointer": "/predictions/95/value"
+   },
+   "band": {
+    "pointer": "/predictions/95/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/Z4"
+   }
+  },
+  {
+   "id": "Z5",
+   "what": "BEST: stage 0 busy share",
+   "unit": "share",
+   "predicted": {
+    "pointer": "/predictions/96/value"
+   },
+   "band": {
+    "pointer": "/predictions/96/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/Z5"
+   }
+  },
+  {
+   "id": "Z6",
+   "what": "BEST: checkpoint save sum on stage 0 (wp_save_copy + wp_save_host + ckpt_wait + ckpt_unstage), ms a stream-turn",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/predictions/97/value"
+   },
+   "band": {
+    "pointer": "/predictions/97/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/Z6"
+   }
+  },
+  {
+   "id": "G6",
+   "what": "G: stage 0 device ms a window, median, turns phase",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/predictions/57/value"
+   },
+   "band": {
+    "pointer": "/predictions/57/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/G6/median"
+   }
+  }
+ ],
+ "unscored": [
+  {
+   "id": "Z1",
+   "what": "BEST: client completion tok/s over the wall IF the arm runs at no more than 20 busy host cores",
+   "why": "the arm ran at 32.1 busy host cores; the forecast for 20 or fewer was not tested"
+  }
+ ]
+}

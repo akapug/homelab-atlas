@@ -85,13 +85,13 @@ Every measured run, the fastest clean run per box and model with its conditions,
 
 ## How close are its predictions?
 
-From `node report.js --accuracy` on the shipped ledger (201 runs, 2026-10-24). Error = (predicted - measured) / measured, scored
+From `node report.js --accuracy` on the shipped ledger (616 runs, 2026-11-29). Error = (predicted - measured) / measured, scored
 only on runs that finished cleanly and were not disturbed; a negative bias means the planner predicted slower. The first
 two columns score what the planner said when each run launched; the last replays every run through today's planner.
 
 | Box / model / engine | Decode (draft on) | Decode (no draft) | Decode (draft on), today's planner |
 | --- | ---: | ---: | ---: |
-| snoopy, GLM-5.3-Flash, glmlite | 1.8 % (9 runs, bias -1.2 %) | | 1.8 % (9 runs, bias -1.2 %) |
+| snoopy, GLM-5.3-Flash, glmlite | 4.0 % (14 runs, bias +0.9 %) | | 4.0 % (14 runs, bias +0.9 %) |
 | droopy, DeepSeek V4.1 Flash, ik_llama.cpp | 24.8 % (21 runs, bias -24.8 %) | 26.3 % (15 runs, bias -26.3 %) | 25.3 % (21 runs, bias -25.3 %) |
 | droopy, GLM-5.3-Flash, ik_llama.cpp | 15.6 % (4 runs, bias -10.6 %) | 19.8 % (8 runs, bias -19.8 %) | 15.8 % (4 runs, bias -10.5 %) |
 | droopy, Ornith-1.5-122B, ik_llama.cpp (in sample: its host term is fitted on this one run) | 1.3 % (1 run, bias +1.3 %) | 0.4 % (1 run, bias -0.4 %) | 1.3 % (1 run, bias +1.3 %) |
@@ -143,6 +143,254 @@ node report.js --paths               # summit paths: each target's lineage of la
 
 Open `index.html` after the build. It shows our boxes, models and runs. The same page, built from this folder, is at
 https://akapug.github.io/homelab-atlas/ (nothing to install).
+
+### Frozen operating-point predictions (CPU-only)
+
+`tools/predict.py` reuses the former `opmodel` branch's analytic model; `tools/opmodel.py` is a compatibility
+entrypoint, not another implementation. `header`, `geometry`, `calibrate`, `layouts` and `report` remain available.
+The historical calibration shares phase/cycle and service observations with its inputs and is labeled retrospective;
+it is not unseen validation. The CPU expert-row term even names an unknown source host, so it cannot silently price
+another box or enter a strict forecast as a measured applicable cost.
+
+```
+python3 tools/predict.py header MODEL.gguf > HEADER.json
+python3 tools/predict.py run SPEC.json --header HEADER.json --costs COSTS.json --out PREDICTION.json
+python3 tools/predict.py score RESULTS_DIR
+```
+
+`run` never runs a model. `SPEC.json` names `run_id`, exact `model_sha256` and GGUF-derived `geometry_sha256`, `box`,
+ordered `cards` objects (`model`, `id`), `engine`, `engine_build`, `engine_args`, `slots`, `ctx_tokens`, `agents`,
+`workload` and `metric`. `model_identity_kind: "gguf-header-only"` means `model_sha256` is the canonical digest of the
+actual supplied GGUF metadata/tensor tables, **not a full-weight checksum**. `prompt_set_sha256` similarly binds the
+supplied `prompt_corpus`, not an arbitrary matching hash. A conditional shape-only plan can explicitly keep both corpus
+and corpus digest null. Steady-state workload declares `F` (fresh prompt tokens/output token), `out_per_turn`,
+`tool_gap_s`, `fresh_cv2`, `sampling`, `src`, and `captured_utc`; no historical defaults fill missing inputs.
+Two metrics are modeled: `steady_state_aggregate_tok_s` as before, and `decode_aggregate_tok_s` (unit `tok/s`, scope
+`aggregate-common-wall`, definition `decode-only simultaneous streams over common steady span; excludes prefill/tool gaps`),
+wired directly to `Model.decode`. Decode-only needs no prompt-rate, request intercept or unmeasured short-prompt floor.
+Provider first-to-last spans, finite useful windows, TTFT and quality remain separate and unsupported.
+
+A cost bundle contains the exact `identity` projection of the spec, `geometry_sha256`, sourced `hardware` terms and
+measured `profile` (`engine_build`, two `rows` and matching `cycle_ms`, `ctx_tokens`, `tag`, `src`), explicit `layout`,
+`conditioned_run_ids`, `captured_utc`, `domain` bounds for context and agents, `src` and `applicability: "verified"`.
+The profile owns its own `headers`, header-only model digest, `geometry` and geometry digest. Exact build match is the
+default; an explicit `build_delta` (`mode: "nearest-build"`, `from`, `to`, `name`, `src`, `period_add_ms`, evidence tag and
+assumption) produces a **CONDITIONAL** estimate, not measured validation. A named `geometry_delta` with mode
+`expert-byte-ratio` transfers routed/dense/HC/head byte costs only across compatible geometry; it is not a refit.
+`prediction_mode: "conditional"` and conditional applicability retain unknown configuration/build terms rather than
+inventing receipts. The authorized Coder header is `data/opmodel-header-qfn-gsq-coder-iq1m.json`; its shared second
+shard is the host-RAM PLE table, not GPU weights. Source-plan qualification emits inputs and a conditional Coder16x40k
+CLI prediction under `qualification-artifacts/coder-source-plan`, without running a model or reading holdout outcomes.
+Only operands actually used are validated: `TRACED` requires structural use; `INFERRED` requires a named assumption.
+An unknown-host traced runtime measurement is still refused; neither tag is blindly promoted. The prompt-rate term must
+have scope `exclusive-token-work`, with sourced `scheduling.prefill_blocks_decode: true`; an inclusive whole-request
+rate cannot be charged again for restore/loan/refill, nor can a request wall span stand in for exclusive card occupancy.
+The exact known phase-name schema is required; unknown/missing phase costs cannot fall through to a generic class. Explicit
+`request_overhead_ms` and optional `request_floor_ms` hardware terms must have scope `whole-request`. An unmeasured floor
+is not required or synthesized. Request overhead is charged
+once a turn, never once per internal `sp.run`. The approximately 595 ms fit belongs to a different Coder capture and
+includes restore/loan/read/refill; it is not a measured per-call intercept. `data/predict-cost-attribution.json` keeps
+that distinction, the approximate 1.5 ms/row/stage and 24 ms four-row window receipts, and their applicability limits.
+
+`PREDICTION.json` keeps the hand-prediction envelope (`written_utc`, `model`, `inputs`, `predicted`, inference label),
+with explicit identities and metrics added. It never overwrites an existing file. Unknown geometry, costs, metric or
+scope emits `unsupported/hand-prediction-required`, no forecast, and a deduplicable `rm_task.test_case` payload; it
+creates no task automatically. `data/predict-unseen-specs.json` freezes only the three requested unseen input contracts:
+missing receipts stay null. They are not predictions and contain no outcomes.
+
+The run owner supplies `MEASUREMENT.json` beside the frozen prediction, containing the exact `run_id`, `identity`,
+`spec_sha256`, `prediction_sha256`, `capture_sha256` (the immutable raw-capture identity), `src`, `metrics` (matching id/unit/scope/definition and each with a source),
+`freeze: {"commit": "<full local commit>", "path": "<prediction file in that commit>"}`, `started_utc`,
+`outcome_disclosed_utc`, and `outcome_known_at_prediction` (true, false or null). The scorer verifies committed prediction
+and evaluator bytes, not file mtimes. It appends to `data/predictions-ledger.jsonl`, using the existing segmented ledger
+reader/packer. A rerun is idempotent; changing an already-scored physical run or reusing its capture under another id is refused. Tracks distinguish prediction
+before execution, retrospective/in-sample, post-outcome, and unknown timing. **Git author/committer dates and caller JSON
+never establish chronology.** Optional `freeze.native_job` and measurement `native_job` pointers name `{job_id, receipt_id}`;
+the scorer reads native Fab records itself and checks accepted receipts, exact source tip/tree and server time. Attribution
+also requires the frozen spec's `execution_input_sha256` and `execution_argv_sha256` to match native input/argv, plus
+`capture_kind: "native-job-log"` and the actual native log digest. A log digest is never relabeled a full result-file hash.
+Missing/cross-repository/unattributable receipts leave timing UNKNOWN. Native Fab has no blindness/embargo receipt, so an
+already-running arm is not automatically upgraded to blinded validation. Synthetic fixtures are explicitly not validation.
+Each spec also retains sourced `maker_settings`: `published` and `used` values for `template`, `thinking_tags`, `stops`,
+`sampler`, `context`, `effort`, and `engine`, plus explicit `departures` (`field`, `why`, `control`). Missing published
+settings remain unsupported for an unconditional machine forecast; conditional/manual records retain the gaps explicitly.
+Unknown/missing/nonfinite leaves are rejected recursively, including nested samplers, while zero, false and empty
+stop/tag lists remain legitimate. A measurement declares `outcome`; a failed configuration is `CONFIG-SUSPECT` unless all
+published settings match and sourced `card_settings_matched`, `render_parity`, and `engine_placement_control` controls
+are `PASS`. Only then can a failure be `DEAD END`; that classification is separate from the temporal prediction track. A timestamp or caller assertion is
+not independent proof of blindness; the parent owns the actual freeze/handoff and source receipts. Existing
+`report.js --accuracy` run/cohort validation remains unchanged.
+
+For existing hand JSON or Markdown predictions, `predict.py score RESULTS_DIR --manual-adapter ADAPTER.json` accepts a
+frozen `rm-manual-adapter-v1` sidecar. It declares `artifact_path` (direct file name), exact raw `artifact_sha256`,
+`run_spec`, actual `headers`, served `hc_q8_bytes_per_read`, `written_utc`, `evaluator_sha256` and `bindings`. Each binding
+names id/unit/scope/definition and either an exact JSON `pointer` or an explicit UTF-8 `byte_range` plus identical `literal`.
+A binding with `kind: "interval"` keeps two bounds (Markdown also declares `separator`); the scorer reports inside/outside,
+never an invented midpoint. The freeze names the adapter file and verifies both adapter and original source bytes.
+Legacy manual adapters must be scored with their exact frozen evaluator, just like machine forecasts. Replaying the
+same newer parser twice cannot prove that it preserved the original forecast; unchanged adapter/artifact hashes do
+not freeze the parser's output. A different evaluator is refused before any ledger append. Existing scored records
+stay unchanged; do not re-freeze a forecast after observing its outcome to evade the evaluator pin.
+Measurement supplies `manual_artifact_sha256` and `manual_adapter_sha256` instead of an invented generated prediction.
+Manual scores retain temporal uncertainty and maker configuration problems; a failed setup cannot silently become DEAD END.
+`run SPEC --header HEADER --manual-source ORIGINAL --out ADAPTER` builds this explicit adapter from an existing artifact;
+it derives header-only geometry/identity from supplied bytes, not caller hashes. `manual_bindings` in the spec declares
+the pointers/spans. Optional repository `source_artifacts` are hashed and verified against committed blobs at scoring.
+The parent's immutable `data/PREDICTION-append-conditional.json` is consumed by `data/predict-append-latency-spec.json`
+through `/metrics/0/value`, `/metrics/1/value`, `/metrics/2/value`: 844/917/1723 ms, conditional same-cost calibration
+medians of **all five** repetitions, not new-build measurements. The parent's separate native freeze remains the original
+prediction receipt; adapting it later does not move that freeze or manufacture prospective evidence. The binding's
+`measurement_selector` requires five uncensored observations `{tokens_read, engine_prompt_ms}` per metric and the exact
+all-five median. Initial40k warm request, generated-token time and client wall are excluded; future repetitions cannot
+be trimmed. Exclusive read_part remains UNKNOWN. Historical ranges are descriptive, not prediction intervals.
+Exact target argv/total slots, maker/render parity and native per-arm execution attribution remain unbound conditions.
+
+### Batch decode window forecasts (`freeze`, `score --batch`, `import`)
+
+A batched decode window is forecast from a shared op table, `data/window-ops.json` (the page gets the same file as
+`window_ops` in `data.json`). Per table (model, box, cards, engine, stage split) and per stage, each op class has a
+per-window constant and a per-added-row cost, each tagged MEASURED (from a run, with its source), DERIVED (arithmetic
+over measured values, or `{"bytes": N}` read at the table's `card_bandwidth_gb_s`) or INFERRED (with a band). The
+forecast of a window of `r` rows is the sum over the ops of `const_ms + row_ms x r`, plus a context term where an op
+carries `ctx_row_ms_per_1k`; the op marked `closure` is the measured whole-window line minus the named ops, so the
+uncut table reproduces the measured line. Aggregate tok/s is `rows / (slowest stage + host submit + turnaround +
+churn)` for a layer split with as many groups as stages; `churn` is the measured mean extra period of streams that
+hold long contexts, charged from the context the table measured it at. An engine cut is one entry under `cuts` that replaces one op's row (for
+example router + indexer per-row 0.108 -> 0.010 ms); the measured row is never edited. No GGUF header is needed.
+
+A lane freezes its forecast in one line, before the run, and commits the ledger so the freeze is attested:
+
+```sh
+python3 tools/predict.py freeze --table qfn-coder-iq1m/odie-2xb70/xestrata --rows 16 --ctx 40000 \
+    --cut router-indexer-gemm --run-id MY-RUN-ID --knob slots=32 --knob max_context=65536 \
+  && git commit -m 'ledger: freeze MY-RUN-ID' -- 'data/predictions-ledger*.jsonl'
+```
+
+The quoted pathspec covers the open file and every segment. Once the open file passes 512 KiB an append seals its older
+rows into the next `data/predictions-ledger.NNNN.jsonl` (marked intent-to-add, so it is never an untracked file), and a
+commit that names only `data/predictions-ledger.jsonl` would drop those rows from git. `freeze` and `score` also print on
+stderr the exact git line for every file they touched, and the ids of uncommitted rows another writer left in those
+files, which would ride in that commit.
+
+`--rows` is the rows a group window (streams / groups), `--ctx` the context held a stream, `--cut` repeats, `--knob
+K=V` records the lane's settings. It prints the forecast id (`bw-RUN[-CUT]-rROWS-cCTX`, or `--id`) and the frozen
+metrics: per stage the window ms, the ms an added row and, with a cut, the per-row delta against the uncut table; the
+aggregate and per-stream tok/s. Each has a band: the table's stated band, widened by the band of every cut op. A frozen
+forecast is never replaced; `predict.py window` with the same arguments prints the forecast and writes nothing, and
+`predict.py tables` lists the tables, their ops and the cuts. After the run:
+
+```sh
+python3 tools/predict.py score --batch FORECAST_ID --rowprof RESULTS_DIR/out/rowprof.json --arm ARM \
+    --base-arm UNCUT_ARM --tok-s CLIENT_TOK_S --run-id MY-RUN-ID --started-utc 2026-11-17T07:00:00Z
+```
+
+`--rowprof` reads the arm's median device ms at the frozen rows and its fitted ms a row per stage (`--base-arm` gives
+the per-row delta of a cut); `--measured FILE` takes `{"run_id", "src", "metrics": {id: value}}` instead. The score row
+is `FORECAST_ID@RUN`. A run the table was fitted on (`conditioned_run_ids`) or a known outcome is
+`retrospective/in-sample`. Git bytes and caller clocks alone leave every other batch score `unknown-timing`;
+older `prospective/commit-attested` labels do not count as blind validation either. `predict.py score RESULTS_DIR`
+has a separate native-receipt chronology check for header-bound forecasts. Forecast bytes and retrospective
+import rows are never rewritten to improve these labels.
+
+For a **future directly Fab-executed payload**, `freeze --execution-spec FILE` additionally freezes an exact
+`rm-native-execution-v1` object: `source_commit` and `source_tree` (full Git identities), plus `input_sha256`
+(the native input archive) and `argv_sha256` (the canonical JSON digest of the actual native payload argv).
+A repeated freeze cannot add or replace that execution binding. The private `--measured FILE` sidecar may supply
+`native_receipts: {"format": "rm-native-batch-receipts-v1", "freeze": {"job_id", "receipt_id"},
+"execution": {"job_id", "receipt_id"}}`, plus `capture_kind: "native-job-log"` and `capture_sha256`.
+The scorer fetches both records through the existing native Fab reader; caller-supplied job bodies are never trusted.
+The freeze receipt must bind the commit/tree holding the exact forecast row. The execution receipt must match the
+pre-frozen source/input/argv, contain a terminal payload witness, and bind the actual immutable native log. Its
+central acceptance time must be strictly later than the freeze receipt's central acceptance time: the payload cannot
+execute before its own acceptance. Node-reported payload clocks are not used to prove this cross-node order.
+This checked pair attests **native execution chronology only**, not the caller's metric values. To additionally bind
+those numbers, a **new** forecast can use `freeze --capture-parser rm-batch-metrics-v1 --execution-spec FILE`.
+The forecast freezes the parser choice and the hashes of its evaluator sources and op table. The pre-bound native
+payload's own analyzer must compute and emit exactly one line of this shape in the native log:
+
+```text
+RM-BATCH-METRICS v1 {"forecast_id":"FORECAST_ID","run_id":"RUN_ID","rows":16,"ctx_tokens":40000,"metrics":{"stage0_window_ms":40.0,"aggregate_tok_s":350.0}}
+```
+
+`rows` and `ctx_tokens` must be JSON integers matching the frozen geometry; metric ids, units and definitions belong
+to that forecast. Only emitted metrics are scored; missing ones remain `not_measured`. The native source/input/argv
+binding identifies the analyzer that computes them. This parser does not prove its measurement method is correct.
+Supply the exact native log bytes with `score --batch FORECAST_ID --measured PRIVATE_SIDECAR --native-log LOG_FILE`
+(or `capture_path` in that sidecar). The scorer streams and hashes those bytes, checks their digest against the
+already verified native `log_ref`, reads that one record under the exact frozen evaluator, and derives its scored
+values from the record. The sidecar's `metrics` map must match exactly; it cannot substitute different numbers.
+Duplicate records or JSON keys, malformed or wrong-version records, wrong identity/geometry, unknown metric ids,
+booleans, nonfinite values, missing/changed log bytes or a changed evaluator leave the score UNKNOWN, not blind.
+No last-record-wins or parser fallback is permitted. Success adds a `native_capture_metrics` hash witness and yields
+`prospective-before-execution`, `blind: true` for the emitted metrics only.
+
+Without this pre-frozen parser, even valid native chronology leaves a score `unknown-timing`, `blind: false`, with
+an explicit numeric-attribution `timing_error`. Older metadata-only prospective labels do not count as blind.
+Missing, mismatched or unavailable native proof also remains UNKNOWN; known/in-sample cases never become prospective.
+The public ledger stores hashes of verified receipt pointers and capture-derived numbers, not private native job
+identifiers or the local capture path; original pointers stay in the private measurement sidecar. One score per
+forecast/run id is enforced under the ledger lock: changing metric values or proof on a scored run is refused.
+The complete public score row, including source, file names and timing errors, passes the same private-data scan as
+a forecast before any append. The already-frozen forecasts gain neither a parser nor a blind score retroactively.
+
+Capture reading starts only when scoring, never on a timer: one native-log hash/parse pass per request, no subprocess
+per line, and auxiliary memory proportional to the longest line plus one metrics record rather than the whole log.
+At rest it reads zero capture bytes and runs zero processes. A ten-times-larger log needs ten times the input bytes
+hashed; exact digest verification cannot trust a cached path or skip changed bytes. This has no resident worker.
+
+This is a chronology verifier, **not a launcher or a model/quality/performance validation**. A later Fab observation
+of an externally started systemd unit is not that arm's execution receipt, even if its log reports the unit timestamp
+and first-line hash. Such arms, and already-frozen forecasts without a pre-execution binding, remain UNKNOWN;
+the verifier does not retrofit missing launch evidence or authorize another run.
+
+`python3 tools/predict.py import RESULTS_DIR --map data/hand-imports/NAME.json` scores an existing hand
+`PREDICTION*.json` against the same directory's measured numbers. The map binds every number explicitly: a JSON pointer,
+or a stated value with the literal that must still stand in the source; nothing is parsed by guess. The row is
+`hand:RESULTS_DIR`, track `retrospective/imported-hand-forecast`, `blind: false`. `python3 tools/predict.py ledger`
+prints one line per row and counts blind scores apart from retrospective ones and from forecasts not yet scored.
+
+What the table does not forecast yet: a single prompt-carrying window (9-14 ms of host time past its device time;
+only their mean effect on the aggregate is in the `churn` term, fitted on four ~40k arms at 8 and 16 rows), prefill and TTFT,
+per-agent rates of real agents, rows or contexts outside a table's measured domain (flagged `extrapolated`), and any
+model, box or engine without a table.
+
+### Turn forecasts (`tools/turn_contract.py`)
+
+A batch forecast says what a window of decode rows costs. A multi-turn pool also moves prompt rows through the same
+windows and waits between them. `tools/turn_contract.py` composes the batch period with a measured **turn shape**
+(`data/turn-shapes.json`: decode, prompt and pad rows a turn, completion tokens a turn, rows a group step, serial
+prompt reads) and one measured factor, the pool **duty**:
+
+```text
+busy ms a stream-turn = rows a turn / rows a step x period(rows a step, context)     the batch forecast's own period
+pool ms a stream-turn = (busy + serial reads x floor + serial read tokens x ms a token) / duty
+client tok/s          = 1000 x completion tokens a turn / pool ms;   turn wall (closed loop) = streams x pool ms
+```
+
+```sh
+python3 tools/turn_contract.py shapes
+python3 tools/turn_contract.py show --shape closed-loop-32x20x150-40k --cut kv-all-vram
+python3 tools/turn_contract.py retro --shape closed-loop-32x20x150-40k      # the shape's own arms, never blind
+python3 tools/turn_contract.py freeze --shape closed-loop-32x20x150-40k --cut kv-all-vram --run-id MY-RUN-ID \
+    --execution-spec SPEC.json --capture-parser rm-batch-metrics-v1
+python3 tools/predict.py score --batch FORECAST_ID --measured PRIVATE_SIDECAR --native-log LOG_FILE
+```
+
+A frozen turn forecast is a `batch-forecast` row, so the execution binding, the `RM-BATCH-METRICS v1` capture record
+and `score --batch` above apply unchanged; its metric ids are `client_tok_s`, `turn_wall_ms_p50`, `decoded_tok_s`,
+`group_step_ms`, `stage0_busy_ms` and three shape checks (`rows_a_group_step`, `prompt_rows_a_turn`,
+`admissions_a_turn`). `rows` in the record is rows a group window (streams over groups).
+
+Limits, stated so a forecast is not read past them. Rows a group step is measured, not derived, so a shape holds only
+for the stream count, window cap and turn it was measured with: another stream count or a context outside the shape's
+or the op table's range is **refused**, never extrapolated. Admissions carry no cost term: the three measured arms
+(two closed-loop arms of 32 streams and a pool of 16 real agents with a sixth of their admissions a step) give the
+same duty, 0.76-0.83. The duty was derived on those same arms, so their scores are `retrospective/in-sample`; `freeze`
+refuses a new run until `retro` of the exact shape stands in the ledger with every number inside its interval. An
+open-loop shape has no turn wall and is the saturated pool: an upper bound where agents wait on their own tools. A
+knob that changes how prompt rows are packed or how many rows a step holds is outside the model. The tool is a
+separate entry point because frozen batch forecasts pin the hashes of `tools/predict.py` and `tools/batch_contract.py`
+until they are scored.
 
 ### With your own boxes
 
@@ -258,6 +506,44 @@ with its layers, dose, the system prompt and harness it was measured under, and 
 
 The catalog is not in the public copy yet: its rows point into our private lab repo.
 
+### Variants (`--variants`)
+
+`data/variants.json` lists every copy of a model we run, price or watch: quants, expert prunes (REAP and others), fine-tunes and
+re-quants by other people, each with a stable id, its source repo, quant type, prune fraction and experts kept, total bytes and the
+measured fidelity (KL, tool-argument EARf), agent-screen verdict and best speed, each with the path of its result. A reading a
+variant does not have shows `UNMEASURED`; nothing is borrowed from a neighbour. The path tracker (`python3 tools/path_tree.py`)
+names a variant on every node (an explicit `variant` field, or the one variant that owns the node's quant lever) and prints a
+`FLAG:` line for any node it cannot resolve (`--strict` fails on one). `python3 tools/variants.py --check` runs both checks.
+
+`node report.js --variants [--family F] [--json]` prices each variant on the layouts in `settings.layouts` (cards, client and
+transports read from a multibox candidate) with the multibox model: the decode tok/s at one request, labelled PREDICTED, beside the
+measured best. `settings.whatif_bases` and `settings.whatif_prunes` add untried prunes of a base variant (smaller experts bytes, the
+same experts read a token, so a prune mostly changes what fits). A family the multibox model does not hold is NOT PRICED. Quality
+is never predicted: a prune or re-quant needs a planted-defect screen and a fidelity panel before it counts.
+
+### Research plans (`path_tree.py --frontier`)
+
+`data/plans.json` is the canonical ordered research plan catalog, separate from measured recipes and results.
+Run `python3 tools/path_tree.py --frontier --strict` for the first running step, otherwise the first runnable step,
+plus blocked prerequisites and failed gates. Add `--json` for consumers, `--plans FILE` for another catalog, and
+`--as-of YYYY-MM-DD` to reproduce age checks. This read never builds a page, prices variants, or runs a model.
+The regular path-tree page includes a dated plan snapshot under bound models and links from bound recipe nodes;
+plans awaiting a verified model binding appear separately. Rebuild the page to refresh the snapshot.
+
+Each plan names its goal and public catalog bindings (`models`, `nodes` as `model:node`, `levers`, `null_searches`).
+Method leads retain URL, claim, cost, read level, fit and local result status; an abstract is not a reproduction.
+Steps declare `do`, `gate`, `falsifier`, `needs`, `state`, `leads` and `updated`. Dependencies are local IDs or
+`plan:step`; only a `passed` prerequisite opens a gate. Passed/failed steps and tested/adopted leads require
+nonempty `evidence` records with `src`. Evidence records cite results; the frontier does not verify scientific
+claims or promote a paper citation into a measurement. Dependencies must exist and be acyclic; every lead must
+be cited by a step. Structural errors suppress actionable output; `--strict` also fails when an open plan has
+no step updated for `settings.stale_after_days` days (default 7; 0 disables). Reads do not refresh dates.
+
+The migrated four-site negative's `next_plan` points to `neuron-tracer`; `legacy_next` retains its former note
+as history, not another authored order. Other unmigrated `next` notes remain unchanged. Plans confer no execution
+permission and store no private task bindings or filesystem locations. The planner adds no timer or resident:
+one invocation is one Python process with O(catalog bytes + steps + dependency edges) work and zero idle cost.
+
 ### Summit paths (`--paths`)
 
 A summit path is the climb toward one target: a model, an agent band and the speed each agent must get (GLM-5.3-Flash at
@@ -265,12 +551,14 @@ A summit path is the climb toward one target: a model, an agent band and the spe
 parent nodes, the serving levers it composed (engine, quant, where the experts live, the link, decode and batching
 levers, the scheduler), its recipe (a ledger run id, a file here, or `none:` and why), its points (tok/s each agent gets,
 tok/s in total and TTFT at each agent count, each MEASURED with its `path:line` or PREDICTED, a range allowed), its
-results and a verdict: kept, dropped and why, or open. The levers come from the catalog `data/paths/levers.json`; an
+results and a verdict: kept, dropped and why, blocked (what binds it and the levers left), open, or parked: the owner
+stopped work on it, a decision rather than a result, with `parked {by, when, src, resume}` naming who, when, where it was
+said and what resumes it (a parked record on any other state is refused). The levers come from the catalog `data/paths/levers.json`; an
 engine and a quant are exclusive, so a node has at most one of each.
 
 The Summit paths tab draws each target on tok/s each agent gets against tok/s in total. Rays mark 1-32 agents and the
 goal is shaded. Each node's points join as its load curve and predicted ranges are boxes. Its head point (the best total
-inside the goal's agent band) carries a marker: filled kept, hollow open, grey with a cross dropped. Lineage edges join
+inside the goal's agent band) carries a marker: filled kept, hollow open, grey with a cross dropped, grey with two bars parked. Lineage edges join
 parent heads to child heads, dashed where a prediction is involved. Under the chart are the node table and the lever
 pairs this target never composed: two levers it tried, never together in one node. `node report.js --paths` prints the
 same lineages, and `--paths --json` prints the loaded data.
@@ -287,7 +575,7 @@ capture one for your model with `tools/heat-capture/` and convert it with `tools
 | --- | --- |
 | `build.py`, `families/` | the planner's tables: boxes, models, quant types, fitted terms; one file per extra model family |
 | `src/model.js`, `src/app.js` | the solver and the gate (shared by the page and `report.js`), and the page |
-| `report.js` | the command line: report, `--check`, `--accuracy`, `--external`, `--advice`, `--batch`, `--window`, `--curve`, `--workload`, `--resident`, `--agent`, `--paths` |
+| `report.js` | the command line: report, `--check`, `--accuracy`, `--external`, `--advice`, `--batch`, `--window`, `--curve`, `--workload`, `--resident`, `--agent`, `--paths`, `--variants` |
 | `probe/` | the box probe, the model intake, and the batch-window spec and microbenchmark readers |
 | `data/` | probed boxes, model layouts, hot-expert maps, layer maps, the upgrade catalog, batch-window configs (`data/window/`), summit paths (`data/paths/`) |
 | `runs/` | the run ledger (`runs.jsonl`, older rows in numbered segments), bench terms, cause labels, community measurements |
@@ -296,7 +584,7 @@ capture one for your model with `tools/heat-capture/` and convert it with `tools
 | `results/RESULTS.md` | every measured run with its conditions, and the accuracy report |
 | `QUANT-PRIORS.md`, `QUANT-RECIPES.md` | desk research on published quants, with links; the build reads their JSON twins |
 | `tools/` | run recording, bench sweeps, routing capture, placement check |
-| `tests/` | `python3 build.py` first (several tests read the `data.json` it writes), then `python3 -m unittest discover -s tests`, `node tests/test_accuracy.js`, `node tests/test_advisor.js`, `node tests/test_decode_fit.js`, `node tests/test_batch.js`, `node tests/test_window.js`, `node tests/test_curve.js`, `node tests/test_workload.js`, `node tests/test_roofline.js`, `node tests/test_paths.js` and `node tests/test_kv_host.js`; `node tests/test_screen.js` needs the private quality-round ledger and is not in the public copy |
+| `tests/` | `python3 tools/check.py` runs everything: the record checks, `python3 build.py` (several tests read the `data.json` it writes), `python3 -m unittest discover -s tests` and every node test under `tests/`; it is heavy, so run it on fab (`fab test --repo . -- python3 tools/check.py`). `python3 tools/check.py --quick` (seconds) checks only the hand-written records (run rows, path nodes, variants, plans) and is the pre-commit hook `tools/install-hooks.sh` installs. `node tests/test_screen.js` needs the private quality-round ledger and is not in the public copy |
 | `docs/how-it-works.md` | the reference: evidence tags, the gate's checks, recipe fields, the models behind each number, honest limits |
 
 ---

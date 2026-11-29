@@ -1,0 +1,99 @@
+{
+ "schema_version": 1,
+ "written_at": "2026-11-19T06:36Z",
+ "what": "The three checks the lead asked for, in order: the three-group busy share, the third card's bytes, and the hop.",
+ "check_1_window12_three_groups": {
+  "the_source": "b70-rig/bench/results/odie-device-window-12-2026-11-18/out/ea-t2.json and ea-t3.json, node odie",
+  "t2": {
+   "agents": 30,
+   "groups": 2,
+   "stage0_busy": 0.7213,
+   "stage1_busy": 0.6709,
+   "windows": 5554,
+   "decode_rows": 67079,
+   "rows_a_window": 12.08,
+   "span_s": 417.1,
+   "rows_s": 160.8
+  },
+  "t3": {
+   "agents": 30,
+   "groups": 3,
+   "stage0_busy": 0.7544,
+   "stage1_busy": 0.7062,
+   "windows": 7710,
+   "decode_rows": 65308,
+   "rows_a_window": 8.47,
+   "span_s": 419.0,
+   "rows_s": 155.9
+  },
+  "the_measured_loss_pct": 3.0,
+  "the_finding": "the BUSY SHARE RISES at three groups (0.72 -> 0.75, 0.67 -> 0.71) and the FILL RATIO also rises (12.08/15 = 81 % -> 8.47/10 = 85 %). My model predicts 14-17 % loss at the same fills, so it OVER-PREDICTS the three-group penalty and the three-stage case is probably BETTER than my table says.",
+  "the_mechanism": "the loss is the fixed cost spread over fewer rows, and the engine recovers most of it by raising the busy share."
+ },
+ "check_2_third_card_bytes": {
+  "usable_gb": 19.0,
+  "the_reading": "24 GB less the 5 GiB embedding tenant",
+  "the_rows": [
+   {
+    "layers": 10,
+    "weights_gb": 10.65,
+    "kv_gib": 4.61,
+    "total_gb": 15.26,
+    "fits": true,
+    "spare_gb": 3.74
+   },
+   {
+    "layers": 12,
+    "weights_gb": 12.86,
+    "kv_gib": 5.53,
+    "total_gb": 18.39,
+    "fits": true,
+    "spare_gb": 0.61
+   },
+   {
+    "layers": 16,
+    "weights_gb": 17.6,
+    "kv_gib": 7.38,
+    "total_gb": 24.98,
+    "fits": false,
+    "spare_gb": -5.98
+   }
+  ],
+  "the_finding": "the best row in the table, 16+16+16, DOES NOT FIT the RTX 6000. The largest split that fits is 12 layers, and 12 leaves only 0.6 GB for the head, draft and workspace - so 10 is the practical ceiling.",
+  "the_kv_basis": "11,328 bytes a token over 48 layers, scaled by the layer count, at 32 slots x 65,536"
+ },
+ "check_3_the_hop": {
+  "bytes_a_row": 5120,
+  "rows": 10.7,
+  "bytes_a_window": 54784,
+  "mb_a_window": 0.055,
+  "gb_s": 6.575,
+  "bytes_ms": 0.0083,
+  "latency_ms": 0.01,
+  "hop_ms": 0.018,
+  "middle_stage_ms": 0.036,
+  "the_finding": "against a 30-50 ms window the hop is 0.1 %. It does NOT decide the split."
+ },
+ "what_that_does_to_the_table": "the best FITTING split is 19+19+10 at +4.1 % (G=3), not 16+16+16 at +23.6 %. And since the model over-predicts the three-group penalty, the true figure for 19+19+10 is probably better than +4.1 % - but no number until the model is recalibrated on window 12's own arms.",
+ "check_3_the_hop_corrected": {
+  "at": "2026-11-19T07:09Z, the reviewer's ABI correction",
+  "what_i_had_wrong": "my 5,120 bytes a row was n_embd x 2 - an fp16 row - which is a NEW compressed-wire assumption, not the ABI. The existing verifier handoff is float32 R+bo+inject, handoff_floats = hc*n_embd + n_embd + hc (verify.hpp:177); Prefill's is hc*n_embd float32 (prefill.hpp:65).",
+  "what_i_can_compute": "my geometry file's hc field is 26,378,240 BYTES, not a head count, so I cannot evaluate hc*n_embd + n_embd + hc. The FLOOR is with hc = 0: n_embd floats = 2,560 x 4 = 10,240 bytes a row, 2x my figure.",
+  "the_floor_hop": {
+   "bytes_a_row": 10240,
+   "rows": 10.7,
+   "bytes_a_window": 109568,
+   "mb_a_window": 0.11,
+   "bytes_ms": 0.0167,
+   "latency_ms": 0.01,
+   "hop_ms": 0.027,
+   "middle_stage_ms": 0.053
+  },
+  "the_honest_statement": "the hop is at least 2x my figure and possibly much more, and I will not call it measured until the selected ABI's bytes are in hand. The third-stage table's conclusion does not turn on it - the hop would have to be 10x the floor to move a 30-50 ms window by 1 % - but the number I posted was wrong and it is withdrawn.",
+  "the_two_other_answers": {
+   "the_source_has_a_layer_range_path": "generate.cpp:4741-4771 trims foreign-layer tensors, sets NativeDense's layer range, loads the selected pack/native weights and carves that stage's session; :7310/:7493 bind the verifier range and slots; :9967/:10649 launch its batch rows. Code capability, NOT an executed RTX6000 result.",
+   "the_cuda_build_is_real": "contrib-llvm with an actual supported NVIDIA target and toolkit/runtime (CMakeLists.txt:338-397); gemm.cpp:207-221 dispatches oneMath/cuBLAS where available and own kernels otherwise; :255-281 has the pre-sm80 BF16-to-FP16 tensor-core path. Missing specialised forms does not mean no loading or no compute.",
+   "what_is_missing_for_another_host": "the stage runner/transport/runtime wiring. The only production StageLink is InProcessStage (verify.hpp:74), and stage_link.hpp:72-101 refuses remote/asynchronous/lifetime operations. So the third-stage table's +9.8 % to +23.5 % is a forecast for a build that does not exist yet, and the transport is the missing piece, not the layer range."
+  }
+ }
+}

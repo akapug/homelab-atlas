@@ -1,0 +1,81 @@
+{
+ "schema_version": 1,
+ "written_at": "2026-11-19T07:22Z",
+ "what": "The grade of my frozen bench forecast against the measured bench, odie-prefill-chunk-bench-2026-11-19.",
+ "the_frozen_forecast": {
+  "b_low": 0.199,
+  "b_point": 0.277,
+  "b_high": 0.348,
+  "f_low": 7.76,
+  "f_point": 18.88,
+  "f_high": 30.0
+ },
+ "the_measured": {
+  "0@8192": {
+   "f_ms": 101.932,
+   "b_ms_a_token": 0.34177
+  },
+  "1@8192": {
+   "f_ms": 86.882,
+   "b_ms_a_token": 0.31484
+  },
+  "0@49152": {
+   "f_ms": 102.426,
+   "b_ms_a_token": 0.35302
+  },
+  "1@49152": {
+   "f_ms": 89.078,
+   "b_ms_a_token": 0.32414
+  }
+ },
+ "the_grade": {
+  "b": {
+   "inside": 3,
+   "of": 4,
+   "the_miss": "0@49152 at 0.3530, above the 0.348 high end by 0.005 = 1.4 %",
+   "verdict": "HIT on 3 of 4, and the miss is 1.4 % outside a range I stated as a range. The b forecast was sound."
+  },
+  "f": {
+   "inside": 0,
+   "of": 4,
+   "the_ratio": "4.6x to 5.4x my point",
+   "verdict": "MISS on all 4, and not narrowly: the measured f is 4.6-5.4x my point and 2.9-3.4x my HIGH end."
+  }
+ },
+ "why_f_missed": {
+  "the_short_answer": "I priced f from the decode window's fixed part (7.76 ms), and a prefill chunk's fixed cost is not a decode window's fixed cost.",
+  "the_mechanism": "a decode window's fixed part is one pass over the layers for a batch of rows. A prefill chunk's fixed part is the routing readbacks a layer, the launches, and - as the lead's own question says - the expert-cache slot loan and host streaming. Those are different work, and I had no measurement of the second.",
+  "the_curve_is_concave": {
+   "the_marginal_ms_a_token": [
+    1.1469,
+    0.7822,
+    0.7767,
+    0.4077,
+    0.3216,
+    0.2486
+   ],
+   "the_reading": "the marginal falls from 1.147 ms a token at T 16-32 to 0.249 at T 512-1024. So the curve is CONCAVE and a single line cannot fit it: the fitted b 0.3418 is an AVERAGE and the fitted f 101.93 is an EXTRAPOLATION ARTIFACT, not a fixed cost. The bench's own residuals say the same: -32.3 at T 16, +30.9 at T 256, -22.0 at T 1024."
+  }
+ },
+ "what_i_should_have_forecast": "not a point and a range for f, but the SHAPE. The honest pre-bench statement was that a chunk's fixed cost is unmeasured and could be an order of magnitude above a decode window's, because the two do different work. I stated a range that ran from the decode window's fixed cost to the bar, which assumed the answer was inside that band. It was not.",
+ "the_decision_rule_outcome": "NOT MET on f for every stage and depth, so lab notes stops by the frozen rule. The rule did its job: it was frozen before the run and it decided the task.",
+ "what_the_bench_did_settle": "b is 0.31-0.35 ms a token, inside my range on 3 of 4 fits, and parity is 16 of 16 against a two-load floor of 0. So the per-token cost of a chunk is what the request path said it was; the fixed cost is what nobody had measured.",
+ "the_cause_is_unknown_not_the_loan": {
+  "at": "2026-11-19T07:27Z, the reviewer's bounded attribution answer",
+  "what_he_found": "direct loan/refill/restore calls are OUTSIDE the measured Prefill::run interval (generate.cpp:10988-11061, 11095-11110, 11161-11188; residency upload is blocking at 8278-8285). That does not mean their indirect cache-loss cost is zero.",
+  "the_counts_are_not_wall_time": "at depth 8192 stage 0 is 75.0565 ms with 19 streamed / 1143 resident services; stage 1 is 70.840 ms with 3 / 1011. At 49152: 75.1405 ms with 15 / 1136; 71.936 ms with 3 / 1033. The streamed fractions of those TWO RECORDED EVENT COUNTS are 1.64 %, 1.30 %, 0.296 %, 0.290 % - NOT fractions of wall time.",
+  "the_time_split_is_unknown": "the TSV retains total ms and expert counts, not ms_experts_host or phase durations; the retained engine/run logs contain no prefill phase stamps. Prefill.cpp:2869-2961 overlaps staging/copy with compute, and ms_experts_host measures host issue/wait work, not exclusive DMA critical-path time.",
+  "what_that_means_for_my_grade": "my grade named the slot loan and host streaming as CANDIDATES in the chunk's fixed cost, and the reviewer's answer neither confirms nor refutes that. So the grade stands as written - f was priced from the wrong fixed cost - but the CAUSE of the 87-102 ms is UNKNOWN, and I am not claiming the loan is it. STOP stands, without claiming the cause disproved."
+ },
+ "the_replay_break_does_not_touch_this_bench": {
+  "at": "2026-11-19T07:35Z, after the reviewer's replay break in 6b2c5bc2",
+  "the_break": "in the NEW batch-window harness: mode=window snapshots no slot state, so its prime, warm-ups, stage-alone and chained repeats keep changing recurrence at unchanged token positions, and later-stage inputs primed once then cease to match those changed states.",
+  "why_the_chunk_bench_is_not_affected": "the chunk bench's timed loop at generate.cpp:11176-11189 calls restore_st / restore_pt BEFORE EVERY timed run - stage 0 alone, stage 1 alone, and the chain. restore_st (:11056-11060) is conversation_checkpoint_restore_on, with the checkpoint saved at :11044-11055 by conversation_checkpoint_save after admission and before the loop. That is exactly the replay contract the reviewer proposes.",
+  "so": "the chunk bench's f 87-102 ms and b 0.31-0.35 are measured under a restore-before-every-run contract, and the parity result (16 of 16 against a two-load floor of 0) is consistent with that. The grade stands.",
+  "the_other_two_seams": {
+   "no_draft_in_a_batch_window": "verify.hpp:252 says no drafts (MTP) in a batch window, so run_slot_rows' head sampling is verifier/head timing, NOT the requested head-and-draft final-stage timing.",
+   "split_device0_is_not_stage_trim": "--split-device0 selects split_same (generate.cpp:3039/3069) sharing FULL-model weights/session/cache (:7320-7323), and stage_trim requires multi_gpu (:4193). So the current mode times a range but does not load only the last 12/16 layers, and a range-only fit cannot authorize that loader."
+  },
+  "what_it_means_for_the_rtx_arm": "the batch-window harness needs the replay cure, the draft arm, and a real stage_trim before it can produce the card factor. So the factor is further away than the 07:20 plan assumed, and the third-stage table is not priced on a harness that does not yet hold."
+ }
+}

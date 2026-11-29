@@ -1,0 +1,142 @@
+{
+ "name": "Qwen3ForCausalLM",
+ "arch": {
+  "v": "qwen3",
+  "tag": "READ",
+  "src": "HF Qwen/Qwen3-8B@b968826d9c46dd6066d109eabc6255188de91218 config.json + 5 safetensors headers"
+ },
+ "hidden": {
+  "v": 4096,
+  "tag": "READ",
+  "src": "HF Qwen/Qwen3-8B@b968826d9c46dd6066d109eabc6255188de91218 config.json + 5 safetensors headers"
+ },
+ "expert_ff": {
+  "v": null,
+  "tag": "UNKNOWN",
+  "src": "expert_ff: not in the header/config"
+ },
+ "n_shared": {
+  "v": null,
+  "tag": "UNKNOWN",
+  "src": "n_shared: not in the header/config"
+ },
+ "layers": {
+  "v": {
+   "main": 36,
+   "moe": 0,
+   "dense": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35
+   ],
+   "linear_attention": []
+  },
+  "tag": "READ",
+  "src": "HF Qwen/Qwen3-8B@b968826d9c46dd6066d109eabc6255188de91218 config.json + 5 safetensors headers"
+ },
+ "kv_bytes_per_token": {
+  "v": 147456,
+  "tag": "READ",
+  "src": "36 attention layers x 8 KV heads x (K 128 + V 128) x 2 B (f16) (HF Qwen/Qwen3-8B@b968826d9c46dd6066d109eabc6255188de91218 config.json + 5 safetensors headers)"
+ },
+ "mtp": {
+  "v": {
+   "layers_config": null,
+   "in_this_source": false,
+   "gib": 0.0
+  },
+  "tag": "READ",
+  "src": "HF Qwen/Qwen3-8B@b968826d9c46dd6066d109eabc6255188de91218 config.json + 5 safetensors headers"
+ },
+ "intake": {
+  "source": "HF Qwen/Qwen3-8B@b968826d9c46dd6066d109eabc6255188de91218 config.json + 5 safetensors headers",
+  "tag": "READ",
+  "files": 5,
+  "total_gib": 15.256,
+  "gib_by_class": {
+   "attention": 2.813,
+   "embedding": 1.159,
+   "norm": 0.0,
+   "other": 10.125,
+   "output": 1.159
+  },
+  "bytes_by_class": {
+   "attention": {
+    "BF16": 3020212224
+   },
+   "embedding": {
+    "BF16": 1244659712
+   },
+   "norm": {
+    "BF16": 303104
+   },
+   "other": {
+    "BF16": 10871635968
+   },
+   "output": {
+    "BF16": 1244659712
+   }
+  },
+  "experts_gib": 0.0,
+  "dense_gib": 14.097,
+  "lookup_gib": {
+   "embedding": 1.159
+  },
+  "expert_types": {},
+  "unclassified": [
+   "model.layers.0.mlp.down_proj.weight",
+   "model.layers.0.mlp.gate_proj.weight",
+   "model.layers.0.mlp.up_proj.weight",
+   "model.layers.1.mlp.down_proj.weight",
+   "model.layers.1.mlp.gate_proj.weight",
+   "model.layers.1.mlp.up_proj.weight",
+   "model.layers.2.mlp.down_proj.weight",
+   "model.layers.2.mlp.gate_proj.weight",
+   "model.layers.2.mlp.up_proj.weight",
+   "model.layers.3.mlp.down_proj.weight",
+   "model.layers.3.mlp.gate_proj.weight",
+   "model.layers.3.mlp.up_proj.weight",
+   "model.layers.4.mlp.down_proj.weight",
+   "model.layers.4.mlp.gate_proj.weight",
+   "model.layers.4.mlp.up_proj.weight",
+   "model.layers.5.mlp.down_proj.weight",
+   "model.layers.5.mlp.gate_proj.weight",
+   "model.layers.5.mlp.up_proj.weight",
+   "model.layers.6.mlp.down_proj.weight",
+   "model.layers.6.mlp.gate_proj.weight"
+  ]
+ }
+}

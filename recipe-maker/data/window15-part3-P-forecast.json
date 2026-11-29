@@ -1,0 +1,105 @@
+{
+ "schema_version": 1,
+ "arm": "odie-device-window-15-2026-11-18 part 3 arm P (STRATA_SHARED_PREFIX=1)",
+ "frozen_at": "2026-11-19T00:20:25Z",
+ "frozen_at_base_commit": "9749b27",
+ "frozen_before": "the builder lands arm P. Window 15 has not landed; this file predates any window 15 commit, so the ordering is established by the commit order and not only by my word.",
+ "asked_by": "an agent at 00:19Z: freeze the P forecast as a file before the builder lands it - request-path stall seconds whole-arm and steady, start-up span, and the decode rate, with the common-prefix caveat stated as a number.",
+ "what_arm_P_is": "STRATA_SHARED_PREFIX=1, the existing default-off cross-slot prefix reuse. Codex's source read: first-root publication is the small gap - root_at already checkpoints the first system boundary (generate.cpp:12752-12765) but a checkpoint becomes shared only after shp_common>0 (12896-12897), so the first read publishes no shared root (14024-14040). The cure is to mark the captured system-root boundary shareable on its first read, reusing the existing origin, byte cap, slot custody and stage-copy path.",
+ "the_baseline_measured_on_window_14_arm_A": {
+  "request_path_reads_whole_arm": 41,
+  "request_path_seconds_whole_arm": 104.6,
+  "request_path_reads_startup_first_120s": 32,
+  "request_path_seconds_startup": 81.8,
+  "request_path_reads_steady": 9,
+  "request_path_seconds_steady": 22.8,
+  "steady_span_s": 300,
+  "steady_decode_rows_a_second_raw": 184.5,
+  "reads_in_the_3200_3400_band": 39,
+  "band_min_tokens": 3252,
+  "band_max_tokens": 3356
+ },
+ "the_common_prefix_caveat_as_a_number": {
+  "the_bound": "The longest common prefix of the 39 band reads is AT MOST 3,252 tokens - the shortest read in the band - and could be less. The token ids are NOT in my copy of the records (requests.tsv carries suffix_tokens as a count, and the request trace carries no token ids), so the true common prefix cannot be measured here. Every saving below is therefore an UPPER bound.",
+  "what_it_means": "A read of 3,255 tokens whose common prefix is 3,252 saves 3,252 of 3,255 tokens, which is 99.9 %. A read whose common prefix is only 2,000 saves 61 %. The forecast below assumes the bound holds; if the real common prefix is much shorter, the saving scales with it."
+ },
+ "predictions": {
+  "request_path_stall_seconds_whole_arm": {
+   "baseline": 104.6,
+   "predicted": [
+    0.3,
+    12.0
+   ],
+   "why": "38 of the 41 reads become a copy. The copy cost is unmeasured: the reviewer sizes the state at about 75 MiB a stage (about 59 / 53 MiB of GDN state regardless of prefix length, plus about 15 MiB of K/V rows at 3,255 tokens). The low end assumes a copy is about 0.3 s (the lead's forecast); the high end assumes 0.3 s a copy plus the 3 reads that do not match the band at their full 2.7 s, which is 0.3 x 38 + 2.7 x 3 = 19.5 s - so the range is 0.3 to 19.5 and I take 12.0 as the middle."
+  },
+  "request_path_stall_seconds_steady": {
+   "baseline": 22.8,
+   "predicted": [
+    0.1,
+    3.0
+   ],
+   "why": "9 steady reads, of which 8 are in the band. 8 copies at 0.3 s plus 1 full read at 2.7 s is 5.1 s; if the copy is faster, 0.1 s. The range spans both."
+  },
+  "startup_span_seconds": {
+   "baseline": 81.8,
+   "predicted": [
+    10.0,
+    25.0
+   ],
+   "why": "32 start-up reads, all in the band. 32 copies at 0.3 s is 9.6 s; the lead forecasts under 25 s. The low end is the copy cost alone, the high end allows for the first read being a full read plus 31 copies."
+  },
+  "steady_decode_rows_a_second": {
+   "baseline_raw": 184.5,
+   "baseline_normalised": 197.3,
+   "predicted": [
+    197.0,
+    210.0
+   ],
+   "why": "The steady stall is 22.8 s of a 350 s span. Removing it entirely gives 197.3 (the normalised baseline). The prediction is that P reaches the normalised baseline, because the stall it removes is the one the normalisation adds back. The upper end allows for the copy being cheaper than the stall it replaces by more than the normalisation assumes."
+  },
+  "whole_arm_server_tok_s": {
+   "predicted_change_percent": [
+    10,
+    20
+   ],
+   "source": "the lead's forecast, restated so it can be scored"
+  }
+ },
+ "falsifiers": {
+  "the_stall_does_not_fall": "if the whole-arm request-path stall stays above 50 s, the shared prefix is not matching and the common-prefix bound is much shorter than 3,252.",
+  "the_copy_is_expensive": "if the stall falls but the decode rate does not rise, the copy costs about what the read did and the lever is a wash - that is the outcome the reviewer's 75 MiB a stage makes plausible.",
+  "the_source_expires": "the reviewer's warning: a reused source can expire if every valid source slot is overwritten. At 32 agents all holding the same system root this should not happen; if the stall rises mid-arm, it did."
+ },
+ "scoring_rule": "Score the whole-arm and steady stall first, then the rate. A stall that falls without a rate rise is the copy-cost outcome, not a miss - report it as the copy cost measured.",
+ "a_problem_found_after_freezing": {
+  "found_at": "2026-11-19T00:27Z",
+  "what": "The lead's expectation for arm P is that the first two fresh reads pay the full 2.7 s and later ones copy. Codex's source read says a checkpoint becomes shared only after shp_common > 0, and the first read publishes no shared root because it has nothing to match. If that is the whole condition, the setting NEVER engages: the second read has no shared root to match either, so its shp_common is also 0, so it also publishes nothing. That is a deadlock, not a partial gain.",
+  "what_it_means_for_this_forecast": "The most important cell is wrong if the deadlock is real. The whole-arm stall prediction of 104.6 -> 0.3-12.0 s becomes 104.6 -> 104.6, and arm P is a null result that says nothing about the lever.",
+  "the_file_is_not_edited": "The predictions above stay as frozen so the miss is visible. The alternative prediction is stated here, before the arm runs, so the two can be told apart.",
+  "the_two_outcomes": [
+   "If arm P measures a fall, the setting DOES engage without seeding and the frozen forecast is scored normally.",
+   "If arm P measures no change, the deadlock is real and the seeding commit is not an optimisation but a PREREQUISITE - arm P alone cannot test the lever."
+  ],
+  "what_would_settle_it_before_the_arm": "Does shp_common get set by anything other than a previously published shared root? Codex's line 10815 (window admission searches other slots' roots) suggests the search exists; the question is whether the request path's search at 11647 can find a root that was never marked shareable.",
+  "refuted": {
+   "at": "2026-11-19T00:33Z, by the reviewer's source read",
+   "the_refutation": "shp_common matches raw bs[b].ids, parked conversation IDs and the main live IDs (generate.cpp:12803-12810); it does NOT require a shared root. The request path also considers ordinary unmarked slot checkpoints (11653-11665). So a prior slot holding prompt plus its generated token supplies a positive common prefix for another fresh prompt, and unseeded P CAN learn.",
+   "what_it_means": "The deadlock hypothesis is WRONG and the frozen forecast stands as written. The alternative prediction recorded above is withdrawn.",
+   "one_correction_to_the_forecast_that_survives": "Codex adds that ALIGN=256 avoids the 32,768 alignment rounding a 3,255-token common part below the 2,048 minimum, and it yields 3,072 only when the actual common prefix reaches that length. So the arm needs ALIGN=256 to hit at all, and the common-prefix bound of 3,252 tokens still governs the saving.",
+   "and_one_to_the_leads_expectation": "Codex: neither source proves two full 2.7-second reads, because existing main/turn-checkpoint reuse can change the second read's work. So the lead's 'first two pay full price' is not established either."
+  }
+ },
+ "the_premise_is_refuted_by_the_retained_manifest": {
+  "found_at": "2026-11-19T01:10Z, reading b70-rig/bench/results/odie-device-window-14-2026-11-18/out/a-fresh1/engine-env.txt on master",
+  "the_finding": "STRATA_SHARED_PREFIX=1 is set in ALL FOUR window 14 arms (a-fresh1, e-fresh1, g-fresh1, sa-fresh1). The setting is already on in the control.",
+  "what_it_invalidates": [
+   "Arm P as briefed ('STRATA_SHARED_PREFIX=1, the setting alone') is NOT a new arm - it is a re-run of the control, and cannot measure the lever.",
+   "The frozen prediction that the whole-arm request-path stall falls 104.6 -> 0.3-12.0 s is wrong in its premise: the 104.6 s was measured WITH the setting on. Re-running it cannot produce a fall.",
+   "The 39-of-41 shared-prefix reading is not 'what the lever would buy' - it is what the lever DID buy, and the remaining 104.6 s is what it did NOT buy."
+  ],
+  "what_it_means_for_the_lever": "The shared prefix is already working and the request path still costs 104.6 s. So either the prefix is not matching (the common prefix is much shorter than 3,252), or the copy is expensive, or the setting is on but the first-root seeding is what is missing - which is exactly what arm P2 adds. P2 is now the only arm that tests anything new.",
+  "one_setting_is_absent": "There is no STRATA_SHARED_PREFIX_ALIGN in the manifest. Codex said ALIGN=256 is needed for a 3,255-token common part to survive the 32,768 chunk rounding. If the default align is the chunk, the setting is on but the cut never lands inside the prefix - which would explain the 104.6 s surviving.",
+  "the_arm_to_run": "P2 (seeding) against the control, with ALIGN=256 set explicitly, and the 'roots held' counter read. Arm P as briefed should be DROPPED or redefined as 'control + ALIGN=256', because the control already has the setting.",
+  "the_file_is_not_edited": "The predictions above stay as frozen so the miss is visible; this block is the correction."
+ }
+}

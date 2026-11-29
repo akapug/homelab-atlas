@@ -1,0 +1,137 @@
+{
+ "name": "Qwen3ForCausalLM",
+ "arch": {
+  "v": "qwen3",
+  "tag": "READ",
+  "src": "HF Qwen/Qwen3-0.6B@main config.json + 1 safetensors headers"
+ },
+ "hidden": {
+  "v": 1024,
+  "tag": "READ",
+  "src": "HF Qwen/Qwen3-0.6B@main config.json + 1 safetensors headers"
+ },
+ "expert_ff": {
+  "v": null,
+  "tag": "UNKNOWN",
+  "src": "expert_ff: not in the header/config"
+ },
+ "n_shared": {
+  "v": null,
+  "tag": "UNKNOWN",
+  "src": "n_shared: not in the header/config"
+ },
+ "layers": {
+  "v": {
+   "main": 28,
+   "moe": 0,
+   "dense": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27
+   ],
+   "linear_attention": []
+  },
+  "tag": "READ",
+  "src": "HF Qwen/Qwen3-0.6B@main config.json + 1 safetensors headers"
+ },
+ "kv_bytes_per_token": {
+  "v": 114688,
+  "tag": "READ",
+  "src": "28 attention layers x 8 KV heads x (K 128 + V 128) x 2 B (f16) (HF Qwen/Qwen3-0.6B@main config.json + 1 safetensors headers)",
+  "fixed": 0,
+  "global_layers": 28,
+  "sliding_layers": 0
+ },
+ "mtp": {
+  "v": {
+   "layers_config": null,
+   "in_this_source": false,
+   "gib": 0.0
+  },
+  "tag": "READ",
+  "src": "HF Qwen/Qwen3-0.6B@main config.json + 1 safetensors headers"
+ },
+ "intake": {
+  "source": "HF Qwen/Qwen3-0.6B@main config.json + 1 safetensors headers",
+  "tag": "READ",
+  "files": 1,
+  "total_gib": 1.4,
+  "gib_by_class": {
+   "attention": 0.328,
+   "embedding": 0.29,
+   "norm": 0.0,
+   "other": 0.492,
+   "output": 0.29
+  },
+  "bytes_by_class": {
+   "attention": {
+    "BF16": 352393216
+   },
+   "embedding": {
+    "BF16": 311164928
+   },
+   "norm": {
+    "BF16": 59392
+   },
+   "other": {
+    "BF16": 528482304
+   },
+   "output": {
+    "BF16": 311164928
+   }
+  },
+  "experts_gib": 0.0,
+  "dense_gib": 1.11,
+  "lookup_gib": {
+   "embedding": 0.29
+  },
+  "expert_types": {},
+  "unclassified": [
+   "model.layers.0.mlp.down_proj.weight",
+   "model.layers.0.mlp.gate_proj.weight",
+   "model.layers.0.mlp.up_proj.weight",
+   "model.layers.1.mlp.down_proj.weight",
+   "model.layers.1.mlp.gate_proj.weight",
+   "model.layers.1.mlp.up_proj.weight",
+   "model.layers.10.mlp.down_proj.weight",
+   "model.layers.10.mlp.gate_proj.weight",
+   "model.layers.10.mlp.up_proj.weight",
+   "model.layers.11.mlp.down_proj.weight",
+   "model.layers.11.mlp.gate_proj.weight",
+   "model.layers.11.mlp.up_proj.weight",
+   "model.layers.12.mlp.down_proj.weight",
+   "model.layers.12.mlp.gate_proj.weight",
+   "model.layers.12.mlp.up_proj.weight",
+   "model.layers.13.mlp.down_proj.weight",
+   "model.layers.13.mlp.gate_proj.weight",
+   "model.layers.13.mlp.up_proj.weight",
+   "model.layers.14.mlp.down_proj.weight",
+   "model.layers.14.mlp.gate_proj.weight"
+  ]
+ }
+}

@@ -1,0 +1,71 @@
+{
+ "about": "MEASURED adapter-training rows, one per (card, model, block range) that actually ran. Every number is read from a homelab results README and names its source; a field that was not measured is null, never a guess. tools/train_plan.py reads this file and nothing else.",
+ "rows": [
+  {
+   "id": "rtx6000-qwen3-30b-a3b-tail-1115",
+   "card": "rtx6000",
+   "box": "droopy",
+   "model": "Qwen3-30B-A3B-Q4_K_S",
+   "blocks": "44..47 + head",
+   "n_blocks": 4,
+   "tokens_per_step": 1024,
+   "seconds_per_step": 1.79,
+   "seconds_per_step_median": 1.85,
+   "peak_card_gib": 6.33,
+   "rank": 8,
+   "targets": "attn q/k/v/o of blocks 44..47 (16 targets)",
+   "src": "lab notes, stranger smoke table, 'train, 20 steps' row",
+   "tag": "MEASURED"
+  },
+  {
+   "id": "mi25-qwen3-30b-a3b-tail-1115",
+   "card": "mi25",
+   "box": "lassie",
+   "model": "Qwen3-30B-A3B-Q4_K_S",
+   "blocks": "44..47 + head",
+   "n_blocks": 4,
+   "tokens_per_step": 1024,
+   "seconds_per_step": 2.46,
+   "seconds_per_step_median": 2.46,
+   "peak_card_gib": 6.0,
+   "rank": 8,
+   "targets": "attn q/k/v/o of blocks 44..47 (16 targets)",
+   "src": "lab notes, stranger smoke table, 'train, 20 steps' row",
+   "tag": "MEASURED"
+  },
+  {
+   "id": "rtx6000-dsv41-shared-expert-lora-1117",
+   "card": "rtx6000",
+   "box": "droopy",
+   "model": "DeepSeek-V4.1 (block 39 tail)",
+   "blocks": "block 39 shared expert gate/up/down",
+   "n_blocks": 1,
+   "tokens_per_step": 1024,
+   "seconds_per_step": 4.345,
+   "seconds_per_step_median": 4.338,
+   "peak_card_gib": 3.06,
+   "rank": 8,
+   "targets": "shared expert gate/up/down (3 targets)",
+   "src": "lab notes, the measure table, 'smoke (pin_memory)' column",
+   "tag": "MEASURED",
+   "note": "ran beside the household assistant on the same card; the step is dominated by the 25.3 GiB expert copy over PCIe 3.0 (2.3-2.5 s of the 3.6-4.5 s step, INFERRED)"
+  },
+  {
+   "id": "rtx6000-dsv41-shared-expert-lora-recipe-1117",
+   "card": "rtx6000",
+   "box": "droopy",
+   "model": "DeepSeek-V4.1 (block 39 tail)",
+   "blocks": "block 39 shared expert gate/up/down",
+   "n_blocks": 1,
+   "tokens_per_step": 1024,
+   "seconds_per_step": 3.555,
+   "seconds_per_step_median": 3.508,
+   "peak_card_gib": 3.06,
+   "rank": 8,
+   "targets": "shared expert gate/up/down (3 targets)",
+   "src": "lab notes, the measure table, 'recipe (pin_memory)' column",
+   "tag": "MEASURED",
+   "note": "same 4 windows x 20 steps as the smoke; the difference from 4.345 s is within what droopy's busy CPU gives between runs"
+  }
+ ]
+}

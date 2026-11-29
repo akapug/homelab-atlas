@@ -1,0 +1,79 @@
+{
+ "schema_version": 1,
+ "graded_at": "2026-11-19T03:33Z",
+ "the_bench": "/work/1000/window15-shared-20261119/expert-concentration.txt, rc 0, ran 03:24Z on a B70",
+ "coverage": {
+  "bench_rows": 180,
+  "measured": 150,
+  "skipped": 30,
+  "scored": 150
+ },
+ "scores": {
+  "byte": {
+   "n": 150,
+   "mean_abs": 66.1,
+   "median_abs": 64.5,
+   "within_20": 2,
+   "within_50": 30
+  },
+  "fixed": {
+   "n": 150,
+   "mean_abs": 28.2,
+   "median_abs": 23.8,
+   "within_20": 66,
+   "within_50": 128
+  },
+  "fill": {
+   "n": 150,
+   "mean_abs": 67.5,
+   "median_abs": 64.3,
+   "within_20": 0,
+   "within_50": 6
+  }
+ },
+ "correlations": {
+  "entries_10T": 0.61,
+  "logical_passes": 0.47,
+  "distinct_experts_U": 0.46,
+  "filled_width": 0.07,
+  "blob_bytes": 0.0
+ },
+ "the_sign": {
+  "ep8_vs_ep4": {
+   "faster": 11,
+   "slower": 49,
+   "total": 60
+  },
+  "reading": "halving the pass count makes the kernel SLOWER in 49 of 60 comparable points",
+  "the_first_look_point": "18/20 T16 U10: width 4 (40 passes) 366 us, width 8 (20 passes) 396, once (10 passes) 532"
+ },
+ "what_it_means_for_the_levers": "EXPERT_ONCE and the wide-type mask REDUCE passes and INCREASE time on this evidence. The pass count is not the cost; the filled width is. The lever is narrower passes or fewer entries, and the union cut is the one that survives.",
+ "what_i_am_not_claiming": "The FIXED model is not established as a mechanism: 28 % mean error is a fit, and it wins partly because it was identified from the same bench's shared rows. What the grid establishes is the SIGN and the ORDERING, and those are model-free.",
+ "the_controlled_differences_beat_my_correlation": {
+  "at": "2026-11-19T03:35Z, the lead's method, all three reproduced exactly",
+  "why_the_method_is_better": "My correlation (entries r=0.61, passes r=0.47, union r=0.46) cannot separate the three because they move together across the grid. The lead's controlled differences hold two of the three fixed and read the third directly. The correlation was a weak instrument and the differences are the right one.",
+  "A_union_at_constant_passes_and_entries": {
+   "the_measurement": "32 rows, ep4, union 10 -> 80, passes 80 -> 80, entries 320 -> 320: 18/20 701.9 -> 695.0, 18/42 552.6 -> 573.5, 21/20 718.8 -> 717.6, 21/42 573.3 -> 598.9, 22/20 935.6 -> 733.9, 22/42 786.7 -> 610.5",
+   "the_reading": "A new expert costs nothing beyond a pass, and type 22 gets CHEAPER with more experts - the opposite of a byte model, and consistent with the union mattering only through the pass count."
+  },
+  "B_passes_at_constant_entries": {
+   "the_measurement": "Union 80 -> 160, entries 320 -> 320, passes 80 -> 160: +310, +180, +330, +199, +390, +235 us = 3.88, 2.25, 4.12, 2.49, 4.88, 2.94 us a pass",
+   "against_the_byte_floor": "3.99, 3.15, 4.27, 3.43, 3.62, 2.77 -> ratios 0.97, 0.71, 0.96, 0.73, 1.35, 1.06",
+   "the_reading": "A pass costs about its blob, and the /20 types sit at 0.96-1.35 while the /42 types sit at 0.71-1.06. The blob DOES drive the pass cost."
+  },
+  "C_entries_at_constant_union": {
+   "the_measurement": "T 16 -> 32 at union 40, ep4, +160 entries and +40 passes, less B's pass cost: 1.09, 1.12, 1.08, 1.06, 0.90, 0.98 us an entry",
+   "the_reading": "The apply is about 1.0 us an entry for every type, and type 22 is NOT dearer."
+  },
+  "the_clean_model": "time = passes x blob/bandwidth + entries x 1.0 us, and the union enters only as the pass count. That is the FIXED model with the blob restored to the pass term - which is why FIXED scored 28 % and BYTE 66 %: FIXED had the right pass count and the wrong pass cost, BYTE had the right pass cost and the wrong pass count.",
+  "the_lever_conclusion": "Fewer passes is slower because a wider pass does more apply work per launch, and the apply is 1.0 us an entry regardless of width. So EXPERT_ONCE trades a pass saving for the same apply work and loses. The lever is FEWER ENTRIES, which is the union cut only if the cut removes entries - and A says it does not, because the entries are fixed at 10T."
+ },
+ "the_apply_rate_correction": {
+  "at": "2026-11-19T03:41Z, by the reviewer's verified 34-row table",
+  "the_units": "4,915,200 MAC at 1.0 us is 4.9152 TMAC/s = 9.8304 TOPS. My 'about 5 TOPS' was a rounding that lost the factor of 2 between MAC and FLOP.",
+  "the_bigger_correction": "The decode-XMX marginal useful rates are 7.490-37.843 TOPS, not 193. The 193.1 I used was the 320-row batched figure, which is a memory rate in disguise - the same error the lead caught in my compute-floor column, in a different place.",
+  "what_it_does_to_the_apply_claim": "The apply at 9.83 TOPS against a 7.5-37.8 TOPS marginal is 0.8x to 3.8x, NOT 16-32x. At the low end of the marginal range it is already AT the rate. The '16-32x under the matrix engine' claim is WITHDRAWN.",
+  "what_survives": "The apply is not free, and the once-form's loss is explained by SOURCE COSTS rather than arithmetic: gate/up reserves 12,544 / 25,088 / 50,176 bytes for activation+result local buffers at EP4/8/16 BEFORE tables (iq_kernels.cpp:1525-1526), EP-sized pointer/accumulator arrays grow too, and every hot work-group scans for its nth hot group (1475-1487, 1532, 1720).",
+  "why_this_is_a_better_explanation": "Fewer, wider passes are slower because each reserves more local memory and scans more, not because the arithmetic is slower. That is a memory/occupancy cost, and it fits the sign the bench measured."
+ }
+}

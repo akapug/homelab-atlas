@@ -1,0 +1,176 @@
+{
+ "about": "Frozen before any measurement (2026-11-18 ~19:52Z): Qwen3.8-27B base plus two public PEFT LoRA adapters (harness-hub pi-adapted, opencode-adapted, r 32 alpha 64, all-linear), served by llama.cpp b12521 CUDA with both adapter GGUFs loaded and switched per request. Box ranking from tools/harvest.py --hf unsloth/Qwen3.8-27B-GGUF --quant UD-Q4_K_XL --quant UD-IQ4_XS --ctx 32768 --kv-type f16 (dense path, model.js predictDense), run on fab: a build-farm job (desktop knob off) and a build-farm job (--knobs {freeDesktop: true}). predict.py freeze has no op table for this model (data/window-ops.json holds QFN-Coder and Ornith only and is not edited by this lane), so this file plus the lane PREDICTION.json are the frozen forecast, committed before the first load.",
+ "model": "Qwen3.8-27B (dense hybrid: 48 gated-delta-net + 16 full-attention layers)",
+ "adapters": {
+  "pi": "harness-hub/Qwen3.8-27B-pi-adapted-GGUF Qwen3.8-27B-pi-lora-F16.gguf sha256 a64f9184",
+  "opencode": "harness-hub/Qwen3.8-27B-opencode-adapted-GGUF Qwen3.8-27B-opencode-lora-F16.gguf sha256 46bfab85"
+ },
+ "ranking": [
+  {
+   "rank": 1,
+   "box": "snoopy 3090 Ti 24 GiB (desktop asleep, card at 33 MiB)",
+   "quant": "UD-Q4_K_XL 16.44 GiB",
+   "planner_decode_tps": {
+    "0k": 40.8,
+    "16k": 38.5,
+    "32k": 36.4
+   },
+   "planner_error": "-70/+10 %",
+   "context_fits": "65,536 f16 KV beside the weights and both adapters (4.0 GiB KV + 0.6 GiB adapters + ~1 GiB compute)",
+   "measured_before": "39.2 tok/s at ~18.9k depth, same file, llama.cpp d454a20 (docs/model-screens-2026-10-25.md)"
+  },
+  {
+   "rank": 2,
+   "box": "droopy Quadro RTX 6000 (about 17.0 GiB free beside homelab-embed)",
+   "quant": "UD-IQ4_XS 13.36 GiB",
+   "planner_decode_tps": {
+    "0k": 24.3,
+    "16k": 23.1,
+    "32k": 22.0
+   },
+   "planner_error": "-35/+10 %",
+   "context_fits": "32,768 with q8_0 KV (1 GiB); f16 KV leaves under 0.5 GiB",
+   "note": "UD-Q4_K_XL (17.4 GiB on card) does not fit beside the embedder"
+  },
+  {
+   "rank": 3,
+   "box": "odie one B70",
+   "quant": "UD-Q4_K_XL",
+   "planner_decode_tps": {
+    "16k": 18.6
+   },
+   "note": "busy (both B70s held by other lanes)"
+  },
+  {
+   "rank": 4,
+   "box": "lassie 1080 Ti + MI25 split",
+   "quant": "UD-IQ4_XS",
+   "planner_decode_tps": {
+    "16k": 16.4
+   },
+   "planner_error": "-90/+10 %"
+  }
+ ],
+ "lane_forecast": {
+  "snoopy_q4kxl_decode_tps_base_at_agent_depth": {
+   "v": 39,
+   "band": [
+    33,
+    45
+   ]
+  },
+  "snoopy_q4kxl_prefill_tps": {
+   "v": 1000,
+   "band": [
+    650,
+    1400
+   ]
+  },
+  "per_request_lora_decode_cost_pct": {
+   "v": -12,
+   "band": [
+    -25,
+    -3
+   ],
+   "why": "two rank-32 matmuls on each of 256 adapted linears a token: about 770 extra small kernels, a few ms on a 25 ms token"
+  },
+  "droopy_iq4xs_decode_tps_base": {
+   "v": 23,
+   "band": [
+    19,
+    27
+   ]
+  }
+ },
+ "measured_rows": [
+  {
+   "box": "snoopy 3090 Ti",
+   "quant": "UD-Q4_K_XL",
+   "ctx": 65536,
+   "kv": "f16",
+   "np": 1,
+   "arm": "base (adapters loaded, scale 0)",
+   "decode_tps_pooled": 43.4,
+   "prefill_tps_pooled": 1419.8,
+   "forecast_decode": 39,
+   "source": "server timings over the pi table, summary-snoopy.json"
+  },
+  {
+   "box": "snoopy 3090 Ti",
+   "quant": "UD-Q4_K_XL",
+   "ctx": 65536,
+   "kv": "f16",
+   "np": 1,
+   "arm": "pi adapter per request",
+   "decode_tps_pooled": 37.8,
+   "prefill_tps_pooled": 1110.9,
+   "forecast_decode": 34,
+   "source": "same"
+  },
+  {
+   "box": "snoopy 3090 Ti",
+   "quant": "UD-Q4_K_XL",
+   "ctx": 65536,
+   "kv": "f16",
+   "np": 1,
+   "arm": "opencode adapter per request",
+   "decode_tps_pooled": 38.7,
+   "prefill_tps_pooled": 1158.7,
+   "forecast_decode": 34,
+   "source": "same"
+  },
+  {
+   "box": "droopy RTX 6000",
+   "quant": "UD-IQ4_XS",
+   "ctx": 32768,
+   "kv": "f16",
+   "np": 1,
+   "arm": "base",
+   "decode_tps_pooled": 25.0,
+   "prefill_tps_pooled": 582.9,
+   "forecast_decode": 23,
+   "source": "server timings over the opencode table, summary-droopy.json"
+  },
+  {
+   "box": "droopy RTX 6000",
+   "quant": "UD-IQ4_XS",
+   "ctx": 32768,
+   "kv": "f16",
+   "np": 1,
+   "arm": "opencode adapter per request",
+   "decode_tps_pooled": 22.6,
+   "prefill_tps_pooled": 514.2,
+   "forecast_decode": 20,
+   "source": "same"
+  },
+  {
+   "box": "snoopy 3090 Ti",
+   "quant": "UD-Q4_K_XL",
+   "ctx": 131072,
+   "kv": "q8_0 unified",
+   "np": 8,
+   "arm": "pi adapter, N real pi agents",
+   "batch": {
+    "1": {
+     "per_stream_median": 38.48,
+     "total_wall": 14.05
+    },
+    "2": {
+     "per_stream_median": 30.81,
+     "total_wall": 27.16
+    },
+    "4": {
+     "per_stream_median": 24.58,
+     "total_wall": 42.56
+    },
+    "8": {
+     "per_stream_median": 20.93,
+     "per_stream_p10": 14.86,
+     "total_wall": 47.5,
+     "mean_concurrency_busy": 2.57
+    }
+   },
+   "source": "batch/batchstat-N.json"
+  }
+ ]
+}

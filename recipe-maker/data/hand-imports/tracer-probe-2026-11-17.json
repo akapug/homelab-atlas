@@ -1,0 +1,174 @@
+{
+ "_doc": "An import map for `predict.py import RESULTS_DIR --map THIS`. The hand forecast PREDICTION.json was committed before the first model pass; the score is retrospective by the tool's rule. Quantity 4 (the block of the best site, a site name in summary.json) and the probabilities are scored by hand in the README.",
+ "format": "rm-hand-import-v1",
+ "run_id": "tracer-probe-1117",
+ "results_dir": "tracer-probe-2026-11-17",
+ "prediction": "PREDICTION.json",
+ "metrics": [
+  {
+   "id": "P1",
+   "what": "base check AUC (this dump, p2 verdict log-odds)",
+   "unit": "AUC",
+   "predicted": {
+    "pointer": "/forecast/quantities/0/forecast"
+   },
+   "band": {
+    "pointer": "/forecast/quantities/0/range"
+   },
+   "measured": {
+    "file": "summary.json",
+    "pointer": "/base/check_auc"
+   }
+  },
+  {
+   "id": "P2",
+   "what": "this dump's base against the steer lane's base, max abs",
+   "unit": "logit",
+   "predicted": {
+    "pointer": "/forecast/quantities/1/forecast"
+   },
+   "band": {
+    "pointer": "/forecast/quantities/1/range"
+   },
+   "measured": {
+    "file": "summary.json",
+    "pointer": "/controls/base_vs_steer_base_max_abs"
+   }
+  },
+  {
+   "id": "P3",
+   "what": "p2 prefix length AUC (check)",
+   "unit": "AUC",
+   "predicted": {
+    "pointer": "/forecast/quantities/2/forecast"
+   },
+   "band": {
+    "pointer": "/forecast/quantities/2/range"
+   },
+   "measured": {
+    "file": "summary.json",
+    "pointer": "/trivial/check/p2_prefix_len_auc"
+   }
+  },
+  {
+   "id": "P4",
+   "what": "best residual site check AUC at p2",
+   "unit": "AUC",
+   "predicted": {
+    "pointer": "/forecast/quantities/3/forecast"
+   },
+   "band": {
+    "pointer": "/forecast/quantities/3/range"
+   },
+   "measured": {
+    "file": "summary.json",
+    "pointer": "/families/resid/positions/p2/best_check/check_auc"
+   }
+  },
+  {
+   "id": "P6",
+   "what": "train-chosen residual site check AUC at p2",
+   "unit": "AUC",
+   "predicted": {
+    "pointer": "/forecast/quantities/5/forecast"
+   },
+   "band": {
+    "pointer": "/forecast/quantities/5/range"
+   },
+   "measured": {
+    "file": "summary.json",
+    "pointer": "/families/resid/positions/p2/train_chosen/check_auc"
+   }
+  },
+  {
+   "id": "P7",
+   "what": "label-shuffled band at p2 (97.5th pct of best-of-48)",
+   "unit": "AUC",
+   "predicted": {
+    "pointer": "/forecast/quantities/6/forecast"
+   },
+   "band": {
+    "pointer": "/forecast/quantities/6/range"
+   },
+   "measured": {
+    "file": "summary.json",
+    "pointer": "/families/resid/positions/p2/shuffle_band/value"
+   }
+  },
+  {
+   "id": "P8",
+   "what": "permutation band at p2",
+   "unit": "AUC",
+   "predicted": {
+    "pointer": "/forecast/quantities/7/forecast"
+   },
+   "band": {
+    "pointer": "/forecast/quantities/7/range"
+   },
+   "measured": {
+    "file": "summary.json",
+    "pointer": "/families/resid/positions/p2/perm_band/value"
+   }
+  },
+  {
+   "id": "P9",
+   "what": "best residual site check AUC at p1",
+   "unit": "AUC",
+   "predicted": {
+    "pointer": "/forecast/quantities/8/forecast"
+   },
+   "band": {
+    "pointer": "/forecast/quantities/8/range"
+   },
+   "measured": {
+    "file": "summary.json",
+    "pointer": "/families/resid/positions/p1/best_check/check_auc"
+   }
+  },
+  {
+   "id": "P10",
+   "what": "random direction median check AUC at p2",
+   "unit": "AUC",
+   "predicted": {
+    "pointer": "/forecast/quantities/9/forecast"
+   },
+   "band": {
+    "pointer": "/forecast/quantities/9/range"
+   },
+   "measured": {
+    "file": "summary.json",
+    "pointer": "/families/resid/positions/p2/random_direction/median_check_auc"
+   }
+  },
+  {
+   "id": "P11",
+   "what": "best mixer-output site check AUC at p2",
+   "unit": "AUC",
+   "predicted": {
+    "pointer": "/forecast/quantities/10/forecast"
+   },
+   "band": {
+    "pointer": "/forecast/quantities/10/range"
+   },
+   "measured": {
+    "file": "summary.json",
+    "pointer": "/families/attn/positions/p2/best_check/check_auc"
+   }
+  },
+  {
+   "id": "P12",
+   "what": "p1 seeds' max abs difference at l_last-47",
+   "unit": "value",
+   "predicted": {
+    "pointer": "/forecast/quantities/11/forecast"
+   },
+   "band": {
+    "pointer": "/forecast/quantities/11/range"
+   },
+   "measured": {
+    "file": "summary.json",
+    "pointer": "/controls/p1_seed_max_abs_diff"
+   }
+  }
+ ]
+}

@@ -1,0 +1,36 @@
+{
+ "_doc": "An import map for `predict.py import RESULTS_DIR --map THIS` (see odie-device-window-2026-11-17.json). The hand forecast was committed before the first ladder request; the score is retrospective by the tool's rule.",
+ "format": "rm-hand-import-v1",
+ "run_id": "r8-kv-ring-1117",
+ "results_dir": "r8-kv-ring-2026-11-17",
+ "prediction": "PREDICTION.json",
+ "metrics": [
+  {"id": "P1", "what": "R8 as installed: cold read of the ~40k context (0 reused), engine prompt ms", "unit": "ms",
+   "predicted": {"pointer": "/predictions/0/value"}, "band": {"pointer": "/predictions/0/band"},
+   "measured": {"file": "out/analysis.json", "pointer": "/ladder/cold_40k/prompt_ms_median"}},
+  {"id": "P2", "what": "~1.4k-token read appended to the warm ~40k slot, engine prompt ms, median of 5", "unit": "ms",
+   "predicted": {"pointer": "/predictions/1/value"}, "band": {"pointer": "/predictions/1/band"},
+   "measured": {"file": "out/analysis.json", "pointer": "/ladder/read_1.4k/prompt_ms_median"}},
+  {"id": "P3", "what": "~10k-token read appended to the warm ~40k slot, engine prompt ms, median of 3", "unit": "ms",
+   "predicted": {"pointer": "/predictions/2/value"}, "band": {"pointer": "/predictions/2/band"},
+   "measured": {"file": "out/analysis.json", "pointer": "/ladder/read_10k/prompt_ms_median"}},
+  {"id": "P4", "what": "~40k-token read appended at ~40k and ~80k depth, engine prompt ms, median of 2", "unit": "ms",
+   "predicted": {"pointer": "/predictions/3/value"}, "band": {"pointer": "/predictions/3/band"},
+   "measured": {"file": "out/analysis.json", "pointer": "/ladder/read_40k/prompt_ms_median"}},
+  {"id": "P5", "what": "KV read counter line after the five ~1.4k reads: share of block reads that hit the VRAM ring, median", "unit": "%",
+   "predicted": {"pointer": "/predictions/4/value"}, "band": {"pointer": "/predictions/4/band"},
+   "measured": {"file": "out/analysis.json", "pointer": "/ladder/read_1.4k/kv_counter_line_hit_pct_median"}},
+  {"id": "P6", "what": "KV read counter line after the two ~40k reads: share of block reads that hit the VRAM ring, lower of the two", "unit": "%",
+   "predicted": {"pointer": "/predictions/5/value"}, "band": {"pointer": "/predictions/5/band"},
+   "measured": {"file": "out/analysis.json", "pointer": "/ladder/read_40k/kv_counter_line_hit_pct_min"}},
+  {"id": "P7", "what": "4 streams x 10 turns x 150 tokens on ~40k contexts: output tok/s over the common span", "unit": "tok/s",
+   "predicted": {"pointer": "/predictions/6/value"}, "band": {"pointer": "/predictions/6/band"},
+   "measured": {"file": "out/analysis.json", "pointer": "/turns/common_span/tok_s"}},
+  {"id": "P8", "what": "the same arm: time to first chunk a turn, median over turns 2-10", "unit": "s",
+   "predicted": {"pointer": "/predictions/7/value"}, "band": {"pointer": "/predictions/7/band"},
+   "measured": {"file": "out/analysis.json", "pointer": "/turns/ttfc_s_median_turns_2_on"}}
+ ],
+ "unscored": [
+  {"id": "sizing_forecast.after_arm", "why": "not run: the ring sized from idle VRAM is the live ring, so no second setting was launched"}
+ ]
+}

@@ -1,0 +1,32 @@
+{
+  "fixture_kind": "synthetic-schema-only; no holdout measurements or forecasts",
+  "source_schema": "317425be1daf208c19dadedd305466237a4d51ef:b70-rig/bench/results/glm-cpu-tier-batch-2026-11-16/PREDICTION.json",
+  "written_utc": "2026-11-16T00:00Z, before a synthetic run",
+  "question": "Synthetic manual-envelope compatibility check",
+  "inputs": {
+    "routed_expert_bytes": 1,
+    "moe_layers_in_file": 1,
+    "moe_layers_used_in_decode": 1,
+    "routed_bytes_per_token_one_row": "synthetic expression",
+    "non_expert_bytes_on_gpu": "synthetic expression",
+    "lassie_read_bandwidth": "synthetic source reference",
+    "distinct_experts_per_layer_uniform_routing": {"N1": 1.0, "N4": 1.0, "N8": 1.0, "N16": 1.0}
+  },
+  "model": "synthetic analytic explanation, not a measured or unseen prediction",
+  "predicted": {
+    "ctx_2k": {
+      "N1_total_tok_s": 1.0,
+      "N4_total_tok_s": 1.0,
+      "N8_total_tok_s": 1.0,
+      "N16_total_tok_s": 1.0,
+      "N16_over_N1": 1.0,
+      "N16_over_N1_band": [1.0, 1.0],
+      "N16_per_stream_tok_s": 1.0
+    },
+    "ctx_16k": {"N1_total_tok_s": 1.0, "N16_over_N1": 1.0, "why_lower": "synthetic explanation"},
+    "prefill": "synthetic explanation",
+    "kv_fit": "synthetic explanation",
+    "cpu_bound_share": "synthetic explanation"
+  },
+  "decision_rule_for_the_split": "synthetic rule; not an outcome"
+}

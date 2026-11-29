@@ -1006,12 +1006,13 @@
       "src": "lab notes"
      }
     ],
-    "tag": "MEASURED"
+    "tag": "MEASURED",
+    "src": "lab notes"
    },
    "verdict": "MEASURED: held-out arms complete; compare gains with session noise",
    "identity_gate": {
     "tag": "MEASURED",
-    "evidence": [
+    "checks": [
      {
       "status": "pass",
       "off_sha256": "e6d90e6b3d20916890e7c461cc495bf1e3e46024649b662f738177edd70f5b02",
@@ -1054,7 +1055,8 @@
       "standard": "output_agreement: the greedy smoke answer's text equals the pilot S2-off answer under the same start-up choices (two processes; not a bitwise identity)",
       "underlying_stack": {}
      }
-    ]
+    ],
+    "src": "lab notes"
    },
    "unknown": [
     "kl_at_dose"
@@ -1275,7 +1277,7 @@
    "src": "ESTIMATE for a dense ~27B model on one RTX 3090 Ti: phases 3 + 3b + 3c of the 27B took about 2.0 + 2.3 + 2.7 GPU-hours (INFERRED from unit timestamps, lab notes:76-77, :153-154, :242-243); a port runs the teacher and rows of phase 3, all of 3b (with the joint screen) and the combined TEST arms of 3c once; it scales with parameter count on the same card; other cards are unmeasured, and the B70 (SYCL) path has no habit pipeline yet"
   },
   "trainer_cards": {
-   "doc": "QFN-Coder torch tail trainer (blocks 43..47 + head): 413-row gate vs llama.cpp and 24 rank-8 optimizer steps on 8.1k..14.1k-token sequences, per card (2026-11-14). torch 2.13..2.15+xpu fail the gate on the B70; pin 2.10. A habit port can now train its tail on any of these cards; card_hours above is still the 3090 Ti estimate.",
+   "doc": "QFN-Coder torch tail trainer (blocks 43..47 + head): 413-row gate vs llama.cpp and 24 rank-8 optimizer steps on 8.1k..14.1k-token sequences, per card (2026-11-14). On the B70, torch 2.13..2.15+xpu failed the gate on compute-runtime 26.05 only; with runtime 26.40 (11-15 on) 2.15.0+xpu passes and steps 31 % faster (11-19 row). A habit port can now train its tail on any of these cards; card_hours above is still the 3090 Ti estimate.",
    "rows": [
     {
      "card": "RTX 3090 Ti 24GB",
@@ -1306,6 +1308,17 @@
      "flags": "default, f32",
      "tag": "MEASURED",
      "src": "lab notes:20"
+    },
+    {
+     "card": "Arc Pro B70 32GB (card 1, 0000:4c:00.0)",
+     "torch": "2.15.0+xpu, compute-runtime 26.40.40196.15",
+     "gate": "PASS 411/413 (KL 0.00035)",
+     "step_s": 6.758,
+     "peak_gb": 21.11,
+     "host_peak_gb": 13.4,
+     "flags": "default, f32; overfit smoke on 2 sequences x 16 epochs: train KL 0.0191 -> 0.0057, closure 0.686 on the trained items",
+     "tag": "MEASURED",
+     "src": "lab notes"
     },
     {
      "card": "Quadro RTX 6000 24GB",
@@ -1361,9 +1374,10 @@
    "unknown": [
     "block-39 attention in torch",
     "more than one block",
-    "engine run with an exported expert LoRA",
-    "multi-prompt training data"
-   ]
+    "multi-prompt training data",
+    "engine run with an exported routed-expert LoRA (the packaged tool exports and the engine applies a shared-expert LoRA: 2026-11-17)"
+   ],
+   "next": "packaged in tail-trainer 2026-11-17 (row in port.tail_trainer): the tool path replaces this prototype"
   },
   "tail_trainer": {
    "doc": "Public tail-trainer tool (lab notes, Atlas tail-trainer/): any MoE GGUF's last blocks + head in torch from the file's metadata, a stock-llama.cpp CPU dump tool (residual + engine logits), gate top-1 >= 0.97 / KL <= 0.02 before training, LoRA exported as a llama.cpp adapter GGUF and re-gated against the engine running it. Stranger smoke on Qwen3-30B-A3B Q4_K_S (blocks 44..47, 20 steps of 1024 tokens, rank 8, attn q/k/v/o) from a clean dir per card, 2026-11-15. Two cards trained two tails at once from one dump; parallel-trained tails do not compose, sequential (second with the first frozen) does in torch.",
@@ -1463,6 +1477,28 @@
      "finding": "sequential compose confirmed in the engine (1.0747 vs 1.0819 a40 alone); 80 steps on 32 windows overfit (a80, j80 worse than a40); the two-card split reproduces one-card joint training (step loss within 0.0064) at 1.43x the step time: a second card adds memory, not speed, with one window in flight",
      "tag": "MEASURED",
      "src": "lab notes:131"
+    },
+    {
+     "card": "Quadro RTX 6000 24GB (beside the household assistant, 17.0 GiB)",
+     "torch": "2.9.1+cu126",
+     "model": "DeepSeek-V4.1-Flash-1017 q3kL0-13-q2k",
+     "tail": "blk.39 MoE half + head (deepseek41; the engine runs block 39's attention)",
+     "gate": "PASS top-1 1.000 (256/256), KL 4.8e-6, top-20 0.0115 (--match q8, 8 held-out windows, ik_llama.cpp CPU dump); adapter gate vs engine --lora (-fa 0 -no-fug) PASS KL 3.7e-6",
+     "step_s_mean_after_first": 4.345,
+     "peak_gb": 3.06,
+     "rows_per_step": 1024,
+     "host_peak_gib": {
+      "pin_memory": 76.5,
+      "cudaHostRegister": 28.5
+     },
+     "host_steady_gib": {
+      "pin_memory": 49.5,
+      "cudaHostRegister": 26.9
+     },
+     "smoke": "300 steps on 4 train windows: trained-items CE 0.852 -> 0.058; recipe (20 steps over 32 windows): held-out CE 0.5755 -> 0.5658",
+     "flags": "f32, shexp LoRA rank 8, 384 routed experts pinned host (25.3 GiB f16), copied each forward, no autograd through them",
+     "tag": "MEASURED",
+     "src": "lab notes"
     }
    ],
    "unknown": [
@@ -1661,7 +1697,9 @@
    "cells_rejected": "16/16",
    "verdict": "NULL offline (no answer asked). The teacher shifts every site by 21-34 % of RMS, but per item: family-mean cosine 0.05-0.33, a constant shift explains <=3 % held out, and no lambda up to 1e5 turns held-out closure positive. No single-site shared 'commit' direction exists at these sites.",
    "do_not_repeat": "single-site closed-form edits at blk.31/43 attn_output or ffn_down_shexp for this habit on this model",
-   "next": "preregistered gradient fallback: an output-matched trained LoRA on blocks 43..47 (lab notes)",
+   "next": "See research plan neuron-tracer (data/plans.json).",
+   "next_plan": "neuron-tracer",
+   "legacy_next": "preregistered gradient fallback: an output-matched trained LoRA on blocks 43..47 (lab notes)",
    "src": "lab notes"
   },
   {

@@ -18,7 +18,7 @@ Terms: [GLOSSARY](../GLOSSARY.md).
 
 | model | engine and weights | result | conditions | quality check | details |
 |---|---|---|---|---|---|
-| Inkling 2 Mini (looped MoE) | llama.cpp 4c7344447 CUDA, ggml-org IQ4_NL, per-slot K/V | **66.0 server tok/s for 8 real coding agents** at 32,768 tokens a slot (q4_0 K/V); 62.8 at 28,672 a slot with q8_0 K/V; 72.4 for 16 agents at 22,528 a slot | 20 min an arm, the agents on another box, the host quiet; 2026-11-27 | K/V KL divergence against f16: q8_0 0.0061, q4_0 0.0113; agent tasks accepted 38.6 an hour (8 agents) | [Inkling 2 Mini](#inkling-2-mini-a-small-pool-replica) |
+| Inkling 2 Mini (looped MoE) | llama.cpp 4c7344447 CUDA, ggml-org IQ4_NL, per-slot K/V | **66.0 server tok/s for 8 real coding agents** at 32,768 tokens a slot (q4_0 K/V); 62.8 at 28,672 a slot with q8_0 K/V; 72.4 for 16 agents at 22,528 a slot; 64.9 as the fourth card of the pool | 20 min an arm, the agents on another box, the host quiet; 2026-11-27, the pool arm 2026-11-29 | K/V KL divergence against f16: q8_0 0.0061, q4_0 0.0113; agent tasks accepted 38.6 an hour (8 agents) | [Inkling 2 Mini](#inkling-2-mini-a-small-pool-replica) |
 | DeepSeek V4.1 Flash | ik_llama.cpp with our changes; hot experts MXFP4, cold experts q2_K; 7.0 GiB of hot experts on the GPU, the rest in DRAM and PMem | **12.69 decode** (n4), 10.29 (n0), prefill 69.0 (this phase; the ledger's run summary gives 67.9) | DSpark draft model, n_max 4; 3 coding-agent prompts x 300 tokens; 2026-10-22. The build adds two of our changes (expert pre-binding, the tier split; public in our fork's branch `tier-split`) and one upstream change | **Not re-measured on this build.** On the same store and layout with the earlier 10.6 tok/s build ([moe-offload point 21](../moe-offload/#what-we-learned-measured)): KL 0.0169, top-1 0.975 against the release-precision store (1,376 positions), which passes our bar. Upstream #2712 changes the indexer's arithmetic (draft acceptance moved from 0.890 to 0.908), so read this as the earlier build's check | [V4.1, the best run](#deepseek-v41-flash-the-best-run) |
 | DeepSeek V4.1 Flash, same recipe on the public fork | as above, without pre-binding, the tier split and #2712 (our fork's branch `mixed-cuda-vulkan-expert-banks`) | **11.88** (n4), 9.72 (n0), prefill 64.9 | as above, 2026-10-21 | as above | [Reproduce](#reproduce-the-best-v41-run) |
 | DeepSeek V4.1 Flash at 189k tokens | the same store on our fork's branch `prebind-f32-indexer` (no tier split); 2.2 GiB of hot experts, 212,992-token window | **16 of 16 facts recalled** from a 189,454-token prompt; decode 7.18 at that depth (n0), prefill 57.7 at 110-190k | `--swa-compress`, micro-batch 2048, greedy, 2026-10-21 | the recall itself | [Long context](#v41-at-189k-tokens-every-fact-recalled) |
@@ -57,6 +57,11 @@ our coding-task set, 20 minutes an arm, the agents on another box:
   leads, 1.21x on tokens in finished replies (37.6 against 31.2) and 10 against 7 accepted tasks.
 - An earlier 16-agent arm fell to 30.5 tok/s while the box's CPUs were busy with other work; with the host quiet the
   card was 85 % busy and did not collapse.
+- **As the pool's fourth card** (2026-11-29, 8 x 32,768 q4_0, the pool's effort-low recipe through its gateway, beside
+  two B70s and an RTX 3090 Ti): 64.9 tok/s steady, the same as alone, at its 8-slot cap in 88 % of samples, 85.8 % busy
+  at 242 W; the pool reached 1,082.5 tok/s with it. It refused 2 requests longer than its slots; 8 x 36,864 would end
+  that. Prefill offload to this card instead of a replica was derived not to pay.
+  [Three and four cards](../b70/inkling-2-mini.md#three-and-four-cards)
 
 ## DeepSeek V4.1 Flash: the best run
 

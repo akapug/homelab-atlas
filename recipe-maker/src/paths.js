@@ -8,7 +8,9 @@
   const hi = x => { const v = x ? x.v : null; return v === null || v === undefined ? null : Array.isArray(v) ? v[1] : v; };
   const fv = x => { if (!x || x.v === null || x.v === undefined) return '-'; const r = y => (Math.abs(y) >= 100 ? y.toFixed(0) : y.toFixed(1)); return Array.isArray(x.v) ? r(x.v[0]) + '-' + r(x.v[1]) : r(x.v); };
   const tagShort = x => !x ? '' : x.tag === 'MEASURED' ? 'measured' : x.tag === 'PREDICTED' ? 'predicted' : 'unknown';
-  const STATE = { kept: 'kept', dropped: 'dropped', blocked: 'blocked (levers left)', open: 'open' };
+  const STATE = { kept: 'kept', dropped: 'dropped', blocked: 'blocked (levers left)', open: 'open', parked: 'parked (owner decision)' };
+  // a parked node (src/paths.py _parked) says who parked it, when, and what resumes it, wherever its state is shown
+  const parkOf = v => v.state === 'parked' && v.parked ? ' (parked by ' + v.parked.by + ' ' + v.parked.when + '; resumes on ' + v.parked.resume + ')' : '';
   const point = (nd, n) => nd.points.find(p => p.agents === n);
   const headOf = nd => nd.head === null || nd.head === undefined ? null : point(nd, nd.head);
   const nodeOf = (t, id) => t.nodes.find(n => n.id === id);
@@ -79,8 +81,9 @@
       if (!p) return;
       const x = X(mid(p.per_agent)), y = Y(mid(p.aggregate)), st = nd.verdict.state;
       const fill = st === 'kept' ? 'var(--s1, #2a6fdb)' : st === 'open' || st === 'blocked' ? 'var(--surface-1, #fff)' : 'var(--neutral-2, #bbb)';
-      s += `<circle class="head" data-node="${esc(nd.id)}" data-state="${st}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="${fill}" stroke="var(--s1, #2a6fdb)" stroke-width="2"><title>${esc(nd.id)}: ${esc(nd.label)}. ${p.agents} agent${p.agents > 1 ? 's' : ''}: ${fv(p.per_agent)} each, ${fv(p.aggregate)} total (${tagShort(p.aggregate)}). ${esc(STATE[st])}${nd.verdict.why ? ': ' + esc(nd.verdict.why) : ''}</title></circle>`;
+      s += `<circle class="head" data-node="${esc(nd.id)}" data-state="${st}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="${fill}" stroke="var(--s1, #2a6fdb)" stroke-width="2"><title>${esc(nd.id)}: ${esc(nd.label)}. ${p.agents} agent${p.agents > 1 ? 's' : ''}: ${fv(p.per_agent)} each, ${fv(p.aggregate)} total (${tagShort(p.aggregate)}). ${esc(STATE[st])}${esc(parkOf(nd.verdict))}${nd.verdict.why ? ': ' + esc(nd.verdict.why) : ''}</title></circle>`;
       if (st === 'blocked') s += `<path d="M${x - 4} ${y}L${x + 4} ${y}" stroke="var(--text-primary, #222)" stroke-width="1.5" pointer-events="none"/>`;
+      if (st === 'parked') s += `<path d="M${x - 2} ${y - 3.5}L${x - 2} ${y + 3.5}M${x + 2} ${y - 3.5}L${x + 2} ${y + 3.5}" stroke="var(--text-primary, #222)" stroke-width="1.5" pointer-events="none"/>`;
       if (st === 'dropped') s += `<path d="M${x - 4} ${y - 4}L${x + 4} ${y + 4}M${x - 4} ${y + 4}L${x + 4} ${y - 4}" stroke="var(--text-primary, #222)" stroke-width="1.5" pointer-events="none"/>`;
       const lw = nd.id.length * 6.2, lx = x + 9 + lw > W - Rm ? x - 9 - lw : x + 9;   // flip left at the right edge
       let ly = y - 7;
@@ -95,7 +98,7 @@
     let h = `<div style="overflow-x:auto"><table class="small pathnodes"><caption>${esc(t.label)}: every node, its levers and its points</caption><tr><th>node</th><th>parents</th><th>levers composed</th><th>points: agents, each / total ${esc(t.metric)}, TTFT s</th><th>recipe</th><th>verdict</th></tr>`;
     t.nodes.forEach(nd => {
       const pts = nd.points.map(p => `${p.agents}: ${fv(p.per_agent)} / ${fv(p.aggregate)}${p.ttft_s && p.ttft_s.v !== null ? ', ' + fv(p.ttft_s) + ' s' : ''} <span class="muted">(${tagShort(p.aggregate)})</span>`).join('<br>');
-      h += `<tr data-node="${esc(nd.id)}"><td><b>${esc(nd.id)}</b><br><span class="muted">${esc(nd.label)}</span></td><td>${esc((nd.parents || []).join(', ') || '-')}</td><td>${nd.levers.map(x => esc(leverLabel(cat, x))).join(', ')}</td><td>${pts}</td><td>${esc(nd.recipe)}</td><td>${esc(STATE[nd.verdict.state])}${nd.verdict.why ? ': ' + esc(nd.verdict.why) : ''}</td></tr>`;
+      h += `<tr data-node="${esc(nd.id)}"><td><b>${esc(nd.id)}</b><br><span class="muted">${esc(nd.label)}</span></td><td>${esc((nd.parents || []).join(', ') || '-')}</td><td>${nd.levers.map(x => esc(leverLabel(cat, x))).join(', ')}</td><td>${pts}</td><td>${esc(nd.recipe)}</td><td>${esc(STATE[nd.verdict.state])}${esc(parkOf(nd.verdict))}${nd.verdict.why ? ': ' + esc(nd.verdict.why) : ''}</td></tr>`;
     });
     return h + '</table></div>';
   }
@@ -112,7 +115,7 @@
   function html(data, opts) {
     const P = data.paths;
     if (!P || !P.targets.length) return '<h2 id="paths-h">Summit paths</h2><p>No summit paths in this build (data/paths/).</p>';
-    let h = '<h2 id="paths-h">Summit paths</h2><p class="small">One chart per target: tok/s each agent gets (right) against tok/s over all agents (up). Each node is one layout we ran or predicted; its points at several agent counts join as a thin line, and its large marker sits at its best total inside the goal band. The thick lines are the lineage, parent to child: solid where both ends were measured, dashed where one is predicted. Filled = kept, hollow = open, crossed = dropped; shaded boxes are predicted ranges; the green region is the goal.</p>';
+    let h = '<h2 id="paths-h">Summit paths</h2><p class="small">One chart per target: tok/s each agent gets (right) against tok/s over all agents (up). Each node is one layout we ran or predicted; its points at several agent counts join as a thin line, and its large marker sits at its best total inside the goal band. The thick lines are the lineage, parent to child: solid where both ends were measured, dashed where one is predicted. Filled = kept, hollow = open, crossed = dropped, two bars = parked by the owner (a decision, not a result); shaded boxes are predicted ranges; the green region is the goal.</p>';
     P.targets.forEach(t => {
       h += `<section class="card" id="path-${esc(t.id)}"><h3>${esc(t.label)}</h3><p class="small muted">${esc(t.model)}. ${esc(t.about)}</p>`;
       h += `<div class="plot">${chart(t, opts)}</div>` + nodeTable(t, P.catalog) + pairsHTML(t, P.catalog) + '</section>';

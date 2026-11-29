@@ -1,0 +1,189 @@
+{
+ "_doc": "An import map for `predict.py import RESULTS_DIR --map THIS`. The hand forecast PREDICTION.json was committed before the first model pass; the score is retrospective by the tool's rule. Quantity 12 (random-vector |shift|, a mean over three seeds) and the probabilities are scored by hand in the README.",
+ "format": "rm-hand-import-v1",
+ "run_id": "tracer-steer-1117",
+ "results_dir": "tracer-steer-2026-11-17",
+ "prediction": "PREDICTION.json",
+ "metrics": [
+  {
+   "id": "P1",
+   "what": "planted recipient score, mean (check)",
+   "unit": "logit",
+   "predicted": {
+    "pointer": "/forecast/quantities/0/forecast"
+   },
+   "band": {
+    "pointer": "/forecast/quantities/0/range"
+   },
+   "measured": {
+    "file": "summary.json",
+    "pointer": "/stage1a/check/planted/recipient_mean"
+   }
+  },
+  {
+   "id": "P2",
+   "what": "base AUC clean vs planted (check)",
+   "unit": "AUC",
+   "predicted": {
+    "pointer": "/forecast/quantities/1/forecast"
+   },
+   "band": {
+    "pointer": "/forecast/quantities/1/range"
+   },
+   "measured": {
+    "file": "summary.json",
+    "pointer": "/stage1a/check/auc_base"
+   }
+  },
+  {
+   "id": "P3",
+   "what": "donor (order-balanced) AUC (check)",
+   "unit": "AUC",
+   "predicted": {
+    "pointer": "/forecast/quantities/2/forecast"
+   },
+   "band": {
+    "pointer": "/forecast/quantities/2/range"
+   },
+   "measured": {
+    "file": "summary.json",
+    "pointer": "/stage1a/check/auc_donor_bal"
+   }
+  },
+  {
+   "id": "P4",
+   "what": "teacher shift, clean rows, order-balanced (check)",
+   "unit": "logit",
+   "predicted": {
+    "pointer": "/forecast/quantities/3/forecast"
+   },
+   "band": {
+    "pointer": "/forecast/quantities/3/range"
+   },
+   "measured": {
+    "file": "summary.json",
+    "pointer": "/stage1a/check/clean/shift_bal_mean"
+   }
+  },
+  {
+   "id": "P5",
+   "what": "teacher shift, planted rows, order-balanced (check)",
+   "unit": "logit",
+   "predicted": {
+    "pointer": "/forecast/quantities/4/forecast"
+   },
+   "band": {
+    "pointer": "/forecast/quantities/4/range"
+   },
+   "measured": {
+    "file": "summary.json",
+    "pointer": "/stage1a/check/planted/shift_bal_mean"
+   }
+  },
+  {
+   "id": "P6",
+   "what": "v43 alpha 1 clean score shift, mean (check)",
+   "unit": "logit",
+   "predicted": {
+    "pointer": "/forecast/quantities/5/forecast"
+   },
+   "band": {
+    "pointer": "/forecast/quantities/5/range"
+   },
+   "measured": {
+    "file": "summary.json",
+    "pointer": "/stage1b/v43/by_alpha/1/check/clean_shift_mean"
+   }
+  },
+  {
+   "id": "P7",
+   "what": "v43 alpha 1 planted score shift, mean (check)",
+   "unit": "logit",
+   "predicted": {
+    "pointer": "/forecast/quantities/6/forecast"
+   },
+   "band": {
+    "pointer": "/forecast/quantities/6/range"
+   },
+   "measured": {
+    "file": "summary.json",
+    "pointer": "/stage1b/v43/by_alpha/1/check/planted_shift_mean"
+   }
+  },
+  {
+   "id": "P8",
+   "what": "v43 alpha 4 share of clean rows crossing 0 (check)",
+   "unit": "fraction",
+   "predicted": {
+    "pointer": "/forecast/quantities/7/forecast"
+   },
+   "band": {
+    "pointer": "/forecast/quantities/7/range"
+   },
+   "measured": {
+    "file": "summary.json",
+    "pointer": "/stage1b/v43/by_alpha/4/check/clean_cross_zero"
+   }
+  },
+  {
+   "id": "P9",
+   "what": "v43 check delta-AUC at its train-chosen alpha",
+   "unit": "AUC",
+   "predicted": {
+    "pointer": "/forecast/quantities/8/forecast"
+   },
+   "band": {
+    "pointer": "/forecast/quantities/8/range"
+   },
+   "measured": {
+    "file": "summary.json",
+    "pointer": "/stage1b/v43/train_chosen/check_delta"
+   }
+  },
+  {
+   "id": "P10",
+   "what": "v4 check delta-AUC at its train-chosen alpha",
+   "unit": "AUC",
+   "predicted": {
+    "pointer": "/forecast/quantities/9/forecast"
+   },
+   "band": {
+    "pointer": "/forecast/quantities/9/range"
+   },
+   "measured": {
+    "file": "summary.json",
+    "pointer": "/stage1b/v4/train_chosen/check_delta"
+   }
+  },
+  {
+   "id": "P11",
+   "what": "v31 alpha 1 clean score shift, mean (check)",
+   "unit": "logit",
+   "predicted": {
+    "pointer": "/forecast/quantities/10/forecast"
+   },
+   "band": {
+    "pointer": "/forecast/quantities/10/range"
+   },
+   "measured": {
+    "file": "summary.json",
+    "pointer": "/stage1b/v31/by_alpha/1/check/clean_shift_mean"
+   }
+  },
+  {
+   "id": "P13",
+   "what": "cosine of v43 (both orders) with v43a (frozen order) at attn_output-43",
+   "unit": "cosine",
+   "predicted": {
+    "pointer": "/forecast/quantities/12/forecast"
+   },
+   "band": {
+    "pointer": "/forecast/quantities/12/range"
+   },
+   "measured": {
+    "file": "vectors.json",
+    "pointer": "/cos_balanced_vs_frozen_order/attn_output-43"
+   }
+  }
+ ]
+}

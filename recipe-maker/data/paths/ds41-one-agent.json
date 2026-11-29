@@ -56,7 +56,11 @@
      "profile one token (GPU busy %, host bandwidth, submission) before more levers",
      "experts split across boxes over the 56G IB triangle"
     ]
-   }
+   },
+   "notes": [
+    "Hy4-flash lead (owner 11-20 19:10Z): github.com/alesha-pro/project-maya hy4-flash, a Strata-lineage engine runs a 220B MoE (16 active of 512) at 37-54 tok/s on ONE RTX 3090 (70-104 on two) by keeping hot experts in VRAM and COMPUTING cold experts on CPU threads in RAM (host mailbox, same layer), with a VRAM set that follows generated-token routing (swap every 8 steps). This wall is our method (pin all experts GPU-visible / stream over PCIe), not the hardware: BLOCKED-BY-METHOD, new variant = CPU-lane hybrid; source read in the flash meld before any verdict.",
+    "Hy4-flash repro MEASURED 2026-11-20 (lab notes): maya-hy4f (alesha-pro/project-maya hy4-flash cbe0a1fe) with the makers' hy4f-1gpu-iq2-nvme config on snoopy's ONE RTX 3090 Ti + 2-ch DDR5 (37-41 GB/s read): as shipped (40 CPU-lane threads on 32 hardware threads) decode 19-22 tok/s vs their 54-68; HY4F_CPU_THREADS=16 (one per core) 38-48 tok/s, prefill 64k at 1,430-1,485 tok/s, 45.8 GiB anon+pinned RAM, VRAM hit 0.66. The CPU-lane hybrid reproduces on our hardware class; binding = lane thread count vs cores, then DRAM bandwidth. Next for this path: the same scheme for DS4.1 / GLM-5.3 Flash (upstream mw00/project-maya ships both; attested row: DS4.1 Maya-XS 44.1 tok/s on RTX 4090 + 9950X3D + 192 GB DDR5)."
+   ]
   },
   {
    "id": "droopy-optane",
@@ -94,7 +98,11 @@
    "verdict": {
     "state": "open",
     "why": "the experimental stretch target: 20-25+ is the goal, 13 so far"
-   }
+   },
+   "notes": [
+    "Hy4-flash lead (owner 11-20 19:10Z): github.com/alesha-pro/project-maya hy4-flash, a Strata-lineage engine runs a 220B MoE (16 active of 512) at 37-54 tok/s on ONE RTX 3090 (70-104 on two) by keeping hot experts in VRAM and COMPUTING cold experts on CPU threads in RAM (host mailbox, same layer), with a VRAM set that follows generated-token routing (swap every 8 steps). This wall is our method (pin all experts GPU-visible / stream over PCIe), not the hardware: BLOCKED-BY-METHOD, new variant = CPU-lane hybrid; source read in the flash meld before any verdict.",
+    "Hy4-flash repro MEASURED 2026-11-20 (lab notes): maya-hy4f (alesha-pro/project-maya hy4-flash cbe0a1fe) with the makers' hy4f-1gpu-iq2-nvme config on snoopy's ONE RTX 3090 Ti + 2-ch DDR5 (37-41 GB/s read): as shipped (40 CPU-lane threads on 32 hardware threads) decode 19-22 tok/s vs their 54-68; HY4F_CPU_THREADS=16 (one per core) 38-48 tok/s, prefill 64k at 1,430-1,485 tok/s, 45.8 GiB anon+pinned RAM, VRAM hit 0.66. The CPU-lane hybrid reproduces on our hardware class; binding = lane thread count vs cores, then DRAM bandwidth. Next for this path: the same scheme for DS4.1 / GLM-5.3 Flash (upstream mw00/project-maya ships both; attested row: DS4.1 Maya-XS 44.1 tok/s on RTX 4090 + 9950X3D + 192 GB DDR5)."
+   ]
   },
   {
    "id": "droopy-dspark",
@@ -181,7 +189,51 @@
    "verdict": {
     "state": "kept",
     "why": "the only node over 25 (13 of 15 agent tasks); snoopy is a test box, not a 24/7 server"
-   }
+   },
+   "notes": [
+    "DS4.1 Maya-XS on upstream Maya (2026-11-21, lab notes): prepared on snoopy (maya-ds4 1.1.70 built sm_75;86, weights sha256-checked, pack built) but NOT measured: no presence window opened (the desktop in use from 23:43Z); the run moved to droopy (droopy-maya, 13.5). Forecast here 25-35 tok/s at Maya's bench condition, DRAM-bound (37-41 GB/s); the community's 44.1 (RTX 4090 + 9950X3D + 2 DIMMs DDR5-6000) is this box's near twin with ~2x the DRAM bandwidth. Rerun: Engram-Q6_K back onto /scratch NVMe (161 GB; it now sits on /mnt/models-cache), then run-all.sh. The open measurement that could beat 27.4.",
+    "Maya measured on this box 2026-11-21 (lab notes): Maya-XS v2 on maya-ds4 1.1.70 without the drafter beats this node: agent median 31.2 vs 27.4 (child node snoopy-maya). The earlier note said 'prepared, not measured'; the owner freed the card at 02:30Z."
+   ]
+  },
+  {
+   "id": "snoopy-maya",
+   "label": "snoopy: RTX 3090 Ti + 16-thread CPU lane, Maya (maya-ds4 1.1.70), Maya-XS v2 pack, no DSpark drafter",
+   "parents": [
+    "snoopy-iq2xs"
+   ],
+   "box": "snoopy",
+   "levers": [
+    "cpu-lane-hybrid"
+   ],
+   "recipe": "none: an outside engine as shipped (maya-ds4 1.1.70, Maya-XS v2, the setup's one-GPU config with --dspark none); kit, configs and every arm in the results dir",
+   "results": "lab notes",
+   "points": [
+    {
+     "agents": 1,
+     "per_agent": {
+      "v": 31.23,
+      "tag": "MEASURED",
+      "src": "lab notes:41"
+     },
+     "aggregate": {
+      "v": 31.23,
+      "tag": "MEASURED",
+      "src": "lab notes:41"
+     },
+     "ttft_s": {
+      "v": null,
+      "tag": "UNKNOWN",
+      "src": "not measured"
+     }
+    }
+   ],
+   "verdict": {
+    "state": "kept",
+    "why": "the first DS4.1 one-agent node over 27.4: 31.2 tok/s median over a pi agent's 33 requests (p10 24.0, 4/4 tasks) on one 3090 Ti without the drafter; bench 25.5-30.1; with the drafter 14-23"
+   },
+   "notes": [
+    "Step split MEASURED 2026-11-21 (DS4_PROF, a plain token): 32-38 ms on the GPU's timeline = ~17.5 ms GPU work (attention 10.0-11.6, routing + shared 3.8-4.0, VRAM experts ~3) + 13.7-21.1 ms waiting for the 16-thread Zen 5 CPU lane; 2,195 of 15,360 experts in VRAM, hit 50-64 %; ~43 lane calls a token, 3.2 experts a call. The calibration point for b70-cpulane. Confounds named in the README: the pack learns between starts (expert profile, lane timing) and the drafter-on arms had more fab load beside them."
+   ]
   },
   {
    "id": "cpu-control",
@@ -338,6 +390,139 @@
    "verdict": {
     "state": "kept",
     "why": "1.74x warm TTFT (34.51 to 19.88 s; 1.75x at 4,096 tokens), decode unchanged, top-1 1.000 against off; carries from droopy CPU-only to the GPU-hybrid recipe, not yet on Strata"
+   }
+  },
+  {
+   "id": "droopy-maya",
+   "label": "droopy: RTX 6000 + host CPU lane, Maya (hy4-flash method: hot experts in VRAM, cold on CPU threads = cores, adaptive hot set), Maya-XS v2 pack",
+   "parents": [
+    "droopy-optane"
+   ],
+   "box": "droopy",
+   "levers": [
+    "cpu-lane-hybrid"
+   ],
+   "recipe": "none: an outside engine as shipped (maya-ds4 1.1.70, Maya-XS v2, the setup's one-GPU config); kit, configs and every arm in the results dir",
+   "results": "lab notes",
+   "points": [
+    {
+     "agents": 1,
+     "per_agent": {
+      "v": 13.51,
+      "tag": "MEASURED",
+      "src": "lab notes:111"
+     },
+     "aggregate": {
+      "v": 13.51,
+      "tag": "MEASURED",
+      "src": "lab notes:111"
+     },
+     "ttft_s": {
+      "v": null,
+      "tag": "UNKNOWN",
+      "src": "not measured"
+     }
+    }
+   ],
+   "verdict": {
+    "state": "kept",
+    "why": "the method works on our hardware but not to 25 here: 13.5 tok/s median over a pi agent's 27 requests (4/4 tasks), 13.2-13.6 on Maya's bench, the same as droopy-optane's 13.1; one socket ~0.65x, SMT 0.5x, DSpark 1.3x; snoopy's 3090 Ti Hy4 run reached 38-48"
+   },
+   "notes": [
+    "Results landed 2026-11-21 (lab notes): droopy's binding is the card share (6.5 % of experts beside the embedder's 5.4 GB) and the Cascade Lake lane (a plain step 104-121 ms); the Engram tables sat locked on PMem. The earlier point (11.34-13.6) was the coding/bench range; the point is now the agent median, the measure of snoopy-iq2xs's 27.4."
+   ]
+  },
+  {
+   "id": "b70-cpulane",
+   "label": "one B70 + odie host CPU lane: Maya's method ported to XeStrata (DESIGN-CPULANE), no MTP",
+   "parents": [
+    "droopy-maya"
+   ],
+   "box": "odie",
+   "levers": [
+    "engine-xestrata",
+    "cpu-lane-hybrid"
+   ],
+   "recipe": "none: design converged 11-21, F1 bench next",
+   "results": "homelab /work/1000/design-cpulane-20261120/DESIGN-CPULANE.md",
+   "points": [
+    {
+     "agents": 1,
+     "per_agent": {
+      "v": [
+       19.2,
+       22.4
+      ],
+      "tag": "PREDICTED",
+      "src": "homelab /work/1000/design-cpulane-20261120/DESIGN-CPULANE.md:177"
+     },
+     "aggregate": {
+      "v": [
+       19.2,
+       22.4
+      ],
+      "tag": "PREDICTED",
+      "src": "homelab /work/1000/design-cpulane-20261120/DESIGN-CPULANE.md:177"
+     },
+     "ttft_s": {
+      "v": null,
+      "tag": "UNKNOWN",
+      "src": "not measured"
+     }
+    }
+   ],
+   "verdict": {
+    "state": "open",
+    "why": "design converged 11-21 (DESIGN-CPULANE); F1 (odie host lane bandwidth) is the falsifier, runs 02:32Z",
+    "binding": {
+     "what": "host CPU lane bandwidth for cold experts",
+     "tag": "DERIVED"
+    }
+   }
+  },
+  {
+   "id": "b70-cpulane-mtp",
+   "label": "+ MTP drafting (T_kept 2.34)",
+   "parents": [
+    "b70-cpulane"
+   ],
+   "box": "odie",
+   "levers": [
+    "engine-xestrata",
+    "cpu-lane-hybrid",
+    "mtp"
+   ],
+   "recipe": "none: design",
+   "results": "homelab /work/1000/design-cpulane-20261120/DESIGN-CPULANE.md",
+   "points": [
+    {
+     "agents": 1,
+     "per_agent": {
+      "v": [
+       28.5,
+       37.7
+      ],
+      "tag": "PREDICTED",
+      "src": "homelab /work/1000/design-cpulane-20261120/DESIGN-CPULANE.md:178"
+     },
+     "aggregate": {
+      "v": [
+       28.5,
+       37.7
+      ],
+      "tag": "PREDICTED",
+      "src": "homelab /work/1000/design-cpulane-20261120/DESIGN-CPULANE.md:178"
+     },
+     "ttft_s": {
+      "v": null,
+      "tag": "UNKNOWN",
+      "src": "not measured"
+     }
+    }
+   ],
+   "verdict": {
+    "state": "open",
+    "why": "the forecast clears the 25 tok/s bar (28.5-37.7) if MTP keeps 2.34 tokens a step"
    }
   }
  ]

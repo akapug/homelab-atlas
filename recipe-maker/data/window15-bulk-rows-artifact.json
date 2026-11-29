@@ -1,0 +1,140 @@
+{
+ "schema_version": 1,
+ "written_at": "2026-11-19T04:57Z",
+ "the_source": "b70-rig/bench/results/odie-device-window-11-2026-11-18/out/p32/requests.tsv, node odie, arm p32, window 11",
+ "the_engine": "b70-rig/bench/results/odie-device-window-11-2026-11-18/out/ea-p32.json",
+ "the_mask": "steady: arrival_ns >= first arrival + 93.1 s (warm_s from b70-rig/bench/results/odie-device-window-11-2026-11-18/out/ea-p32.json); suffix_tokens > 0",
+ "the_span_s": 325.9,
+ "the_whole_arm_span_s": 431.2,
+ "the_bands": [
+  {
+   "lo": 16,
+   "hi": 440,
+   "reads": 506,
+   "tokens": 46646,
+   "read_ms": 95423.1
+  },
+  {
+   "lo": 0,
+   "hi": 1000,
+   "reads": 534,
+   "tokens": 59114,
+   "read_ms": 117210.8
+  },
+  {
+   "lo": 129,
+   "hi": 440,
+   "reads": 146,
+   "tokens": 33145,
+   "read_ms": 95374.9
+  },
+  {
+   "lo": 0,
+   "hi": 440,
+   "reads": 506,
+   "tokens": 46646,
+   "read_ms": 95423.1
+  }
+ ],
+ "the_contradiction_cured": {
+  "what_i_said": "[16,440) is 46,646 tokens and <1000 is 45,613 tokens",
+  "why_it_is_impossible": "[16,440) is a SUBSET of <1000, so its sum cannot exceed the superset's",
+  "the_cause": "the two used different masks. This file states the mask on every band."
+ },
+ "the_read_time_correction": {
+  "what_i_said": "the arm's read time is 146 x 8 ms = 1.17 s",
+  "why_it_is_wrong": "the fixed-plus-token model also has a per-token term: tokens x 0.553 x share x 2",
+  "the_corrected_form": "read = reads x fixed + tokens x 0.553 x share x 2"
+ },
+ "the_d_p_fit": "NOT IN YET. The window price is the sweep's 1.65 ms a row; the regression's d and p are pending.",
+ "the_arm_rows": [
+  {
+   "fixed_ms": 8,
+   "share": 0.28,
+   "reads": 146,
+   "tokens": 33145,
+   "read_s": 11.432,
+   "window_s": 54.689,
+   "loss_s": -43.257,
+   "mult_before_fp16": 1.153,
+   "mult_after_fp16": 1.1387
+  },
+  {
+   "fixed_ms": 8,
+   "share": 0.45,
+   "reads": 146,
+   "tokens": 33145,
+   "read_s": 17.664,
+   "window_s": 54.689,
+   "loss_s": -37.025,
+   "mult_before_fp16": 1.1282,
+   "mult_after_fp16": 1.1138
+  },
+  {
+   "fixed_ms": 15,
+   "share": 0.28,
+   "reads": 146,
+   "tokens": 33145,
+   "read_s": 12.454,
+   "window_s": 54.689,
+   "loss_s": -42.235,
+   "mult_before_fp16": 1.1489,
+   "mult_after_fp16": 1.1345
+  },
+  {
+   "fixed_ms": 15,
+   "share": 0.45,
+   "reads": 146,
+   "tokens": 33145,
+   "read_s": 18.686,
+   "window_s": 54.689,
+   "loss_s": -36.003,
+   "mult_before_fp16": 1.1242,
+   "mult_after_fp16": 1.1098
+  },
+  {
+   "fixed_ms": 30,
+   "share": 0.28,
+   "reads": 146,
+   "tokens": 33145,
+   "read_s": 14.644,
+   "window_s": 54.689,
+   "loss_s": -40.045,
+   "mult_before_fp16": 1.1401,
+   "mult_after_fp16": 1.1257
+  },
+  {
+   "fixed_ms": 30,
+   "share": 0.45,
+   "reads": 146,
+   "tokens": 33145,
+   "read_s": 20.876,
+   "window_s": 54.689,
+   "loss_s": -33.813,
+   "mult_before_fp16": 1.1158,
+   "mult_after_fp16": 1.1014
+  },
+  {
+   "fixed_ms": 65,
+   "share": 0.28,
+   "reads": 146,
+   "tokens": 33145,
+   "read_s": 19.754,
+   "window_s": 54.689,
+   "loss_s": -34.935,
+   "mult_before_fp16": 1.1201,
+   "mult_after_fp16": 1.1057
+  },
+  {
+   "fixed_ms": 65,
+   "share": 0.45,
+   "reads": 146,
+   "tokens": 33145,
+   "read_s": 25.986,
+   "window_s": 54.689,
+   "loss_s": -28.703,
+   "mult_before_fp16": 1.0966,
+   "mult_after_fp16": 1.0822
+  }
+ ]
+}

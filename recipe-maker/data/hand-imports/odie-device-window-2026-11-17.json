@@ -1,0 +1,726 @@
+{
+ "_doc": "An import map for `predict.py import RESULTS_DIR --map THIS` (see qfn-coder-rowprofile-2026-11-17.json). The hand forecast was committed before the window; the score is retrospective by the tool's rule.",
+ "format": "rm-hand-import-v1",
+ "run_id": "odie-device-window-1117",
+ "results_dir": "odie-device-window-2026-11-17",
+ "prediction": "PREDICTION.json",
+ "metrics": [
+  {
+   "id": "O6-kl",
+   "what": "Ornith mixer dense XMX, knob 1 vs off: teacher-forced mean KL, real text 32,000 + 64",
+   "unit": "nats",
+   "predicted": {
+    "pointer": "/ornith/predictions/5/expect",
+    "literal": "mean KL 0.0005",
+    "value": 0.0005
+   },
+   "band": {
+    "pointer": "/ornith/predictions/5/expect",
+    "literal": "[0, 0.003]",
+    "value": [
+     0,
+     0.003
+    ]
+   },
+   "measured": {
+    "file": "out/orn2/verdict.txt",
+    "literal": "mean 0.00995",
+    "value": 0.00995
+   }
+  },
+  {
+   "id": "O6-top1",
+   "what": "the same check: top-1 agreement",
+   "unit": "share",
+   "band": {
+    "pointer": "/ornith/predictions/5/expect",
+    "literal": "top-1 >= 0.98",
+    "value": [
+     0.98,
+     1.0
+    ]
+   },
+   "measured": {
+    "file": "out/orn2/verdict.txt",
+    "literal": "top-1 63/65 (0.969)",
+    "value": 0.969
+   }
+  },
+  {
+   "id": "O7-off",
+   "what": "Ornith 40k fp16 13 slots, 4 rows, knob off: ms a window",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/ornith/predictions/6/off",
+    "literal": "29.9 ms",
+    "value": 29.9
+   },
+   "band": {
+    "pointer": "/ornith/predictions/6/off",
+    "literal": "[28.5, 31.5]",
+    "value": [
+     28.5,
+     31.5
+    ]
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/ornith/cards/orn1/pairs/depth-fp16-13:x4/4/off_ms"
+   }
+  },
+  {
+   "id": "O7-on",
+   "what": "the same, knob on (4)",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/ornith/predictions/6/on",
+    "literal": "29.4 ms",
+    "value": 29.4
+   },
+   "band": {
+    "pointer": "/ornith/predictions/6/on",
+    "literal": "[27.0, 33.0]",
+    "value": [
+     27.0,
+     33.0
+    ]
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/ornith/cards/orn1/pairs/depth-fp16-13:x4/4/on_ms"
+   }
+  },
+  {
+   "id": "O8-off",
+   "what": "Ornith 40k fp16 13 slots, 13 rows, knob off: ms a window",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/ornith/predictions/7/off",
+    "literal": "71.3 ms",
+    "value": 71.3
+   },
+   "band": {
+    "pointer": "/ornith/predictions/7/off",
+    "literal": "[68, 75]",
+    "value": [
+     68,
+     75
+    ]
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/ornith/cards/orn1/pairs/depth-fp16-13:x4/13/off_ms"
+   }
+  },
+  {
+   "id": "O8-on",
+   "what": "the same, knob on (4)",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/ornith/predictions/7/on",
+    "literal": "65.6 ms",
+    "value": 65.6
+   },
+   "band": {
+    "pointer": "/ornith/predictions/7/on",
+    "literal": "[61, 70]",
+    "value": [
+     61,
+     70
+    ]
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/ornith/cards/orn1/pairs/depth-fp16-13:x4/13/on_ms"
+   }
+  },
+  {
+   "id": "O9-k8v4-off",
+   "what": "Ornith 40k k8v4 24 slots, 24 rows, knob off: ms a window",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/ornith/predictions/8/k8v4_off",
+    "literal": "121.8 ms",
+    "value": 121.8
+   },
+   "band": {
+    "pointer": "/ornith/predictions/8/k8v4_off",
+    "literal": "[116, 128]",
+    "value": [
+     116,
+     128
+    ]
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/ornith/cards/orn1/pairs/depth-k8v4-24:x4/24/off_ms"
+   }
+  },
+  {
+   "id": "O9-k8v4-on",
+   "what": "the same, knob on (4)",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/ornith/predictions/8/k8v4_on",
+    "literal": "109 ms",
+    "value": 109
+   },
+   "band": {
+    "pointer": "/ornith/predictions/8/k8v4_on",
+    "literal": "[100, 118]",
+    "value": [
+     100,
+     118
+    ]
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/ornith/cards/orn1/pairs/depth-k8v4-24:x4/24/on_ms"
+   }
+  },
+  {
+   "id": "O10-off-row",
+   "what": "Ornith 64-token contexts, ms a row from 8 to 24 rows, knob off",
+   "unit": "ms/row",
+   "predicted": {
+    "pointer": "/ornith/predictions/9/off",
+    "literal": "2.49 ms a row",
+    "value": 2.49
+   },
+   "band": {
+    "pointer": "/ornith/predictions/9/off",
+    "literal": "[2.35, 2.65]",
+    "value": [
+     2.35,
+     2.65
+    ]
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/ornith/cards/orn1/prof/off/ms_a_row_8_to_24"
+   }
+  },
+  {
+   "id": "O10-off-24",
+   "what": "the 24-row window, knob off",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/ornith/predictions/9/off",
+    "literal": "66.6 ms",
+    "value": 66.6
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/ornith/cards/orn1/pairs/prof-base:x4/24/off_ms"
+   }
+  },
+  {
+   "id": "O10-on-row",
+   "what": "Ornith 64-token contexts, ms a row from 8 to 24 rows, knob on (4)",
+   "unit": "ms/row",
+   "predicted": {
+    "pointer": "/ornith/predictions/9/on",
+    "literal": "1.86 ms a row",
+    "value": 1.86
+   },
+   "band": {
+    "pointer": "/ornith/predictions/9/on",
+    "literal": "[1.65, 2.25]",
+    "value": [
+     1.65,
+     2.25
+    ]
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/ornith/cards/orn1/prof/x4/ms_a_row_8_to_24"
+   }
+  },
+  {
+   "id": "O10-on-24",
+   "what": "the 24-row window, knob on (4)",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/ornith/predictions/9/on",
+    "literal": "53.8 ms",
+    "value": 53.8
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/ornith/cards/orn1/pairs/prof-base:x4/24/on_ms"
+   }
+  },
+  {
+   "id": "O11-off",
+   "what": "the mixer's share (base minus the mixer ablation), ms a row 8 to 24, knob off",
+   "unit": "ms/row",
+   "predicted": {
+    "pointer": "/ornith/predictions/10/off",
+    "literal": "0.83",
+    "value": 0.83
+   },
+   "band": {
+    "pointer": "/ornith/predictions/10/off",
+    "literal": "[0.75, 0.92]",
+    "value": [
+     0.75,
+     0.92
+    ]
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/ornith/cards/orn1/prof/off/mixer_ms_a_row_8_to_24"
+   }
+  },
+  {
+   "id": "O11-on",
+   "what": "the same, knob on (4)",
+   "unit": "ms/row",
+   "predicted": {
+    "pointer": "/ornith/predictions/10/on",
+    "literal": "0.20",
+    "value": 0.2
+   },
+   "band": {
+    "pointer": "/ornith/predictions/10/on",
+    "literal": "[0.08, 0.45]",
+    "value": [
+     0.08,
+     0.45
+    ]
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/ornith/cards/orn1/prof/x4/mixer_ms_a_row_8_to_24"
+   }
+  },
+  {
+   "id": "O12-4rows",
+   "what": "Ornith 40k, 4 rows, knob on: tok/s (vLLM does 4 x 107)",
+   "unit": "tok/s",
+   "predicted": {
+    "pointer": "/ornith/predictions/11/expect",
+    "literal": "4 rows on ~136 tok/s",
+    "value": 136
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/ornith/cards/orn1/pairs/depth-fp16-13:x4/4/on_tok_s"
+   }
+  },
+  {
+   "id": "O12-best",
+   "what": "Ornith best 40k aggregate with every expert resident",
+   "unit": "tok/s",
+   "predicted": {
+    "pointer": "/ornith/predictions/11/expect",
+    "literal": "best 40k aggregate ~220",
+    "value": 220
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/ornith/best_40k_all_resident/tok_s"
+   }
+  },
+  {
+   "id": "Q1-112",
+   "what": "QFN-Coder serial read of 112 tokens appended to a warm 40k slot, engine prompt ms, median of 5 (the first ladder of the window)",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/qfn_coder/predictions/0/expect",
+    "literal": "112 tokens 950",
+    "value": 950
+   },
+   "band": {
+    "pointer": "/qfn_coder/predictions/0/expect",
+    "literal": "[820, 1,100]",
+    "value": [
+     820,
+     1100
+    ]
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/qfn/tr/ladder/by_size/s32/prompt_ms_median_all"
+   }
+  },
+  {
+   "id": "Q1-373",
+   "what": "QFN-Coder serial read of 373 tokens appended to a warm 40k slot, engine prompt ms, median of 5 (the first ladder of the window)",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/qfn_coder/predictions/0/expect",
+    "literal": "373 tokens 970",
+    "value": 970
+   },
+   "band": {
+    "pointer": "/qfn_coder/predictions/0/expect",
+    "literal": "[900, 1,050]",
+    "value": [
+     900,
+     1050
+    ]
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/qfn/tr/ladder/by_size/s128/prompt_ms_median_all"
+   }
+  },
+  {
+   "id": "Q1-1372",
+   "what": "QFN-Coder serial read of 1372 tokens appended to a warm 40k slot, engine prompt ms, median of 5 (the first ladder of the window)",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/qfn_coder/predictions/0/expect",
+    "literal": "1,372 tokens 1,780",
+    "value": 1780
+   },
+   "band": {
+    "pointer": "/qfn_coder/predictions/0/expect",
+    "literal": "[1,680, 1,880]",
+    "value": [
+     1680,
+     1880
+    ]
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/qfn/tr/ladder/by_size/s512/prompt_ms_median_all"
+   }
+  },
+  {
+   "id": "Q1-112-repeat",
+   "what": "QFN-Coder serial read of 112 tokens appended to a warm 40k slot, engine prompt ms, median of 5 (the repeat ladder, same image and settings)",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/qfn_coder/predictions/0/expect",
+    "literal": "112 tokens 950",
+    "value": 950
+   },
+   "band": {
+    "pointer": "/qfn_coder/predictions/0/expect",
+    "literal": "[820, 1,100]",
+    "value": [
+     820,
+     1100
+    ]
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/qfn/tr2/ladder/by_size/s32/prompt_ms_median_all"
+   }
+  },
+  {
+   "id": "Q1-373-repeat",
+   "what": "QFN-Coder serial read of 373 tokens appended to a warm 40k slot, engine prompt ms, median of 5 (the repeat ladder, same image and settings)",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/qfn_coder/predictions/0/expect",
+    "literal": "373 tokens 970",
+    "value": 970
+   },
+   "band": {
+    "pointer": "/qfn_coder/predictions/0/expect",
+    "literal": "[900, 1,050]",
+    "value": [
+     900,
+     1050
+    ]
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/qfn/tr2/ladder/by_size/s128/prompt_ms_median_all"
+   }
+  },
+  {
+   "id": "Q1-1372-repeat",
+   "what": "QFN-Coder serial read of 1372 tokens appended to a warm 40k slot, engine prompt ms, median of 5 (the repeat ladder, same image and settings)",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/qfn_coder/predictions/0/expect",
+    "literal": "1,372 tokens 1,780",
+    "value": 1780
+   },
+   "band": {
+    "pointer": "/qfn_coder/predictions/0/expect",
+    "literal": "[1,680, 1,880]",
+    "value": [
+     1680,
+     1880
+    ]
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/qfn/tr2/ladder/by_size/s512/prompt_ms_median_all"
+   }
+  },
+  {
+   "id": "Q2-readbacks",
+   "what": "routing id readbacks a serial-read request (112 tokens)",
+   "unit": "count",
+   "predicted": {
+    "pointer": "/qfn_coder/predictions/1/expect",
+    "literal": "48 device-to-host round trips",
+    "value": 48
+   },
+   "band": {
+    "pointer": "/qfn_coder/predictions/1/falsifier",
+    "literal": "fewer than 40 or more than 56 readbacks",
+    "value": [
+     40,
+     56
+    ]
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/qfn/tr/ladder/setup_host/by_read_size/0/readbacks_median"
+   }
+  },
+  {
+   "id": "Q3-host-setup",
+   "what": "host wall inside Prefill::run's setup spans, the 1,372-token read",
+   "unit": "ms",
+   "band": {
+    "pointer": "/qfn_coder/predictions/2/expect",
+    "literal": "under 25 ms a request",
+    "value": [
+     0,
+     25
+    ]
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/qfn/tr/ladder/setup_host/by_read_size/2/host_wall_ms_median"
+   }
+  },
+  {
+   "id": "Q4-setup",
+   "what": "request setup span (request in -> prompt start), 373-token read, the first ladder",
+   "unit": "ms",
+   "band": {
+    "pointer": "/qfn_coder/predictions/3/expect",
+    "literal": "190-240 ms steady",
+    "value": [
+     190,
+     240
+    ]
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/qfn/tr/ladder/by_size/s128/setup_ms_median_all"
+   }
+  },
+  {
+   "id": "Q4-setup-repeat",
+   "what": "the same span, the repeat ladder",
+   "unit": "ms",
+   "band": {
+    "pointer": "/qfn_coder/predictions/3/expect",
+    "literal": "190-240 ms steady",
+    "value": [
+     190,
+     240
+    ]
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/qfn/tr2/ladder/by_size/s128/setup_ms_median_all"
+   }
+  },
+  {
+   "id": "Q5-floor",
+   "what": "sp.run per call: floor over the three sizes",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/qfn_coder/predictions/4/expect",
+    "literal": "floor 280 ms",
+    "value": 280
+   },
+   "band": {
+    "pointer": "/qfn_coder/predictions/4/expect",
+    "literal": "[240, 330]",
+    "value": [
+     240,
+     330
+    ]
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/qfn/tr/ladder/sp_run_fit/floor_ms"
+   }
+  },
+  {
+   "id": "Q5-slope",
+   "what": "sp.run per call: ms a token",
+   "unit": "ms/token",
+   "predicted": {
+    "pointer": "/qfn_coder/predictions/4/expect",
+    "literal": "slope 0.74 ms a token",
+    "value": 0.74
+   },
+   "band": {
+    "pointer": "/qfn_coder/predictions/4/expect",
+    "literal": "[0.68, 0.80]",
+    "value": [
+     0.68,
+     0.8
+    ]
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/qfn/tr/ladder/sp_run_fit/ms_a_token"
+   }
+  },
+  {
+   "id": "Q6-old",
+   "what": "32 streams x 20 turns x 150 tokens at ~40k, all KV in VRAM, old image: completion tokens over the wall",
+   "unit": "tok/s",
+   "predicted": {
+    "pointer": "/qfn_coder/predictions/5/expect",
+    "literal": "215 tok/s",
+    "value": 215
+   },
+   "band": {
+    "pointer": "/qfn_coder/predictions/5/expect",
+    "literal": "[160, 280]",
+    "value": [
+     160,
+     280
+    ]
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/qfn/t20old/turns-n32/client/tok_s_over_wall"
+   }
+  },
+  {
+   "id": "Q6-old-stream",
+   "what": "the same arm, per stream over its own wall (median)",
+   "unit": "tok/s",
+   "predicted": {
+    "pointer": "/qfn_coder/predictions/5/expect",
+    "literal": "per stream 6.7",
+    "value": 6.7
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/qfn/t20old/turns-n32/client/per_stream_tok_s/median"
+   }
+  },
+  {
+   "id": "Q7-new",
+   "what": "the same on the new image",
+   "unit": "tok/s",
+   "predicted": {
+    "pointer": "/qfn_coder/predictions/6/expect",
+    "literal": "222 tok/s",
+    "value": 222
+   },
+   "band": {
+    "pointer": "/qfn_coder/predictions/6/expect",
+    "literal": "[165, 290]",
+    "value": [
+     165,
+     290
+    ]
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/qfn/t20new/turns-n32/client/tok_s_over_wall"
+   }
+  },
+  {
+   "id": "Q9-new",
+   "what": "slot retention, new image: warmed contexts re-read by the measured pass",
+   "unit": "count",
+   "band": {
+    "pointer": "/qfn_coder/predictions/8/expect",
+    "literal": "0 re-read lines",
+    "value": [
+     0,
+     0
+    ]
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/qfn/retnew/ret3/rereads_after_the_warm_pass"
+   }
+  },
+  {
+   "id": "Q9-old",
+   "what": "slot retention, old image control: warmed contexts re-read by the measured pass",
+   "unit": "count",
+   "predicted": {
+    "pointer": "/qfn_coder/predictions/8/expect",
+    "literal": "3 re-read lines",
+    "value": 3
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/qfn/retold/ret3/rereads_after_the_warm_pass"
+   }
+  }
+ ],
+ "unscored": [
+  {
+   "id": "O1",
+   "why": "pass/fail",
+   "hand_verdict": "right: plain_dense_parity PASS, 1728 checks, portable body and XMX"
+  },
+  {
+   "id": "O2",
+   "why": "pass/fail",
+   "hand_verdict": "right: 28 of 28 PASS, knob off"
+  },
+  {
+   "id": "O3",
+   "why": "pass/fail",
+   "hand_verdict": "right: 28 of 28 PASS bitwise at knob 1, 640 xmx captures"
+  },
+  {
+   "id": "O4",
+   "why": "pass/fail",
+   "hand_verdict": "right: knob 4 differs from the native solo runs (4 of 28 checks)"
+  },
+  {
+   "id": "O5",
+   "why": "pass/fail",
+   "hand_verdict": "right: knob off, old image == new image, tokens and 47,677,440 logit bytes"
+  },
+  {
+   "id": "O9-fp16",
+   "why": "a statement about fit",
+   "hand_verdict": "right: 5,040 of 10,240 experts resident with 24 fp16 slots at 40k"
+  },
+  {
+   "id": "Q8",
+   "why": "a target not reached",
+   "hand_verdict": "right: 181.6 / 195.2 tok/s against 640 and 344.8"
+  },
+  {
+   "id": "Q10",
+   "why": "slot state",
+   "hand_verdict": "right: 0 of 32 slots not idle, 32 hold tokens, 0 orphan lines on both images"
+  },
+  {
+   "id": "placement",
+   "why": "a verdict",
+   "hand_verdict": "right: FALLBACK (KV streamed on the ladder shape with VRAM idle); the proof also names prompt-path expert reads not in the page cache, not forecast"
+  },
+  {
+   "id": "B1",
+   "why": "PREDICTION-bf16.json: the once-form kernel did not build on the B70 driver, 0 parity cases ran",
+   "hand_verdict": "not met: build failure"
+  },
+  {
+   "id": "B2-B4",
+   "why": "PREDICTION-bf16.json: no product timing and no decode arm exist (the kernel did not build)",
+   "hand_verdict": "not measurable"
+  },
+  {
+   "id": "bw-qfn-coder-router-indexer-gemm-r16-c40000",
+   "why": "the frozen batch forecast's arm did not run (parity gate)",
+   "hand_verdict": "not scored"
+  }
+ ]
+}

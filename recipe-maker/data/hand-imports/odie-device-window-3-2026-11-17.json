@@ -1,0 +1,1031 @@
+{
+ "_doc": "An import map for `predict.py import RESULTS_DIR --map THIS`. Each hand forecast was committed before its arm's first load (PREDICTION.json carries each arm's commit minute; the lane's commits are the binding times); none is blind, and the score is retrospective by the tool's rule. M2's series is scored twice: against M2 (stopped by the acceptance guard at 115 s while the host's builds ran) and, as M2b-*, against M2b, the same arm with the builds held off.",
+ "format": "rm-hand-import-v1",
+ "run_id": "odie-device-window-3-1117",
+ "results_dir": "odie-device-window-3-2026-11-17",
+ "prediction": "PREDICTION.json",
+ "metrics": [
+  {
+   "id": "Z1",
+   "what": "BEST composition (image b8ecf068, ASYNC save + PREFILL_SLOTS + PREFILL_GRAPHS 256 + STAGE0_FIRST), 32 x 20 x 150 at ~40k, under ARM 0 (CCX 0 exclusive): client completion tok/s over the wall, at whatever build load",
+   "unit": "tok/s",
+   "predicted": {
+    "pointer": "/predictions/0/value"
+   },
+   "band": {
+    "pointer": "/predictions/0/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/Z1"
+   }
+  },
+  {
+   "id": "Z1w2",
+   "what": "window 2's open forecast for BEST at 20 busy host cores or fewer, scored on this run as the brief directs (protection working = any load; otherwise only if the turns block ran at 20 cores or fewer)",
+   "unit": "tok/s",
+   "predicted": {
+    "pointer": "/predictions/1/value"
+   },
+   "band": {
+    "pointer": "/predictions/1/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/Z1w2"
+   }
+  },
+  {
+   "id": "Z2",
+   "what": "pump thread run delay as % of its on-CPU time, median of the turns-block probes",
+   "unit": "%",
+   "predicted": {
+    "pointer": "/predictions/2/value"
+   },
+   "band": {
+    "pointer": "/predictions/2/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/Z2"
+   }
+  },
+  {
+   "id": "Z3",
+   "what": "stage 0 window period, ms (card-idle.py)",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/predictions/3/value"
+   },
+   "band": {
+    "pointer": "/predictions/3/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/Z3"
+   }
+  },
+  {
+   "id": "Z4",
+   "what": "stage 0 card idle, ms mean a window (device clock)",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/predictions/4/value"
+   },
+   "band": {
+    "pointer": "/predictions/4/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/Z4"
+   }
+  },
+  {
+   "id": "Z5",
+   "what": "slope of 1-minute completion tok/s on 1-minute mean busy host cores inside the turns block",
+   "unit": "tok/s per busy core",
+   "predicted": {
+    "pointer": "/predictions/5/value"
+   },
+   "band": {
+    "pointer": "/predictions/5/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/Z5"
+   }
+  },
+  {
+   "id": "Z6",
+   "what": "stage 0 busy share",
+   "unit": "share",
+   "predicted": {
+    "pointer": "/predictions/6/value"
+   },
+   "band": {
+    "pointer": "/predictions/6/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/Z6"
+   }
+  },
+  {
+   "id": "Z7",
+   "what": "turns done without error",
+   "unit": "turns",
+   "predicted": {
+    "pointer": "/predictions/7/value"
+   },
+   "band": {
+    "pointer": "/predictions/7/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/Z7"
+   }
+  },
+  {
+   "id": "M1a",
+   "what": "the load comes up and passes the placement pre-flight with the ring declared (no FALLBACK row)",
+   "unit": "bool",
+   "predicted": {
+    "pointer": "/predictions/8/value"
+   },
+   "band": {
+    "pointer": "/predictions/8/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/M1a"
+   }
+  },
+  {
+   "id": "M1b",
+   "what": "host pins at load (engine's host pins line), GiB",
+   "unit": "GiB",
+   "predicted": {
+    "pointer": "/predictions/9/value"
+   },
+   "band": {
+    "pointer": "/predictions/9/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/M1b"
+   }
+  },
+  {
+   "id": "M1c",
+   "what": "GPUActive after the warm pass, GiB",
+   "unit": "GiB",
+   "predicted": {
+    "pointer": "/predictions/10/value"
+   },
+   "band": {
+    "pointer": "/predictions/10/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/M1c"
+   }
+  },
+  {
+   "id": "M1d",
+   "what": "retention: turns 2+ whose request reads more than 1,000 tokens past the reused prefix (a lost 100k history)",
+   "unit": "turns",
+   "predicted": {
+    "pointer": "/predictions/11/value"
+   },
+   "band": {
+    "pointer": "/predictions/11/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/M1d"
+   }
+  },
+  {
+   "id": "M1e",
+   "what": "tokens read past the reused prefix a turn, turns 2+, median",
+   "unit": "tokens",
+   "predicted": {
+    "pointer": "/predictions/12/value"
+   },
+   "band": {
+    "pointer": "/predictions/12/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/M1e"
+   }
+  },
+  {
+   "id": "M1f",
+   "what": "engine re-read lines after the warm pass",
+   "unit": "lines",
+   "predicted": {
+    "pointer": "/predictions/13/value"
+   },
+   "band": {
+    "pointer": "/predictions/13/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/M1f"
+   }
+  },
+  {
+   "id": "M1g",
+   "what": "warm pass wall (16 cold ~100k reads at once), s",
+   "unit": "s",
+   "predicted": {
+    "pointer": "/predictions/14/value"
+   },
+   "band": {
+    "pointer": "/predictions/14/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/M1g"
+   }
+  },
+  {
+   "id": "M1h",
+   "what": "16 streams x 20 turns x 150 at ~100k: client completion tok/s over the wall of the turns block",
+   "unit": "tok/s",
+   "predicted": {
+    "pointer": "/predictions/15/value"
+   },
+   "band": {
+    "pointer": "/predictions/15/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/M1h"
+   }
+  },
+  {
+   "id": "M1i",
+   "what": "per-stream tok/s, median over streams",
+   "unit": "tok/s",
+   "predicted": {
+    "pointer": "/predictions/16/value"
+   },
+   "band": {
+    "pointer": "/predictions/16/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/M1i"
+   }
+  },
+  {
+   "id": "M1j",
+   "what": "turns done without error",
+   "unit": "turns",
+   "predicted": {
+    "pointer": "/predictions/17/value"
+   },
+   "band": {
+    "pointer": "/predictions/17/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/M1j"
+   }
+  },
+  {
+   "id": "L0a",
+   "what": "L0 client completion tok/s over the wall",
+   "unit": "tok/s",
+   "predicted": {
+    "pointer": "/predictions/18/value"
+   },
+   "band": {
+    "pointer": "/predictions/18/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/L0a"
+   }
+  },
+  {
+   "id": "L1r",
+   "what": "L1 / L0 client tok/s over the wall",
+   "unit": "ratio",
+   "predicted": {
+    "pointer": "/predictions/19/value"
+   },
+   "band": {
+    "pointer": "/predictions/19/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/L1r"
+   }
+  },
+  {
+   "id": "L1i",
+   "what": "L1 stage 0 card idle, ms mean a window (device clock)",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/predictions/20/value"
+   },
+   "band": {
+    "pointer": "/predictions/20/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/L1i"
+   }
+  },
+  {
+   "id": "L1d",
+   "what": "L1 / L0 stage 0 device ms a window (mean)",
+   "unit": "ratio",
+   "predicted": {
+    "pointer": "/predictions/21/value"
+   },
+   "band": {
+    "pointer": "/predictions/21/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/L1d"
+   }
+  },
+  {
+   "id": "L1q",
+   "what": "L1 stage 0 launch_queue_ns, mean ms a window",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/predictions/22/value"
+   },
+   "band": {
+    "pointer": "/predictions/22/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/L1q"
+   }
+  },
+  {
+   "id": "L1t",
+   "what": "L1 turns done without error",
+   "unit": "turns",
+   "predicted": {
+    "pointer": "/predictions/23/value"
+   },
+   "band": {
+    "pointer": "/predictions/23/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/L1t"
+   }
+  },
+  {
+   "id": "M2a",
+   "what": "32 x 131072 on the 32,768-cell ring admitted under the acceptance guard (1) or not (0), from the byte ledger: the 32-slot host K/V copy 39.57 GiB (qualify-pool-context-ledger.py, fab a fab job) against M1's measured host (pins 22.97 GiB of which kv-stream 20.45; MemAvailable low 37.1 GiB) puts MemAvailable low near 37.1 - 19.1 = 18.0 GiB, under the 20 GiB floor before CmaFree is taken off: not run; the arm runs at 32 x 100000 instead",
+   "unit": "bool",
+   "predicted": {
+    "pointer": "/predictions/24/value"
+   },
+   "band": {
+    "pointer": "/predictions/24/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/M2a"
+   }
+  },
+  {
+   "id": "M2b-M2a",
+   "what": "rescored against M2b (M2 rerun with the builds held off): 32 x 131072 on the 32,768-cell ring admitted under the acceptance guard (1) or not (0), from the byte ledger: the 32-slot host K/V copy 39.57 GiB (qualify-pool-context-ledger.py, fab a fab job) against M1's measured host (pins 22.97 GiB of which kv-stream 20.45; MemAvailable low 37.1 GiB) puts MemAvailable low near 37.1 - 19.1 = 18.0 GiB, under the 20 GiB floor before CmaFree is taken off: not run; the arm runs at 32 x 100000 instead",
+   "unit": "bool",
+   "predicted": {
+    "pointer": "/predictions/24/value"
+   },
+   "band": {
+    "pointer": "/predictions/24/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/m2b:M2a"
+   }
+  },
+  {
+   "id": "M2b",
+   "what": "M2 (32 x 100000, ring 32768) host pins at load (engine's host pins line): ledger host copy 30.19 + M1's other pins 2.5",
+   "unit": "GiB",
+   "predicted": {
+    "pointer": "/predictions/25/value"
+   },
+   "band": {
+    "pointer": "/predictions/25/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/M2b"
+   }
+  },
+  {
+   "id": "M2b-M2b",
+   "what": "rescored against M2b (M2 rerun with the builds held off): M2 (32 x 100000, ring 32768) host pins at load (engine's host pins line): ledger host copy 30.19 + M1's other pins 2.5",
+   "unit": "GiB",
+   "predicted": {
+    "pointer": "/predictions/25/value"
+   },
+   "band": {
+    "pointer": "/predictions/25/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/m2b:M2b"
+   }
+  },
+  {
+   "id": "M2b-M2c",
+   "what": "rescored against M2b (M2 rerun with the builds held off): M2 GPUActive after the turns, GiB (M1 25.8 + the host copy's growth 9.7, the rest the same)",
+   "unit": "GiB",
+   "predicted": {
+    "pointer": "/predictions/26/value"
+   },
+   "band": {
+    "pointer": "/predictions/26/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/m2b:M2c"
+   }
+  },
+  {
+   "id": "M2d",
+   "what": "M2 retention: turns 2+ whose request reads more than 1,000 tokens past the reused prefix",
+   "unit": "turns",
+   "predicted": {
+    "pointer": "/predictions/27/value"
+   },
+   "band": {
+    "pointer": "/predictions/27/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/M2d"
+   }
+  },
+  {
+   "id": "M2b-M2d",
+   "what": "rescored against M2b (M2 rerun with the builds held off): M2 retention: turns 2+ whose request reads more than 1,000 tokens past the reused prefix",
+   "unit": "turns",
+   "predicted": {
+    "pointer": "/predictions/27/value"
+   },
+   "band": {
+    "pointer": "/predictions/27/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/m2b:M2d"
+   }
+  },
+  {
+   "id": "M2e",
+   "what": "M2 warm pass wall (32 cold ~85k reads, about 2.7 M tokens at M1's ~1,570 tok/s, one at a time)",
+   "unit": "s",
+   "predicted": {
+    "pointer": "/predictions/28/value"
+   },
+   "band": {
+    "pointer": "/predictions/28/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/M2e"
+   }
+  },
+  {
+   "id": "M2b-M2e",
+   "what": "rescored against M2b (M2 rerun with the builds held off): M2 warm pass wall (32 cold ~85k reads, about 2.7 M tokens at M1's ~1,570 tok/s, one at a time)",
+   "unit": "s",
+   "predicted": {
+    "pointer": "/predictions/28/value"
+   },
+   "band": {
+    "pointer": "/predictions/28/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/m2b:M2e"
+   }
+  },
+  {
+   "id": "M2f",
+   "what": "M2 stage 0 window period (M1 53.6 ms at 16 slots with device 40.8; Z 74.6 ms at 32 slots and 40k with device 59.4: device ~ 12 + 2.0 ms a row at ~25 rows a window, idle 13-15)",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/predictions/29/value"
+   },
+   "band": {
+    "pointer": "/predictions/29/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/M2f"
+   }
+  },
+  {
+   "id": "M2b-M2f",
+   "what": "rescored against M2b (M2 rerun with the builds held off): M2 stage 0 window period (M1 53.6 ms at 16 slots with device 40.8; Z 74.6 ms at 32 slots and 40k with device 59.4: device ~ 12 + 2.0 ms a row at ~25 rows a window, idle 13-15)",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/predictions/29/value"
+   },
+   "band": {
+    "pointer": "/predictions/29/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/m2b:M2f"
+   }
+  },
+  {
+   "id": "M2g",
+   "what": "M2 stage 0 idle, ms mean a window (device clock)",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/predictions/30/value"
+   },
+   "band": {
+    "pointer": "/predictions/30/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/M2g"
+   }
+  },
+  {
+   "id": "M2b-M2g",
+   "what": "rescored against M2b (M2 rerun with the builds held off): M2 stage 0 idle, ms mean a window (device clock)",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/predictions/30/value"
+   },
+   "band": {
+    "pointer": "/predictions/30/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/m2b:M2g"
+   }
+  },
+  {
+   "id": "M2h",
+   "what": "M2 32 streams x 20 turns x 150 at ~85-93k: client completion tok/s over the wall of the turns block",
+   "unit": "tok/s",
+   "predicted": {
+    "pointer": "/predictions/31/value"
+   },
+   "band": {
+    "pointer": "/predictions/31/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/M2h"
+   }
+  },
+  {
+   "id": "M2b-M2h",
+   "what": "rescored against M2b (M2 rerun with the builds held off): M2 32 streams x 20 turns x 150 at ~85-93k: client completion tok/s over the wall of the turns block",
+   "unit": "tok/s",
+   "predicted": {
+    "pointer": "/predictions/31/value"
+   },
+   "band": {
+    "pointer": "/predictions/31/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/m2b:M2h"
+   }
+  },
+  {
+   "id": "M2i",
+   "what": "M2 per-stream tok/s, median over streams",
+   "unit": "tok/s",
+   "predicted": {
+    "pointer": "/predictions/32/value"
+   },
+   "band": {
+    "pointer": "/predictions/32/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/M2i"
+   }
+  },
+  {
+   "id": "M2b-M2i",
+   "what": "rescored against M2b (M2 rerun with the builds held off): M2 per-stream tok/s, median over streams",
+   "unit": "tok/s",
+   "predicted": {
+    "pointer": "/predictions/32/value"
+   },
+   "band": {
+    "pointer": "/predictions/32/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/m2b:M2i"
+   }
+  },
+  {
+   "id": "M2j",
+   "what": "M2 turns done without error",
+   "unit": "turns",
+   "predicted": {
+    "pointer": "/predictions/33/value"
+   },
+   "band": {
+    "pointer": "/predictions/33/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/M2j"
+   }
+  },
+  {
+   "id": "M2b-M2j",
+   "what": "rescored against M2b (M2 rerun with the builds held off): M2 turns done without error",
+   "unit": "turns",
+   "predicted": {
+    "pointer": "/predictions/33/value"
+   },
+   "band": {
+    "pointer": "/predictions/33/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/m2b:M2j"
+   }
+  },
+  {
+   "id": "M2k",
+   "what": "M2 MemAvailable minus CmaFree, lowest reading of the arm (the guard's floor is 20)",
+   "unit": "GiB",
+   "predicted": {
+    "pointer": "/predictions/34/value"
+   },
+   "band": {
+    "pointer": "/predictions/34/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/M2k"
+   }
+  },
+  {
+   "id": "M2b-M2k",
+   "what": "rescored against M2b (M2 rerun with the builds held off): M2 MemAvailable minus CmaFree, lowest reading of the arm (the guard's floor is 20)",
+   "unit": "GiB",
+   "predicted": {
+    "pointer": "/predictions/34/value"
+   },
+   "band": {
+    "pointer": "/predictions/34/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/m2b:M2k"
+   }
+  },
+  {
+   "id": "P1",
+   "what": "ARM P, 16 real pi agents (pool-qfn.py, BUDGET 45056, BOUND_S 2400) on the window's winning composition, 32 slots x 65536, all K/V in VRAM: ledger output tokens over the common wall (analyze-qfn.py ledger_output_tok_s); the earlier pool on image e96e3f0 got 107.3 over 6013 s",
+   "unit": "tok/s",
+   "predicted": {
+    "pointer": "/predictions/35/value"
+   },
+   "band": {
+    "pointer": "/predictions/35/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/P1"
+   }
+  },
+  {
+   "id": "P2",
+   "what": "P: median of the agents' reply decode medians (replies of 16+ tokens; earlier 9.77)",
+   "unit": "tok/s",
+   "predicted": {
+    "pointer": "/predictions/36/value"
+   },
+   "band": {
+    "pointer": "/predictions/36/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/P2"
+   }
+  },
+  {
+   "id": "P3",
+   "what": "P: median of the agents' TTFT medians (earlier 0.94)",
+   "unit": "s",
+   "predicted": {
+    "pointer": "/predictions/37/value"
+   },
+   "band": {
+    "pointer": "/predictions/37/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/P3"
+   }
+  },
+  {
+   "id": "P4",
+   "what": "P: failed script turns over the bound",
+   "unit": "turns",
+   "predicted": {
+    "pointer": "/predictions/38/value"
+   },
+   "band": {
+    "pointer": "/predictions/38/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/P4"
+   }
+  },
+  {
+   "id": "P5",
+   "what": "P: the engine's logged prompt-read ms over the common wall (earlier 0.257)",
+   "unit": "share",
+   "predicted": {
+    "pointer": "/predictions/39/value"
+   },
+   "band": {
+    "pointer": "/predictions/39/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/P5"
+   }
+  },
+  {
+   "id": "P6",
+   "what": "P: server generation counter over the common wall (earlier 114.5)",
+   "unit": "tok/s",
+   "predicted": {
+    "pointer": "/predictions/40/value"
+   },
+   "band": {
+    "pointer": "/predictions/40/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/P6"
+   }
+  },
+  {
+   "id": "P7",
+   "what": "P: re-reads of 8,000+ prompt tokens outside each agent's first request and its first request after a compaction",
+   "unit": "reads",
+   "predicted": {
+    "pointer": "/predictions/41/value"
+   },
+   "band": {
+    "pointer": "/predictions/41/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/P7"
+   }
+  },
+  {
+   "id": "LB0a",
+   "what": "L0b = L0 with STRATA_AUX_CPUS=25-29 (aux threads off CPU 24): client completion tok/s over the wall",
+   "unit": "tok/s",
+   "predicted": {
+    "pointer": "/predictions/42/value"
+   },
+   "band": {
+    "pointer": "/predictions/42/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/LB0a"
+   }
+  },
+  {
+   "id": "LB1r",
+   "what": "L1b / L0b client tok/s over the wall (the launcher with its threads on their own CPUs)",
+   "unit": "ratio",
+   "predicted": {
+    "pointer": "/predictions/43/value"
+   },
+   "band": {
+    "pointer": "/predictions/43/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/LB1r"
+   }
+  },
+  {
+   "id": "LB1i",
+   "what": "L1b stage 0 card idle, ms mean a window (device clock)",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/predictions/44/value"
+   },
+   "band": {
+    "pointer": "/predictions/44/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/LB1i"
+   }
+  },
+  {
+   "id": "LB1c",
+   "what": "L1b stage 0 launch_call_ns, mean ms a window",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/predictions/45/value"
+   },
+   "band": {
+    "pointer": "/predictions/45/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/LB1c"
+   }
+  },
+  {
+   "id": "LB1d",
+   "what": "L1b: run delay of the two busiest non-pump threads, % of their on-CPU time (L1: 73-88 %), median of the turns probes",
+   "unit": "%",
+   "predicted": {
+    "pointer": "/predictions/46/value"
+   },
+   "band": {
+    "pointer": "/predictions/46/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/LB1d"
+   }
+  },
+  {
+   "id": "AP0a",
+   "what": "AP0 = L0b's composition on image 09aa8f6d with STRATA_BATCH_STAGE_CPUS=25,26 and STRATA_AUX_CPUS=27-29, admit pump unset: client completion tok/s over the wall",
+   "unit": "tok/s",
+   "predicted": {
+    "pointer": "/predictions/58/value"
+   },
+   "band": {
+    "pointer": "/predictions/58/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/AP0a"
+   }
+  },
+  {
+   "id": "AP0s",
+   "what": "AP0: admit-class share of stage-0 idle (idle-split.py; L0b 0.135)",
+   "unit": "share",
+   "predicted": {
+    "pointer": "/predictions/59/value"
+   },
+   "band": {
+    "pointer": "/predictions/59/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/AP0s"
+   }
+  },
+  {
+   "id": "AP1r",
+   "what": "AP1 / AP0 client tok/s over the wall (AP1 = AP0 + STRATA_BATCH_ADMIT_PUMP_EVERY=1)",
+   "unit": "ratio",
+   "predicted": {
+    "pointer": "/predictions/60/value"
+   },
+   "band": {
+    "pointer": "/predictions/60/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/AP1r"
+   }
+  },
+  {
+   "id": "AP1s",
+   "what": "AP1: admit-class share of stage-0 idle; falsifier: not below AP0's by more than ~0.015 (run noise between Z, L0, L0b: 0.124-0.172)",
+   "unit": "share",
+   "predicted": {
+    "pointer": "/predictions/61/value"
+   },
+   "band": {
+    "pointer": "/predictions/61/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/AP1s"
+   }
+  },
+  {
+   "id": "AP1g",
+   "what": "AP1: mean stage-0 gap before a prompt-row window (L0b 14.1); falsifier: within 1 ms of AP0's",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/predictions/62/value"
+   },
+   "band": {
+    "pointer": "/predictions/62/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/AP1g"
+   }
+  },
+  {
+   "id": "AP1i",
+   "what": "AP1 stage 0 card idle, ms mean a window (L0b 13.6)",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/predictions/63/value"
+   },
+   "band": {
+    "pointer": "/predictions/63/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/AP1i"
+   }
+  },
+  {
+   "id": "APs",
+   "what": "both arms: the startup role line shows stage0 on CPU 25 and stage1 on 26",
+   "unit": "yes/no",
+   "predicted": {
+    "pointer": "/predictions/64/value"
+   },
+   "band": {
+    "pointer": "/predictions/64/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/APs"
+   }
+  }
+ ],
+ "unscored": [
+  {
+   "id": "M2c",
+   "what": "M2 GPUActive after the turns, GiB (M1 25.8 + the host copy's growth 9.7, the rest the same)",
+   "why": "M2's client aborted when the acceptance guard killed the container; the GPUActive after the turns was read after the kill, not on the loaded arm (scored for M2b as M2b-M2c)"
+  },
+  {
+   "id": "LC0a",
+   "what": "L0c = L0b on image a3fd80f9 with STRATA_BATCH_STAGE_CPUS=25,26 and STRATA_AUX_CPUS=27-29 (launcher off): client completion tok/s over the wall",
+   "why": "L0c/L1c were not run: the lead dropped them (21:15Z) for M2b, P and the idle split; image t12309-stage-cpus-a3fd80f9 was built and never loaded"
+  },
+  {
+   "id": "LC1r",
+   "what": "L1c / L0c client tok/s over the wall (the launcher with its stage owners bound to their own physical cores)",
+   "why": "L0c/L1c were not run: the lead dropped them (21:15Z) for M2b, P and the idle split; image t12309-stage-cpus-a3fd80f9 was built and never loaded"
+  },
+  {
+   "id": "LC1i",
+   "what": "L1c stage 0 card idle, ms mean a window (device clock)",
+   "why": "L0c/L1c were not run: the lead dropped them (21:15Z) for M2b, P and the idle split; image t12309-stage-cpus-a3fd80f9 was built and never loaded"
+  },
+  {
+   "id": "LCs",
+   "what": "both arms: the startup role line shows stage0 with mask 25 and stage1 with mask 26, and the turns probes show those tids on them",
+   "why": "L0c/L1c were not run: the lead dropped them (21:15Z) for M2b, P and the idle split; image t12309-stage-cpus-a3fd80f9 was built and never loaded"
+  },
+  {
+   "id": "LCw",
+   "what": "L0c warm pass: the pump's run delay, % of its on-CPU time (L0b 64.0, L1b 51.0): the stage owners were not on CPU 0, so binding them does not relieve it",
+   "why": "L0c/L1c were not run: the lead dropped them (21:15Z) for M2b, P and the idle split; image t12309-stage-cpus-a3fd80f9 was built and never loaded"
+  },
+  {
+   "id": "LCp",
+   "what": "L0c warm pass: odw3.slice cpu.pressure some avg10 (L0b 23.7, L1b 25.7)",
+   "why": "L0c/L1c were not run: the lead dropped them (21:15Z) for M2b, P and the idle split; image t12309-stage-cpus-a3fd80f9 was built and never loaded"
+  },
+  {
+   "id": "G3a",
+   "what": "G3 = L0b with --batch-groups 4 (8 slots a group; 3 does not divide 32, so the engine would turn groups off): client completion tok/s over the wall",
+   "why": "G3 never served: one engine thread at 100 % for 7.5 min before the layer loads, stopped by the start-up bound (CONFIG-SUSPECT, out/g3-fresh1/startup-stall.txt)"
+  },
+  {
+   "id": "G3i",
+   "what": "G3 stage 0 card idle, ms mean a window (device clock); falsifier: above 11 (L0b 13.6)",
+   "why": "G3 never served: one engine thread at 100 % for 7.5 min before the layer loads, stopped by the start-up bound (CONFIG-SUSPECT, out/g3-fresh1/startup-stall.txt)"
+  },
+  {
+   "id": "G3p",
+   "what": "G3 stage 0 period a window (L0b 73.6); falsifier: the period falls by no more than the idle does",
+   "why": "G3 never served: one engine thread at 100 % for 7.5 min before the layer loads, stopped by the start-up bound (CONFIG-SUSPECT, out/g3-fresh1/startup-stall.txt)"
+  },
+  {
+   "id": "G3d",
+   "what": "G3 stage 0 device ms a window (L0b 60.0 at ~16 rows a window)",
+   "why": "G3 never served: one engine thread at 100 % for 7.5 min before the layer loads, stopped by the start-up bound (CONFIG-SUSPECT, out/g3-fresh1/startup-stall.txt)"
+  },
+  {
+   "id": "G3s",
+   "what": "G3: share of stage-0 idle in gaps before prompt or admit windows (idle-split.py; L0b 0.955)",
+   "why": "G3 never served: one engine thread at 100 % for 7.5 min before the layer loads, stopped by the start-up bound (CONFIG-SUSPECT, out/g3-fresh1/startup-stall.txt)"
+  }
+ ]
+}

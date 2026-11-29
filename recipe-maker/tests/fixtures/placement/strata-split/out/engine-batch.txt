@@ -1,0 +1,4 @@
+[strata] 2026-11-16 22:30:47 engine started: /usr/lib/x86_64-linux-gnu/xestrata/engine/strata --serve --pack /x/packs/iq1_m --native /models/m-00001-of-00002.gguf --expert-cache auto --resident-experts --vram-reserve-mib 2048 --batch 16 --layer-split 25
+strata serve: KV streaming: 100.00% of 30810 block reads hit VRAM, 0.0 MiB read from RAM
+strata batch (pipelined): CPU experts per stage: 0 ms 0 ms of 52 ms
+strata batch: 300 windows, avg 15.80 rows, 44.01 ms/window = run 44.00 (GPU-reach wait 0.00 + CPU experts 0.00) + commit 0.00 + emit 0.01 + adapt wait 0.00; 359.0 rows/s over 13200 ms of wall time (admissions included)

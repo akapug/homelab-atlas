@@ -1,0 +1,5 @@
+[glm53] NVMe store /nvx/experts.bin (117 GB), RAM tier 80, CPU lane 1
+ -- nv_tier [  159.8s] nv2 engine up: 42 layers x 288, readers 16 on [18, 19, 20].., exclusive False, CPU tier True | memcg cur 82.29 peak 82.29 anon 81.94 file 0.10 GiB, host avail 90.4
+ -- nv_tier [  262.1s] nv2 post-warm: 1386 VRAM-resident, 0 RAM copies of them dropped (exclusive), RAM resident 9000, free 78 | memcg cur 82.24 peak 82.29 anon 81.94 file 0.06 GiB, host avail 90.2
+ -- expert_cache: cuda:0: 42 MoE layers (experts 0..287), 1408 slots x 9.44 MB = 13.29 GB (33.5/layer), admit <= 64 picks
+[W1116 23:15:01.297879188 CUDACachingAllocator.cpp:508] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 10616832, total: 25282478080).

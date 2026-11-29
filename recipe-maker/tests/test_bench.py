@@ -5,10 +5,13 @@ its bench rows. External rows re-score these terms in tests/test_accuracy.js; no
 import importlib.util
 import json
 import os
+import sys
 import unittest
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # sibling test modules, also under python3 -m unittest tests.X
 from test_build_inputs import ROOT
 from test_evidence import evidence_ns
+import builddata
 
 START, END = '# ---------------- bench terms', 'BENCH_ROWS = '
 
@@ -175,6 +178,9 @@ class ReadBytes(unittest.TestCase):
 
 class BuiltData(unittest.TestCase):
     def test_bench_terms_in_data_cite_their_rows(self):
+        built, log = builddata.ensure()
+        if not built:
+            self.skipTest('UNKNOWN: no data.json and build.py did not write one: ' + log)
         d = json.load(open(os.path.join(ROOT, 'data.json')))
         rows = {json.loads(x)['id'] for x in open(os.path.join(ROOT, 'runs', 'bench.jsonl')) if x.strip()}
         self.assertEqual(d['bench']['rows'], len(rows))

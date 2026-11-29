@@ -1,0 +1,32 @@
+{
+ "schema_version": 1,
+ "written_at": "2026-11-19T01:34Z",
+ "what": "The routing dump exists in the tree and answers the expert-concentration question directly. Source read of d063a212, no run.",
+ "where": "--dump-routing PATH, generate.cpp:685 (help), 2631 (parse), 5997 (open); documented in lab notes_TRACE.md",
+ "what_it_gives": {
+  "binary_rows": "int32 layer, int32 k, int32 ids[k], float weights[k] - the expert ids per layer per position, which is exactly the union and multiplicity the EP question needs",
+  "companion_index": "PATH.windows.jsonl, one line per callback: offset, bytes, layer, k, nrows, weights, window_id, group_window_id, group_id, stage_id. window_id matches the stage-local ordinal in [strata-batch-window], so the dump JOINS to the window records already analysed.",
+  "row_order": "graph token-row order, including multiple prefill rows owned by one slot - so prompt and decode rows can be split, which is the lead's job-2 requirement"
+ },
+ "what_it_answers": "Per layer per window: the distinct expert union U, the entries an expert, and sum of ceil(m/4) against U. No inference from request counts needed.",
+ "the_cost_stated_in_the_doc": "Synchronous file I/O and additional route-ID readbacks make this unsuitable for normal throughput measurements. So the dump arm measures the ROUTING, not the rate; its throughput numbers must not be used.",
+ "two_guards": [
+  "It is refused with --no-pool.",
+  "The batch path writes ZERO weights with the index labelled weights: \"unavailable\" - the zeros are not router weights, but the ids are real."
+ ],
+ "the_pipelined_coverage_question": {
+  "the_question": "Whether the pipelined batch path (--batch-groups 2, which window 14 used) writes ids for every layer or only for the layers whose buffer is mapped. The doc says pipelined batches copy each layer's IDs into the existing mapped buffer and the pool callback does not duplicate them, which reads as complete - but the arm should count the layers present in the trace against the 25 (stage 0) and 23 (stage 1) expected.",
+  "ANSWERED": {
+   "at": "2026-11-19T01:45Z, by the reviewer's source read, verified in the tree",
+   "the_answer": "Pipelined trace coverage is EVERY layer in the stage's [lb, le), not a mapped subset.",
+   "the_lines": [
+    "verify.cpp:2841-2855, batch_routes: for (int64_t l = lb_; l < le_; ++l) with ids = h_route_ + l * max_t_ * k and a sink call per layer.",
+    "verify.cpp:3527, batch_launch_rows: if (batch_route_ready_) { err = 'verify: unconsumed routing trace before next batch'; return false; } - an unconsumed trace refuses the next launch.",
+    "verify.cpp:2846-2847: 'Consume before calling out: a partial write failure must not retry or duplicate earlier layers.' - a failed write fails the run rather than producing a partial trace that looks complete."
+   ],
+   "the_layer_counts_confirmed": "From the retained manifest: 'layer split: CUDA0 loads the dense weights of layers 0-24 only' and 'CUDA1 runs layers 25-47'. So 25 callbacks on stage 0 and 23 on stage 1 per completed traversal.",
+   "what_it_means_for_the_arm": "The trace is complete by construction, so the arm's completeness check is a COUNT, not an inference - 25 and 23 layers a traversal, and the index's window_id range against the raw-window ordinals. If either is short, the trace is broken, not partial.",
+   "what_still_needs_its_own_check": "Retained-file completeness. The source guarantees the writer is offered every layer; it does not guarantee the file on disk has them all if the run was interrupted. The doc says an interrupted trace can have an unindexed binary suffix, so the arm should read the index's last offset plus bytes against the file size."
+  }
+ }
+}

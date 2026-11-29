@@ -321,6 +321,7 @@ test('serving priors: each applies only where its recipe facts hold; checkRecipe
   const big = ids(rec(64, { conditions: { engine_flags: 'layer split 25', workload: { agents: 64 } } }));
   data.priors.rows.filter(p => p.applies_when.agent_traffic && Object.keys(p.applies_when).length === 1).forEach(p => assert(big.includes(p.id), p.id));
   assert(data.priors.rows.some(p => p.applies_when.layer_split) && data.priors.rows.filter(p => p.applies_when.layer_split).every(p => big.includes(p.id)), 'a layer split gets the pipelining prior');
+  assert(data.priors.rows.some(p => p.applies_when.cards_min) && data.priors.rows.filter(p => p.applies_when.cards_min === 2).every(p => big.includes(p.id)), 'a split over two cards gets the multi-card priors');
   assert(data.priors.rows.filter(p => p.applies_when.draft).every(p => big.includes(p.id)), 'a draft head at 64 agents gets the MTP priors');
   const lone = ids(rec(1, { draft: false, conditions: { engine_flags: '--batch 1', workload: { agents: 1 } } }));
   assert.deepStrictEqual(lone, [], 'one agent, no split, no draft: no serving prior applies');

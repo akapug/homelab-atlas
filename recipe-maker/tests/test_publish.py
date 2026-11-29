@@ -20,6 +20,11 @@ sys.path.insert(0, os.path.join(ROOT, 'src'))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import ledger as L  # noqa: E402
 import heatmap as HM  # noqa: E402
+# builddata lives beside this file. `python3 -m unittest tests.test_export` from the repo root puts the ROOT on the
+# path, not tests/, so a bare `import builddata` fails there while `python3 tests/test_export.py` works. Put this file's
+# own directory on the path first, so both invocations work.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import builddata  # noqa: E402  # noqa: E402
 
 UTC = datetime.timezone.utc
 DOC = 'docs' + '/'   # planted lab-note pointers are built at run time, so this file never matches the export scan
@@ -217,6 +222,107 @@ class Ledger(unittest.TestCase):
             self.assertEqual([json.loads(x)['id'] for x in f], ['new'])
         with self.assertRaises(ValueError):   # a sealed id is still a duplicate
             RR.append(dict(real, id='old-1'), self.p)
+
+
+class LedgerInGit(unittest.TestCase):
+    """11-26: a freeze sealed 90 rows into an untracked data/predictions-ledger.0001.jsonl, and the documented commit of
+    the open file alone would have dropped them from git. A writer's pack leaves no untracked ledger file, its hint names
+    every file it touched, and the documented pathspec commit carries every row on disk."""
+
+    def setUp(self):
+        self.d = tempfile.mkdtemp(prefix='ledger-git-')
+        self.addCleanup(shutil.rmtree, self.d)
+        self.env = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_AUTHOR_NAME='t', GIT_AUTHOR_EMAIL='t@t',
+                        GIT_COMMITTER_NAME='t', GIT_COMMITTER_EMAIL='t@t')
+        os.makedirs(os.path.join(self.d, 'data'))
+        self.p = os.path.join(self.d, 'data', 'predictions-ledger.jsonl')
+        write_rows(self.p, [{'id': 'old-%d' % i, 'when': '2026-10-01T00:00Z'} for i in range(3)])
+        with open(os.path.join(self.d, '.gitignore'), 'w') as f:
+            f.write('/data/predictions-ledger.jsonl.lock\n')   # as the repo's own .gitignore
+        self.git('init', '-q')
+        self.git('add', '.gitignore', 'data/predictions-ledger.jsonl')
+        self.git('commit', '-q', '-m', 'seed')
+        keep = L.MAX_OPEN_BYTES
+        L.MAX_OPEN_BYTES = 10   # every append seals the rows older than a day
+        self.addCleanup(setattr, L, 'MAX_OPEN_BYTES', keep)
+
+    def git(self, *args):
+        p = subprocess.run(['git', '-C', self.d, *args], capture_output=True, text=True, env=self.env)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        return p.stdout
+
+    def append(self, rid):
+        import contextlib
+        import io
+        import batch_contract as B
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            B.append(self.p, {'id': rid, 'when': datetime.datetime.now(UTC).strftime('%Y-%m-%dT%H:%MZ')}, lambda old: True)
+        return err.getvalue()
+
+    def test_a_freeze_that_seals_a_segment_leaves_no_untracked_ledger_file(self):
+        with open(self.p, 'a') as f:
+            f.write(json.dumps({'id': 'sibling-row', 'when': '2026-10-01T00:00Z'}) + '\n')   # another seat, uncommitted
+        err = self.append('mine')
+        self.assertTrue(L.segments(self.p), 'the append sealed a segment')
+        untracked = self.git('ls-files', '--others', '--exclude-standard', '--', 'data')
+        self.assertEqual(untracked, '', 'a sealed segment is never an untracked file')
+        self.assertIn('data/predictions-ledger.0001.jsonl', err, 'the hint names the segment')
+        self.assertIn('git -C', err)
+        self.assertIn('sibling-row', err, 'the hint names the other writer\'s uncommitted row')
+        self.assertNotIn('old-0', err.split('ride in that commit:')[-1], 'committed rows are not foreign')
+        line = next(x for x in err.splitlines() if 'commit every file' in x).split(': ', 2)[2]
+        subprocess.run(line, shell=True, check=True, capture_output=True, env=self.env)
+        self.assertEqual(self.git('status', '--porcelain', '--', 'data'), '', 'the printed line commits every touched file')
+        self.assertEqual(self.committed_ids(), [r['id'] for r in L.rows(self.p)])
+
+    def test_the_documented_pathspec_commit_carries_every_row(self):
+        self.append('mine')
+        self.git('commit', '-q', '-m', 'ledger: freeze mine', '--', 'data/predictions-ledger*.jsonl')
+        self.assertEqual(self.committed_ids(), ['old-0', 'old-1', 'old-2', 'mine'])
+        self.assertEqual(self.git('status', '--porcelain', '--', 'data'), '')
+
+    def test_a_plain_commit_by_another_writer_does_not_sweep_the_segment(self):
+        self.append('mine')
+        self.git('commit', '-q', '--allow-empty', '-m', 'someone else')
+        self.assertEqual(self.git('show', '--name-only', '--format=', 'HEAD'), '')
+
+    def test_record_run_append_beside_a_gzip_segment(self):
+        """11-26: hint() read every ledger file at HEAD as text, and the gzip segments sealed before 10-21
+        (runs.0001.jsonl.gz ...) raised UnicodeDecodeError after record_run.append had written its row"""
+        import contextlib
+        import io
+        import record_run as RR
+        real = json.loads(next(L.lines(os.path.join(ROOT, 'runs', 'runs.jsonl'))))
+        p = os.path.join(self.d, 'runs', 'runs.jsonl')
+        os.makedirs(os.path.dirname(p))
+        with gzip.open(os.path.join(self.d, 'runs', 'runs.0001.jsonl.gz'), 'wt', encoding='utf-8') as f:
+            f.write(json.dumps(dict(real, id='gz-0', when='2026-10-01T00:00Z')) + '\n')
+        write_rows(p, [dict(real, id='old-0', when='2026-10-01T00:00Z')])
+        self.git('add', 'runs')
+        self.git('commit', '-q', '-m', 'runs with a gzip segment')
+        with open(p, 'a') as f:
+            f.write(json.dumps(dict(real, id='sibling-run', when='2026-10-01T00:00Z')) + '\n')   # another seat, uncommitted
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            RR.append(dict(real, id='mine', when=datetime.datetime.now(UTC).strftime('%Y-%m-%dT%H:%MZ')), p)
+        err = err.getvalue()
+        self.assertEqual([os.path.basename(s) for s in L.segments(p)], ['runs.0001.jsonl.gz', 'runs.0002.jsonl', 'runs.0003.jsonl'],
+                         'a 10-byte cap seals each older row alone')
+        self.assertIn('runs/runs.jsonl runs/runs.0002.jsonl runs/runs.0003.jsonl', err, 'the hint names the open file and the new segments')
+        self.assertNotIn('.gz', err, 'an untouched gzip segment is not in the commit line')
+        foreign = err.split('ride in that commit:')[-1]
+        self.assertIn('sibling-run', foreign)
+        self.assertNotIn('old-0', foreign, 'a row the pack moved out of the committed open file is not foreign')
+        self.assertNotIn('gz-0', foreign)
+        self.assertEqual([r['id'] for r in L.rows(p)], ['gz-0', 'old-0', 'sibling-run', 'mine'])
+
+    def committed_ids(self):
+        out = []
+        for name in sorted(self.git('ls-tree', '--name-only', 'HEAD', 'data/').split()):
+            body = self.git('show', 'HEAD:' + name)
+            out.append((name.count('.') == 1, [json.loads(x)['id'] for x in body.splitlines() if x.strip()]))
+        return [i for _, ids in sorted(out) for i in ids]   # segments (more dots) first, then the open file
 
 
 class FileSizes(unittest.TestCase):
@@ -437,6 +543,29 @@ class Curate(unittest.TestCase):
         with open(os.path.join(self.out, 'recipes', 'r3.json')) as f:
             self.assertEqual(json.load(f), {'id': 'r3', 'note': 'lab notes'})
 
+    def test_rename_reaches_ids_keys_and_test_code(self):
+        name = 'Pri' + 'vy'   # a private name the scan would refuse; built so this file does not carry it
+        d = os.path.join(self.d, 'renamed')
+        os.makedirs(os.path.join(d, 'tests'))
+        files = {'runs.jsonl': json.dumps({'id': 'b1-' + name.lower() + '-a0', 'measured': {name.lower() + '_ms': 1}}) + '\n',
+                 'levers.json': json.dumps({'levers': [{'after': [{'run': 'b1-' + name.lower() + '-a0'}]}]}),
+                 'tests/t.js': "row('b1-" + name.lower() + "-a0')\n", 'keep.md': 'nothing to rename\n'}
+        for rel, body in files.items():
+            with open(os.path.join(d, rel), 'w') as f:
+                f.write(body)
+        man = {'rename': [['(?i)(?<![A-Za-z0-9])' + name.lower() + '(?![A-Za-z0-9])', 'pub', 'test']]}
+        self.C.rename_copy(d, man)
+        with open(os.path.join(d, 'runs.jsonl')) as f:
+            self.assertEqual(json.loads(f.read()), {'id': 'b1-pub-a0', 'measured': {'pub_ms': 1}}, 'ids and keys are renamed too')
+        with open(os.path.join(d, 'levers.json')) as f:
+            self.assertEqual(json.load(f)['levers'][0]['after'][0]['run'], 'b1-pub-a0', 'the link to the row holds')
+        with open(os.path.join(d, 'tests', 't.js')) as f:
+            self.assertEqual(f.read(), "row('b1-pub-a0')\n", 'test code gets the same renaming')
+        with open(os.path.join(d, 'bad.json'), 'w') as f:
+            f.write('{"a": "' + name + '"}')
+        with self.assertRaises(SystemExit):
+            self.C.rename_copy(d, {'rename': [[name, '"', 'breaks the JSON']]})
+
     def test_manifest_strips_agent_names_and_ledger_prefixes(self):
         with open(os.path.join(ROOT, 'publish', 'manifest.json')) as f:
             R = self.C.rules(json.load(f), '')
@@ -630,14 +759,16 @@ class Page(unittest.TestCase):
 
     def test_page_parts_rebuild_the_data(self):
         page = os.path.join(ROOT, 'page')
-        if not os.path.exists(os.path.join(ROOT, 'data.json')) or not os.path.isdir(page):
-            self.skipTest('no build outputs (run python3 build.py)')
+        built, log = builddata.ensure()
+        if not built:
+            self.skipTest('UNKNOWN: no data.json and build.py did not write one: ' + log)
         with open(os.path.join(ROOT, 'index.html')) as f:
             html = f.read()
         self.assertLess(len(html), 8 << 10, 'index.html holds markup and script tags only')
         srcs = re.findall(r'<script src="([^"]+)"></script>', html)
         self.assertEqual(srcs[0], 'page/data.js')
-        self.assertEqual(srcs[-2:], ['src/model.js', 'src/app.js'])
+        # the code scripts come last, in build.py's PAGE_CODE order (src/paths.js joined it with the summit path tracker)
+        self.assertEqual(srcs[-3:], ['src/model.js', 'src/paths.js', 'src/app.js'])
         for s in srcs:
             self.assertTrue(os.path.exists(os.path.join(ROOT, s)), s)
             self.assertLessEqual(os.path.getsize(os.path.join(ROOT, s)), L.GIT_FILE_LIMIT, s)

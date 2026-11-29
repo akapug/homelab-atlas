@@ -1,0 +1,99 @@
+{
+ "schema_version": 1,
+ "frozen_at": "2026-11-19T03:45Z",
+ "frozen_before": "any one-card replica pool runs. The lead ordered the forecast at 03:41Z; no device run is booked.",
+ "asked_by": "an agent: freeze a forecast file for a one-card real-agent pool on the RTX 6000 and on the 3090 Ti at 8 and 16 slots x 65,536 (rows a second, server tok/s, tok/s a stream, VRAM for weights plus K/V) from rtx6000-ubench.txt, the 3090 Ti reference dir and the window fits.",
+ "the_basis": {
+  "stage_times": "xstack-3090ti-reference-2026-11-18/compose.md, the Stage-0 window (25 layers) table, MEASURED, random routing",
+  "b70_pool": "window 15: 208.4 decode rows/s against 161.8 server tok/s at 32 x 65,536, resident FP16, MEASURED",
+  "the_scaling": "a one-card pool runs all 48 layers, so the 25-layer stage time scales by 48/25 = 1.92",
+  "kv_bytes_a_token": "7680, CALCULATED from the geometry QSA layer count, kv_heads and head dim, int8"
+ },
+ "the_table": [
+  {
+   "card": "rtx6000",
+   "slots": 8,
+   "rows_a_window": 16,
+   "rows_s": 141.0,
+   "server_hi": 109.5,
+   "server_lo": 57.8,
+   "stream_lo": 7.23,
+   "kv_gib": 3.8,
+   "fits": true
+  },
+  {
+   "card": "rtx6000",
+   "slots": 16,
+   "rows_a_window": 16,
+   "rows_s": 141.0,
+   "server_hi": 109.5,
+   "server_lo": 57.8,
+   "stream_lo": 3.61,
+   "kv_gib": 7.5,
+   "fits": true
+  },
+  {
+   "card": "3090ti",
+   "slots": 8,
+   "rows_a_window": 16,
+   "rows_s": 235.4,
+   "server_hi": 182.8,
+   "server_lo": 96.5,
+   "stream_lo": 12.06,
+   "kv_gib": 3.8,
+   "fits": true
+  },
+  {
+   "card": "3090ti",
+   "slots": 16,
+   "rows_a_window": 16,
+   "rows_s": 235.4,
+   "server_hi": 182.8,
+   "server_lo": 96.5,
+   "stream_lo": 6.03,
+   "kv_gib": 7.5,
+   "fits": false
+  }
+ ],
+ "the_vram_constraint": "The 3090 Ti at 16 slots does NOT fit: 20 GB of weights plus 7.5 GiB of K/V is 27.5 GB against 24 GB. So the 3090 Ti can carry 8 slots and not 16.",
+ "the_ratio_disagreement": "The lead 3090 Ti figure (60 ms -> 267 rows/s -> 110 server tok/s) implies server = 0.41 x rows. The B70 own measured pool is 0.776 x rows. The table carries both ends rather than picking.",
+ "the_replica_sum_for_32_agents": {
+  "at_the_b70_ratio": 457.0,
+  "at_the_lead_ratio": 319.1,
+  "the_reading": "The design lands at 319-457, and the low end is ONE TOKEN UNDER 320. It is the only design on the table that reaches 320, and it reaches it at the conservative end by a margin of one token - AT the target, not above it."
+ },
+ "what_would_move_it": "The 3090 Ti at 16 slots would add about 90 tok/s at the low end, but it does not fit. A 48 GB card at 16 slots fits and adds nothing over 8 slots in this model, because the rows a second is set by the window time and not the slot count - the extra slots only raise the per-stream rate.",
+ "the_falsifier_i_cannot_settle": "Whether the CUDA route can serve end to end with real weights and the pool scheduler. The stage times used are kernel micro-benchmarks on synthetic weights, not a served pool. If the CUDA route cannot serve, the whole replica design is a build larger than the range-replay harness and the forecast is moot.",
+ "the_vram_correction": {
+  "at": "2026-11-19T03:49Z, by the lead's correction, verified in inventory/nodes.toml",
+  "the_correction": "droopy's Quadro RTX 6000 is gpu_vram_gb = 24, not 48, and it carries a 5 GiB embedding tenant, so the usable VRAM is 19 GB.",
+  "where_my_20_gb_came_from": "It was the geometry file's total rounded. That file is the UNPRUNED model at its stored formats - 46.3 GB over 48 layers - and I took a remembered 'about 20 GB' instead of reading the served model's own footprint. The error is that I used a number I did not derive.",
+  "the_real_footprint": "From the engine's own startup line (window 14 a-fresh1): 'expert cache 6400 slots, 11.54 GiB of VRAM' on card 1 and 'expert cache 5991 slots (12.13 GiB)' on card 2. So the EXPERT CACHE ALONE is 23.67 GiB, before the dense weights, the head, the draft layer (835 MiB) and the K/V.",
+  "the_table_now": "All four rows read fits = NO. No full replica fits a 24 GB card.",
+  "what_that_means": "The design closes on VRAM. The 319-457 sum is a forecast for a card this fleet does not have. It is kept because it bounds what a 48 GB card would give and because the lead asked for the number before the constraint was known - but it is not a design we can run.",
+  "what_survives": "Only a SPLIT replica - the model's layers divided across two cards, which is what the B70 pair already does. That is not a replica, it is the existing pool with a different card. So the honest answer to the design hypothesis is: (a) replica pools behind a router DOES NOT FIT, (b) a prompt-reader replica that ships slot state is the only form that could, and (c) is the fallback."
+ },
+ "both_replica_options_are_now_closed": {
+  "at": "2026-11-19T03:53Z, by the reviewer's source read, verified in the tree",
+  "a_replica_pools_behind_a_router": {
+   "closed_by": "VRAM. The served model's expert cache alone is 23.67 GiB and both cards are 24 GB.",
+   "but_not_on_capability": "Codex: full strata + real WeightTable loading + single-device --serve/--batch already exist, and device.cpp:60-64 admits CUDA. The 3090 Ti reference did not build or qualify that executable, so end-to-end CUDA real-weight qualification is UNKNOWN, not absent. That is a better answer than my 'cannot serve'."
+  },
+  "b_prompt_reader_replica_shipping_slot_state": {
+   "closed_by": "the checkpoint path's own refusals. generate.cpp:11109-11132 refuses --batch ('session files do not support --batch (parallel requests)'), refuses --layer-split, and requires --mtp and --prompt-cache > 0. So SAVE/RESTORE serve the main session between requests and cannot hand a live pool slot to another process."
+  },
+  "the_nuance_that_matters_for_future_claims": "Current non-HIP builds stamp the legacy backend string 'cuda' even on Level Zero (generate.cpp:7833-7837, the #if is STRATA_USE_HIP). So a session file's backend field does NOT prove B70/NVIDIA interoperability, and any future cross-card claim resting on it is unsound.",
+  "the_answer_to_the_design_hypothesis": "(c) the fallback, now closed by two independent constraints rather than one."
+ },
+ "the_kv_correction": {
+  "at": "2026-11-19T04:15Z, verified against the reviewer's artifact a build-farm job/state-bytes.json",
+  "the_reconciliation": "11,328 bytes a token x 65,536 + 118,063,152 bytes of fixed live state = 860,461,104 bytes a slot, which is the reviewer's one_live_slot_bytes_before_ids exactly. x 8 slots = 6.410934805870056 GiB, his figure exactly. My arithmetic gave 860,454,960, 6,144 bytes short - a small per-slot index term (4 x 1,536) I omitted.",
+  "my_two_errors": [
+   "I omitted the POOLED INDEXER entirely. My formula was QSA layers x 2 x kv_heads x head_dim and nothing else.",
+   "I assumed K and V both at 8 bits. The served form is K8V4 - K at 8 bits, V at 4 - so my '2x' was wrong in the other direction.",
+   "And a third: I treated the fixed live state as once, not PER SLOT."
+  ],
+  "what_it_does_to_the_table": "The K/V column goes from 3.8 to 6.4 GiB at 8 slots and from 7.5 to 12.8 at 16. So the 3090 Ti at 8 slots is 20 + 6.4 = 26.4 GB against 24, and the RTX 6000 is 20 + 6.4 + 5 = 31.4 against 24. Both were already NO on the expert cache alone; the K/V error makes the margin worse by 2.6 GiB, not different in kind.",
+  "what_i_am_not_claiming": "That the 20 GB of weights is right. That number is still the one I could not derive, and the reviewer's artifact explicitly excludes weights. So the table's 'fits' column rests on a weights figure I have not verified, and the honest statement is: the expert cache alone (23.67 GiB) already exceeds a 24 GB card, so the conclusion holds without the weights figure at all."
+ }
+}

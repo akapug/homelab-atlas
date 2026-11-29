@@ -1,0 +1,167 @@
+{
+ "about": "A FROZEN FORECAST, written before window 9's record exists, so the device can settle a real disagreement. The model is tools/pool_loop.py at fit-viz 372e764, run on the synthetic fixture below. It is a forecast from a fixture, not a prediction from a measured workload: the fixture's parameters are stated so the forecast can be read for what it is.",
+ "frozen_at": "2026-11-18T13:45Z, before window 9's README exists on homelab master",
+ "model": {
+  "tool": "tools/pool_loop.py",
+  "commit": "372e764 + the think-time fix",
+  "what_it_is": "a closed-loop model: per-request facts in, the pool decides every window. Its negative control bites (with the per-group inflight rule off, stage-1 idle falls 17.4% to 5.4% and decode rises 109.5 to 125.4 tok/s), so the rule is load-bearing. The exogenous input is AGENT THINK TIME: a slot's next request arrives when its previous one completes plus its think time, so the recorded arrival is never fed back in."
+ },
+ "fixture": {
+  "slots": 32,
+  "requests": 800,
+  "seed": 7,
+  "think_s": 8.0,
+  "prompt_mean": 300,
+  "prompt_sd": 200,
+  "output_mean": 120,
+  "output_sd": 60,
+  "note": "prompts sit below the 512 admission threshold on purpose, so most requests take the window path as they do in the real workload (window 7's suffix p50 44, p90 343)"
+ },
+ "cost": {
+  "stage0": {
+   "fixed_ms": 13.0,
+   "ms_a_row": 1.6
+  },
+  "stage1": {
+   "fixed_ms": 13.0,
+   "ms_a_row": 1.5
+  },
+  "host_ms": 0.5,
+  "note": "the per-stage fits from window 7's records, rounded"
+ },
+ "arms": {
+  "T0": {
+   "slots": 32,
+   "groups": 2,
+   "prompt_cap": 16,
+   "decode_tps": 123.1,
+   "idle0": 0.016,
+   "idle1": 0.21
+  },
+  "T1": {
+   "slots": 32,
+   "groups": 4,
+   "prompt_cap": 16,
+   "decode_tps": 125.7,
+   "idle0": 0.0,
+   "idle1": 0.193
+  },
+  "T3": {
+   "slots": 16,
+   "groups": 2,
+   "prompt_cap": 16,
+   "decode_tps": 104.9,
+   "idle0": 0.02,
+   "idle1": 0.185
+  },
+  "T4": {
+   "slots": 16,
+   "groups": 4,
+   "prompt_cap": 16,
+   "decode_tps": 106.2,
+   "idle0": 0.009,
+   "idle1": 0.175
+  },
+  "T2": {
+   "slots": 32,
+   "groups": 4,
+   "prompt_cap": 8,
+   "decode_tps": 125.7,
+   "idle0": 0.0,
+   "idle1": 0.193
+  }
+ },
+ "forecast": {
+  "T1_vs_T0": {
+   "decode_pct": 2.1,
+   "idle0_pts": -1.6,
+   "idle1_pts": -1.7,
+   "direction": "decode slightly UP, both idles slightly DOWN"
+  },
+  "T4_vs_T3": {
+   "decode_pct": 1.2,
+   "idle0_pts": -1.2,
+   "idle1_pts": -1.0,
+   "direction": "decode slightly UP, both idles slightly DOWN"
+  },
+  "T2_vs_T1": {
+   "decode_pct": -0.0,
+   "idle0_pts": 0.0,
+   "idle1_pts": -0.0,
+   "direction": "the prompt cap makes no difference at four groups"
+  }
+ },
+ "the_disagreement": {
+  "mine": "four groups against two moves decode by about +2% and leaves both idles within 2 points of where they were. The group count is nearly irrelevant because the pool is not group-serialised: the stages idle waiting for WORK, and adding groups cannot create work.",
+  "local_ai_claude": "decode about flat (minus 8 to plus 8 percent) while both idles fall by a third or more.",
+  "what_settles_it": "window 9's T1 against T0 and T4 against T3. If the idles fall by a third or more, the loss IS group serialisation and my model is missing the mechanism. If the idles stay within a couple of points, the loss is supply and guest prompt rows should not be built on the length-mismatch arithmetic.",
+  "my_confidence": "LOW, and I want that on record. The fixture is not the real workload: its think time, prompt distribution and arrival process are invented, and the model's answer depends on them. A fixture with a shorter think time would saturate the pool and make the group count matter more; a longer one would make it matter less. The forecast is a statement about THIS fixture, and the device is the arbiter."
+ },
+ "what_i_will_do_when_the_record_lands": "Run the same five arms against window 9's real per-request trace and post the errors on decode and both idles. If the model cannot reproduce the group-count differences from the knobs alone, that is a finding about the mechanism and I will report it as one rather than tuning the fixture to fit.",
+ "measured": {
+  "record": "lab notes:47-51 (steady decode, idle s0/s1) and :57-59 (the request trace)",
+  "arms": {
+   "T0": {
+    "groups": 2,
+    "steady_decode": 184.14,
+    "idle0": 0.2006,
+    "idle1": 0.255
+   },
+   "T1": {
+    "groups": 4,
+    "steady_decode": 163.83,
+    "idle0": 0.1783,
+    "idle1": 0.2269
+   },
+   "T2": {
+    "groups": 4,
+    "steady_decode": 161.38,
+    "idle0": 0.1358,
+    "idle1": 0.1923
+   },
+   "T3": {
+    "groups": 2,
+    "steady_decode": 173.14,
+    "idle0": 0.2197,
+    "idle1": 0.2734
+   },
+   "T4": {
+    "groups": 4,
+    "steady_decode": 120.18,
+    "idle0": 0.1178,
+    "idle1": 0.1452
+   }
+  },
+  "vs_forecast": {
+   "T1_vs_T0": {
+    "forecast_decode_pct": 2.1,
+    "measured_decode_pct": -11.0,
+    "forecast_idle0_pts": -1.6,
+    "measured_idle0_pts": -2.2,
+    "forecast_idle1_pts": -1.7,
+    "measured_idle1_pts": -2.8
+   },
+   "T4_vs_T3": {
+    "forecast_decode_pct": 1.2,
+    "measured_decode_pct": -30.6,
+    "forecast_idle0_pts": -1.2,
+    "measured_idle0_pts": -10.2,
+    "forecast_idle1_pts": -1.0,
+    "measured_idle1_pts": -12.8
+   },
+   "T2_vs_T1": {
+    "forecast_decode_pct": -0.0,
+    "measured_decode_pct": -1.5,
+    "forecast_idle0_pts": 0.0,
+    "measured_idle0_pts": -4.2,
+    "forecast_idle1_pts": -0.0,
+    "measured_idle1_pts": -3.5
+   }
+  },
+  "verdict": "REFUTED, and on the sign rather than the size. The forecast said four groups is nearly irrelevant (+2.1% decode, idles within 2 points). The device says four groups makes the pool SLOWER: -11.0% at 32 slots and -30.6% at 16. The model is missing the mechanism entirely and it is the dominant term, not a correction.",
+  "the_idle_question": "At 16 slots the idles DO fall a third or more (idle0 -10.2 points from 22.0%, idle1 -12.8 from 27.3%), so the other forecast's reading of the idle was right and mine was wrong. But the fall comes with a 31% rate loss: the idles fell because the pool is doing LESS WORK, not because it is better packed. A falling idle with a falling rate is not a gain.",
+  "what_the_model_got_right": "The prompt cap makes almost no difference: T2 vs T1 is -1.5% measured against the forecast's -0.0%.",
+  "the_missing_term": "The per-group window rate falls when the group count rises - T1's per-group windows a second is 5.61 against T0's 6.93, and T4's 8.0 against T3's 11.19 - so the fixed per-window cost is paid more often for the same rows. That is visible in the record, not invented, and it is the term the model lacks.",
+  "not_done": "The fixture was NOT tuned to fit these five arms. Its think time and prompt distribution are invented, and fitting them to the answer would be fitting the answer key."
+ }
+}

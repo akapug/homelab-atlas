@@ -49,7 +49,7 @@ CLASSES = [
     ('mtp', r'^mtp\.|nextn|(^|\.)mtp_'),
     ('shared_expert', r'shared_expert(?!_gate)|shexp(?!.*gate_inp)'),
     ('router', r'shared_expert_gate|ffn_gate_inp|gate_inp_shexp|exp_probs_b|ffn_exps_part|(mlp|ffn)\.gate\.(weight|bias|e_score)|(mlp|ffn)\.gate\.bias'),
-    ('expert_gate_up', r'experts\.gate_up_proj'),
+    ('expert_gate_up', r'experts\.gate_up_proj|ffn_gate_up_exps'),
     ('expert_gate', r'ffn_gate_exps|experts\.(\d+\.)?(w1|gate_proj)'),
     ('expert_up', r'ffn_up_exps|experts\.(\d+\.)?(w3|up_proj)'),
     ('expert_down', r'ffn_down_exps|experts\.(\d+\.)?(w2|down_proj)'),
@@ -65,7 +65,13 @@ CLASSES = [
     ('norm', r'norm'),
 ]
 _CRE = [(c, re.compile(p)) for c, p in CLASSES]
-LOOKUP = ('engram_table', 'ngram_table', 'embedding')  # a few rows read per token: on file or the slowest tier
+# A LOOKUP class is read a few rows a token, never whole, so it never rides with the dense part (the roofline's bytes read
+# every token) and the planner may place it on a slow tier. The token embedding is one: decode reads one row of it a
+# token (harvest prices it as "token embedding (lookup, a row a token)"; the hand dense of V4.1, 8.33 GiB, leaves it out).
+# FIX (c): the sparsely indexed TABLES (Hy4-flash's engram tables are 59 GiB and read about 6 KB a token) also carry
+# lookup_bytes_read_per_token as their own field; the embedding's row a token is priced by its consumers.
+TABLES = ('engram_table', 'ngram_table', 'ple')
+LOOKUP = TABLES + ('embedding',)  # a few rows read per token: on file or the slowest tier
 EXPERT = ('expert_gate', 'expert_up', 'expert_down', 'expert_gate_up')
 NOT_DENSE = EXPERT + LOOKUP + ('mtp', 'vision')      # everything else rides with the dense part (GPU first)
 
@@ -207,6 +213,27 @@ def summarise(rows, shape, src):
     moe = sorted(layers_exp)
     dense_layers = sorted(set(range(main_layers or 0)) - set(moe)) if main_layers else []
     H, F = shape.get('hidden'), shape.get('expert_ff')
+    # FIX (a): the expert's WIDTH is not the model's hidden size. A model can have experts 1536 wide inside a 3072
+    # model (Hy4-flash does), and assuming F == H doubles the per-expert parameter count. Read the width from the
+    # expert tensors' own dims when the rows carry them; fall back to the header's expert_ff only when they do not.
+    F_expert, F_src = F, 'header expert_ff'
+    if shape.get('gguf'):
+        widths = []
+        for name, dims, typ, b, *_ in rows:
+            if classify(name, layer_of(name), mtp_from, linear) in EXPERT and dims:
+                # a gate/up tensor is [width, hidden] or [hidden, width]; the expert width is the dim that is not
+                # the hidden size, and for a down tensor it is the dim that IS the width. Take the dim that differs
+                # from H when there is one, else the smaller.
+                # E is a dim of a stacked [.., .., E] tensor, never a width, and a fused gate_up tensor is 2 x width
+                # (Inkling 2 Mini: [2304, 2304, 128], so no dim differs from H). Counting E tied the 24:24 vote and the
+                # file's tensor order chose P (ccore's F16 3D-Coder read width 128, its Q4_K_M 1152)
+                dd = [d for d in dims if d != shape.get('E')] or list(dims)
+                cand = [d for d in dd if H and d != H]
+                w = cand[0] if cand else min(dd)
+                widths.append(w // 2 if 'gate_up' in name else w)
+        if widths:
+            F_expert = max(set(widths), key=widths.count)   # the modal width, so one odd tensor cannot move it
+            F_src = 'expert tensor dims (%d tensors, modal width %d)' % (len(widths), F_expert)
     out = {'name': shape.get('name')}
     if moe:
         out['L'] = len(moe)
@@ -215,12 +242,27 @@ def summarise(rows, shape, src):
         out['E'] = shape['E']
     if shape.get('k'):
         out['k'] = shape['k']
-    if H and F:
-        out['P'] = 3 * H * F
-        out['P_src'] = '%s: 3 x hidden %d x expert_ff %d' % (src, H, F)
+    if H and F_expert:
+        out['P'] = 3 * H * F_expert
+        out['P_src'] = '%s: 3 x hidden %d x expert width %d (%s)' % (src, H, F_expert, F_src)
     if shape.get('gguf'):
         names = sorted({re.sub(r'^blk\.\d+\.', 'blk.{L}.', r[0]) for r in rows if classify(r[0], layer_of(r[0]), mtp_from, linear) in EXPERT})
         out['tensor_names'] = names
+    # FIX (c): the lookup tables' bytes READ a token, as its own field. A table's on-disk size says nothing about what
+    # a token costs to read from it; the planner needs the read, not the size. Measured where the source gives a row
+    # width and a rows-read count; UNKNOWN otherwise, never assumed.
+    lookup_bytes = sum(sum(d.values()) for c, d in by_class.items() if c in TABLES)
+    if lookup_bytes:
+        rows_read = shape.get('lookup_rows_per_token')
+        row_bytes = shape.get('lookup_row_bytes')
+        if rows_read and row_bytes:
+            out['lookup_bytes_read_per_token'] = n(rows_read * row_bytes, R,
+                '%s: %d rows a token x %d B a row' % (src, rows_read, row_bytes))
+        else:
+            out['lookup_bytes_read_per_token'] = n(None, U,
+                '%s: the table is %.3f GiB on disk but the source gives no row width or rows-read count, so the bytes '
+                'a token reads are unknown' % (src, lookup_bytes / GiB))
+        out['lookup_bytes_on_disk'] = n(lookup_bytes, R, '%s: sum of the lookup-class tensors' % src)
     out['arch'] = n(shape.get('arch'), R, src)
     for k in ('hidden', 'expert_ff', 'n_shared'):
         out[k] = n(shape.get(k), R, src) if shape.get(k) is not None else n(None, U, '%s: not in the header/config' % k)
@@ -246,26 +288,53 @@ def summarise(rows, shape, src):
     return out
 
 
-def kv_estimate(layers_attn, n_kv, head_dim, v_dim=None, kv_lora=None, rope=None, mods=None, src=''):
-    """f16 KV cache bytes per token; standard GQA or MLA. Modifiers (compression, windows) -> ESTIMATE or UNKNOWN."""
-    if kv_lora:
-        b = layers_attn * (kv_lora + (rope or 0)) * 2
-        how = '%d layers x (kv_lora_rank %d + rope %d) x 2 B (MLA latent, f16)' % (layers_attn, kv_lora, rope or 0)
-    elif isinstance(n_kv, list):
-        # per-layer KV head counts (hybrid conv/attention GGUFs, e.g. LFM): layers with 0 heads hold no KV
+def kv_estimate(layers_attn, n_kv, head_dim, v_dim=None, kv_lora=None, rope=None, mods=None, src='',
+                sliding_layers=0, sliding_window=None):
+    """f16 KV cache bytes per token; standard GQA or MLA. Modifiers (compression, windows) -> ESTIMATE or UNKNOWN.
+
+    The tagged value's v is the bytes that GROW with context, one number a token, as every caller scales it (v x ctx).
+    FIX (b): a layer with a SLIDING WINDOW holds a FIXED cache (window x per-layer bytes), not one that grows: Hy4-flash
+    has 12 global-attention layers of 42, so counting all 42 overstated its KV 3.5x. The tagged value also carries
+      fixed            bytes held whatever the context (the sliding-window layers, window x per-layer bytes)
+      global_layers    the layers that grow with context; sliding_layers the ones that hold a window
+    so bytes at context C = v x C + fixed.
+    """
+    scalar = lambda x: x is None or (type(x) is int and x >= 0)
+    valid_heads = all(type(x) is int and x >= 0 for x in n_kv) if isinstance(n_kv, list) else scalar(n_kv)
+    if type(layers_attn) is not int or layers_attn < 0 or not valid_heads or not all(
+            scalar(x) for x in (head_dim, v_dim, kv_lora, rope)):
+        return n(None, U, 'KV shape is not non-negative integer metadata; re-read the source header (older dumps may compact per-layer arrays)')
+    if sliding_layers and not sliding_window:
+        return n(None, U, 'sliding_layers given without sliding_window: the fixed cache size is unknown')
+    if sliding_layers and sliding_layers > layers_attn:
+        return n(None, U, 'sliding_layers %d exceeds the %d attention layers' % (sliding_layers, layers_attn))
+    sliding_layers = sliding_layers or 0
+    if isinstance(n_kv, list) and not kv_lora:
+        # per-layer KV head counts (hybrid conv/attention GGUFs, e.g. LFM): the array IS the layers, those with 0 heads
+        # hold no KV, so its sum already counts every attention layer (never multiply it by the layer count again)
         heads = [x for x in n_kv if x]
         if not heads or not head_dim:
             return n(None, U, 'no KV head shape in the source')
-        b = sum(heads) * (head_dim + (v_dim or head_dim)) * 2
+        if sliding_layers:
+            return n(None, U, 'per-layer KV head counts with %d sliding-window layers: which layers slide is not in the source' % sliding_layers)
+        per_token, fixed, global_layers = sum(heads) * (head_dim + (v_dim or head_dim)) * 2, 0, len(heads)
         how = '%d attention layers (per-layer KV heads, %d total) x (K %d + V %d) x 2 B (f16)' % (len(heads), sum(heads), head_dim, v_dim or head_dim)
-    elif n_kv and head_dim:
-        b = layers_attn * n_kv * (head_dim + (v_dim or head_dim)) * 2
-        how = '%d attention layers x %d KV heads x (K %d + V %d) x 2 B (f16)' % (layers_attn, n_kv, head_dim, v_dim or head_dim)
     else:
-        return n(None, U, 'no KV head shape in the source')
-    if mods:
-        return n(b, E, how + '; NOT applied: ' + mods + ' (the engine may store less)')
-    return n(b, R, how + ' (' + src + ')')
+        if kv_lora:
+            per_layer = (kv_lora + (rope or 0)) * 2
+            each = '(kv_lora_rank %d + rope %d) x 2 B (MLA latent, f16)' % (kv_lora, rope or 0)
+        elif n_kv and head_dim:
+            per_layer = n_kv * (head_dim + (v_dim or head_dim)) * 2
+            each = '%d KV heads x (K %d + V %d) x 2 B (f16)' % (n_kv, head_dim, v_dim or head_dim)
+        else:
+            return n(None, U, 'no KV head shape in the source')
+        global_layers = layers_attn - sliding_layers
+        per_token, fixed = global_layers * per_layer, sliding_layers * per_layer * (sliding_window or 0)
+        how = ('%d global layers x %s (grows with context) + %d sliding-window layers x %s x window %d (fixed)'
+               % (global_layers, each, sliding_layers, each, sliding_window) if sliding_layers else '%d attention layers x %s' % (layers_attn, each))
+    out = n(per_token, E, how + '; NOT applied: ' + mods + ' (the engine may store less)') if mods else n(per_token, R, how + ' (' + src + ')')
+    out.update(fixed=fixed, global_layers=global_layers, sliding_layers=sliding_layers)
+    return out
 
 
 def from_gguf(hdr, src):

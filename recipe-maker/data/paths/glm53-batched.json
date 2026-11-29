@@ -57,7 +57,13 @@
      "host experts on another box over IB (the d3 line)",
      "unpinned or smaller host expert sets (mixed quant)"
     ]
-   }
+   },
+   "notes": [
+    "Hy4-flash lead (owner 11-20 19:10Z): github.com/alesha-pro/project-maya hy4-flash, a Strata-lineage engine runs a 220B MoE (16 active of 512) at 37-54 tok/s on ONE RTX 3090 (70-104 on two) by keeping hot experts in VRAM and COMPUTING cold experts on CPU threads in RAM (host mailbox, same layer), with a VRAM set that follows generated-token routing (swap every 8 steps). This wall is our method (pin all experts GPU-visible / stream over PCIe), not the hardware: BLOCKED-BY-METHOD, new variant = CPU-lane hybrid; source read in the flash meld before any verdict.",
+    "Hy4-flash repro MEASURED 2026-11-20 (lab notes): maya-hy4f (alesha-pro/project-maya hy4-flash cbe0a1fe) with the makers' hy4f-1gpu-iq2-nvme config on snoopy's ONE RTX 3090 Ti + 2-ch DDR5 (37-41 GB/s read): as shipped (40 CPU-lane threads on 32 hardware threads) decode 19-22 tok/s vs their 54-68; HY4F_CPU_THREADS=16 (one per core) 38-48 tok/s, prefill 64k at 1,430-1,485 tok/s, 45.8 GiB anon+pinned RAM, VRAM hit 0.66. The CPU-lane hybrid reproduces on our hardware class; binding = lane thread count vs cores, then DRAM bandwidth. Next for this path: the same scheme for DS4.1 / GLM-5.3 Flash (upstream mw00/project-maya ships both; attested row: DS4.1 Maya-XS 44.1 tok/s on RTX 4090 + 9950X3D + 192 GB DDR5). odie: Maya has no SYCL backend, so this node needs the CPU lane (per-layer host mailbox + 8-step adapt swap) ported into XeStrata; the repro says the port is worth it.",
+    "GLM-5.3 on upstream Maya MEASURED 2026-11-21 (homelab results glm53-maya-snoopy-2026-11-21, 8580145c34): snoopy 3090 Ti, UD-IQ2_XXS pack 18-22 tok/s one agent (22 after Maya's calibration, +12-14 %), screen passes; Maya's own Maya-XS pack 29-30 tok/s but FAILS the planted-defect screen (3/5, 1 invented: it deliberates past the 8,192 thinking budget into the visible answer). Static mixed bits (hot UD, cold at Maya-XS quality) FAIL 0/5 (glm53-mixedbits-gate-2026-11-21, d01173d345): the pinned hot set carries only ~21 % of routed picks, so ~79 % of experts run at low bits. Open arm: answer-control settings on Maya-XS (lane glm53-mayaxs-answer-control-2026-11-21).",
+    "XeStrata CPU-lane port on odie (one B70 + odie's CPU): one-layer protocol P48 passes (0 bit mismatches, 2.6M rows, all 3 GLM expert pairs; Zen IQ1_S kernel 15x and Xe IQ3_XXS down kernel by another agent). First full-model smokes HUNG; cause found 11-21: weights mmapped from /mnt/bulk, a ROTATIONAL HDD, so each cold-expert miss was a random page fault (main thread R/D, ~1 core). From NVMe (/mnt/models-cache) it runs end to end: 256 tokens at 2.04 tok/s decode while the VRAM cache was still filling (1,549 of 3,311 slots, every fill a swap), CPU quota 23 cores. Steady-state measurement next; forecast 23.5-26.4 tok/s."
+   ]
   },
   {
    "id": "A0",
@@ -484,6 +490,204 @@
     "state": "open",
     "why": "the only layout predicted to meet 15-20+ each at 4-8 agents; needs RDMA and the trunk card's 9 GB read cut; quality: pure UD-IQ2_XXS missed the agent screen (3/5 planted, every miss out of the 32k budget while second-guessing) while EXL3 3.05 bpw answered both misses, so d3 now means d3-mixed (hot experts at IQ3_XXS, 108-111 GB) pending its KL and re-screen (lab notes)"
    }
+  },
+  {
+   "id": "odie-cpulane",
+   "label": "one B70 + odie's host CPU lane: the reviewer's XeStrata GLM CPU-lane snapshot (ELF f82c9ef0), 23 CPU workers under a 24-CPU quota, the controlled pair (11-23)",
+   "parents": [
+    "odie-sycl"
+   ],
+   "box": "odie",
+   "levers": [
+    "engine-xestrata",
+    "cpu-lane-hybrid"
+   ],
+   "recipe": "none: ungraded smoke arms (no quality gate), the native argv frozen in the results dir",
+   "results": "lab notes",
+   "points": [
+    {
+     "agents": 1,
+     "per_agent": {
+      "v": [
+       5.37,
+       7.67
+      ],
+      "tag": "MEASURED",
+      "src": "lab notes:49"
+     },
+     "aggregate": {
+      "v": [
+       5.37,
+       7.67
+      ],
+      "tag": "MEASURED",
+      "src": "lab notes:49"
+     },
+     "ttft_s": {
+      "v": null,
+      "tag": "UNKNOWN",
+      "src": "not measured"
+     }
+    }
+   ],
+   "verdict": {
+    "state": "parked",
+    "why": "PARKED by the owner 2026-11-24 ~04:29Z (lab notes): the GLM expert's read is no 10x path on this lane, a ceiling of ~3-4x. Measured before the park: 7.67 and 5.37 tok/s in the controlled pair (11-23); v2 witness free, schedule ~9.5 ms a dispatch under load; v3 quiet host 7.07, the pool only 1.4-1.6 ms of a 6-12 ms dispatch; v4 ms_jobs 99.9 % of the outside-pool cost, page-cache bound (2.97 with 44 GiB of the 95.6 GiB GGUF cached). Neither the 14 nor the 18 tok/s bar.",
+    "binding": {
+     "what": "CPU expert dispatch is 76-82 % of a token (18.58 dispatches at 5.3-8.2 ms); a flat 31-34 ms outside it; the 1.43x drift between identical arms is all dispatch and tracks host contention",
+     "tag": "MEASURED"
+    },
+    "untried": [
+     "the same pair under an exclusive cpuset or a fab maint window (the uncontended dispatch floor)",
+     "fewer dispatches a token (14 tok/s needs ~2.2 ms a dispatch at 18.58 a token)",
+     "the reviewer's Cut #1 (source bc8a1b7d: compute from the mapping without the residency check and pread copy), written, never run"
+    ],
+    "parked": {
+     "by": "owner",
+     "when": "2026-11-24T04:29Z",
+     "src": "lab notes",
+     "resume": "an owner word only; no runs on this node until then"
+    }
+   },
+   "notes": [
+    "Evidence of the park (homelab): b70-rig/bench/results/glm53-cpulane-witness-v2-2026-11-24 (c461dd71db), glm53-cpulane-witness-v3-2026-11-24 (a6a7e185f8), glm53-cpulane-dispatch-timing-2026-11-24 (3349d2a050); the expert's ceiling ~3-4x on lab notes."
+   ]
+  },
+  {
+   "id": "glmmaya-snoopy",
+   "label": "snoopy dedicated: RTX 3090 Ti + 16-thread Zen 5 CPU lane, upstream Maya 1.1.70 GLM engine, Maya-XS (1.73 bits), --kv int8, 131k-262k context; --parallel 2/4 for the batched points (11-24)",
+   "parents": [
+    "glmlite-snoopy"
+   ],
+   "box": "snoopy",
+   "levers": [
+    "cpu-lane-hybrid",
+    "superbatch"
+   ],
+   "recipe": "snoopy-glm-maya-xs-dedicated-agent-1124",
+   "results": "lab notes",
+   "points": [
+    {
+     "agents": 1,
+     "per_agent": {
+      "v": 29.91,
+      "tag": "MEASURED",
+      "src": "lab notes:71"
+     },
+     "aggregate": {
+      "v": 29.91,
+      "tag": "MEASURED",
+      "src": "lab notes:71"
+     },
+     "ttft_s": {
+      "v": null,
+      "tag": "UNKNOWN",
+      "src": "not measured"
+     }
+    },
+    {
+     "agents": 2,
+     "per_agent": {
+      "v": 16.68,
+      "tag": "MEASURED",
+      "src": "lab notes:68"
+     },
+     "aggregate": {
+      "v": 33.35,
+      "tag": "MEASURED",
+      "src": "lab notes:68"
+     },
+     "ttft_s": {
+      "v": null,
+      "tag": "UNKNOWN",
+      "src": "not measured"
+     }
+    },
+    {
+     "agents": 4,
+     "per_agent": {
+      "v": 8.76,
+      "tag": "MEASURED",
+      "src": "lab notes:69"
+     },
+     "aggregate": {
+      "v": 35.05,
+      "tag": "MEASURED",
+      "src": "lab notes:69"
+     },
+     "ttft_s": {
+      "v": null,
+      "tag": "UNKNOWN",
+      "src": "not measured"
+     }
+    }
+   ],
+   "verdict": {
+    "state": "blocked",
+    "why": "the fastest one-agent GLM node so far (pi median 29.9 tok/s, 2/2 tasks, 262k context; glmlite 25.9), but batched seats divide one step: 2 seats 33.4 total (16.7 each), 4 seats 35.1 (8.8 each), under the 15-a-seat floor; snoopy is also a gaming box, not a 24/7 server",
+    "binding": {
+     "what": "a step's RAM-tier expert reads grow with the rows: aggregate x1.03 at 2 seats and x1.18 at 4 against the arm's own solo, per-seat speed 1/seats; the extra sequence state takes 153 / 442 of 3,193 VRAM pool slots",
+     "tag": "MEASURED"
+    },
+    "untried": [
+     "Maya's --calibrate PCIe share on Maya-XS (+12-14 % on the UD pack, 11-21)",
+     "a second card's VRAM for the expert pool (Maya's two-card split)",
+     "Maya-S / Maya-M between XS (30 tok/s) and L (12.8) for quality per speed"
+    ]
+   },
+   "notes": [
+    "MEASURED 2026-11-24 04:54-05:35Z, snoopy under fab maint (homelab glm53-snoopy-dedicated-box-2026-11-24): CPU-lane threads 8 / 12 / 16 / 24 / 32 = 29.2 / 29.5 / 29.1 / 28.1 / 21.2 tok/s (flat to 24, a cliff at 32); --max-context 262144 short 32.1 / 31.4, a 210,180-token prompt read at 1,543 tok/s and its follow-up at 25.4; Maya-L (156.3 GB) fits at 12.8 tok/s (VRAM hit 0.44, no swap). Five forecasts frozen before any arm (fit-viz ledger, f156919): 16 of 20 metrics in band; falsifiers hit on the thread knee and the batched gain.",
+    "Quality: Maya-XS fails the planted-defect screen at effort max (11-21: 3/5, 1 invented) and passes with thinking off / agents at Low (homelab glm53-mayaxs-answer-control-2026-11-21); this node's agent ran at effort low."
+   ]
+  },
+  {
+   "id": "glmmaya-snoopy-blockdraft-1127",
+   "label": "snoopy: Maya-XS on upstream Maya 1.1.70 with a block drafter (DFlash2, the no-port proxy for Tencent's DFly2), RTX 3090 Ti + CPU lane, 131k, one agent (11-27)",
+   "parents": [
+    "glmmaya-snoopy"
+   ],
+   "box": "snoopy",
+   "levers": [
+    "cpu-lane-hybrid"
+   ],
+   "recipe": "snoopy-glm-maya-xs-blockdraft-agent-1127",
+   "results": "lab notes",
+   "points": [
+    {
+     "agents": 1,
+     "per_agent": {
+      "v": 22.48,
+      "tag": "MEASURED",
+      "src": "lab notes:65 (agent arm)"
+     },
+     "aggregate": {
+      "v": 22.48,
+      "tag": "MEASURED",
+      "src": "lab notes:65 (agent arm)"
+     },
+     "ttft_s": {
+      "v": null,
+      "tag": "UNKNOWN",
+      "src": "not measured"
+     }
+    }
+   ],
+   "verdict": {
+    "state": "blocked",
+    "why": "drafting cannot pay on this box: a verify window of two costs 2.13 lone tokens (89.3 vs 41.9 ms) and each further row ~+30-35 ms, so a kept draft returns one token for ~1.1 tokens of time; Maya's 0.95 cut holds DFlash2 at break-even in one engine on code (1.017), 0.89-0.90 after 4k-64k prompts; pi 2/2 at 22.5 tok/s with it (glmmaya-snoopy 29.9 without)",
+    "binding": {
+     "what": "each verify row's RAM-tier expert misses (~120-150) are near-disjoint from its neighbours' and Maya's one-GPU window sends all of them to the CPU lane (49 -> 254 lane experts a round); MAYA_GLM_WIN_ALLCPU=0 makes two rows cheaper (1.79) and three or more far dearer",
+     "tag": "MEASURED"
+    },
+    "untried": [
+     "Tencent DFly2 (AngelSlim GLM-5.3-Flash-DFly2-B6): no engine serves it for GLM; a Maya port ~2,000 lines, 5-8 days; DERIVED 0.75-0.95x of Maya-XS here (better acceptance, the same window, a ~3 GB MoE drafter): pays only where every expert is resident",
+     "a same-load control for the drafter-loaded engine's 19-25 % loss with drafting off (measured beside 9-16 fab cores vs 4)"
+    ],
+    "reopen_when": "a box holds Maya-XS's experts in VRAM (48 GB+ or two cards) so a verify row costs a fraction of a token, or Maya's window stops reading each row's cold experts"
+   },
+   "notes": [
+    "MEASURED 2026-11-27 09:13-09:49Z, presence-gated glm53.slice units, fab book cards=3090ti 16 cores (homelab glm53-dfly2-snoopy-2026-11-27): no-drafter controls 31.2 / 33.0 tok/s on code, 25.4-28.5 after 4k-64k; DFlash2 rounds: 35 % checked a draft, 91 % kept, drafter pass 3.4-3.8 ms. Forecasts frozen first (fit-viz ledger 8231fb7, a3bd7f3; scored 1b2e1a1): 10 of 14 and 3 of 4 in band, the window cost the miss."
+   ]
   }
  ]
 }

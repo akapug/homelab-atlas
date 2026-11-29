@@ -1,0 +1,376 @@
+{
+ "_doc": "An import map for `predict.py import RESULTS_DIR --map THIS`. Every hand forecast was committed before the load of its arm (PREDICTION.json; the lane commit before each load is the binding time); none is blind, and the score is retrospective by the tool's rule.",
+ "format": "rm-hand-import-v1",
+ "run_id": "odie-device-window-4-1118",
+ "results_dir": "odie-device-window-4-2026-11-18",
+ "prediction": "PREDICTION.json",
+ "metrics": [
+  {
+   "id": "V1a",
+   "what": "V1 (16 x 131,072, ring = planner's (131,072 expected), TURN_CTX 100000): completion tok/s over the turns wall (client)",
+   "unit": "tok/s",
+   "predicted": {
+    "pointer": "/predictions/0/value"
+   },
+   "band": {
+    "pointer": "/predictions/0/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/V1a"
+   }
+  },
+  {
+   "id": "V1b",
+   "what": "V1 (16 x 131,072, ring = planner's (131,072 expected), TURN_CTX 100000): per-stream tok/s, median (client)",
+   "unit": "tok/s",
+   "predicted": {
+    "pointer": "/predictions/1/value"
+   },
+   "band": {
+    "pointer": "/predictions/1/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/V1b"
+   }
+  },
+  {
+   "id": "V1c",
+   "what": "V1 (16 x 131,072, ring = planner's (131,072 expected), TURN_CTX 100000): host pins (engine startup line)",
+   "unit": "GiB",
+   "predicted": {
+    "pointer": "/predictions/2/value"
+   },
+   "band": {
+    "pointer": "/predictions/2/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/V1c"
+   }
+  },
+  {
+   "id": "V1d",
+   "what": "V1 (16 x 131,072, ring = planner's (131,072 expected), TURN_CTX 100000): VRAM free with everything loaded, card 1",
+   "unit": "GiB",
+   "predicted": {
+    "pointer": "/predictions/3/value"
+   },
+   "band": {
+    "pointer": "/predictions/3/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/V1d"
+   }
+  },
+  {
+   "id": "V1e",
+   "what": "V1 (16 x 131,072, ring = planner's (131,072 expected), TURN_CTX 100000): VRAM free with everything loaded, card 2",
+   "unit": "GiB",
+   "predicted": {
+    "pointer": "/predictions/4/value"
+   },
+   "band": {
+    "pointer": "/predictions/4/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/V1e"
+   }
+  },
+  {
+   "id": "V1f",
+   "what": "V1 (16 x 131,072, ring = planner's (131,072 expected), TURN_CTX 100000): stage 0 (card 1) busy share, device clock, turns block",
+   "unit": "share",
+   "predicted": {
+    "pointer": "/predictions/5/value"
+   },
+   "band": {
+    "pointer": "/predictions/5/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/V1f"
+   }
+  },
+  {
+   "id": "V1g",
+   "what": "V1 (16 x 131,072, ring = planner's (131,072 expected), TURN_CTX 100000): --kv-resident ring the planner chose",
+   "unit": "cells",
+   "predicted": {
+    "pointer": "/predictions/6/value"
+   },
+   "band": {
+    "pointer": "/predictions/6/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/V1g"
+   }
+  },
+  {
+   "id": "V2a",
+   "what": "V2 (32 x 100,000, ring = planner's cap (65,536 expected), TURN_CTX 85000): completion tok/s over the turns wall (client)",
+   "unit": "tok/s",
+   "predicted": {
+    "pointer": "/predictions/7/value"
+   },
+   "band": {
+    "pointer": "/predictions/7/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/V2a"
+   }
+  },
+  {
+   "id": "V2b",
+   "what": "V2 (32 x 100,000, ring = planner's cap (65,536 expected), TURN_CTX 85000): per-stream tok/s, median (client)",
+   "unit": "tok/s",
+   "predicted": {
+    "pointer": "/predictions/8/value"
+   },
+   "band": {
+    "pointer": "/predictions/8/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/V2b"
+   }
+  },
+  {
+   "id": "V2c",
+   "what": "V2 (32 x 100,000, ring = planner's cap (65,536 expected), TURN_CTX 85000): host pins (engine startup line)",
+   "unit": "GiB",
+   "predicted": {
+    "pointer": "/predictions/9/value"
+   },
+   "band": {
+    "pointer": "/predictions/9/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/V2c"
+   }
+  },
+  {
+   "id": "V2d",
+   "what": "V2 (32 x 100,000, ring = planner's cap (65,536 expected), TURN_CTX 85000): VRAM free with everything loaded, card 1",
+   "unit": "GiB",
+   "predicted": {
+    "pointer": "/predictions/10/value"
+   },
+   "band": {
+    "pointer": "/predictions/10/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/V2d"
+   }
+  },
+  {
+   "id": "V2e",
+   "what": "V2 (32 x 100,000, ring = planner's cap (65,536 expected), TURN_CTX 85000): VRAM free with everything loaded, card 2",
+   "unit": "GiB",
+   "predicted": {
+    "pointer": "/predictions/11/value"
+   },
+   "band": {
+    "pointer": "/predictions/11/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/V2e"
+   }
+  },
+  {
+   "id": "V2f",
+   "what": "V2 (32 x 100,000, ring = planner's cap (65,536 expected), TURN_CTX 85000): stage 0 (card 1) busy share, device clock, turns block",
+   "unit": "share",
+   "predicted": {
+    "pointer": "/predictions/12/value"
+   },
+   "band": {
+    "pointer": "/predictions/12/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/V2f"
+   }
+  },
+  {
+   "id": "V2g",
+   "what": "V2 (32 x 100,000, ring = planner's cap (65,536 expected), TURN_CTX 85000): --kv-resident ring the planner chose",
+   "unit": "cells",
+   "predicted": {
+    "pointer": "/predictions/13/value"
+   },
+   "band": {
+    "pointer": "/predictions/13/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/V2g"
+   }
+  },
+  {
+   "id": "V2h",
+   "what": "V2 (32 x 100,000, ring = planner's cap (65,536 expected), TURN_CTX 85000): lowest MemAvailable minus CmaFree (client guard reading)",
+   "unit": "GiB",
+   "predicted": {
+    "pointer": "/predictions/14/value"
+   },
+   "band": {
+    "pointer": "/predictions/14/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/V2h"
+   }
+  },
+  {
+   "id": "VC32a",
+   "what": "VC32 (32 x 65,536, all K/V in VRAM, ~57k contexts): completion tok/s over the turns wall (client)",
+   "unit": "tok/s",
+   "predicted": {
+    "pointer": "/predictions/21/value"
+   },
+   "band": {
+    "pointer": "/predictions/21/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/VC32a"
+   }
+  },
+  {
+   "id": "VC32b",
+   "what": "VC32 (32 x 65,536, all K/V in VRAM, ~57k contexts): per-stream tok/s, median (client)",
+   "unit": "tok/s",
+   "predicted": {
+    "pointer": "/predictions/22/value"
+   },
+   "band": {
+    "pointer": "/predictions/22/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/VC32b"
+   }
+  },
+  {
+   "id": "VC32c",
+   "what": "VC32 (32 x 65,536, all K/V in VRAM, ~57k contexts): host pins (engine startup line)",
+   "unit": "GiB",
+   "predicted": {
+    "pointer": "/predictions/23/value"
+   },
+   "band": {
+    "pointer": "/predictions/23/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/VC32c"
+   }
+  },
+  {
+   "id": "VC32d",
+   "what": "VC32 (32 x 65,536, all K/V in VRAM, ~57k contexts): VRAM free with everything loaded, card 1",
+   "unit": "GiB",
+   "predicted": {
+    "pointer": "/predictions/24/value"
+   },
+   "band": {
+    "pointer": "/predictions/24/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/VC32d"
+   }
+  },
+  {
+   "id": "VC32e",
+   "what": "VC32 (32 x 65,536, all K/V in VRAM, ~57k contexts): VRAM free with everything loaded, card 2",
+   "unit": "GiB",
+   "predicted": {
+    "pointer": "/predictions/25/value"
+   },
+   "band": {
+    "pointer": "/predictions/25/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/VC32e"
+   }
+  },
+  {
+   "id": "VC32f",
+   "what": "VC32 (32 x 65,536, all K/V in VRAM, ~57k contexts): stage 0 (card 1) busy share, device clock, turns block",
+   "unit": "share",
+   "predicted": {
+    "pointer": "/predictions/26/value"
+   },
+   "band": {
+    "pointer": "/predictions/26/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/VC32f"
+   }
+  },
+  {
+   "id": "VC32g",
+   "what": "VC32 (32 x 65,536, all K/V in VRAM, ~57k contexts): --kv-resident ring the planner chose",
+   "unit": "cells",
+   "predicted": {
+    "pointer": "/predictions/27/value"
+   },
+   "band": {
+    "pointer": "/predictions/27/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/hand/VC32g"
+   }
+  }
+ ],
+ "unscored": [
+  {
+   "id": "V3b",
+   "what": "V3 (32 x 131,072, ring = planner's cap (65,536 expected), TURN_CTX 100000): completion tok/s over the turns wall (client) (only if V3 runs)",
+   "why": "V3 not run: the lead's first amendment had VC32 (32 x 65,536, every K/V cell in VRAM) replace V3 when time is short; on V2's measured low (30.03 GiB) the guard's ledger would have admitted V3 by about 0.65 GiB (INFERRED)"
+  },
+  {
+   "id": "V3c",
+   "what": "V3 (32 x 131,072, ring = planner's cap (65,536 expected), TURN_CTX 100000): per-stream tok/s, median (client) (only if V3 runs)",
+   "why": "V3 not run: the lead's first amendment had VC32 (32 x 65,536, every K/V cell in VRAM) replace V3 when time is short; on V2's measured low (30.03 GiB) the guard's ledger would have admitted V3 by about 0.65 GiB (INFERRED)"
+  },
+  {
+   "id": "V3d",
+   "what": "V3 (32 x 131,072, ring = planner's cap (65,536 expected), TURN_CTX 100000): host pins (engine startup line) (only if V3 runs)",
+   "why": "V3 not run: the lead's first amendment had VC32 (32 x 65,536, every K/V cell in VRAM) replace V3 when time is short; on V2's measured low (30.03 GiB) the guard's ledger would have admitted V3 by about 0.65 GiB (INFERRED)"
+  },
+  {
+   "id": "V3e",
+   "what": "V3 (32 x 131,072, ring = planner's cap (65,536 expected), TURN_CTX 100000): VRAM free with everything loaded, card 1 (only if V3 runs)",
+   "why": "V3 not run: the lead's first amendment had VC32 (32 x 65,536, every K/V cell in VRAM) replace V3 when time is short; on V2's measured low (30.03 GiB) the guard's ledger would have admitted V3 by about 0.65 GiB (INFERRED)"
+  },
+  {
+   "id": "V3f",
+   "what": "V3 (32 x 131,072, ring = planner's cap (65,536 expected), TURN_CTX 100000): VRAM free with everything loaded, card 2 (only if V3 runs)",
+   "why": "V3 not run: the lead's first amendment had VC32 (32 x 65,536, every K/V cell in VRAM) replace V3 when time is short; on V2's measured low (30.03 GiB) the guard's ledger would have admitted V3 by about 0.65 GiB (INFERRED)"
+  },
+  {
+   "id": "V3g",
+   "what": "V3 (32 x 131,072, ring = planner's cap (65,536 expected), TURN_CTX 100000): stage 0 (card 1) busy share, device clock, turns block (only if V3 runs)",
+   "why": "V3 not run: the lead's first amendment had VC32 (32 x 65,536, every K/V cell in VRAM) replace V3 when time is short; on V2's measured low (30.03 GiB) the guard's ledger would have admitted V3 by about 0.65 GiB (INFERRED)"
+  },
+  {
+   "id": "R2",
+   "what": "R (16 real pi agents, 32 x 65,536, --dump-routing): mean rows sharing one routed expert in a layer call (records x k / distinct ids over consecutive same-layer records)",
+   "why": "arm R gave no rows-sharing figure (see the README section R)"
+  }
+ ]
+}

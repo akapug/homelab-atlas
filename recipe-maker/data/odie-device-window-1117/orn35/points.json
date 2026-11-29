@@ -1,0 +1,17 @@
+{
+ "format": "manual-PREDICTION",
+ "prediction_id": "odie-device-window-1117-orn35",
+ "written_utc": "2026-11-17T05:52:17Z",
+ "label": "INFERRED hand prediction, written before the device window; the knob-off values are the 2026-11-16 measurements of the previous image carried over",
+ "method": "mixer dense products on the native path cost base minus the mixer ablation = 3.81 / 7.72 / 14.74 / 21.00 ms at 1 / 8 / 16 / 24 rows (odie-timer-window prof, 64-token contexts). On the XMX dense product: about 5.0 ms for the first 8-row tile and 1.6 ms for each further tile (QFN's dense XMX class costs 4.56 ms at 8 rows and 7.70 at 32 on 25 layers; Ornith has 41 layers of smaller Q4_K matrices). Window = previous window minus the native mixer plus the XMX mixer.",
+ "points": {
+  "orn_fp16_40k_r4_off_tok_s": 133.8,
+  "orn_fp16_40k_r4_on_tok_s": 136.0,
+  "orn_fp16_40k_r13_off_tok_s": 182.4,
+  "orn_fp16_40k_r13_on_tok_s": 198.0,
+  "orn_k8v4_40k_r24_off_tok_s": 197.1,
+  "orn_k8v4_40k_r24_on_tok_s": 220.0,
+  "orn_short_r24_off_tok_s": 360.6,
+  "orn_short_r24_on_tok_s": 446.0
+ }
+}

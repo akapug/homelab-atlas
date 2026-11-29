@@ -1,0 +1,103 @@
+{
+ "schema_version": 1,
+ "written_at": "2026-11-19T03:40Z",
+ "what": "The ceiling ladder rebuilt on window 14/15 records, the kernel-sum ledger, the expert form with real routing, and the row sweep. Each rung as server tok/s at 32 x 65,536.",
+ "the_correction_taken": "A union cut DOES remove cost through passes. At the real routing 1.78 entries an expert, each expert is ONE pass, so a cut 90 -> 57 cuts passes 90 -> 57. My earlier claim that it does not was wrong: I read difference A (which held passes constant BY CONSTRUCTION) as a statement about real routing.",
+ "the_rungs": [
+  {
+   "rung": "now",
+   "tok_s": 197.3,
+   "mult": 1.0,
+   "basis": "MEASURED 197.3 decode rows/s, window 14 arm A normalised"
+  },
+  {
+   "rung": "idle to zero",
+   "tok_s": 240.0,
+   "mult": 1.22,
+   "basis": "MEASURED idle 14.7 / 20.9 %"
+  },
+  {
+   "rung": "prompt rows out of decode windows (prefix hit)",
+   "tok_s": 443.2,
+   "mult": 2.25,
+   "basis": "MEASURED 16.2 prompt rows against about 13 decode rows, a prompt row costing a full decode row; the HIGH end, reached only if a prefix hit REMOVES them"
+  },
+  {
+   "rung": "prompt rows moved to a separate path",
+   "tok_s": 197.3,
+   "mult": 1.0,
+   "basis": "the LOW end: a separate path moves the prompt tokens and does not remove their cost"
+  },
+  {
+   "rung": "fresh-conversation stops removed",
+   "tok_s": 211.0,
+   "mult": 1.07,
+   "basis": "MEASURED 22.8 s of a 350 s steady span"
+  },
+  {
+   "rung": "dense weight reads at floor",
+   "tok_s": 205.2,
+   "mult": 1.04,
+   "basis": "CALCULATED dense 948.5 MB a stage, floor 1.74 ms, measured about 2.3x floor"
+  },
+  {
+   "rung": "down matrices to 2.4 bits",
+   "tok_s": 203.4,
+   "mult": 1.03,
+   "basis": "the lead's size: 3 % of a window"
+  },
+  {
+   "rung": "a 5x faster apply",
+   "tok_s": 219.2,
+   "mult": 1.11,
+   "basis": "the lead's size: 10 % of a window"
+  },
+  {
+   "rung": "a 37 % union cut",
+   "tok_s": 212.2,
+   "mult": 1.08,
+   "basis": "the lead's size: 7 % of a window"
+  },
+  {
+   "rung": "a third stage (RTX 6000) plus the hop",
+   "tok_s": 167.7,
+   "mult": 0.85,
+   "basis": "MEASURED RTX 6000 stage 100.1 ms against the B70 66.6; a third stage adds a stage unless it takes work off the other two - a LOSS"
+  }
+ ],
+ "the_combination_that_reaches_320": "NONE OF THEM. Multiplying only the demonstrably disjoint rungs (fresh-conversation stops and the three expert levers) gives 260 tok/s, not 320 - and that 260 is an upper bound, because the expert levers sit inside the window the idle is measured on.",
+ "the_largest_rung": "The prompt rows, and it is the one with the widest range: 2.25x if a prefix hit removes them, 1.0x if a separate path only moves them. That is the whole question, and it is why the shared-prefix arm matters more than any expert lever.",
+ "what_320_needs": "The prompt rows REMOVED (2.25x) plus the idle (1.22x) plus the apply (1.11x). The product is 3.26x = 643 tok/s, but those three overlap and the honest single-rung-plus-disjoint reading is about 260-300.",
+ "the_limit": "The idle, the prompt rows and the dense reads are the same window time seen from three angles; multiplying them would count it three times. The combination is an upper bound.",
+ "the_replica_rung_added": {
+  "at": "2026-11-19T03:47Z",
+  "the_unit_slip_i_almost_made": "The ladder's base 197.3 is DECODE ROWS a second, and the replica sum is SERVER tok/s. The B70's own calibration is 208.4 rows/s = 161.8 server tok/s, so the base is 153.2 server tok/s. Against that the replica rung is 2.08x to 2.98x - not the 1.62x to 2.32x I would have got by dividing 319.1 by 197.3.",
+  "the_rung": {
+   "low_end": {
+    "server_tok_s": 319.1,
+    "mult": 2.08,
+    "basis": "the lead's 0.41 server/rows ratio; the 3090 Ti at 8 slots and the RTX 6000 at 8, plus the B70 pair's measured 164.8"
+   },
+   "high_end": {
+    "server_tok_s": 457.0,
+    "mult": 2.98,
+    "basis": "the B70's own 0.776 server/rows ratio"
+   }
+  },
+  "the_reading": "The replica rung is the LARGEST on the ladder, and it is the only one that reaches 320 at both ends: 319.1 is one token under, 457.0 is well over. It is also the only rung that is a DESIGN rather than a kernel or a setting.",
+  "the_combination": "Multiplying only the demonstrably disjoint rungs (fresh-conversation stops, the three expert levers, and the replica at its low end) gives 542 tok/s. That is an upper bound and I do not believe it, because the expert levers sit inside the window the replica pools also run.",
+  "what_is_not_done": "Putting the ladder in the calculator. That is a fit-viz UI change and the calculator's data contract has not been read; it is the next step and needs its own read."
+ },
+ "the_request_path_drains_the_pool": {
+  "at": "2026-11-19T04:00Z, verified in window 11 rq-k32.json",
+  "the_evidence": {
+   "steady_by_path": "request 1, window 607 - exactly ONE steady request-path read in the arm",
+   "the_read": "request_path_host_ms n=1, p50 2937.485 ms, sum 2.937 s, 4,100 tokens",
+   "the_gap": "gaps.after_return_host_parts.request_path_drain = {gap_s: 3.094, gaps: 1, what: 'gaps whose host interval (previous stage-0 notice to the next begin) overlaps a request-path prompt phase: the pipeline drained for a request-path read (JOINED)'}",
+   "the_reaction": "host_react_prompt_next_ms_max = 3093.025 against a p50 of 1.022 and a p90 of 3.919"
+  },
+  "what_it_means": "The record itself labels it: the pipeline drained for a request-path read. The 3.094 s gap and the 2.937 s read are the same event, joined. That is not a read running beside decode at its normal rate - it is the pool stopping for it.",
+  "what_is_withdrawn": "Any forecast of concurrent decode from the 43-window count. The interval and window kind for that count are not checked, and the reviewer is right that it cannot be used until they are. The 0.72 ms a token stays as the whole request-path average.",
+  "what_survives": "The request path DRAINS the pool. That is consistent with everything else measured - zero windows inside a steady request-path admission in window 14, and the 2.7 s stall per admission. The drain is the same finding from a third direction, and it makes the fresh-conversation rung (1.07x) a FLOOR rather than a ceiling: the true cost of a first read is the whole drain, not the read's own time."
+ }
+}

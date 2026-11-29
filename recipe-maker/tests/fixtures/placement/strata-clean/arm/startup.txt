@@ -1,0 +1,8 @@
+[strata] 2026-11-16 22:30:47 engine started: /usr/lib/x86_64-linux-gnu/xestrata/engine/strata --serve --pack /x/packs/iq1_m --native /models/m-00001-of-00002.gguf --expert-cache auto --resident-experts --vram-reserve-mib 2048 --batch 16 --layer-split 25
+strata generate: 31023 MiB of VRAM free at the start
+strata generate: layer split: CUDA1 loads the dense weights of layers 25-47 only
+strata generate: expert cache auto: 20.31 GiB free, 2048 MiB reserved (+0 MiB for the draft head; 0 MiB of it the matrix library's) -> 6400 slots
+strata generate: layer split: CUDA1 runs layers 25-47, expert cache 5888 slots (13.57 GiB), 5888 of its 5888 profiled pairs; slot 0 verified
+strata serve: 2600 MiB of VRAM free with everything loaded
+strata serve: GPU 1: 2400 MiB of VRAM free with everything loaded
+strata verify: batch dense products from 4 rows on XMX

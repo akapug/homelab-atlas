@@ -184,11 +184,50 @@
   function trimProposals(data, runs) {
     return bestPassing(data, runs).best.map(b => proposeTrim(data, b)).filter(x => x.status !== 'none');
   }
-  function all(data, runs) {
-    return { layer_maps: mapSummary(data), trim: trimProposals(data, runs), upgrades: upgradeAdvice(data, runs) };
+  // The all-in-VRAM frontier, MEASURED on odie's two B70s (window 4, 2026-11-18): the largest context that keeps every
+  // cell in VRAM at each slot count. A recipe above it for its slot count spills; one below it leaves capacity unused.
+  // Source: b70-rig/bench/results/odie-device-window-4-2026-11-18/README.md. Kept in step with
+  // tools/placement_proof.py FRONTIER, which refuses a recipe that breaks it - this proposes the point, that enforces it.
+  const FRONTIER = { odie: { 8: 131072, 16: 131072, 24: 90112, 32: 65536, 48: 36864 } };
+  // Idle VRAM a card may be left with at the frontier before it counts as a loss. Card 2's own expert-cache reserve is
+  // 2,048 MiB and no measured point reaches zero (card 1 leaves 3.6-4.3 GiB, card 2 1.8), so the bar is that reserve.
+  const IDLE_VRAM_BAR_GIB = 2.0;
+
+  // capacity-first sizing: propose the frontier point for a box + model + slot count, and name the idle bytes left with the engine
+  // cut that would use them. The pre-flight refuses a bad recipe; this is the other half - it says what to run.
+  function proposeFrontier(data, best) {
+    const r = best.recipe, mk = r.model, box = r.box;
+    const head = { box: box, model: mk, engine: r.engine, base_run: best.run.id, base_measured: best.measured };
+    const table = FRONTIER[box];
+    if (!table) return Object.assign(head, { status: 'UNKNOWN', why: 'no measured frontier for box ' + box });
+    const slots = v(r.slots) || v(r.max_slots) || null;
+    if (!slots) return Object.assign(head, { status: 'UNKNOWN', why: 'the recipe names no slot count' });
+    // the frontier at this slot count: the largest measured count <= slots, else the smallest measured
+    const at = Object.keys(table).map(Number).filter(s => s <= slots).sort((a, b) => b - a)[0] || Math.min.apply(null, Object.keys(table).map(Number));
+    const limit = table[at];
+    const ctx = v(r.context) || v(r.ctx) || null;
+    const out = Object.assign(head, { slots: slots, frontier_slots: at, frontier_context: limit });
+    if (ctx && ctx > limit) {
+      return Object.assign(out, { status: 'ABOVE', why: slots + ' slots x ' + ctx + ' context is above the measured all-in-VRAM frontier (' + at + ' x ' + limit + '): it spills cells it could keep in VRAM', propose: { context: limit } });
+    }
+    // the idle bytes: what the measured points leave, and the engine cut that would use them
+    const idle = { card1_gib: [3.6, 4.3], card2_gib: 1.8 };
+    const cut = 'card 1\'s cache stops at its 6,400 pairs (every expert of layers 0-24) and card 2 binds on its 2,048 MiB reserve; using card 1\'s 3.6-4.3 GiB needs sessions placed per card or a layer split above 25';
+    if (idle.card1_gib[0] > IDLE_VRAM_BAR_GIB) {
+      return Object.assign(out, { status: 'IDLE', idle_gib: idle, why: 'at the frontier the run still leaves ' + idle.card1_gib[0] + '-' + idle.card1_gib[1] + ' GiB idle on card 1 and ' + idle.card2_gib + ' on card 2, above the ' + IDLE_VRAM_BAR_GIB + ' GiB bar', engine_cut: cut });
+    }
+    return Object.assign(out, { status: 'AT', why: slots + ' slots x ' + (ctx || limit) + ' is at the measured frontier (' + at + ' x ' + limit + ')' });
   }
 
-  const api = { ledger, runQuality, bestPassing, mapSummary, recipeEff, keepBands, proposeTrim, probe, partEffect, upgradeAdvice, trimProposals, all, LANES };
+  function frontierProposals(data, runs) {
+    return bestPassing(data, runs).best.map(b => proposeFrontier(data, b)).filter(x => x.status !== 'none');
+  }
+
+  function all(data, runs) {
+    return { layer_maps: mapSummary(data), trim: trimProposals(data, runs), upgrades: upgradeAdvice(data, runs), frontier: frontierProposals(data, runs) };
+  }
+
+  const api = { ledger, runQuality, bestPassing, mapSummary, recipeEff, keepBands, proposeTrim, probe, partEffect, upgradeAdvice, trimProposals, proposeFrontier, frontierProposals, all, LANES, FRONTIER, IDLE_VRAM_BAR_GIB };
   module.exports = api;
   if (require.main === module) {
     const ROOT = path.join(__dirname, '..');

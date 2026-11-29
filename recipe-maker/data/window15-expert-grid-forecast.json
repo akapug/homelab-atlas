@@ -1,0 +1,1737 @@
+{
+ "schema_version": 1,
+ "frozen_at": "2026-11-19T02:31Z",
+ "frozen_before": "the concentration bench runs. The lead ordered it at 02:27Z; the reviewer builds it; it runs inside window 15 booking D. This file predates the build.",
+ "asked_by": "an agent at 02:27Z: freeze a forecast file for that grid from each reading (byte model: p = blob / 545 GB/s; fixed-pass model: p from the shared rows, constant; fill model: p_fixed + p_per x fill with your two numbers), one predicted us a point, so the bench grades three models at once.",
+ "the_grid": [
+  {
+   "pair": "18/20",
+   "rows": 16,
+   "U": 10,
+   "width": 4,
+   "byte": 160.0,
+   "fixed": 297.6,
+   "fill": 131.20000000000002
+  },
+  {
+   "pair": "18/20",
+   "rows": 16,
+   "U": 10,
+   "width": 8,
+   "byte": 80.0,
+   "fixed": 190.4,
+   "fill": 107.2
+  },
+  {
+   "pair": "18/20",
+   "rows": 16,
+   "U": 10,
+   "width": 16,
+   "byte": 40.0,
+   "fixed": 136.8,
+   "fill": 95.2
+  },
+  {
+   "pair": "18/20",
+   "rows": 16,
+   "U": 20,
+   "width": 4,
+   "byte": 160.0,
+   "fixed": 297.6,
+   "fill": 131.20000000000002
+  },
+  {
+   "pair": "18/20",
+   "rows": 16,
+   "U": 20,
+   "width": 8,
+   "byte": 80.0,
+   "fixed": 190.4,
+   "fill": 107.2
+  },
+  {
+   "pair": "18/20",
+   "rows": 16,
+   "U": 20,
+   "width": 16,
+   "byte": 80.0,
+   "fixed": 190.4,
+   "fill": 107.2
+  },
+  {
+   "pair": "18/20",
+   "rows": 16,
+   "U": 40,
+   "width": 4,
+   "byte": 160.0,
+   "fixed": 297.6,
+   "fill": 131.20000000000002
+  },
+  {
+   "pair": "18/20",
+   "rows": 16,
+   "U": 40,
+   "width": 8,
+   "byte": 160.0,
+   "fixed": 297.6,
+   "fill": 131.20000000000002
+  },
+  {
+   "pair": "18/20",
+   "rows": 16,
+   "U": 40,
+   "width": 16,
+   "byte": 160.0,
+   "fixed": 297.6,
+   "fill": 131.20000000000002
+  },
+  {
+   "pair": "18/20",
+   "rows": 16,
+   "U": 80,
+   "width": 4,
+   "byte": 320.0,
+   "fixed": 512.0,
+   "fill": 179.20000000000002
+  },
+  {
+   "pair": "18/20",
+   "rows": 16,
+   "U": 80,
+   "width": 8,
+   "byte": 320.0,
+   "fixed": 512.0,
+   "fill": 179.20000000000002
+  },
+  {
+   "pair": "18/20",
+   "rows": 16,
+   "U": 80,
+   "width": 16,
+   "byte": 320.0,
+   "fixed": 512.0,
+   "fill": 179.20000000000002
+  },
+  {
+   "pair": "18/20",
+   "rows": 16,
+   "U": 160,
+   "width": 4,
+   "byte": 640.0,
+   "fixed": 940.8000000000001,
+   "fill": 275.20000000000005
+  },
+  {
+   "pair": "18/20",
+   "rows": 16,
+   "U": 160,
+   "width": 8,
+   "byte": 640.0,
+   "fixed": 940.8000000000001,
+   "fill": 275.20000000000005
+  },
+  {
+   "pair": "18/20",
+   "rows": 16,
+   "U": 160,
+   "width": 16,
+   "byte": 640.0,
+   "fixed": 940.8000000000001,
+   "fill": 275.20000000000005
+  },
+  {
+   "pair": "18/20",
+   "rows": 32,
+   "U": 10,
+   "width": 4,
+   "byte": 320.0,
+   "fixed": 595.2,
+   "fill": 262.40000000000003
+  },
+  {
+   "pair": "18/20",
+   "rows": 32,
+   "U": 10,
+   "width": 8,
+   "byte": 160.0,
+   "fixed": 380.8,
+   "fill": 214.4
+  },
+  {
+   "pair": "18/20",
+   "rows": 32,
+   "U": 10,
+   "width": 16,
+   "byte": 80.0,
+   "fixed": 273.6,
+   "fill": 190.4
+  },
+  {
+   "pair": "18/20",
+   "rows": 32,
+   "U": 20,
+   "width": 4,
+   "byte": 320.0,
+   "fixed": 595.2,
+   "fill": 262.40000000000003
+  },
+  {
+   "pair": "18/20",
+   "rows": 32,
+   "U": 20,
+   "width": 8,
+   "byte": 160.0,
+   "fixed": 380.8,
+   "fill": 214.4
+  },
+  {
+   "pair": "18/20",
+   "rows": 32,
+   "U": 20,
+   "width": 16,
+   "byte": 80.0,
+   "fixed": 273.6,
+   "fill": 190.4
+  },
+  {
+   "pair": "18/20",
+   "rows": 32,
+   "U": 40,
+   "width": 4,
+   "byte": 320.0,
+   "fixed": 595.2,
+   "fill": 262.40000000000003
+  },
+  {
+   "pair": "18/20",
+   "rows": 32,
+   "U": 40,
+   "width": 8,
+   "byte": 160.0,
+   "fixed": 380.8,
+   "fill": 214.4
+  },
+  {
+   "pair": "18/20",
+   "rows": 32,
+   "U": 40,
+   "width": 16,
+   "byte": 160.0,
+   "fixed": 380.8,
+   "fill": 214.4
+  },
+  {
+   "pair": "18/20",
+   "rows": 32,
+   "U": 80,
+   "width": 4,
+   "byte": 320.0,
+   "fixed": 595.2,
+   "fill": 262.40000000000003
+  },
+  {
+   "pair": "18/20",
+   "rows": 32,
+   "U": 80,
+   "width": 8,
+   "byte": 320.0,
+   "fixed": 595.2,
+   "fill": 262.40000000000003
+  },
+  {
+   "pair": "18/20",
+   "rows": 32,
+   "U": 80,
+   "width": 16,
+   "byte": 320.0,
+   "fixed": 595.2,
+   "fill": 262.40000000000003
+  },
+  {
+   "pair": "18/20",
+   "rows": 32,
+   "U": 160,
+   "width": 4,
+   "byte": 640.0,
+   "fixed": 1024.0,
+   "fill": 358.40000000000003
+  },
+  {
+   "pair": "18/20",
+   "rows": 32,
+   "U": 160,
+   "width": 8,
+   "byte": 640.0,
+   "fixed": 1024.0,
+   "fill": 358.40000000000003
+  },
+  {
+   "pair": "18/20",
+   "rows": 32,
+   "U": 160,
+   "width": 16,
+   "byte": 640.0,
+   "fixed": 1024.0,
+   "fill": 358.40000000000003
+  },
+  {
+   "pair": "18/42",
+   "rows": 16,
+   "U": 10,
+   "width": 4,
+   "byte": 127.70642201834862,
+   "fixed": 296.8,
+   "fill": 140.0
+  },
+  {
+   "pair": "18/42",
+   "rows": 16,
+   "U": 10,
+   "width": 8,
+   "byte": 63.85321100917431,
+   "fixed": 187.60000000000002,
+   "fill": 109.2
+  },
+  {
+   "pair": "18/42",
+   "rows": 16,
+   "U": 10,
+   "width": 16,
+   "byte": 31.926605504587155,
+   "fixed": 133.0,
+   "fill": 93.80000000000001
+  },
+  {
+   "pair": "18/42",
+   "rows": 16,
+   "U": 20,
+   "width": 4,
+   "byte": 127.70642201834862,
+   "fixed": 296.8,
+   "fill": 140.0
+  },
+  {
+   "pair": "18/42",
+   "rows": 16,
+   "U": 20,
+   "width": 8,
+   "byte": 63.85321100917431,
+   "fixed": 187.60000000000002,
+   "fill": 109.2
+  },
+  {
+   "pair": "18/42",
+   "rows": 16,
+   "U": 20,
+   "width": 16,
+   "byte": 63.85321100917431,
+   "fixed": 187.60000000000002,
+   "fill": 109.2
+  },
+  {
+   "pair": "18/42",
+   "rows": 16,
+   "U": 40,
+   "width": 4,
+   "byte": 127.70642201834862,
+   "fixed": 296.8,
+   "fill": 140.0
+  },
+  {
+   "pair": "18/42",
+   "rows": 16,
+   "U": 40,
+   "width": 8,
+   "byte": 127.70642201834862,
+   "fixed": 296.8,
+   "fill": 140.0
+  },
+  {
+   "pair": "18/42",
+   "rows": 16,
+   "U": 40,
+   "width": 16,
+   "byte": 127.70642201834862,
+   "fixed": 296.8,
+   "fill": 140.0
+  },
+  {
+   "pair": "18/42",
+   "rows": 16,
+   "U": 80,
+   "width": 4,
+   "byte": 255.41284403669724,
+   "fixed": 515.2,
+   "fill": 201.60000000000002
+  },
+  {
+   "pair": "18/42",
+   "rows": 16,
+   "U": 80,
+   "width": 8,
+   "byte": 255.41284403669724,
+   "fixed": 515.2,
+   "fill": 201.60000000000002
+  },
+  {
+   "pair": "18/42",
+   "rows": 16,
+   "U": 80,
+   "width": 16,
+   "byte": 255.41284403669724,
+   "fixed": 515.2,
+   "fill": 201.60000000000002
+  },
+  {
+   "pair": "18/42",
+   "rows": 16,
+   "U": 160,
+   "width": 4,
+   "byte": 510.8256880733945,
+   "fixed": 952.0,
+   "fill": 324.8
+  },
+  {
+   "pair": "18/42",
+   "rows": 16,
+   "U": 160,
+   "width": 8,
+   "byte": 510.8256880733945,
+   "fixed": 952.0,
+   "fill": 324.8
+  },
+  {
+   "pair": "18/42",
+   "rows": 16,
+   "U": 160,
+   "width": 16,
+   "byte": 510.8256880733945,
+   "fixed": 952.0,
+   "fill": 324.8
+  },
+  {
+   "pair": "18/42",
+   "rows": 32,
+   "U": 10,
+   "width": 4,
+   "byte": 255.41284403669724,
+   "fixed": 593.6,
+   "fill": 280.0
+  },
+  {
+   "pair": "18/42",
+   "rows": 32,
+   "U": 10,
+   "width": 8,
+   "byte": 127.70642201834862,
+   "fixed": 375.20000000000005,
+   "fill": 218.4
+  },
+  {
+   "pair": "18/42",
+   "rows": 32,
+   "U": 10,
+   "width": 16,
+   "byte": 63.85321100917431,
+   "fixed": 266.0,
+   "fill": 187.60000000000002
+  },
+  {
+   "pair": "18/42",
+   "rows": 32,
+   "U": 20,
+   "width": 4,
+   "byte": 255.41284403669724,
+   "fixed": 593.6,
+   "fill": 280.0
+  },
+  {
+   "pair": "18/42",
+   "rows": 32,
+   "U": 20,
+   "width": 8,
+   "byte": 127.70642201834862,
+   "fixed": 375.20000000000005,
+   "fill": 218.4
+  },
+  {
+   "pair": "18/42",
+   "rows": 32,
+   "U": 20,
+   "width": 16,
+   "byte": 63.85321100917431,
+   "fixed": 266.0,
+   "fill": 187.60000000000002
+  },
+  {
+   "pair": "18/42",
+   "rows": 32,
+   "U": 40,
+   "width": 4,
+   "byte": 255.41284403669724,
+   "fixed": 593.6,
+   "fill": 280.0
+  },
+  {
+   "pair": "18/42",
+   "rows": 32,
+   "U": 40,
+   "width": 8,
+   "byte": 127.70642201834862,
+   "fixed": 375.20000000000005,
+   "fill": 218.4
+  },
+  {
+   "pair": "18/42",
+   "rows": 32,
+   "U": 40,
+   "width": 16,
+   "byte": 127.70642201834862,
+   "fixed": 375.20000000000005,
+   "fill": 218.4
+  },
+  {
+   "pair": "18/42",
+   "rows": 32,
+   "U": 80,
+   "width": 4,
+   "byte": 255.41284403669724,
+   "fixed": 593.6,
+   "fill": 280.0
+  },
+  {
+   "pair": "18/42",
+   "rows": 32,
+   "U": 80,
+   "width": 8,
+   "byte": 255.41284403669724,
+   "fixed": 593.6,
+   "fill": 280.0
+  },
+  {
+   "pair": "18/42",
+   "rows": 32,
+   "U": 80,
+   "width": 16,
+   "byte": 255.41284403669724,
+   "fixed": 593.6,
+   "fill": 280.0
+  },
+  {
+   "pair": "18/42",
+   "rows": 32,
+   "U": 160,
+   "width": 4,
+   "byte": 510.8256880733945,
+   "fixed": 1030.4,
+   "fill": 403.20000000000005
+  },
+  {
+   "pair": "18/42",
+   "rows": 32,
+   "U": 160,
+   "width": 8,
+   "byte": 510.8256880733945,
+   "fixed": 1030.4,
+   "fill": 403.20000000000005
+  },
+  {
+   "pair": "18/42",
+   "rows": 32,
+   "U": 160,
+   "width": 16,
+   "byte": 510.8256880733945,
+   "fixed": 1030.4,
+   "fill": 403.20000000000005
+  },
+  {
+   "pair": "21/20",
+   "rows": 16,
+   "U": 10,
+   "width": 4,
+   "byte": 171.00917431192659,
+   "fixed": 295.6,
+   "fill": 146.8
+  },
+  {
+   "pair": "21/20",
+   "rows": 16,
+   "U": 10,
+   "width": 8,
+   "byte": 85.50458715596329,
+   "fixed": 222.20000000000002,
+   "fill": 147.8
+  },
+  {
+   "pair": "21/20",
+   "rows": 16,
+   "U": 10,
+   "width": 16,
+   "byte": 42.752293577981646,
+   "fixed": 185.5,
+   "fill": 148.3
+  },
+  {
+   "pair": "21/20",
+   "rows": 16,
+   "U": 20,
+   "width": 4,
+   "byte": 171.00917431192659,
+   "fixed": 295.6,
+   "fill": 146.8
+  },
+  {
+   "pair": "21/20",
+   "rows": 16,
+   "U": 20,
+   "width": 8,
+   "byte": 85.50458715596329,
+   "fixed": 222.20000000000002,
+   "fill": 147.8
+  },
+  {
+   "pair": "21/20",
+   "rows": 16,
+   "U": 20,
+   "width": 16,
+   "byte": 85.50458715596329,
+   "fixed": 222.20000000000002,
+   "fill": 147.8
+  },
+  {
+   "pair": "21/20",
+   "rows": 16,
+   "U": 40,
+   "width": 4,
+   "byte": 171.00917431192659,
+   "fixed": 295.6,
+   "fill": 146.8
+  },
+  {
+   "pair": "21/20",
+   "rows": 16,
+   "U": 40,
+   "width": 8,
+   "byte": 171.00917431192659,
+   "fixed": 295.6,
+   "fill": 146.8
+  },
+  {
+   "pair": "21/20",
+   "rows": 16,
+   "U": 40,
+   "width": 16,
+   "byte": 171.00917431192659,
+   "fixed": 295.6,
+   "fill": 146.8
+  },
+  {
+   "pair": "21/20",
+   "rows": 16,
+   "U": 80,
+   "width": 4,
+   "byte": 342.01834862385317,
+   "fixed": 442.40000000000003,
+   "fill": 144.79999999999998
+  },
+  {
+   "pair": "21/20",
+   "rows": 16,
+   "U": 80,
+   "width": 8,
+   "byte": 342.01834862385317,
+   "fixed": 442.40000000000003,
+   "fill": 144.79999999999998
+  },
+  {
+   "pair": "21/20",
+   "rows": 16,
+   "U": 80,
+   "width": 16,
+   "byte": 342.01834862385317,
+   "fixed": 442.40000000000003,
+   "fill": 144.79999999999998
+  },
+  {
+   "pair": "21/20",
+   "rows": 16,
+   "U": 160,
+   "width": 4,
+   "byte": 684.0366972477063,
+   "fixed": 736.0,
+   "fill": 140.79999999999995
+  },
+  {
+   "pair": "21/20",
+   "rows": 16,
+   "U": 160,
+   "width": 8,
+   "byte": 684.0366972477063,
+   "fixed": 736.0,
+   "fill": 140.79999999999995
+  },
+  {
+   "pair": "21/20",
+   "rows": 16,
+   "U": 160,
+   "width": 16,
+   "byte": 684.0366972477063,
+   "fixed": 736.0,
+   "fill": 140.79999999999995
+  },
+  {
+   "pair": "21/20",
+   "rows": 32,
+   "U": 10,
+   "width": 4,
+   "byte": 342.01834862385317,
+   "fixed": 591.2,
+   "fill": 293.6
+  },
+  {
+   "pair": "21/20",
+   "rows": 32,
+   "U": 10,
+   "width": 8,
+   "byte": 171.00917431192659,
+   "fixed": 444.40000000000003,
+   "fill": 295.6
+  },
+  {
+   "pair": "21/20",
+   "rows": 32,
+   "U": 10,
+   "width": 16,
+   "byte": 85.50458715596329,
+   "fixed": 371.0,
+   "fill": 296.6
+  },
+  {
+   "pair": "21/20",
+   "rows": 32,
+   "U": 20,
+   "width": 4,
+   "byte": 342.01834862385317,
+   "fixed": 591.2,
+   "fill": 293.6
+  },
+  {
+   "pair": "21/20",
+   "rows": 32,
+   "U": 20,
+   "width": 8,
+   "byte": 171.00917431192659,
+   "fixed": 444.40000000000003,
+   "fill": 295.6
+  },
+  {
+   "pair": "21/20",
+   "rows": 32,
+   "U": 20,
+   "width": 16,
+   "byte": 85.50458715596329,
+   "fixed": 371.0,
+   "fill": 296.6
+  },
+  {
+   "pair": "21/20",
+   "rows": 32,
+   "U": 40,
+   "width": 4,
+   "byte": 342.01834862385317,
+   "fixed": 591.2,
+   "fill": 293.6
+  },
+  {
+   "pair": "21/20",
+   "rows": 32,
+   "U": 40,
+   "width": 8,
+   "byte": 171.00917431192659,
+   "fixed": 444.40000000000003,
+   "fill": 295.6
+  },
+  {
+   "pair": "21/20",
+   "rows": 32,
+   "U": 40,
+   "width": 16,
+   "byte": 171.00917431192659,
+   "fixed": 444.40000000000003,
+   "fill": 295.6
+  },
+  {
+   "pair": "21/20",
+   "rows": 32,
+   "U": 80,
+   "width": 4,
+   "byte": 342.01834862385317,
+   "fixed": 591.2,
+   "fill": 293.6
+  },
+  {
+   "pair": "21/20",
+   "rows": 32,
+   "U": 80,
+   "width": 8,
+   "byte": 342.01834862385317,
+   "fixed": 591.2,
+   "fill": 293.6
+  },
+  {
+   "pair": "21/20",
+   "rows": 32,
+   "U": 80,
+   "width": 16,
+   "byte": 342.01834862385317,
+   "fixed": 591.2,
+   "fill": 293.6
+  },
+  {
+   "pair": "21/20",
+   "rows": 32,
+   "U": 160,
+   "width": 4,
+   "byte": 684.0366972477063,
+   "fixed": 884.8000000000001,
+   "fill": 289.59999999999997
+  },
+  {
+   "pair": "21/20",
+   "rows": 32,
+   "U": 160,
+   "width": 8,
+   "byte": 684.0366972477063,
+   "fixed": 884.8000000000001,
+   "fill": 289.59999999999997
+  },
+  {
+   "pair": "21/20",
+   "rows": 32,
+   "U": 160,
+   "width": 16,
+   "byte": 684.0366972477063,
+   "fixed": 884.8000000000001,
+   "fill": 289.59999999999997
+  },
+  {
+   "pair": "21/42",
+   "rows": 16,
+   "U": 10,
+   "width": 4,
+   "byte": 138.71559633027522,
+   "fixed": 275.6,
+   "fill": 146.0
+  },
+  {
+   "pair": "21/42",
+   "rows": 16,
+   "U": 10,
+   "width": 8,
+   "byte": 69.35779816513761,
+   "fixed": 202.60000000000002,
+   "fill": 137.8
+  },
+  {
+   "pair": "21/42",
+   "rows": 16,
+   "U": 10,
+   "width": 16,
+   "byte": 34.678899082568805,
+   "fixed": 166.10000000000002,
+   "fill": 133.70000000000002
+  },
+  {
+   "pair": "21/42",
+   "rows": 16,
+   "U": 20,
+   "width": 4,
+   "byte": 138.71559633027522,
+   "fixed": 275.6,
+   "fill": 146.0
+  },
+  {
+   "pair": "21/42",
+   "rows": 16,
+   "U": 20,
+   "width": 8,
+   "byte": 69.35779816513761,
+   "fixed": 202.60000000000002,
+   "fill": 137.8
+  },
+  {
+   "pair": "21/42",
+   "rows": 16,
+   "U": 20,
+   "width": 16,
+   "byte": 69.35779816513761,
+   "fixed": 202.60000000000002,
+   "fill": 137.8
+  },
+  {
+   "pair": "21/42",
+   "rows": 16,
+   "U": 40,
+   "width": 4,
+   "byte": 138.71559633027522,
+   "fixed": 275.6,
+   "fill": 146.0
+  },
+  {
+   "pair": "21/42",
+   "rows": 16,
+   "U": 40,
+   "width": 8,
+   "byte": 138.71559633027522,
+   "fixed": 275.6,
+   "fill": 146.0
+  },
+  {
+   "pair": "21/42",
+   "rows": 16,
+   "U": 40,
+   "width": 16,
+   "byte": 138.71559633027522,
+   "fixed": 275.6,
+   "fill": 146.0
+  },
+  {
+   "pair": "21/42",
+   "rows": 16,
+   "U": 80,
+   "width": 4,
+   "byte": 277.43119266055044,
+   "fixed": 421.6,
+   "fill": 162.4
+  },
+  {
+   "pair": "21/42",
+   "rows": 16,
+   "U": 80,
+   "width": 8,
+   "byte": 277.43119266055044,
+   "fixed": 421.6,
+   "fill": 162.4
+  },
+  {
+   "pair": "21/42",
+   "rows": 16,
+   "U": 80,
+   "width": 16,
+   "byte": 277.43119266055044,
+   "fixed": 421.6,
+   "fill": 162.4
+  },
+  {
+   "pair": "21/42",
+   "rows": 16,
+   "U": 160,
+   "width": 4,
+   "byte": 554.8623853211009,
+   "fixed": 713.6,
+   "fill": 195.2
+  },
+  {
+   "pair": "21/42",
+   "rows": 16,
+   "U": 160,
+   "width": 8,
+   "byte": 554.8623853211009,
+   "fixed": 713.6,
+   "fill": 195.2
+  },
+  {
+   "pair": "21/42",
+   "rows": 16,
+   "U": 160,
+   "width": 16,
+   "byte": 554.8623853211009,
+   "fixed": 713.6,
+   "fill": 195.2
+  },
+  {
+   "pair": "21/42",
+   "rows": 32,
+   "U": 10,
+   "width": 4,
+   "byte": 277.43119266055044,
+   "fixed": 551.2,
+   "fill": 292.0
+  },
+  {
+   "pair": "21/42",
+   "rows": 32,
+   "U": 10,
+   "width": 8,
+   "byte": 138.71559633027522,
+   "fixed": 405.20000000000005,
+   "fill": 275.6
+  },
+  {
+   "pair": "21/42",
+   "rows": 32,
+   "U": 10,
+   "width": 16,
+   "byte": 69.35779816513761,
+   "fixed": 332.20000000000005,
+   "fill": 267.40000000000003
+  },
+  {
+   "pair": "21/42",
+   "rows": 32,
+   "U": 20,
+   "width": 4,
+   "byte": 277.43119266055044,
+   "fixed": 551.2,
+   "fill": 292.0
+  },
+  {
+   "pair": "21/42",
+   "rows": 32,
+   "U": 20,
+   "width": 8,
+   "byte": 138.71559633027522,
+   "fixed": 405.20000000000005,
+   "fill": 275.6
+  },
+  {
+   "pair": "21/42",
+   "rows": 32,
+   "U": 20,
+   "width": 16,
+   "byte": 69.35779816513761,
+   "fixed": 332.20000000000005,
+   "fill": 267.40000000000003
+  },
+  {
+   "pair": "21/42",
+   "rows": 32,
+   "U": 40,
+   "width": 4,
+   "byte": 277.43119266055044,
+   "fixed": 551.2,
+   "fill": 292.0
+  },
+  {
+   "pair": "21/42",
+   "rows": 32,
+   "U": 40,
+   "width": 8,
+   "byte": 138.71559633027522,
+   "fixed": 405.20000000000005,
+   "fill": 275.6
+  },
+  {
+   "pair": "21/42",
+   "rows": 32,
+   "U": 40,
+   "width": 16,
+   "byte": 138.71559633027522,
+   "fixed": 405.20000000000005,
+   "fill": 275.6
+  },
+  {
+   "pair": "21/42",
+   "rows": 32,
+   "U": 80,
+   "width": 4,
+   "byte": 277.43119266055044,
+   "fixed": 551.2,
+   "fill": 292.0
+  },
+  {
+   "pair": "21/42",
+   "rows": 32,
+   "U": 80,
+   "width": 8,
+   "byte": 277.43119266055044,
+   "fixed": 551.2,
+   "fill": 292.0
+  },
+  {
+   "pair": "21/42",
+   "rows": 32,
+   "U": 80,
+   "width": 16,
+   "byte": 277.43119266055044,
+   "fixed": 551.2,
+   "fill": 292.0
+  },
+  {
+   "pair": "21/42",
+   "rows": 32,
+   "U": 160,
+   "width": 4,
+   "byte": 554.8623853211009,
+   "fixed": 843.2,
+   "fill": 324.8
+  },
+  {
+   "pair": "21/42",
+   "rows": 32,
+   "U": 160,
+   "width": 8,
+   "byte": 554.8623853211009,
+   "fixed": 843.2,
+   "fill": 324.8
+  },
+  {
+   "pair": "21/42",
+   "rows": 32,
+   "U": 160,
+   "width": 16,
+   "byte": 554.8623853211009,
+   "fixed": 843.2,
+   "fill": 324.8
+  },
+  {
+   "pair": "22/20",
+   "rows": 16,
+   "U": 10,
+   "width": 4,
+   "byte": 143.1192660550459,
+   "fixed": 400.4,
+   "fill": 139.59999999999997
+  },
+  {
+   "pair": "22/20",
+   "rows": 16,
+   "U": 10,
+   "width": 8,
+   "byte": 71.55963302752295,
+   "fixed": 330.59999999999997,
+   "fill": 200.19999999999996
+  },
+  {
+   "pair": "22/20",
+   "rows": 16,
+   "U": 10,
+   "width": 16,
+   "byte": 35.779816513761475,
+   "fixed": 295.69999999999993,
+   "fill": 230.49999999999997
+  },
+  {
+   "pair": "22/20",
+   "rows": 16,
+   "U": 20,
+   "width": 4,
+   "byte": 143.1192660550459,
+   "fixed": 400.4,
+   "fill": 139.59999999999997
+  },
+  {
+   "pair": "22/20",
+   "rows": 16,
+   "U": 20,
+   "width": 8,
+   "byte": 71.55963302752295,
+   "fixed": 330.59999999999997,
+   "fill": 200.19999999999996
+  },
+  {
+   "pair": "22/20",
+   "rows": 16,
+   "U": 20,
+   "width": 16,
+   "byte": 71.55963302752295,
+   "fixed": 330.59999999999997,
+   "fill": 200.19999999999996
+  },
+  {
+   "pair": "22/20",
+   "rows": 16,
+   "U": 40,
+   "width": 4,
+   "byte": 143.1192660550459,
+   "fixed": 400.4,
+   "fill": 139.59999999999997
+  },
+  {
+   "pair": "22/20",
+   "rows": 16,
+   "U": 40,
+   "width": 8,
+   "byte": 143.1192660550459,
+   "fixed": 400.4,
+   "fill": 139.59999999999997
+  },
+  {
+   "pair": "22/20",
+   "rows": 16,
+   "U": 40,
+   "width": 16,
+   "byte": 143.1192660550459,
+   "fixed": 400.4,
+   "fill": 139.59999999999997
+  },
+  {
+   "pair": "22/20",
+   "rows": 16,
+   "U": 80,
+   "width": 4,
+   "byte": 286.2385321100918,
+   "fixed": 540.0,
+   "fill": 18.400000000000006
+  },
+  {
+   "pair": "22/20",
+   "rows": 16,
+   "U": 80,
+   "width": 8,
+   "byte": 286.2385321100918,
+   "fixed": 540.0,
+   "fill": 18.400000000000006
+  },
+  {
+   "pair": "22/20",
+   "rows": 16,
+   "U": 80,
+   "width": 16,
+   "byte": 286.2385321100918,
+   "fixed": 540.0,
+   "fill": 18.400000000000006
+  },
+  {
+   "pair": "22/20",
+   "rows": 16,
+   "U": 160,
+   "width": 4,
+   "byte": 572.4770642201836,
+   "fixed": 819.2,
+   "fill": -223.99999999999994
+  },
+  {
+   "pair": "22/20",
+   "rows": 16,
+   "U": 160,
+   "width": 8,
+   "byte": 572.4770642201836,
+   "fixed": 819.2,
+   "fill": -223.99999999999994
+  },
+  {
+   "pair": "22/20",
+   "rows": 16,
+   "U": 160,
+   "width": 16,
+   "byte": 572.4770642201836,
+   "fixed": 819.2,
+   "fill": -223.99999999999994
+  },
+  {
+   "pair": "22/20",
+   "rows": 32,
+   "U": 10,
+   "width": 4,
+   "byte": 286.2385321100918,
+   "fixed": 800.8,
+   "fill": 279.19999999999993
+  },
+  {
+   "pair": "22/20",
+   "rows": 32,
+   "U": 10,
+   "width": 8,
+   "byte": 143.1192660550459,
+   "fixed": 661.1999999999999,
+   "fill": 400.3999999999999
+  },
+  {
+   "pair": "22/20",
+   "rows": 32,
+   "U": 10,
+   "width": 16,
+   "byte": 71.55963302752295,
+   "fixed": 591.3999999999999,
+   "fill": 460.99999999999994
+  },
+  {
+   "pair": "22/20",
+   "rows": 32,
+   "U": 20,
+   "width": 4,
+   "byte": 286.2385321100918,
+   "fixed": 800.8,
+   "fill": 279.19999999999993
+  },
+  {
+   "pair": "22/20",
+   "rows": 32,
+   "U": 20,
+   "width": 8,
+   "byte": 143.1192660550459,
+   "fixed": 661.1999999999999,
+   "fill": 400.3999999999999
+  },
+  {
+   "pair": "22/20",
+   "rows": 32,
+   "U": 20,
+   "width": 16,
+   "byte": 71.55963302752295,
+   "fixed": 591.3999999999999,
+   "fill": 460.99999999999994
+  },
+  {
+   "pair": "22/20",
+   "rows": 32,
+   "U": 40,
+   "width": 4,
+   "byte": 286.2385321100918,
+   "fixed": 800.8,
+   "fill": 279.19999999999993
+  },
+  {
+   "pair": "22/20",
+   "rows": 32,
+   "U": 40,
+   "width": 8,
+   "byte": 143.1192660550459,
+   "fixed": 661.1999999999999,
+   "fill": 400.3999999999999
+  },
+  {
+   "pair": "22/20",
+   "rows": 32,
+   "U": 40,
+   "width": 16,
+   "byte": 143.1192660550459,
+   "fixed": 661.1999999999999,
+   "fill": 400.3999999999999
+  },
+  {
+   "pair": "22/20",
+   "rows": 32,
+   "U": 80,
+   "width": 4,
+   "byte": 286.2385321100918,
+   "fixed": 800.8,
+   "fill": 279.19999999999993
+  },
+  {
+   "pair": "22/20",
+   "rows": 32,
+   "U": 80,
+   "width": 8,
+   "byte": 286.2385321100918,
+   "fixed": 800.8,
+   "fill": 279.19999999999993
+  },
+  {
+   "pair": "22/20",
+   "rows": 32,
+   "U": 80,
+   "width": 16,
+   "byte": 286.2385321100918,
+   "fixed": 800.8,
+   "fill": 279.19999999999993
+  },
+  {
+   "pair": "22/20",
+   "rows": 32,
+   "U": 160,
+   "width": 4,
+   "byte": 572.4770642201836,
+   "fixed": 1080.0,
+   "fill": 36.80000000000001
+  },
+  {
+   "pair": "22/20",
+   "rows": 32,
+   "U": 160,
+   "width": 8,
+   "byte": 572.4770642201836,
+   "fixed": 1080.0,
+   "fill": 36.80000000000001
+  },
+  {
+   "pair": "22/20",
+   "rows": 32,
+   "U": 160,
+   "width": 16,
+   "byte": 572.4770642201836,
+   "fixed": 1080.0,
+   "fill": 36.80000000000001
+  },
+  {
+   "pair": "22/42",
+   "rows": 16,
+   "U": 10,
+   "width": 4,
+   "byte": 110.82568807339449,
+   "fixed": 375.20000000000005,
+   "fill": 125.60000000000002
+  },
+  {
+   "pair": "22/42",
+   "rows": 16,
+   "U": 10,
+   "width": 8,
+   "byte": 55.412844036697244,
+   "fixed": 312.40000000000003,
+   "fill": 187.60000000000002
+  },
+  {
+   "pair": "22/42",
+   "rows": 16,
+   "U": 10,
+   "width": 16,
+   "byte": 27.706422018348622,
+   "fixed": 281.0,
+   "fill": 218.60000000000002
+  },
+  {
+   "pair": "22/42",
+   "rows": 16,
+   "U": 20,
+   "width": 4,
+   "byte": 110.82568807339449,
+   "fixed": 375.20000000000005,
+   "fill": 125.60000000000002
+  },
+  {
+   "pair": "22/42",
+   "rows": 16,
+   "U": 20,
+   "width": 8,
+   "byte": 55.412844036697244,
+   "fixed": 312.40000000000003,
+   "fill": 187.60000000000002
+  },
+  {
+   "pair": "22/42",
+   "rows": 16,
+   "U": 20,
+   "width": 16,
+   "byte": 55.412844036697244,
+   "fixed": 312.40000000000003,
+   "fill": 187.60000000000002
+  },
+  {
+   "pair": "22/42",
+   "rows": 16,
+   "U": 40,
+   "width": 4,
+   "byte": 110.82568807339449,
+   "fixed": 375.20000000000005,
+   "fill": 125.60000000000002
+  },
+  {
+   "pair": "22/42",
+   "rows": 16,
+   "U": 40,
+   "width": 8,
+   "byte": 110.82568807339449,
+   "fixed": 375.20000000000005,
+   "fill": 125.60000000000002
+  },
+  {
+   "pair": "22/42",
+   "rows": 16,
+   "U": 40,
+   "width": 16,
+   "byte": 110.82568807339449,
+   "fixed": 375.20000000000005,
+   "fill": 125.60000000000002
+  },
+  {
+   "pair": "22/42",
+   "rows": 16,
+   "U": 80,
+   "width": 4,
+   "byte": 221.65137614678898,
+   "fixed": 500.80000000000007,
+   "fill": 1.6000000000000227
+  },
+  {
+   "pair": "22/42",
+   "rows": 16,
+   "U": 80,
+   "width": 8,
+   "byte": 221.65137614678898,
+   "fixed": 500.80000000000007,
+   "fill": 1.6000000000000227
+  },
+  {
+   "pair": "22/42",
+   "rows": 16,
+   "U": 80,
+   "width": 16,
+   "byte": 221.65137614678898,
+   "fixed": 500.80000000000007,
+   "fill": 1.6000000000000227
+  },
+  {
+   "pair": "22/42",
+   "rows": 16,
+   "U": 160,
+   "width": 4,
+   "byte": 443.30275229357795,
+   "fixed": 752.0,
+   "fill": -246.39999999999998
+  },
+  {
+   "pair": "22/42",
+   "rows": 16,
+   "U": 160,
+   "width": 8,
+   "byte": 443.30275229357795,
+   "fixed": 752.0,
+   "fill": -246.39999999999998
+  },
+  {
+   "pair": "22/42",
+   "rows": 16,
+   "U": 160,
+   "width": 16,
+   "byte": 443.30275229357795,
+   "fixed": 752.0,
+   "fill": -246.39999999999998
+  },
+  {
+   "pair": "22/42",
+   "rows": 32,
+   "U": 10,
+   "width": 4,
+   "byte": 221.65137614678898,
+   "fixed": 750.4000000000001,
+   "fill": 251.20000000000005
+  },
+  {
+   "pair": "22/42",
+   "rows": 32,
+   "U": 10,
+   "width": 8,
+   "byte": 110.82568807339449,
+   "fixed": 624.8000000000001,
+   "fill": 375.20000000000005
+  },
+  {
+   "pair": "22/42",
+   "rows": 32,
+   "U": 10,
+   "width": 16,
+   "byte": 55.412844036697244,
+   "fixed": 562.0,
+   "fill": 437.20000000000005
+  },
+  {
+   "pair": "22/42",
+   "rows": 32,
+   "U": 20,
+   "width": 4,
+   "byte": 221.65137614678898,
+   "fixed": 750.4000000000001,
+   "fill": 251.20000000000005
+  },
+  {
+   "pair": "22/42",
+   "rows": 32,
+   "U": 20,
+   "width": 8,
+   "byte": 110.82568807339449,
+   "fixed": 624.8000000000001,
+   "fill": 375.20000000000005
+  },
+  {
+   "pair": "22/42",
+   "rows": 32,
+   "U": 20,
+   "width": 16,
+   "byte": 55.412844036697244,
+   "fixed": 562.0,
+   "fill": 437.20000000000005
+  },
+  {
+   "pair": "22/42",
+   "rows": 32,
+   "U": 40,
+   "width": 4,
+   "byte": 221.65137614678898,
+   "fixed": 750.4000000000001,
+   "fill": 251.20000000000005
+  },
+  {
+   "pair": "22/42",
+   "rows": 32,
+   "U": 40,
+   "width": 8,
+   "byte": 110.82568807339449,
+   "fixed": 624.8000000000001,
+   "fill": 375.20000000000005
+  },
+  {
+   "pair": "22/42",
+   "rows": 32,
+   "U": 40,
+   "width": 16,
+   "byte": 110.82568807339449,
+   "fixed": 624.8000000000001,
+   "fill": 375.20000000000005
+  },
+  {
+   "pair": "22/42",
+   "rows": 32,
+   "U": 80,
+   "width": 4,
+   "byte": 221.65137614678898,
+   "fixed": 750.4000000000001,
+   "fill": 251.20000000000005
+  },
+  {
+   "pair": "22/42",
+   "rows": 32,
+   "U": 80,
+   "width": 8,
+   "byte": 221.65137614678898,
+   "fixed": 750.4000000000001,
+   "fill": 251.20000000000005
+  },
+  {
+   "pair": "22/42",
+   "rows": 32,
+   "U": 80,
+   "width": 16,
+   "byte": 221.65137614678898,
+   "fixed": 750.4000000000001,
+   "fill": 251.20000000000005
+  },
+  {
+   "pair": "22/42",
+   "rows": 32,
+   "U": 160,
+   "width": 4,
+   "byte": 443.30275229357795,
+   "fixed": 1001.6000000000001,
+   "fill": 3.2000000000000455
+  },
+  {
+   "pair": "22/42",
+   "rows": 32,
+   "U": 160,
+   "width": 8,
+   "byte": 443.30275229357795,
+   "fixed": 1001.6000000000001,
+   "fill": 3.2000000000000455
+  },
+  {
+   "pair": "22/42",
+   "rows": 32,
+   "U": 160,
+   "width": 16,
+   "byte": 443.30275229357795,
+   "fixed": 1001.6000000000001,
+   "fill": 3.2000000000000455
+  }
+ ],
+ "the_three_models": {
+  "byte": "a pass costs its blob over bandwidth: p = blob / 545 GB/s",
+  "fixed": "a pass costs the shared-row p, constant in blob size",
+  "fill": "a pass costs p_fixed + p_per x fill, with p_fixed and p_per solved from the shared row at width EP"
+ },
+ "the_finding_that_matters_most": {
+  "what": "THE FILL MODEL IS NOT IDENTIFIABLE FROM THE CURRENT NUMBERS. p_fixed comes out NEGATIVE for every pair: 18/20 at EP 8 is 4.59 - 1.29 x 8 = -5.73; 22/42 is 3.14 - 1.56 x 4 = -3.10.",
+  "why": "The per-entry cost measured ACROSS row counts (e) is larger than the whole full-pass cost divided by EP. So the marginal per-entry cost and the in-pass per-entry cost are not the same quantity.",
+  "what_i_did_about_it": "The model is reported WITH its negative p_fixed rather than being patched into a plausible fiction. If the bench refutes it, the refutation is the result."
+ },
+ "stage_totals_at_T32_U183_width4_ms_a_window": {
+  "stage_0": {
+   "byte": 16.2,
+   "fixed": 28.2,
+   "fill": 3.2
+  },
+  "stage_1": {
+   "byte": 15.8,
+   "fixed": 23.8,
+   "fill": 5.6
+  },
+  "measured_for_comparison": "the bench's random 32-row expert kernel is 26.5 ms a stage-0-shaped 25 layers. So the FIXED model is closest (28.2 against 26.5), the BYTE model is 40 % low, and the FILL model is 8x low because its negative p_fixed cancels the per-entry term."
+ },
+ "the_pair_counts_verified": {
+  "stage_0": "18/20 6, 18/42 2, 21/20 1, 21/42 1, 22/20 11, 22/42 4 = 25 layers",
+  "stage_1": "18/20 8, 18/42 1, 21/20 8, 21/42 0, 22/20 4, 22/42 1, 23/20 1 = 23 layers",
+  "note": "23/20 has no bench row, so it is excluded from the stage totals and the totals are therefore a lower bound."
+ },
+ "the_weakest_inputs": {
+  "e_and_p": "the lead's two-interval identification, one equation per pair from the shared rows alone. Marked as the weakest inputs.",
+  "the_ep_assignment": "EP 8 for type 18, 4 for 21 and 22, from the reviewer's source read. The lead notes type 18's EP is not settled: at EP 8 e=1.29 p=4.59, at EP 4 e=0.52 p=5.36.",
+  "the_bandwidth": "545 GB/s, taken from the bench's own byte floor so the ledger and the bench agree by construction."
+ },
+ "the_bench_grid_matches": {
+  "at": "2026-11-19T02:57Z, from the reviewer's hand-over inner command",
+  "the_bench_axes": "--rows 16,32 --expert-unions 10,20,40,80,160 --expert-passes 4,8,16 = 2 x 5 x 3 = 30 points a pair, x 6 pairs = 180",
+  "the_match": "This forecast is 180 points on the same axes, so it grades the bench point for point with no interpolation.",
+  "one_semantic_check": {
+   "my_formula": "passes = U x ceil((10T/U) / W) - entries spread evenly over the union, each expert reloaded ceil(entries_that_expert / W) times",
+   "the_extremes": {
+    "T16_U10_W4": "16 entries an expert, 40 passes",
+    "T16_U160_W4": "1 entry an expert, 160 passes",
+    "T32_U10_W16": "32 entries an expert, 20 passes",
+    "T32_U160_W16": "2 entries an expert, 160 passes"
+   },
+   "the_risk": "If the bench spreads entries differently - round-robin so some experts get 2 and some 1 - the pass count moves by a few percent at the sparse end. Score against the pass count the bench REPORTS, not against my formula, and a difference is a finding about the generator."
+  },
+  "the_column_most_likely_to_miss": {
+   "what": "the reviewer's hand-over: 'group=1 means FOUR tiles, not one; once needs group OFF'. The inner command sets STRATA_EXPERT_GROUP=0, so the once-form is what is measured.",
+   "why": "My forecast treats W=16 as a 16-wide pass. That is the same arithmetic only if the once-form is one pass over all entries. If it is not, the W=16 column is the one this forecast is most likely to miss.",
+   "WITHDRAWN": {
+    "at": "2026-11-19T02:58Z, by the reviewer's source read",
+    "why": "The once-form loops c0+=16 (iq_kernels.cpp:1560), so T=32 U=10 gives 32 entries an expert, ceil(32/16)=2, 20 passes - the same number my formula gives for a 16-wide pass. So the W=16 column is NOT a miss for the pass COUNT.",
+    "what_still_differs": "Codex's caveat taken: matching pass counts do not imply identical resource reservation or launch structure. Small groups retain base4 and the split also launches a base side."
+   }
+  }
+ },
+ "the_skip_count_i_cannot_reproduce": {
+  "at": "2026-11-19T02:58Z",
+  "codex_says": "180 matching request keys, at most 150 timings, 30 no-hot once requests explicitly skipped = 5 a pair",
+  "i_count": "7 points a pair where no expert reaches 16 entries: T=16 at U=20 (8.0 an expert), 40 (4.0), 80 (2.0), 160 (1.0); T=32 at U=40 (8.0), 80 (4.0), 160 (2.0). That is 7 x 6 = 42, not 30.",
+  "the_two_at_exactly_16": "T=16 U=10 and T=32 U=20 are exactly 16.0 entries an expert, so they DO have a hot group and are not in my list.",
+  "the_question": "Either the skip condition is narrower than 'no expert reaches 16 entries', or two of my seven still time. The scoring set is 150 or 138 depending on the answer.",
+  "what_i_am_doing": "Keeping the frozen predicted microseconds unchanged, grading only matching measured keys, reporting actual counts and coverage beside them. Any recomputation from observed counts will be labelled post-hoc.",
+  "RESOLVED": {
+   "at": "2026-11-19T03:01Z, by the reviewer's correction, verified by arithmetic",
+   "my_error": "I used 'no expert reaches 16 entries' as the no-hot condition. The condition is multiplicity > the BASE WIDTH 4, not >= 16.",
+   "the_correct_count": "T=16: U=10 (16.0) HOT, U=20 (8.0) HOT, U=40 (4.0) no-hot, U=80 (2.0) no-hot, U=160 (1.0) no-hot. T=32: U=10 (32.0) HOT, U=20 (16.0) HOT, U=40 (8.0) HOT, U=80 (4.0) no-hot, U=160 (2.0) no-hot. That is 5 no-hot a pair, 5 x 6 = 30 skips, 150 candidate timings.",
+   "verdict": "Codex's count reproduces exactly and mine does not. Withdrawn."
+  }
+ },
+ "the_two_partial_pass_points": {
+  "what": "T=16/U=20 and T=32/U=40 both have 8 entries an expert, so the once policy selects its 16-slot body with 8 live entries. The loop uses cn=min(16, remaining), not a requirement to fill all 16 slots (iq_kernels.cpp:1560-1561). So those two are TIMED and they are PARTIAL passes.",
+  "why_it_matters_for_scoring": "A partial 16-slot pass differs from a full 16-entry pass in live apply work even though the reserved width is the same. My forecast's W=16 column assumes a full pass, so for these two points it will over-predict the apply work by the ratio of live entries to 16 - 8/16, so up to 2x on the per-entry part.",
+  "the_label": "A PREDICTED miss with a known cause, not a surprise. It should be scored as forecast error with that cause named."
+ },
+ "the_compute_floor_column": {
+  "at": "2026-11-19T03:07Z, from the measured constants in data/opmodel-hw-odie.json",
+  "the_arithmetic": {
+   "flops_an_entry": "3 matrices of 640 x 2,560, so 3 x 2 x 640 x 2,560 = 9.83 MFLOP",
+   "the_tops_by_rows": {
+    "24": 24.6,
+    "80": 73.8,
+    "320": 193.1
+   },
+   "compute_floor_16_rows": "160 entries at about 113.6 TOPS = 13.8 us",
+   "compute_floor_32_rows": "320 entries at 193.1 TOPS = 16.3 us"
+  },
+  "against_the_measured_kernel": {
+   "measured_32_rows": "26,506 us",
+   "ratio": "1,626x the compute floor",
+   "per_layer": "measured 1,060 us, compute floor 0.65 us, memory floor 585.6 us (352.5 MB a layer at 602 GB/s)",
+   "the_clean_statement": "The kernel is 1.8x its MEMORY floor and 1,626x its COMPUTE floor."
+  },
+  "what_it_settles": [
+   "The expert kernel is not compute-bound at all. No arithmetic change can help unless it also changes memory or launch behaviour - including the XMX expert form, which the bench measures as 2.6x SLOWER, consistent with it adding work without removing a memory pass.",
+   "The three models on the table (byte, fixed-pass, fill) are all MEMORY-AND-LAUNCH models, which is the right family. The compute floor is not a fourth candidate; it is a floor none of them can go below and none of them is near.",
+   "The 1.8x gap between the measured kernel and its memory floor is the whole remaining headroom, and it is where the pass/entry split lives - exactly what the concentration bench measures."
+  ],
+  "the_caveat": "The TOPS numbers are oneDNN INT8 shape ceilings from the kernel-ceilings bench, not the served XeStrata kernel. If the served kernel's arithmetic is slower the compute floor rises - but it would have to be 1,600x slower to matter, so the conclusion is robust to that.",
+  "WITHDRAWN": {
+   "at": "2026-11-19T03:10Z, by the lead's correction, all three points verified",
+   "1_the_unit_slip": "320 entries is 32 rows x top-10 = ONE LAYER of entries, so 16.3 us is ONE LAYER's compute floor. I compared it to 26,506 us, which is 25 LAYERS, and then divided 16.3 by 25 again for '0.65 us a layer'. Like for like: 1,060 us a layer measured against 16.3 us a layer = 65x, not 1,626x. The 1,626x is wrong by exactly the 25-layer factor, twice.",
+   "2_the_tops_by_rows_are_a_memory_rate": "9.83 MFLOP an entry, so 24.6 TOPS is 2.5 M entries/s, 73.8 is 7.5 M, 193.1 is 19.6 M. Entries a second rises with rows because the weight read is amortized over more rows. That is the memory floor seen from the other side, not a compute rate.",
+   "3_the_real_compute_gap_is_in_the_apply": "The measured per-entry apply is 0.8-1.6 us for 9.83 MFLOP, which is 6.1-12.3 TOPS. The batched int8 rate would do the same work in 0.051 us. So the apply runs 16-32x under the matrix engine - and the reviewer's source note says why: the apply is DP4A on the execution units with a float rebuild a dot, not the matrix engine.",
+   "what_survives": "Only this: the weight pass is memory-bound, which nobody disputed. Everything else - the 1,626x, the 'not compute-bound at all', the 'no arithmetic change can help' - is withdrawn.",
+   "the_reframing": "The correct statement is narrower and more useful: the weight pass is memory-bound, and the per-entry apply is 16-32x under the matrix engine because it does not use it. So an arithmetic change CAN help, but only one that moves the apply onto the matrix engine - which is exactly the XMX expert form, and it is 2.6x slower today because of the padding and the float rebuild. The XMX row is not a dead end; it is a form currently paying more in padding than it saves in arithmetic, and the bench's U=10 and U=20 points are where that trade is visible."
+  }
+ }
+}

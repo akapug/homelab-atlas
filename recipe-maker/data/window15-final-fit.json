@@ -1,0 +1,129 @@
+{
+ "schema_version": 1,
+ "written_at": "2026-11-19T05:28Z",
+ "what": "The final four-term fit, the span split, and the prompt-free ceiling, on the exact analyzer mask.",
+ "prompt_free_assumption": "Only prompt-row cost is set to zero; window count, decode, pad and idle stay fixed. Not a global bulk-read ceiling.",
+ "conditioning_status": "Not estimated; pivot_scale_ratio is not a matrix condition number.",
+ "the_mask": "analyze-pool7.py warm_end with WARM_S=60 (its own default), advanced to the last cold-read gap; origin is the first device timestamp",
+ "the_model": "device_ms = f + d x decode_rows + p x prompt_rows + q x (prompt_pad + idle_pad)",
+ "the_arms": {
+  "a1": {
+   "origin_ns": 337692499270729,
+   "cut_ns": 337786079498229,
+   "warm_s": 93.5802275,
+   "stages": {
+    "0": {
+     "n": 5110,
+     "span_s": 330.180328125,
+     "f_ms": 11.268,
+     "d_ms_a_decode_row": 1.78805,
+     "p_ms_a_prompt_row": 1.67116,
+     "q_ms_a_pad_row": 1.76249,
+     "rms_ms": 1.411,
+     "rank": 4,
+     "pivot_scale_ratio": 101.7,
+     "rows": {
+      "decode": 64731,
+      "prompt": 65485,
+      "prompt_pad": 2607,
+      "idle_pad": 2196
+     },
+     "the_span_split_s": {
+      "fixed": 57.58,
+      "decode": 115.742,
+      "prompt": 109.436,
+      "pad": 8.465,
+      "idle": 38.957,
+      "sum": 330.18
+     },
+     "the_prompt_free_ceiling": 1.4958
+    },
+    "1": {
+     "n": 5097,
+     "span_s": 329.491442968,
+     "f_ms": 11.3061,
+     "d_ms_a_decode_row": 1.64874,
+     "p_ms_a_prompt_row": 1.52322,
+     "q_ms_a_pad_row": 1.67452,
+     "rms_ms": 1.259,
+     "rank": 4,
+     "pivot_scale_ratio": 101.4,
+     "rows": {
+      "decode": 64535,
+      "prompt": 65464,
+      "prompt_pad": 2604,
+      "idle_pad": 2186
+     },
+     "the_span_split_s": {
+      "fixed": 57.627,
+      "decode": 106.401,
+      "prompt": 99.716,
+      "pad": 8.021,
+      "idle": 57.726,
+      "sum": 329.491
+     },
+     "the_prompt_free_ceiling": 1.434
+    }
+   }
+  },
+  "a2": {
+   "origin_ns": 349043852659635,
+   "cut_ns": 349137259450677,
+   "warm_s": 93.406791042,
+   "stages": {
+    "0": {
+     "n": 5053,
+     "span_s": 325.559741614,
+     "f_ms": 12.7189,
+     "d_ms_a_decode_row": 1.69097,
+     "p_ms_a_prompt_row": 1.6574,
+     "q_ms_a_pad_row": 1.80265,
+     "rms_ms": 1.375,
+     "rank": 4,
+     "pivot_scale_ratio": 67.0,
+     "rows": {
+      "decode": 64719,
+      "prompt": 65271,
+      "prompt_pad": 2733,
+      "idle_pad": 2016
+     },
+     "the_span_split_s": {
+      "fixed": 64.269,
+      "decode": 109.438,
+      "prompt": 108.18,
+      "pad": 8.561,
+      "idle": 35.113,
+      "sum": 325.56
+     },
+     "the_prompt_free_ceiling": 1.4977
+    },
+    "1": {
+     "n": 5038,
+     "span_s": 324.804784583,
+     "f_ms": 12.4527,
+     "d_ms_a_decode_row": 1.58238,
+     "p_ms_a_prompt_row": 1.50207,
+     "q_ms_a_pad_row": 1.68381,
+     "rms_ms": 1.278,
+     "rank": 4,
+     "pivot_scale_ratio": 66.7,
+     "rows": {
+      "decode": 64490,
+      "prompt": 65255,
+      "prompt_pad": 2733,
+      "idle_pad": 2006
+     },
+     "the_span_split_s": {
+      "fixed": 62.737,
+      "decode": 102.048,
+      "prompt": 98.018,
+      "pad": 7.98,
+      "idle": 54.023,
+      "sum": 324.805
+     },
+     "the_prompt_free_ceiling": 1.4322
+    }
+   }
+  }
+ }
+}

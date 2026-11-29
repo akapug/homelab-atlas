@@ -154,6 +154,12 @@
    "what": "the token's kernels recorded once and replayed per card, cutting host submission (llama.cpp GGML_SYCL_ENABLE_GRAPH with the multi-device patch)"
   },
   {
+   "id": "gdn-replay",
+   "kind": "decode",
+   "label": "GDN replay in verify",
+   "what": "speculative verify recomputes the Gated-DeltaNet (linear attention) state from the accepted tokens instead of keeping one state snapshot per draft position (llama.cpp PR 31669; vLLM use_replayssm): per-draft state memory traded for a short recompute"
+  },
+  {
    "id": "superbatch",
    "kind": "batching",
    "label": "one batched step",
@@ -194,6 +200,12 @@
    "kind": "scheduler",
    "label": "conversation door",
    "what": "a conversation keeps its slot until it idles 60 s"
+  },
+  {
+   "id": "cpu-lane-hybrid",
+   "kind": "batching",
+   "label": "hot experts in VRAM, cold experts computed on host CPU threads (Maya/hy4-flash method)",
+   "what": "per MoE layer the GPU computes resident experts while host threads (one per physical core) compute the cold ones from host RAM; an adaptive hot set swaps experts by route counts every few steps"
   }
  ]
 }

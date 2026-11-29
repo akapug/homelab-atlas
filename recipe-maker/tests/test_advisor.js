@@ -181,4 +181,54 @@ t('lane probes move only their lane: ms_per_lane splits the token time before th
   assert.ok(Math.abs(nv.decode_tps - p.decode_tps) < 1e-9, 'no NVMe tier on this recipe');
 });
 
+// capacity-first sizing: the frontier proposer, called directly so the test fails when the function is wrong rather than when a
+// copy of its logic is.
+const fbest = (box, slots, ctx) => ({ recipe: { box: box, model: 'qfn', engine: 'strata', slots: slots, context: ctx },
+                                      run: { id: 'test-run' }, measured: {} });
+
+t('frontier: a recipe at the measured point fits, and reports the idle bytes it leaves', () => {
+  // IDLE, not AT: every measured point leaves card 1 at 3.6-4.3 GiB, above the 2.0 GiB bar, so "fits the frontier" and
+  // "uses the card" are two different facts and the proposer says both. AT is reserved for a point that leaves nothing.
+  const p = ADV.proposeFrontier(data, fbest('odie', 32, 65536));
+  assert.strictEqual(p.status, 'IDLE', p.why);
+  assert.deepStrictEqual([p.frontier_slots, p.frontier_context], [32, 65536]);
+  assert.ok(p.idle_gib && p.idle_gib.card1_gib[0] > ADV.IDLE_VRAM_BAR_GIB, 'the idle bytes are named');
+  assert.ok(/card 1/.test(p.engine_cut), p.engine_cut);
+});
+
+t('frontier: under the frontier fits too (16 x 131072 is measured all-in-VRAM)', () => {
+  const p = ADV.proposeFrontier(data, fbest('odie', 16, 131072));
+  assert.strictEqual(p.status, 'IDLE', p.why);
+  assert.deepStrictEqual([p.frontier_slots, p.frontier_context], [16, 131072]);
+});
+
+t('frontier: above it is ABOVE and proposes the frontier context', () => {
+  const p = ADV.proposeFrontier(data, fbest('odie', 32, 131072));
+  assert.strictEqual(p.status, 'ABOVE', p.why);
+  assert.strictEqual(p.propose.context, 65536);
+  assert.ok(/spills cells/.test(p.why));
+});
+
+t('frontier: ABOVE names no idle bytes, because the spill is the finding', () => {
+  const p = ADV.proposeFrontier(data, fbest('odie', 32, 131072));
+  assert.strictEqual(p.status, 'ABOVE', p.why);
+  assert.ok(!p.idle_gib, 'a spilling recipe is not also reported as leaving idle VRAM');
+});
+
+t('frontier: a box with no measured frontier is UNKNOWN, never a guess', () => {
+  const p = ADV.proposeFrontier(data, fbest('snoopy', 32, 65536));
+  assert.strictEqual(p.status, 'UNKNOWN', p.why);
+  assert.ok(/no measured frontier/.test(p.why));
+});
+
+t('frontier: a recipe naming no slot count is UNKNOWN', () => {
+  const p = ADV.proposeFrontier(data, fbest('odie', null, 65536));
+  assert.strictEqual(p.status, 'UNKNOWN', p.why);
+  assert.ok(/no slot count/.test(p.why));
+});
+
+t('frontier: an unmeasured slot count rounds DOWN to the nearest measured point', () => {
+  assert.strictEqual(ADV.proposeFrontier(data, fbest('odie', 40, 65536)).frontier_slots, 32);
+});
+
 console.log(n + ' tests passed');

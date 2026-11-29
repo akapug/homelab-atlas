@@ -1,0 +1,129 @@
+{
+ "format": "rm-hand-import-v1",
+ "run_id": "w35-combined-1125",
+ "results_dir": "w35-combined-2026-11-25",
+ "prediction": "PREDICTION.json",
+ "_doc": "An import map for `predict.py import RESULTS_DIR --map THIS`. Each lever entry in PREDICTION.json was frozen before its own smoke or A/B (frozen_utc per entry; the scored 2 h window's at 13:11Z before the 13:13Z launch); the score is retrospective by the tool's rule. A [low, point, high] triple is bound as its literal text with the point by pointer.",
+ "metrics": [
+  {
+   "id": "w35_server_tok_s",
+   "what": "w35 scored 2 h window: server decode tok/s (32 real agents x 65,536)",
+   "unit": "tok/s",
+   "predicted": {
+    "pointer": "/w35_scored_2h_forecast/expected_server_decode_tok_s/1"
+   },
+   "band": {
+    "literal": "\"expected_server_decode_tok_s\": [\n   268.0,\n   271.5,\n   274.5\n  ]",
+    "value": [
+     268,
+     274.5
+    ]
+   },
+   "measured": {
+    "file": "PREDICTION.json",
+    "pointer": "/w35_scored_2h_forecast/measured/server_decode_tok_s"
+   }
+  },
+  {
+   "id": "w35_useful_tok_s",
+   "what": "w35 scored 2 h window: ledger useful tok/s",
+   "unit": "tok/s",
+   "predicted": {
+    "pointer": "/w35_scored_2h_forecast/expected_useful_tok_s/1"
+   },
+   "band": {
+    "literal": "\"expected_useful_tok_s\": [\n   265.5,\n   268.8,\n   272.0\n  ]",
+    "value": [
+     265.5,
+     272
+    ]
+   },
+   "measured": {
+    "file": "PREDICTION.json",
+    "pointer": "/w35_scored_2h_forecast/measured/ledger_useful_tok_s"
+   }
+  },
+  {
+   "id": "cut_b_gain_pct",
+   "what": "Cut B (STRATA_BATCH_STAGE_LAUNCH=1): server tok/s gain in the matched 20+20 min A/B against its switch-off control (259.18 -> 246.86)",
+   "unit": "%",
+   "predicted": {
+    "pointer": "/levers/cut_b/expected_gain_point_pct"
+   },
+   "band": {
+    "pointer": "/levers/cut_b/expected_gain_pct"
+   },
+   "measured": {
+    "file": "PREDICTION.json",
+    "literal": "FALSIFIED_AND_REJECTED (-4.75%",
+    "value": -4.75
+   }
+  },
+  {
+   "id": "cut_b_s1_gap_median_ms",
+   "what": "Cut B: stage 1 inter-window gap median",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/levers/cut_b/expected_s1_gap_median_ms/1"
+   },
+   "band": {
+    "literal": "\"expected_s1_gap_median_ms\": [\n    2,\n    2.4,\n    3\n   ]",
+    "value": [
+     2,
+     3
+    ]
+   },
+   "measured": {
+    "file": "PREDICTION.json",
+    "literal": "s1_gap_med fell 3.80 -> 2.67 ms",
+    "value": 2.67
+   }
+  },
+  {
+   "id": "combined_smoke_v1_server_tok_s",
+   "what": "combined smoke v1 (LAYER_SPLIT=24 + swing 3 + stamps) server tok/s",
+   "unit": "tok/s",
+   "predicted": {
+    "pointer": "/combined_smoke_forecast/expected_server_tok_s/1"
+   },
+   "band": {
+    "literal": "\"expected_server_tok_s\": [\n   270.0,\n   275.5,\n   281.0\n  ]",
+    "value": [
+     270,
+     281
+    ]
+   },
+   "measured": {
+    "file": "PREDICTION.json",
+    "pointer": "/combined_smoke_forecast/measured_v1/server_tok_s"
+   }
+  },
+  {
+   "id": "slotfill_server_gain_pct",
+   "what": "post-w35 SlotFiller aux CPUs (STRATA_REFILL_AUX_CPUS=1): matched 20+20 min A/B server tok/s gain (270.42 -> 260.59)",
+   "unit": "%",
+   "predicted": {
+    "pointer": "/levers/refill_aux_cpus/expected_server_gain_pct/1"
+   },
+   "band": {
+    "literal": "\"expected_server_gain_pct\": [\n    0.9,\n    1.5,\n    1.9\n   ]",
+    "value": [
+     0.9,
+     1.9
+    ]
+   },
+   "measured": {
+    "file": "README.md",
+    "literal": "`270.42 -> 260.59 tok/s` (`-3.63%`)",
+    "value": -3.63
+   }
+  }
+ ],
+ "unscored": [
+  "cut_a expected_gain_pct [0, 0.7]: no tok/s A/B; the bisect read stage 1 tail_mean 2.027 -> 2.389 ms (+0.362 ms a window), rejected (README.md Companion Falsified Arms)",
+  "combined_smoke_v2_forecast: no measured field in PREDICTION.json (superseded by the scored 2 h window)",
+  "swing_2 / swing_3 / layer_split_24: kernel and VRAM derivations without a banded tok/s forecast; swing 2 measured 0.838x-0.923x (rejected)",
+  "refill_aux_cpus expected_read_time_delta_pct [-25, -12]: measured as a range (-1.3 to -2.1 % across matched read-length bins), inside the +-3 % falsifier",
+  "slotfill_main_ready_share_pct: MAIN ready-but-not-running share of request read wall UNMEASURED (forecast 5-12%; no off-arm sampler). Unscored diagnostic from README.md: MAIN schedstat wait/(run+wait) = 31.29% over the whole 10.6-minute arm 2 sample; the denominator is scheduled runtime plus runnable wait, not request read wall."
+ ]
+}

@@ -841,6 +841,13 @@
     });
     return h + '</table></div></details></div>';
   }
+  // tools/placement_proof.py's verdict on the run (ledger field `placement`): a FALLBACK badge names what ran a tier or path
+  // lower than the box allowed; hover lists each fallback with its receipt. PASS and UNKNOWN show no badge.
+  function placementBadge(p) {
+    if (!p || p.verdict !== 'FALLBACK') return '';
+    const why = (p.fallbacks || []).map(f => f.class + ': ' + f.detail).join('\n');
+    return ` <span class="small" data-placement="FALLBACK" title="${esc(why)}" style="color:#fff;background:${CHKTXT.FAIL};border-radius:3px;padding:0 4px">FALLBACK</span>`;
+  }
   function checksCardHTML() {
     let h = '<div class="card"><h2>Hard checks on every recorded run</h2><div class="small muted">Each recipe is checked for: storage tier of on-file tensors (never a rotational disk), VRAM peak (post-warm-up + transient margin, not the warm-up reading), the -rtr prefill penalty on split models, DRAM headroom per NUMA node (node MemFree after experts + non-expert interleave + host buffers + page cache must stay >= 3 GiB), the box P0 settings (numa_balancing, demotion, swap), the 2-bit read-share quality gate, expert RAM residency, and declared memory/compute fallback paths. Missing placement/dispatch proof stays UNKNOWN. Maintained intent is labelled post-hoc and never rewrites a captured launch. Recorded windows show what a run cost.</div>';
     const recs = FM.checkRecipes(data), failed = recs.filter(r => r.checks.some(c => c.status === 'FAIL')).length;
@@ -849,11 +856,32 @@
     recs.forEach(r => {
       const by = Object.fromEntries(r.checks.map(c => [c.id, c]));
       const cell = id => { const c = by[id]; return c ? `<td data-check-id="${esc(id)}" title="${esc(c.detail || '')}" style="color:${CHKTXT[c.status]};font-weight:${c.status === 'FAIL' ? 700 : 400}">${esc(c.status)}</td>` : '<td>-</td>'; };
-      h += `<tr data-run-id="${esc(r.id)}"><td>${esc(r.when)}</td><td>${esc(r.box + ' ' + r.label)}${r.recipe_audit_src ? '<br><span class="small muted">post-hoc maintained intent: ' + esc(r.recipe_audit_src) + '</span>' : ''}</td><td class="small">${esc(r.outcome)}</td>${cell('storage')}${cell('vram_peak')}${cell('numa_free')}${cell('system')}${cell('rtr')}${cell('quality')}${cell('expert_residency')}${cell('fallback')}<td class="small muted">${esc(r.wasted || '')}</td></tr>`;
+      h += `<tr data-run-id="${esc(r.id)}"><td>${esc(r.when)}</td><td>${esc(r.box + ' ' + r.label)}${placementBadge(r.placement)}${r.recipe_audit_src ? '<br><span class="small muted">post-hoc maintained intent: ' + esc(r.recipe_audit_src) + '</span>' : ''}</td><td class="small">${esc(r.outcome)}</td>${cell('storage')}${cell('vram_peak')}${cell('numa_free')}${cell('system')}${cell('rtr')}${cell('quality')}${cell('expert_residency')}${cell('fallback')}<td class="small muted">${esc(r.wasted || '')}</td></tr>`;
     });
-    h += `</table></div></details><details><summary>Measured levers (10-17): ${(data.levers || []).length}</summary><div class="scroll">`;
-    h += '<table><tr><th>box</th><th>lever</th><th>before</th><th>after</th><th>source</th></tr>';
-    (data.levers || []).forEach(l => { h += `<tr><td>${esc(l.box + ' ' + l.model)}</td><td>${esc(l.lever)}</td><td>${esc(l.before)}</td><td>${esc(l.after)}${tagChip(l.tag, l.src)}</td><td class="small muted">${esc(l.src)}</td></tr>`; });
+    // Bottlenecks, grouped by class: a reader browses "memory tier problems" or "slow compute paths" rather than
+    // scrolling one flat list. Every row carries a class and a verdict, so the table says what kind of problem it was
+    // and whether we cured it, worked around it, ruled it out, or left it open.
+    const CLASSES = ['memory-tier', 'compute-slow-path', 'scheduler-slot', 'prompt-read', 'config-sampler', 'harness', 'ops'];
+    const CLASS_LABEL = { 'memory-tier': 'Memory tier', 'compute-slow-path': 'Slow compute path', 'scheduler-slot': 'Scheduler / slot',
+      'prompt-read': 'Prompt read', 'config-sampler': 'Config / sampler', 'harness': 'Harness', 'ops': 'Ops' };
+    const VERDICT_COLOR = { cured: '#1a7f37', 'worked-around': '#9a6700', 'ruled-out': '#6e7781', open: '#cf222e' };
+    const lev = data.levers || [];
+    h += `</table></div></details><details open><summary>Bottlenecks: ${lev.length} measured, grouped by class</summary><div class="scroll">`;
+    const groups = {};
+    lev.forEach(l => { const c = l.class || 'compute-slow-path'; (groups[c] = groups[c] || []).push(l); });
+    CLASSES.concat(Object.keys(groups).filter(c => CLASSES.indexOf(c) < 0)).forEach(c => {
+      const rows = groups[c]; if (!rows || !rows.length) return;
+      const counts = {}; rows.forEach(l => { const v = l.verdict || 'open'; counts[v] = (counts[v] || 0) + 1; });
+      const tally = Object.keys(counts).map(v => `${counts[v]} ${v}`).join(', ');
+      h += `<tr><th colspan="5" style="text-align:left;padding-top:10px">${esc(CLASS_LABEL[c] || c)} <span class="small muted">(${rows.length}: ${esc(tally)})</span></th></tr>`;
+      h += '<tr><th>box</th><th>bottleneck</th><th>before</th><th>after</th><th>verdict</th></tr>';
+      rows.forEach(l => {
+        const v = l.verdict || 'open';
+        h += `<tr><td>${esc(l.box + ' ' + l.model)}</td><td>${esc(l.lever)}</td><td>${esc(l.before)}</td><td>${esc(l.after)}${tagChip(l.tag, l.src)}</td>` +
+             `<td style="color:${VERDICT_COLOR[v] || '#333'};font-weight:600">${esc(v)}</td></tr>` +
+             (l.quote ? `<tr><td></td><td colspan="4" class="small muted" style="padding-bottom:6px">“${esc(l.quote)}”</td></tr>` : '');
+      });
+    });
     return h + '</table></div></details></div>';
   }
   function runTip(a) {

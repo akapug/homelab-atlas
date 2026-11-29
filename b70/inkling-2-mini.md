@@ -1,6 +1,6 @@
-# Inkling 2 Mini: a coding-agent pool on two B70s, then three cards
+# Inkling 2 Mini: a coding-agent pool on two B70s, then four cards
 
-Measured 2026-11-21 to 2026-11-28 (UTC). Thinking Machines' Inkling 2 Mini is a looped MoE: some of its layers run
+Measured 2026-11-21 to 2026-11-29 (UTC). Thinking Machines' Inkling 2 Mini is a looped MoE: some of its layers run
 more than once a token, so a small file does more work than its size suggests. It ships in NVFP4 with an MXFP8 tail
 (layers 20-23), 17.6 GiB of weights. On the Threadripper box's two Arc Pro B70s (odie) it became the model our
 coding-agent pool runs, replacing QFN-Coder ([many agents](many-agents.md#qfn-coder-pool-2026-11-16-to-11-26)).
@@ -13,6 +13,13 @@ the accepted work** while also beating it on raw decode throughput. Adding the R
 same gateway (40 agents, 16 : 16 : 8) reached **1,894.6 accepted attempts an hour** (637 of 678, 808.5 server tok/s) in
 a 20-minute smoke.
 
+**The fastest shape measured: four cards, 1,082.5 tok/s.** On 11-29, with a 24-tensor edit grafted onto the pool
+checkpoint ([LuceLoop](#the-luceloop-edit-fewer-tokens-the-same-quality)), the two B70s, the RTX 3090 Ti and the Quadro
+RTX 6000 behind one gateway served 45 agents (16 : 16 : 5 : 8) at **1,082.5 tok/s** in the steady part of a 20-minute
+arm (1,047.7 over the whole wall) and **3,024.5 accepted attempts an hour** (1,017 of 1,075, all 150 distinct tasks,
+98.64 % uncensored): +61 % tok/s and +88 % accepted work over the two-hour two-card certificate. That is one 20-minute
+arm; the two-hour four-card certificate has not run yet. [Three and four cards](#three-and-four-cards)
+
 The load is real: 32 [pi](https://www.npmjs.com/package/@earendil-works/pi-coding-agent) coding agents working through our frozen coding-task
 set (read-only audits, derivations, dead-reference and test-gap tasks with a grader; the items are not published), at
 temperature 1. Server tok/s is the engine's own count of generated tokens over the window; the ledger figure counts
@@ -22,6 +29,9 @@ only tokens in replies the agents received.
 
 | setup | agents | result | window | quality | date |
 |---|---:|---|---|---|---|
+| **four cards: two B70s + RTX 3090 Ti on the LuceLoop graft (vLLM), Quadro RTX 6000 (llama.cpp, base IQ4_NL), 16 : 16 : 5 : 8** | 45 | **1,082.5 server tok/s steady**, 1,047.7 over the wall (B70s 315.0 / 309.2, 3090 Ti 393.5, RTX 6000 64.9); first token p50 0.71 s | 20 min | **1,017 of 1,075 accepted (3,024.5/h, 98.64 % uncensored, 150/150 distinct)**; 0 preempt, 0 faults | 2026-11-29 |
+| three cards on the LuceLoop graft, 16 : 16 : 5 | 37 | **989.6 server tok/s steady**, 957.1 over the wall; first token p50 0.69 s | 20 min | 941 of 983 accepted (2,799.7/h, 98.94 % uncensored, 149/150 distinct) | 2026-11-29 |
+| two B70s, LuceLoop graft against the base, 12 agents a card, models swapped between two runs | 24 | 302.3 against 302.6 server tok/s a card | 2 x 20 min | **867.1 against 733.0 accepted attempts an hour a card (1.18x)**; 1,201 against 1,416 tokens an attempt | 2026-11-29 |
 | **two B70s, final stack (effort low, DFlash 2, reply-tail cache, close-think 10k)** | 32 | **650.70 server tok/s**, 648.29 ledger; reply median 29.5 tok/s; first token p50 0.97 s; **82.1 %** prefix hit | **2 h** (7,211 s) | **3,226 of 3,293 accepted (1,610.6/h, 98.9 % uncensored, 150/150 distinct)**; 0 preempt, 0 faults | 2026-11-28 |
 | two B70s + RTX 3090 Ti, final stack, 16 : 16 : 8 | 40 | **808.49 server tok/s**, 799.86 ledger; reply median 35.6; first token p50 1.24 s | 20 min | **637 of 678 accepted (1,894.6/h, 98.6 % uncensored)** | 2026-11-28 |
 | two B70s, prior cert (effort high, DSpark k=7, no reply-tail cache) | 32 | 645.08 server tok/s, 636.75 ledger; reply median 28.2 (p10 16.9); first token p50 1.11 s | **2 h** (7,210 s) | 943 of 1,073 accepted (471/h); matches 3090 Ti ref at noise floor | 2026-11-27 |
@@ -99,10 +109,47 @@ How to read it:
   8.5 s; reply-tail caching pushed prefix hits from 71.1 % to 82.1 % (92.1M of 112.2M prompt tokens cached over 2 h).
 - The cards stayed fault-free: the `xe` driver logged no page fault before or after any arm.
 
-## Three cards
+## Three and four cards
 
-The two B70 servers plus the 3090 Ti's vLLM server (below) behind one sticky-session gateway, 16 : 16 : 8 agents (40
-agents total), 20 minutes:
+Each card serves its own engine behind one sticky-session gateway. The B70s run the step-6 server shape (DFlash 2 k=7,
+1,024 batched tokens, a 131,072-token window, 16 sequences, fp8 K/V, reply-tail caching), the 3090 Ti vLLM CUDA with
+DFlash 2 k=7 and its desktop slept, the RTX 6000 llama.cpp at 8 slots of 32,768 tokens. The agents run the pool recipe
+(effort low, 24,576-token history budget, thinking closed at 10k). 20 minutes an arm. "Steady" is the engines' generated
+tokens from 2 minutes in (after the agents' 74-second staggered start) to 30 s before the end; "wall" counts the whole
+arm, ramp and cut included.
+
+| arm (2026-11-29) | agents | steady tok/s: B70 + B70 + 3090 Ti + RTX 6000 | wall | accepted attempts an hour | uncensored | first token p50 |
+|---|---:|---|---:|---:|---:|---:|
+| **four cards, 16 : 16 : 5 : 8** | 45 | 315.0 + 309.2 + 393.5 + 64.9 = **1,082.5** | 1,047.7 | **3,024.5** (1,017 / 1,075) | 98.64 % | 0.71 s |
+| three cards, 16 : 16 : 5, DFlash 2 k=7 | 37 | 311.7 + 314.7 + 363.2 = 989.6 | 957.1 | 2,799.7 (941 / 983) | 98.94 % | 0.69 s |
+| three cards, the 3090 Ti at k=5 | 37 | 299.1 + 306.5 + 339.6 = 945.2 | 922.0 | 2,628.1 (884 / 929) | 98.43 % | 0.72 s |
+
+- **Every card runs at its decode ceiling, so more agents a card would only queue.** In the three-card arm each card's
+  generated tok/s is flat in the number of requests running once it is warm (the 3090 Ti 357 / 384 / 357 / 373 at
+  2 / 3 / 4 / 5 running; each B70 about 305-349 at 12-16), KV use averages 0.41-0.49 of each pool and the queue under
+  0.5 requests.
+- **The fourth card adds its own rate and takes nothing from the others.** The three vLLM cards made 982.3 tok/s over
+  the wall beside the RTX 6000 against 957.1 without it. The RTX 6000 made 64.9 steady, the same 65-66 it makes as a
+  direct 8-agent replica, at its 8-slot cap in 88 % of samples. With 45 agents behind 45 slots the B70s now queue a
+  little (1.1 requests waiting on average, at most 7), and the RTX 6000 refused 2 requests longer than its 32,768-token
+  slots.
+- **The 3090 Ti at 5 agents is the pool's fastest card:** 363.2 tok/s steady in the three-card arm, 37 % of that pool's
+  tokens from 14 % of its agents, and 393.5 in the four-card arm with nothing changed (one arm cannot say why). With the
+  desktop slept its KV pool is 58,795 tokens; the 167 tok/s of the 11-28 smoke at 8 agents was a 40.7k pool thrashing
+  with the desktop up.
+- **A shorter draft loses on the 3090 Ti:** DFlash 2 at k=5 made 339.6 against 363.2 tok/s steady (-6.5 %), 3.93
+  against 4.79 tokens a step, so a lighter verify step does not pay for the shorter accepted run. k=7 stays.
+- The RTX 6000 serves the base IQ4_NL file, not the graft: the graft is a safetensors checkpoint for vLLM, and vLLM has no
+  path for this model on Turing. So 8 of the 45 agents ran the base model.
+- **Run agent pools with `OOMPolicy=continue` and a memory cap.** The first four-card launch ended after 18 minutes when
+  the kernel killed one agent's test process at 61.7 GB, and systemd's default `OOMPolicy=stop` took the whole arm
+  unit (gateway, sampler, 45 agents) down with it; its samples read 1,069.8 tok/s steady over 979 s. The measured arm
+  ran under `OOMPolicy=continue` with a 32 GB cap and peaked near 6 GB.
+- Against the 11-28 three-card smoke below (base checkpoint, 16 : 16 : 8): +18 % tok/s and +48 % accepted work for the
+  three-card arm.
+
+Earlier three-card arms: the two B70 servers plus the 3090 Ti's vLLM server (below) behind one sticky-session gateway,
+16 : 16 : 8 agents (40 agents total), 20 minutes:
 - **Final stack (effort low, DFlash 2, reply-tail cache, close-think 10k):** **1,894.6 accepted attempts an hour**
   (637 of 678 accepted, 109 distinct tasks, 98.59 % uncensored pass — **2.98x** the prior 3-card run), **808.49 server
   tok/s** (799.86 ledger), reply median 35.6 tok/s, first token p50 1.24 s, 0 gateway errors, 0 GPU faults. The two B70s
@@ -170,6 +217,76 @@ Inkling, 0.6 for Ornith; 0 `xe` / NVRM faults across all arms):
   21/26 (87.4/h)** on the hard bag (2.07x) and **14/40 vs 5/40** on LCB Hard 40 (**+22.5 points paired, McNemar
   p = 0.012**; note temperature 1.0 for Inkling vs 0.6 for Ornith).
 
+## The LuceLoop edit: fewer tokens, the same quality
+
+Lucebox's LuceLoop-26B-Fast is Inkling 2 Mini with an edit that makes it write less (their claim: "2.01x faster
+end-to-end answers with +3.8 % higher accuracy" on MATH-500, HumanEval and MMLU-Pro). We checked it on our hard work,
+then moved it onto the pool's checkpoint.
+
+**On the RTX 3090 Ti, one agent** (2026-11-28/29; llama.cpp 4c7344447 CUDA, both models IQ4_NL, temperature 1): 26 hard
+coding tasks for one pi agent, and 40 hard LiveCodeBench problems one at a time with a 10,240-token reasoning budget plus
+2,048 answer tokens, all graded in one pool by lcb_runner's grader:
+
+| arm | hard tasks accepted | tokens a task | accepted an hour | LiveCodeBench hard 40 | LCB tokens, median |
+|---|---:|---:|---:|---|---:|
+| base, effort low | 26/26 | 2,165 | 92.9 | 12/40 (30.0 %) | 10,257 |
+| **LuceLoop, effort low** | **26/26** | **1,744** | **105.4** | **17/40 (42.5 %)** | **7,110** |
+| LuceLoop, effort high | 26/26 | 5,422 | 37.0 | 14/40 (35.0 %) | 10,257 |
+| base, effort high | 22/26 | 9,500 | 18.3 | 12/40 (30.0 %) | 10,446 |
+
+- At effort low the edit does the same hard agent work at 0.806x the tokens (1.135x the accepted rate) and solves 17
+  against 12 hard LCB problems at 0.748x the tokens: +12.5 points [-2.5, +27.5], McNemar p 0.18. That is not
+  significant at 40 problems, but the interval excludes a loss of more than 2.5 points. Decode speed is the same
+  (0.969x), so every gain is fewer tokens. Unlike the Inkblot edit ([what did not work](#what-did-not-work)), this one
+  does not trade hard-problem accuracy for brevity.
+- Effort high is the wrong setting on this list for both: the base thinks 4.4x longer a task than at effort low and runs
+  5 tasks out of tokens.
+
+**The edit is 24 tensors, so it grafts without a requant.** Comparing all 704 tensors of the two GGUF files by sha256,
+only the 24 `blk.N.attn_output.weight` (Q8_0, 2304 x 3072) differ, with the same types, shapes and offsets. In the pool's
+NVFP4/MXFP8 checkpoint that weight is unquantized BF16, so the graft writes LuceLoop's Q8_0 values, dequantized, into
+those 24 tensors and keeps the other 1,236 byte for byte (our script, not published).
+
+**On the pool: 1.18x the accepted work at the same tok/s.** Two B70s, the step-6 server shape, 12 agents a card, two
+20-minute runs with the models swapped between the cards (2026-11-29):
+
+| | accepted attempts an hour a card | server tok/s a card | tokens an attempt | DFlash 2 tokens a step | uncensored |
+|---|---:|---:|---:|---:|---:|
+| base | 733.0 | 302.6 | 1,416 | 4.59 | 100 % |
+| **graft** | **867.1** (1.156x and 1.211x in the two runs) | 302.3 | **1,201** | **4.80** | 99.8 % |
+
+The drafter accepts more of the edited model's shorter text, so the gain is the whole token saving and a little more.
+The graft serves every vLLM card in the [three- and four-card arms](#three-and-four-cards).
+
+## Real work: the pool drafting a port of our own tooling
+
+On 11-29 the two-B70 pool, 12 agents a card, worked on a real engineering job of ours: porting our agent tooling from
+Python to Rust. Each card is one piece of the port; one agent works one card in a sparse checkout, and a card counts only
+when its own check passes.
+
+| batch | what a card asks for | cards | passed its check | rate |
+|---|---|---:|---|---|
+| drain 1 (base checkpoint) | a red-first parity test: the Python side passes every case, the Rust side fails each with a named difference | 109 | 74 (67.9 %) | 84 cards an hour, 56 passing an hour (main phase) |
+| drain 2 (base checkpoint) | drain 1's 35 failed cards again, after one cure per failure class | 35 | 22 (62.9 %; forecast 43 % [25, 65]) | 46.5 cards an hour |
+| fix drafts, pass 1 (base checkpoint) | a Rust fix for a piece that still differs, checked by the parity tests | 31 | 5 fixes kept (16 %) | |
+| fix drafts, pass 2 (LuceLoop graft) | the same, checked by the real parity judge, 3 agents a card | 8 | 4 fixes kept (50 %); 14 of 24 agents passed the judge | 10.9 cards an hour, median check 89 s |
+
+- **Agents need the code their code calls.** 20 of drain 1's 35 failures used up the 20-minute cap without writing the
+  test: the sparse checkout held only the card's own files, and the agents spent their turns hunting for the Python those
+  files import. Drain 2 put the import closure in the tree, and 19 of those 20 then wrote a test. Of the other failures,
+  7 wrote expected values from the card instead of running the Python, and 6 found nothing to pin (the Rust already
+  agreed).
+- **Check with the judge that matters.** Pass 1 checked each fix with the drains' parity tests, whose inputs are not the
+  judge's: 10 of 31 cards found no difference while the judge still scored the piece as differing. Pass 2 ran the judge
+  itself as the check, and the kept share went from 16 % to 50 %. A failure that appears only because one side of a
+  comparison lacks its setup is a harness mismatch, not a bug: one pass-1 "fix" was exactly that and was not adopted.
+- **A pool can fall into a cold-cache collapse.** In drain 1's first phase on the B70s, once KV use hit 99 %, the
+  share of prompt tokens served from cache over 5 minutes fell 92 % -> 75 % -> 5 % and first tokens went from 2 s to
+  151 s. At 1,024 batched tokens one prefill takes a whole step, so the waiting re-prefills run one at a time at about
+  3,000 tok/s, and each evicts another idle agent's prefix: the state feeds itself. CPU steal was measured and ruled out
+  (the engine thread waited 0.05-0.19 % of the time). Holding each card to 12 agents cured it (9-12 running a card,
+  prefix hit 86-98 % in a 10-minute check).
+
 ## Replicas on other cards
 
 ### RTX 3090 Ti (snoopy): vLLM nightly CUDA
@@ -192,6 +309,10 @@ Width buys first tokens, the drafter buys reply speed, and finished work ties wi
 `--max-model-len` buys no width: vLLM V1 reserves no KV for a request's maximum length, so 24k and 32k ran on the
 same pool with the same 6 requests at a time. We keep the drafter at 32k.
 
+**In the 11-29 pool** the card serves the LuceLoop graft with DFlash 2 k=7 and its desktop slept (a 58,795-token KV
+pool): 5 agents, 363.2 and 393.5 tok/s steady in the [three- and four-card arms](#three-and-four-cards), the pool's
+fastest card.
+
 ### Quadro RTX 6000 (droopy): llama.cpp CUDA
 
 vLLM has no path for this model on Turing (sm_75), so this is llama.cpp with ggml-org's IQ4_NL file and per-slot
@@ -209,6 +330,9 @@ gain is 1.21x on tokens in finished replies).
   against f16 is 0.0061 against q4_0's 0.0113. For this card: 8 slots of 28,672 at q8_0.
 - An earlier 16-agent arm that collapsed to 30.5 tok/s was the box's own CPU load, not the card: with the host quiet,
   the same card was 85 % busy.
+- **As the pool's fourth card** (2026-11-29, 8 agents on the pool's effort-low recipe through the gateway, the
+  agents on another box over the 56 Gb/s link): 64.9 tok/s steady, the same as alone, 85.8 % busy at 242 W, prefix hit
+  0.807. 8 slots of 36,864 tokens would end the 2 over-length refusals it gave at a 24,576-token history budget.
 
 ### MI25 (lassie): no
 
@@ -226,7 +350,8 @@ On every card the pool initially ran out of KV room before it ran out of compute
   dropped to 44.8 % (max 64.9 % of 10.47 GiB/card, 0 preemptions over 2 h), shifting the B70 bottleneck from KV room to
   prefill/decode compute and batch width;
 - the 3090 Ti (24 GB): 49,298 tokens and 758 preemptions in 10 minutes until the re-quantized tail freed 1.8 GiB; even
-  with DFlash 2 + reply-tail caching, 40.7k tokens with the desktop up still limits it to 4-5 concurrent agents;
+  with DFlash 2 + reply-tail caching, 40.7k tokens with the desktop up still limits it to 4-5 concurrent agents
+  (with the desktop slept, 58,795 tokens: 5 agents peak at 0.79-0.87 of it);
 - the RTX 6000: a compute buffer sized by the whole pool, not by the active stream.
 Measure the pool size the engine reports and the preemption count before adding agents.
 
@@ -252,17 +377,32 @@ Measure the pool size the engine reports and the preemption count before adding 
 - **llama.cpp before 690b87d88 decodes the mainline NVFP4 GGUFs to noise** (38 % top-1 against the official
   weights): a loop-slot scale bug, fixed upstream by 690b87d88 (#32704). Bisected: the parent at 58.9 % top-1, the fix at 99.0 %.
 
+- **Remote prompt reading over the 56 Gb/s triangle** (derived from the two-hour certificate's own logs; no card
+  time). Moving the B70s' prefill to the RTX 6000 would add about +9 % at best (709 [650, 734] tok/s on the two-card
+  pool): the same ~66 tok/s the card already adds as a plain replica, with every piece of a prefill/decode split still
+  to build. In the pool, prompt tokens ride in mixed steps that share the weight reads with decode, so a prompt token
+  costs 0.095 decode tokens: prefill is ~28 % of a B70's time, not the 50-55 % a single-request rate suggests, and even
+  removing all of it caps the pool near 917 tok/s. The RTX 6000 reads Inkling prompts at 990 tok/s at depth 8,192
+  against the ~4,849 a full offload needs, and beats itself as a replica only above ~1,239. The link is not the limit
+  (1.64 Gb/s at full offload, 3 % of one link), and the prefix cache is already at its ceiling: 94 % of the uncached
+  tokens are new tool output and user text. Open: the RTX 6000's prefill is measured only at 256-token micro-batches.
+- **DFlash 2 at k=5 on the 3090 Ti** in the pool: -6.5 % against k=7 ([three and four cards](#three-and-four-cards)).
+
 ## Reproduce
 
 Public: vLLM nightly XPU, the plugin and PR #69186 above, [vLLM PR #70442](https://github.com/vllm-project/vllm/pull/70442)
 (`embed_norm` for DFlash 2), `incoai/Inkling-2-Mini-DFlash2`, the flags above, the official checkpoint
-(`thinkingmachines/Inkling-2-Mini`), pi. Not public: the re-quantization script, our coding-task set and grader, the
+(`thinkingmachines/Inkling-2-Mini`), Lucebox's LuceLoop-26B-Fast (IQ4_NL), pi. Not public: the LuceLoop graft script,
+the re-quantization script, our coding-task set and grader, the
 history fold fix, the SWA reply-tail patch (prepared for upstream), the sticky gateway, and the forced-close splice.
 Raw logs stay in our lab notes.
 
 ## Not measured yet
 
-- Each card's share inside the three-card pool over two hours (and 16 : 16 : 5 sizing for the 3090 Ti).
+- The four-card pool over two hours: the number above is one 20-minute arm.
+- A per-turn cap on what tool output adds to an agent's prompt: derived at about 1,090 [1,000, 1,120] tok/s steady for
+  the three-card pool, its effect on accepted work unknown.
+- LiveCodeBench on the vLLM graft (the LuceLoop quality rows are llama.cpp on the 3090 Ti).
 - Wider B70 batches (`2xN24`) now that reply-tail caching leaves >50 % of the B70 KV pool free.
 - The GTX 1080 Ti as a replica; the MI25 after a cooling fix.
 - The B70 pool at 32k-48k context per agent (the task set's replies stay under 32k).

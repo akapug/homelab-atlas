@@ -1,0 +1,31 @@
+{
+ "schema_version": 1,
+ "written_at": "2026-11-19T06:20Z",
+ "what": "The frozen forecast for the one-stage prefill-chunk bench, before it runs.",
+ "the_decision_rule": {
+  "b_bar_ms_a_token": 0.6,
+  "f_bar_ms": 30.0,
+  "proceeds_if": "b_stage < 0.6 ms a token AND f_stage < 30 ms on BOTH stages",
+  "stops_if": "either is over, and the night goes to the third-stage split"
+ },
+ "the_sources": {
+  "request_path": "0.553 ms a token across 2 stages, from the P32 fit. A SERVED read through the request path, which includes the drain and the write-back.",
+  "row_sweep": "1.65 ms a row of pipeline period, fixed 7.76 ms a window. A WINDOW row, not a chunk token.",
+  "why_neither_is_a_chunk": "a chunk is a prefill of T tokens on ONE stage with no drain and no write-back. The request-path figure is the closest thing we hold and is an UPPER bound because it carries the drain; the row sweep is a LOWER bound per token because a window row is one token of one sequence."
+ },
+ "the_forecast": {
+  "b_stage_ms_a_token": {
+   "low": 0.199,
+   "point": 0.277,
+   "high": 0.348,
+   "the_basis": "the request-path figure halved (0.277 ms a stage), less a quarter for the drain at the low end and plus a quarter for launch and completion at the high end"
+  },
+  "f_stage_ms": {
+   "low": 7.76,
+   "point": 18.88,
+   "high": 30.0,
+   "the_basis": "the row sweep's fixed cost (7.76 ms a window) at the low end; the lead's own bar (30 ms) at the high end, which is where the decision flips"
+  }
+ },
+ "the_scoring": "when the bench reports, score b_stage and f_stage against the ranges above and the decision rule. A miss on either side is information about the model, not a failure of the bench."
+}

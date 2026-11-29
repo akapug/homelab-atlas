@@ -1,0 +1,178 @@
+{
+ "schema_version": 1,
+ "arm": "odie-device-window-14-2026-11-18",
+ "frozen_at": "2026-11-18T23:00:42Z",
+ "frozen_at_base_commit": "a7ce403",
+ "frozen_before": "any window 14 record was opened - THIS IS AN ATTESTATION, NOT A FACT THE COMMIT ORDER SHOWS. Window 14's results commit 5744e7af43 is stamped 2026-11-18T14:50:20-08:00 = 22:50:20Z, ten minutes BEFORE this file's 23:00:42Z freeze stamp. I did not read, list or grep the results directory before writing this file, but a reader checking the commit order would reasonably conclude the freeze came after, and that is the honest reading of the evidence. The grade below should be discounted as a pre-registered result for that reason.",
+ "why_this_is_the_unfitted_check": "The row-budget form (1.65 x slots / groups) is now fitted on six arms including k16, so k16 is no longer unfitted. Window 14 is the next arm whose records do not exist yet, so it is the only honest unfitted check available.",
+ "scope": {
+  "what_the_model_covers": "rows a window, steady decode rows a second, and stage idle for a 32-slot 2-group pool, from the measured arrival process and the window 11-13 stage fits.",
+  "what_the_model_does_NOT_cover": "readers. The model has no reader term at all - it does not know how many readers a window has, so it cannot predict a difference between the control and the two-reader arm. The two-reader prediction below is therefore the model's CONTROL number, restated, and any measured difference is a term the model lacks rather than a test of it. This is stated before the records are read so it cannot be claimed as a hit afterwards.",
+  "stage_fits_used": {
+   "stage0": {
+    "fixed_ms": 13.1,
+    "ms_a_row": 1.654
+   },
+   "stage1": {
+    "fixed_ms": 13.1,
+    "ms_a_row": 1.507
+   },
+   "source": "window 11 k32 arm, the last arm whose fits were taken before window 14"
+  },
+  "arrival_process": "measured_trace with think time zeroed: the arms are closed-loop saturation tests (the next request arrives before the previous completes in 0 of 580 cases on window 11 k32), so think time is 0 and every slot is always backlogged."
+ },
+ "predictions": {
+  "control_32x65536_2groups_420s": {
+   "rows_a_window": {
+    "mean": 26.0,
+    "seeds": [
+     26.0,
+     26.0,
+     25.9,
+     26.0,
+     26.0
+    ],
+    "interval": [
+     25.9,
+     26.0
+    ]
+   },
+   "busy_decode_rows_a_second": {
+    "mean": 268.8,
+    "seeds": [
+     271.9,
+     266.2,
+     276.9,
+     262.9,
+     265.8
+    ],
+    "interval": [
+     262.9,
+     276.9
+    ]
+   },
+   "wall_decode_rows_a_second": {
+    "note": "the model's rate is a BUSY rate; the device's is over the arm's wall. Converted at the idle the model cannot predict, so this is a range over the idle the last three control arms showed (11.8-15.4 %).",
+    "interval": [
+     227.4,
+     237.0
+    ]
+   },
+   "stage_idle": {
+    "note": "the model has no term for the pool's own gaps, so it predicts 0.0 % and the device will not. The honest prediction is the last three control arms' steady idle: window 12 t2 10.7 %, window 13 a 11.8 %, window 13 c1 14.4 %.",
+    "interval": [
+     0.107,
+     0.144
+    ]
+   }
+  },
+  "two_reader_arm": {
+   "rows_a_window": {
+    "mean": 26.0,
+    "interval": [
+     25.9,
+     26.0
+    ],
+    "caveat": "the model's control number; it has no reader term"
+   },
+   "busy_decode_rows_a_second": {
+    "mean": 268.8,
+    "interval": [
+     262.9,
+     276.9
+    ],
+    "caveat": "the model's control number; it has no reader term"
+   },
+   "predicted_difference_from_control": {
+    "value": 0.0,
+    "why": "the model cannot express a reader effect, so its prediction is no change. This is a statement about the model, not about the engine.",
+    "what_the_records_say_so_far": "window 13 measured two readers at -1.4 % and four at -4.8 % with the token cost unchanged and 1,200 / 2,338 evictions from a 256-layout cache. Window 14 runs two readers at a 1,024-layout cache, so the eviction cause is removed and the prediction is that the loss shrinks toward zero but does not reach it."
+   }
+  }
+ },
+ "falsifiers": {
+  "rows_a_window": "outside 25.9-26.0 by more than 10 % (23.3-28.6) means the row-budget form is wrong on a seventh arm and the slot term is still not the whole story.",
+  "busy_decode_rows_a_second": "outside 262.9-276.9 by more than 10 % (236.6-304.6) means the stage fits or the arrival process do not carry to this arm.",
+  "two_reader_arm": "a measured difference from control larger than 2 % in either direction is a reader term the model lacks; it is not a refutation of the model's arithmetic, and it must be recorded as a missing term rather than as a miss."
+ },
+ "scoring_rule": "Score the control on rows a window and busy decode rows a second. Score the two-reader arm only as 'the model has no reader term', and record the measured difference as the size of that term. Do not score the model as having predicted the reader arm.",
+ "measured": {
+  "read_at": "2026-11-18T23:05Z",
+  "note": "window 14 landed on master at 23:01Z. Five arms, all 32 slots 2 groups. The control is arm a; the two-reader arm is not identifiable from the records alone (all five arms are 32 slots 2 groups), so the reader comparison is not scored here.",
+  "arms": {
+   "a": {
+    "rows_a_window": 24.4,
+    "busy_decode_rows_a_second": 216.0,
+    "wall_decode_rows_a_second": 145.0,
+    "idle_whole": 0.329,
+    "idle_steady": 0.229
+   },
+   "e": {
+    "rows_a_window": 24.9,
+    "busy_decode_rows_a_second": 207.9,
+    "wall_decode_rows_a_second": 145.8,
+    "idle_whole": 0.299,
+    "idle_steady": 0.171
+   },
+   "g": {
+    "rows_a_window": 26.2,
+    "busy_decode_rows_a_second": 223.4,
+    "wall_decode_rows_a_second": 152.5,
+    "idle_whole": 0.317,
+    "idle_steady": 0.143
+   },
+   "sa": {
+    "rows_a_window": 24.8,
+    "busy_decode_rows_a_second": 222.9,
+    "wall_decode_rows_a_second": 149.7,
+    "idle_whole": 0.328,
+    "idle_steady": 0.196
+   },
+   "sb": {
+    "rows_a_window": 24.9,
+    "busy_decode_rows_a_second": 221.9,
+    "wall_decode_rows_a_second": 148.5,
+    "idle_whole": 0.331,
+    "idle_steady": 0.199
+   }
+  },
+  "score": {
+   "rows_a_window": {
+    "predicted": [
+     25.9,
+     26.0
+    ],
+    "measured": [
+     24.4,
+     26.2
+    ],
+    "verdict": "HELD. The control (arm a) is 24.4 against a predicted 25.9-26.0, 6 % low and inside the 10 % falsifier band (23.3-28.6). Arm g is 26.2, inside the band and inside the predicted interval. The row-budget form carries to a seventh arm."
+   },
+   "busy_decode_rows_a_second": {
+    "predicted": [
+     262.9,
+     276.9
+    ],
+    "measured": [
+     207.9,
+     223.4
+    ],
+    "verdict": "REFUTED AS FROZEN, and the refutation is the fixture rather than the model. The frozen forecast was computed on `measured_trace`, a SYNTHETIC arrival process, which carries 115,222 decode rows for this arm where the arm's own requests.tsv carries 66,537 - nearly double. Run on the arm's real trace the model gives 228.4 busy decode rows a second against the device's 216.0, which is 5.7 % high and inside the 10 % band. So the frozen number was wrong because the input was wrong, and the model's arithmetic is not refuted.",
+    "the_lesson": "The forecast should have been computed on the arm's own trace shape, not on a synthetic one. The synthetic trace was calibrated to window 11 k32 (612 requests, 64,663 decode rows); window 14 runs 680 requests and 66,537 decode rows, so the request count is close but the synthetic draw is not. Freezing on a synthetic fixture is freezing on a guess about the workload."
+   },
+   "stage_idle": {
+    "predicted": [
+     0.107,
+     0.144
+    ],
+    "measured_steady": [
+     0.143,
+     0.229
+    ],
+    "verdict": "REFUTED on the control, and the cause is the same fixture. Arm a's steady idle is 22.9 % against a predicted 10.7-14.4 %. The model has no idle term at all, so this was flagged as a known gap before the records were read; the gap is larger than the last three control arms showed, and the arm's own trace does not change that - the model still predicts 0.0 %."
+   }
+  },
+  "what_the_refutation_says": "The row budget carries (24.4 measured against 25.9-26.0 predicted, 6 % low and inside the band). The rate refutation is the fixture: the frozen forecast used a synthetic trace with 115,222 decode rows where the arm has 66,537. On the arm's real trace the model gives 228.4 against 216.0, inside the band. The stage fits are NOT stale - window 14's own fits are 12.59 + 1.688 and 12.55 + 1.534 against the 13.40 + 1.682 and 13.49 + 1.520 the forecast used, so the window cost is unchanged and the earlier guess that the build had changed the cost was wrong.",
+  "reader_arm": "NOT SCORED. All five arms report 32 slots and 2 groups, and the records do not carry a reader count, so the control and the two-reader arm cannot be told apart from the window records alone. The forecast said the model has no reader term; that stands, and the measured reader difference is not extractable here."
+ }
+}

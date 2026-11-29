@@ -1,0 +1,92 @@
+{
+ "schema_version": 2,
+ "written_at": "2026-11-19T04:22Z",
+ "supersedes": "the v1 table at 04:20Z, whose window-path price was wrong",
+ "what": "The rung table over fixed cost and threshold, from the real suffix distribution, with the window path priced at its MARGINAL cost.",
+ "the_correction": {
+  "the_lead_is_right": "6.447 ms a prompt row divides the wall time of prompt-carrying windows by their prompt rows, but those windows carry decode rows too and the two stages overlap. The price the pool pays for one more row is the window SLOPE.",
+  "the_slope_verified": "from the row sweep 9.41 / 34.9 / 61.35 ms at 1 / 16 / 32 rows: 1->32 is 1.675 ms a row, 16->32 is 1.653, 1->16 is 1.699. The lead's 1.65 reproduces. The fixed cost is 7.76 ms a window.",
+  "what_it_does": "at 1.65 ms a token, P32's 146,678 request-path tokens would cost 242.0 s of pipeline period on the window path; the request path cost 200.8 s of read time plus 21.9 s of drain = 222.7 s. So the request path is 0.9x the window path, NOT 10x cheaper. The '10x cheaper on work' claim is WITHDRAWN."
+ },
+ "the_decisive_check": {
+  "the_read_time_share": "200.8 s over a 431.2 s span is 46.6 % of the wall",
+  "if_fully_stopped": "the arm would have lost 46.6 %",
+  "what_it_lost": "17.8 %",
+  "the_conclusion": "the pool was NOT stopped for the whole read - it kept decoding through most of it, which is the lead's point that the two stages overlap"
+ },
+ "the_account_that_closes": {
+  "the_loss": "17.8 % of 431 s = 77 s of decode",
+  "the_drain": "21.9 s, 29 % of the loss",
+  "the_displacement": "55 s, 71 % of the loss - the read displacing SOME decode, not all"
+ },
+ "the_rungs": [
+  {
+   "tokens": 44,
+   "request_path_work_ms": 445.0,
+   "window_path_marginal_ms": 73.0,
+   "request_minus_window_ms": 373.0
+  },
+  {
+   "tokens": 364,
+   "request_path_work_ms": 651.0,
+   "window_path_marginal_ms": 601.0,
+   "request_minus_window_ms": 50.0
+  },
+  {
+   "tokens": 512,
+   "request_path_work_ms": 746.0,
+   "window_path_marginal_ms": 845.0,
+   "request_minus_window_ms": -99.0
+  },
+  {
+   "tokens": 1024,
+   "request_path_work_ms": 1074.0,
+   "window_path_marginal_ms": 1690.0,
+   "request_minus_window_ms": -615.0
+  },
+  {
+   "tokens": 2048,
+   "request_path_work_ms": 1732.0,
+   "window_path_marginal_ms": 3379.0,
+   "request_minus_window_ms": -1647.0
+  },
+  {
+   "tokens": 3261,
+   "request_path_work_ms": 2511.0,
+   "window_path_marginal_ms": 5381.0,
+   "request_minus_window_ms": -2870.0
+  },
+  {
+   "tokens": 4991,
+   "request_path_work_ms": 3621.0,
+   "window_path_marginal_ms": 8235.0,
+   "request_minus_window_ms": -4614.0
+  }
+ ],
+ "the_reading": "The request path is a real but modest loss. The mechanism is partial displacement plus a drain, not a full stop. The drain is 29 % of the loss and is the part a design can remove; the other 71 % is the read competing with decode for the same stages, and a bulk item that rides the pipeline would still compete - it would just compete as an item rather than as a stop. So the design's ceiling is the 29 %, not the whole loss.",
+ "the_threshold": "There is no token threshold. The request path is 0.9x the window path on work at every size, and the loss is the displacement plus the drain. The question is not how many tokens, it is whether the read can avoid competing with decode for the same stages.",
+ "what_would_change_it": "A bulk item that rides the pipeline as an item removes the drain (29 % of the loss) and may reduce the displacement if it can be scheduled into stage idle. The stage idle is 30.0 % on stage 0 and 34.5 % on stage 1 (window 15 a1), so there is room - but whether an item can use it is a scheduling question, not an arithmetic one.",
+ "the_crossover_and_its_limit": {
+  "the_arithmetic": "417 + 0.642t = 1.65t gives t = 414 tokens",
+  "what_it_means": "above 414 tokens the read costs less WORK than the same tokens on the window path",
+  "what_it_does_not_mean": "that the request path wins above 414 tokens. The window path's period is SHARED with decode; the request path's read time is partly EXCLUSIVE. A work comparison cannot price that difference, and the measured ground truth is the arm: 17.8 % lost, 29 % drain and 71 % displacement.",
+  "the_real_question": "not how many tokens, but whether the read can be scheduled into stage idle (30.0 % on stage 0, 34.5 % on stage 1) instead of competing with decode."
+ },
+ "the_back_test_on_the_moved_reads": {
+  "at": "2026-11-19T04:25Z, the lead's ask",
+  "the_moved_set": "the control (k32) sends 33 reads to the request path, ALL 3,258-4,100 tokens; the arm (p32) sends 206, of which 33 are the same large ones. So the MOVED set is 175 reads, 45,614 tokens, 117.2 s of read time.",
+  "the_window_path_price": "45,614 x 1.65 ms = 75.3 s",
+  "the_request_path_price": "117.2 s of read + 21.9 s of drain = 139.1 s",
+  "the_predicted_loss": "63.8 s = 14.8 % of the 431.2 s span",
+  "the_measured_loss": "17.8 %",
+  "the_gap": "3.0 points. The two-term model (read time plus drain, against the window slope) is roughly right and slightly UNDER-predicts. The 3 points are the decode that ran inside the reads, which the model does not credit."
+ },
+ "the_29_71_split_is_withdrawn": {
+  "what_i_said": "'a bulk item would still compete, so the design can remove the 29 % and not the 71 %'",
+  "why_it_is_wrong": "On the request path both stages serve one read IN TURN and the pool waits; as a pipeline item each stage loses only its own share of the 0.553 ms a token, about half each, against 1.65 ms a token of period for the same tokens as window rows. The competition stays; its PRICE a token falls.",
+  "what_that_means": "The design's ceiling is not 29 % - it is whatever the per-stage share turns out to be, and that is a measurement, not an arithmetic consequence.",
+  "what_is_kept": "The drain is 21.9 s and it is real and separable.",
+  "what_is_withdrawn": "The claim that the remaining 71 % is unreachable by the design.",
+  "what_the_back_test_does_not_settle": "Whether the 0.553 ms a token splits evenly between the stages. The records carry per-stage spans but not per-read stage times, so that is the measurement the first device arm has to make."
+ }
+}

@@ -1,0 +1,165 @@
+{
+ "schema_version": 1,
+ "written_at": "2026-11-19T02:20Z",
+ "what": "Grounding the routed-expert work against the public SOTA, using ~/.local/bin/research.py (Kagi + Scry). Three findings: my union formula is validated, the literature models the expert kernel as ONE union-bytes term (challenging the c1/c2 split), and the cures the literature names are routing/structure changes we have not tried.",
+ "the_tool": {
+  "path": "~/.local/bin/research.py",
+  "what": "Kagi web search and Scry (SQL over the public internet), stdlib only, runs under any python3",
+  "keys": "KAGI_API_KEY from ~/.config/kagi/env; SCRY_API_KEY from ~/.scry-key",
+  "cli": "research.py kagi \"query\" -n 10; research.py scry sql \"SELECT ... LIMIT 20\"; research.py scry whoami",
+  "cost_note": "Kagi bills per search; Scry queries are free while the system has slack and metered under load"
+ },
+ "finding_1_my_union_formula_is_validated": {
+  "the_formula": "distinct = n * (1 - (1 - 1/n)^(k*R))",
+  "the_validation": "XShare (arXiv 2602.07265) measures DeepSeek-R1's batch-level active set at N=256, k=8: 57 experts at batch 8, 163 at batch 32. The formula gives 57 and 162 - within one expert.",
+  "on_our_workload": {
+   "N": 256,
+   "k": 10,
+   "8_rows": 69,
+   "16_rows": 119,
+   "32_rows": 183,
+   "32_row_share_of_pool": 0.71
+  },
+  "why_it_matters": "The EP finding rests on this formula. It is not a guess; it matches a measured published curve."
+ },
+ "finding_2_the_literature_models_one_term_not_two": {
+  "the_quotes": [
+   "ELDR (arXiv 2607.00466): during batched decoding its cost is set by the union of distinct experts the batch loads from HBM each step. Here sparsity inverts... it fragments the decode batch across experts and destroys the weight reuse a dense batch enjoys.",
+   "BASE (arXiv 2609.36222): each distinct expert in this union requires its weights to be fetched from HBM, so latency is governed primarily by the size of the batch-level active set rather than the sparsity of any individual token.",
+   "SlimWise (arXiv 2609.34117): each decode step reads the weights of all distinct experts selected across the batch from HBM."
+  ],
+  "what_it_challenges": "The lead's c1/c2 split. The literature models the expert kernel as ONE term - union bytes over bandwidth - with no separate per-entry cost.",
+  "why_my_refit_agrees": "I found c1 below the byte floor on every pair and c2 unstable across routing modes (1.0-1.9x). That is what you would see if a single union-bytes term were being forced into two. The public SOTA supports break 2 and suggests the right model is simpler: time = c0 + union_bytes/bandwidth, with the per-entry work inside c0 or inside the achieved bandwidth.",
+  "REFUTED_BY_OUR_OWN_BENCH": {
+   "at": "2026-11-19T02:22Z, by the lead's model-free test, verified in the raw file",
+   "the_test": "Shared routing holds the union at 10 experts for EVERY row count, so union bytes are constant - and the time still rises 6.5-9.6x from 1 to 32 rows: 18/20 100.1 -> 650.8, 18/42 78.8 -> 613.6, 21/20 89.9 -> 651.1, 21/42 71.9 -> 571.8, 22/20 98.4 -> 865.5, 22/42 81.3 -> 783.0.",
+   "the_consequence": "Collapsing the union 185 -> 10 saves only 13-44 % of the 32-row kernel. So the union-bytes term cannot be the whole model.",
+   "why_the_papers_do_not_carry_over": "The papers run FP16 experts on HBM cards where the per-token apply is free next to the weight read. Ours applies 2.4-4.5-bit weights and the apply is not free.",
+   "what_survives": "My break 2 (the fit cannot split c1 and c2) still stands, and the lead's withdrawal of the union-only reading stands."
+  }
+ },
+ "finding_3_the_cures_the_literature_names": [
+  {
+   "name": "SERE",
+   "arxiv": "2602.07616",
+   "what": "re-routes tokens from secondary experts to similar primary ones, reducing the active set",
+   "kind": "routing change, QUALITY-CHANGING - needs the token-identity check"
+  },
+  {
+   "name": "DeaMoE",
+   "arxiv": "2608.14385",
+   "what": "reports loading up to 50.9 % less expert weight by structure",
+   "kind": "structure change"
+  },
+  {
+   "name": "Opportunistic Expert Activation",
+   "arxiv": "2511.02237",
+   "what": "reports 39 % and 15 % MoE-layer decode latency reductions by batch-aware routing",
+   "kind": "routing change"
+  },
+  {
+   "name": "XShare",
+   "arxiv": "2602.07265",
+   "what": "in-batch expert sharing - the same idea as our shared prefix, but for experts",
+   "kind": "structure change"
+  }
+ ],
+ "the_conclusion": "None of these is a settings change. They are routing or structure changes, which is why they are not in the 44-row lever ledger - and it is why the ledger's unclaimed gains are all small: the big ones are in the literature, not in our settings.",
+ "the_shared_rows_give_a_model_free_c2": {
+  "why": "With the union held at 10, the passes are CONSTANT and the entries are 10 x T. So the rise from 1 to 32 rows is ENTIRELY the per-entry term, and c2 can be read without any fit.",
+  "c2_us_an_entry": {
+   "18/20": 1.78,
+   "18/42": 1.73,
+   "21/20": 1.81,
+   "21/42": 1.61,
+   "22/20": 2.47,
+   "22/42": 2.26
+  },
+  "against_the_fits": "1.6-2.5 us, higher than the combined fit's 0.87-1.90 and higher than my separate random fit's 0.64-1.27. Both fits UNDERSTATE the per-entry cost, so the lead's 13.1 ms per-entry figure at 32 rows is if anything conservative.",
+  "WITHDRAWN": {
+   "at": "2026-11-19T02:26Z, by the lead's correction",
+   "why": "I said shared routing holds the passes constant at 10. It does not. Shared routing holds the UNION at 10, and each of the 10 experts is reloaded ceil(T/EP) times, so passes go 10 -> 80 at EP 4 and 10 -> 40 at EP 8 from 1 to 32 rows. The 'model-free c2' of 1.6-2.5 us an entry was contaminated by the pass term."
+  }
+ },
+ "the_shared_rows_are_convex_not_linear": {
+  "the_marginal_us_an_entry": {
+   "18/20": [
+    1.26,
+    1.88,
+    1.86,
+    2.04
+   ],
+   "18/42": [
+    1.32,
+    1.83,
+    1.85,
+    1.85
+   ],
+   "21/20": [
+    1.47,
+    1.84,
+    1.87,
+    2.02
+   ],
+   "21/42": [
+    1.33,
+    1.72,
+    1.69,
+    1.67
+   ],
+   "22/20": [
+    2.12,
+    2.51,
+    2.58,
+    2.65
+   ],
+   "22/42": [
+    2.01,
+    2.37,
+    2.34,
+    2.31
+   ]
+  },
+  "the_bins": "1-8, 8-16, 16-24, 24-32 rows",
+  "what_it_means": "The per-entry cost is not a constant - later entries cost MORE, which is what you would see if the gather/scatter traffic grows or the activation buffer outgrows a cache level. A two-endpoint c2 (1.78) understates the 32-row marginal (2.04).",
+  "the_consequence_for_the_model": "c0 + c1 x passes + c2 x entries is the right SHAPE, but c2 is not a constant and the linear fit is a local approximation. A model that extrapolates needs a convex per-entry term, or should be used only inside the measured grid.",
+  "WITHDRAWN": {
+   "at": "2026-11-19T02:26Z, by the lead's correction",
+   "why": "The convexity I reported was the pass term switching on at each EP boundary, not a property of the per-entry cost."
+  }
+ },
+ "why_the_shared_pass_cost_overstates_a_random_pass_on_the_42_pairs": {
+  "the_answer": "Pass FILL, and it is arithmetic, not a fit.",
+  "the_arithmetic": "A shared pass is FULL: EP entries of apply work (4 at EP 4). A random pass is nearly EMPTY: 185 distinct experts over 320 entries is 1.73 entries an expert, so a random pass carries 1-2 entries. If a pass costs p_fixed + p_per x fill, the shared rows identify p_fixed + p_per x EP, and using that for random overstates by p_per x (EP - 1.73) a pass.",
+  "why_42_is_worst": "The /42 down type has the SMALLER blob (1.51-1.89 MB against 1.95-2.33), so its p_fixed is smaller and the per-entry share of a pass is LARGER. The same absolute overstatement is therefore a bigger FRACTION on /42. The lead's table shows exactly that: +5 % and -4 % on the /20 pairs, +28 %, +14 %, +23 % on the /42 pairs."
+ },
+ "p_does_not_follow_the_blob": {
+  "the_numbers": {
+   "21/20": [
+    2.33,
+    3.67
+   ],
+   "21/42": [
+    1.89,
+    3.65
+   ],
+   "22/20": [
+    1.95,
+    3.49
+   ],
+   "22/42": [
+    1.51,
+    3.14
+   ]
+  },
+  "the_columns": "blob MB, p us a pass",
+  "p_per_mb": {
+   "21/20": 1.58,
+   "21/42": 1.93,
+   "22/20": 1.79,
+   "22/42": 2.08
+  },
+  "what_it_means": "p/MB RISES as the blob shrinks. A byte read would give a constant p/MB. So p is closer to a FIXED per-pass cost with a weak size term - a launch or tile-setup cost - which is the opposite of the union-bytes model and consistent with the pass term being about launches, not bytes.",
+  "what_it_means_for_the_levers": "If a pass is mostly fixed, then EXPERT_ONCE and the wide-type mask (fewer passes) are worth MORE than a byte model says, and the union cut is worth LESS. That is the opposite of the lead's erratum direction on the union, and it is testable: the dump gives the real union, and the pass count follows from it and EP."
+ }
+}

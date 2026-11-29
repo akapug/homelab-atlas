@@ -1,0 +1,203 @@
+{
+ "schema_version": 1,
+ "arm": "odie-device-window-14-2026-11-18",
+ "written_at": "2026-11-19T00:05Z",
+ "what_this_is": "The steady-state ledger for window 14's four arms, and the fresh-conversation confound that makes their raw throughputs incomparable. Every number is MEASURED from the arm's own records, after 120 s, on the host clock.",
+ "why_the_host_clock": "The two stages run on per-device timers that are 683 ms apart and drift about 40 ms over an arm (device_start - host_begin is 8,722.9 ms on stage 0 and 8,039.5 on stage 1). Any cross-stage comparison on device time is meaningless. The host stamps are steady_clock in one process and are shared.",
+ "the_ledger": {
+  "note": "waits in ms over the steady span; cycle and windows in ms; idle in percent",
+  "arms": [
+   {
+    "arm": "A",
+    "cycle_ms": 131.7,
+    "stage0_window_ms": 58.8,
+    "stage1_window_ms": 54.5,
+    "sampler_ms": 3.02,
+    "collisions_ms": 34770,
+    "request_path_ms": 22832,
+    "unnamed_free_ms": 19557,
+    "idle0": 14.7,
+    "idle1": 20.9
+   },
+   {
+    "arm": "SA",
+    "cycle_ms": 130.9,
+    "stage0_window_ms": 58.4,
+    "stage1_window_ms": 54.2,
+    "sampler_ms": 1.71,
+    "collisions_ms": 39982,
+    "request_path_ms": 10705,
+    "unnamed_free_ms": 17896,
+    "idle0": 11.3,
+    "idle1": 17.7
+   },
+   {
+    "arm": "E",
+    "cycle_ms": 135.8,
+    "stage0_window_ms": 62.5,
+    "stage1_window_ms": 51.0,
+    "sampler_ms": 2.98,
+    "collisions_ms": 42517,
+    "request_path_ms": 9645,
+    "unnamed_free_ms": 18837,
+    "idle0": 8.6,
+    "idle1": 25.4
+   },
+   {
+    "arm": "G",
+    "cycle_ms": 131.6,
+    "stage0_window_ms": 60.8,
+    "stage1_window_ms": 56.5,
+    "sampler_ms": 3.05,
+    "collisions_ms": 34699,
+    "request_path_ms": 1066,
+    "unnamed_free_ms": 22257,
+    "idle0": 9.9,
+    "idle1": 16.3
+   }
+  ],
+  "the_unnamed_free_wait": "19,557 ms on arm A, and 88 % of it is the FORWARD wait, spread evenly over 5,075 waits (the top 10 hold 3 %). So it is a per-wait latency of about 3.4 ms, not an event. Naming it needs a group-ready stamp, which the records do not carry."
+ },
+ "the_confound": {
+  "what": "The arms differ in how many fresh conversations their agents started, and a fresh conversation costs a request-path first read of about 0.82 ms a token of HOST time, during which the group that owns the slot does not launch.",
+  "counts": [
+   {
+    "arm": "A",
+    "steady_request_path_admissions": 9,
+    "total_ms": 22832,
+    "ms_each": 2537,
+    "tokens": [
+     1241,
+     3255
+    ]
+   },
+   {
+    "arm": "SA",
+    "steady_request_path_admissions": 4,
+    "total_ms": 10705,
+    "ms_each": 2676,
+    "tokens": [
+     3258
+    ]
+   },
+   {
+    "arm": "E",
+    "steady_request_path_admissions": 5,
+    "total_ms": 9645,
+    "ms_each": 1929,
+    "tokens": [
+     616,
+     1005,
+     3255
+    ]
+   },
+   {
+    "arm": "G",
+    "steady_request_path_admissions": 1,
+    "total_ms": 1066,
+    "ms_each": 1066,
+    "tokens": [
+     921
+    ]
+   }
+  ],
+  "the_stall_per_admission_is_constant": "1.9-2.7 s, and the spread is the token count: 616 tokens is 1.0 s, 3,255 is 2.7 s. So the arms differ in COUNT, not in cost per read.",
+  "why_it_confounds": "The number of fresh conversations is a property of the agent script, not of the engine build. An arm that happened to start fewer of them finishes sooner for a reason the build did not cause."
+ },
+ "the_normalisation": {
+  "method": "The arm would have finished SOONER without the stall, so the stall is SUBTRACTED from the span. The bracket is half the stall (a stall stops only the group that owns the slot, and the other group keeps running) to all of it (both groups affected).",
+  "rows_a_second": [
+   {
+    "arm": "A",
+    "raw": 184.5,
+    "half_stall": 190.6,
+    "all_stall": 197.3
+   },
+   {
+    "arm": "SA",
+    "raw": 195.7,
+    "half_stall": 198.8,
+    "all_stall": 202.1
+   },
+   {
+    "arm": "E",
+    "raw": 188.8,
+    "half_stall": 191.4,
+    "all_stall": 194.2
+   },
+   {
+    "arm": "G",
+    "raw": 193.7,
+    "half_stall": 193.9,
+    "all_stall": 194.2
+   }
+  ],
+  "against_A": [
+   {
+    "arm": "SA",
+    "raw": 6.1,
+    "half_stall": 4.3,
+    "all_stall": 2.4
+   },
+   {
+    "arm": "E",
+    "raw": 2.3,
+    "half_stall": 0.4,
+    "all_stall": -1.5
+   },
+   {
+    "arm": "G",
+    "raw": 5.0,
+    "half_stall": 1.7,
+    "all_stall": -1.5
+   }
+  ],
+  "the_reading": "SA's raw +6.1 % is +4.3 % to +2.4 % once the fresh-conversation count is equalised, and the sampler's own share is 1.3 ms of a 131 ms cycle (about 1 %). E and G are level with A inside the bracket. So the sampler cut is worth about 1-2 %, not 6.9 %, and the rest of the raw gain was the confound."
+ },
+ "withdrawn_readings": [
+  "The sampler commit is really a request-path commit - WITHDRAWN. The count explains the same numbers and nothing in the sampler commit touches the request path.",
+  "Two readers means a first read is served by a reader that is not the group's own, so the group does not stall - WITHDRAWN. The records do not show which reader serves a read; G simply had one fresh conversation."
+ ],
+ "the_rule_this_establishes": "Window 14's arms are not comparable on throughput without this normalisation. Any future engine arm should either run the same agent script or report the steady request-path admission count beside its rate.",
+ "the_three_fields_the_next_diagnostic_image_needs": [
+  "cached-prefix tokens matched, per request - so a first read can be told from a re-read and the 0.82 ms a token split into matched and unmatched.",
+  "slot evicted or new conversation, per request - so the admissions can be attributed to churn rather than to the arm's own start.",
+  "a group-ready stamp beside the existing submit stamp - the time the group's rows were all sampled and consumable. That is the only thing that can name the 17.3 s forward free wait, because it is the interval between 'the group could have launched' and 'the group did launch', and neither end is in the record today."
+ ],
+ "the_pool_stop_question": {
+  "what": "Codex's source read says request-path reads pump other groups between prefill calls (generate.cpp:12535, 12626-12635), so a whole request span is not a pool stop. The records say otherwise.",
+  "measured": "Stage-0 windows starting inside a steady request-path admission: A 9 admissions with [0,0,0,0,0,0,0,0,0] windows inside; SA 4 with [0,0,0,0]; E 5 with [0,0,0,0,0]; G 1 with [0]. ZERO windows in all 19 steady admissions across the four arms.",
+  "the_edges": "On A's first admission the last window before it ends 39.1 ms before the admission begins, and the first window after it starts 85.3 ms after the admission ends. The pool stops for the whole 2.7 s and resumes right after.",
+  "two_reconciliations": [
+   "The pump exists but does not fire in this arm - the other group has nothing ready, so there is nothing to pump. That would make the pump a real mechanism this workload never exercises.",
+   "The pump fires but its windows are not recorded as stage-0 windows - they would be a different path and would not appear in raw-windows.txt."
+  ],
+  "what_would_settle_it": "A count of pump events in the engine log, or a stamp on the pumped windows. Under the first reconciliation the stall is a full pool stop and the 'all' end of the bracket is right; under the second the pump is working and the 'half' end is right.",
+  "why_the_bracket_stays": "It spans both reconciliations, so it is right either way. The record's finding stands: in this arm, on these records, a steady request-path admission has no window in it.",
+  "settled": {
+   "by": "the engine log, counted 2026-11-19T00:14Z",
+   "the_count": "Lines of the form 'the prompt was read in N parts, the slots decoding M ms between them' (generate.cpp:12923, printed only when a read was split): A 0, SA 0, E 0, G 0.",
+   "the_absence_is_real": "Each engine-batch.txt carries 1,333-1,517 engine lines and the per-pool summary lines are present with their own request-path read counts - A 82, SA 80, E 84, G 66 summed over both stages, so 41 / 40 / 42 / 33 reads an arm. The log is present, the reads are counted, and the split line never fires.",
+   "verdict": "Reconciliation 2 is CLOSED: the pump does not fire and its windows are not merely unrecorded - the engine would have printed a line if a read had been split, and it printed none. The interleave path is not running on this configuration, so the 'all' end of the bracket is the measured one.",
+   "what_remains": "Reconciliation 1: the pump exists in the source and does not fire here. That is a launch-setting question, and it is the arm the lead is adding to window 15.",
+   "a_number_to_carry": "The log's own count is 41 request-path reads on A over the whole arm, and the steady-state count is 9 after 120 s. So 32 of the 41 are the start-up first reads, matching the 32 slots. Any future arm should report both numbers or the warm-up confusion will recur."
+  }
+ },
+ "the_shared_prefix_lever": {
+  "what": "Codex confirms cross-slot prefix reuse already exists and is default off (STRATA_SHARED_PREFIX=1). This sizes what it would buy on window 14 arm A.",
+  "the_reads_are_one_prefix": {
+   "3255_tokens": 22,
+   "3252_tokens": 9,
+   "3347_to_3356_tokens": 8,
+   "1241_tokens": 1,
+   "1_token": 1,
+   "note": "39 of 41 request-path reads are in the 3,200-3,400 band - the same system prompt with small per-agent variation. Their total host time is 103.3 s."
+  },
+  "the_upper_bound": "If a shared prefix made all but the first a copy, the saving is 38 reads x 2.7 s = 103 s, which is 24 % of the 420 s arm. That is larger than every other lever in this thread: the fixed-cost cut +15 %, the capacity rung +11 %, the sampler cut +2.4 %, the short-window merge +2.3 %.",
+  "two_caveats": [
+   "The 3,252 and 3,255 reads differ by 3 tokens and the 3,347-3,356 ones by up to 9. A prefix cache matches a PREFIX, so the shared part is the common prefix of all of them - at most 3,252 tokens and possibly less. The saving is bounded by the common prefix, not by the full read.",
+   "A copy still costs something: conversation_prefix_copy restores the same origin's running state, a device-side K/V copy, not free. The 103 s is the UPPER bound; the real saving is 103 s minus the copy cost, and the copy cost is not in these records."
+  ],
+  "what_would_size_it": "One arm with STRATA_SHARED_PREFIX=1 on the same agent script and the same steady ledger. The prediction is that the request-path stall falls from 22.8 s to the copy cost of 38 prefixes, and the decode rate rises by whatever that is worth."
+ }
+}

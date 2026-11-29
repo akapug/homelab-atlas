@@ -1,0 +1,61 @@
+{
+ "schema_version": 2,
+ "written_at": "2026-11-19T04:38Z",
+ "supersedes": "v1 at 04:40Z, which used device_span_s (the whole span, including 93.6 s of warm-up) and the whole-arm prompt_rows instead of the steady block",
+ "what": "The row split and the zero-cost ceiling, on the STEADY span and the STEADY rates. Codex's break, cured.",
+ "the_error_named": "I read device_span_s (423.1 s, the whole span including 93.6 s of warm-up) and the whole-arm prompt_rows (65,611), then computed prompt rows as prompt_rows_s x prompt_window_share x device_span_s. That mixes a steady-state RATE with a whole-arm SPAN and a whole-arm COUNT. The records carry a steady block and a steady_function block, and I did not use them.",
+ "the_split": [
+  {
+   "arm": "a1",
+   "stage": "stage0",
+   "steady_span_s": 330.2,
+   "prompt_rows": 65479,
+   "decode_rows": 64719,
+   "total_rows": 130198,
+   "prompt_share_of_rows": 0.503,
+   "prompt_s_at_1_65": 108.0,
+   "prompt_share_of_span": 0.327,
+   "ceiling_mult": 1.49
+  },
+  {
+   "arm": "a1",
+   "stage": "stage1",
+   "steady_span_s": 329.5,
+   "prompt_rows": 65472,
+   "decode_rows": 64549,
+   "total_rows": 130021,
+   "prompt_share_of_rows": 0.504,
+   "prompt_s_at_1_65": 108.0,
+   "prompt_share_of_span": 0.328,
+   "ceiling_mult": 1.49
+  },
+  {
+   "arm": "a2",
+   "stage": "stage0",
+   "steady_span_s": 325.6,
+   "prompt_rows": 65283,
+   "decode_rows": 64729,
+   "total_rows": 130012,
+   "prompt_share_of_rows": 0.502,
+   "prompt_s_at_1_65": 107.7,
+   "prompt_share_of_span": 0.331,
+   "ceiling_mult": 1.49
+  },
+  {
+   "arm": "a2",
+   "stage": "stage1",
+   "steady_span_s": 324.8,
+   "prompt_rows": 65252,
+   "decode_rows": 64505,
+   "total_rows": 129758,
+   "prompt_share_of_rows": 0.503,
+   "prompt_s_at_1_65": 107.7,
+   "prompt_share_of_span": 0.331,
+   "ceiling_mult": 1.5
+  }
+ ],
+ "the_identity": "if prompt rows cost NOTHING, the stage time falls by their share of the steady span, so the ceiling is 1/(1-share). The measured shares are 32.7-33.1 %, so the ceiling is 1.49-1.50x.",
+ "codex_is_right": "his 32.7-33.1 % reproduces exactly. My 14-16 % was wrong by a factor of two because the warm-up span diluted the rate.",
+ "what_it_does_to_the_verdict": "the ceiling rises from 1.18x to 1.49x, so the stop is no longer forced by the identity. The decision table's best case (1.12x) still stands as an upper bound, and the workspace cost (3-4 points of resident FP16) still stands. The arithmetic is now: 1.12x best case minus 3-4 points is 1.08-1.09x, against a 1.49x ceiling the table does not reach. The stop is still the reading, but it now rests on the TABLE and the WORKSPACE, not on the identity.",
+ "what_is_unaffected": "the table's inputs (the suffix distribution and the read times) come from requests.tsv, which is per-request and not span-dependent, so the table itself is unaffected. What was wrong was the CEILING."
+}

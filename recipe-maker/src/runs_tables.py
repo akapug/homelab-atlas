@@ -16,7 +16,16 @@ PHASES = ('n4', 'n3', 'n2', 'n1', 'n0', 'n4b', 'c1', 'prompt1')
 
 
 def load_runs(path):
-    return ledger.rows(path)
+    """the run ledger's rows (caveats applied); a row short of a field every reader takes (ledger.RUN_FIELDS) stops the
+    read with its id and file, never a bare KeyError further on"""
+    rows = ledger.rows(path)
+    bad = [(r.get('id'), p) for r in rows for p in ledger.run_row_problems(r)]
+    if bad:
+        where = {json.loads(x).get('id'): os.path.relpath(f, os.path.dirname(os.path.dirname(os.path.abspath(path))))
+                 for f in ledger.files(path) for x in ledger.file_lines(f)}
+        raise ValueError('run ledger rows short of a field every reader takes (record them with tools/record_run.py):\n  ' +
+                         '\n  '.join('%s (%s): %s' % (i, where.get(i, '?'), p) for i, p in bad))
+    return rows
 
 
 def went_bad(run):
@@ -222,7 +231,7 @@ def recipes_from_runs(runs, holdout=(), boxes=None):
     return [{'id': r['id'], 'run_id': r['id'], 'when': r['when'][11:16] + 'Z', 'box': r['box'], 'model': r['model'], 'engine': r['engine'],
              'label': r['recipe'].get('label', r['id']), 'outcome': outcome_text(r), 'wasted': cost_text(r), 'recipe': r['recipe'], 'observed': observed(r),
              'measured': meas(r), 'box_conditions': conditions_at(((boxes or {}).get(r['box']) or {}).get('conditions', []), r['when']),
-             'src': '; '.join(r['sources'])} for r in sorted(runs, key=lambda r: r['when'])]
+             'placement': r.get('placement'), 'src': '; '.join(r['sources'])} for r in sorted(runs, key=lambda r: r['when'])]
 
 
 def decode_fits(root, runs, recipes):
@@ -249,6 +258,8 @@ def levers_from_runs(defs, runs, tag):
     def cell(c):
         if isinstance(c, str):
             return c, []
+        if isinstance(c, (int, float)):  # a hand row may carry a bare measured number (levers.json rows 167-168, 11-19)
+            return ('%g' % c), []
         out, src = [], []
         for x in c:
             r = by[x['run']]
@@ -259,9 +270,16 @@ def levers_from_runs(defs, runs, tag):
 
     rows = []
     for d in defs['levers']:
-        b, sb = cell(d['before'])
-        a, sa = cell(d['after'])
+        # A hand-only row (no ledger run behind it) omits before/after entirely; cell() takes a plain string for that.
+        b, sb = cell(d.get('before') or d.get('note') or '')
+        a, sa = cell(d.get('after') or '')
         src = d.get('src') or ' | '.join(dict.fromkeys(sb + sa))
         rows.append({'box': d['box'], 'model': d['model'], 'lever': d['lever'], 'before': b, 'after': a, 'tag': tag, 'src': src,
-                     'runs': [x['run'] for c in (d['before'], d['after']) if not isinstance(c, str) for x in c]})
+                     'class': d.get('class'), 'verdict': d.get('verdict'), 'quote': d.get('quote'), 'runs': lever_runs(d)})
     return rows
+
+
+def lever_runs(d):
+    """the ledger run ids a runs/levers.json row cites: its before/after sides when they are lists of {run, ...}; a side
+    that is a plain number or a string (a hand-only row) cites none"""
+    return [x['run'] for c in (d.get('before'), d.get('after')) if isinstance(c, list) for x in c if isinstance(x, dict) and x.get('run')]

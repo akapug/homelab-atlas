@@ -1,0 +1,122 @@
+{
+ "schema_version": 4,
+ "written_at": "2026-11-19T05:25Z",
+ "supersedes": "v3 at 05:20Z, which passed WARM_S=93.6 into warm_end; the analyzer's own default is WARM_S=60",
+ "what": "The four-term regression on the EXACT analyzer cuts, individual windows: device duration_ns = f + d x decode_rows + p x prompt_rows + q x (prompt_pad_rows + idle_pad_rows).",
+ "the_error_named": "I passed WARM_S = 93.6, which is the engine's REPORTED warm-up, into warm_end. The analyzer's own default is WARM_S = 60 (analyze-pool7.py:17), and warm_end then advances to the last cold-read gap. So the cut is 93.58 s on A1 and 93.41 on A2, not 93.6 on both.",
+ "the_exact_mask": {
+  "a1": {
+   "origin_ns": 337692499270729,
+   "cut_ns": 337786079498229,
+   "warm_s": 93.5802275,
+   "stage0": {
+    "n": 5110,
+    "busy_s": 291.222994228,
+    "idle_s": 38.957333897,
+    "span_s": 330.180328125
+   },
+   "stage1": {
+    "n": 5097,
+    "busy_s": 271.76586407,
+    "idle_s": 57.725578898,
+    "span_s": 329.491442968
+   }
+  },
+  "a2": {
+   "origin_ns": 349043852659635,
+   "cut_ns": 349137259450677,
+   "warm_s": 93.406791042,
+   "stage0": {
+    "n": 5053,
+    "busy_s": 290.447064492,
+    "idle_s": 35.112677122,
+    "span_s": 325.559741614
+   },
+   "stage1": {
+    "n": 5038,
+    "busy_s": 270.781856638,
+    "idle_s": 54.022927945,
+    "span_s": 324.804784583
+   }
+  },
+  "the_reconciliation": "every figure matches the reviewer's independent execution to the nanosecond"
+ },
+ "the_fits": [
+  {
+   "arm": "a1",
+   "stage": 0,
+   "f_ms": 11.268,
+   "d_ms_a_decode_row": 1.788,
+   "p_ms_a_prompt_row": 1.6712,
+   "q_ms_a_pad_row": 1.7625,
+   "rms_ms": 1.41,
+   "n": 5110
+  },
+  {
+   "arm": "a1",
+   "stage": 1,
+   "f_ms": 11.306,
+   "d_ms_a_decode_row": 1.6487,
+   "p_ms_a_prompt_row": 1.5232,
+   "q_ms_a_pad_row": 1.6745,
+   "rms_ms": 1.26,
+   "n": 5097
+  },
+  {
+   "arm": "a2",
+   "stage": 0,
+   "f_ms": 12.719,
+   "d_ms_a_decode_row": 1.691,
+   "p_ms_a_prompt_row": 1.6574,
+   "q_ms_a_pad_row": 1.8027,
+   "rms_ms": 1.38,
+   "n": 5053
+  },
+  {
+   "arm": "a2",
+   "stage": 1,
+   "f_ms": 12.453,
+   "d_ms_a_decode_row": 1.5824,
+   "p_ms_a_prompt_row": 1.5021,
+   "q_ms_a_pad_row": 1.6838,
+   "rms_ms": 1.28,
+   "n": 5038
+  }
+ ],
+ "the_decode_only_16_check": [
+  {
+   "arm": "a1",
+   "stage": 0,
+   "n": 728,
+   "measured_ms": 39.13,
+   "fit_ms": 39.88,
+   "err_pct": 1.9
+  },
+  {
+   "arm": "a1",
+   "stage": 1,
+   "n": 724,
+   "measured_ms": 37.03,
+   "fit_ms": 37.69,
+   "err_pct": 1.8
+  },
+  {
+   "arm": "a2",
+   "stage": 0,
+   "n": 520,
+   "measured_ms": 38.98,
+   "fit_ms": 39.77,
+   "err_pct": 2.0
+  },
+  {
+   "arm": "a2",
+   "stage": 1,
+   "n": 514,
+   "measured_ms": 36.98,
+   "fit_ms": 37.77,
+   "err_pct": 2.1
+  }
+ ],
+ "the_counts_match_codex": "A1 728 / 724, A2 520 / 514",
+ "the_reading": "the coefficients are UNCHANGED by the mask correction: d 1.58-1.79, p 1.50-1.67, q 1.67-1.80, rms 1.26-1.41. The mask was wrong in the third decimal and the fit was right anyway, which is the useful thing to know: the pad term, not the mask, is what carries the variance."
+}

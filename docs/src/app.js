@@ -623,6 +623,7 @@
     ['box', 'Plan', 'Pick a box, then a large marker on the chart. The layout card sums that layout up.', ['box', 'whatif', 'chart', 'layout']],
     ['network', 'Kernel + network', 'What a kernel rewrite or a plan that spans boxes would pay, from the same batch-window report. Needs measured links between your boxes; anything unmeasured is listed but not ranked.', ['network']],
     ['agents', 'Agents at once', 'How many agents one box can serve at the same time, and how fast each one goes. The curves are decode speed on a synthetic load from measured runs; real coding agents also read new prompt text every turn and get less (see the note under the headline).', ['agents']],
+    ['paths', 'Summit paths', 'Each target we climb toward (a model, an agent count, a speed each agent must get) as a lineage of layouts: what each one composed, where it landed on tok/s each against tok/s in total, and which pairs of levers were never tried together.', ['paths']],
     ['bytes', 'Where it lives', 'The loaded layout, byte by byte: one bar per memory tier, then how many bits each expert gets by how often it is used.', ['bytes', 'bits']],
     ['trust', 'Trust', 'How far each number goes: its evidence class, the hard checks each recorded run met or failed, whether each screening round may give a verdict, and how close the model came to every measured run. Each card opens one level deeper.', ['trust', 'checks', 'screen', 'calibration']],
     ['types', 'Edit', 'Change the quant type numbers the model uses, and write down an idea to download with the current view.', ['types', 'idea']],
@@ -705,6 +706,7 @@
     h += '</section><section class="card" id="layout" aria-labelledby="layout-h">' + selectionHTML(sel) + '</section></div></div>';
     h += page('network') + '<section class="card" id="network" aria-labelledby="network-h">' + networkHTML() + '</section></div>';
     h += page('agents') + '<section class="card" id="agents" aria-labelledby="agents-h">' + curveHTML() + '</section></div>';
+    h += page('paths') + '<section class="card" id="paths" aria-labelledby="paths-h">' + window.FitPaths.html(data, { width: Math.round(Math.max(300, Math.min(760, (app.clientWidth || 720) - 40))) }) + '</section></div>';
     // waterfall
     h += page('bytes') + '<section class="card" id="bytes" aria-labelledby="bytes-h"><h2 id="bytes-h">Where every byte sits</h2>' + (sel ? `<div class="sub">${esc(sel.label)}</div>` : '') + wfLegend(sel) + `<p class="small muted">One bar per memory tier, to scale within the tier. Hover a segment, or tab to a bar and use the arrow keys, for its full name and size.</p>` + waterfallHTML(sel) + '</section>';
     if (sel) {
@@ -839,6 +841,13 @@
     });
     return h + '</table></div></details></div>';
   }
+  // tools/placement_proof.py's verdict on the run (ledger field `placement`): a FALLBACK badge names what ran a tier or path
+  // lower than the box allowed; hover lists each fallback with its receipt. PASS and UNKNOWN show no badge.
+  function placementBadge(p) {
+    if (!p || p.verdict !== 'FALLBACK') return '';
+    const why = (p.fallbacks || []).map(f => f.class + ': ' + f.detail).join('\n');
+    return ` <span class="small" data-placement="FALLBACK" title="${esc(why)}" style="color:#fff;background:${CHKTXT.FAIL};border-radius:3px;padding:0 4px">FALLBACK</span>`;
+  }
   function checksCardHTML() {
     let h = '<div class="card"><h2>Hard checks on every recorded run</h2><div class="small muted">Each recipe is checked for: storage tier of on-file tensors (never a rotational disk), VRAM peak (post-warm-up + transient margin, not the warm-up reading), the -rtr prefill penalty on split models, DRAM headroom per NUMA node (node MemFree after experts + non-expert interleave + host buffers + page cache must stay >= 3 GiB), the box P0 settings (numa_balancing, demotion, swap), the 2-bit read-share quality gate, expert RAM residency, and declared memory/compute fallback paths. Missing placement/dispatch proof stays UNKNOWN. Maintained intent is labelled post-hoc and never rewrites a captured launch. Recorded windows show what a run cost.</div>';
     const recs = FM.checkRecipes(data), failed = recs.filter(r => r.checks.some(c => c.status === 'FAIL')).length;
@@ -847,11 +856,32 @@
     recs.forEach(r => {
       const by = Object.fromEntries(r.checks.map(c => [c.id, c]));
       const cell = id => { const c = by[id]; return c ? `<td data-check-id="${esc(id)}" title="${esc(c.detail || '')}" style="color:${CHKTXT[c.status]};font-weight:${c.status === 'FAIL' ? 700 : 400}">${esc(c.status)}</td>` : '<td>-</td>'; };
-      h += `<tr data-run-id="${esc(r.id)}"><td>${esc(r.when)}</td><td>${esc(r.box + ' ' + r.label)}${r.recipe_audit_src ? '<br><span class="small muted">post-hoc maintained intent: ' + esc(r.recipe_audit_src) + '</span>' : ''}</td><td class="small">${esc(r.outcome)}</td>${cell('storage')}${cell('vram_peak')}${cell('numa_free')}${cell('system')}${cell('rtr')}${cell('quality')}${cell('expert_residency')}${cell('fallback')}<td class="small muted">${esc(r.wasted || '')}</td></tr>`;
+      h += `<tr data-run-id="${esc(r.id)}"><td>${esc(r.when)}</td><td>${esc(r.box + ' ' + r.label)}${placementBadge(r.placement)}${r.recipe_audit_src ? '<br><span class="small muted">post-hoc maintained intent: ' + esc(r.recipe_audit_src) + '</span>' : ''}</td><td class="small">${esc(r.outcome)}</td>${cell('storage')}${cell('vram_peak')}${cell('numa_free')}${cell('system')}${cell('rtr')}${cell('quality')}${cell('expert_residency')}${cell('fallback')}<td class="small muted">${esc(r.wasted || '')}</td></tr>`;
     });
-    h += `</table></div></details><details><summary>Measured levers (10-17): ${(data.levers || []).length}</summary><div class="scroll">`;
-    h += '<table><tr><th>box</th><th>lever</th><th>before</th><th>after</th><th>source</th></tr>';
-    (data.levers || []).forEach(l => { h += `<tr><td>${esc(l.box + ' ' + l.model)}</td><td>${esc(l.lever)}</td><td>${esc(l.before)}</td><td>${esc(l.after)}${tagChip(l.tag, l.src)}</td><td class="small muted">${esc(l.src)}</td></tr>`; });
+    // Bottlenecks, grouped by class: a reader browses "memory tier problems" or "slow compute paths" rather than
+    // scrolling one flat list. Every row carries a class and a verdict, so the table says what kind of problem it was
+    // and whether we cured it, worked around it, ruled it out, or left it open.
+    const CLASSES = ['memory-tier', 'compute-slow-path', 'scheduler-slot', 'prompt-read', 'config-sampler', 'harness', 'ops'];
+    const CLASS_LABEL = { 'memory-tier': 'Memory tier', 'compute-slow-path': 'Slow compute path', 'scheduler-slot': 'Scheduler / slot',
+      'prompt-read': 'Prompt read', 'config-sampler': 'Config / sampler', 'harness': 'Harness', 'ops': 'Ops' };
+    const VERDICT_COLOR = { cured: '#1a7f37', 'worked-around': '#9a6700', 'ruled-out': '#6e7781', open: '#cf222e' };
+    const lev = data.levers || [];
+    h += `</table></div></details><details open><summary>Bottlenecks: ${lev.length} measured, grouped by class</summary><div class="scroll">`;
+    const groups = {};
+    lev.forEach(l => { const c = l.class || 'compute-slow-path'; (groups[c] = groups[c] || []).push(l); });
+    CLASSES.concat(Object.keys(groups).filter(c => CLASSES.indexOf(c) < 0)).forEach(c => {
+      const rows = groups[c]; if (!rows || !rows.length) return;
+      const counts = {}; rows.forEach(l => { const v = l.verdict || 'open'; counts[v] = (counts[v] || 0) + 1; });
+      const tally = Object.keys(counts).map(v => `${counts[v]} ${v}`).join(', ');
+      h += `<tr><th colspan="5" style="text-align:left;padding-top:10px">${esc(CLASS_LABEL[c] || c)} <span class="small muted">(${rows.length}: ${esc(tally)})</span></th></tr>`;
+      h += '<tr><th>box</th><th>bottleneck</th><th>before</th><th>after</th><th>verdict</th></tr>';
+      rows.forEach(l => {
+        const v = l.verdict || 'open';
+        h += `<tr><td>${esc(l.box + ' ' + l.model)}</td><td>${esc(l.lever)}</td><td>${esc(l.before)}</td><td>${esc(l.after)}${tagChip(l.tag, l.src)}</td>` +
+             `<td style="color:${VERDICT_COLOR[v] || '#333'};font-weight:600">${esc(v)}</td></tr>` +
+             (l.quote ? `<tr><td></td><td colspan="4" class="small muted" style="padding-bottom:6px">“${esc(l.quote)}”</td></tr>` : '');
+      });
+    });
     return h + '</table></div></details></div>';
   }
   function runTip(a) {

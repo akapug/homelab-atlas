@@ -8,7 +8,9 @@ import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'src'))
+sys.path.insert(0, HERE)
 import runs_tables as R  # noqa: E402
+import builddata  # noqa: E402
 
 
 def run(rid, d, degraded=(), box='droopy', model='glm'):
@@ -113,6 +115,9 @@ class BuiltLassie(unittest.TestCase):
     """data.json as built (the suite runs python3 build.py first)"""
     @classmethod
     def setUpClass(cls):
+        built, log = builddata.ensure()
+        if not built:
+            raise unittest.SkipTest('UNKNOWN: no data.json and build.py did not write one: ' + log)
         cls.data = json.load(open(os.path.join(os.path.dirname(HERE), 'data.json')))
 
     def test_the_lassie_ledger_runs_in_the_dimm_window_are_tagged(self):

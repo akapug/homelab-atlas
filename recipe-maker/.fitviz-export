@@ -1,7 +1,8 @@
 status=CLEAN
-source_commit=98a1954684+dirty
-exported=2026-11-15T19:07Z
-files=256
+source_commit=a619b40dfa0d93c6d289098f17f12146773bbfbe
+source_tree=clean
+exported=2026-11-29T18:40Z
+files=404
 scan_hits=0
 admitted=2
 private_terms=5

@@ -1,0 +1,124 @@
+{
+ "about": "A FROZEN FORECAST for window 10, written before any window 10 number exists. The model is tools/pool_loop.py at fit-viz 1c69c01 plus the launch-thread fix, run on the stated synthetic fixture. It is a forecast from a fixture, not a prediction from a measured workload.",
+ "frozen_at": "2026-11-18T15:40Z, before window 10's record exists",
+ "model": {
+  "tool": "tools/pool_loop.py",
+  "commit": "1c69c01 + the launch-thread serial fix",
+  "what_it_is": "a closed-loop model: per-request facts in, the pool decides every window. The launch thread is ONE resource gating every window start, so the publish stall blocks all launches, not just the next one. Its negative control bites and it reproduces window 9's group-count sign."
+ },
+ "fixture": {
+  "slots": 32,
+  "requests": 800,
+  "seed": 7,
+  "think_s": 8.0,
+  "prompt_mean": 300,
+  "prompt_sd": 200,
+  "output_mean": 120,
+  "output_sd": 60
+ },
+ "cost": {
+  "stage0": {
+   "fixed_ms": 13.0,
+   "ms_a_row": 1.6
+  },
+  "stage1": {
+   "fixed_ms": 13.0,
+   "ms_a_row": 1.5
+  },
+  "host_ms": 0.5
+ },
+ "stall": {
+  "measured_ms": 67.0,
+  "p10": 53.7,
+  "p90": 76.5,
+  "source": "window 9 addendum, out/ad-t0.json delay_ms_p10_p50_p90 and delay_s 36.365 over 533 delays",
+  "stalls_a_second_the_model_assumes": 1.17,
+  "stalls_a_second_the_real_pool_shows": 1.67,
+  "the_fixture_stall_share_of_span": 0.078,
+  "the_real_stall_share_of_span": 0.112
+ },
+ "forecast": {
+  "32x65536": {
+   "control": {
+    "decode_tps": 117.4,
+    "idle0": 0.062,
+    "idle1": 0.246
+   },
+   "fix": {
+    "decode_tps": 123.1,
+    "idle0": 0.016,
+    "idle1": 0.21
+   },
+   "gain_pct": 4.9
+  },
+  "16x131072": {
+   "control": {
+    "decode_tps": 100.0,
+    "idle0": 0.066,
+    "idle1": 0.223
+   },
+   "fix": {
+    "decode_tps": 104.9,
+    "idle0": 0.02,
+    "idle1": 0.185
+   },
+   "gain_pct": 4.9
+  }
+ },
+ "why_below_the_ceiling": "The ceilings are 11% of stage-0 time at 32 slots and 8% at 16. The model says +4.9% at both. Two reasons, both stated: (1) the fixture's stall share of the span is 7.8% against the real pool's 11.2%, because the fixture runs 1.17 stalls a second against the real 1.67 - a fixture with the real request rate would show a larger gain; (2) the ceiling counts stage-0 TIME, and stage 0 is 93.8% busy, so 11% of its time is 10.3% of the span, not 11%. Correcting both would put the model near the ceiling, but I am not correcting them - the fixture is what it is and the forecast is what it says.",
+ "what_the_launch_thread_waits_on_next": "After the publish copy becomes a move, the launch thread still does the per-window launch work itself: the frame build, the socket send, and the launch-return wait at generate.cpp:10893-10896. The model does not price any of those, so if the fix returns less than the ceiling, the next thing to look at is the launch-return barrier - which is the same barrier the reviewer named as the live alternative.",
+ "confidence": "LOW. The fixture's think time, prompt distribution and arrival process are invented, and this model has been wrong once today on exactly this question. The sign is the part I would defend; the size is not.",
+ "what_would_refute_it": "If window 10's fix returns materially more than +5% at 32 slots, the model under-prices the stall - most likely because the fixture's request rate is too low. If it returns materially less, the launch thread is waiting on something the model does not have.",
+ "diagnostic_after_freezing": {
+  "when": "2026-11-18T16:10Z, AFTER the forecast was frozen at 9b4fb37 and BEFORE any window 10 number exists",
+  "why": "The frozen file says the forecast sits below the ceiling because the fixture runs 1.17 stalls a second against the real 1.67. That reason is INCOMPLETE and I am recording the better one rather than leaving a wrong explanation standing.",
+  "what_i_found": {
+   "the_fixture_is_capacity_limited_where_the_real_pool_is_arrival_limited": "Mine runs 117.4 tok/s with idle0 6.2%; the real T0 runs 184.1 with idle0 20.0%. Faster AND more idle is the signature of a pool that finishes its work and waits. Mine never catches up.",
+   "the_think_time_is_not_the_lever": "Shortening it from 8.0 s to 1.0 s moves idle0 from 6.2% to 6.8% and the gain from +4.9% to +5.5%. Adding requests (800 to 3,200) moves it to +5.3%. Neither closes the gap.",
+   "the_cost_model_is_the_lever": "WRONG, and I checked it against the record rather than leaving it. A least-squares fit of window 9's own stage-0 windows gives 13.51 ms fixed + 1.659 ms a row, against my model's 13.0 + 1.6. The cost model is nearly right. Running the model on the fitted cost gives 113.0 tok/s, no better than before.",
+   "the_mechanism": "A prompt-heavy mix spends the window's rows on prompt reads, which do not produce decode tokens, so the same window count yields fewer decode rows. The stall is charged per request, so a pool with fewer decode rows a window loses a larger share of its rate to the same stall.",
+   "the_row_mix_is_the_lever": "The real T0 gets 13.3 decode rows a window; my fixture gets 10.0. The real pool's decode share is 49.5% of its rows, so its prompt:output ratio is about 1:1, while my fixture's is 300:120 = 2.5:1. With a 1:1 mix the model runs 205-215 tok/s and the fix gain is +6.8% to +10.7%, which brackets the other forecast's +7%.",
+   "the_group_count_result_is_robust_to_the_mix": "The row mix changes the LEVEL but not the group-count SIGN or rough size. Across a 2.5:1 mix and three 1:1 mixes, T1 vs T0 is -14.5% to -16.6% at 32 slots and T4 vs T3 is -22.0% to -24.4% at 16, against measured -11.0% and -30.6%. So the group-count finding does not depend on the fixture defect that makes the window 10 forecast low.",
+   "the_stall_count_is_endogenous_and_nearly_fixed": "The stall is one a request, so a faster pool completes more requests and pays more stalls. I checked whether that feedback matters: across stalls of 67, 30, 10, 2 and 0 ms the request rate moves only from 1.11 to 1.18 a second. The fix removes TIME, not COUNT, so the gain is close to the stall's share of the span and the forecast's structure is sound even though its level is low.",
+   "the_arithmetic_closes": "At a 1:1 mix the stall totals 53.6 s over a 722.9 s control span (7.4%). Removing it takes the span to 676.6 s, a fall of 46.3 s - so 86% of the stall time is on the critical path and 14% was absorbed by slack. The gain is the stall's share of the CRITICAL PATH, not of the span and not of stage-0 time. Three quantities, three numbers: stall/span 7.4%, stall/stage-0-time 7.9%, gain 6.8%. The ceiling's 11% is of stage-0 time, which is why it is higher than any gain the model can produce."
+  },
+  "what_this_does_to_the_frozen_forecast": "NOTHING. The forecast stays at +4.9% at both widths, frozen at 9b4fb37. This is a diagnostic written after the fact and it does not revise the number. What it does is tell me how to read window 10: if the device lands near +7%, the cause is my cost model being too slow, not the request rate I named in the frozen file.",
+  "the_correction_i_owe": "TWO corrections, not one. The frozen file names the stall rate; that is the weaker reason. I then named the cost model; that was WRONG - the fitted cost is nearly my model's. The real reason is the ROW MIX: my fixture is prompt-heavy at 2.5:1 where the real workload is about 1:1. I am recording all three so the wrong one is not left standing as the explanation."
+ },
+ "measured": {
+  "record": "homelab window 10 (lab notes), odie released 2026-11-18T16:52:25Z, six arms, 0 failed turns",
+  "arms": {
+   "32x65536": {
+    "control": 175.64,
+    "fix": 194.95,
+    "gain_pct": 11.0
+   },
+   "16x131072": {
+    "control": 159.9,
+    "fix": 178.59,
+    "gain_pct": 11.7
+   }
+  },
+  "delays_over_20ms": {
+   "32x65536": "554 -> 7 (98.7% removed)",
+   "16x131072": "468 -> 2 (99.6% removed)"
+  },
+  "vs_forecast": {
+   "32x65536": {
+    "forecast_pct": 4.9,
+    "measured_pct": 11.0,
+    "error_pts": -6.1
+   },
+   "16x131072": {
+    "forecast_pct": 4.9,
+    "measured_pct": 11.7,
+    "error_pts": -6.8
+   }
+  },
+  "verdict": "LOW BY ABOUT HALF on both arms. The sign and the mechanism were right; the size was not. The other forecast was at the top of its band at 32 slots and above its band at 16, so BOTH forecasts were low and the device is above both.",
+  "what_i_got_right": "The sign, the mechanism (the publish blocks launches because ck_saver->poll() is the first statement of pump() on the command thread), the fix's correctness at both sites, and the delay falsifier - 554 -> 7 and 468 -> 2 against a bar of nine tenths.",
+  "what_i_got_wrong": "The size, by about half. I said before the record landed that I expected to be low, and named the row mix as the reason; with a 1:1 mix the model gave +6.8% to +10.7%, and the device is above even that range. So the row mix was part of it and not all of it.",
+  "the_ceiling_was_wrong": "The ceiling was 11% of stage-0 time at 32 slots and 8% at 16. Measured: +11.0% at 32 (at the ceiling) and +11.7% at 16 (ABOVE its 8% ceiling by 3.7 points). A gain cannot exceed the stall's share of stage-0 time unless the stall costs MORE than its own duration, so the stall has a knock-on: blocking a launch delays the pipeline behind it, not just itself. That is a mechanism neither forecast modelled.",
+  "not_done": "The frozen forecast was NOT edited. It stays at 9b4fb37 with this measured block beside it. A forecast edited after the answer is not a forecast."
+ }
+}

@@ -487,6 +487,23 @@ off by up to 4 % on stage 0 at two agents, and the rebalance lever reads high fo
 +0.3 % where the model said +3.6 %). The term-to-class mapping
 is the config's reading of the engine's term names.
 
+### Freezing a batch-window forecast before a run
+
+`tools/predict.py` forecasts a batched decode window from `data/window-ops.json`: per stage, each op class has a
+per-window constant and a per-added-row cost (MEASURED, DERIVED from bytes at the card's bandwidth, or INFERRED with a
+band), the window is their sum, and a cut is a change to one op's row. Before a device run, a lane freezes the
+forecast in the predictions ledger in one line:
+
+```sh
+python3 tools/predict.py freeze --table qfn-coder-iq1m/odie-2xb70/xestrata --rows 16 --ctx 40000 \
+    --cut router-indexer-gemm --run-id MY-RUN-ID && git commit -m 'ledger: freeze MY-RUN-ID' -- 'data/predictions-ledger*.jsonl'
+```
+
+and scores it after with `python3 tools/predict.py score --batch FORECAST_ID --rowprof RESULTS_DIR/out/rowprof.json
+--arm ARM --run-id MY-RUN-ID --started-utc START`. An older hand `PREDICTION*.json` is scored with `predict.py import
+RESULTS_DIR --map data/hand-imports/NAME.json`, always as retrospective. The README section "Batch decode window
+forecasts" has the fields, the tracks and what the table cannot forecast yet.
+
 ## Agents vs speed: `--curve`
 
 These curves come from a synthetic load: each agent reads one short prompt once, then only its writing is timed. They
@@ -953,16 +970,9 @@ are in place); the Atlas checkout is `--atlas DIR`, `$FITVIZ_ATLAS` or `git conf
 ## Tests
 
 ```
-python3 build.py
-python3 -W error::ResourceWarning -m unittest discover -s tests
-node tests/test_accuracy.js
-node tests/test_advisor.js
-node tests/test_decode_fit.js
-node tests/test_batch.js
-node tests/test_window.js
-node tests/test_curve.js
-node tests/test_workload.js
-node tests/test_kv_host.js
-node tests/test_roofline.js
-node tests/test_screen.js          # needs the private quality-round ledger; not in the public copy
+python3 tools/check.py           # the records, python3 build.py, the unittest suite (-W error::ResourceWarning), every node test
+python3 tools/check.py --quick   # the hand-written records only (run rows, path nodes, variants, plans): seconds
 ```
+
+The full run is heavy; run it on a build node. `tests/test_screen.js` needs the private quality-round ledger and is not in
+the public copy.

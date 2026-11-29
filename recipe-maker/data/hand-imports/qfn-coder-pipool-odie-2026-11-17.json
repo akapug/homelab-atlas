@@ -1,0 +1,161 @@
+{
+ "_doc": "An import map for `predict.py import RESULTS_DIR --map THIS`: each metric binds a number of a hand PREDICTION file (a JSON pointer, or a stated value with the literal that must stand at the pointer) to one measured number of the same results directory (a JSON pointer into a file, or a stated value with a literal the file must hold). The score is always retrospective.",
+ "format": "rm-hand-import-v1",
+ "run_id": "qfn-coder-pipool-1117",
+ "results_dir": "qfn-coder-pipool-odie-2026-11-17",
+ "prediction": "PREDICTION.json",
+ "metrics": [
+  {
+   "id": "P1",
+   "what": "per-agent decode tok/s at prompts of 40,000+ tokens, median of the agents' medians",
+   "unit": "tok/s",
+   "predicted": {
+    "pointer": "/predictions/0/point"
+   },
+   "band": {
+    "pointer": "/predictions/0/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/decode_by_prompt_median_of_agents/ge40k"
+   }
+  },
+  {
+   "id": "P2",
+   "what": "per-agent decode tok/s, all replies, median of the agents' medians",
+   "unit": "tok/s",
+   "predicted": {
+    "pointer": "/predictions/1/point"
+   },
+   "band": {
+    "pointer": "/predictions/1/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/agents_median/decode_tps_median"
+   }
+  },
+  {
+   "id": "P3",
+   "what": "pool output tok/s over the wall time",
+   "unit": "tok/s",
+   "predicted": {
+    "pointer": "/predictions/2/point"
+   },
+   "band": {
+    "pointer": "/predictions/2/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/ledger_output_tok_s"
+   }
+  },
+  {
+   "id": "P4",
+   "what": "TTFT median, median over agents",
+   "unit": "s",
+   "predicted": {
+    "pointer": "/predictions/3/point"
+   },
+   "band": {
+    "pointer": "/predictions/3/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/agents_median/ttft_s_median"
+   }
+  },
+  {
+   "id": "P5-p50",
+   "what": "turn seconds p50, median over agents",
+   "unit": "s",
+   "predicted": {
+    "pointer": "/predictions/4/point/0"
+   },
+   "band": {
+    "pointer": "/predictions/4/band/0"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/agents_median/turn_secs_p50"
+   }
+  },
+  {
+   "id": "P5-p90",
+   "what": "turn seconds p90, median over agents",
+   "unit": "s",
+   "predicted": {
+    "pointer": "/predictions/4/point/1"
+   },
+   "band": {
+    "pointer": "/predictions/4/band/1"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/agents_median/turn_secs_p90"
+   }
+  },
+  {
+   "id": "P6",
+   "what": "uncached prompt tokens a turn, median over agents",
+   "unit": "tokens",
+   "predicted": {
+    "pointer": "/predictions/5/point"
+   },
+   "band": {
+    "pointer": "/predictions/5/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/agents_median/uncached_prompt_per_turn"
+   }
+  },
+  {
+   "id": "P7",
+   "what": "requests that re-read a full context outside the first request and compactions",
+   "unit": "requests",
+   "predicted": {
+    "pointer": "/predictions/6/point"
+   },
+   "band": {
+    "pointer": "/predictions/6/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/rereads_total/other"
+   }
+  },
+  {
+   "id": "P9",
+   "what": "agents that reach a 40,000-token prompt inside the bound",
+   "unit": "agents",
+   "predicted": {
+    "pointer": "/predictions/8/point"
+   },
+   "band": {
+    "pointer": "/predictions/8/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/agents_reaching_40k"
+   }
+  }
+ ],
+ "unscored": [
+  {
+   "id": "P8",
+   "why": "a threshold (prompt reads at least half of the wall), not a point",
+   "hand_verdict": "wrong: the logged reads sum to 0.257 of the wall"
+  },
+  {
+   "id": "P10",
+   "why": "a conjunction of guard, engine and HTTP outcomes",
+   "hand_verdict": "unknown"
+  },
+  {
+   "id": "bound",
+   "why": "the prediction names a 4,800 s bound and the run used 6,000 s",
+   "hand_verdict": "configuration mismatch; the run was stopped at its bound"
+  }
+ ]
+}

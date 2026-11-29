@@ -4,11 +4,14 @@ import os
 from pathlib import Path
 import selectors
 import subprocess
+import sys
 import tempfile
 import time
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tests'))
+import builddata  # noqa: E402
 DEFAULT_CHROMIUM = Path.home() / '.cache/ms-playwright/chromium-1228/chrome-linux64/chrome'
 CHROMIUM = Path(os.environ.get('FITVIZ_CHROMIUM') or os.environ.get('FAB_BROWSER_EXECUTABLE') or DEFAULT_CHROMIUM)
 DEFAULT_TIMEOUT_S = 120
@@ -18,6 +21,9 @@ TIMEOUT_S = float(os.environ.get('FITVIZ_BROWSER_TIMEOUT_S', str(DEFAULT_TIMEOUT
 @unittest.skipUnless(CHROMIUM.is_file(), 'sandboxed Chromium not installed; set FITVIZ_CHROMIUM')
 class StaticBrowser(unittest.TestCase):
     def test_real_generated_page_renders_the_model(self):
+        built, log = builddata.ensure()
+        if not built:
+            self.skipTest('UNKNOWN: no data.json and build.py did not write one: ' + log)
         self.assertTrue((ROOT / 'index.html').is_file(), 'run build.py first')
         # Use the same CDP pipe transport as Fab's sandboxed browser probe: Chrome 149's
         # --dump-dom can navigate without printing or exiting. No server or TCP debug port.

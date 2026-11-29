@@ -30,6 +30,7 @@ t('GLM: every node with a total gets a head marker, every lineage edge is drawn,
   assert.match(s, /data-node="d3" data-state="open"/);
   assert.match(s, /data-node="odie-sycl" data-state="blocked"/);
   assert.match(s, /data-node="glmlite-snoopy" data-state="dropped"/);
+  assert.match(s, /data-node="odie-cpulane" data-state="parked"[^>]*><title>[^<]*parked \(owner decision\) \(parked by owner 2026-11-24T04:29Z; resumes on an owner word only/, 'a parked head names its park');
   assert.strictEqual(FP.headOf(g.nodes.find(x => x.id === 'd3')).agents, 8);
   assert.ok(count(s, /<rect class="range"/g) >= 5, 'predicted ranges draw their boxes (a single predicted number draws none)');
 });
@@ -66,12 +67,14 @@ t('the card: one section per target with its chart, node table and never-compose
   assert.strictEqual(count(h, /<svg class="pathchart"/g), data.paths.targets.length);
   assert.match(h, /never composed/i);
   assert.match(h, /<tr data-node="conv-door">/);
+  assert.match(h, /<tr data-node="odie-cpulane">.*<td>parked \(owner decision\) \(parked by owner/, 'the node table names the park');
 });
 
 t('report.js --paths prints every node and --json round-trips data.paths', () => {
   const out = cp.execFileSync('node', [path.join(ROOT, 'report.js'), '--paths'], { cwd: ROOT, encoding: 'utf8' });
   data.paths.targets.forEach(x => x.nodes.forEach(nd => assert.ok(out.includes('  ' + nd.id + ' ['), nd.id)));
   assert.match(out, /d3 \[open\] <- d2/);
+  assert.match(out, /odie-cpulane \[parked\] <- odie-sycl/);
   const j = JSON.parse(cp.execFileSync('node', [path.join(ROOT, 'report.js'), '--paths', '--json'], { cwd: ROOT, encoding: 'utf8' }));
   assert.deepStrictEqual(j.targets.map(x => x.id), data.paths.targets.map(x => x.id));
 });

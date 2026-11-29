@@ -1,0 +1,14 @@
+{
+ "format": "manual-PREDICTION",
+ "prediction_id": "odie-device-window-1117-qfncoder",
+ "written_utc": "2026-11-17T05:52:17Z",
+ "label": "INFERRED hand prediction, written before the device window",
+ "method": "Ladder: the engine's prompt ms at 112 / 373 / 1,372 tokens read was 872 / 967 / 1,707 and 1,072 / 975 / 1,788 (median of 5) on image 74c6f5b8 (odie-timer-window); the new image changes tracing only, so the same cost is expected, the 112-token median moving with the warm-up reps. Turns: decode-only 32 x 40k with all KV in VRAM gave 344.8 tok/s (qfn-coder-rowprofile vr40); each turn decodes 150 tokens and reads its new prompt tokens as window rows, and prompt-carrying windows ran 9-14 ms of host time past their device time, so about 0.62 of the decode-only rate. The new image adds f58ae862 / bdf87dd3 / 01afa43f on the QFN path: within a few percent.",
+ "points": {
+  "append112_median5_ms": 950,
+  "append373_median5_ms": 970,
+  "append1372_median5_ms": 1780,
+  "turns32x20_old_tok_s": 215.0,
+  "turns32x20_new_tok_s": 222.0
+ }
+}

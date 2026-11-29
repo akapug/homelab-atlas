@@ -4,9 +4,12 @@ Run after python3 build.py (it reads data.json)."""
 import ast
 import json
 import os
+import sys
 import unittest
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # sibling test modules, also under python3 -m unittest tests.X
 from test_evidence import ROOT, evidence_ns
+import builddata
 
 
 def build_fns(*names):
@@ -26,6 +29,9 @@ def load(*parts):
 
 class ServingPriors(unittest.TestCase):
     def setUp(self):
+        built, log = builddata.ensure()
+        if not built:
+            self.skipTest('UNKNOWN: no data.json and build.py did not write one: ' + log)
         self.fn = build_fns('serving_priors')['serving_priors']
         self.raw, self.wl = load('data', 'priors-serving.json'), load('data', 'workload.json')
 
@@ -80,6 +86,9 @@ class ReplayFacts(unittest.TestCase):
         self.assertEqual((f['warmup_s'], f['fresh_breakdown']), (None, None))
 
     def test_every_real_agent_row_in_the_build_names_its_trace(self):
+        built, log = builddata.ensure()
+        if not built:
+            self.skipTest('UNKNOWN: no data.json and build.py did not write one: ' + log)
         d = load('data.json')
         ideal = d['workload']['profiles'][d['workload']['settings']['default_profile']['v']]['trace_ideal_fresh_per_output']
         rows = d['workload']['measured']

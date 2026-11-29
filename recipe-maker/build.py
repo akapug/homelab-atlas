@@ -95,7 +95,8 @@ EVIDENCE = {
     'classes': {SEEN: 'our own measurement: a run (runs/runs.jsonl row), probe, bench or a read of our own file; src cites it',
                 INFERRED: 'fitted, derived, estimated, or taken from a vendor spec or a community claim; src names the source',
                 UNKNOWN: 'not modelled: no number is given, or none is trusted'},
-    'by_tag': {M: SEEN, 'MEASURED (bounded)': SEEN, 'MEASURED, CONFOUNDED': SEEN, 'MEASURED-UNKNOWN': UNKNOWN, 'MEASURED-BY-THEM': INFERRED,
+    'by_tag': {M: SEEN, 'CALCULATED': INFERRED,   # derived from the engine's own size formulas, not a loaded stage
+               'MEASURED (bounded)': SEEN, 'MEASURED, CONFOUNDED': SEEN, 'MEASURED-UNKNOWN': UNKNOWN, 'MEASURED-BY-THEM': INFERRED,
                'MAKER-REPORTED': INFERRED,   # a model maker's own published score (a card's benchmark table), not reproduced by us
                'INFERRED-BY-US': INFERRED, R: INFERRED, P: INFERRED, 'CLAIMED': INFERRED, 'M-ext': INFERRED, E: INFERRED, FIT: INFERRED,
                'UNKNOWN': UNKNOWN,
@@ -103,11 +104,14 @@ EVIDENCE = {
                'MEASURED-HERE': SEEN, 'MEASURED-ELSEWHERE': INFERRED, 'INFERRED': INFERRED,
                'DATASHEET': INFERRED,  # a vendor spec-sheet figure (data/roofline.json card ceilings)
                'TRACED': INFERRED,  # derived from an engine's source at a cited revision (file:line), not measured
-               'PREDICTED': INFERRED},  # a summit-path point a layout note or the planner predicts before it runs (data/paths)
+               'DERIVED': INFERRED,  # arithmetic over measured values, or bytes read at a card's bandwidth (data/window-ops.json)
+               'PREDICTED': INFERRED,  # a summit-path point a layout note or the planner predicts before it runs (data/paths)
+               'FORECAST': INFERRED,  # a number the planner's arithmetic gives for a point nobody ran (data/multibox.json xestrata frontier)
+               'UNMEASURED': UNKNOWN},  # a card or point with no measurement: no number is given, and it is never planned
     # a src that opens with one of these words declares its own class: a tag that disagrees is a build error (10-19 audit:
     # fnx dense_gib was MEASURED with an M-ext source, strata overlap ESTIMATE with an UNKNOWN one)
     'src_words': {'MEASURED': SEEN, 'M-ext': INFERRED, 'ESTIMATE': INFERRED, 'INFERRED': INFERRED, 'PRIOR': INFERRED, 'CLAIMED': INFERRED,
-                  'VENDOR': INFERRED, 'DATASHEET': INFERRED, 'UNKNOWN': UNKNOWN},
+                  'VENDOR': INFERRED, 'DATASHEET': INFERRED, 'UNKNOWN': UNKNOWN, 'FORECAST': INFERRED, 'UNMEASURED': UNKNOWN},
     # a READ of our own file or box (GGUF header bytes on our disks, a live kit setting) is our own observation, so seen
     'seen_reads': {'v': ['GGUF header', 'mean expert bpw from GGUF header', 'kit-settings/'],
                    'src': 'READ values whose src starts with one of these read our own files; other READs (docs, vendor specs, code tables, HF configs) stay inferred'},
@@ -602,6 +606,13 @@ engines = {
                                'src': K2E + ': decode per token 126.57 GPU hits of 336 routed reads (VRAM cache of 1600 slots, desktop off the GPU)'},
                 'no_draft': True, 'sm80': True, 'type_scope': 'layer',
                 'scope_note': 'split-store branch (lab notes, split-store): per-layer K=2/K=3 stores MEASURED (P3 15:52Z); per-expert mix (P4 S25/S15) testing 16:46Z'},
+    # Project Maya (mw00/project-maya, GLM engine): hot experts in a VRAM pool it sizes itself, cold experts computed by CPU-lane
+    # threads from pinned RAM, the PCIe share re-timed in decode. Ledger-only: no rate model, so it stays out of the solver
+    'maya': {'name': 'Project Maya GLM engine (mw00/project-maya): hot experts in a self-sized VRAM pool, cold experts computed by CPU-lane threads in pinned RAM (check-only, no rate model)',
+             'types': [], 'models': ['glm'], 'no_solver': True,
+             'unmodelled_why': 'Project Maya has no planner rate model: it sizes its own VRAM expert pool and re-times its CPU lane against PCIe in decode '
+                               '(snoopy 2026-11-24: 8 to 24 lane threads decode at the same speed); ledger-only',
+             'overlap': n(0.0, 'UNKNOWN', 'UNKNOWN: no rate model; maya is ledger-only')},
     'sycl': {'name': 'mainline llama.cpp SYCL on B70 (no ik types; DeepSeek V4.1 support UNKNOWN)',
              'types': ['mxfp4', 'q2_K', 'q2kq3k', 'iq2xxs_q2k', 'q3_K', 'iq4_xs', 'ud_q3kxl', 'q4_K', 'q5_K', 'q6_K', 'q8_0', 'q4_0', 'iq4_nl', 'q2_0', 'q4k_nl', 'gsq_iq3xxs', 'gsq_iq3s'],
              'overlap': n(0.0, E, 'ESTIMATE: same split as ik'),
@@ -630,12 +641,18 @@ engines = {
                  'no_solver': True,
                  'unmodelled_why': 'mainline llama.cpp has no planner rate model (host, lane and IQ CPU kernel rates unmeasured for it); ledger-only',
                  'overlap': n(0.0, E, 'ESTIMATE: GPU and CPU run one after the other, as ik')},
-    # vLLM XPU (llm-scaler) on the B70s: ledger-only, so the fit-in-VRAM replays (Ornith-1.5-35B-A3B, one TP1 instance per
-    # card, every weight resident) are recorded under their real engine; no rate model, so it stays out of the solver
-    'vllm': {'name': 'vLLM XPU (llm-scaler 0.26.0-b2) on B70: every weight resident, one TP1 instance per card (check-only, no rate model)',
-             'types': [], 'models': ['orn35'], 'no_solver': True,
+    # vLLM (CUDA on snoopy and droopy, XPU on the B70s: llm-scaler, exl3xpu, the Inkling cookbook wheel; the build is each
+    # recipe's engine_build): ledger-only, so its runs are recorded under their real engine; no rate model, so it stays out of
+    # the solver. models = the planner models a vLLM run was recorded on (a recipe on another model reads as the wrong engine)
+    'vllm': {'name': 'vLLM (CUDA or XPU; the build is the recipe\'s engine_build): every weight resident (check-only, no rate model)',
+             'types': [], 'models': ['orn35', 'fnx', 'inkling2mini', 'q27', 'qwen3_8b'], 'no_solver': True,
              'unmodelled_why': 'vLLM XPU has no planner rate model (its eager decode is launch-bound, not bandwidth-bound: fit-in-VRAM); ledger-only',
              'overlap': n(0.0, 'UNKNOWN', 'UNKNOWN: no rate model; vLLM is ledger-only')},
+    # atlas-ingine (the Inkling engine, CUDA; the build is the recipe's engine_build): ledger-only, one run on droopy's RTX 6000
+    'ingine': {'name': 'atlas-ingine (Inkling engine, CUDA, continuous batching; check-only, no rate model)',
+               'types': [], 'models': ['inkling2mini'], 'no_solver': True,
+               'unmodelled_why': 'atlas-ingine has no planner rate model (one run: droopy RTX 6000 sm_75, fa4ecb9, 34.4 tok/s at c1, 16 sequences at most); ledger-only',
+               'overlap': n(0.0, 'UNKNOWN', 'UNKNOWN: no rate model; ingine is ledger-only')},
     'strata': {'name': 'Strata (Niko1221/Strata @477ac13c; Qwen3.8-Flash-Next engine: expert cache in VRAM, experts in RAM, PLE table read from NVMe)',
                'types': ['q8_0', 'q6_K', 'q5_K', 'q4_K', 'iq4_nl', 'q2_0', 'gsq_iq3s', 'gsq_iq3xxs', 'gsq41_iq1m', 'gsq41_iq2xxs', 'gsq41_iq2xs'],
                'types_src': 'gsq_iq3xxs SEEN 2026-10-19: XeStrata xe0.1.45-1 served the GSQ-RCO IQ3_XXS file on odie B70 #1 (pack built by its '
@@ -791,7 +808,7 @@ engines['strata']['serving'] = {
         'cpu_experts': n(None, R, 'null = the engine rule (engines.strata.serving.split_cpu_experts); true or false declares whether a stage computes experts on the CPU pool'),
     },
     'cpu_pool_rows_by_build': n({'4e5e5048': 32}, R, 'the CPU expert pool cap by engine build (the image key of recipe.engine_build): image 4e5e5048 (engine b61bba2) raises MAXT to 32; any other build keeps serving.cpu_pool_max_rows'),
-    'layer_split_re': n('(?:--layer-split[ =]+|layer split )(\\d[\\d,]*)', R, 'the layer split in recipe.conditions.engine_flags (the bench driver writes "layer split 25"); a recipe gpu_split with two or more banks is a split too'),
+    'layer_split_re': n('(?:--layer-split[ =]+|layer split |LAYER_SPLIT=)(\\d[\\d,]*)', R, 'the layer split in recipe.conditions.engine_flags (the bench driver writes "layer split 25", XeStrata\'s env form LAYER_SPLIT=25); a recipe gpu_split with two or more banks is a split too'),
     'split_cpu_experts': n(True, R, 'XeStrata layer split: a stage computes the experts it misses on the CPU pool (no PCIe expert share across a layer split), so its window rows must fit the pool (check cpu_pool_rows). MEASURED: 64 agents in 2 groups (32-row windows) failed to load on engine 965713e, "strata serve: layer split, stage 2: verify: the window must hold 2..32 tokens"'),
     'main_session_per_group': n(False, M, QFN2 + ': 397 KV host copies = 12 full-attention layers x 33 streamed sessions + 1 drafter copy, so one main session beside the 32 slots (the notes\' words "2 main + 32 slots" would make 409 copies and 53.5 GiB, not the 51.95 GiB measured); set true for an engine that keeps a main session per row group'),
     'copy_overhead_mib': n(2, M, QFN2 + ': each KV host copy of 131,072 cells x 1,056 B (132 MiB of cells) takes 134 MiB; 397 copies = 51.95 GiB'),
@@ -838,6 +855,27 @@ models['fnxc'].update({
 # namespace, after the built-in models; a family's quality entry goes to FAMILY_QUALITY. Removing a file removes its family
 FAMILY_DIR = os.path.join(HERE, 'families')
 FAMILY_QUALITY = {}
+
+
+def ledger_model(key, name, short, why, facts, quality_note):
+    """The planner entry of a model we measure but the planner does not price (families/*.py call it). Its ledger rows and
+    recipes validate as (box, model, engine, types) and every prediction is UNMODELLED with `why` (src/model.js
+    checkRecipe and predictRecipe read ledger_only and unmodelled_why); facts are the architecture numbers we hold, each a
+    tagged value with its source (layers, params_b, experts, kv_bytes_per_token, files ...). Nothing here is a speed or
+    memory term: a model that gets one becomes a full family entry (families/inkling2mini.py is that shape)."""
+    if key in models:
+        raise ValueError('ledger_model: %s is already a planner model' % key)
+    for _k, _f in facts.items():
+        if not (isinstance(_f, dict) and 'tag' in _f and _f.get('src')):
+            raise ValueError('ledger_model %s: fact %s needs a tagged value with its source' % (key, _k))
+    for _t in types.values():
+        _t['kld'][key] = n(None, 'UNKNOWN', 'UNKNOWN: no KL run of %s on our gate' % short)
+    models[key] = dict({'name': name, 'short': short, 'show': False, 'ledger_only': True, 'unmodelled_why': why,
+                        'kld_family': key, 'quality_note': quality_note,
+                        'heat': {'floor': common_heat_floor, 'plan_default': None, 'score_default': None, 'sets': {}}}, **facts)
+    FAMILY_QUALITY[key] = {'engines': [], 'tag': 'UNKNOWN', 'unmeasured': True, 'note': short + ': ' + quality_note}
+
+
 for _fn in sorted(os.listdir(FAMILY_DIR)) if os.path.isdir(FAMILY_DIR) else []:
     if _fn.endswith('.py'):
         exec(compile(Path(FAMILY_DIR, _fn).read_text(), os.path.join(FAMILY_DIR, _fn), 'exec'), globals())
@@ -858,7 +896,7 @@ boxes = {
                 'used': n(20, R, 'best recipe -t 20 -cr 0-19 (lab notes checkpoint 03:45Z)'), 'smt_mult': n(1.0, E, 'unmeasured on droopy: every arm ran 20 threads on 20 cores'),
                 'f_default': n(0.5, E, 'prior before fit')},
         'gpus': [{'id': 'rtx6000', 'name': 'Quadro RTX 6000 (sm_75, PCIe 3 x16)', 'vram_gib': n(23040 / 1024, M, D01 + ' + ' + PROBE + ' (23,040 MiB)'),
-                  'bw': n(672, R, 'NVIDIA spec sheet, 672 GB/s'), 'engines': ['ik', 'llamacpp'],
+                  'bw': n(672, R, 'NVIDIA spec sheet, 672 GB/s'), 'engines': ['ik', 'llamacpp', 'vllm', 'ingine'],
                   'other': [{'what': 'coder30 / embed / AFM (stopped for research windows)', 'gib': n(0.0, M, 'd1g q2d-p0 used ~21 of 22.5 GiB itself (lab notes 06:55Z E2 note)')}]}],
         'dram': {'total_gib': n(round((95138 + 92616) / 1024, 1), M, PROBE + ' numactl -H node 0 95,138 MB + node 1 92,616 MB'),
                  'usable_gib': n(150, R, 'lab notes: 150 GiB is droopy\'s realistic expert budget (placement plan used 142.3)'),
@@ -884,7 +922,7 @@ boxes = {
                 'used': n(16, R, 'ik p16 layout (lab notes S1); glm-lite: 14 lane + main + ctl, readers on SMT siblings (NOTES)'),
                 'smt_mult': n(0.88, M, 'lab notes S1: s32 (SMT on) 11.40 vs p16 12.93 tok/s on V4.0'), 'f_default': n(0.9, E, 'prior before fit')},
         'gpus': [{'id': '3090ti', 'name': 'RTX 3090 Ti (sm_86, PCIe 4 x16)', 'vram_gib': n(24564 / 1024, M, PROBE + ' nvidia-smi 24,564 MiB'),
-                  'bw': n(1008, R, D01 + ' (1,008 GB/s)'), 'engines': ['ik', 'glmlite', 'strata'],
+                  'bw': n(1008, R, D01 + ' (1,008 GB/s)'), 'engines': ['ik', 'glmlite', 'maya', 'strata', 'vllm'],
                   'other': [{'what': 'desktop compositor (gnome-shell + clients)', 'desktop': True,
                              'gib': n(5.6, M, PROBE + ': gnome-shell 5,549 MiB + ~330 MiB other clients; NOTES: 3.9-5.6 GiB')}]}],
         'dram': {'total_gib': n(182, M, PROBE + ' free -g'), 'usable_gib': n(150, R, 'lab notes 08:37Z: user.slice reserve 16 -> 166G cap; V4-0731 ran with 150 GiB resident'),
@@ -1183,7 +1221,7 @@ checks = {
         'capacity_accounting': ['kv', 'staging', 'services', 'safety', 'cma', 'gtt', 'planned_fills'],
         'placement_controls': {
             'ik': {'cold_experts': ['mmap', '-ot tensor placement'], 'kv': ['KV offload'],
-                   'src': 'retained unpublished build V4.1 launcher uses --no-mmap and per-NUMA LLAMA_EXPERT_PLACEMENT; generic -ot/mmap/KV defaults require exact tensor/build proof, never imported dsv41 switches'},
+                   'src': 'retained cde5fc20 V4.1 launcher uses --no-mmap and per-NUMA LLAMA_EXPERT_PLACEMENT; generic -ot/mmap/KV defaults require exact tensor/build proof, never imported dsv41 switches'},
             'strata': {'hot_experts': ['per-slot MAX_CONTEXT sessions', 'expert cache auto', 'prefill read loans'],
                        'kv': ['resident KV ring versus host copy'], 'batch_mtp': ['batch-groups auto'],
                        'src': 'XeStrata67fcb0a generate.cpp4552-4589 and per-slot sizing before expert-cache auto; canonical servingOf/kvHostPlan'},
@@ -1208,9 +1246,9 @@ checks = {
         'default_live_verified': False,
         'controls': {
             'strata': {'model': 'v41', 'engine_build': '8183c6b6', 'resident': ['--ssd-cache 0', '--mmap-experts off'], 'src': 'lab notes Strata strata-dsv41 8183c6b6 RAM-copy arm; model/build scope must match, not universal XeStrata flags'},
-            'ik': {'model': 'v41', 'engine_build': 'unpublished build', 'resident': ['--no-mmap'],
+            'ik': {'model': 'v41', 'engine_build': 'cde5fc20', 'resident': ['--no-mmap'],
                    'placement': ['LLAMA_EXPERT_PLACEMENT=<per-NUMA placement TSV>', 'LLAMA_HOT_EXPERTS=<hot bank TSV>', 'LLAMA_NO_HOST_WEIGHTS=1'],
-                   'src': 'lab notes: NOMMAP=--no-mmap; expert/hot placement TSVs; NOHOST uses plain CPU weights, not pinned weights. Maintained v41-serve recipe selects droopy-tiersplit-unpublished. Do not add --mlock: DRAM and PMem budgets/NUMA placement are separate; engram remains on-file on NVMe'},
+                   'src': 'lab notes: NOMMAP=--no-mmap; expert/hot placement TSVs; NOHOST uses plain CPU weights, not pinned weights. Maintained v41-serve recipe selects droopy-tiersplit-cde5fc20. Do not add --mlock: DRAM and PMem budgets/NUMA placement are separate; engram remains on-file on NVMe'},
             'glmlite': {'resident': [], 'ram_tier_setting': 'GLM53_NV_RAM_GB', 'exclusive_setting': 'GLM53_NV_EXCL', 'warm_setting': 'GLM53_NV_WARM',
                         'src': 'lab notes lines 14, 26-32: 107 GiB RAM tier, EXCL=0, PREFETCH=1, WARM=1, container memory=130g with equal memory-swap. mmap-backed store; tier size/warm flags alone do not prove all mapped pages resident; no dsv41 flags apply'},
         },
@@ -1455,7 +1493,7 @@ levers = runs_tables.levers_from_runs(json.load(open(os.path.join(HERE, 'runs', 
 engines['glmlite']['calibrated_builds'] = ['p512-lane']
 # does the engine's decode run expert work on CPU threads (the cpu_reserve check)? ggml/ik: OpenMP-style worker threads that
 # spin on ggml_barrier (q4d perf: ggml_barrier 77 % of CPU samples in a slow decode). None = UNKNOWN for that engine
-for _e, _c in {'ik': True, 'llamacpp': True, 'sycl': True, 'glmlite': True, 'strata': None, 'vllm': None}.items():
+for _e, _c in {'ik': True, 'llamacpp': True, 'sycl': True, 'glmlite': True, 'maya': True, 'strata': None, 'vllm': None}.items():
     engines[_e]['cpu_decode'] = _c
 engines['glmlite']['builds'] = {'p512-lane': K2E, 'avx2-lane': 'AVX2 lane kernel before 14:40Z (compute-bound 0.228 ms/expert, excl0-1143.stats.json): rates not in the planner'}
 
@@ -2304,6 +2342,9 @@ network = network_catalog(_network_path) if os.path.exists(_network_path) else N
 # and candidates; every hop a plan prices must have a measured round trip in data/interconnects.json hop_rtt
 _multibox_path = os.path.join(HERE, 'data', 'multibox.json')
 MULTIBOX = json.load(open(_multibox_path)) if os.path.exists(_multibox_path) else None
+# the variants registry (data/variants.json, tools/variants.py): every copy of a model; src/model.js variantReport prices them
+_variants_path = os.path.join(HERE, 'data', 'variants.json')
+VARIANTS = json.load(open(_variants_path)) if os.path.exists(_variants_path) else None
 if MULTIBOX and network:
     _links = {x['id']: x for x in network['links']}
     for _h in network.get('hop_rtt', []):
@@ -2339,7 +2380,7 @@ def curve_configs(cfg, ledger):
         got = {k: rx.search(flags) or rx.search(more) for k, rx in F.items()}
         num = lambda k: int(got[k].group(1)) if got[k] else None  # noqa: E731
         split = re.findall(r'\d+', got['split'].group(1)) if got['split'] else []
-        groups, stages, slots = num('groups') or 1, len(split) + 1, num('slots')
+        groups, stages, slots, tp = num('groups') or 1, len(split) + 1, num('slots'), num('tp') or 1
         each = bool(got['slots_each_point'])  # one fresh server per agent count: the point at n ran --batch n
         single = bool(rc.get('draft')) and any(f in flags for f in S['single_path_flags']['v'])
         pts = []
@@ -2372,6 +2413,7 @@ def curve_configs(cfg, ledger):
                      'build': rc.get('engine_build'), 'flags': flags, 'ctx': rc.get('ctx'), 'draft': bool(rc.get('draft')), 'store_types': (rc.get('store') or {}).get('types'), 'runs': [r['id'] for r in rows],
                      'groups': n(groups, R, 'engine_flags %s' % (got['groups'].group(0) if got['groups'] else 'carry no --batch-groups: 1 group')),
                      'stages': n(stages, R, 'engine_flags (else conditions.isolation) %s' % ('"%s": %d stages' % (got['split'].group(0), stages) if got['split'] else 'carry no layer split: 1 stage')),
+                     'cards': n(stages * tp, R, 'engine_flags: %d stage%s x %s' % (stages, '' if stages == 1 else 's', '"%s": %d cards a stage' % (got['tp'].group(0).strip(), tp) if got['tp'] else 'no tensor parallel: 1 card a stage')),
                      'slots': n(slots, R, 'engine_flags %s' % got['slots'].group(0)) if slots else None,
                      'slots_each_point': n(True, R, 'engine_flags %s: the run at n agents served --batch n' % got['slots_each_point'].group(0)) if each else None,
                      'contention': [dict(_wtag(cfg['contention'][r['id']]), run=r['id'], scope=r['recipe'].get('conditions'),
@@ -2523,7 +2565,8 @@ data = {
     'meta': {'built': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'by': 'fit-viz build.py', 'home': PUBLIC_HOME,
              'tags': {M: 'we ran it or read it live', R: 'read from a doc, file header or spec', P: 'community prior', E: 'our estimate', FIT: 'fitted to measured points'}, 'left_out': left_out},
     'types': types, 'engines': engines, 'models': models, 'boxes': boxes, 'b70move': b70move, 'anchors': anchors, 'assume': assume, 'knobs': knobs, 'conditions': conditions, 'accuracy': accuracy, 'causes': causes, 'external': external, 'bench': bench,
-    'checks': checks, 'cards': cards, 'screen': screen, 'levers': levers, 'behaviour_levers': behaviour_levers, 'paths': paths, 'recipes': recipes, 'placements': placements, 'draft_twins': draft_twins, 'decode_fits': decode_fits, 'prefill': prefill, 'dllm': dllm, 'batch': batch, 'window': window, 'network': network, 'multibox': MULTIBOX, 'curves': curves, 'workload': workload, 'priors': priors, 'dense_cal': dense_cal, 'moe_cal': moe_cal, 'layer_maps': layer_maps, 'upgrade': upgrade, 'roofline': roofline,
+    'checks': checks, 'cards': cards, 'screen': screen, 'levers': levers, 'behaviour_levers': behaviour_levers, 'paths': paths, 'recipes': recipes, 'placements': placements, 'draft_twins': draft_twins, 'decode_fits': decode_fits, 'prefill': prefill, 'dllm': dllm, 'batch': batch, 'window': window, 'network': network, 'multibox': MULTIBOX, 'variants': VARIANTS, 'curves': curves, 'workload': workload, 'priors': priors, 'dense_cal': dense_cal, 'moe_cal': moe_cal, 'layer_maps': layer_maps, 'upgrade': upgrade, 'roofline': roofline,
+    'window_ops': json.load(open(os.path.join(HERE, 'data', 'window-ops.json'))),   # batch decode window cost per op class; tools/predict.py reads the same file
     'routing_skew': [HM.skew_evidence(HEAT_MAPS, spec) for spec in HM.jload(os.path.join(HERE, 'tools', 'heat_sources.json')).get('skew', [])],
     'alloc3': {'src': 'homelab dsv41/skew/results/2026-10-08-alloc-3bpw.json (' + alloc['rule'] + ')', 'layers': alloc_layers, 'count': sum(len(x) for x in alloc_layers)} if alloc else None,
     'siblings': {'quant_priors': sibling('quant-priors.json'), 'quant_recipes': sibling('quant-recipes.json'),
@@ -2561,6 +2604,10 @@ def stamp_evidence(x, cites, counts, dflt=None):
     if not isinstance(x, dict):
         return
     if isinstance(x.get('tag'), str):
+        if 'evidence' in x and x['evidence'] not in (SEEN, INFERRED, UNKNOWN):
+            # the stamp would overwrite a writer's own 'evidence' field (a list of checks, a number) and lose it
+            raise ValueError('a tagged value carries its own "evidence" field (%s): rename it, build.py stamps evidence on every tagged value: %s'
+                             % (type(x['evidence']).__name__, str(x)[:160]))
         if not str(x.get('src') or '').strip():
             k = next((k for k in EVIDENCE_SRC_KEYS if str(x.get(k) or '').strip()), None)
             if k or dflt:

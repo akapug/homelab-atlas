@@ -1,0 +1,1249 @@
+{
+ "_doc": "Batch decode window cost per op class (tools/predict.py reads it for `predict.py freeze` / `score --batch`; build.py puts it in data.json as window_ops for the page). A window of r rows on stage s costs the sum over ops of const_ms + row_ms x r (+ ctx_row_ms_per_1k x r x (ctx - reference ctx) / 1000). Every cost is MEASURED (from a run, src named), DERIVED (arithmetic over measured values; or {\"bytes\": N} = bytes read at the table's card_bandwidth_gb_s) or INFERRED (reasoned, with a band). The op marked closure is the whole-window line minus the named ops, so the uncut table reproduces the measured window line. An engine cut is a change to one op's row: add it under cuts, never edit the measured row. An op with \"when\": \"kv_streamed\" is charged only while the K/V tier is streamed.",
+ "format": "rm-window-ops-v1",
+ "tables": {
+  "qfn-coder-iq1m/odie-2xb70/xestrata": {
+   "model": "QFN-Coder IQ1_M",
+   "box": "odie",
+   "cards": [
+    "Arc Pro B70",
+    "Arc Pro B70"
+   ],
+   "engine": "XeStrata",
+   "engine_build": "9fbf1567",
+   "layout": {
+    "mode": "layer",
+    "split": 25,
+    "groups": 2,
+    "stage_layers": [
+     25,
+     23
+    ]
+   },
+   "card_bandwidth_gb_s": {
+    "value": 608,
+    "tag": "MEASURED",
+    "src": "lab notes (the byte floors are priced at 608 GB/s a card)"
+   },
+   "reference": {
+    "ctx_tokens": 77,
+    "kv": "streamed",
+    "knobs": "R8 comp1 levers, PREFILL_GEMM_MIN=0, QSA_MIXED_ROWS=1, 64 slots, MAX_CONTEXT 32768, --kv-resident 16384, every routed expert in VRAM"
+   },
+   "domain": {
+    "rows": [
+     8,
+     32
+    ],
+    "ctx_tokens": [
+     64,
+     44000
+    ],
+    "note": "at ~40k contexts only 8- and 16-row windows were measured"
+   },
+   "band": {
+    "window_ms_pct": 5,
+    "row_ms_pct": 10,
+    "aggregate_tok_s_pct": [
+     -8,
+     8
+    ],
+    "why": "window: the straight line misses its own four points by -3.4 to +2.9 %; aggregate: the steady short-context ladders land within 2 % and the four ~40k arms within 2 % once the churn term is in, but that term was fitted on those four arms, so the band is wider than the fit"
+   },
+   "stages": {
+    "0": {
+     "whole_window": {
+      "points": {
+       "8": 26.14,
+       "16": 42.211,
+       "24": 54.033,
+       "32": 68.505
+      },
+      "tag": "MEASURED",
+      "src": "lab notes summary.np (raw window device ms, median by rows)"
+     },
+     "ops": {
+      "routed_experts": {
+       "name": "routed experts",
+       "const_ms": {
+        "value": 2.9937,
+        "tag": "MEASURED",
+        "src": "lab notes deltas (np minus a timing-only ablation at 8 and 32 rows)"
+       },
+       "row_ms": {
+        "value": 0.7462,
+        "tag": "MEASURED",
+        "src": "lab notes deltas (np minus a timing-only ablation at 8 and 32 rows)"
+       },
+       "at_rows": {
+        "8": 8.963,
+        "32": 26.871
+       },
+       "why": "each row adds 10 entries (a dequant + dot of a whole expert each) and ~2.9 new distinct experts"
+      },
+      "gdn_recurrence": {
+       "name": "GDN recurrence (step + norm)",
+       "const_ms": {
+        "value": -0.0233,
+        "tag": "MEASURED",
+        "src": "lab notes (batch_window_ubench, the 25 stage-0 layers at ctx 40,000)"
+       },
+       "row_ms": {
+        "value": 0.2392,
+        "tag": "MEASURED",
+        "src": "lab notes (batch_window_ubench, the 25 stage-0 layers at ctx 40,000)"
+       },
+       "at_rows": {
+        "8": 1.89,
+        "32": 7.63
+       },
+       "why": "each row reads and writes its own state a layer; at 1.1x its byte floor"
+      },
+      "kv_append_host_copy": {
+       "name": "QSA K/V append host copy",
+       "const_ms": {
+        "value": -0.1433,
+        "tag": "MEASURED",
+        "src": "lab notes (batch_window_ubench, the 25 stage-0 layers at ctx 40,000)"
+       },
+       "row_ms": {
+        "value": 0.1367,
+        "tag": "MEASURED",
+        "src": "lab notes (batch_window_ubench, the 25 stage-0 layers at ctx 40,000)"
+       },
+       "at_rows": {
+        "8": 0.95,
+        "32": 4.23
+       },
+       "why": "with a streamed K/V tier every row's new cell is also stored to pinned host RAM from inside the kernel",
+       "when": "kv_streamed"
+      },
+      "dense_projections": {
+       "name": "dense projections (qkv, z, ssm_out, q, o)",
+       "const_ms": {
+        "value": 3.5103,
+        "tag": "MEASURED",
+        "src": "lab notes deltas (np minus a timing-only ablation at 8 and 32 rows)"
+       },
+       "row_ms": {
+        "value": 0.1308,
+        "tag": "MEASURED",
+        "src": "lab notes deltas (np minus a timing-only ablation at 8 and 32 rows)"
+       },
+       "at_rows": {
+        "8": 4.557,
+        "32": 7.697
+       },
+       "why": "weights read once a window; the decode kernel's time grows with each 8-row tile"
+      },
+      "qsa_select_attention": {
+       "name": "QSA select + attention",
+       "const_ms": {
+        "value": 0.3403,
+        "tag": "MEASURED",
+        "src": "lab notes deltas (np minus a timing-only ablation at 8 and 32 rows)"
+       },
+       "row_ms": {
+        "value": 0.089,
+        "tag": "MEASURED",
+        "src": "lab notes deltas (np minus a timing-only ablation at 8 and 32 rows)"
+       },
+       "at_rows": {
+        "8": 1.052,
+        "32": 3.187
+       },
+       "why": "each row scores and attends its own context",
+       "ctx_row_ms_per_1k": {
+        "value": 0.0009,
+        "tag": "MEASURED",
+        "src": "lab notes (batch_window_ubench, the 25 stage-0 layers at ctx 40,000): block scores 11.0 + attention 9.8 us a row a layer x 6 layers = 0.125 ms a row at 40,000 against the short-context ablation's 0.089"
+       }
+      },
+      "router_indexer": {
+       "name": "router + indexer BF16 GEMV",
+       "const_ms": {
+        "value": 0.17,
+        "tag": "MEASURED",
+        "src": "lab notes (batch_window_ubench, the 25 stage-0 layers at ctx 40,000)"
+       },
+       "row_ms": {
+        "value": 0.1075,
+        "tag": "MEASURED",
+        "src": "lab notes (batch_window_ubench, the 25 stage-0 layers at ctx 40,000)"
+       },
+       "at_rows": {
+        "8": 1.03,
+        "32": 3.61
+       },
+       "why": "BF16 multi-row GEMV in tiles of 8 rows, each tile a launch re-reading the weights (router 0.70 -> 2.44, indexer q/k 0.33 -> 1.17)"
+      },
+      "resident_plan": {
+       "name": "resident plan",
+       "const_ms": {
+        "value": -0.12,
+        "tag": "MEASURED",
+        "src": "lab notes (batch_window_ubench, the 25 stage-0 layers at ctx 40,000)"
+       },
+       "row_ms": {
+        "value": 0.055,
+        "tag": "MEASURED",
+        "src": "lab notes (batch_window_ubench, the 25 stage-0 layers at ctx 40,000)"
+       },
+       "at_rows": {
+        "8": 0.32,
+        "32": 1.64
+       },
+       "why": "per-row routing bookkeeping"
+      },
+      "hc_reads": {
+       "name": "hyper-connection reads x2",
+       "const_ms": {
+        "value": 3.995,
+        "tag": "MEASURED",
+        "src": "lab notes deltas (np minus a timing-only ablation at 8 and 32 rows)"
+       },
+       "row_ms": {
+        "value": 0.0356,
+        "tag": "MEASURED",
+        "src": "lab notes deltas (np minus a timing-only ablation at 8 and 32 rows)"
+       },
+       "at_rows": {
+        "8": 4.28,
+        "32": 5.135
+       },
+       "why": "near flat: Q8 decode product, weights once a window"
+      },
+      "rest": {
+       "name": "rest (PLE layer-1 per-row loop, embedding gather, hand-off, norms, quantize, GDN conv, MoE combine)",
+       "closure": true,
+       "tag": "DERIVED",
+       "src": "whole-window fit minus the named ops",
+       "why": "not split by the ablations or the ubench"
+      }
+     }
+    },
+    "1": {
+     "whole_window": {
+      "points": {
+       "8": 24.223,
+       "16": 36.005,
+       "24": 48.344,
+       "32": 61.757
+      },
+      "tag": "MEASURED",
+      "src": "lab notes summary.np (raw window device ms, median by rows)"
+     },
+     "ops": {
+      "routed_experts": {
+       "name": "routed experts",
+       "const_ms": {
+        "value": 2.918,
+        "tag": "MEASURED",
+        "src": "lab notes deltas (np minus a timing-only ablation at 8 and 32 rows)"
+       },
+       "row_ms": {
+        "value": 0.7027,
+        "tag": "MEASURED",
+        "src": "lab notes deltas (np minus a timing-only ablation at 8 and 32 rows)"
+       },
+       "at_rows": {
+        "8": 8.54,
+        "32": 25.406
+       },
+       "why": "as stage 0"
+      },
+      "gdn_recurrence": {
+       "name": "GDN recurrence (step + norm)",
+       "const_ms": {
+        "value": -0.0208,
+        "tag": "DERIVED",
+        "src": "stage 0 value scaled by layers (stage 1 has 23 layers, 17 GDN + 6 QSA, against 25 = 19 + 6); the ubench ran stage 0 only"
+       },
+       "row_ms": {
+        "value": 0.214,
+        "tag": "DERIVED",
+        "src": "stage 0 value scaled by layers (stage 1 has 23 layers, 17 GDN + 6 QSA, against 25 = 19 + 6); the ubench ran stage 0 only"
+       },
+       "why": "as stage 0"
+      },
+      "kv_append_host_copy": {
+       "name": "QSA K/V append host copy",
+       "const_ms": {
+        "value": 0.1436,
+        "tag": "MEASURED",
+        "src": "lab notes: p40 (streamed) minus vr40 (all K/V in VRAM) at 8 and 16 rows, ~40k contexts, stage 1"
+       },
+       "row_ms": {
+        "value": 0.0768,
+        "tag": "MEASURED",
+        "src": "lab notes: p40 (streamed) minus vr40 (all K/V in VRAM) at 8 and 16 rows, ~40k contexts, stage 1"
+       },
+       "why": "as stage 0",
+       "when": "kv_streamed"
+      },
+      "dense_projections": {
+       "name": "dense projections (qkv, z, ssm_out, q, o)",
+       "const_ms": {
+        "value": 2.9317,
+        "tag": "MEASURED",
+        "src": "lab notes deltas (np minus a timing-only ablation at 8 and 32 rows)"
+       },
+       "row_ms": {
+        "value": 0.1757,
+        "tag": "MEASURED",
+        "src": "lab notes deltas (np minus a timing-only ablation at 8 and 32 rows)"
+       },
+       "at_rows": {
+        "8": 4.337,
+        "32": 8.553
+       },
+       "why": "as stage 0"
+      },
+      "qsa_select_attention": {
+       "name": "QSA select + attention",
+       "const_ms": {
+        "value": 0.6957,
+        "tag": "MEASURED",
+        "src": "lab notes deltas (np minus a timing-only ablation at 8 and 32 rows)"
+       },
+       "row_ms": {
+        "value": 0.0382,
+        "tag": "MEASURED",
+        "src": "lab notes deltas (np minus a timing-only ablation at 8 and 32 rows)"
+       },
+       "at_rows": {
+        "8": 1.001,
+        "32": 1.917
+       },
+       "why": "as stage 0",
+       "ctx_row_ms_per_1k": {
+        "value": 0.0045,
+        "tag": "MEASURED",
+        "src": "lab notes: p40 ~40k contexts against p40 short prompts at 8 and 16 rows, stage 1 (+1.30 / +2.75 ms)"
+       }
+      },
+      "router_indexer": {
+       "name": "router + indexer BF16 GEMV",
+       "const_ms": {
+        "value": 0.1604,
+        "tag": "DERIVED",
+        "src": "stage 0 value scaled by layers (stage 1 has 23 layers, 17 GDN + 6 QSA, against 25 = 19 + 6); the ubench ran stage 0 only; router by 23/25, indexer unscaled (6 QSA layers)"
+       },
+       "row_ms": {
+        "value": 0.1017,
+        "tag": "DERIVED",
+        "src": "stage 0 value scaled by layers (stage 1 has 23 layers, 17 GDN + 6 QSA, against 25 = 19 + 6); the ubench ran stage 0 only; router by 23/25, indexer unscaled (6 QSA layers)"
+       },
+       "why": "as stage 0"
+      },
+      "resident_plan": {
+       "name": "resident plan",
+       "const_ms": {
+        "value": -0.1104,
+        "tag": "DERIVED",
+        "src": "stage 0 value scaled by layers (stage 1 has 23 layers, 17 GDN + 6 QSA, against 25 = 19 + 6); the ubench ran stage 0 only"
+       },
+       "row_ms": {
+        "value": 0.0506,
+        "tag": "DERIVED",
+        "src": "stage 0 value scaled by layers (stage 1 has 23 layers, 17 GDN + 6 QSA, against 25 = 19 + 6); the ubench ran stage 0 only"
+       },
+       "why": "as stage 0"
+      },
+      "hc_reads": {
+       "name": "hyper-connection reads x2",
+       "const_ms": {
+        "value": 2.4507,
+        "tag": "MEASURED",
+        "src": "lab notes deltas (np minus a timing-only ablation at 8 and 32 rows)"
+       },
+       "row_ms": {
+        "value": 0.1069,
+        "tag": "MEASURED",
+        "src": "lab notes deltas (np minus a timing-only ablation at 8 and 32 rows)"
+       },
+       "at_rows": {
+        "8": 3.306,
+        "32": 5.872
+       },
+       "why": "as stage 0"
+      },
+      "rest": {
+       "name": "rest (embedding, hand-off, norms, head, quantize)",
+       "closure": true,
+       "tag": "DERIVED",
+       "src": "whole-window fit minus the named ops",
+       "why": "not split"
+      }
+     }
+    }
+   },
+   "host": {
+    "submit": {
+     "const_ms": {
+      "value": 0.5,
+      "tag": "MEASURED",
+      "src": "lab notes summary.np (raw window device ms, median by rows): host minus device 0.37 / 0.92 / 0.57 / 0.56 ms at 8 / 16 / 24 / 32 rows"
+     },
+     "row_ms": {
+      "value": 0.0,
+      "tag": "MEASURED",
+      "src": "lab notes summary.np (raw window device ms, median by rows)"
+     }
+    },
+    "turnaround": {
+     "const_ms": {
+      "value": 0.33,
+      "tag": "MEASURED",
+      "src": "lab notes*/raw-windows.txt.zst: median gap between stage-0 windows minus their host duration, 0.45 / 0.85 / 0.83-0.87 ms at 8 / 24 / 32 rows"
+     },
+     "row_ms": {
+      "value": 0.017,
+      "tag": "MEASURED",
+      "src": "lab notes*/raw-windows.txt.zst (the same gaps)"
+     }
+    },
+    "churn": {
+     "when_ctx_tokens_at_least": 20000,
+     "const_ms": {
+      "value": -2.86,
+      "tag": "MEASURED",
+      "src": "lab notes and out/vr40 c40k-n16 / c40k-n32 client.json: rows over the client tok/s, minus the steady period"
+     },
+     "row_ms": {
+      "value": 0.561,
+      "tag": "MEASURED",
+      "src": "lab notes same four arms: 1.63 ms a window at 8 rows, 6.12 at 16"
+     },
+     "why": "streams that hold ~40k contexts in their slots: about 18 % of the windows in the measured span carried prompt rows or a new row layout (host 9-14 ms past device) and the gaps between windows grew; a mean extra period, net of the rows those windows emit. Two row counts, four arms; the mechanism is not split, and short-context ladders show none"
+    }
+   },
+   "measured": {
+    "conditioned_run_ids": [
+     "qfn-coder-rowprofile-1117"
+    ],
+    "window_ms": [
+     {
+      "arm": "np",
+      "ctx_tokens": 77,
+      "cuts": [],
+      "stage": "0",
+      "rows": {
+       "8": 26.14,
+       "16": 42.211,
+       "24": 54.033,
+       "32": 68.505
+      }
+     },
+     {
+      "arm": "np",
+      "ctx_tokens": 77,
+      "cuts": [],
+      "stage": "1",
+      "rows": {
+       "8": 24.223,
+       "16": 36.005,
+       "24": 48.344,
+       "32": 61.757
+      }
+     },
+     {
+      "arm": "p40",
+      "ctx_tokens": 40000,
+      "cuts": [],
+      "stage": "0",
+      "rows": {
+       "8": 27.009,
+       "16": 41.413
+      }
+     },
+     {
+      "arm": "p40",
+      "ctx_tokens": 40000,
+      "cuts": [],
+      "stage": "1",
+      "rows": {
+       "8": 25.555,
+       "16": 38.341
+      }
+     },
+     {
+      "arm": "vr40",
+      "ctx_tokens": 40000,
+      "cuts": [
+       "kv-all-vram"
+      ],
+      "stage": "0",
+      "rows": {
+       "8": 26.348,
+       "16": 39.585
+      }
+     },
+     {
+      "arm": "vr40",
+      "ctx_tokens": 40000,
+      "cuts": [
+       "kv-all-vram"
+      ],
+      "stage": "1",
+      "rows": {
+       "8": 24.797,
+       "16": 36.969
+      }
+     }
+    ],
+    "aggregate_tok_s": [
+     {
+      "arm": "np/d16",
+      "ctx_tokens": 77,
+      "cuts": [],
+      "rows": 8,
+      "value": 290.76,
+      "steady": true
+     },
+     {
+      "arm": "np/d64",
+      "ctx_tokens": 77,
+      "cuts": [],
+      "rows": 32,
+      "value": 455.7,
+      "steady": true
+     },
+     {
+      "arm": "p40/c40k-n16",
+      "ctx_tokens": 40000,
+      "cuts": [],
+      "rows": 8,
+      "value": 264.99,
+      "steady": false
+     },
+     {
+      "arm": "p40/c40k-n32",
+      "ctx_tokens": 40000,
+      "cuts": [],
+      "rows": 16,
+      "value": 328.59,
+      "steady": false
+     },
+     {
+      "arm": "vr40/c40k-n16",
+      "ctx_tokens": 40000,
+      "cuts": [
+       "kv-all-vram"
+      ],
+      "rows": 8,
+      "value": 281.72,
+      "steady": false
+     },
+     {
+      "arm": "vr40/c40k-n32",
+      "ctx_tokens": 40000,
+      "cuts": [
+       "kv-all-vram"
+      ],
+      "rows": 16,
+      "value": 344.83,
+      "steady": false
+     }
+    ],
+    "src": "lab notes and out/<arm>/client.json (span.server_out_tok_s)"
+   }
+  },
+  "ornith-1.5-35b-q4km/odie-1xb70/xestrata-plain": {
+   "model": "Ornith-1.5-35B Q4_K_M",
+   "box": "odie",
+   "cards": [
+    "Arc Pro B70"
+   ],
+   "engine": "XeStrata",
+   "engine_build": "plain_batch_parity, image of 2026-11-16",
+   "layout": {
+    "mode": "plain",
+    "groups": 1,
+    "stage_layers": [
+     41
+    ]
+   },
+   "card_bandwidth_gb_s": {
+    "value": 608,
+    "tag": "MEASURED",
+    "src": "lab notes"
+   },
+   "reference": {
+    "ctx_tokens": 64,
+    "kv": "fp16",
+    "knobs": "plain_batch_parity --native --mmap-experts --all-resident --time-only, 24 slots"
+   },
+   "domain": {
+    "rows": [
+     8,
+     24
+    ],
+    "ctx_tokens": [
+     64,
+     64
+    ],
+    "note": "the per-row line holds past 8 rows; 40k contexts ran 2.4-3.0 ms an added row and are not in this table"
+   },
+   "band": {
+    "window_ms_pct": 5,
+    "row_ms_pct": 10,
+    "aggregate_tok_s_pct": [
+     -5,
+     5
+    ],
+    "why": "one measured line; the tool reports rows over the median window ms, so no host or turnaround term"
+   },
+   "stages": {
+    "0": {
+     "whole_window": {
+      "const_ms": 6.872,
+      "row_ms": 2.487,
+      "tag": "MEASURED",
+      "src": "lab notes (prof row: base minus each ablation, 64-token contexts, 1 / 8 / 16 / 24 rows): 2.487 ms a row, 66.56 ms at 24 rows"
+     },
+     "ops": {
+      "mixer_dense": {
+       "name": "mixer dense products",
+       "const_ms": {
+        "value": 1.08,
+        "tag": "MEASURED",
+        "src": "fit-viz data/odie-device-window-1117/orn35/points.json method (base minus the mixer ablation: 3.81 / 7.72 / 14.74 / 21.00 ms at 1 / 8 / 16 / 24 rows)"
+       },
+       "row_ms": {
+        "value": 0.83,
+        "tag": "MEASURED",
+        "src": "fit-viz data/odie-device-window-1117/orn35/points.json method (base minus the mixer ablation: 3.81 / 7.72 / 14.74 / 21.00 ms at 1 / 8 / 16 / 24 rows)"
+       },
+       "why": "the native dense product re-reads per row tile",
+       "at_rows": {
+        "8": 7.72,
+        "24": 21.0
+       }
+      },
+      "head": {
+       "name": "LM head",
+       "const_ms": {
+        "value": 0.0,
+        "tag": "UNKNOWN",
+        "src": "only the per-row share was measured; the per-window part sits in rest"
+       },
+       "row_ms": {
+        "value": 0.4,
+        "tag": "MEASURED",
+        "src": "lab notes (prof row: base minus each ablation, 64-token contexts, 1 / 8 / 16 / 24 rows)"
+       },
+       "why": ""
+      },
+      "gdn": {
+       "name": "GDN",
+       "const_ms": {
+        "value": 0.0,
+        "tag": "UNKNOWN",
+        "src": "only the per-row share was measured; the per-window part sits in rest"
+       },
+       "row_ms": {
+        "value": 0.39,
+        "tag": "MEASURED",
+        "src": "lab notes (prof row: base minus each ablation, 64-token contexts, 1 / 8 / 16 / 24 rows)"
+       },
+       "why": ""
+      },
+      "shared_expert": {
+       "name": "shared expert",
+       "const_ms": {
+        "value": 0.0,
+        "tag": "UNKNOWN",
+        "src": "only the per-row share was measured; the per-window part sits in rest"
+       },
+       "row_ms": {
+        "value": 0.2,
+        "tag": "MEASURED",
+        "src": "lab notes (prof row: base minus each ablation, 64-token contexts, 1 / 8 / 16 / 24 rows)"
+       },
+       "why": ""
+      },
+      "routed_experts": {
+       "name": "routed experts (fixed route)",
+       "const_ms": {
+        "value": 0.0,
+        "tag": "UNKNOWN",
+        "src": "only the per-row share was measured; the per-window part sits in rest"
+       },
+       "row_ms": {
+        "value": 0.14,
+        "tag": "MEASURED",
+        "src": "lab notes (prof row: base minus each ablation, 64-token contexts, 1 / 8 / 16 / 24 rows)"
+       },
+       "why": ""
+      },
+      "rest": {
+       "name": "rest",
+       "closure": true,
+       "tag": "DERIVED",
+       "src": "whole-window line minus the named ops",
+       "why": "attention ~0 and what the ablations do not split"
+      }
+     }
+    }
+   },
+   "host": {
+    "submit": {
+     "const_ms": {
+      "value": 0.0,
+      "tag": "MEASURED",
+      "src": "lab notes (prof row: base minus each ablation, 64-token contexts, 1 / 8 / 16 / 24 rows)"
+     },
+     "row_ms": {
+      "value": 0.0,
+      "tag": "MEASURED",
+      "src": "lab notes (prof row: base minus each ablation, 64-token contexts, 1 / 8 / 16 / 24 rows)"
+     }
+    },
+    "turnaround": {
+     "const_ms": {
+      "value": 0.0,
+      "tag": "MEASURED",
+      "src": "lab notes (prof row: base minus each ablation, 64-token contexts, 1 / 8 / 16 / 24 rows)"
+     },
+     "row_ms": {
+      "value": 0.0,
+      "tag": "MEASURED",
+      "src": "lab notes (prof row: base minus each ablation, 64-token contexts, 1 / 8 / 16 / 24 rows)"
+     }
+    }
+   },
+   "measured": {
+    "conditioned_run_ids": [
+     "odie-timer-window-1116"
+    ],
+    "window_ms": [
+     {
+      "arm": "prof",
+      "ctx_tokens": 64,
+      "cuts": [],
+      "stage": "0",
+      "rows": {
+       "24": 66.56
+      }
+     }
+    ],
+    "aggregate_tok_s": [
+     {
+      "arm": "prof",
+      "ctx_tokens": 64,
+      "cuts": [],
+      "rows": 24,
+      "value": 360.6,
+      "steady": true
+     }
+    ],
+    "src": "lab notes (prof row: base minus each ablation, 64-token contexts, 1 / 8 / 16 / 24 rows)"
+   }
+  },
+  "qfn-coder-iq1m/odie-2xb70/xestrata-split24": {
+   "model": "QFN-Coder IQ1_M",
+   "box": "odie",
+   "cards": [
+    "Arc Pro B70",
+    "Arc Pro B70"
+   ],
+   "engine": "XeStrata",
+   "engine_build": "9fbf1567 | DERIVED for window 16 arm (b): the 25+23 table scaled per layer by 24/25 and 24/23. The two per-layer costs agree to 0.1 % (2.2360 and 2.2391 ms a layer), so the scale is clean. NOT a measured 24+24 arm.",
+   "layout": {
+    "mode": "layer",
+    "split": 24,
+    "groups": 2,
+    "stage_layers": [
+     24,
+     24
+    ]
+   },
+   "card_bandwidth_gb_s": {
+    "value": 608,
+    "tag": "MEASURED",
+    "src": "lab notes (the byte floors are priced at 608 GB/s a card)"
+   },
+   "reference": {
+    "ctx_tokens": 77,
+    "kv": "streamed",
+    "knobs": "R8 comp1 levers, PREFILL_GEMM_MIN=0, QSA_MIXED_ROWS=1, 64 slots, MAX_CONTEXT 32768, --kv-resident 16384, every routed expert in VRAM"
+   },
+   "domain": {
+    "rows": [
+     8,
+     32
+    ],
+    "ctx_tokens": [
+     64,
+     44000
+    ],
+    "note": "at ~40k contexts only 8- and 16-row windows were measured"
+   },
+   "band": {
+    "window_ms_pct": 5,
+    "row_ms_pct": 10,
+    "aggregate_tok_s_pct": [
+     -8,
+     8
+    ],
+    "why": "window: the straight line misses its own four points by -3.4 to +2.9 %; aggregate: the steady short-context ladders land within 2 % and the four ~40k arms within 2 % once the churn term is in, but that term was fitted on those four arms, so the band is wider than the fit"
+   },
+   "stages": {
+    "0": {
+     "whole_window": {
+      "points": {
+       "8": 25.094,
+       "16": 40.523,
+       "24": 51.872,
+       "32": 65.765
+      },
+      "tag": "DERIVED",
+      "src": "the 25+23 measured points scaled by 0.9600 (24 layers against the measured stage's layer count)"
+     },
+     "ops": {
+      "routed_experts": {
+       "name": "routed experts",
+       "const_ms": {
+        "value": 2.874,
+        "tag": "DERIVED",
+        "src": "lab notes deltas (np minus a timing-only ablation at 8 and 32 rows)"
+       },
+       "row_ms": {
+        "value": 0.7164,
+        "tag": "DERIVED",
+        "src": "lab notes deltas (np minus a timing-only ablation at 8 and 32 rows)"
+       },
+       "at_rows": {
+        "8": 8.963,
+        "32": 26.871
+       },
+       "why": "each row adds 10 entries (a dequant + dot of a whole expert each) and ~2.9 new distinct experts"
+      },
+      "gdn_recurrence": {
+       "name": "GDN recurrence (step + norm)",
+       "const_ms": {
+        "value": -0.0224,
+        "tag": "DERIVED",
+        "src": "lab notes (batch_window_ubench, the 25 stage-0 layers at ctx 40,000)"
+       },
+       "row_ms": {
+        "value": 0.2296,
+        "tag": "DERIVED",
+        "src": "lab notes (batch_window_ubench, the 25 stage-0 layers at ctx 40,000)"
+       },
+       "at_rows": {
+        "8": 1.89,
+        "32": 7.63
+       },
+       "why": "each row reads and writes its own state a layer; at 1.1x its byte floor"
+      },
+      "kv_append_host_copy": {
+       "name": "QSA K/V append host copy",
+       "const_ms": {
+        "value": -0.1376,
+        "tag": "DERIVED",
+        "src": "lab notes (batch_window_ubench, the 25 stage-0 layers at ctx 40,000)"
+       },
+       "row_ms": {
+        "value": 0.1312,
+        "tag": "DERIVED",
+        "src": "lab notes (batch_window_ubench, the 25 stage-0 layers at ctx 40,000)"
+       },
+       "at_rows": {
+        "8": 0.95,
+        "32": 4.23
+       },
+       "why": "with a streamed K/V tier every row's new cell is also stored to pinned host RAM from inside the kernel",
+       "when": "kv_streamed"
+      },
+      "dense_projections": {
+       "name": "dense projections (qkv, z, ssm_out, q, o)",
+       "const_ms": {
+        "value": 3.3699,
+        "tag": "DERIVED",
+        "src": "lab notes deltas (np minus a timing-only ablation at 8 and 32 rows)"
+       },
+       "row_ms": {
+        "value": 0.1256,
+        "tag": "DERIVED",
+        "src": "lab notes deltas (np minus a timing-only ablation at 8 and 32 rows)"
+       },
+       "at_rows": {
+        "8": 4.557,
+        "32": 7.697
+       },
+       "why": "weights read once a window; the decode kernel's time grows with each 8-row tile"
+      },
+      "qsa_select_attention": {
+       "name": "QSA select + attention",
+       "const_ms": {
+        "value": 0.3267,
+        "tag": "DERIVED",
+        "src": "lab notes deltas (np minus a timing-only ablation at 8 and 32 rows)"
+       },
+       "row_ms": {
+        "value": 0.0854,
+        "tag": "DERIVED",
+        "src": "lab notes deltas (np minus a timing-only ablation at 8 and 32 rows)"
+       },
+       "at_rows": {
+        "8": 1.052,
+        "32": 3.187
+       },
+       "why": "each row scores and attends its own context",
+       "ctx_row_ms_per_1k": {
+        "value": 0.0009,
+        "tag": "MEASURED",
+        "src": "lab notes (batch_window_ubench, the 25 stage-0 layers at ctx 40,000): block scores 11.0 + attention 9.8 us a row a layer x 6 layers = 0.125 ms a row at 40,000 against the short-context ablation's 0.089"
+       }
+      },
+      "router_indexer": {
+       "name": "router + indexer BF16 GEMV",
+       "const_ms": {
+        "value": 0.1632,
+        "tag": "DERIVED",
+        "src": "lab notes (batch_window_ubench, the 25 stage-0 layers at ctx 40,000)"
+       },
+       "row_ms": {
+        "value": 0.1032,
+        "tag": "DERIVED",
+        "src": "lab notes (batch_window_ubench, the 25 stage-0 layers at ctx 40,000)"
+       },
+       "at_rows": {
+        "8": 1.03,
+        "32": 3.61
+       },
+       "why": "BF16 multi-row GEMV in tiles of 8 rows, each tile a launch re-reading the weights (router 0.70 -> 2.44, indexer q/k 0.33 -> 1.17)"
+      },
+      "resident_plan": {
+       "name": "resident plan",
+       "const_ms": {
+        "value": -0.1152,
+        "tag": "DERIVED",
+        "src": "lab notes (batch_window_ubench, the 25 stage-0 layers at ctx 40,000)"
+       },
+       "row_ms": {
+        "value": 0.0528,
+        "tag": "DERIVED",
+        "src": "lab notes (batch_window_ubench, the 25 stage-0 layers at ctx 40,000)"
+       },
+       "at_rows": {
+        "8": 0.32,
+        "32": 1.64
+       },
+       "why": "per-row routing bookkeeping"
+      },
+      "hc_reads": {
+       "name": "hyper-connection reads x2",
+       "const_ms": {
+        "value": 3.8352,
+        "tag": "DERIVED",
+        "src": "lab notes deltas (np minus a timing-only ablation at 8 and 32 rows)"
+       },
+       "row_ms": {
+        "value": 0.0342,
+        "tag": "DERIVED",
+        "src": "lab notes deltas (np minus a timing-only ablation at 8 and 32 rows)"
+       },
+       "at_rows": {
+        "8": 4.28,
+        "32": 5.135
+       },
+       "why": "near flat: Q8 decode product, weights once a window"
+      },
+      "rest": {
+       "name": "rest (PLE layer-1 per-row loop, embedding gather, hand-off, norms, quantize, GDN conv, MoE combine)",
+       "closure": true,
+       "tag": "DERIVED",
+       "src": "whole-window fit minus the named ops",
+       "why": "not split by the ablations or the ubench"
+      }
+     }
+    },
+    "1": {
+     "whole_window": {
+      "points": {
+       "8": 25.276,
+       "16": 37.57,
+       "24": 50.446,
+       "32": 64.442
+      },
+      "tag": "DERIVED",
+      "src": "the 25+23 measured points scaled by 1.0435 (24 layers against the measured stage's layer count)"
+     },
+     "ops": {
+      "routed_experts": {
+       "name": "routed experts",
+       "const_ms": {
+        "value": 3.0449,
+        "tag": "DERIVED",
+        "src": "lab notes deltas (np minus a timing-only ablation at 8 and 32 rows)"
+       },
+       "row_ms": {
+        "value": 0.7333,
+        "tag": "DERIVED",
+        "src": "lab notes deltas (np minus a timing-only ablation at 8 and 32 rows)"
+       },
+       "at_rows": {
+        "8": 8.54,
+        "32": 25.406
+       },
+       "why": "as stage 0"
+      },
+      "gdn_recurrence": {
+       "name": "GDN recurrence (step + norm)",
+       "const_ms": {
+        "value": -0.0217,
+        "tag": "DERIVED",
+        "src": "stage 0 value scaled by layers (stage 1 has 23 layers, 17 GDN + 6 QSA, against 25 = 19 + 6); the ubench ran stage 0 only"
+       },
+       "row_ms": {
+        "value": 0.2233,
+        "tag": "DERIVED",
+        "src": "stage 0 value scaled by layers (stage 1 has 23 layers, 17 GDN + 6 QSA, against 25 = 19 + 6); the ubench ran stage 0 only"
+       },
+       "why": "as stage 0"
+      },
+      "kv_append_host_copy": {
+       "name": "QSA K/V append host copy",
+       "const_ms": {
+        "value": 0.1498,
+        "tag": "DERIVED",
+        "src": "lab notes: p40 (streamed) minus vr40 (all K/V in VRAM) at 8 and 16 rows, ~40k contexts, stage 1"
+       },
+       "row_ms": {
+        "value": 0.0801,
+        "tag": "DERIVED",
+        "src": "lab notes: p40 (streamed) minus vr40 (all K/V in VRAM) at 8 and 16 rows, ~40k contexts, stage 1"
+       },
+       "why": "as stage 0",
+       "when": "kv_streamed"
+      },
+      "dense_projections": {
+       "name": "dense projections (qkv, z, ssm_out, q, o)",
+       "const_ms": {
+        "value": 3.0592,
+        "tag": "DERIVED",
+        "src": "lab notes deltas (np minus a timing-only ablation at 8 and 32 rows)"
+       },
+       "row_ms": {
+        "value": 0.1833,
+        "tag": "DERIVED",
+        "src": "lab notes deltas (np minus a timing-only ablation at 8 and 32 rows)"
+       },
+       "at_rows": {
+        "8": 4.337,
+        "32": 8.553
+       },
+       "why": "as stage 0"
+      },
+      "qsa_select_attention": {
+       "name": "QSA select + attention",
+       "const_ms": {
+        "value": 0.7259,
+        "tag": "DERIVED",
+        "src": "lab notes deltas (np minus a timing-only ablation at 8 and 32 rows)"
+       },
+       "row_ms": {
+        "value": 0.0399,
+        "tag": "DERIVED",
+        "src": "lab notes deltas (np minus a timing-only ablation at 8 and 32 rows)"
+       },
+       "at_rows": {
+        "8": 1.001,
+        "32": 1.917
+       },
+       "why": "as stage 0",
+       "ctx_row_ms_per_1k": {
+        "value": 0.0045,
+        "tag": "MEASURED",
+        "src": "lab notes: p40 ~40k contexts against p40 short prompts at 8 and 16 rows, stage 1 (+1.30 / +2.75 ms)"
+       }
+      },
+      "router_indexer": {
+       "name": "router + indexer BF16 GEMV",
+       "const_ms": {
+        "value": 0.1674,
+        "tag": "DERIVED",
+        "src": "stage 0 value scaled by layers (stage 1 has 23 layers, 17 GDN + 6 QSA, against 25 = 19 + 6); the ubench ran stage 0 only; router by 23/25, indexer unscaled (6 QSA layers)"
+       },
+       "row_ms": {
+        "value": 0.1061,
+        "tag": "DERIVED",
+        "src": "stage 0 value scaled by layers (stage 1 has 23 layers, 17 GDN + 6 QSA, against 25 = 19 + 6); the ubench ran stage 0 only; router by 23/25, indexer unscaled (6 QSA layers)"
+       },
+       "why": "as stage 0"
+      },
+      "resident_plan": {
+       "name": "resident plan",
+       "const_ms": {
+        "value": -0.1152,
+        "tag": "DERIVED",
+        "src": "stage 0 value scaled by layers (stage 1 has 23 layers, 17 GDN + 6 QSA, against 25 = 19 + 6); the ubench ran stage 0 only"
+       },
+       "row_ms": {
+        "value": 0.0528,
+        "tag": "DERIVED",
+        "src": "stage 0 value scaled by layers (stage 1 has 23 layers, 17 GDN + 6 QSA, against 25 = 19 + 6); the ubench ran stage 0 only"
+       },
+       "why": "as stage 0"
+      },
+      "hc_reads": {
+       "name": "hyper-connection reads x2",
+       "const_ms": {
+        "value": 2.5573,
+        "tag": "DERIVED",
+        "src": "lab notes deltas (np minus a timing-only ablation at 8 and 32 rows)"
+       },
+       "row_ms": {
+        "value": 0.1115,
+        "tag": "DERIVED",
+        "src": "lab notes deltas (np minus a timing-only ablation at 8 and 32 rows)"
+       },
+       "at_rows": {
+        "8": 3.306,
+        "32": 5.872
+       },
+       "why": "as stage 0"
+      },
+      "rest": {
+       "name": "rest (embedding, hand-off, norms, head, quantize)",
+       "closure": true,
+       "tag": "DERIVED",
+       "src": "whole-window fit minus the named ops",
+       "why": "not split"
+      }
+     }
+    }
+   },
+   "host": {
+    "submit": {
+     "const_ms": {
+      "value": 0.5,
+      "tag": "MEASURED",
+      "src": "lab notes summary.np (raw window device ms, median by rows): host minus device 0.37 / 0.92 / 0.57 / 0.56 ms at 8 / 16 / 24 / 32 rows"
+     },
+     "row_ms": {
+      "value": 0.0,
+      "tag": "MEASURED",
+      "src": "lab notes summary.np (raw window device ms, median by rows)"
+     }
+    },
+    "turnaround": {
+     "const_ms": {
+      "value": 0.33,
+      "tag": "MEASURED",
+      "src": "lab notes*/raw-windows.txt.zst: median gap between stage-0 windows minus their host duration, 0.45 / 0.85 / 0.83-0.87 ms at 8 / 24 / 32 rows"
+     },
+     "row_ms": {
+      "value": 0.017,
+      "tag": "MEASURED",
+      "src": "lab notes*/raw-windows.txt.zst (the same gaps)"
+     }
+    },
+    "churn": {
+     "when_ctx_tokens_at_least": 20000,
+     "const_ms": {
+      "value": -2.86,
+      "tag": "MEASURED",
+      "src": "lab notes and out/vr40 c40k-n16 / c40k-n32 client.json: rows over the client tok/s, minus the steady period"
+     },
+     "row_ms": {
+      "value": 0.561,
+      "tag": "MEASURED",
+      "src": "lab notes same four arms: 1.63 ms a window at 8 rows, 6.12 at 16"
+     },
+     "why": "streams that hold ~40k contexts in their slots: about 18 % of the windows in the measured span carried prompt rows or a new row layout (host 9-14 ms past device) and the gaps between windows grew; a mean extra period, net of the rows those windows emit. Two row counts, four arms; the mechanism is not split, and short-context ladders show none"
+    }
+   },
+   "measured": {
+    "conditioned_run_ids": [
+     "qfn-coder-rowprofile-1117"
+    ],
+    "note": "DERIVED from the 25+23 measured table; no 24+24 arm has run."
+   }
+  }
+ },
+ "cuts": {
+  "router-indexer-gemm": {
+   "table": "qfn-coder-iq1m/odie-2xb70/xestrata",
+   "status": "FORECAST (not measured)",
+   "what": "router and indexer q/k projections as one BF16 GEMM over all rows of a window",
+   "changes": [
+    {
+     "stage": "0",
+     "op": "router_indexer",
+     "row_ms": {
+      "value": 0.01,
+      "band": [
+       0.004,
+       0.025
+      ],
+      "tag": "INFERRED",
+      "src": "lane forecast 2026-11-17: 1.5 MB a layer is 2.5 us at 608 GB/s; lab notes batched-form table"
+     }
+    },
+    {
+     "stage": "1",
+     "op": "router_indexer",
+     "row_ms": {
+      "value": 0.01,
+      "band": [
+       0.004,
+       0.025
+      ],
+      "tag": "INFERRED",
+      "src": "as stage 0"
+     }
+    }
+   ]
+  },
+  "kv-all-vram": {
+   "table": "qfn-coder-iq1m/odie-2xb70/xestrata",
+   "status": "MEASURED at 8 and 16 rows with a 49,152-cell ring (vr40); FORECAST elsewhere",
+   "what": "every K/V cell in VRAM (--kv-resident at or past the max context): no host mirror, so no in-kernel host copy",
+   "sets": {
+    "kv_streamed": false
+   },
+   "changes": [
+    {
+     "stage": "0",
+     "op": "kv_append_host_copy",
+     "const_ms": {
+      "value": 0.0,
+      "tag": "DERIVED",
+      "src": "the op is not run"
+     },
+     "row_ms": {
+      "value": 0.0,
+      "band": [
+       0.0,
+       0.04
+      ],
+      "tag": "INFERRED",
+      "src": "lane forecast 2026-11-17: all K/V in VRAM removes about 0.14 ms a row (0.137 ubench, 0.146 vr40 against p40)"
+     }
+    },
+    {
+     "stage": "1",
+     "op": "kv_append_host_copy",
+     "const_ms": {
+      "value": 0.0,
+      "tag": "DERIVED",
+      "src": "the op is not run"
+     },
+     "row_ms": {
+      "value": 0.0,
+      "band": [
+       0.0,
+       0.03
+      ],
+      "tag": "INFERRED",
+      "src": "as stage 0 (0.077 ms a row removed on stage 1)"
+     }
+    }
+   ]
+  }
+ }
+}

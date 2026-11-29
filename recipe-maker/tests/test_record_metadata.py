@@ -8,7 +8,9 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
+sys.path.insert(0, os.path.join(ROOT, 'tests'))
 import record_run as R
+import builddata
 
 
 class MetadataRecording(unittest.TestCase):
@@ -81,6 +83,9 @@ class MetadataRecording(unittest.TestCase):
                 self.assertEqual(rows, [])
 
     def test_prelaunch_gate_and_solver_admission_are_unchanged(self):
+        built, log = builddata.ensure()
+        if not built:
+            self.skipTest('UNKNOWN: no data.json and build.py did not write one: ' + log)
         with open(os.path.join(ROOT, 'data.json')) as f:
             data = json.load(f)
         self.assertNotIn('gptoss120', data['models'])

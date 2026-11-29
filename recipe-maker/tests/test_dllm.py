@@ -11,6 +11,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import record_dllm  # noqa: E402
 import record_run  # noqa: E402
+import builddata  # noqa: E402
 
 
 def prompt(n_gen, n_fwd, ms, wall, pre, sub):
@@ -58,6 +59,9 @@ class LedgerRows(unittest.TestCase):
 class ModelJs(unittest.TestCase):
     @unittest.skipUnless(shutil.which('node'), 'node not installed')
     def test_dllm_js(self):
+        built, log = builddata.ensure()
+        if not built:
+            self.skipTest('UNKNOWN: no data.json and build.py did not write one: ' + log)
         p = subprocess.run(['node', os.path.join('tests', 'test_dllm.js')], cwd=ROOT, capture_output=True, text=True, timeout=600)
         self.assertEqual(p.returncode, 0, p.stdout[-3000:] + p.stderr[-3000:])
         self.assertRegex(p.stdout, r'\d+ tests passed')

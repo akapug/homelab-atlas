@@ -7,6 +7,29 @@ day). Results that change a headline number say so.
 ## [Unreleased]
 
 ### Added
+- `b70/inkling-2-mini.md` (headline changed): the Inkling 2 Mini pool on four cards. Two B70s, the RTX 3090 Ti and the
+  Quadro RTX 6000 behind one gateway, 45 agents (16 : 16 : 5 : 8): 1,082.5 tok/s steady over a 20-minute arm (1,047.7
+  over the wall) and 3,024.5 accepted attempts an hour; three cards 989.6. Every card at its decode ceiling; the fourth
+  card adds its own rate; DFlash 2 at k=5 loses 6.5 % on the 3090 Ti; run pools with `OOMPolicy=continue`.
+- `b70/inkling-2-mini.md`: the LuceLoop edit. Lucebox's LuceLoop-26B-Fast differs from Inkling 2 Mini in 24
+  attention-output tensors: on the 3090 Ti the same hard agent work at 0.806x the tokens and 17 against 12 of 40 hard
+  LiveCodeBench problems (p 0.18); grafted onto the pool checkpoint without a requant, 1.18x the accepted work at the
+  same tok/s.
+- `b70/inkling-2-mini.md`: the pool on real work, drafting a Python-to-Rust port of our tooling: 74 of 109 parity-test
+  cards (84 an hour), a cured second drain 22 of 35, fix drafts kept 5 of 31 against proxy tests and 4 of 8 against the
+  real judge; a cold-prefix-cache collapse at full KV and its cure.
+- `b70/inkling-2-mini.md` what did not work: remote prompt reading over the 56 Gb/s triangle, derived from the
+  certificate's logs (about +9 % at best, the same as the RTX 6000 as a replica); linked from `network/`.
+- README "Where it stands" (2026-11-29), the best-result row for Inkling 2 Mini, the 3090 Ti and RTX 6000 pages and
+  `atlas.json` (two pool results) brought current.
+
+### Changed
+- `recipe-maker/`: refreshed from the Recipe Maker (its first export since 11-15). The export stamp now names the full
+  source commit and whether the source tree had uncommitted changes, so the lag between the live and the public copy
+  can be measured; private names in run ids and notes are renamed consistently in the copy.
+- `docs/`: the Recipe Maker page rebuilt from the refreshed copy.
+
+### Added
 - `recipe-maker/tools/path_tree.py`: the path tracker. One page per run of the tool, a collapsible tree of model
   families, models and recipe lineages, read live from Recipe Maker's summit paths plus a curated families file
   (`data/path-families.json`). Every best number carries what binds it and its next test. A negative result shows as

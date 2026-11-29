@@ -1,0 +1,1933 @@
+{
+ "schema_version": 1,
+ "written_at": "2026-11-19T08:25Z",
+ "what": "The third-stage split on MEASURED range times, with the break-even card factor and the group grid.",
+ "the_measured_inputs": {
+  "0-24": {
+   "8": 25.73,
+   "11": 30.41,
+   "12": 31.9,
+   "16": 37.76,
+   "32": 67.85
+  },
+  "25-47": {
+   "8": 22.66,
+   "11": 26.94,
+   "12": 28.2,
+   "16": 33.57,
+   "32": 56.0
+  },
+  "32-47": {
+   "8": 16.53,
+   "11": 19.72,
+   "12": 20.6,
+   "16": 24.59,
+   "32": 41.22
+  },
+  "36-47": {
+   "8": 13.04,
+   "11": 16.1,
+   "12": 16.9,
+   "16": 19.66,
+   "32": 32.54
+  }
+ },
+ "the_source": "b70-rig/bench/results/stage-window-card-factor-2026-11-19/out/tables.md, B70 #2, real weights, verifier + head, no draft, 32 slots, median of 20",
+ "the_caveats": {
+  "the_rtx_side_is_not_measured": "the engine loads a layer range only with two GPUs in one process, and a range alone has no real context to read. So the third card's factor is still a hypothesis, and this table prices it as a free variable.",
+  "the_12_row_column_is_interpolated": "the bench measured 8 / 11 / 16 / 32 rows; 12 is interpolated between 11 and 16 and is marked as such.",
+  "the_head_is_in_the_last_stage": "the measured range times include the verifier and head, so the last stage carries it - which is why the third card's time is not just layers x a per-layer cost.",
+  "no_draft": "the measured last stage is verifier + head with NO draft, so a real last stage is slower than these numbers by the draft's cost, which is unmeasured.",
+  "the_contention_factors": "the bench ran ONE STAGE ALONE; the pool runs both at once. At the pool's actual fill (12.67 rows a window) the bench interpolates to 32.86 ms on stage 0 and 29.15 on stage 1, against the pool's 56.99 and 53.32, so the factors are 1.7341 and 1.8289. They DIFFER by stage, so a single constant is an approximation. My first version stated 1.41, which was fitted at the bench's 16-row point against the pool's 12.67-row time - a row-count mismatch that the reviewer's falsifier caught."
+ },
+ "the_calibration_is_circular_at_the_pool_fill": "the contention factors are computed AT the pool's own fill (12.67 rows), so a baseline check at 12.67 rows reproduces the pool EXACTLY BY CONSTRUCTION and proves nothing. The only genuine check is at a row count the factors were not fitted at: at 16 rows the model gives 161.3 rows/s at share 0.66 and 171.0 at 0.70, against the measured 198.3 - 13 to 19 % LOW. So the model is calibrated, not validated, and the 16-row miss is the honest measure of its error.",
+ "the_breakeven": {
+  "19+19+10@8": 1.706,
+  "19+19+10@11": 1.633,
+  "19+19+10@12": 1.632,
+  "19+19+10@16": 1.661,
+  "18+18+12@8": 1.347,
+  "18+18+12@11": 1.289,
+  "18+18+12@12": 1.289,
+  "18+18+12@16": 1.311,
+  "16+16+16@8": 0.945,
+  "16+16+16@11": 0.936,
+  "16+16+16@12": 0.94,
+  "16+16+16@16": 0.932
+ },
+ "the_grid": [
+  {
+   "split": [
+    19,
+    19,
+    10
+   ],
+   "rows": 16,
+   "factor": 1.0,
+   "groups": 2,
+   "share": 0.66,
+   "stage_ms": [
+    49.76,
+    49.76,
+    29.96
+   ],
+   "period_ms": 132.51,
+   "slowest": "stage0",
+   "rows_s": 159.4
+  },
+  {
+   "split": [
+    19,
+    19,
+    10
+   ],
+   "rows": 16,
+   "factor": 1.0,
+   "groups": 2,
+   "share": 0.7,
+   "stage_ms": [
+    49.76,
+    49.76,
+    29.96
+   ],
+   "period_ms": 132.51,
+   "slowest": "stage0",
+   "rows_s": 169.0
+  },
+  {
+   "split": [
+    19,
+    19,
+    10
+   ],
+   "rows": 16,
+   "factor": 1.3,
+   "groups": 2,
+   "share": 0.66,
+   "stage_ms": [
+    49.76,
+    49.76,
+    38.95
+   ],
+   "period_ms": 141.5,
+   "slowest": "stage0",
+   "rows_s": 149.3
+  },
+  {
+   "split": [
+    19,
+    19,
+    10
+   ],
+   "rows": 16,
+   "factor": 1.3,
+   "groups": 2,
+   "share": 0.7,
+   "stage_ms": [
+    49.76,
+    49.76,
+    38.95
+   ],
+   "period_ms": 141.5,
+   "slowest": "stage0",
+   "rows_s": 158.3
+  },
+  {
+   "split": [
+    19,
+    19,
+    10
+   ],
+   "rows": 16,
+   "factor": 1.5,
+   "groups": 2,
+   "share": 0.66,
+   "stage_ms": [
+    49.76,
+    49.76,
+    44.95
+   ],
+   "period_ms": 147.49,
+   "slowest": "stage0",
+   "rows_s": 143.2
+  },
+  {
+   "split": [
+    19,
+    19,
+    10
+   ],
+   "rows": 16,
+   "factor": 1.5,
+   "groups": 2,
+   "share": 0.7,
+   "stage_ms": [
+    49.76,
+    49.76,
+    44.95
+   ],
+   "period_ms": 147.49,
+   "slowest": "stage0",
+   "rows_s": 151.9
+  },
+  {
+   "split": [
+    19,
+    19,
+    10
+   ],
+   "rows": 16,
+   "factor": 1.8,
+   "groups": 2,
+   "share": 0.66,
+   "stage_ms": [
+    49.76,
+    49.76,
+    53.93
+   ],
+   "period_ms": 156.48,
+   "slowest": "stage2",
+   "rows_s": 135.0
+  },
+  {
+   "split": [
+    19,
+    19,
+    10
+   ],
+   "rows": 16,
+   "factor": 1.8,
+   "groups": 2,
+   "share": 0.7,
+   "stage_ms": [
+    49.76,
+    49.76,
+    53.93
+   ],
+   "period_ms": 156.48,
+   "slowest": "stage2",
+   "rows_s": 143.1
+  },
+  {
+   "split": [
+    19,
+    19,
+    10
+   ],
+   "rows": 8,
+   "factor": 1.0,
+   "groups": 4,
+   "share": 0.66,
+   "stage_ms": [
+    33.91,
+    33.91,
+    19.87
+   ],
+   "period_ms": 33.91,
+   "slowest": "stage0",
+   "rows_s": 155.7
+  },
+  {
+   "split": [
+    19,
+    19,
+    10
+   ],
+   "rows": 8,
+   "factor": 1.0,
+   "groups": 4,
+   "share": 0.7,
+   "stage_ms": [
+    33.91,
+    33.91,
+    19.87
+   ],
+   "period_ms": 33.91,
+   "slowest": "stage0",
+   "rows_s": 165.1
+  },
+  {
+   "split": [
+    19,
+    19,
+    10
+   ],
+   "rows": 8,
+   "factor": 1.3,
+   "groups": 4,
+   "share": 0.66,
+   "stage_ms": [
+    33.91,
+    33.91,
+    25.84
+   ],
+   "period_ms": 33.91,
+   "slowest": "stage0",
+   "rows_s": 155.7
+  },
+  {
+   "split": [
+    19,
+    19,
+    10
+   ],
+   "rows": 8,
+   "factor": 1.3,
+   "groups": 4,
+   "share": 0.7,
+   "stage_ms": [
+    33.91,
+    33.91,
+    25.84
+   ],
+   "period_ms": 33.91,
+   "slowest": "stage0",
+   "rows_s": 165.1
+  },
+  {
+   "split": [
+    19,
+    19,
+    10
+   ],
+   "rows": 8,
+   "factor": 1.5,
+   "groups": 4,
+   "share": 0.66,
+   "stage_ms": [
+    33.91,
+    33.91,
+    29.81
+   ],
+   "period_ms": 33.91,
+   "slowest": "stage0",
+   "rows_s": 155.7
+  },
+  {
+   "split": [
+    19,
+    19,
+    10
+   ],
+   "rows": 8,
+   "factor": 1.5,
+   "groups": 4,
+   "share": 0.7,
+   "stage_ms": [
+    33.91,
+    33.91,
+    29.81
+   ],
+   "period_ms": 33.91,
+   "slowest": "stage0",
+   "rows_s": 165.1
+  },
+  {
+   "split": [
+    19,
+    19,
+    10
+   ],
+   "rows": 8,
+   "factor": 1.8,
+   "groups": 4,
+   "share": 0.66,
+   "stage_ms": [
+    33.91,
+    33.91,
+    35.77
+   ],
+   "period_ms": 35.77,
+   "slowest": "stage2",
+   "rows_s": 147.6
+  },
+  {
+   "split": [
+    19,
+    19,
+    10
+   ],
+   "rows": 8,
+   "factor": 1.8,
+   "groups": 4,
+   "share": 0.7,
+   "stage_ms": [
+    33.91,
+    33.91,
+    35.77
+   ],
+   "period_ms": 35.77,
+   "slowest": "stage2",
+   "rows_s": 156.5
+  },
+  {
+   "split": [
+    19,
+    19,
+    10
+   ],
+   "rows": 11,
+   "factor": 1.0,
+   "groups": 3,
+   "share": 0.66,
+   "stage_ms": [
+    40.08,
+    40.08,
+    24.54
+   ],
+   "period_ms": 40.08,
+   "slowest": "stage0",
+   "rows_s": 181.1
+  },
+  {
+   "split": [
+    19,
+    19,
+    10
+   ],
+   "rows": 11,
+   "factor": 1.0,
+   "groups": 3,
+   "share": 0.7,
+   "stage_ms": [
+    40.08,
+    40.08,
+    24.54
+   ],
+   "period_ms": 40.08,
+   "slowest": "stage0",
+   "rows_s": 192.1
+  },
+  {
+   "split": [
+    19,
+    19,
+    10
+   ],
+   "rows": 11,
+   "factor": 1.3,
+   "groups": 3,
+   "share": 0.66,
+   "stage_ms": [
+    40.08,
+    40.08,
+    31.9
+   ],
+   "period_ms": 40.08,
+   "slowest": "stage0",
+   "rows_s": 181.1
+  },
+  {
+   "split": [
+    19,
+    19,
+    10
+   ],
+   "rows": 11,
+   "factor": 1.3,
+   "groups": 3,
+   "share": 0.7,
+   "stage_ms": [
+    40.08,
+    40.08,
+    31.9
+   ],
+   "period_ms": 40.08,
+   "slowest": "stage0",
+   "rows_s": 192.1
+  },
+  {
+   "split": [
+    19,
+    19,
+    10
+   ],
+   "rows": 11,
+   "factor": 1.5,
+   "groups": 3,
+   "share": 0.66,
+   "stage_ms": [
+    40.08,
+    40.08,
+    36.81
+   ],
+   "period_ms": 40.08,
+   "slowest": "stage0",
+   "rows_s": 181.1
+  },
+  {
+   "split": [
+    19,
+    19,
+    10
+   ],
+   "rows": 11,
+   "factor": 1.5,
+   "groups": 3,
+   "share": 0.7,
+   "stage_ms": [
+    40.08,
+    40.08,
+    36.81
+   ],
+   "period_ms": 40.08,
+   "slowest": "stage0",
+   "rows_s": 192.1
+  },
+  {
+   "split": [
+    19,
+    19,
+    10
+   ],
+   "rows": 11,
+   "factor": 1.8,
+   "groups": 3,
+   "share": 0.66,
+   "stage_ms": [
+    40.08,
+    40.08,
+    44.17
+   ],
+   "period_ms": 44.17,
+   "slowest": "stage2",
+   "rows_s": 164.4
+  },
+  {
+   "split": [
+    19,
+    19,
+    10
+   ],
+   "rows": 11,
+   "factor": 1.8,
+   "groups": 3,
+   "share": 0.7,
+   "stage_ms": [
+    40.08,
+    40.08,
+    44.17
+   ],
+   "period_ms": 44.17,
+   "slowest": "stage2",
+   "rows_s": 174.3
+  },
+  {
+   "split": [
+    19,
+    19,
+    10
+   ],
+   "rows": 12,
+   "factor": 1.0,
+   "groups": 3,
+   "share": 0.66,
+   "stage_ms": [
+    42.04,
+    42.04,
+    25.76
+   ],
+   "period_ms": 42.04,
+   "slowest": "stage0",
+   "rows_s": 188.4
+  },
+  {
+   "split": [
+    19,
+    19,
+    10
+   ],
+   "rows": 12,
+   "factor": 1.0,
+   "groups": 3,
+   "share": 0.7,
+   "stage_ms": [
+    42.04,
+    42.04,
+    25.76
+   ],
+   "period_ms": 42.04,
+   "slowest": "stage0",
+   "rows_s": 199.8
+  },
+  {
+   "split": [
+    19,
+    19,
+    10
+   ],
+   "rows": 12,
+   "factor": 1.3,
+   "groups": 3,
+   "share": 0.66,
+   "stage_ms": [
+    42.04,
+    42.04,
+    33.48
+   ],
+   "period_ms": 42.04,
+   "slowest": "stage0",
+   "rows_s": 188.4
+  },
+  {
+   "split": [
+    19,
+    19,
+    10
+   ],
+   "rows": 12,
+   "factor": 1.3,
+   "groups": 3,
+   "share": 0.7,
+   "stage_ms": [
+    42.04,
+    42.04,
+    33.48
+   ],
+   "period_ms": 42.04,
+   "slowest": "stage0",
+   "rows_s": 199.8
+  },
+  {
+   "split": [
+    19,
+    19,
+    10
+   ],
+   "rows": 12,
+   "factor": 1.5,
+   "groups": 3,
+   "share": 0.66,
+   "stage_ms": [
+    42.04,
+    42.04,
+    38.64
+   ],
+   "period_ms": 42.04,
+   "slowest": "stage0",
+   "rows_s": 188.4
+  },
+  {
+   "split": [
+    19,
+    19,
+    10
+   ],
+   "rows": 12,
+   "factor": 1.5,
+   "groups": 3,
+   "share": 0.7,
+   "stage_ms": [
+    42.04,
+    42.04,
+    38.64
+   ],
+   "period_ms": 42.04,
+   "slowest": "stage0",
+   "rows_s": 199.8
+  },
+  {
+   "split": [
+    19,
+    19,
+    10
+   ],
+   "rows": 12,
+   "factor": 1.8,
+   "groups": 3,
+   "share": 0.66,
+   "stage_ms": [
+    42.04,
+    42.04,
+    46.36
+   ],
+   "period_ms": 46.36,
+   "slowest": "stage2",
+   "rows_s": 170.8
+  },
+  {
+   "split": [
+    19,
+    19,
+    10
+   ],
+   "rows": 12,
+   "factor": 1.8,
+   "groups": 3,
+   "share": 0.7,
+   "stage_ms": [
+    42.04,
+    42.04,
+    46.36
+   ],
+   "period_ms": 46.36,
+   "slowest": "stage2",
+   "rows_s": 181.2
+  },
+  {
+   "split": [
+    18,
+    18,
+    12
+   ],
+   "rows": 16,
+   "factor": 1.0,
+   "groups": 2,
+   "share": 0.66,
+   "stage_ms": [
+    47.15,
+    47.15,
+    35.96
+   ],
+   "period_ms": 133.27,
+   "slowest": "stage0",
+   "rows_s": 158.5
+  },
+  {
+   "split": [
+    18,
+    18,
+    12
+   ],
+   "rows": 16,
+   "factor": 1.0,
+   "groups": 2,
+   "share": 0.7,
+   "stage_ms": [
+    47.15,
+    47.15,
+    35.96
+   ],
+   "period_ms": 133.27,
+   "slowest": "stage0",
+   "rows_s": 168.1
+  },
+  {
+   "split": [
+    18,
+    18,
+    12
+   ],
+   "rows": 16,
+   "factor": 1.3,
+   "groups": 2,
+   "share": 0.66,
+   "stage_ms": [
+    47.15,
+    47.15,
+    46.74
+   ],
+   "period_ms": 144.05,
+   "slowest": "stage0",
+   "rows_s": 146.6
+  },
+  {
+   "split": [
+    18,
+    18,
+    12
+   ],
+   "rows": 16,
+   "factor": 1.3,
+   "groups": 2,
+   "share": 0.7,
+   "stage_ms": [
+    47.15,
+    47.15,
+    46.74
+   ],
+   "period_ms": 144.05,
+   "slowest": "stage0",
+   "rows_s": 155.5
+  },
+  {
+   "split": [
+    18,
+    18,
+    12
+   ],
+   "rows": 16,
+   "factor": 1.5,
+   "groups": 2,
+   "share": 0.66,
+   "stage_ms": [
+    47.15,
+    47.15,
+    53.93
+   ],
+   "period_ms": 151.24,
+   "slowest": "stage2",
+   "rows_s": 139.6
+  },
+  {
+   "split": [
+    18,
+    18,
+    12
+   ],
+   "rows": 16,
+   "factor": 1.5,
+   "groups": 2,
+   "share": 0.7,
+   "stage_ms": [
+    47.15,
+    47.15,
+    53.93
+   ],
+   "period_ms": 151.24,
+   "slowest": "stage2",
+   "rows_s": 148.1
+  },
+  {
+   "split": [
+    18,
+    18,
+    12
+   ],
+   "rows": 16,
+   "factor": 1.8,
+   "groups": 2,
+   "share": 0.66,
+   "stage_ms": [
+    47.15,
+    47.15,
+    64.72
+   ],
+   "period_ms": 162.03,
+   "slowest": "stage2",
+   "rows_s": 130.3
+  },
+  {
+   "split": [
+    18,
+    18,
+    12
+   ],
+   "rows": 16,
+   "factor": 1.8,
+   "groups": 2,
+   "share": 0.7,
+   "stage_ms": [
+    47.15,
+    47.15,
+    64.72
+   ],
+   "period_ms": 162.03,
+   "slowest": "stage2",
+   "rows_s": 138.2
+  },
+  {
+   "split": [
+    18,
+    18,
+    12
+   ],
+   "rows": 8,
+   "factor": 1.0,
+   "groups": 4,
+   "share": 0.66,
+   "stage_ms": [
+    32.13,
+    32.13,
+    23.85
+   ],
+   "period_ms": 32.13,
+   "slowest": "stage0",
+   "rows_s": 164.4
+  },
+  {
+   "split": [
+    18,
+    18,
+    12
+   ],
+   "rows": 8,
+   "factor": 1.0,
+   "groups": 4,
+   "share": 0.7,
+   "stage_ms": [
+    32.13,
+    32.13,
+    23.85
+   ],
+   "period_ms": 32.13,
+   "slowest": "stage0",
+   "rows_s": 174.3
+  },
+  {
+   "split": [
+    18,
+    18,
+    12
+   ],
+   "rows": 8,
+   "factor": 1.3,
+   "groups": 4,
+   "share": 0.66,
+   "stage_ms": [
+    32.13,
+    32.13,
+    31.0
+   ],
+   "period_ms": 32.13,
+   "slowest": "stage0",
+   "rows_s": 164.4
+  },
+  {
+   "split": [
+    18,
+    18,
+    12
+   ],
+   "rows": 8,
+   "factor": 1.3,
+   "groups": 4,
+   "share": 0.7,
+   "stage_ms": [
+    32.13,
+    32.13,
+    31.0
+   ],
+   "period_ms": 32.13,
+   "slowest": "stage0",
+   "rows_s": 174.3
+  },
+  {
+   "split": [
+    18,
+    18,
+    12
+   ],
+   "rows": 8,
+   "factor": 1.5,
+   "groups": 4,
+   "share": 0.66,
+   "stage_ms": [
+    32.13,
+    32.13,
+    35.77
+   ],
+   "period_ms": 35.77,
+   "slowest": "stage2",
+   "rows_s": 147.6
+  },
+  {
+   "split": [
+    18,
+    18,
+    12
+   ],
+   "rows": 8,
+   "factor": 1.5,
+   "groups": 4,
+   "share": 0.7,
+   "stage_ms": [
+    32.13,
+    32.13,
+    35.77
+   ],
+   "period_ms": 35.77,
+   "slowest": "stage2",
+   "rows_s": 156.5
+  },
+  {
+   "split": [
+    18,
+    18,
+    12
+   ],
+   "rows": 8,
+   "factor": 1.8,
+   "groups": 4,
+   "share": 0.66,
+   "stage_ms": [
+    32.13,
+    32.13,
+    42.93
+   ],
+   "period_ms": 42.93,
+   "slowest": "stage2",
+   "rows_s": 123.0
+  },
+  {
+   "split": [
+    18,
+    18,
+    12
+   ],
+   "rows": 8,
+   "factor": 1.8,
+   "groups": 4,
+   "share": 0.7,
+   "stage_ms": [
+    32.13,
+    32.13,
+    42.93
+   ],
+   "period_ms": 42.93,
+   "slowest": "stage2",
+   "rows_s": 130.5
+  },
+  {
+   "split": [
+    18,
+    18,
+    12
+   ],
+   "rows": 11,
+   "factor": 1.0,
+   "groups": 3,
+   "share": 0.66,
+   "stage_ms": [
+    37.97,
+    37.97,
+    29.45
+   ],
+   "period_ms": 37.97,
+   "slowest": "stage0",
+   "rows_s": 191.2
+  },
+  {
+   "split": [
+    18,
+    18,
+    12
+   ],
+   "rows": 11,
+   "factor": 1.0,
+   "groups": 3,
+   "share": 0.7,
+   "stage_ms": [
+    37.97,
+    37.97,
+    29.45
+   ],
+   "period_ms": 37.97,
+   "slowest": "stage0",
+   "rows_s": 202.8
+  },
+  {
+   "split": [
+    18,
+    18,
+    12
+   ],
+   "rows": 11,
+   "factor": 1.3,
+   "groups": 3,
+   "share": 0.66,
+   "stage_ms": [
+    37.97,
+    37.97,
+    38.28
+   ],
+   "period_ms": 38.28,
+   "slowest": "stage2",
+   "rows_s": 189.7
+  },
+  {
+   "split": [
+    18,
+    18,
+    12
+   ],
+   "rows": 11,
+   "factor": 1.3,
+   "groups": 3,
+   "share": 0.7,
+   "stage_ms": [
+    37.97,
+    37.97,
+    38.28
+   ],
+   "period_ms": 38.28,
+   "slowest": "stage2",
+   "rows_s": 201.2
+  },
+  {
+   "split": [
+    18,
+    18,
+    12
+   ],
+   "rows": 11,
+   "factor": 1.5,
+   "groups": 3,
+   "share": 0.66,
+   "stage_ms": [
+    37.97,
+    37.97,
+    44.17
+   ],
+   "period_ms": 44.17,
+   "slowest": "stage2",
+   "rows_s": 164.4
+  },
+  {
+   "split": [
+    18,
+    18,
+    12
+   ],
+   "rows": 11,
+   "factor": 1.5,
+   "groups": 3,
+   "share": 0.7,
+   "stage_ms": [
+    37.97,
+    37.97,
+    44.17
+   ],
+   "period_ms": 44.17,
+   "slowest": "stage2",
+   "rows_s": 174.3
+  },
+  {
+   "split": [
+    18,
+    18,
+    12
+   ],
+   "rows": 11,
+   "factor": 1.8,
+   "groups": 3,
+   "share": 0.66,
+   "stage_ms": [
+    37.97,
+    37.97,
+    53.0
+   ],
+   "period_ms": 53.0,
+   "slowest": "stage2",
+   "rows_s": 137.0
+  },
+  {
+   "split": [
+    18,
+    18,
+    12
+   ],
+   "rows": 11,
+   "factor": 1.8,
+   "groups": 3,
+   "share": 0.7,
+   "stage_ms": [
+    37.97,
+    37.97,
+    53.0
+   ],
+   "period_ms": 53.0,
+   "slowest": "stage2",
+   "rows_s": 145.3
+  },
+  {
+   "split": [
+    18,
+    18,
+    12
+   ],
+   "rows": 12,
+   "factor": 1.0,
+   "groups": 3,
+   "share": 0.66,
+   "stage_ms": [
+    39.83,
+    39.83,
+    30.91
+   ],
+   "period_ms": 39.83,
+   "slowest": "stage0",
+   "rows_s": 198.9
+  },
+  {
+   "split": [
+    18,
+    18,
+    12
+   ],
+   "rows": 12,
+   "factor": 1.0,
+   "groups": 3,
+   "share": 0.7,
+   "stage_ms": [
+    39.83,
+    39.83,
+    30.91
+   ],
+   "period_ms": 39.83,
+   "slowest": "stage0",
+   "rows_s": 210.9
+  },
+  {
+   "split": [
+    18,
+    18,
+    12
+   ],
+   "rows": 12,
+   "factor": 1.3,
+   "groups": 3,
+   "share": 0.66,
+   "stage_ms": [
+    39.83,
+    39.83,
+    40.18
+   ],
+   "period_ms": 40.18,
+   "slowest": "stage2",
+   "rows_s": 197.1
+  },
+  {
+   "split": [
+    18,
+    18,
+    12
+   ],
+   "rows": 12,
+   "factor": 1.3,
+   "groups": 3,
+   "share": 0.7,
+   "stage_ms": [
+    39.83,
+    39.83,
+    40.18
+   ],
+   "period_ms": 40.18,
+   "slowest": "stage2",
+   "rows_s": 209.1
+  },
+  {
+   "split": [
+    18,
+    18,
+    12
+   ],
+   "rows": 12,
+   "factor": 1.5,
+   "groups": 3,
+   "share": 0.66,
+   "stage_ms": [
+    39.83,
+    39.83,
+    46.36
+   ],
+   "period_ms": 46.36,
+   "slowest": "stage2",
+   "rows_s": 170.8
+  },
+  {
+   "split": [
+    18,
+    18,
+    12
+   ],
+   "rows": 12,
+   "factor": 1.5,
+   "groups": 3,
+   "share": 0.7,
+   "stage_ms": [
+    39.83,
+    39.83,
+    46.36
+   ],
+   "period_ms": 46.36,
+   "slowest": "stage2",
+   "rows_s": 181.2
+  },
+  {
+   "split": [
+    18,
+    18,
+    12
+   ],
+   "rows": 12,
+   "factor": 1.8,
+   "groups": 3,
+   "share": 0.66,
+   "stage_ms": [
+    39.83,
+    39.83,
+    55.64
+   ],
+   "period_ms": 55.64,
+   "slowest": "stage2",
+   "rows_s": 142.4
+  },
+  {
+   "split": [
+    18,
+    18,
+    12
+   ],
+   "rows": 12,
+   "factor": 1.8,
+   "groups": 3,
+   "share": 0.7,
+   "stage_ms": [
+    39.83,
+    39.83,
+    55.64
+   ],
+   "period_ms": 55.64,
+   "slowest": "stage2",
+   "rows_s": 151.0
+  },
+  {
+   "split": [
+    16,
+    16,
+    16
+   ],
+   "rows": 16,
+   "factor": 1.0,
+   "groups": 2,
+   "share": 0.66,
+   "stage_ms": [
+    41.91,
+    41.91,
+    44.97
+   ],
+   "period_ms": 131.81,
+   "slowest": "stage2",
+   "rows_s": 160.2
+  },
+  {
+   "split": [
+    16,
+    16,
+    16
+   ],
+   "rows": 16,
+   "factor": 1.0,
+   "groups": 2,
+   "share": 0.7,
+   "stage_ms": [
+    41.91,
+    41.91,
+    44.97
+   ],
+   "period_ms": 131.81,
+   "slowest": "stage2",
+   "rows_s": 169.9
+  },
+  {
+   "split": [
+    16,
+    16,
+    16
+   ],
+   "rows": 16,
+   "factor": 1.3,
+   "groups": 2,
+   "share": 0.66,
+   "stage_ms": [
+    41.91,
+    41.91,
+    58.46
+   ],
+   "period_ms": 145.3,
+   "slowest": "stage2",
+   "rows_s": 145.4
+  },
+  {
+   "split": [
+    16,
+    16,
+    16
+   ],
+   "rows": 16,
+   "factor": 1.3,
+   "groups": 2,
+   "share": 0.7,
+   "stage_ms": [
+    41.91,
+    41.91,
+    58.46
+   ],
+   "period_ms": 145.3,
+   "slowest": "stage2",
+   "rows_s": 154.2
+  },
+  {
+   "split": [
+    16,
+    16,
+    16
+   ],
+   "rows": 16,
+   "factor": 1.5,
+   "groups": 2,
+   "share": 0.66,
+   "stage_ms": [
+    41.91,
+    41.91,
+    67.46
+   ],
+   "period_ms": 154.29,
+   "slowest": "stage2",
+   "rows_s": 136.9
+  },
+  {
+   "split": [
+    16,
+    16,
+    16
+   ],
+   "rows": 16,
+   "factor": 1.5,
+   "groups": 2,
+   "share": 0.7,
+   "stage_ms": [
+    41.91,
+    41.91,
+    67.46
+   ],
+   "period_ms": 154.29,
+   "slowest": "stage2",
+   "rows_s": 145.2
+  },
+  {
+   "split": [
+    16,
+    16,
+    16
+   ],
+   "rows": 16,
+   "factor": 1.8,
+   "groups": 2,
+   "share": 0.66,
+   "stage_ms": [
+    41.91,
+    41.91,
+    80.95
+   ],
+   "period_ms": 167.78,
+   "slowest": "stage2",
+   "rows_s": 125.9
+  },
+  {
+   "split": [
+    16,
+    16,
+    16
+   ],
+   "rows": 16,
+   "factor": 1.8,
+   "groups": 2,
+   "share": 0.7,
+   "stage_ms": [
+    41.91,
+    41.91,
+    80.95
+   ],
+   "period_ms": 167.78,
+   "slowest": "stage2",
+   "rows_s": 133.5
+  },
+  {
+   "split": [
+    16,
+    16,
+    16
+   ],
+   "rows": 8,
+   "factor": 1.0,
+   "groups": 4,
+   "share": 0.66,
+   "stage_ms": [
+    28.56,
+    28.56,
+    30.23
+   ],
+   "period_ms": 30.23,
+   "slowest": "stage2",
+   "rows_s": 174.7
+  },
+  {
+   "split": [
+    16,
+    16,
+    16
+   ],
+   "rows": 8,
+   "factor": 1.0,
+   "groups": 4,
+   "share": 0.7,
+   "stage_ms": [
+    28.56,
+    28.56,
+    30.23
+   ],
+   "period_ms": 30.23,
+   "slowest": "stage2",
+   "rows_s": 185.2
+  },
+  {
+   "split": [
+    16,
+    16,
+    16
+   ],
+   "rows": 8,
+   "factor": 1.3,
+   "groups": 4,
+   "share": 0.66,
+   "stage_ms": [
+    28.56,
+    28.56,
+    39.3
+   ],
+   "period_ms": 39.3,
+   "slowest": "stage2",
+   "rows_s": 134.3
+  },
+  {
+   "split": [
+    16,
+    16,
+    16
+   ],
+   "rows": 8,
+   "factor": 1.3,
+   "groups": 4,
+   "share": 0.7,
+   "stage_ms": [
+    28.56,
+    28.56,
+    39.3
+   ],
+   "period_ms": 39.3,
+   "slowest": "stage2",
+   "rows_s": 142.5
+  },
+  {
+   "split": [
+    16,
+    16,
+    16
+   ],
+   "rows": 8,
+   "factor": 1.5,
+   "groups": 4,
+   "share": 0.66,
+   "stage_ms": [
+    28.56,
+    28.56,
+    45.35
+   ],
+   "period_ms": 45.35,
+   "slowest": "stage2",
+   "rows_s": 116.4
+  },
+  {
+   "split": [
+    16,
+    16,
+    16
+   ],
+   "rows": 8,
+   "factor": 1.5,
+   "groups": 4,
+   "share": 0.7,
+   "stage_ms": [
+    28.56,
+    28.56,
+    45.35
+   ],
+   "period_ms": 45.35,
+   "slowest": "stage2",
+   "rows_s": 123.5
+  },
+  {
+   "split": [
+    16,
+    16,
+    16
+   ],
+   "rows": 8,
+   "factor": 1.8,
+   "groups": 4,
+   "share": 0.66,
+   "stage_ms": [
+    28.56,
+    28.56,
+    54.42
+   ],
+   "period_ms": 54.42,
+   "slowest": "stage2",
+   "rows_s": 97.0
+  },
+  {
+   "split": [
+    16,
+    16,
+    16
+   ],
+   "rows": 8,
+   "factor": 1.8,
+   "groups": 4,
+   "share": 0.7,
+   "stage_ms": [
+    28.56,
+    28.56,
+    54.42
+   ],
+   "period_ms": 54.42,
+   "slowest": "stage2",
+   "rows_s": 102.9
+  },
+  {
+   "split": [
+    16,
+    16,
+    16
+   ],
+   "rows": 11,
+   "factor": 1.0,
+   "groups": 3,
+   "share": 0.66,
+   "stage_ms": [
+    33.75,
+    33.75,
+    36.07
+   ],
+   "period_ms": 36.07,
+   "slowest": "stage2",
+   "rows_s": 201.3
+  },
+  {
+   "split": [
+    16,
+    16,
+    16
+   ],
+   "rows": 11,
+   "factor": 1.0,
+   "groups": 3,
+   "share": 0.7,
+   "stage_ms": [
+    33.75,
+    33.75,
+    36.07
+   ],
+   "period_ms": 36.07,
+   "slowest": "stage2",
+   "rows_s": 213.5
+  },
+  {
+   "split": [
+    16,
+    16,
+    16
+   ],
+   "rows": 11,
+   "factor": 1.3,
+   "groups": 3,
+   "share": 0.66,
+   "stage_ms": [
+    33.75,
+    33.75,
+    46.89
+   ],
+   "period_ms": 46.89,
+   "slowest": "stage2",
+   "rows_s": 154.8
+  },
+  {
+   "split": [
+    16,
+    16,
+    16
+   ],
+   "rows": 11,
+   "factor": 1.3,
+   "groups": 3,
+   "share": 0.7,
+   "stage_ms": [
+    33.75,
+    33.75,
+    46.89
+   ],
+   "period_ms": 46.89,
+   "slowest": "stage2",
+   "rows_s": 164.2
+  },
+  {
+   "split": [
+    16,
+    16,
+    16
+   ],
+   "rows": 11,
+   "factor": 1.5,
+   "groups": 3,
+   "share": 0.66,
+   "stage_ms": [
+    33.75,
+    33.75,
+    54.1
+   ],
+   "period_ms": 54.1,
+   "slowest": "stage2",
+   "rows_s": 134.2
+  },
+  {
+   "split": [
+    16,
+    16,
+    16
+   ],
+   "rows": 11,
+   "factor": 1.5,
+   "groups": 3,
+   "share": 0.7,
+   "stage_ms": [
+    33.75,
+    33.75,
+    54.1
+   ],
+   "period_ms": 54.1,
+   "slowest": "stage2",
+   "rows_s": 142.3
+  },
+  {
+   "split": [
+    16,
+    16,
+    16
+   ],
+   "rows": 11,
+   "factor": 1.8,
+   "groups": 3,
+   "share": 0.66,
+   "stage_ms": [
+    33.75,
+    33.75,
+    64.92
+   ],
+   "period_ms": 64.92,
+   "slowest": "stage2",
+   "rows_s": 111.8
+  },
+  {
+   "split": [
+    16,
+    16,
+    16
+   ],
+   "rows": 11,
+   "factor": 1.8,
+   "groups": 3,
+   "share": 0.7,
+   "stage_ms": [
+    33.75,
+    33.75,
+    64.92
+   ],
+   "period_ms": 64.92,
+   "slowest": "stage2",
+   "rows_s": 118.6
+  },
+  {
+   "split": [
+    16,
+    16,
+    16
+   ],
+   "rows": 12,
+   "factor": 1.0,
+   "groups": 3,
+   "share": 0.66,
+   "stage_ms": [
+    35.4,
+    35.4,
+    37.68
+   ],
+   "period_ms": 37.68,
+   "slowest": "stage2",
+   "rows_s": 210.2
+  },
+  {
+   "split": [
+    16,
+    16,
+    16
+   ],
+   "rows": 12,
+   "factor": 1.0,
+   "groups": 3,
+   "share": 0.7,
+   "stage_ms": [
+    35.4,
+    35.4,
+    37.68
+   ],
+   "period_ms": 37.68,
+   "slowest": "stage2",
+   "rows_s": 223.0
+  },
+  {
+   "split": [
+    16,
+    16,
+    16
+   ],
+   "rows": 12,
+   "factor": 1.3,
+   "groups": 3,
+   "share": 0.66,
+   "stage_ms": [
+    35.4,
+    35.4,
+    48.98
+   ],
+   "period_ms": 48.98,
+   "slowest": "stage2",
+   "rows_s": 161.7
+  },
+  {
+   "split": [
+    16,
+    16,
+    16
+   ],
+   "rows": 12,
+   "factor": 1.3,
+   "groups": 3,
+   "share": 0.7,
+   "stage_ms": [
+    35.4,
+    35.4,
+    48.98
+   ],
+   "period_ms": 48.98,
+   "slowest": "stage2",
+   "rows_s": 171.5
+  },
+  {
+   "split": [
+    16,
+    16,
+    16
+   ],
+   "rows": 12,
+   "factor": 1.5,
+   "groups": 3,
+   "share": 0.66,
+   "stage_ms": [
+    35.4,
+    35.4,
+    56.51
+   ],
+   "period_ms": 56.51,
+   "slowest": "stage2",
+   "rows_s": 140.1
+  },
+  {
+   "split": [
+    16,
+    16,
+    16
+   ],
+   "rows": 12,
+   "factor": 1.5,
+   "groups": 3,
+   "share": 0.7,
+   "stage_ms": [
+    35.4,
+    35.4,
+    56.51
+   ],
+   "period_ms": 56.51,
+   "slowest": "stage2",
+   "rows_s": 148.6
+  },
+  {
+   "split": [
+    16,
+    16,
+    16
+   ],
+   "rows": 12,
+   "factor": 1.8,
+   "groups": 3,
+   "share": 0.66,
+   "stage_ms": [
+    35.4,
+    35.4,
+    67.82
+   ],
+   "period_ms": 67.82,
+   "slowest": "stage2",
+   "rows_s": 116.8
+  },
+  {
+   "split": [
+    16,
+    16,
+    16
+   ],
+   "rows": 12,
+   "factor": 1.8,
+   "groups": 3,
+   "share": 0.7,
+   "stage_ms": [
+    35.4,
+    35.4,
+    67.82
+   ],
+   "period_ms": 67.82,
+   "slowest": "stage2",
+   "rows_s": 123.9
+  }
+ ],
+ "the_lead_decision_check": {
+  "at": "2026-11-19T09:42Z, after the reviewer's contention falsifier",
+  "the_lead_decision": "19+19+10 stays off the critical path up to 1.72-1.80, above the synthetic 1.5, so the RTX number does not decide the build; the gain range does.",
+  "the_corrected_breakeven": "1.63-1.71x at 19+19+10 (was 1.72-1.80 before the contention correction).",
+  "does_the_decision_hold": "YES. 1.5 is still below 1.63, so the decision is unchanged. The margin is 0.13x. CORRECTED 2026-11-19T09:44Z by the reviewer: 1.6 is still below the stated 1.63 lower break-even estimate; it narrows the margin to 0.03, it does NOT flip the answer. My earlier sentence said the answer flips at 1.6, which was wrong.",
+  "the_gain_range": {
+   "the_model_baseline_at_the_pool_fill": "222.2 rows/s at 12.67 rows against the measured 198.3 - the model is 12 % HIGH at its own calibration point, which is the honest error bar.",
+   "33_slots_11_rows": {
+    "rows_s": 274.5,
+    "ratio": 1.235
+   },
+   "36_slots_12_rows": {
+    "rows_s": 285.4,
+    "ratio": 1.284
+   },
+   "the_honest_statement": "THESE ARE MODEL SCENARIOS, NOT A VALIDATED GAIN INTERVAL. The +19/+24 % comes from a calibration the reviewer showed to be invalid (the 1.41 contention factor) and the +24/+28 % from one that is biased (12 % high at its own calibration point). An invalid old calibration and a new biased one do not establish empirical lower and upper bounds, so 'somewhere between' was wrong. The run is what produces a gain interval; until then there is none."
+  },
+  "the_group_assumption_is_now_validated": "the reviewer's a build-farm job proves model-free three-group traversal at 33/36 slots with 16-row capacity: 396/432 commits, two local owners, three-stage occupancy, all four fixture tests and ten negative controls pass. So G=3 at 33/36 slots is not a paper assumption any more. It is NOT VRAM fit, model output, RTX factor or Pi acceptance."
+ },
+ "the_breakeven_is_a_range_not_a_point": {
+  "at": "2026-11-19T09:46Z, after the lead set a day-2 stop bound at 1.63x",
+  "the_two_values": {
+   "per_stage_contention": "1.63-1.71x at 19+19+10 (1.7341 on stage 0, 1.8289 on stage 1 - what the script carries)",
+   "equal_contention": "1.72-1.80x (which cancels out of the ratio, and which the lead's decision used)"
+  },
+  "why_they_differ": "the whole difference is whether the two stages' contention factors are equal. They are not equal in the measurement (1.73 against 1.83), but that 5.5 % asymmetry is measured at ONE fill (12.67 rows) on ONE arm, with no second point to check it against.",
+  "the_honest_bound": "1.63 to 1.80, and a day-2 measurement should be read against the RANGE, not the 1.63 edge. At 1.70 the answer is 'over' under per-stage contention and 'under' under equal contention, and the records I hold cannot say which is right.",
+  "the_cheap_cure": "if the day-2 replay also reports the B70's stage-alone time at the SAME rows and fill, the contention asymmetry is measured rather than assumed and the bound collapses to a point. One extra arm on a run already booked, not a new run.",
+  "what_does_not_move": "the direction. 1.5 is below every value in the range, so the decision that the RTX number does not decide the build stands. It is the STOP BOUND at 1.63 that is tighter than the evidence supports.",
+  "the_accepted_stop_rule": {
+   "at": "2026-11-19T09:47Z, the lead's decision",
+   "the_rule": "the day-2 replay run carries BOTH arms: the RTX 6000 replay and the same range replayed on a B70 at the same rows, depth and fill. The stop reads against the 1.63-1.80 range: under 1.63 continue, over 1.80 stop, and between them the per-stage contention measured in that same run decides.",
+   "why_it_works": "the B70 replay of the same capture is the same loader on SYCL, so the contention asymmetry is measured at the same rows, depth and fill as the RTX arm rather than assumed from one fill on one arm. That is what collapses the range to a point.",
+   "what_it_costs": "one extra arm on a run already booked, not a new run."
+  }
+ },
+ "the_capture_seam_state": {
+  "at": "2026-11-19T10:45Z",
+  "the_commit": "83c120ae4947c5fe8f0e1be70ebeb9833eae7a44, tree ad0879bd2ca70773dec15223fcccd2e2987afe77",
+  "my_four_checks": {
+   "1_layer_boundary": "MET in source. verify.cpp:1307-1318 taps inside pre(l, grp) before the layer's reads, copying exactly Rt(tb) at HC*N, bo_ at N, inj2_ at HC - the same three pieces a stage-start handoff carries. The bitwise replay test is still owed.",
+   "2_prestate": "MET in source. generate.cpp:11177-11212 drains first (:11179), builds a range view at lo = n_layers - tail, and saves the image; the prefix length is the slot's OWN position (:11183 refuses past max_cells, :11202 records positions[bi]), so the window's own K/V positions are excluded because the window has not run yet.",
+   "3_lifetime": "MET in source. The tap copies into a verifier-owned buffer (:616-621) and the accessor refuses while b_running_ or fl_active_ (:519); generate.cpp:11214-11215 says the pool cannot launch another window while the taps and the reference result are copied and published.",
+   "4_shape": "MET in the API (fills 8/11/16, per row group, each row its own slot); a device run is what proves it."
+  },
+  "what_is_qualified": "CPU a build-farm job (39 codec checks, 912 range-view checks, five negative controls including removal of the pre-window freeze) and native a build-farm job (free and contrib-llvm build and link, seven host CTests a mode, the offline container printing the exact bundled tree).",
+  "what_is_NOT_qualified": "numerical device replay, the bitwise equality, Windows and NVIDIA device compilation, and lint (the launcher exited zero with every tool skipped, which is not clean lint evidence).",
+  "why_this_matters_to_the_table": "the third-stage table's card factor needs a real-weight tail measurement on the RTX 6000. This seam is the way to get it without the remote runner, and it is now source- and build-qualified but not device-qualified."
+ }
+}

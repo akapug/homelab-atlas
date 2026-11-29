@@ -1,0 +1,21 @@
+{
+ "schema_version": 1,
+ "written_at": "2026-11-19T02:52Z",
+ "what": "Whether the run-ledger recipe gate can describe a LoRA arm, for the qwen27 harness-adapter rerun fold.",
+ "the_answer": "IT CANNOT. tools/record_run.py and report.js have no LoRA or adapter concept.",
+ "the_evidence": {
+  "record_run_py": "0 lines containing 'lora' or 'adapter'",
+  "report_js": "1 'lora' hit, unrelated (a what-if string); 0 'adapter'",
+  "the_recipe_schema": "id, label, box, model, engine, heat, store, lowbit_share, rtr, ub, draft, banks_gib, threads, placement, numa, system, vram, files",
+  "the_files_entries": "{path, holds, access} with access in {loaded, mmap, on_file} - the values observed in the ledger"
+ },
+ "what_that_means": "A LoRA arm can be DESCRIBED as a file, but the gate will not know it is an adapter: it would be one more files entry with access 'loaded', and the prediction would treat it as bytes to load, not as a runtime scale. That is not wrong for a memory prediction and it is wrong for a throughput prediction, because the 22.5 tok/s is a RUNTIME cost (the adapter applied per token), not a load cost.",
+ "the_recommendation": "Mark the LoRA arm NOT APPLICABLE in the README, as the lead offered. Record the base and merged arms through the gate - they are plain model files and the gate describes them exactly - and put the pi/opencode arms in the README table with a line saying the gate has no runtime-adapter term. That is honest and needs no tool change.",
+ "a_correction_to_the_three_numbers": {
+  "what_the_lead_named": "base 25.8, per-request LoRA 22.5, merged 25.7",
+  "what_the_readme_has": "base 25.8 (25.7-25.9), pi 22.5 (22.4-22.5), opencode 22.5 (22.4-22.5), merged 25.7 (25.7-25.8)",
+  "the_correction": "They are FOUR arms, not three. opencode is a fourth at the same 22.5 as pi, so three ledger rows would be missing one.",
+  "the_source": "b70-rig/bench/results/qwen27-harness-adapters-rerun-2026-11-19/README.md lines 146-149, decode_ab.py, a 4,795-token prompt then 256 tokens, 3 requests an arm, server counters"
+ },
+ "a_blocker_for_the_fold": "record_run.py is not in the homelab tree - it lives only in .fab-artifacts job dirs (a build-farm job/atlas-out/tools/record_run.py and a build-farm job/atlas-out/tools/record_run.py). The fold needs the atlas-out copy or a path to it."
+}

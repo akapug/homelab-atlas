@@ -151,4 +151,21 @@ t('a borrowed kernel rate states a faster side: every borrowed byte at the faste
   assert.ok(!m.error.why.some(x => /borrowed rate/.test(x)));
 });
 
+t('Bonsai 2 ternary: our B70 PTQ1_0 kernel is MEASURED, the Turing PQ2_0 term fits its point, PTQ1_0 borrows it as an ESTIMATE', () => {
+  assert.ok(Math.abs(row('cuda-turing-bonsai-pq20-prism').err_after) < 0.005);
+  assert.strictEqual(row('cuda-turing-bonsai-pq20-prism-d16k').use, 'holdout');
+  assert.strictEqual(row('sycl-bonsai-ptq10-ours-b').use, 'holdout');
+  const wm = term('turing_ternary_ms_per_gweight').v;
+  assert.ok(wm > 0.5 && wm < 1.2, 'ternary ms per G weights ' + wm);   // ~23.6 ms a step, ~22.8 of it on 26.9 G weights
+  const s = spec(T => ({ PTQ1_0: Object.values(T).reduce((a, b) => a + b, 0) * 1.75 / 4.6 }), 8192), q = s.quants[0];
+  q.output_types = { PTQ1_0: q.output_bytes };
+  const d = FM.predictDense(data, s, 'droopy', q, {}), du = FM.predictDense(data, s, 'droopy', q, { uncal: true });
+  assert.ok(d.error.why.some(x => /no measured kernel rate: PTQ1_0 \(borrowed rate\) on droopy rtx6000/.test(x)), d.error.why.join(' | '));
+  assert.ok(d.terms.some(x => /ms per G weights of turing_ternary_ms_per_gweight/.test(x.term) && x.tag === 'ESTIMATE'));
+  assert.ok(d.decode[0].tps < du.decode[0].tps * 0.8, d.decode[0].tps + ' vs line ' + du.decode[0].tps);
+  const o = FM.predictDense(data, s, 'odie', q, {});
+  assert.ok(!o.error.why.some(x => /PTQ1_0/.test(x)), o.error.why.join(' | '));   // measured on the B70: no widening, no borrowed side
+  assert.ok(o.terms.some(x => /PTQ1_0 kernel rate \/ line/.test(x.term) && x.tag === 'MEASURED'));
+});
+
 console.log(n + ' tests passed');

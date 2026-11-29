@@ -1,0 +1,78 @@
+{
+ "schema_version": 1,
+ "written_at": "2026-11-19T01:26Z",
+ "what": "Arm S sized from the bench before any device run, and the finding that its largest lever is nearly worthless at these row counts.",
+ "the_four_levers_sized_from_the_32_row_rollup_b70_column": [
+  {
+   "lever": "grouped wide types (experts EP 4 -> 8 on the 17 of 25 stage-0 layers that are type 18)",
+   "kernel": "routed experts",
+   "ms": 26.51,
+   "share_of_stage": 40,
+   "note": "the largest, and see the EP finding below"
+  },
+  {
+   "lever": "expert once",
+   "kernel": "routed experts",
+   "ms": 26.51,
+   "share_of_stage": 40,
+   "note": "same kernel, a different mechanism"
+  },
+  {
+   "lever": "dense extra (QSA K and V off native MMVQ)",
+   "kernel": "qsa k + qsa v",
+   "ms": 1.74,
+   "share_of_stage": 2.6
+  },
+  {
+   "lever": "mmvf wide (router and indexer)",
+   "kernel": "router gemv + router top-10 + qsa idx k_proj + qsa idx q_proj + qsa idx norm+rope",
+   "ms": 3.93,
+   "share_of_stage": 5.9,
+   "note": "the reviewer's guard: kWideMaxRows=16, so this does NOT give a one-pass 32-row traversal; the real ceiling is below 3.93 ms"
+  }
+ ],
+ "the_ep_finding": {
+  "what": "The EP multiplier is sum of ceil(entries_an_expert / EP). Simulated the routing (256 experts, top-10, random, 500 trials) to get the entries an expert.",
+  "entries_an_expert": {
+   "8_rows": 1.15,
+   "16_rows": 1.32,
+   "32_rows": 1.74
+  },
+  "distinct_experts": {
+   "8_rows": 70,
+   "16_rows": 121,
+   "32_rows": 184
+  },
+  "the_consequence": "At 1.15-1.74 entries an expert, ceil(c/4) and ceil(c/8) are BOTH 1 for almost every expert. EP 4 -> 8 changes the reload count by 0-1 %: 121 reloads at EP4 against 121 at EP8 on 16 rows, 186 against 185 on 32.",
+  "why_it_matters": "The 26.51 ms routed-experts kernel is NOT 4x-reloading its weights. It reads 184 distinct experts once each, 8,813 MB, 16.2 ms at 545 GB/s - so it is 1.6x over its floor for a reason that is not the EP multiplier, and arm S's lever 1 would not move it.",
+  "what_would_move_it": "Fewer distinct experts (correlated routing, which needs --dump-routing) or a cheaper read of each (the format question, slice C).",
+  "label": "SYNTHETIC - random routing assumed. Not settled for this workload; the routing dump decides."
+ },
+ "recommendation": "Arm S carries levers 3 and 4 as the safe bundle; lever 1 should be dropped or re-scoped, because the simulation says the EP multiplier is not what makes the expert kernel expensive. This is a source-and-arithmetic conclusion, no device run needed.",
+ "the_limit_stated": "The simulation assumes RANDOM routing. Real agent text is correlated, which would LOWER the distinct count and RAISE the entries an expert - so on real traffic the EP lever could be worth more than this says. That is exactly why --dump-routing matters: it turns this from a random-routing bound into a measurement.",
+ "the_concentration_question_answered_from_records": {
+  "at": "2026-11-19T01:28Z, window 14 arm a, 8,330 windows with prompt rows",
+  "the_question": "The lead: real agent text may concentrate picks (prompt rows of one conversation in one window), which would raise the entries an expert and make the EP lever worth more.",
+  "the_answer": "IT DOES NOT CONCENTRATE on this workload. Prompt rows a window: mean 16.2, median 17, max 26. Distinct requests a window: mean 3.7, median 3, max 12. So 4.4 prompt rows a request.",
+  "the_distribution": {
+   "1_request": 1832,
+   "2": 1478,
+   "3": 1192,
+   "4": 1076,
+   "5": 912,
+   "6": 778,
+   "7": 312,
+   "8": 280
+  },
+  "what_it_means": "Only 22 % of prompt-carrying windows hold a single conversation, and the median holds 3. A window's prompt rows come from 3-4 different conversations, which SPREADS the picks over more experts, not fewer. So the random-routing simulation is the right model here and the EP lever stays at 0-1 %.",
+  "what_the_dump_would_still_settle": "The records give the number of REQUESTS a window, not the number of EXPERTS their rows route to. Two different conversations can still route to overlapping experts if the text is similar, and only the dump shows that. So the dump is still the right next step, but it tests a narrower question than 'does one conversation fill a window' - and the answer to that one is already no.",
+  "the_caveat": "This is window 14's agent script. A different workload with longer prompts and fewer concurrent agents could concentrate, and the 4.4 rows a request would rise. The finding is 'not concentrated on this workload', not 'never concentrated'.",
+  "WITHDRAWN": {
+   "at": "2026-11-19T01:30Z, by the reviewer's correction",
+   "why": "Request identity is not expert identity. Three requests with 4.4 prompt rows each could ALL route to the same ten experts - if the conversations share a system prompt and similar code, which is what this workload is - or to almost-disjoint sets. The request count cannot tell those apart, and 22 % single-request windows is not absence of concentration either.",
+   "the_multiplicity_point": "If every row picks the same ten experts, each expert's multiplicity equals the physical row count (16 or 32), so ceil(c/4) and ceil(c/8) differ a lot - 4 against 2 at 16 rows, 8 against 4 at 32. That is precisely the case where the EP lever is worth a lot, and it is the case the simulation cannot see.",
+   "the_correct_statement": "Under RANDOM routing the EP lever is worth 0-1 %. Under full concentration it is worth up to 2x on the expert read. The workload is somewhere between, and only the routing dump says where. The lead's condition stands unchanged.",
+   "what_is_kept": "The request-count statistics themselves (16.2 prompt rows over 3.7 requests a window, 22 % single-request) are a fact about the workload. They are just not evidence about expert overlap."
+  }
+ }
+}

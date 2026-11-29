@@ -1,0 +1,177 @@
+{
+ "_doc": "An import map for `predict.py import RESULTS_DIR --map THIS`: each metric binds a number of a hand PREDICTION file (a JSON pointer, or a stated value with the literal that must stand at the pointer) to one measured number of the same results directory (a JSON pointer into a file, or a stated value with a literal the file must hold). The score is always retrospective.",
+ "format": "rm-hand-import-v1",
+ "run_id": "qfn-coder-rowprofile-1117",
+ "results_dir": "qfn-coder-rowprofile-2026-11-17",
+ "prediction": "PREDICTION.json",
+ "metrics": [
+  {
+   "id": "P1@8",
+   "what": "stage 0 decode-only window ms at 8 rows, short context",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/predictions/0/point/0"
+   },
+   "band": {
+    "pointer": "/predictions/0/band/0"
+   },
+   "measured": {
+    "file": "out/rowprof.json",
+    "pointer": "/summary/np/0/by_rows/8/device_ms"
+   }
+  },
+  {
+   "id": "P1@16",
+   "what": "stage 0 decode-only window ms at 16 rows, short context",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/predictions/0/point/1"
+   },
+   "band": {
+    "pointer": "/predictions/0/band/1"
+   },
+   "measured": {
+    "file": "out/rowprof.json",
+    "pointer": "/summary/np/0/by_rows/16/device_ms"
+   }
+  },
+  {
+   "id": "P1@24",
+   "what": "stage 0 decode-only window ms at 24 rows, short context",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/predictions/0/point/2"
+   },
+   "band": {
+    "pointer": "/predictions/0/band/2"
+   },
+   "measured": {
+    "file": "out/rowprof.json",
+    "pointer": "/summary/np/0/by_rows/24/device_ms"
+   }
+  },
+  {
+   "id": "P1@32",
+   "what": "stage 0 decode-only window ms at 32 rows, short context",
+   "unit": "ms",
+   "predicted": {
+    "pointer": "/predictions/0/point/3"
+   },
+   "band": {
+    "pointer": "/predictions/0/band/3"
+   },
+   "measured": {
+    "file": "out/rowprof.json",
+    "pointer": "/summary/np/0/by_rows/32/device_ms"
+   }
+  },
+  {
+   "id": "P2",
+   "what": "stage 0 ms an added row, short context, 8 -> 32 rows",
+   "unit": "ms/row",
+   "predicted": {
+    "pointer": "/predictions/1/point"
+   },
+   "band": {
+    "pointer": "/predictions/1/band"
+   },
+   "measured": {
+    "file": "out/rowprof.json",
+    "pointer": "/summary/np/0/fit/b"
+   }
+  },
+  {
+   "id": "P3",
+   "what": "stage 0 ms an added row at ~40k context (measured 8 -> 16 rows only)",
+   "unit": "ms/row",
+   "predicted": {
+    "pointer": "/predictions/2/point"
+   },
+   "band": {
+    "pointer": "/predictions/2/band"
+   },
+   "measured": {
+    "file": "README.md",
+    "literal": "the 8 -> 16-row slope is 1.80 ms",
+    "value": 1.8
+   }
+  },
+  {
+   "id": "P4-experts",
+   "what": "routed experts, stage 0 ms an added row",
+   "unit": "ms/row",
+   "predicted": {
+    "pointer": "/predictions/3/shares_ms_per_row/routed experts"
+   },
+   "measured": {
+    "file": "out/rowprof.json",
+    "pointer": "/deltas/abl1/0/removed_fit/b"
+   }
+  },
+  {
+   "id": "P4-hc",
+   "what": "hyper-connection reads, stage 0 ms an added row",
+   "unit": "ms/row",
+   "predicted": {
+    "pointer": "/predictions/3/shares_ms_per_row/hc reads"
+   },
+   "measured": {
+    "file": "out/rowprof.json",
+    "pointer": "/deltas/abl8/0/removed_fit/b"
+   }
+  },
+  {
+   "id": "P4-gdn",
+   "what": "GDN recurrence, stage 0 ms an added row",
+   "unit": "ms/row",
+   "predicted": {
+    "pointer": "/predictions/3/shares_ms_per_row/GDN recurrence"
+   },
+   "measured": {
+    "file": "README.md",
+    "literal": "| 1.89 | 7.63 | **0.239** |",
+    "value": 0.239
+   }
+  },
+  {
+   "id": "P4-kv-append",
+   "what": "QSA K/V append, stage 0 ms an added row",
+   "unit": "ms/row",
+   "predicted": {
+    "pointer": "/predictions/3/shares_ms_per_row/QSA kv~1idx append"
+   },
+   "measured": {
+    "file": "README.md",
+    "literal": "| 0.95 | 4.23 | **0.137** |",
+    "value": 0.137
+   }
+  }
+ ],
+ "unscored": [
+  {
+   "id": "P4-order",
+   "why": "a ranking of op classes, not a number",
+   "hand_verdict": "partly: 2 of 3 named, hc reads 7x too high"
+  },
+  {
+   "id": "P5",
+   "why": "which classes grow with depth",
+   "hand_verdict": "right"
+  },
+  {
+   "id": "P6",
+   "why": "graph nodes within 10 % from 8 to 32 rows",
+   "hand_verdict": "wrong: +41 %, the falsifier hit"
+  },
+  {
+   "id": "P7",
+   "why": "host minus device under 1.5 ms",
+   "hand_verdict": "right for decode-only windows"
+  },
+  {
+   "id": "P8",
+   "why": "dense products: bytes flat, time 1.5-2.5x",
+   "hand_verdict": "right"
+  }
+ ]
+}

@@ -1,0 +1,121 @@
+{
+ "_doc": "An import map for `predict.py import RESULTS_DIR --map THIS` (see r8-kv-ring-2026-11-17.json). The hand forecast was committed before the first GPU step; the score is retrospective by the tool's rule.",
+ "format": "rm-hand-import-v1",
+ "run_id": "memorilla-screen-1117",
+ "results_dir": "memorilla-screen-2026-11-17",
+ "prediction": "PREDICTION.json",
+ "metrics": [
+  {
+   "id": "P1",
+   "what": "FactKG, released stage3 module, the repo's choice scoring, 200 seeded test rows: accuracy",
+   "unit": "%",
+   "predicted": {
+    "pointer": "/predictions/0/value"
+   },
+   "band": {
+    "pointer": "/predictions/0/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/factkg/memory_accuracy"
+   }
+  },
+  {
+   "id": "P2",
+   "what": "FactKG, same 200 rows: memory-token accuracy minus full-context accuracy",
+   "unit": "points",
+   "predicted": {
+    "pointer": "/predictions/1/value"
+   },
+   "band": {
+    "pointer": "/predictions/1/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/factkg/memory_minus_full_context"
+   }
+  },
+  {
+   "id": "P3",
+   "what": "own documents, 390-passage store, exact-fact: top-5 retrieval accuracy minus memory-token accuracy",
+   "unit": "points",
+   "predicted": {
+    "pointer": "/predictions/2/value"
+   },
+   "band": {
+    "pointer": "/predictions/2/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/ours/fact_rag5_L_minus_mem_stage3_L"
+   }
+  },
+  {
+   "id": "P4",
+   "what": "own documents, 390-passage store, exact-fact: memory-token accuracy",
+   "unit": "%",
+   "predicted": {
+    "pointer": "/predictions/3/value"
+   },
+   "band": {
+    "pointer": "/predictions/3/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/ours/fact_mem_stage3_L"
+   }
+  },
+  {
+   "id": "P5",
+   "what": "own documents, 390-passage store, gist: top-5 retrieval accuracy minus memory-token accuracy",
+   "unit": "points",
+   "predicted": {
+    "pointer": "/predictions/4/value"
+   },
+   "band": {
+    "pointer": "/predictions/4/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/ours/gist_rag5_L_minus_mem_stage3_L"
+   }
+  },
+  {
+   "id": "P6",
+   "what": "own documents, exact-fact: memory-token accuracy minus closed-book accuracy",
+   "unit": "points",
+   "predicted": {
+    "pointer": "/predictions/5/value"
+   },
+   "band": {
+    "pointer": "/predictions/5/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/ours/fact_mem_stage3_L_minus_closed"
+   }
+  },
+  {
+   "id": "P7",
+   "what": "latency, 32 new tokens, one request at a time: full context cold wall seconds over memory-token wall seconds (measured at 46 passages, 17.5k tokens; forecast named 64)",
+   "unit": "x",
+   "predicted": {
+    "pointer": "/predictions/6/value"
+   },
+   "band": {
+    "pointer": "/predictions/6/band"
+   },
+   "measured": {
+    "file": "out/analysis.json",
+    "pointer": "/latency/full_cold_over_memory_S"
+   }
+  }
+ ],
+ "unscored": [
+  {
+   "id": "P8",
+   "what": "latency: full context with the prompt prefix already cached over memory-token wall seconds",
+   "why": "not measurable on this card: vLLM 0.9.1 prefix caching fails on its first request below compute capability 8.0 (Triton kernel compile error, out/latency-v1.json)"
+  }
+ ]
+}

@@ -1,0 +1,135 @@
+{
+ "about": "Frozen 2026-11-18T23:25:48Z before the merged files exist and with 4 of 60 rerun trials done: the Qwen3.8-27B harness-adapter rerun. Three attempts a task under pi 1.5.2 on droopy's Quadro RTX 6000 (UD-IQ4_XS, 32,768 f16 KV, llama.cpp b12521, makers' sampler, thinking off) for base and the opencode adapter, and the pi adapter merged into the BF16 base and quantised with Unsloth's own per-tensor UD recipe and imatrix (no per-request LoRA). Prior: predictions-qwen27-harness-adapters-1118.json (one attempt a task).",
+ "model": "Qwen3.8-27B (dense hybrid: 48 gated-delta-net + 16 full-attention layers)",
+ "lane_forecast": {
+  "droopy_iq4xs_decode_tps_base": {
+   "v": 25,
+   "band": [
+    23,
+    27
+   ],
+   "why": "measured 25.0 pooled in the 11-18 opencode table on the same server"
+  },
+  "droopy_per_request_lora_decode_cost_pct": {
+   "v": -10,
+   "band": [
+    -14,
+    -6
+   ],
+   "why": "11-18: oc 22.6 against base 25.0 on droopy"
+  },
+  "droopy_merged_iq4xs_decode_vs_base_pct": {
+   "v": 0,
+   "band": [
+    -4,
+    4
+   ],
+   "why": "same tensor types and sizes as UD-IQ4_XS; the merge changes values only"
+  },
+  "oc_vs_base_tool_call_ratio": {
+   "v": 0.55,
+   "band": [
+    0.4,
+    0.65
+   ]
+  },
+  "oc_vs_base_generated_token_ratio": {
+   "v": 0.38,
+   "band": [
+    0.25,
+    0.5
+   ]
+  },
+  "oc_minus_base_passes_per_30": {
+   "v": 0,
+   "band": [
+    -3,
+    3
+   ]
+  },
+  "merged_pi_fewer_calls_tasks_of_10": {
+   "v": 5,
+   "band": [
+    3,
+    6
+   ]
+  }
+ },
+ "measured_rows": [
+  {
+   "box": "droopy Quadro RTX 6000",
+   "quant": "UD-IQ4_XS",
+   "ctx": 32768,
+   "kv": "f16",
+   "np": 1,
+   "arm": "base (adapters loaded, scale 0)",
+   "decode_tps_agent_median": 26.1,
+   "decode_tps_fixed": 25.8,
+   "forecast": "droopy_iq4xs_decode_tps_base 25 [23,27]",
+   "grade": "hit",
+   "source": "lab notes summary-a*.json, decode-adapters.jsonl"
+  },
+  {
+   "box": "droopy Quadro RTX 6000",
+   "quant": "UD-IQ4_XS",
+   "arm": "runtime LoRA cost (pi/oc vs base)",
+   "decode_cost_pct_agent": -11.9,
+   "decode_cost_pct_fixed": -12.8,
+   "forecast": "droopy_per_request_lora_decode_cost_pct -10 [-14,-6]",
+   "grade": "hit",
+   "source": "lab notes decode-adapters.jsonl"
+  },
+  {
+   "box": "droopy Quadro RTX 6000",
+   "quant": "pi merged, UD-IQ4_XS recipe",
+   "arm": "merged (no adapter)",
+   "decode_tps_fixed": 25.7,
+   "decode_vs_base_pct": -0.2,
+   "forecast": "droopy_merged_iq4xs_decode_vs_base_pct 0 [-4,4]",
+   "grade": "hit",
+   "source": "lab notes decode-merged.jsonl"
+  },
+  {
+   "arm": "oc vs base under pi, 6 tasks x 3 attempts",
+   "calls_ratio": 0.84,
+   "calls_ratio_ci90": [
+    0.69,
+    1.14
+   ],
+   "forecast": "oc_vs_base_tool_call_ratio 0.55 [0.40,0.65]",
+   "grade": "miss",
+   "note": "short half of the 11-18 task set only; the cut sits in the long tasks",
+   "source": "lab notes tables-step1.json"
+  },
+  {
+   "arm": "oc vs base under pi, 6 tasks x 3 attempts",
+   "tokens_ratio": 0.74,
+   "tokens_ratio_ci90": [
+    0.58,
+    0.96
+   ],
+   "forecast": "oc_vs_base_generated_token_ratio 0.38 [0.25,0.50]",
+   "grade": "miss",
+   "source": "lab notes tables-step1.json"
+  },
+  {
+   "arm": "oc vs base under pi, 6 tasks x 3 attempts",
+   "passes": "15 vs 15 of 18",
+   "forecast": "oc_minus_base_passes_per_30 0 [-3,3]",
+   "grade": "hit",
+   "source": "lab notes tables-step1.json"
+  },
+  {
+   "arm": "merged pi vs base under pi",
+   "fewer_calls_tasks": "4 of 6",
+   "calls_ratio_5x3": 0.94,
+   "calls_ratio_ci90": [
+    0.76,
+    1.22
+   ],
+   "forecast": "merged_pi_fewer_calls_tasks_of_10 5 [3,6]",
+   "grade": "hit (6 tasks, not 10)",
+   "source": "lab notes tables-merged.json"
+  }
+ ]
+}

@@ -1,0 +1,6 @@
+(APIServer pid=1) INFO 11-16 11:47:09 [startup.py:96] non-default args: {'model': '/m/model', 'max_model_len': 131072, 'gpu_memory_utilization': 0.5, 'cpu_offload_gb': 8.0, 'enforce_eager': True}
+(EngineCore pid=331) INFO 11-16 11:47:45 [core.py:139] Initializing a V1 LLM engine (v0.33.0) with config: model='/m/model', enforce_eager=True, compilation_config={'mode': <CompilationMode.NONE: 0>, 'cudagraph_mode': <CUDAGraphMode.NONE: 0>}
+(EngineCore pid=331) INFO 11-16 11:48:12 [model_runner.py:428] Model loading took 10.24 GiB memory and 25.162442 seconds
+(EngineCore pid=331) INFO 11-16 11:51:10 [kv_cache_utils.py:1147] GPU KV cache size: 52,646 tokens, Maximum concurrency for 131,072 tokens per request: 0.40x
+(EngineCore pid=331) INFO 11-16 11:51:15 [gpu_worker.py:1066] Free memory on device (23.17/23.55 GiB) on startup. Desired GPU memory utilization is (0.5, 11.78 GiB). Actual usage is 10.51 GiB for consumed memory (weights + non-torch), 1.19 GiB for peak activation, and 0.00 GiB for CUDAGraph memory.
+(APIServer pid=1) WARNING 11-16 11:51:17 [model.py:1907] Default vLLM sampling parameters have been overridden by /gencfg: `{'temperature': 0.6, 'top_k': 20, 'top_p': 0.95}`.
