@@ -173,6 +173,21 @@
                 "a CPU expert path with fewer barriers (the odie XeStrata CPU lane) on lassie",
                 "NUMA-local expert sharding by thread group"
               ]
+            },
+            {
+              "id": "glm-maya-prefetch-3090ti-1130",
+              "parents": [],
+              "short": "GLM-5.3-Flash Maya-XS on Maya 1.1.70 on snoopy's RTX 3090 Ti + CPU lane: the engine's next-layer expert prefetch (MAYA_GLM_PREFETCH_N=1 AT=fetch BLOCKS=4 RANK=2) on vs off, one agent, 2 x 10 min",
+              "best": "MEASURED 11-30: on/off 0.955x client decode paired by request (engine stat medians 0.96x: 29.33 -> 28.17 tok/s); VRAM hit +4.82 points (64.46 -> 69.28 %), CPU-lane ms a token 15.22 -> 11.41, RAM fetches a token 57.3 -> 62.25; forecast 1.03 [0.95, 1.10], 3 of 3 in band; the reopen bar (>= 1.08) not met",
+              "limit": "nine requests an arm, host CPU shared with fleet work, greedy texts part between arms (placement changes the arithmetic)",
+              "state": "dead",
+              "untried": [],
+              "next": "none: the prefetch moves hits to VRAM but the copies cost what they save on this card",
+              "date": "2026-11-30",
+              "box": "snoopy",
+              "recipe": "Recipe Maker ledger rows snoopy-glm-mayaxs-3090ti-maya1170-prefetch-off-1130, snoopy-glm-mayaxs-3090ti-maya1170-prefetch-on-1130; scored row hw-glm53-maya-prefetch-1130",
+              "src": "b70-rig/bench/results/lcb-hard40-all-local-2026-11-30/README.md",
+              "variant": "glm53-maya-xs"
             }
           ],
           "untested": [
@@ -1478,6 +1493,26 @@
               "reopen_when": "an upstream vLLM hybrid allocator that stores GDN state once a request (not per block), or a QFN-class MoE checkpoint in EXL3 with a FusedMoE method in exl3xpu",
               "recipe": "Recipe Maker ledger rows odie-q27-exl3-4bpw-b70-trellis-{c1, c16-2k, c1-30k, c16-30k, c32-2k, c16-2k-s32}-1124 (engine vllm)",
               "src": "lab notes"
+            },
+            {
+              "id": "q27-lcb-hard40-3090ti-1130",
+              "parents": [
+                "q27-cuda"
+              ],
+              "short": "Qwen3.8-27B int4 AutoRound on snoopy's RTX 3090 Ti, vLLM 0.34.0 MTP 5, the maker's thinking sampler, LiveCodeBench hard 40 one at a time",
+              "best": "MEASURED 11-30: 11/40 at 30104 tokens mean; 32 of 40 cut at the 31,232 cap (31 graded on their thinking); 3/40 when cut at 16K; 57.7 tok/s decode median (MTP 2.73 tokens a step at temperature 1); 5.9 h for the set",
+              "limit": "the card's KV holds 38K tokens: the maker's 32K-81K output budget does not fit, so the row measures the window; host CPU shared after 04:46Z",
+              "state": "open",
+              "untried": [
+                "a card with KV for 81K output (B70 pair or RTX 6000)",
+                "thinking off or a lower effort"
+              ],
+              "next": "no routing change: Bonsai 2.5 and Inkling pass more in a quarter of the wall",
+              "date": "2026-11-30",
+              "box": "snoopy",
+              "recipe": "Recipe Maker ledger row snoopy-q27-int4ar-3090ti-vllm-mtp5-lcb40-xhigh-1130",
+              "src": "b70-rig/bench/results/lcb-hard40-all-local-2026-11-30/README.md",
+              "variant": "q27-as-served"
             }
           ],
           "links": [
@@ -1921,6 +1956,33 @@
               "src": "b70-rig/bench/results/sycl-launch-bound-2026-11-15/README.md",
               "date": "2026-11-15",
               "variant": "orn122-iq3xxs"
+            },
+            {
+              "id": "orn122-ib-rpc-split-1129",
+              "parents": [
+                "orn122-rtx6000"
+              ],
+              "short": "Ornith-1.5-122B Q4_K_M split over the IB triangle without odie: droopy RTX 6000 + RAM experts vs + lassie GTX 1080 Ti as a llama.cpp RPC device over RoCE link A (5 blocks whole), mainline b11175",
+              "best": "MEASURED 11-29: pp512 90.1 -> 105.7 tok/s (1.17x); decode flat: tg128 12.25 -> 13.96 (round-matched 0.91 / 1.48, noisy), batched S_TG 14.63 / 23.42 / 31.22 -> 14.70 / 24.12 / 26.41 at 1 / 4 / 8 sequences. An mmap load (page cache on droopy's PMem node) decoded 5.47; -lm none 14.6. Forecast 2 of 5 (absolute rates out low).",
+              "limit": "VRAM off odie is 51 GB (RTX 6000 + 1080 Ti + MI25), below any 100B-class MoE at >= 3 bpw plus KV, so droopy DRAM expert reads set decode; the serial layer split adds the remote stage and a TCP hop to every token, cancelling the saved reads",
+              "state": "parked",
+              "untried": [
+                "ik_llama.cpp row-split layout (27.2 tok/s alone, 10-20) with the 1080 Ti RPC stage",
+                "the MI25 as a Vulkan rpc-server (51 GB total VRAM: IQ3_XXS nearly all on cards)",
+                "RDMA RPC (b70-rig/multibox patch 0001) instead of TCP"
+              ],
+              "next": "measure the review side first: frontier minutes per kept Inkling draft vs GLM-5.3-Flash drafts on droopy A0; a B build pays only if that ratio is 3-6x",
+              "date": "2026-11-29",
+              "box": "droopy",
+              "recipe": "lab notes (llama-bench -p 512 -n 128 -r 2 -lm none, llama-batched-bench -npl 1,4,8; a1 --rpc <ib-peer>:50052 -ts 5/44)",
+              "src": "b70-rig/bench/results/ib-bigmodel-split-2026-11-29/README.md",
+              "variant": "orn122-q4km",
+              "parked": {
+                "by": "an agent IB-uses builder",
+                "when": "2026-11-29",
+                "src": "b70-rig/bench/results/ib-bigmodel-split-2026-11-29/README.md",
+                "resume": "a measured review-minutes ratio >= 3x for a bigger drafter, or ik row-split + 1080 Ti RPC >= 1.15x alone"
+              }
             }
           ],
           "links": [
@@ -1982,6 +2044,27 @@
               "src": "b70-rig/bench/results/bonsai-25-27b-b70-2026-11-25/README.md",
               "variant": "bonsai25-ptq1_0-mtp",
               "cite": "scored in data/predictions-ledger.jsonl hw-bonsai-25-27b-b70-1125@bonsai-25-27b-b70-2026-11-25; run rows odie-bonsai25-ptq10mtp-1xb70-*-1125"
+            },
+            {
+              "id": "bonsai25-lcb-hard40-3090ti-1130",
+              "parents": [
+                "bonsai25-b70-mtp2-1125"
+              ],
+              "short": "Ternary Bonsai 2.5 27B PTQ1_0-mtp on snoopy's RTX 3090 Ti, PrismML llama.cpp MTP 2, reasoning budget 12,288 + close message, LiveCodeBench hard 40 one at a time",
+              "best": "MEASURED 11-30: 18/40, the best row on the table (vs Inkling base-low vLLM 14: +10 [-10, 30]; vs Qwen3.8-27B +17.5 [5, 32.5], p 0.04); 12981 tokens mean, 37 forced closes, 1 cut; 144.7 tok/s; 61 min",
+              "limit": "n 40 and one run: the forecast said 8; read it as at least Inkling-level until LCB 104 says more",
+              "state": "open",
+              "untried": [
+                "LCB 104",
+                "the hard coding bag with one pi agent",
+                "without the thinking budget"
+              ],
+              "next": "LCB 104 and the hard bag",
+              "date": "2026-11-30",
+              "box": "snoopy",
+              "recipe": "Recipe Maker ledger row snoopy-bonsai25-ptq10mtp-3090ti-prism-mtp2-lcb40-xhigh-1130",
+              "src": "b70-rig/bench/results/lcb-hard40-all-local-2026-11-30/README.md",
+              "variant": "bonsai25-ptq1_0-mtp"
             }
           ],
           "links": [
@@ -3171,15 +3254,317 @@
               "state": "open",
               "untried": [
                 "a 2-hour 4-card cert",
-                "a per-turn 4,096-token tool-output cap in pi-local (derived ~+90 on the vLLM cards)",
                 "droopy at 8 x 36,864 to stop the over-context refusals"
               ],
-              "next": "a 2-hour 4-card cert at 16:16:5:8 (the household assistant paused), or build the pi-local tool_result cap and rerun",
+              "next": "a 2-hour 4-card cert at 16:16:5:8 (the household assistant paused), or build the pi-local tool_result cap and rerun; the tool-result cap is measured on 2xB70 (ink-toolresult-cap-1129: 1.10x accepted/h), so a 4-card arm with it on",
               "date": "2026-11-29",
               "box": "odie",
               "recipe": "run_4card.sh a1 16 16 5 8 under systemd-run -p OOMPolicy=continue -p MemoryMax=32G (odie step-6 units left up; snoopy ../inkling-3card-graft-2026-11-29/serve_snoopy.sh K=7; droopy serve_droopy.sh window); ledger row odie-snoopy-droopy-inkling2mini-luceloop-graft-4card-vllm-llamacpp-16-16-5-8-20m-1129",
               "src": "b70-rig/bench/results/inkling-4card-graft-2026-11-29/README.md",
               "variant": "inkling2-mini-nvfp4-l2023"
+            },
+            {
+              "id": "ink-toolresult-cap-1129",
+              "parents": [
+                "ink-ib-prefill-offload-derive-1129",
+                "ink-luceloop-graft-2xb70-1129"
+              ],
+              "short": "pi-local tool-result cap (recipe tool_result_max_tokens 4,096: head + tail + one hint line naming the cut lines and a sed / read command for the saved whole) vs off on odie 2xB70 (step-6 units, LuceLoop graft), 12 coding-bag v1 agents a card, one gateway a card, 2 x 20-min crossover",
+              "best": "MEASURED 11-29: cap / off within-run mean accepted/h 1.1 (r1 1.037, r2 1.163), server tok/s 1.123 (1.115, 1.132), uncached prompt a request 0.729, per accepted attempt 0.789, decode tokens an attempt 1.036; pooled a card 945.7 vs 862.3 accepted/h, 329.35 vs 293.11 tok/s; 315 of 3069 tool results cut (10.3 %), 25.1 % of cuts read back (mostly a sed subrange or a grep); compactions 0 vs 11; uncensored pass 99.84 vs 99.64 %; 0 xe faults. Forecast 9 of 9 in band.",
+              "limit": "20-minute arms at 12 agents a card: the two runs' accepted/h ratios spread 1.04-1.16; each card still decode-bound; the cap counts tokens as characters / 2.5",
+              "state": "kept",
+              "untried": [
+                "the cap on the 4-card pool at 16:16:5:8",
+                "a 2,048 or 8,192 cap",
+                "a 2-hour cert with the cap on"
+              ],
+              "next": "turn the cap on in the pool recipe and rerun the 4-card arm (derived ~+10 % accepted/h on the vLLM cards)",
+              "date": "2026-11-29",
+              "box": "odie",
+              "recipe": "run_cap.sh r1 4096 0 and r2 0 4096 under systemd-run -p OOMPolicy=continue -p MemoryMax=32G (step-6 units left up); ledger rows odie-inkling2mini-luceloop-graft-2xb70-vllm-dflash2-12-12-toolcap-4096-2x20m-1129, odie-inkling2mini-luceloop-graft-2xb70-vllm-dflash2-12-12-toolcap-off-2x20m-1129",
+              "src": "b70-rig/bench/results/inkling-toolresult-cap-2026-11-29/README.md",
+              "variant": "inkling2-mini-nvfp4-l2023"
+            },
+            {
+              "id": "ink-local-reviewer-1129",
+              "parents": [
+                "ink-fix-drafts-2-1129"
+              ],
+              "short": "local careful reviewer behind the Inkling drafters (owner's video lever: Bonsai 2.5 27B slower but caught what Inkling missed): one fixed review prompt (diff + Python handler + spec/judge field) over 10 drafts with recorded frontier defects + 7 clean controls, 2 samples, snoopy RTX 3090 Ti one server at a time; Bonsai 2.5 PTQ1_0-mtp (PrismML CUDA, MTP 2, thinking cap 12,288) vs Inkling 2 Mini at effort low and high",
+              "best": "MEASURED 11-29: Bonsai 2.5 5.5/10 drafts caught, 9 of 18 defects a sample, 6.5/7 false alarms, 1.39 min a review (163 tok/s decode, ~1,650 prefill); Inkling 2 Mini reviewing 6/10 at effort low (0.23 min) and 7/10 at high (0.76 min, 5 of 34 unanswered at 16,384 thinking tokens); Bonsai names no defect an Inkling arm misses; real misses found: chat.redact's second no-match site, hook's unreadable-cwd answer. Forecast 7 of 13 in band.",
+              "limit": "the verdict carries no signal (every arm FIX/REJECT on 5-7 of 7 clean controls; Bonsai ADOPT 1 of 34); the edge-input class (integers past i64, raw DEL, scrub regexes) was named by no reviewer in 12 reviews a draft; hand grades by one frontier reader, unblinded; 10 + 7 items",
+              "state": "dead",
+              "untried": [
+                "the checklist cross-checker (an agent that runs one case per Edge-inputs class) as the reviewer arm on this set",
+                "Bonsai at a 4,096 thinking budget",
+                "a prompt that asks for ADOPT unless a concrete failing input is named"
+              ],
+              "next": "review by execution: port_draft's checklist cross-checker over this known-answer set (DERIVED recall 8 [6, 10] of 10, false alarms 1.5 [0, 3] of 7, 10 [4, 25] min a draft), then one frontier read of an Inkling-high finding list",
+              "date": "2026-11-29",
+              "box": "snoopy",
+              "recipe": "serve_bonsai.sh start (PrismML prism-b12232 CUDA 13.3, MTP 2, f16 K/V, 1 x 65,536, --reasoning-budget 12288) then serve_inkling.sh start (3-card graft server at 49,152 x 2); run_reviews.py --samples 2 per arm; grade.py over grades.json; ledger row snoopy-bonsai25-ptq10mtp-3090ti-prism-cuda-mtp2-local-reviewer-1129",
+              "src": "b70-rig/bench/results/local-reviewer-bonsai-2026-11-29/README.md",
+              "variant": "inkling2-mini-nvfp4-l2023"
+            },
+            {
+              "id": "ink-local-crosscheck-reviewer-1129",
+              "parents": [
+                "ink-local-reviewer-1129"
+              ],
+              "short": "review by execution: the pool's checklist cross-checker (an Inkling agent that writes and runs one parity case per Edge-inputs class, Python the oracle) as the reviewer of 10 Inkling drafts with recorded frontier defects + 7 clean controls, k=2, on the odie 2xB70 step-6 pool (site-fx2), 18 checkers a card",
+              "best": "MEASURED 11-30: 4/10 drafts caught (B4 B5 B6 B7 B8, the edge-input class no reader named), 0 of the semantic five; 4.5/7 false alarms raw but 1/7 once measured-real divergences are removed (6 of 9 control DIVERGES carry a failing case on landed Rust: i64 ints as 1e+30, lone surrogates, casefold/strip, chat.redact wording); 13.2 min a draft; OR the Inkling-high read 8.5/10. Forecast 8 of 8 bands in.",
+              "limit": "a run case cannot name a setup mismatch, a hard-coded field, a masked test, an unaddressed judge field or scope beyond the op; hand grades by one frontier reader, unblinded; 10 + 7 items, 2 samples",
+              "state": "open",
+              "untried": [
+                "the paired loop on live drafts: Inkling-high read + cross-check, frontier reads the union",
+                "the cross-check brief told the judge's differing field (B3, B1)",
+                "a re-run of each DIVERGES case by the frontier before reading"
+              ],
+              "next": "the paired review loop on the next fix-draft batch: draft -> Inkling-high read (0.76 min) + checklist cross-check (13 min) -> frontier reads the union, DIVERGES cases rerun first (DERIVED: 8.5 of 10 caught at about 1 false alarm a batch of 7 clean)",
+              "date": "2026-11-30",
+              "box": "odie",
+              "recipe": "run.sh 1 / run.sh 0 (port_draft.py crosscheck --k 2, one user unit an item) against the step-6 pair on site-fx2; grade.py over grades.json; ledger row odie-inkling2mini-luceloop-graft-2xb70-vllm-dflash2-crosscheck-reviewer-1129",
+              "src": "b70-rig/bench/results/local-crosscheck-reviewer-2026-11-29/README.md",
+              "variant": "inkling2-mini-nvfp4-l2023"
+            },
+            {
+              "id": "ink-xc-fix-drafts-shadow-1130",
+              "parents": [
+                "ink-local-crosscheck-reviewer-1129"
+              ],
+              "short": "the cross-checker's 7 measured edge divergences as fix-draft cards for the pool on snoopy's 3090 Ti (graft), a shadow run beside a frontier builder who fixed and landed the same seven",
+              "best": "MEASURED 11-30: 3/6 green on their own tooth (relevance 15 min, sensorgate 29, redact 42), 4/6 on the frontier corrected tooth; landable without a rewrite 1/6 (redact, 3 fixes); the big-int pair green by local hacks beside fleetd-core json; frontier all seven in 26 min via 3 shared cures. Forecast 5 of 7.",
+              "limit": "one agent an op, one card, 45-min cap; reviewer-fix counts by one frontier reader; chat.transport and meld.agreement timed out (meld lost 25 min to a gate bug)",
+              "state": "open",
+              "untried": [
+                "a card that names the shared layer (fleetd-core json) for a class seen in several ops",
+                "cross-check the xc tooth itself before a card uses it (stopclean fixture)",
+                "reachability asked as its own question with the caller list in the card"
+              ],
+              "next": "the next fix-draft batch groups ops by class and points each class at its shared layer; the agent may edit it",
+              "date": "2026-11-30",
+              "box": "snoopy",
+              "recipe": "run.sh (port_draft.py launch --n 1 an op, one user unit each) against serve_snoopy.sh via the hub gateway",
+              "src": "b70-rig/bench/results/inkling-xc-fixes-2026-11-30/README.md",
+              "variant": "inkling2-mini-nvfp4-l2023"
+            },
+            {
+              "id": "ink-b70-decode-headroom-1129",
+              "parents": [
+                "ink-toolresult-cap-1129",
+                "ink-luceloop-graft-2xb70-1129"
+              ],
+              "short": "B70 decode headroom on the pool engine (vLLM XPU + vllm-inkling2-xpu, LuceLoop graft, DFlash 2 k=7, 16 coding-bag agents a card): per-step XPU timing + torch profiler on one card, then the fx overlay (host-side prefill seq_len + counting-sort MoE routes) in a 2-card paired smoke, cards swapped",
+              "best": "MEASURED 11-29: decode step 107 ms (graph) at 66 % of its 70 ms byte floor, routed-expert NVFP4 GEMM at the floor (49.2 ms for 27.5 GB = 559 GB/s), attention 25 ms (~30 % of its K/V floor, Triton at 16 requests); mixed prefill+verify steps 48 % of steps, 74.5 % of the time, 338 ms (eager) with 75 host syncs (48 = one .item() a layer visit in the FP8 prefill path). fx (bit-identical): paired 2 x 20 min swapped, 307.9 vs 290.7 tok/s steady a card (1.059x), 960.8 vs 865.6 accepted attempts/h (1.110x), useful tasks/h equal (166.6 vs 165.1), pass equal, mixed 298 vs 328 ms, 0 preemptions / xe faults. After fx a mixed step is 91 % device-busy; FULL_AND_PIECEWISE graphs gain nothing (312 vs 298-302 ms). Forecasts 6 of 7 (profile) and 5 of 6 (fx; tok/s ratio out low).",
+              "limit": "mixed steps are now device-bound: the w4a16 MoE GEMM at ~800 rows (125 of 279 ms, byte floor 51) and attention (prefill 69.5 ms a mixed step; decode 25 ms a step, single-request ESIMD unused at 16 requests)",
+              "state": "open",
+              "untried": [
+                "a 64-row M-block policy for the NVFP4 grouped GEMM at 48-128 rows an expert (derived ~+9 % tok/s a card)",
+                "multi-request ESIMD PagedXmx decode attention (derived ~+8 % tok/s)",
+                "a fused FP8-reading prefill attention kernel",
+                "fx in the 2-hour 4-card cert"
+              ],
+              "next": "the MoE GEMM on prefill-carrying steps: a 64-row M-block policy in the cookbook nvfp4_xe2 extension, bit-compared at every row count served, then a paired smoke; carry fx into the pool stack (step-6 serve.sh OVERLAY=site-fx) first",
+              "date": "2026-11-29",
+              "box": "odie",
+              "recipe": "run_prof.sh p1/p2 (profile), run_pair.sh A 0 1 / B 1 0 (paired smoke, PROF_AT=); ledger rows odie-inkling2mini-luceloop-graft-2xb70-vllm-dflash2-16-16-decodehr-ctrl-2x20m-1129, odie-inkling2mini-luceloop-graft-2xb70-vllm-dflash2-16-16-decodehr-fx-2x20m-1129",
+              "src": "b70-rig/bench/results/b70-decode-headroom-2026-11-29/README.md",
+              "variant": "inkling2-mini-nvfp4-l2023"
+            },
+            {
+              "id": "ink-b70-mixed-step-kernels-1129",
+              "parents": [
+                "ink-b70-decode-headroom-1129"
+              ],
+              "short": "B70 mixed-step kernels on the pool engine (vLLM XPU + vllm-inkling2-xpu, LuceLoop graft, DFlash 2 k=7, 16 coding-bag agents a card): the NVFP4 grouped GEMM's work-group shape swept and ablated on one card; multi-request ESIMD XMX decode attention (fx2) in a 2-card paired smoke against fx, cards swapped",
+              "best": "MEASURED 11-29: 14 NVFP4 work-group shapes, all bit-identical: none beats the dispatch's m_16 / m_32 by more than 4 % at 128-1,024 rows (700 rows: m_32 2.06 ms a layer visit vs a 1.06 byte floor); ablation at 700 rows: no B scale multiply 1.58 ms (-24 %), no DPAS either 1.29 (loads at 82 % of the copy rate). Multi-request ESIMD decode attention at 16 requests: full 2.48 vs Triton 4.98 ms, sliding 0.194 vs 0.360, rel_l2 0.0025, bit-identical at one request. fx2 paired 2 x 20 min swapped: decode step 99.2 vs 109.2 ms, 971.2 vs 922.1 accepted attempts/h a card (1.053x; 1.078 / 1.029), useful tasks/h 1.083x, tok/s steady 300.0 vs 303.0 (0.990x: the freed time went to 5.6 % more mixed steps), pass equal, 0 preemptions",
+              "limit": "the NVFP4 mainloop is ALU-bound on the per-16 E4M3 scale multiply of every B element once per 32-row M tile (~0.5 ms of a 2.06 ms visit at 700 rows); the closed loop turns step gains into turnover (accepted/h), not tok/s",
+              "state": "open",
+              "untried": [
+                "scale in the accumulator in the NVFP4 mainloop (two DPAS a k-tile into a temporary, acc += tmp x scale; upstream vllm-xpu-kernels #568 did it for block-FP8; derived ~+6 % accepted/h a card, needs a logit check)",
+                "fx2 as the pool default (OVERLAY=site-fx2 in the step-6 units)",
+                "a fused FP8-reading prefill attention kernel (69.5 ms of a 279 ms mixed step)"
+              ],
+              "next": "scale in the accumulator in the cookbook nvfp4_xe2 extension: build, KL/top-1 against the current extension at the pool's prompts, microbench at 128-1,024 rows, then the paired smoke on fx2",
+              "date": "2026-11-29",
+              "box": "odie",
+              "recipe": "kern/bench_gemm.py + kern/bench_attn.py (run_micro.sh 1), run_pair.sh A 0 1 / B2 1 0 (paired smoke, PROF_AT=); ledger rows odie-inkling2mini-luceloop-graft-2xb70-vllm-dflash2-16-16-mixedk-ctrl-2x20m-1129, odie-inkling2mini-luceloop-graft-2xb70-vllm-dflash2-16-16-mixedk-fx2-2x20m-1129",
+              "src": "b70-rig/bench/results/b70-mixed-step-kernels-2026-11-29/README.md",
+              "variant": "inkling2-mini-nvfp4-l2023"
+            },
+            {
+              "id": "ink-b70-nvfp4-scale-acc-1130",
+              "parents": [
+                "ink-b70-mixed-step-kernels-1129"
+              ],
+              "short": "B70 NVFP4 scale modes on the pool engine (vLLM XPU + vllm-inkling2-xpu, LuceLoop graft, DFlash 2 k=7, 16 coding-bag agents a card): scale in the accumulator vs a bit-identical fold of the e2m1 reorder's exponent fix into the scale multiply, ISA-counted on CPU, microbenched on one card, the winner (fx3) in a 2-card paired smoke against fx2, cards swapped; the mixed step's prefill attention arms (Triton tiles, FP8-direct, vllm-xpu-kernels FA2 on the FP8 paged prefix)",
+              "best": "MEASURED 11-30: FOLD (one bf16 mul a B element instead of two) 0.907x the m_32 visit at 700 rows (1.955 vs 2.155 ms), 0.893x at 1,024, no gain at m_16 / 128 rows (1.017x), bit-identical to the installed extension at every row count (layers 20/1/12); scale in the accumulator 1.087x at 700 rows (m_32 loop 297 vs 213 instructions: a DPAS step is one 16-wide scale group). fx3 paired 2 x 20 min swapped vs fx2: mixed step 283.2 vs 294.1 ms (0.963x), decode equal (99.4 vs 99.2), tok/s steady 1.047x (321.3 vs 307.0 a card), accepted attempts/h 1.023x (1,009.8 vs 987.5; 1.042 / 1.003), useful tasks/h 0.991x, pass equal, 0 preemptions, no xe fault ALSO MEASURED 11-30 (site-fx4, stacked on site-rb, 24 agents/card): vec4 native-exp2 SwiGLU 0.304x (-10.05 ms / 48 visits, rel_l2 2.25e-5) and 1-kernel SLM moe_route_sort 0.69-0.84x with exact parity (-144 launches a step); together 0.953x mixed step, 0.979x decode step, 1.046x tok/s steady, 1.015x accepted/h. Pool default is now site-fx4.",
+              "limit": "with FOLD the NVFP4 mixed-step visit is ~1.9x its byte floor; the rest is the e2m1 conversion (shl/asr/and/movs), the one bf16 mul and the 32-row tile's DPAS; prefill attention has no cheap port: the Triton tail's default tile is the best of 9, FP8-direct loads run 2.9-5x slower, FA2 on the FP8 paged prefix 0.95x the pool's copy + oneDNN (its kernel 1.28x slower than oneDNN's compute)",
+              "state": "open",
+              "untried": [
+                "fx3 as the pool default (OVERLAY=/models/work/b70-nvfp4-scale-acc-1130/site-fx3 in the step-6 units; bit-identical)",
+                "e2m1 -> bf16 by a 16-entry LUT gather with the scale folded in (one op an element, no shl/asr/and): needs a per-(column, group) table; derive the instruction count first",
+                "a rel-bias prefill tail kernel in ESIMD/XMX or cutlass (the Triton tail runs ~0.5 ms a call at ~15 TFLOPS)",
+                "FA2 for the prefix only once its FP8 paged kernel matches oneDNN's compute (2.4 of 8.8 ms at 40k is the copy it would remove)"
+              ],
+              "next": "promote fx3 (bit-identical, +4.7 % tok/s, +2.3 % accepted/h); then the e2m1 conversion itself (ISA count of a LUT path) or the rel-bias prefill tail kernel",
+              "date": "2026-11-30",
+              "box": "odie",
+              "recipe": "kern/build.sh (CPU, IGC shader dump) + kern/isa_count.py; run_micro.sh 1 (bench_gemm.py modes / installed / fold, cmp_builds.py, bench_prefill.py); run_pair.sh A 0 1 / B 1 0 via sequence.sh; kern/bench_prefix.py; ledger rows odie-inkling2mini-luceloop-graft-2xb70-vllm-dflash2-16-16-scaleacc-ctrl-2x20m-1130, odie-inkling2mini-luceloop-graft-2xb70-vllm-dflash2-16-16-scaleacc-fx3-2x20m-1130",
+              "src": "b70-rig/bench/results/b70-nvfp4-scale-acc-2026-11-30/README.md",
+              "variant": "inkling2-mini-nvfp4-l2023"
+            },
+            {
+              "id": "ink-b70-relbias-prefill-attn-1130",
+              "parents": [
+                "ink-b70-nvfp4-scale-acc-1130"
+              ],
+              "short": "B70 relative-bias prefill attention written as an ESIMD XMX kernel on the FP8 paged cache (pool engine vLLM XPU + vllm-inkling2-xpu, LuceLoop graft, DFlash 2 k=7, the 11-30 pool default: 24 a card, kvlocked CPU tier): v1 (one thread a tile), a work-group form with the K/V dequant shared through SLM, microbenched against the pool's copy + Triton with an fp32 reference, the winner in a 2-card paired smoke against the pool default, cards swapped, with a teacher-forced logit check and a retiling floor",
+              "best": "MEASURED 11-30: shipped kernel (12 threads = 3 heads x 4 16-row tiles, SLM-shared e4m3 dequant, early bias loads) 0.317 ms sliding / 0.41 ms full tail at 680 rows vs the pool's 0.53-0.66 / 0.62-0.80 (one launch vs a multi-launch copy path), out rel_l2 vs fp32 2.0e-4 vs the pool's 1.6-2.3e-3; logits cand vs ctrl top-1 97.80 % / KL 0.0073 = the control retiled (BLOCK_N 32) 97.83 % / 0.0073. Paired 2 x 20 min, 24 agents a card: mixed step 281.9 vs 310.7 ms (0.907x), tok/s steady 1.048x (307.2 vs 293.2 a card), accepted attempts/h 1.060x (1,206.1 vs 1,137.5), useful tasks/h equal, pass equal, decode equal, 0 preemptions, no xe fault; the gain is all in mixed steps with 2+ prefill requests (436.6 / 427.3 -> 285.3 / 284.7 ms: the control ran Triton straight on FP8 there), single-request mixed steps equal (~284 ms)",
+              "limit": "the kernel is ~27 TFLOPS, latency-bound per thread (one QK, softmax, PV in series a 16-key chunk); single-request mixed steps did not move although the kernel saves ~0.2 ms a layer call there (unmeasured why; the reading that fits is the host's submission floor in eager mixed steps, odie CPU shared with fleet work); the full layer in one ESIMD launch is 0.62-0.99x copy + oneDNN prefix",
+              "state": "open",
+              "untried": [
+                "site-rb as the pool overlay (OVERLAY=/models/work/inkling-step6-1128/kvlock/site-kvlock:/models/work/b70-relbias-prefill-1130/site-rb)",
+                "a profile of one single-request mixed step on site-rb: host-submission floor or kernel",
+                "two key chunks in flight a thread / 32-row tiles; the bias-free prefix in the same kernel once it passes oneDNN"
+              ],
+              "next": "promote site-rb (+6 % accepted/h, +4.8 % tok/s, logits within the retiling floor), then profile a single-request mixed step",
+              "date": "2026-11-30",
+              "box": "odie",
+              "recipe": "kern/build_esimd.sh (CPU, IGC dump, 0 GRF spill) + kern/isa_diff.sh; run_micro.sh 1 (bench_relbias.py per build, plugin_check.py, decode parity); sequence.sh (run_pair.sh A 0 1 / B 1 0 with logit_check.py gen); run_floor.sh F-tile32 1; ledger rows odie-inkling2mini-luceloop-graft-2xb70-vllm-dflash2-24-24-relbias-ctrl-2x20m-1130, odie-inkling2mini-luceloop-graft-2xb70-vllm-dflash2-24-24-relbias-cand-2x20m-1130",
+              "src": "b70-rig/bench/results/b70-relbias-prefill-attn-2026-11-30/README.md",
+              "variant": "inkling2-mini-nvfp4-l2023"
+            },
+            {
+              "id": "ink-ib-kv-tier-a1-1129",
+              "parents": [
+                "ink-fix-drafts-2-1129",
+                "ink-ib-prefill-offload-derive-1129"
+              ],
+              "short": "vLLM native CPU KV offload tier (20 GiB in odie RAM) on a B70 at 24 real-depth judge-fix agents a card, DFlash 2 on, vs the same card shape without it; plus a 50K-context restore replay and the tier spilled to droopy RAM over NFS/RDMA (RoCE)",
+              "best": "MEASURED 11-29 A1 (20 min, pass 2's 24 ops a card): tier 8 green vs none 3 (2.67x), 132 vs 42.6 gen tok/s, GPU+tier hit 0.947 vs 0.611 (tier 0.308 of queries, 135 GiB loaded), TTFT p50/p90 1.73/5.9 vs 1.78/129 s, waiting 0.69 vs 8.5; 1.14x pass 2's 12-wide card (7). A2a: a ~50K context back in 0.48 s TTFT vs 19.4 s cold (40x, 18.0 KiB a token). The RoCE rung's I/O through vLLM's fs-tier code: 5.0-5.1 GB/s read, 3.5-3.6 write (0.19 s a 47K context). Forecasts A1 9/12, A2 3/3 measured.",
+              "limit": "at 24 a card the tier card ran 14.6 gen tok/s a running request vs ~23-37 at 12 without a tier (cause unpriced: tier copies a step or width contention); TieringOffloadingSpec (CPU primary + fs secondary on droopy RAM) faulted b70-0's copy engine (xe CAT error class=bcs, engine reset) on its first request",
+              "state": "open",
+              "untried": [
+                "A3: the tier at 12 a card vs none (frozen, homelab 181b8d785d)",
+                "the pool's step-6 units with --kv-offloading-size 20 at 24 a card on the drain",
+                "cure the TieringOffloadingSpec XPU fault, then 32 a card at 131K windows spilling to droopy/lassie RAM over RoCE"
+              ],
+              "next": "run A3 to price the tier's decode cost; if free, put the tier in the step-6 units and the drain at 24 a card",
+              "date": "2026-11-29",
+              "box": "odie",
+              "recipe": "lab notes (step-6 shape MAX_SEQS 24; c0 --kv-offloading-size 20 --kv-offloading-backend native), run_a2.sh + a2_replay.py, fs_tier_io.py",
+              "src": "b70-rig/bench/results/ib-kv-tier-2026-11-29/README.md",
+              "variant": "inkling2-mini-nvfp4-l2023"
+            },
+            {
+              "id": "ink-ib-kv-tier-2-1129",
+              "parents": [
+                "ink-ib-kv-tier-a1-1129"
+              ],
+              "short": "IB KV tier part 2: the CPU tier's decode cost (A3), the TieringOffloadingSpec XPU fault's cause and cure (no-model repro), and 32 agents a B70 at 131K windows on an 8 GiB CPU primary + droopy fs tier over NFS/RDMA (W32c) beside A1's 24-wide CPU-tier card",
+              "best": "MEASURED 11-29/30. A3 (12 a card, 20 min): tier 5 green vs none 4; equal-batch decode steps within ~3 % (34.4 vs 33.9 ms at 1 request, 98.3 vs 102 at 8) and no more engine time between steps (4.9 vs 8.0 ms): the CPU tier costs no decode. Fault: forced compaction alone reproduced A2b's bcs CAT error on an unpinned L0 host registration; mlock + vm.compact_unevictable_allowed=0 (site-kvlock): 0 faults in 4 arms under 27-30 compactions each, copy sync max 9-21 ms vs up to 18 s unlocked. W32c: b70-1 24 agents with the 20 GiB CPU tier (kvlocked, site-fx2) 14 green by 20 min (A1 8), 154 gen tok/s; b70-0 32 at 131K on the droopy tier 5 green by 20 min, 79.6 tok/s, waiting mean 11.2, TTFT p90 97 s. Forecasts A3 5/6, repro 5/7, W32 4/7.",
+              "limit": "the droopy fs tier's existence lookups run on one thread, a stat a chunk over NFS: 54 s mean async lookup delay, the card idle (timed steps 56 % of wall vs 99 %) with ~30 requests waiting; vLLM's fs tier evicts nothing (32 GB in 20 min at 32 agents); ops.swap_blocks_batch on XPU blocks the engine thread for the copy",
+              "state": "open",
+              "untried": [
+                "W32 again with KV_FS_TIER_PRIVATE=1 (site-kvlock: lookups from the keys this engine stored; CPU-tested)",
+                "the pool's step-6 units at 24 a card with --kv-offloading-size 20 + KV_REGION_MLOCK=1 (W32c's b70-1 shape, 14 green / 20 min)",
+                "copies off the engine thread (async L0 copies)"
+              ],
+              "next": "rerun W32 with KV_FS_TIER_PRIVATE=1; put the kvlocked 20 GiB tier at 24 a card into the pool",
+              "date": "2026-11-30",
+              "box": "odie",
+              "recipe": "lab notes (A3, W32c), run_repro.sh + region_fault_repro.py, site-kvlock/, fs_tier_evict.py",
+              "src": "b70-rig/bench/results/ib-kv-tier-2-2026-11-29/README.md",
+              "variant": "inkling2-mini-nvfp4-l2023"
+            },
+            {
+              "id": "ink-ib-kv-tier-3-1130",
+              "parents": [
+                "ink-ib-kv-tier-2-1129"
+              ],
+              "short": "IB KV tier part 3: the kvlocked 20 GiB CPU tier at 24 a card as odie's step-6 pool default, and 32 agents at 131K on droopy's fs tier with in-memory lookups (W32p) beside it",
+              "best": "MEASURED 11-30. Pool default since 04:01Z (restore_step6.sh: 24 a card, --kv-offloading-size=20, KV_REGION_MLOCK=1, site-kvlock:site-fx3, memlock in ExecStart, sysctl.d, stale /dev/shm regions reaped). W32p: KV_FS_TIER_PRIVATE=1 cures the stall (b70-0 engine busy 0.97 of the wall vs 0.56, waiting 0.37 vs 11.2, TTFT p90 2.2 vs 97 s, 145 vs 80 tok/s, lookups 0.59 vs 53.5 s behind) but 32 at 131K on droopy's tier lost to 24 on the CPU tier: 5 vs 10 green by 20 min (10 vs 15 by 40). Forecast 7/8.",
+              "limit": "with the tier cured the 32-wide card's agents wait outside the server: 8 fab-check slots a card (146 vs 90 s a check) and the 128K recipe's ~1.4x tokens a green; the async lookup still costs 1-2 scheduler steps; odie CPU shared with fleet work after 04:46Z; one card an arm, no swap",
+              "state": "open",
+              "untried": [
+                "32 at 131K with 12-16 fab-check slots a card",
+                "synchronous private lookups (answer in lookup())",
+                "copies off the engine thread (async L0 copies)",
+                "lassie's RAM as the tier (not run: the frozen rule said droopy lost, and the wall is not memory)"
+              ],
+              "next": "raise the check-slot cap for wide cards, then rerun 32 at 131K",
+              "date": "2026-11-30",
+              "box": "odie",
+              "recipe": "lab notes + restore_step6.sh, ../ib-kv-tier-2-2026-11-29/run_arm.sh, site-kvlock/",
+              "src": "b70-rig/bench/results/ib-kv-tier-3-2026-11-30/README.md",
+              "variant": "inkling2-mini-nvfp4-l2023"
+            },
+            {
+              "id": "ink-pool-check-latency-1130",
+              "parents": [
+                "ink-ib-kv-tier-3-1130"
+              ],
+              "short": "Pool check latency: the judge check's wall broken down and cut (the round's Python half kept per warm slot, 9 fab checks a card), then W32p's 32-at-131K vs 24 rerun (W32k)",
+              "best": "MEASURED 11-30. A W32p check: slot wait 146 s, then the fab job 97 s (pre-accept 14, queue 20, run 63: cargo build 22, judge round ~57 of which the Python half 27-31 s reads no card's Rust). Kept reference: the round halves on a hit (lassie 28 vs 57 s, snoopy 8 vs 18, odie 14 vs 35); 58 of 58 reruns grade and fingerprint identical (50 W32p snapshots kept vs full, 8 W32k hits full vs kept). 9 a card = the fab steward's 18 warm targets. W32k itself is CONTAMINATED: lassie's reboot hold (07:09-07:25Z) and fab's failed input ship to it after boot (to 07:36Z) took fab queue from 20 to 200 s, so 0 vs 1 green by 20 min, 77 vs 78 tok/s. Forecast 2/12 in band.",
+              "limit": "the pool-level answer (does 32 at 131K win once checks are fast) is unmeasured: the run's check wall was fab's lassie outage; ref hit share 0.69 because each of 18 warm targets misses once and lassie's tmpfs targets were lost at its reboot; snoopy carried LiveCodeBench",
+              "state": "open",
+              "untried": [
+                "W32k again on a quiet fab (lassie up, snoopy idle)",
+                "fab: input_want mkdirs hot/input (a rebooted tmpfs node refuses inputs until fab recreates it)",
+                "fab: pin fallback honours FAB_EXCLUDE_HOSTS"
+              ],
+              "next": "rerun W32k when odie's queue clears and lassie + snoopy are quiet",
+              "date": "2026-11-30",
+              "box": "odie",
+              "recipe": "lab notes, ../inkling-fix-drafts-pass2-2026-11-29/judge-input/judge_op.py, ../inkling-drain-parity-2026-11-29/drain.py",
+              "src": "b70-rig/bench/results/pool-check-latency-2026-11-30/README.md",
+              "variant": "inkling2-mini-nvfp4-l2023"
+            },
+            {
+              "id": "ink-betelgeuse-oracle-derive-1130",
+              "parents": [
+                "ink-gsq-1080ti-1127",
+                "ink-maya-3090ti-1126"
+              ],
+              "short": "Betelgeuse v0.8.0 (Strata-derived Inkling 2 Mini engine, RTX 3060 12 GB): outer-layer experts streamed from a mapped pinned arena by SM copy kernels, plus an 8.94 MiB INT8 AVX-VNNI CPU routing oracle that prefetches during the loop core's passes and the unembed; derived against our cards, no device run",
+              "best": "DERIVED 11-30 at source: maker's oracle off/on 43.99/48.42 tok/s (release) and 45.15/50.31 (report), exposed PCIe 3.63 -> 1.91 ms/token in replay, sealed recall Coda 72.3 % / Prelude 64.4 %, bit-exact output. The gain rides Inkling's resident 3-pass loop core (7-10.5 ms of idle link) and few latency-exposed misses. Ours: lassie 1080 Ti port forecast oracle off 29 [24, 36], on 36 [29, 44] vs llama.cpp GSQ IQ3_XXS 33.7; DS4.1 Maya +5 % [-5, +20]; GLM Maya +3 % [-5, +10]; Inkling 2 Small / odie GLM CPU lane ~0 / <= +10 %; RTX 6000 0 (fits); B70 pool 0 for batched decode (>= 99 % of experts touched a step), cold-expert streaming for KV -5 to -25 %.",
+              "limit": "needs a long idle-link window (a resident loop core) and few misses a token; our offload models have neither, the B70 pool batches, the RTX 6000 holds the whole model; the oracle needs AVX-VNNI (snoopy only) and the engine sm_86 (sm_75 rebuild; sm_61 CUDA 12.x + wmma guards)",
+              "state": "untested",
+              "untried": [
+                "sm_61 build with CUDA 12.x on lassie, ink2ref parity, 5 short prompts oracle off/on (< 24 tok/s closes the port; oracle < +8 % closes the oracle on PCIe 3.0)",
+                "GLM Maya-XS on snoopy with MAYA_GLM_PREFETCH_N=1 PREFETCH_AT=fetch PREFETCH_BLOCKS=4 PREFETCH_RANK=2 vs off (zero build; >= +8 % reopens a learned predictor)",
+                "DS4.1 route-trace replay with perfect L+1 knowledge at 25 GB/s and 0.8 ms a layer (an upper bound under +10 % closes it)"
+              ],
+              "next": "no live change; the lassie port only if a 1080 Ti Inkling stand-by at the maker's checkpoint is wanted; lift in-flight slot pinning, predictor eviction bonus and closed-loop stall replay into our own expert caches",
+              "date": "2026-11-30",
+              "box": "lassie",
+              "recipe": "none: derived, not run (Betelgeuse-AI/Betelgeuse v0.8.0 639afd9cc0; forecast.json frozen)",
+              "src": "b70-rig/bench/results/betelgeuse-derive-2026-11-30/README.md",
+              "variant": "inkling2-mini-nvfp4-l2023"
+            },
+            {
+              "id": "ink-lcb-hard40-all-local-1130",
+              "parents": [
+                "ink-single-agent-hard-3090ti-1127",
+                "ink-luceloop-3090ti-1128",
+                "ink-maya-dspark-agent-3090ti-1126"
+              ],
+              "short": "one LiveCodeBench hard-40 table for every local model on snoopy's RTX 3090 Ti (same 40 problems, same client, one pooled grader): adds Qwen3.8-27B (vLLM MTP 5), Ternary Bonsai 2.5 27B (PrismML llama.cpp MTP 2) and Inkling 2 Mini GSQ-RCO IQ3_S on alesha-pro's maya-ik2 v1.1.84 + DSpark beside the Inkling, LuceLoop, Inkblot and Ornith rows",
+              "best": "MEASURED 11-30: Bonsai 2.5 18/40 (best row; 12981 tokens, 144.7 tok/s, 61 min), LuceLoop 17, maya-ik2 IQ3_S + DSpark 15/40 at 170 tok/s (48 min; the fastest Inkling decode), Inkling base-low vLLM 14, Qwen3.8-27B 11/40 at a 31,232 cap (3/40 cut at 16K; 5.9 h), Ornith 5. maya-ik2 v1.1.84 bench: 140.4 / 135.2 / 129.1 tok/s plain, 218.3 / 213.6 / 202.7 with DSpark at 2K / 16K / 32K (maker claims 125 / 184-190). Forecasts: main 9 of 16 in band, maya 9 of 11.",
+              "limit": "n 40 resolves ~20 points: only Bonsai vs Qwen27 (+17.5 [5, 32.5], p 0.04) and Bonsai vs Ornith clear zero; one temperature-1 run per arm; qwen27 and maya timings share the host CPU with fleet work after 04:46Z (decode before/after 58.4 / 57.2: small)",
+              "state": "kept",
+              "untried": [
+                "the 104-problem set for Bonsai 2.5 and maya-ik2 (resolves ~10 points)",
+                "Qwen3.8-27B at the maker's 81K output budget on a card with the KV for it",
+                "Bonsai 2.5 without the 12,288 budget"
+              ],
+              "next": "Bonsai 2.5 on the hard bag and LCB 104 before any routing call; maya-ik2 v1.1.84 is the fastest Inkling single-agent engine on the 3090 Ti",
+              "date": "2026-11-30",
+              "box": "snoopy",
+              "recipe": "Recipe Maker ledger rows snoopy-q27-int4ar-3090ti-vllm-mtp5-lcb40-xhigh-1130, snoopy-bonsai25-ptq10mtp-3090ti-prism-mtp2-lcb40-xhigh-1130, snoopy-inkling2mini-gsqrco-iq3s-3090ti-mayaik2-dspark-lcb40-low-1130; scored rows hw-lcb-hard40-all-local-1130, hw-lcb-hard40-all-local-maya-1130",
+              "src": "b70-rig/bench/results/lcb-hard40-all-local-2026-11-30/README.md",
+              "variant": "inkling2-mini-gsq-rco-iq3s"
             }
           ],
           "links": [

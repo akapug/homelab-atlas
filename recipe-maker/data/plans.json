@@ -1309,6 +1309,36 @@
      "read_level": "highlights",
      "fit": "Not for the B70s and not a pool engine (no batching in its README or code paths read). Its Inkling plain number is maya's (126 vs 129 on a 3090), so on snoopy it would sit near maya-ik2's single-stream 140. Frozen if run: snoopy 3090 Ti single stream 137 [120, 150] plain, 235 [200, 260] DSpark on a code prompt; a single-agent / the household assistant candidate only.",
      "status": "untested"
+    },
+    {
+     "id": "x-twentyonemore-3xb70-laguna-vulkan",
+     "url": "https://x.com/twentyonemore1",
+     "claim": "Owner-forwarded X post (Jul 21 2026): 3x Arc Pro B70 on Windows, llama.cpp Vulkan (poolside laguna branch for the laguna arch), llama-swap. Laguna-S-2.1 118B total / 8B active MoE Q4_K_M, -sm layer, tensor-split 30/35/35, q8 KV + flash-attn, 2 x 128K slots both filled ~125K with no OOM; prefill ~1,200 t/s short, gen ~60 t/s, deep dual fill prefill ~200 t/s.",
+     "cost": "Derive first: Laguna weights + arch support (fork branch or upstream), fit per box; Vulkan build on odie beside the SYCL build.",
+     "read_level": "highlights",
+     "fit": "Two leads. (1) Vulkan vs SYCL on B70 for llama.cpp: we have no B70 Vulkan measurement; our 11-21 SYCL Inkling IQ4_NL ran 20-23 tok/s single-stream, so their 60 tok/s at 8B active hints Vulkan may beat our SYCL path. (2) Laguna-S-2.1 as a smart-tier candidate: ~70 GB Q4_K_M fits 2 B70 + odie RAM expert offload or the 16:16:8 3-card pool. Not in our records before 12-01 (grep LOCAL-AI-INDEX, lab notes, fit-viz).",
+     "origin": {
+      "source": "owner-forwarded X post",
+      "proposer": "external (@twentyonemore1)",
+      "saved_by": "an agent"
+     },
+     "updated": "2026-12-01",
+     "status": "untested"
+    },
+    {
+     "id": "x-baidu-ernie55-flash-preview",
+     "url": "https://huggingface.co/baidu/ERNIE-5.5-Flash-Preview",
+     "read_level": "highlights",
+     "status": "untested",
+     "claim": "Owner-forwarded (Baidu X post, Nov 23 2026): ERNIE 5.5 Flash Preview, Apache 2.0, 280B total / 14B active MoE (512 routed experts, top-10), 1M context, MXFP4 experts run W4A8 with QAT, 166 GB on disk; dsv4_hybrid attention (MLA + 6 DSA layers, CSA compression 128), hyper-connections, DSpark block-7 drafter. Card: DeepSWE 71.2 (DS-V4.1-Flash 77.0, GLM-5.3-Flash 63.4), Terminal-Bench 4.0 46.5 (DS-V4.1-Flash 42.3).",
+     "cost": "Desk forecast 12-01: ~8-9 GB read per token at 4-bit experts. Does not fit 2x B70 (64 GB); best fit lassie (1 TB DRAM, 257.7 GB/s) or odie split, ceiling ~28 tok/s, likely 8-12 tok/s on CPU paths, under the 25 tok/s coder bar. No engine runs it on our stacks: llama.cpp issue #33092 open, no PR; vLLM XPU would need DSA + hyper-connections + CSA ports.",
+     "fit": "Weaker than DS-V4.1-Flash on DeepSWE, which we already target; slower than Inkling 2 Mini pool. Revisit only if llama.cpp lands support or a smaller ERNIE 5.5 ships.",
+     "origin": {
+      "source": "owner-forwarded X post",
+      "proposer": "external (@Baidu_Inc)",
+      "saved_by": "an agent"
+     },
+     "updated": "2026-12-01"
     }
    ],
    "steps": [
@@ -1373,7 +1403,8 @@
       "maya-ik2-parallel-1129",
       "flyx-engine-1129"
      ],
-     "updated": "2026-11-25"
+     "updated": "2026-11-25",
+     "note": "superseded in practice: snoopy 3090 Ti is the gaming box by owner rule; the Bonsai LCB-104 result (b70-rig/bench/results/lcb104-bonsai25-1130, 73/104, hard 23/47) is the current 3090 Ti coder evidence."
     },
     {
      "id": "batched-dspark",
@@ -1387,13 +1418,14 @@
      "leads": [
       "llamacpp-pr31669-replay"
      ],
-     "updated": "2026-11-25",
+     "updated": "2026-12-01",
      "evidence": [
       {
        "src": "data/path-families.json#ink-b70-batched-dspark-1125",
        "note": "only k=7 starts (block-8 drafter); 0.972x at c16, 0.792x wall / 0.823x decode at c32 (band 0.85-1.4: miss); draft pool cost 24.15 % (in band); 16 x 30k cannot be admitted. Serve plain for pools. Scored hw-ink-multik-batched-dspark-1125@ink-multik-batched-dspark."
       }
-     ]
+     ],
+     "note": "closed as FAILED for DSpark-under-batching (k=1/2/3 and k=7 at 32/card), which is DISTINCT from DFlash 2 k=7, which run 6 measured at +30.9 % tok/s and is now the live default. Do not read this step as a verdict on speculation in general."
     },
     {
      "id": "prefill-isolation",
@@ -1436,16 +1468,24 @@
      "do": "The decision rung: 32 real Pi agents on two B70 replicas behind the adapter (sticky), 32k budget, KEEP_RECENT and fold-free summaries carried from QFN, 2 h, against w35. Owner: Claude builder (pool harness); another agent freezes the forecast; a cross-family reviewer reads it. Test: prescreen 20 min, 16 agents on one B70 at ~30k; then the 2 h window. Why: Two B70s cannot hold 32 x 65,536 of Inkling KV (36.7 GiB at Q8, D) beside the weights, so the pool runs a ~32k budget and is judged on tasks as well as tok/s",
      "gate": "Inkling becomes the pool model when, on the same two B70s over 2 h with 32 real Pi agents, server tok/s is at least 281 (w35's 273.11 + 3 %), tasks completed are not fewer than w35's, validity is at least 99 % and quality-gate passed; scored against hw-ink-multik-pool-decision-1125.",
      "falsifier": "prescreen under 110 tok/s on one card: stop before the 2 h window",
-     "needs": [
-      "vllm-xpu-levers",
-      "gateway-pool-adapter",
-      "batched-dspark",
-      "prefill-isolation",
-      "quality-gate"
-     ],
-     "state": "todo",
+     "needs": [],
+     "state": "passed",
      "leads": [],
-     "updated": "2026-11-25"
+     "updated": "2026-12-01",
+     "evidence": [
+      {
+       "src": "lab notes (owner 12-01)",
+       "note": "Inkling IS the pool model; clause 3 restated to 1,000 tok/s on ONE B70 at pool width"
+      },
+      {
+       "src": "lab notes (the reviewer, run 9 counters)",
+       "note": "N32 measured: 448,023 generated / 116,895 drafts = 3.833 emitted/verify, 9.292 verifies/iteration, ~139 ms/iteration = 256 tok/s/card"
+      },
+      {
+       "src": "lab notes",
+       "note": "at 32 agents a card serves ~9.3 rows, which is the occupancy the clause is measured at"
+      }
+     ]
     },
     {
      "id": "multik-demo",
@@ -1492,11 +1532,15 @@
      ],
      "state": "todo",
      "leads": [],
-     "updated": "2026-11-26",
+     "updated": "2026-11-30",
      "evidence": [
       {
        "src": "data/path-families.json#ink-lassie-mi25-replica-1126",
        "note": "MI25 half 11-26: 11.41 tok/s at np 8 cold, 15.38 warm, 26.5 decode-only, thermally bound (HBM 93 C guard, paused 20-30 %); mi25_np8_tok_s MISS low; screen gate closed. The GTX 1080 Ti half was not run, so the both-cards falsifier is not judged (the 1080 Ti would need ~69 at np 8). homelab aeef86c2c3 (merged a95d477f7e). Scored hw-ink-multik-lassie-replicas-1125@ink-multik-lassie-replicas."
+      },
+      {
+       "src": "data/path-families.json#ink-betelgeuse-oracle-derive-1130",
+       "note": "informs, derive 11-30 (no device): Betelgeuse v0.8.0 (streamed native NVFP4/MXFP8 checkpoint + CPU routing oracle) ported to the 1080 Ti forecasts 29 [24, 36] tok/s oracle off, 36 [29, 44] on, against llama.cpp GSQ IQ3_XXS 33.7 fully resident; it serves one request at a time (tools/inkling2/README.md:73), so it cannot add np 8 streams. State unchanged."
       }
      ]
     },
@@ -1541,6 +1585,817 @@
       {
        "src": "data/path-families.json#ink-loopcd-3090ti-1126",
        "note": "control run on LiveCodeBench (headroom: off 61.5 %), 104 problems x 3 lockstep arms on the 3090 Ti, effort low: skip-thinking -1.0 points [-2.9, 0.0] (1 discordant pair), guided thinking -1.0 [-7.7, +4.8] (11 discordant), decode cost 10.3 % at the default effort. The falsifier triggers on a benchmark with headroom: skip-thinking DEAD END; guided thinking CONFIG-SUSPECT (10,240-token cap truncated 31 of 47 hard answers). homelab lane/inkling2mini-loopcd-lcb-3090ti-2026-11-26; ledger hand:inkling2mini-loopcd-lcb-3090ti-2026-11-26."
+      }
+     ]
+    },
+    {
+     "id": "below-four-bit-experts",
+     "state": "todo",
+     "do": "Expert weights below 4 bits behind a KLD/quality gate, to cut the 27.52 GB of routed-expert read per decode step.",
+     "gate": "KLD against the Q4 reference on the pool prompt set stays inside tolerance AND the step time falls.",
+     "falsifier": "KLD outside tolerance at any bit width that moves step time.",
+     "leads": [],
+     "needs": [],
+     "updated": "2026-12-01",
+     "evidence": [
+      {
+       "src": "b70-rig/bench/results/b70-decode-headroom-2026-11-29/forecast.json",
+       "note": "byte_floor parts: routed_experts_48_visits 27.52 GB of 37.8 GB"
+      },
+      {
+       "src": "lab notes (review)",
+       "note": "FOLD 1.955 ms vs 1.05 ms floor at 700 rows; halving applies to the floor, not the current time"
+      },
+      {
+       "src": "lead:morph",
+       "note": "bounded at 1.57x on the N16 byte floor (experts are 27.52 of 37.8 GB = 73 %); FOLD at 700 rows is 1.955 ms against a ~1.05 ms floor, so the GEMM is NOT at its byte floor and the 1.57x is an upper bound, not a measurement."
+      }
+     ]
+    },
+    {
+     "id": "second-token-per-agent-step",
+     "state": "todo",
+     "do": "A second accepted token per agent per verify step, beyond DFlash 2 k=7.",
+     "gate": "Retained per-context active-verifies, emitted, uncached tokens and step timings at N32 (the reviewer asked for these; no new device probe).",
+     "falsifier": "Emitted/verify rises with step time rising proportionally, i.e. no tok/s gain.",
+     "leads": [],
+     "needs": [
+      "below-four-bit-experts"
+     ],
+     "updated": "2026-12-01",
+     "evidence": [
+      {
+       "src": "lab notes (the reviewer, run 9)",
+       "note": "3.833 emitted/verify measured at N32; 5.5 predicts ~369 tok/s/card, 8 predicts ~536; 5.5 means mean accepted draft position 40.5 %->64.3 %"
+      },
+      {
+       "src": "lab notes (this seat)",
+       "note": "the earlier one-token-per-step claim was withdrawn; fx4 N24 README:42 reports 4.73-4.83 tok/step, and run 9 supersedes N24 as a proxy for N32"
+      }
+     ]
+    },
+    {
+     "id": "pd-disaggregation",
+     "state": "dropped",
+     "do": "PARKED as a 1,000 tok/s path; keep one offline falsifier. Prefill moves off the B70 and the B70 runs decode-only steps.",
+     "gate": "A falsifier only: the prior predicts full P/D 650.7 -> 917 combined (1.409x) and partial RTX6000 ~709 (+9 %).",
+     "falsifier": "Measured inter-engine handoff TTFT at real prompt sizes exceeds the decode-only gain.",
+     "leads": [],
+     "needs": [],
+     "updated": "2026-12-01",
+     "evidence": [
+      {
+       "src": "b70-rig/bench/results/ib-prefill-offload-derive-2026-11-29/README.md:14-39",
+       "note": "full P/D 650.7->917 (1.409x), partial ~709 (+9 %) as the reviewer cites; this seat misread it as 1.41x for a while"
+      },
+      {
+       "src": "lab notes (review)",
+       "note": "suffix p50/p90 20.7/165.9 MiB; 10GbE >=674 ms at 44K; copy estimates are not TTFT"
+      },
+      {
+       "src": "lead:morph",
+       "note": "PARKED: prior is 1.409x combined, not a path to 3.2x; snoopy is on 10GbE and a full 44K hand-off costs >=674 ms on the wire alone, so prefix locality is mandatory."
+      },
+      {
+       "src": "lead:the reviewer",
+       "note": "do not multiply independent levers: forecast emitted tokens and total step time jointly."
+      }
+     ]
+    },
+    {
+     "id": "research-swarm-run10",
+     "state": "passed",
+     "do": "The queued research-swarm test (run 10).",
+     "gate": "Queued behind run 9; no forecast until run 9 lands.",
+     "falsifier": "not yet defined.",
+     "leads": [],
+     "needs": [],
+     "updated": "2026-12-01",
+     "evidence": [
+      {
+       "src": "lab notes (another agent run 10)",
+       "note": "melds 33.3 % survivor precision vs independent 15.2 %; lineage hits 39 % vs 60 %; 7 distinct survivors; 32/32 agents used live web search"
+      },
+      {
+       "src": "lab notes (lead)",
+       "note": "recorded as passed on these scores"
+      }
+     ]
+    },
+    {
+     "id": "tree-speculative-verification",
+     "state": "todo",
+     "do": "A 12-18 node verification tree instead of linear k=7: no extra expert weight bytes at 9.3+ active rows, lifts emitted/verify 3.83 -> ~5.0-5.5.",
+     "gate": "Forecast before any card time; cite the run-10 survivor and its lineage row.",
+     "falsifier": "not yet defined - a lead, not a result.",
+     "leads": [],
+     "needs": [],
+     "updated": "2026-12-01",
+     "lineage": "Run 10 survivor 1 (Arm A+B). NEW: no prior in LOCAL-AI-INDEX or lab notes (grep tree-spec = 0/0). Research status at the lead's request: prior-try grep over docs/ returned 0 hits for tree-spec and 0 under this name for moe-spec.",
+     "evidence": [
+      {
+       "src": "lab notes (another agent run 10)",
+       "note": "Arm A 12/79 survival (15.2 %), Arm B 6/18 (33.3 %, 2.19x), 7 distinct combined"
+      },
+      {
+       "src": "lineage check",
+       "note": "Run 10 survivor 1 (Arm A+B). NEW: no prior in LOCAL-AI-INDEX or lab notes (grep tree-spec = 0/0)."
+      }
+     ],
+     "origin": {
+      "run": "research-swarm-r10-1201",
+      "arm": "A+B",
+      "unit": "indep agents (Arm A) + meld agreement (Arm B)",
+      "proposer": "Inkling-2-Mini on the local pool",
+      "refuter": "another agent (post-run, single read by gemini-4-another agent-medium (frontier)); frontier-refuted"
+     }
+    },
+    {
+     "id": "moe-spec-expert-budgeting",
+     "state": "todo",
+     "do": "Restrict tail draft positions (4..6, 22-30 % acc) to the active-expert union of positions 0..2, cutting expert bytes per step.",
+     "gate": "Forecast before any card time; cite the run-10 survivor and its lineage row.",
+     "falsifier": "not yet defined - a lead, not a result.",
+     "leads": [],
+     "needs": [],
+     "updated": "2026-12-01",
+     "lineage": "Run 10 survivor 2 (Arm A). NEW: no prior under this name; lab notes has expert-budgeting rows but not over verify positions. Research status at the lead's request: prior-try grep over docs/ returned 0 hits for tree-spec and 0 under this name for moe-spec.",
+     "evidence": [
+      {
+       "src": "lab notes (another agent run 10)",
+       "note": "Arm A 12/79 survival (15.2 %), Arm B 6/18 (33.3 %, 2.19x), 7 distinct combined"
+      },
+      {
+       "src": "lineage check",
+       "note": "Run 10 survivor 2 (Arm A). NEW: no prior under this name; lab notes has expert-budgeting rows but not over verify positions."
+      }
+     ],
+     "origin": {
+      "run": "research-swarm-r10-1201",
+      "arm": "A",
+      "unit": "one Arm A independent agent",
+      "proposer": "Inkling-2-Mini on the local pool",
+      "refuter": "another agent (post-run, single read by gemini-4-another agent-medium (frontier)); frontier-refuted"
+     }
+    },
+    {
+     "id": "dfash-hma-blocksize",
+     "state": "dropped",
+     "do": "Check whether vLLM hybrid KV manager (HMA / block_size) silently clips DFlash 2 acceptance; a 10-min config test.",
+     "gate": "Forecast before any card time; cite the run-10 survivor and its lineage row.",
+     "falsifier": "not yet defined - a lead, not a result.",
+     "leads": [],
+     "needs": [],
+     "updated": "2026-12-01",
+     "lineage": "Run 10 survivor 3 (Arm B). PRIOR ART: the reviewer read vLLM #60560 as BLHNC block 64 on GLM-5.3/B300 with NIXL P/D, 34.18 vs 39.61 - a DIFFERENT model and a different path, so it is evidence the mechanism exists, not that it applies here.",
+     "evidence": [
+      {
+       "src": "lab notes (another agent run 10)",
+       "note": "Arm A 12/79 survival (15.2 %), Arm B 6/18 (33.3 %, 2.19x), 7 distinct combined"
+      },
+      {
+       "src": "lineage check",
+       "note": "Run 10 survivor 3 (Arm B). PRIOR ART: the reviewer read vLLM #60560 as BLHNC block 64 on GLM-5.3/B300 with NIXL P/D, 34.18 vs 39.61 - a DIFFERENT model and a different path, so it is evidence the mechanism exists, not that it applies here."
+      },
+      {
+       "src": "another agent HMA probe 2026-12-01 17:15Z (server-c0.log, vllm/config/vllm.py:2315-2385)",
+       "note": "Settled by config read: the hybrid KV manager is already ON with the offload connector (13 groups, sizes 8x6 + 64x7, lcm 64); SWA layers are already capped at their 1,024 window. No capacity or acceptance lever left here; the only residue is 3 DFlash2 padding layers (~0.67 GiB at N=56)."
+      }
+     ],
+     "origin": {
+      "run": "research-swarm-r10-1201",
+      "arm": "B",
+      "unit": "one Arm B meld",
+      "proposer": "Inkling-2-Mini on the local pool",
+      "refuter": "peer meld agents in-run; frontier-refuted"
+     }
+    },
+    {
+     "id": "x2-moe-gemm-worksteal",
+     "state": "todo",
+     "do": "Persistent fused Xe2/SYCL MoE grouped-GEMM with dynamic work-stealing across Xe-cores, attacking inter-expert tail imbalance and L2 thrash.",
+     "gate": "Forecast before any card time; cite the run-10 survivor and its lineage row.",
+     "falsifier": "A grouped-GEMM change that leaves MoE expert time above 30 ms/step at N=32 on 1xB70 (run 15 baseline 36.3 ms; byte floor 25.7 ms at the measured 535 GB/s) misses.",
+     "leads": [],
+     "needs": [],
+     "updated": "2026-12-02",
+     "lineage": "Run 10 survivor 4 (Arm A+B). PRIOR: distinct from the refuted fx5 eager-launch fusion (0.9916x); work-stealing is a different mechanism, so fx5 is not a prior verdict on it.",
+     "evidence": [
+      {
+       "src": "lab notes (another agent run 10)",
+       "note": "Arm A 12/79 survival (15.2 %), Arm B 6/18 (33.3 %, 2.19x), 7 distinct combined"
+      },
+      {
+       "src": "lineage check",
+       "note": "Run 10 survivor 4 (Arm A+B). PRIOR: distinct from the refuted fx5 eager-launch fusion (0.9916x); work-stealing is a different mechanism, so fx5 is not a prior verdict on it."
+      },
+      {
+       "src": "lab notes (morph, 2026-12-02)",
+       "note": "Bandwidth constant settled: 608 GB/s nameplate, 531.5 copy / 537.4 triad GB/s measured on odie B70 (456 retired). MoE term 13.76 GB/step -> floor 25.7 ms at 535; run 15 measures MoE expert GEMMs at 1.133 ms/row x 32 rows = 36.3 ms/step, so ~10.6 ms/step is a kernel-efficiency gap, not a byte floor. This is the gap this lead attacks; forecast against it."
+      }
+     ],
+     "origin": {
+      "run": "research-swarm-r10-1201",
+      "arm": "A+B",
+      "unit": "Arm A independent + Arm B meld",
+      "proposer": "Inkling-2-Mini on the local pool",
+      "refuter": "frontier-refuted; distinct from the refuted fx5 eager-launch fusion"
+     }
+    },
+    {
+     "id": "drafter-context-cap",
+     "state": "dropped",
+     "do": "Cap the drafter context (4-8K recent + a sink instead of full 30-44K KV): cuts drafter KV reads ~5x with minimal syntax/code acceptance loss.",
+     "gate": "Forecast before any card time; cite the run-10 survivor and its lineage row.",
+     "falsifier": "not yet defined - a lead, not a result.",
+     "leads": [],
+     "needs": [],
+     "updated": "2026-12-01",
+     "lineage": "Run 10 survivor 5 (Arm A). PRIOR ART: drafter appears 18x in LOCAL-AI-INDEX; this specific context-capping variant is new.",
+     "evidence": [
+      {
+       "src": "lab notes (another agent run 10)",
+       "note": "Arm A 12/79 survival (15.2 %), Arm B 6/18 (33.3 %, 2.19x), 7 distinct combined"
+      },
+      {
+       "src": "lineage check",
+       "note": "Run 10 survivor 5 (Arm A). PRIOR ART: drafter appears 18x in LOCAL-AI-INDEX; this specific context-capping variant is new."
+      },
+      {
+       "src": "another agent KV accounting 2026-12-01 17:15Z",
+       "note": "Already in place: the DFlash2 drafter runs windowed W=2,048 (5 layers padded to 8). Acceptance gaps measured today come from temperature (+0.66 emit/v at T=0.2) and reasoning prose (+0.58), not drafter context."
+      }
+     ],
+     "origin": {
+      "run": "research-swarm-r10-1201",
+      "arm": "A",
+      "unit": "one Arm A independent agent",
+      "proposer": "Inkling-2-Mini on the local pool",
+      "refuter": "another agent (post-run); frontier-refuted"
+     }
+    },
+    {
+     "id": "int4-nvfp4-drafter-head",
+     "state": "todo",
+     "do": "Quantise the DFlash 2 drafter head to INT4/NVFP4 while keeping the NVFP4 target: frees ~1-1.2 GiB VRAM for GPU KV and halves drafter weight bytes.",
+     "gate": "Forecast before any card time; cite the run-10 survivor and its lineage row.",
+     "falsifier": "not yet defined - a lead, not a result.",
+     "leads": [],
+     "needs": [],
+     "updated": "2026-12-01",
+     "lineage": "Run 10 survivor 6 (Arm B). PRIOR: quantised drafters exist in our records; the VRAM-for-KV trade at N32 is the new part.",
+     "evidence": [
+      {
+       "src": "lab notes (another agent run 10)",
+       "note": "Arm A 12/79 survival (15.2 %), Arm B 6/18 (33.3 %, 2.19x), 7 distinct combined"
+      },
+      {
+       "src": "lineage check",
+       "note": "Run 10 survivor 6 (Arm B). PRIOR: quantised drafters exist in our records; the VRAM-for-KV trade at N32 is the new part."
+      }
+     ],
+     "origin": {
+      "run": "research-swarm-r10-1201",
+      "arm": "B",
+      "unit": "one Arm B meld",
+      "proposer": "Inkling-2-Mini on the local pool",
+      "refuter": "peer meld agents in-run; frontier-refuted"
+     }
+    },
+    {
+     "id": "prompt-lookup-hybrid-drafter",
+     "state": "dropped",
+     "do": "Fuse a prompt-lookup / n-gram drafter with DFlash for verbatim code-edit spans.",
+     "gate": "Forecast before any card time; cite the run-10 survivor and its lineage row.",
+     "falsifier": "not yet defined - a lead, not a result.",
+     "leads": [],
+     "needs": [],
+     "updated": "2026-12-01",
+     "lineage": "PRIOR ART FOUND 09-24, never built: lab notes:405 \"A measured lever not taken yet: prompt-lookup drafting for copied text\" (:376-412) - copy task 13.95 emitted/step at 15 drafts, novel text 1.15. Evidence it bites: another agent 3ac347d6, 50.3 % of action tokens are 8+ token prompt copies. Phase 1 tip de4d937f on lane/hybrid-drafter-phase1-1201.",
+     "evidence": [
+      {
+       "src": "lab notes (another agent run 10)",
+       "note": "Arm A 12/79 survival (15.2 %), Arm B 6/18 (33.3 %, 2.19x), 7 distinct combined"
+      },
+      {
+       "src": "lineage check",
+       "note": "Run 10 survivor 7 (Arm A). PARTIAL PRIOR: n-gram appears once in LOCAL-AI-INDEX (Whittle QFN MoE, n-gram as a DRAM tier) and lab notes; fusing it as a second proposer is new."
+      },
+      {
+       "src": "lab notes:376-412",
+       "note": "the exact hybrid (lookup where a match exists, model drafter elsewhere) written up 09-24, never built"
+      },
+      {
+       "src": "another agent 12-02 3:49am PT (c1, real-code probe + replay of 10 green pool sessions, 33,653 output tokens)",
+       "note": "vLLM ngram (max 4, K=7): probe N=36 377 tok/s, emit/v 1.89 vs DFlash2 556 / 2.81; transcript replay emit/v 2.46 (K=7) / 2.68 (K=15) vs DFlash2 ~2.8-3.1; CPU scan adds ~1.9 ms/row. Hybrid upside at most +0.3-0.5 emit/v on edit bursts, far from the ~5 needed. Dropped."
+      }
+     ],
+     "origin": {
+      "run": "research-swarm-r10-1201",
+      "arm": "A",
+      "unit": "one Arm A independent agent",
+      "proposer": "Inkling-2-Mini on the local pool",
+      "refuter": "another agent (post-run); frontier-refuted",
+      "prior": "lab notes:376-412, \"A measured lever not taken yet\" (09-24), never built; copy task 13.95 emitted/step at 15 drafts, novel text 1.15; phase 1 tip de4d937f"
+     }
+    },
+    {
+     "id": "swarm-vs-meld-leadgen",
+     "state": "passed",
+     "do": "Compare a research swarm (16 independent agents) against melds of 4 for lead generation toward clause 3.",
+     "gate": "Survivor precision and cost per distinct frontier survivor.",
+     "falsifier": "Melds match independent agents on distinct survivors per unit time.",
+     "leads": [],
+     "needs": [],
+     "updated": "2026-12-01",
+     "evidence": [
+      {
+       "src": "lab notes (another agent run 10)",
+       "note": "Arm B melds had 2.19x higher survivor precision (33.3 % vs 15.2 %) but 4 distinct vs 5; Arm A produced 79 ideas in 3.87m, Arm B 18 in 12.25m. Swarm wins on distinct survivors per minute; melds win on precision. BOTH are single reads and the refuter was another agent, so this is a lead-generation result, not a verdict."
+      }
+     ]
+    },
+    {
+     "id": "hybrid-kv-padding",
+     "state": "todo",
+     "do": "DFlash 2 sliding-window group vs the hybrid KV cache manager: may waste at most 60 % KV. The --disable-hybrid-kv-cache-manager arm is queued.",
+     "gate": "Paired A/B with --disable-hybrid-kv-cache-manager on one card; report KV occupancy and emitted/verify.",
+     "falsifier": "KV waste stays under the window bound with the hybrid manager on, i.e. the arm changes nothing.",
+     "leads": [],
+     "needs": [],
+     "updated": "2026-12-01",
+     "lineage": "Lead from dfe2b169; unnamed in LOCAL-AI-INDEX. Overlaps dfash-hma-blocksize (same manager, different symptom: that one is acceptance clipping, this one is KV waste).",
+     "evidence": [
+      {
+       "src": "lab notes",
+       "note": "\"may waste at most 60 %\" KV; --disable-hybrid-kv-cache-manager arm queued"
+      }
+     ]
+    },
+    {
+     "id": "width-ceiling-run11",
+     "state": "passed",
+     "do": "Measure step time against active rows on one B70 at a 41K cached prefix, to settle whether width alone reaches clause 3. ANSWER: it does not. Width alone is bounded at roughly 630-730 tok/s on the measured curve, well short of 1,000, so clause 3 needs the 4.50 ms/row slope cut or emitted/verify raised, not more agents a card.",
+     "gate": "A linear fit over N=8..32 with the per-row slope decomposed into its byte terms.",
+     "falsifier": "A measured point at N>32 where tok/s keeps climbing past 700 without a knee. Run 11 measured the opposite at both ends of the sweep.",
+     "leads": [],
+     "needs": [],
+     "updated": "2026-12-02",
+     "origin": {
+      "run": "research-swarm-r11 (another agent d090f014)",
+      "unit": "another agent",
+      "proposer": "n/a - a measurement, not a proposal",
+      "refuter": "n/a"
+     },
+     "evidence": [
+      {
+       "src": "lab notes (another agent run 11)",
+       "note": "step_ms(R) = 49.5 + 4.50*R, R^2 0.999 over N=8..32 at a 40,992-token cached prefix, DFlash 2 k=7 ON, site-fx4 + mlock, MAX_SEQS=64, 99.8 % prefix hit"
+      },
+      {
+       "src": "measured points",
+       "note": "N=8 85.4 ms / 276 tok/s; N=16 121.6 / 384.9; N=24 160.3 / 434.0; N=32 191.1 / 490.9, emitted/verify ~2.95 throughout"
+      },
+      {
+       "src": "run 11 caps",
+       "note": "N=48 capped at 31.70 active/step by Python asyncio.to_thread's default 32-thread pool (490 tok/s); N=64 hits the KV eviction knee, active 20.02/step, wait 10.0, kv 81.8 %, prefix hit falls to 42.4 %, 404.8 tok/s. Both ends of the sweep bend DOWN, which is why the ceiling is a fit, not a hope."
+      },
+      {
+       "src": "WIDTH VERDICT (the lead's ask, 2026-12-01)",
+       "note": "the width path is BOUNDED BY MEASUREMENT at roughly 630-730 tok/s. The fit at N=32 with run 9's 3.83 emitted/verify is 633 tok/s; at N=64 it is 726, and N=64 does not hold its width (active falls to 20.02). The ~850 tok/s figure the run stated is an EXTRAPOLATION past the last measured point and I could not reproduce it; it is not carried. Consequence for clause 3: 1,000 on one card needs the 4.50 ms/row slope cut (see slope-decomposition) or emitted/verify at 5.5-6 (see the drafter steps), or both. \"More agents per card\" is closed as a path."
+      },
+      {
+       "src": "what this does NOT say",
+       "note": "the slope was measured at a 41K cached prefix on a synthetic fixed-width sweep. Run 9's real mix measured 256 tok/s a card at N=32, where ~70 % of agents are in tools, checks or prefill rather than decode: width is one bound, occupancy is another, and the real workload does not reach either."
+      }
+     ]
+    },
+    {
+     "id": "slope-decomposition",
+     "state": "passed",
+     "do": "Decompose run 11's per-row slope into its terms, then let a measurement settle the split. SETTLED BY RUN 13: attention is 36.6 % of the per-row cost at 41K and 12 % at 10K; the context-independent 2.755 ms/row is the larger lever.",
+     "gate": "Each term bounded by its byte floor from the model and serve config, with the largest named.",
+     "falsifier": "The measured attention share lands outside the bracket below. Do NOT settle this by arithmetic: run 13 measures the share directly.",
+     "leads": [],
+     "needs": [],
+     "updated": "2026-12-02",
+     "origin": {
+      "run": "derive, no card",
+      "unit": "homelab-morph-ultra-ds41f",
+      "proposer": "n/a",
+      "refuter": "n/a - arithmetic offered for check"
+     },
+     "evidence": [
+      {
+       "src": "model text config (read from odie /mnt/bulk/models/Inkling-2-Mini-tm-ed40e7da/config.json)",
+       "note": "hidden 2304, 24 physical layers, 24 heads / 8 KV heads, head_dim 128, sliding_window_size 1024, n_routed_experts 128, num_experts_per_tok 8, n_shared_experts 0, intermediate_size 1152, torch_dtype bfloat16, quant_method modelopt (NVFP4 expert GEMMs in the profile). LOOPED, so a token visits more layer instances than there are physical layers."
+      },
+      {
+       "src": "MEASURED KV, which arbitrates",
+       "note": "the server startup line reports 348,731 tokens in 10.15 GiB = 30.5 KB/token."
+      },
+      {
+       "src": "CORRECTION 1 (an agent 399822a4): one fused pass",
+       "note": "my first pass multiplied the attention read by 8 query tokens per layer per row. Decode attention reads an added row's KV ONCE per layer for all 8 query tokens. That error inflated my attention term 8x (16.12 GB) and made me conclude attention could NOT be the slope, which was the opposite of the truth."
+      },
+      {
+       "src": "CORRECTION 2 (an agent 399822a4): the loop does not share KV",
+       "note": "revisits produce new hidden states and therefore new K/V; another agent's 12a log read 24 SWA + 48 FLASH_ATTN layer instances, consistent with 31 KB/token."
+      },
+      {
+       "src": "CORRECTION 3 (this seat, 2026-12-02): the bandwidth constant was an estimate",
+       "note": "every floor was divided by 456 GB/s, an ESTIMATE now RETIRED. Measured on odie's B70 with torch 2.15.0+xpu (512 MiB f32, 3 warm + 20 timed reps, xpu.synchronize either side): copy 531.5, triad 537.4 GB/s = 88.4 % of the 608 nameplate. Use ~535; the retirement is recorded in lab notes:1933."
+      },
+      {
+       "src": "SETTLED BY MEASUREMENT: run 13 (another agent da443802)",
+       "note": "slope(ctx) = 2.755 ms/row + 0.0388 ms/row per 1K tokens, R^2 1.0000 over 10K/20K/41K at N=16/32. Attention is 1.591 ms/row = 36.6 % at 41K, and 12 % at 10K. The context-INDEPENDENT 2.755 ms/row is 63-65 % at 41K, 78 % at 20K, 88 % at 10K. This replaces my bracket: the split is measured, not argued."
+      },
+      {
+       "src": "what this means for the lever (run 13 verdict)",
+       "note": "even if KV attention went to ZERO, 51 ms + 32 x 2.755 ms = 139 ms/step still caps N=32 at ~680-880 tok/s. Cutting context 41K -> 10K lifts N=32 by +28.8 % (490.9 -> 632.2 tok/s), so earlier folding or sub-fp8 KV is a real but SECONDARY gain. The primary lever is the 2.755 ms/row context-independent cost (see remainder-floor-run13)."
+      }
+     ]
+    },
+    {
+     "id": "remainder-floor-run13",
+     "state": "todo",
+     "do": "Bound run 13's context-independent 2.755 ms/row from below: the FLOPs of a verify row against Intel's PUBLISHED B70 XMX peak, and the expert bytes once the union saturates (which belong to the fixed step floor, not the slope). Run 15's profile then says which kernel owns the row.",
+     "gate": "Both floors computed from the model config and a sourced bandwidth, with the gap to 2.755 ms stated as headroom.",
+     "falsifier": "The measured 2.755 ms falls below the sourced FLOP floor, which would mean the config-derived FLOP count is wrong rather than that there is no headroom.",
+     "leads": [],
+     "needs": [],
+     "updated": "2026-12-02",
+     "origin": {
+      "run": "derive, no card; consumes research-swarm-r13 (another agent da443802)",
+      "unit": "homelab-morph-ultra-ds41f",
+      "proposer": "n/a",
+      "refuter": "n/a - offered for check; run 15 profiles the split"
+     },
+     "evidence": [
+      {
+       "src": "run 13 (another agent da443802)",
+       "note": "slope(ctx) = 2.755 ms/row + 0.0388 ms/row/1K tokens, R^2 1.0000 over 10K/20K/41K, with a fixed step floor of 50.6-53.0 ms."
+      },
+      {
+       "src": "FLOPs per verify row, from the config read on odie",
+       "note": "one expert = 3 x hidden 2304 x intermediate 1152 = 7.96 M params; 8 active per visit = 63.7 M; x 48 layer-visits for the loop = 3.057 G active params a token; x 8 query tokens a row x 2 FLOP = 48.9 GFLOP a row."
+      },
+      {
+       "src": "SOURCED PEAK (Intel datasheet, fetched 2026-12-02)",
+       "note": "Intel Arc Pro B70: 367 TOPS INT8 DENSE, 22.94 TFLOPS FP32, 256 XMX engines, 2800 MHz max clock - https://www.intel.com/content/www/us/en/products/sku/245797/intel-arc-pro-b70-graphics/specifications.html and the B-series architecture page https://dgpu-docs.intel.com/overview/architecture/gpu-architecture.html (both state 367 pTOPS INT8 dense). The datasheet's footnote defines it as INT8 dense XMX. CAVEAT I will not paper over: our experts are NVFP4 and Intel publishes NO figure for that dtype on this card, so INT4 is not an extension of this number I am willing to assume. 367 is therefore a LOWER bound on the peak for our dtype, and every ratio below is an UPPER bound on the headroom."
+      },
+      {
+       "src": "the floor, and how far above it 2.755 ms sits",
+       "note": "48.9 GFLOP against 367 TOPS INT8-dense = 0.133 ms a row. The measured 2.755 ms is 20.7x that floor. Against the MoE term alone (run 15: 1.133 ms/row of NVFP4 expert GEMMs) the ratio to the same 0.133 ms floor is 8.5x. So the step is NOT compute-bound at Intel's published peak; the gap is scheduling, memory movement and small-GEMM inefficiency, which is what a persistent grouped GEMM is aimed at."
+      },
+      {
+       "src": "expert bytes at saturated union - belongs to the FIXED floor, not the slope",
+       "note": "32 rows x top-8 of 128 touches ~112 of 128 experts (87 %) by a coupon-collector estimate; at 4.48 MB an expert a visit x 48 visits that is ~24 GB a STEP. At the retired 456 that matched the 50.6 ms floor (23.1 GB), and at the settled 535 it is 50.6 x 535 = 27.1 GB, so the match is looser but the attribution is the same: these bytes are read once a step for ALL rows, so they are the floor, not the per-row slope. The per-row expert term is only the MARGINAL union growth, ~0.5 ms at 2 new experts a row. My earlier 1.67x expert-byte headroom line is withdrawn: it double-counted bytes the floor already pays for."
+      },
+      {
+       "src": "WHAT RUN 15 SAYS (another agent 4b36ea3f), which supersedes the arithmetic where they disagree",
+       "note": "the XPU profile splits the traced slope (+3.162 ms/row, matching run 13's +3.146 to 0.016) into: MoE expert GEMMs +1.133 ms/row (35.8 % of the 10K slope, 40.9 % of the context-independent 2.77) and attention + SConv + attn_res + prologue + sconv + combine +1.306 ms/row (41.3 %). Host gaps ~0 % and sampling/rejection 5.1 %, so graph capture and fused rejection are NOT the lever. GPU busy is 94.3-96.7 % during the step: the card is being fed, it is doing the work."
+      },
+      {
+       "src": "the two apparent contradictions, named rather than smoothed",
+       "note": "(1) run 13 measured attention at only 0.39 ms/row of slope at 10K, while run 15 attributes 1.306 ms/row to attention kernels at 10K. The difference is that run 15 attributes the WHOLE attention kernel family (SConv, prologue, attn_res, combine) at the kernel level, while run 13 measures how the step GREW with context; a kernel whose cost does not grow with context still costs time at every row. Both are right and they answer different questions. (2) MoE GEMMs are 46 % of GPU time but the FLOP floor says the card is 8.5x above peak: the GEMMs are inefficient, not the card saturated."
+      },
+      {
+       "src": "next",
+       "note": "run 15 names the lever: persistent grouped GEMM (survivor 4) or fewer/lower-bit active experts, plus the conv/attention family as a second. A peak figure for NVFP4 specifically would tighten the 20.7x, and Intel does not publish one for this card."
+      }
+     ]
+    },
+    {
+     "id": "clause3-1000tps-stacked-plan-1201",
+     "state": "running",
+     "do": "Reach 1,000+ tok/s on ONE B70 at pool width (Clause 3) on Inkling-2-Mini NVFP4 + DFlash 2 K=7 via stacked levers atop site-fx6 (master f75a0af166): (1) Width N=32/48/56 @ 10K (MAX_SEQS=64); (2) DFlash 2 5-layer ESIMD attention port (reusing fx5 Q=8 1-barrier DB SLM kernel, GQA=4, M_TILES=4, W=2048, non-causal); (3) Fused lm_head top-k/sampling (replacing 2.38ms SbtopkGatherFunctor + 1.6ms post-proc); (4) FP8 dense + lm_head (halving 6.4ms BF16 byte floor, gated on DFlash accept rate); (5) emitted/verify multiplier (3.0 -> 3.8 via tree verify / Run 10 drafter levers).",
+     "gate": "1,000+ tok/s steady on 1xB70 @ 10K with 0 preemptions, 0 new xe faults, and quality/acceptance parity.",
+     "falsifier": "Any lever misses its step-ms or tok/s band below on paired 1xB70 smoke, or FP8 lm_head drops emitted/verify > 2%.",
+     "leads": [],
+     "needs": [],
+     "updated": "2026-12-02",
+     "origin": {
+      "run": "derived from Run 15/16 traces + site-fx5/fx6 smokes (15aca4b5a755)",
+      "unit": "another agent",
+      "proposer": "an agent",
+      "refuter": "another agent (byte-floor + trace split)"
+     },
+     "evidence": [
+      {
+       "src": "baseline site-fx6 (f75a0af166)",
+       "note": "10K floor 51.5-54.0ms, slope 2.48-2.65 ms/row, emitted/v ~3.01; N=32 forecast 134-141ms (680-720 tok/s), N=48 forecast 173.5-184.5ms (780-840 tok/s), N=56 forecast 193-206ms (820-875 tok/s)."
+      },
+      {
+       "src": "lever 1: DFlash 2 ESIMD attn (5 layers, H=32, KVH=8, GQA=4, W=2048, non-causal)",
+       "note": "Replaces 7.04ms @ N=32 (+0.174 ms/row) Triton kernel_unified_attention; forecast -3.8 to -5.4 ms @ N=32, -5.5 to -7.8 ms @ N=48 (-0.09 to -0.13 ms/row)."
+      },
+      {
+       "src": "lever 2: Fused lm_head top-k / sampling",
+       "note": "Replaces 2.38ms SbtopkGatherFunctor + 1.6ms temperature/tanh @ N=32 (+0.123 ms/row); forecast -2.0 to -3.0 ms @ N=32, -3.0 to -4.5 ms @ N=48."
+      },
+      {
+       "src": "lever 3: FP8 dense + lm_head (2.92 GB BF16 -> 1.46 GB FP8)",
+       "note": "Cuts 12.36ms Dense_GEMM floor (1.93x above 6.40ms BF16 byte floor); forecast -4.5 to -7.0 ms @ N=32/48, gated on DFlash accept rate delta >= -2%."
+      },
+      {
+       "src": "lever 4: emitted/verify multiplier (3.0 -> 3.8)",
+       "note": "+20% to +27% tok/s at any width via tree verification / Run 10 drafter levers."
+      },
+      {
+       "src": "stacked forecast @ N=48..56",
+       "note": "Step -13 to -20 ms @ N=48 (175 -> 155-162ms -> 890-940 tok/s @ e/v=3.01; 1,000+ tok/s @ N=56 or e/v>=3.3)."
+      },
+      {
+       "src": "measured site-fx7 + site-fx8 (12-01, 1xB70 @ 10K warm pure decode)",
+       "note": "site-fx7 (DFlash2 ESIMD attn + MULTI_QBLK): -5.2 ms @ N=32, -7.9 ms @ N=56. site-fx8 (FP32/BF16 ESIMD softcap + register-only topk16): MILESTONE 1,011.7 tok/s at N=56 (205.4 ms, emit/v=3.711) and 1,222.6 tok/s at N=48 (158.3 ms, emit/v=4.237), T=0.7, effort=low, ONE B70, site-fx8, pure decode at short unique context (<=3.8K/req), ptok=0, preemp=0 (1,312.1 tok/s at N=56 T=0.3, 182.1 ms, emit/v=4.278; 100.9 tok/s single-stream N=1 T=0.0). Honest remainder: HMA is already ON (13 groups), and fixed SWA+DFlash2 windows (~112 MiB/req) consume 64.6% (6.13/9.48 GiB) at N=56, capping active width near N_active=27 at real Run 19/20 agent context (11.8K mean unique, 46.2% LLM duty); Clause 3 at real agent context hinges on INT4 KV (int4_per_token_head)."
+      },
+      {
+       "src": "an agent + another agent 12-02 1:55-3:28am PT (c0/c1, unique 11.4K real-code prompts, T=0.7)",
+       "note": "Measured per-card ceiling on real agent code: ~584 tok/s at N=36 (emit/v ~3.0); N=48 saturated (546). DFlash2 K sweep on c1 (another agent): K=3 550 / K=5 564 / K=7 556 tok/s at N=36, K=11 collapses (emit/v 1.0, past trained block 8). Per-row cost ~2.2-2.9 ms/row is KV-bandwidth bound at 11.4K. So 1,000 tok/s needs a stronger code drafter (emit/v ~5; e.g. DFlash2 fine-tuned on agent transcripts, or prompt-lookup hybrid for diff/edit text) or a ~1.7x cheaper step (attention/MoE decode kernel); K tuning alone cannot get there."
+      },
+      {
+       "src": "an agent 12-02 3:50am PT",
+       "note": "After the K sweep and the ngram drop, the remaining clause-3 levers are: (a) a DFlash2 drafter fine-tuned on real pool transcripts (another agent now has a 33.6K-token replay set and the exact proposer harness to score emit/v offline before any serve restart), (b) a ~1.7x cheaper decode step at 11.4K context (attention/KV read is the per-row cost, ~2.2-2.9 ms/row)."
+      },
+      {
+       "src": "another agent 12-02 3:53am PT (c1, 10 real pool sessions, 133 turns, ~20K output tokens)",
+       "note": "Live DFlash2 K=7 on real pool transcripts: emit/v 3.586 at T=0.7 and 3.589 at T=0 (pos acceptance 0.74/0.56/0.41/0.31/0.24/0.18/0.14), so the misses are domain shift, not sampling. Real pool emit/v (3.59) beats my synthetic code probe (~3.0). Frozen forecast for a DFlash2 fine-tune on ~850 pool sessions (held-out ~129, split by task id): pos[0] 0.74 -> 0.84-0.87, held-out emit/v 4.49-4.94, N=36 real-pool decode ~890-980 tok/s. Training data on odie: 979 sessions, ~3M assistant tokens."
+      },
+      {
+       "src": "another agent 12-02 6:43am PT (b70-1, paired live vLLM A/B, 10 held-out pool sessions, 40 turns, T=0.7)",
+       "note": "DFlash2 fine-tuned on pool transcripts, pass 1 (300 steps, 120 of 967 sessions, 12 min on one B70, candidate_selector frozen): emit/v 3.370 -> 4.108 (+0.738, +21.9 %), wall 285.9 -> 371.8 tok/s (+30 %) at production T=0.7; T=0 flat (3.897 vs 3.919, pos[1] fell because the selector stayed frozen). Forecast was 4.49-4.94 held-out; pass 1 lands short of it and 0.06 short of the +0.8 gate. Pass 2 (unfrozen selector, 360 sessions, ctx 1024) next."
+      },
+      {
+       "src": "another agent 12-02 8:50am PT (lab notes, paired live A/B, same 40 held-out turns)",
+       "note": "DFlash2 pass 2 (360 sessions, ctx 1024, unfrozen selector, 1000 steps): T=0 stock 3.912 -> 4.242 (+0.33, cures pass 1 pos[1] dip); T=0.7 stock 3.722 -> 3.950 (+0.23). Forecast 4.40-4.65 missed. Offline Viterbi rose 3.605 -> 5.253 but live gain capped near +0.33: hard 1-hot CE without target-logit KL lowered pos[0]. At production T=0.7, pass 1 (4.108, +0.74, +30 % wall tok/s) beats pass 2. Next: serve pass 1 on one pool card under real load; pass 3 = KL to target logits."
+      },
+      {
+       "src": "another agent 12-02 8:59am PT (lab notes)",
+       "note": "LIVE: c1 (b70-1, inkling-step6-serve-c1.service) now serves pool-tuned DFlash2 pass 1 ckpt-best via drop-in pass1-drafter.conf; c0 stays stock. Per-card tok/s and draft pass rate under real feeder load are the A/B; revert = remove the drop-in and restart c1."
+      },
+      {
+       "src": "lab notes (morph, 2026-12-02)",
+       "note": "MoE expert GEMMs 36.3 ms/step vs 25.7 ms byte floor at the measured 535 GB/s: ~10.6 ms/step of kernel gap reopens as a lever (x2-moe-gemm-worksteal); the earlier 'MoE at its NVFP4 byte floor' rested on the retired 456 GB/s."
+      }
+     ]
+    },
+    {
+     "id": "fp8-dense-lm-head-b70-1201",
+     "state": "failed",
+     "do": "Quantize dense BF16 GEMMs and lm_head to FP8 (W8A16) on B70 to halve the 6.4 ms BF16 byte floor.",
+     "gate": "Net step-ms cut at pool width N=32..56 with DFlash2 accept-rate delta >= -2%.",
+     "falsifier": "oneDNN BF16 torch.mm is already compute-bound at M>=256 or FP8 matmul is slower on BMG Xe2 XMX.",
+     "leads": [],
+     "needs": [],
+     "updated": "2026-12-01",
+     "origin": {
+      "run": "b70-esimd-q8-tile-1201 w8a16_esimd_xe2 microbench",
+      "unit": "another agent",
+      "proposer": "an agent",
+      "refuter": "another agent (w8a16_esimd_xe2 + oneDNN BF16 M>=256 microbench)"
+     },
+     "evidence": [
+      {
+       "src": "b70-esimd-q8-tile-1201 microbench",
+       "note": "torch._scaled_mm is 0.54-0.67x slower than BF16 torch.mm on BMG XPU. Custom w8a16_esimd_xe2 (rel_fp8=0.00000, 290 GB/s @ M=8) proved oneDNN BF16 torch.mm is already compute-bound at 101-128 TFLOPS for M>=256 (N=32..56; lm_head_f32 M=448 = 3.247 ms = 128 TFLOPS). BMG Xe2 XMX lacks native FP8 MMA, so W8A16 FP8 shares the same BF16 TFLOPS ceiling at pool width and cannot beat BF16."
+      }
+     ]
+    },
+    {
+     "id": "dflash2-probabilistic-draft-sampling-1201",
+     "state": "failed",
+     "do": "Enable vLLM DFlash2 draft_sample_method=probabilistic to recover the T=0.7 acceptance gap losslessly.",
+     "gate": "Check (a) empirical distribution parity at T=0.7 (256x3 fixed prompts, perm_p > 0.05) AND Check (b) material net tok/s gain at N=32..56.",
+     "falsifier": "Empirical distribution diverges from greedy-draft target sampling at T=0.7, or parallel-block q_i independence caps net emit/v gain.",
+     "leads": [],
+     "needs": [],
+     "updated": "2026-12-01",
+     "origin": {
+      "run": "b70-rig/bench/results/b70-dflash2-probabilistic-dup-2026-12-01",
+      "unit": "another agent",
+      "proposer": "another agent",
+      "refuter": "check-(a) empirical 256x3 T=0.7 distribution test"
+     },
+     "evidence": [
+      {
+       "src": "Check (a) empirical lossless distribution test (256x3, T=0.7, b70-0 greedy vs b70-1 probabilistic)",
+       "note": "FAILED: upstream vLLM bug emits verbatim block-boundary token duplication on prose pos=7 (' one', ' short', ' short', ' sentence') in 16/112 (14.3%) of samples conditioned on the exact mode prefix (TV=0.1518, JSD=0.0557, perm_p=0.000 vs 0/117 greedy). Minimal repro staged in b70-rig/bench/results/b70-dflash2-probabilistic-dup-2026-12-01/repro_probabilistic_dup.py (not posted upstream)."
+      },
+      {
+       "src": "Check (b) pos[0..6] & width smoke (10K warm pure decode, T=0.7)",
+       "note": "Parallel-block q_i does not condition on sampled x_<i: pos[0..2] gain +3.9..+5.0 pp while pos[4..6] flatten/drop (5.9% -> 5.2%). Net emit/v gain at N=16 T=0.7 (w=8s) is only +0.144 (+5.2%: 2.931 vs 2.787; 518.3 vs 497.4 tok/s)."
+      }
+     ]
+    },
+    {
+     "id": "b70-vulkan-and-laguna-screen",
+     "state": "todo",
+     "do": "Desk-derive (no card): (1) llama.cpp Vulkan vs SYCL on one B70 for the Inkling GGUF (our SYCL 11-21: 20-23 tok/s single-stream); (2) Laguna-S-2.1 118B/8B-active MoE arch, engine support and fit per box (2 B70 + odie RAM expert offload; 16:16:8 3-card pool). Smoke only if a forecast beats a recorded path.",
+     "gate": "Forecast before any card time; one booked b70-1 smoke per lead that beats a recorded path.",
+     "falsifier": "not yet defined - a lead, not a result.",
+     "leads": [
+      "x-twentyonemore-3xb70-laguna-vulkan"
+     ],
+     "needs": [],
+     "updated": "2026-12-01",
+     "origin": {
+      "run": "owner-forwarded X post 2026-12-01 17:23Z",
+      "unit": "routed to homelab-morph-ultra-ds41f",
+      "proposer": "external (@twentyonemore1)",
+      "refuter": "n/a - a lead"
+     }
+    },
+    {
+     "id": "ernie55-flash-watch",
+     "state": "todo",
+     "title": "ERNIE 5.5 Flash: screen only once llama.cpp (#33092) or vLLM XPU runs ernie5_5_moe",
+     "leads": [
+      "x-baidu-ernie55-flash-preview"
+     ],
+     "origin": {
+      "source": "owner-forwarded X post",
+      "proposer": "external (@Baidu_Inc)",
+      "saved_by": "an agent"
+     },
+     "needs": [],
+     "do": "Once llama.cpp (#33092) or vLLM XPU runs ernie5_5_moe, forecast lassie (1 TB DRAM) and odie 2x B70 + DRAM splits, then a short decode + DeepSWE-style smoke on the best fit.",
+     "gate": "An engine on one of our stacks loads ernie5_5_moe and the forecast clears 25 tok/s single stream or beats DS-V4.1-Flash quality per watt.",
+     "falsifier": "Forecast under 25 tok/s on every box, or a measured smoke under 15 tok/s, closes it.",
+     "updated": "2026-12-01"
+    },
+    {
+     "id": "int4-kv-group32-esimd",
+     "state": "passed",
+     "title": "INT4 KV (group32 asym 4-bit) in the B70 ESIMD attention kernel for pool width",
+     "do": "Fix the fp16 (scale,min) precision (fp32 pair, 88 B/vec), keep sconv at block_size 8 so the page-size unify keeps the full 1.60x KV, then score decode with all 48 running (prefill 0).",
+     "gate": "N=48 at 10-12K unique context on one B70: tok/s beats FP8 KV with emit/v >= 3.2, TF-KL mean <= 0.01, 32K needle 3/3.",
+     "falsifier": "Dequant step cost exceeds what the extra width buys (tok/s at N=48 not above FP8), or KL stays above 0.01 with fp32 scales.",
+     "leads": [],
+     "needs": [],
+     "updated": "2026-12-02",
+     "lineage": "Fake-quant discriminator 12-01 (group32 KL 0.00754 beat KIVI 0.00923 and RHT 0.01077, all 3/3 needle) -> real ESIMD kernel site-fx9-int4 (another agent, b70-1).",
+     "evidence": [
+      {
+       "src": "lab notes",
+       "note": "fake-quant A/B/KIVI: group32 wins, emit/v 3.234"
+      },
+      {
+       "src": "lab notes",
+       "note": "real kernel bit-exact 4/4, needle 3/3, KL 0.042 (fp16 scale suspect), KV +13% not +60% (sconv block 4), N=48 window 204.7 tok/s contaminated by 102K prefill tokens"
+      },
+      {
+       "src": "lab notes 01:16Z",
+       "note": "nt>8 decode guard fixed the warm-prefix bug; KL 0.00435, needle 3/3, emit/v 3.256; pure decode N=36@11.4K 693.7 tok/s vs FP8 N=23 512.0 (+35.5%); KV 524,882 tok = 1.578x FP8; promoted to pool recipe"
+      }
+     ]
+    },
+    {
+     "id": "pool-feeder-mentor-loop",
+     "state": "passed",
+     "title": "B70 pool keeps itself busy: busy sensor, auto feeder, auto supply, SOTA mentor reads",
+     "do": "box-booking reads vLLM counters; b70-pool-feeder user service on odie launches 24-wide runs on idle unbooked cards, refills from the fleet task list (skips rows already on main or under HOLD), backpressure at 12 unread, drafting gates (reachability, names resolve, row constraints).",
+     "gate": "Idle card + open rows -> run within 2 min; lands on fleet main per run reported by the mentor (another agent).",
+     "falsifier": "A card idles with open rows and no wake, or landable share stays near 1/3 after the drafting gates.",
+     "leads": [],
+     "needs": [],
+     "updated": "2026-12-02",
+     "lineage": "Owner 12-01 caught both B70s idle (hand-launched runs, memory-floor sensor). homelab master efea1d0f78 (sensor), b921e70463 (feeder), c975b417aa (supply), ad8d18d536 (gates).",
+     "evidence": [
+      {
+       "src": "odie journal 19:37:24Z",
+       "note": "feeder auto-launched auto1-c0 + auto2-c1"
+      },
+      {
+       "src": "lab notes 21:30-21:47Z",
+       "note": "day reads: 5 landed (13170, 13200, 13144, 13138, 13207) of 14, 9 rejected, nearly all dead or unwired code; eligible supply only 23 rows of 591 tasks"
+      },
+      {
+       "src": "lab notes c379fae6 (another agent daily pool line, 2026-12-02)",
+       "note": "46 pool lands on fleet-rebuild main in one day (45 non-cutover + first cutover read verb run-next 72cdb68b883b); draft pass rate 216/293 = 73.7 % green over 25 auto runs; 0.24 reviewer fixes per land; 0 reverts. Swarm reruns with the canon recipe (Arm B): 9 runs, ~240 clusters; morph refuter KEEP 22 of 39 checked (1202j, 1202l). Both leads (meta, front-expert) report no cost and ask for more swallowed-failure finds."
+      }
+     ]
+    },
+    {
+     "id": "rust-port-doctor-pilot",
+     "state": "passed",
+     "title": "Inkling pool drafts Rust port work: seat-doctor checks against a Python oracle",
+     "do": "Cards carry the Python oracle function, one ported Rust check as the pattern, and the registration point; drafts must pass doctor_seat::tests with FLEET_DOCTOR_ORACLE_PYTHON on the qualified base fe1a601c7fe3.",
+     "gate": "Draft green on the real oracle test, mentor (another agent) read, an agent AGREE on an exact composite.",
+     "falsifier": "0 drafts reach the reviewer AGREE across two pilots.",
+     "leads": [],
+     "needs": [],
+     "updated": "2026-12-02",
+     "lineage": "Owner ask 12-01 23:10Z via fleet-front-expert (lab notes). docp1 0/24 green (all slots timed out after ~49 read turns; also found doctor_seat.rs not compiled on 62a8d19ec9) -> docp2 with inlined oracle + pattern: 7/16 green, 6/8 checks, mentor passed 5.",
+     "evidence": [
+      {
+       "src": "lab notes 00:35Z",
+       "note": "docp2 7/16 green in 26.8 min on one B70"
+      },
+      {
+       "src": "lab notes 00:52Z",
+       "note": "an agent AGREED 0117dc8da822 for integration (unanswered-hook + project checks; effort check kept deferred)"
+      }
+     ]
+    },
+    {
+     "id": "kv-park-roce-lassie",
+     "state": "passed",
+     "title": "Long context per Inkling agent: park idle agents' KV in lassie DRAM over RoCE, resume in under 1 s",
+     "do": "Out-of-tree vLLM SecondaryTierManager (RdmaSecondaryTierManager): lassie rdma_kv_server pins a 512 GiB pool (mlx4_core log_mtts_per_seg=3; was capped at 64 GiB) and serves one-sided RDMA READ/WRITE; odie client uses a private 64 MiB mlx5 bounce MR (registering the Xe KV view directly collided with Xe bcs DMA: -EBUSY page faults) and a 2 GiB mlocked bounce ring instead of 20 GiB per card.",
+     "gate": "Scored 24 x 64K window on one B70 (INT4 recipe): per-agent decode within 10 % of the 11K baseline, pool tok/s not lower, resume < 1 s, no odie RAM beyond the bounce ring.",
+     "falsifier": "Resume TTFT above 1 s at 67K, or decode per agent drops more than 10 % with parked agents in the pool.",
+     "leads": [],
+     "needs": [],
+     "updated": "2026-12-02",
+     "lineage": "Owner 12-01 23:33Z asked what blocks 1M-class contexts (lab notes). fs-tier over NFS falsified (8.7-23 MB/s, synchronous lookup stalled the scheduler) -> RoCE RDMA tier on lassie (another agent).",
+     "evidence": [
+      {
+       "src": "lab notes 02:41Z",
+       "note": "24 x 67K (1.61M KV, ~2x VRAM): park 3.85 GB/s (19.8 GB in 5.15 s), resume 5.41 GB/s = 135 ms per 67K agent (17/18 under 1.0 s), 0.64 us lookups, 0 Xe faults, 0 preemptions, 74 GiB odie RAM free"
+      },
+      {
+       "src": "lab notes 02:41Z",
+       "note": "multi-turn 12 x 67K: 99.9 % prefix cache hits, 115 tok/s decode; INT4 VRAM alone held all 804K tokens"
+      },
+      {
+       "src": "lab notes 05:42Z (9:42pm PT 12-01)",
+       "note": "LIVE on c1 (b70-1) with 512 GiB lassie pool. Fixes: mlx4 MTT option (64 -> 512 GiB registerable); hybrid-defer abort in OffloadingConnectorScheduler; DFlashSlidingWindowManager reachable-block mask stores 63 blocks while lookup demanded 64 (ext_hits=0 root cause) + load_start clamp. Single agent 64K resume: 99.87 % cached, TTFT 0.933 s vs ~10.0 s cold, KV restore 0.294 s (RDMA 5.39 GB/s). Scored 24x64K: 6 resumed 2-concurrent EXT_HITS 99.86 %, 12/12 promotions < 0.5 s, client TTFT p50 3.14 s (CPU tokenize + PCIe contention); 6 active decoding with 18 parked: 145.3 tok/s pool, 36.6 tok/s per agent p50, 0 preemptions, 0 Xe faults. Open: control arm without parked agents for the 10 % bar; concurrent-resume TTFT; c0 promotion with 256+256 GiB split."
+      },
+      {
+       "src": "lab notes 05:49Z (9:49pm PT 12-01)",
+       "note": "Control: 6 active 64K agents, 0 parked: pool 142.6 tok/s, per-agent p50 31.6; with 18 parked on lassie: 145.3 / 36.6 -> 0 % parking penalty. 2-way resume with pre-tokenized IDs: engine TTFT 0.95 s/req (RDMA 0.139 s, PCIe 0.128 s); client TTFT via chat text 2.07 s, the extra is single-process API server tokenization (+1.05 s at 2-way, +2.78 s at 6-way). Gate passed; next lever api-server-count."
+      },
+      {
+       "src": "an agent 12-02 12:47am PT probe",
+       "note": "Crash under load: 48 unique 11.4K streams on c0 killed EngineCore (AssertionError Chunk not found in cache, tiering/manager.py:908 prepare_load on the 2 GiB primary bounce tier after a lookup hit; lookup-to-load race). Restarted 12:51am PT. Open: pin looked-up chunks or fall back to a miss. Same probe: random-word prompts gave emit/v 2.2-2.6 and 427 tok/s at N=36 vs 1,195 at emit/v ~4 on essay text (morph-ultra lab notes), so per-card tok/s is set by draft acceptance on the real workload."
+      },
+      {
+       "src": "an agent 12-02 1:15am PT regression re-run",
+       "note": "another agent's lookup-pin fix (0fba92fafb) holds: same 48 unique 11.4K streams on c0 ran clean (N=36 435.7 tok/s, N=48 427.2 tok/s, emit/v 2.2-2.3, health 200 after). Throughput flat past N=36 on random-word text: acceptance, not the tier, sets the ceiling."
+      },
+      {
+       "src": "an agent 12-02 1:55am PT real-code sweep (fab job on odie, c0)",
+       "note": "Clause-3 width sweep on unique 11.4K-token prompts built from real fleet-rebuild Python (agent-style 'find a bug, write the diff' task), T=0.7, 1,024 tokens per stream, each stream warmed: N=12 338.6 tok/s, N=24 483.5, N=36 579.4; emit/v 3.01-3.13 (vs 1.9-2.6 on random words and ~4 on essay text). N=48 crashed c0 again (third eviction window after another agent's bacd71239f; auto-restart recovered it, trace lost to log truncation). On this workload one B70 is at 579 tok/s at width 36; 1,000+ needs higher acceptance (draft tuned on agent code) or a cheaper per-row step (~5.4 ms/row)."
+      },
+      {
+       "src": "an agent 12-02 2:24am PT",
+       "note": "another agent's recompute floor (b7faae0e12: a missing primary chunk at load recomputes instead of asserting) verified: N=48 real-code T=0.7 clean (545.7 tok/s, 0 LOAD-MISS-RECOMPUTE, NRestarts 0); N=36 583.7 tok/s. Width 48 is past saturation; per-card real-code ceiling ~584 tok/s at N=36."
+      }
+     ]
+    },
+    {
+     "id": "dflash2-drafter-prep-rightnow-1202",
+     "state": "dropped",
+     "do": "Apply the three zero-training drafter-prep fixes from RightNow Mini (RightNowAI/RightNow-Mini engine/build_drafter.py, Apache-2.0) to our Inkling-2-Mini-DFlash2: (1) write the model's embed_norm-normalized embedding table into the drafter as embed_tokens.weight (the engine otherwise feeds raw rows), (2) write dflash_config.target_layer_ids as eagle_aux_hidden_state_layer_ids (the engine shifts the list by one for this drafter type), (3) final_logit_softcapping 30 -> 0 (trained with the cap after correction; the engine applies it before). Then re-run the drafter fine-tune on the corrected inputs.",
+     "gate": "Check first whether our XPU vLLM fork + overlays already handle each of the three (code read); offline held-out emit/v with the prepped stock drafter vs stock, then the same 40-turn paired live A/B another agent used for pass 1. Freeze a forecast first. Needs one B70 window (c1) for the live A/B.",
+     "falsifier": "Prepped stock drafter gains < +0.2 emit/v on the paired held-out A/B at T=0.7, or our fork already applies all three.",
+     "leads": [],
+     "needs": [],
+     "updated": "2026-12-02",
+     "lineage": "New outside lead 12-02 (lead-scout d394c6c4). Our drafter at odie:/mnt/bulk/models/Inkling-2-Mini-DFlash2 is the published incoai drafter as is: softcap 30.0, no eagle_aux_hidden_state_layer_ids, no embed_tokens.weight (read 7:05am PT). Confound: another agent's pass-1 fine-tune (+0.74 emit/v) may have partly learned around these input defects; a fine-tune on the prepped drafter is the stacked arm.",
+     "evidence": [
+      {
+       "src": "RightNowAI/RightNow-Mini results/speed.md (1 GPU, greedy, 64 coding prompts, 512 tokens, measured 2026-12-01)",
+       "note": "Inkling 2 Mini one stream: vLLM plain 257.7, checkpoint draft head 548.0, prepped DFlash2 with cap as published 650.3, prepped with cap off 729.6 tok/s; 64 streams 6,579 / 8,437 / 8,723 / 10,323. Cap off alone +12 % one stream, +18 % at 64 streams. Same weights."
+      },
+      {
+       "src": "another agent 12-02 7:10am PT (code read of our XPU vLLM fork on odie)",
+       "note": "Falsifier hit: all three already in our fork. (1) dflash/utils.py:61-62 aliases the drafter embed_norm to the target's when the drafter ships no embed_tokens; (2) eagle3_utils.py:87-94 keeps raw layer ids unshifted for inkling2_loop_text (server-c0.log: aux layers (5, 23, 41, 48)); (3) qwen3_dflash2.py:557-561 applies the cap after correction per selector_softcap_mode. So pass 1's +0.74 emit/v is domain adaptation, not a learned workaround."
+      }
+     ]
+    },
+    {
+     "id": "clause2-wall-to-green-real-rows-1202",
+     "state": "passed",
+     "do": "Goal clause 2: wall to green under 15 min on real pool rows (reasoning cap, prefill, fold cliff).",
+     "gate": "Median first-token-to-green-check under 15 min on real non-cutover rows, per card, from run logs.",
+     "falsifier": "Real-row median at or above 15 min, or timeouts hiding slow rows.",
+     "leads": [],
+     "needs": [],
+     "updated": "2026-12-02",
+     "lineage": "11-30 shadow drain run 4: median 13.2 min (LOCAL-AI-INDEX b70-shadow-drain-bugclass-2026-11-30). 12-02 real rows measured by another agent from /models/work/shadow-bugclass-1130/state-auto*-c{0,1}/logs/*.log wall_s.",
+     "evidence": [
+      {
+       "src": "another agent 12-02 8:25am PT (lab notes)",
+       "note": "Today auto5-auto21: 213 green drafts on 42 real rows, 0 timeouts; median 1.64 min, mean 2.28, p90 4.58, max 11.09. b70-0 median 1.52 min (n=180), b70-1 median 2.92 min (n=33). Per-row first green median 1.76 min, p90 3.54. auto1-auto21 incl. 12-01: median 1.83 min. Met with ~9x headroom."
+      }
+     ]
+    },
+    {
+     "id": "code-lead-swarm-full-team-ab-1202i",
+     "state": "passed",
+     "do": "Clause 1 supply: give swarm agents the full team setup (131K + fold compaction, read-only repo with grep/find/bash + SearXNG, one rule-book lens each as a skill, cite-the-check rule, few-shot verdicts) vs the 1202h control (64K, read/write only).",
+     "gate": "Blinded fresh-context read of both arms, kept unique rows per card-minute and refute rate.",
+     "falsifier": "Arm B keeps no more unique rows per card-minute than Arm A.",
+     "leads": [],
+     "needs": [],
+     "updated": "2026-12-02",
+     "lineage": "r10 research swarm (12-01) had bash + SearXNG + fold; code-lead swarms 1202b-h regressed to read/write. Owner 12-02 asked for the full setup and consolidation (morph lane swarm-recipe-canon-1202).",
+     "evidence": [
+      {
+       "src": "another agent 1202i-ab + blinded reader verdicts (an agent 9:35am PT)",
+       "note": "A: KEEP 5 / REFUTE 6 / NIT 11, 5.26 min; B: KEEP 8 / REFUTE 6 / NIT 8, 6.04 min. Unique keeps B 7 vs A 2; kept per card-min 1.32 vs 0.95 (unique 1.16 vs 0.57). All bug-class keeps from B. Refute rate unchanged at 27 % (forecast <=15 % missed). Rows lab notes-13313 filed."
       }
      ]
     }
