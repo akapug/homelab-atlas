@@ -1320,7 +1320,7 @@
      "origin": {
       "source": "owner-forwarded X post",
       "proposer": "external (@twentyonemore1)",
-      "saved_by": "an agent"
+      "saved_by": "local-ai"
      },
      "updated": "2026-12-01",
      "status": "untested"
@@ -1336,7 +1336,7 @@
      "origin": {
       "source": "owner-forwarded X post",
       "proposer": "external (@Baidu_Inc)",
-      "saved_by": "an agent"
+      "saved_by": "local-ai"
      },
      "updated": "2026-12-01"
     }
@@ -1404,7 +1404,7 @@
       "flyx-engine-1129"
      ],
      "updated": "2026-11-25",
-     "note": "superseded in practice: snoopy 3090 Ti is the gaming box by owner rule; the Bonsai LCB-104 result (b70-rig/bench/results/lcb104-bonsai25-1130, 73/104, hard 23/47) is the current 3090 Ti coder evidence."
+     "note": "superseded in practice: snoopy 3090 Ti is the gaming box by owner rule; the Bonsai LCB-104 result (lab notes lcb104-bonsai25-1130, 73/104, hard 23/47) is the current 3090 Ti coder evidence."
     },
     {
      "id": "batched-dspark",
@@ -1596,10 +1596,10 @@
      "falsifier": "KLD outside tolerance at any bit width that moves step time.",
      "leads": [],
      "needs": [],
-     "updated": "2026-12-01",
+     "updated": "2026-12-02",
      "evidence": [
       {
-       "src": "b70-rig/bench/results/b70-decode-headroom-2026-11-29/forecast.json",
+       "src": "lab notes b70-decode-headroom-2026-11-29forecast.json",
        "note": "byte_floor parts: routed_experts_48_visits 27.52 GB of 37.8 GB"
       },
       {
@@ -1609,6 +1609,10 @@
       {
        "src": "lead:morph",
        "note": "bounded at 1.57x on the N16 byte floor (experts are 27.52 of 37.8 GB = 73 %); FOLD at 700 rows is 1.955 ms against a ~1.05 ms floor, so the GEMM is NOT at its byte floor and the 1.57x is an upper bound, not a measurement."
+      },
+      {
+       "src": "lab notes moe-gemm-gap-1202 (36d00ddf59)",
+       "note": "3-bit gate_up experts forecast -5 to -7.5 ms/step at N=32 (gate_up is 2/3 of expert bytes; prior AD-IQ3_XXS KLD 0.0098 on code). Falsifier: a byte-emulation replay saves <4 ms."
       }
      ]
     },
@@ -1645,7 +1649,7 @@
      "updated": "2026-12-01",
      "evidence": [
       {
-       "src": "b70-rig/bench/results/ib-prefill-offload-derive-2026-11-29/README.md:14-39",
+       "src": "lab notes ib-prefill-offload-derive-2026-11-29README.md:14-39",
        "note": "full P/D 650.7->917 (1.409x), partial ~709 (+9 %) as the reviewer cites; this seat misread it as 1.41x for a while"
       },
       {
@@ -1657,7 +1661,7 @@
        "note": "PARKED: prior is 1.409x combined, not a path to 3.2x; snoopy is on 10GbE and a full 44K hand-off costs >=674 ms on the wire alone, so prefix locality is mandatory."
       },
       {
-       "src": "lead:the reviewer",
+       "src": "lead review",
        "note": "do not multiply independent levers: forecast emitted tokens and total step time jointly."
       }
      ]
@@ -1718,7 +1722,7 @@
      "falsifier": "not yet defined - a lead, not a result.",
      "leads": [],
      "needs": [],
-     "updated": "2026-12-01",
+     "updated": "2026-12-02",
      "lineage": "Run 10 survivor 2 (Arm A). NEW: no prior under this name; lab notes has expert-budgeting rows but not over verify positions. Research status at the lead's request: prior-try grep over docs/ returned 0 hits for tree-spec and 0 under this name for moe-spec.",
      "evidence": [
       {
@@ -1728,6 +1732,10 @@
       {
        "src": "lineage check",
        "note": "Run 10 survivor 2 (Arm A). NEW: no prior under this name; lab notes has expert-budgeting rows but not over verify positions."
+      },
+      {
+       "src": "lab notes moe-gemm-gap-1202 (36d00ddf59)",
+       "note": "Lead 1 (lossy): drop routes to experts that get <=2 rows in a visit: 1.1 % of routes carry 6.14 ms/step of weight bytes. Forecast -4 to -6 ms/step. Falsifier: top-1 agreement <99 %, emitted/verify down >2 %, or <3 ms saved. Smoke: INK2_MOE_DROP_LE=0 vs 2 at N=32 K=7 on 32 distinct ~10K agent contexts, b70-1, ~35 card min; also dumps real-traffic router counts."
       }
      ],
      "origin": {
@@ -1775,7 +1783,7 @@
      "state": "todo",
      "do": "Persistent fused Xe2/SYCL MoE grouped-GEMM with dynamic work-stealing across Xe-cores, attacking inter-expert tail imbalance and L2 thrash.",
      "gate": "Forecast before any card time; cite the run-10 survivor and its lineage row.",
-     "falsifier": "A grouped-GEMM change that leaves MoE expert time above 30 ms/step at N=32 on 1xB70 (run 15 baseline 36.3 ms; byte floor 25.7 ms at the measured 535 GB/s) misses.",
+     "falsifier": "Against the fx6 kernel live at N=32 (replay 50.75 ms/step MoE GEMM): a work-stealing change that saves under 0.3 ms/step misses. The old 'above 30 ms misses' bar was impossible: the touched-weight floor is 39.5 ms/step (48 loop visits a step).",
      "leads": [],
      "needs": [],
      "updated": "2026-12-02",
@@ -1792,6 +1800,10 @@
       {
        "src": "lab notes (morph, 2026-12-02)",
        "note": "Bandwidth constant settled: 608 GB/s nameplate, 531.5 copy / 537.4 triad GB/s measured on odie B70 (456 retired). MoE term 13.76 GB/step -> floor 25.7 ms at 535; run 15 measures MoE expert GEMMs at 1.133 ms/row x 32 rows = 36.3 ms/step, so ~10.6 ms/step is a kernel-efficiency gap, not a byte floor. This is the gap this lead attacks; forecast against it."
+      },
+      {
+       "src": "lab notes moe-gemm-gap-1202 (36d00ddf59)",
+       "note": "Mostly shipped already: fx4 fetches work dynamically through an atomic counter (fx4.cpp:265,326) and fx6 orders hottest experts first. What remains is the ~1.7 ms wave tail; forecast -0.3 to -1.0 ms/step. The 10.6 ms 'gap' was the per-row slope x32 against a once-per-layer byte count; the real MoE bucket at N=32 is 66.91 ms (run 15, fx4) with a 39.5 ms weight floor."
       }
      ],
      "origin": {
@@ -1882,7 +1894,7 @@
        "note": "Run 10 survivor 7 (Arm A). PARTIAL PRIOR: n-gram appears once in LOCAL-AI-INDEX (Whittle QFN MoE, n-gram as a DRAM tier) and lab notes; fusing it as a second proposer is new."
       },
       {
-       "src": "lab notes:376-412",
+       "src": "B70 platform bakeoff notes (2026-09-23)",
        "note": "the exact hybrid (lookup where a match exists, model drafter elsewhere) written up 09-24, never built"
       },
       {
@@ -1943,7 +1955,7 @@
      "updated": "2026-12-02",
      "origin": {
       "run": "research-swarm-r11 (another agent d090f014)",
-      "unit": "another agent",
+      "unit": "pool builder seat",
       "proposer": "n/a - a measurement, not a proposal",
       "refuter": "n/a"
      },
@@ -1987,7 +1999,7 @@
      },
      "evidence": [
       {
-       "src": "model text config (read from odie /mnt/bulk/models/Inkling-2-Mini-tm-ed40e7da/config.json)",
+       "src": "model text config (read from odie config.json)",
        "note": "hidden 2304, 24 physical layers, 24 heads / 8 KV heads, head_dim 128, sliding_window_size 1024, n_routed_experts 128, num_experts_per_tok 8, n_shared_experts 0, intermediate_size 1152, torch_dtype bfloat16, quant_method modelopt (NVFP4 expert GEMMs in the profile). LOOPED, so a token visits more layer instances than there are physical layers."
       },
       {
@@ -2077,8 +2089,8 @@
      "updated": "2026-12-02",
      "origin": {
       "run": "derived from Run 15/16 traces + site-fx5/fx6 smokes (15aca4b5a755)",
-      "unit": "another agent",
-      "proposer": "an agent",
+      "unit": "pool builder seat",
+      "proposer": "local-ai",
       "refuter": "another agent (byte-floor + trace split)"
      },
      "evidence": [
@@ -2139,8 +2151,16 @@
        "note": "MoE expert GEMMs 36.3 ms/step vs 25.7 ms byte floor at the measured 535 GB/s: ~10.6 ms/step of kernel gap reopens as a lever (x2-moe-gemm-worksteal); the earlier 'MoE at its NVFP4 byte floor' rested on the retired 456 GB/s."
       },
       {
-       "src": "lab notes (morph step split, 2026-12-02, lab notes)",
+       "src": "lab notes (morph step split, 2026-12-02)",
        "note": "One B70 :8196, site-fx9-int4-sconv8, 11,377-token context a stream, 2,048 generated, T=0.7, code-shaped filler. Shared-prefix arm 511.8/800.5/1000.2/897.1 tok/s at W=12/24/36/48; unique-context arm 429.4/791.8/930.0/871.8. Peak 930 at W=36, falls at 48 (unique cache hits 97.44 % at 48 vs 99.52 % below: eviction pressure). Sharing inflated the rate by 1-16 %, not ~20 %. This is a ceiling for friendly text at emit/v ~4: random-word prompts measured 427 tok/s at N=36 (emit/v 2.2-2.6) and real run-9 pool traffic 256 tok/s a card at N=32. So clause 2 is acceptance-bound on real agent text plus the 10.6 ms/step MoE GEMM gap; width alone stops at ~930."
+      },
+      {
+       "src": "lab notes (pass-3 derivation, 2026-12-02)",
+       "note": "Drafter ceiling on real traffic: at N=32 real pool traffic (256 tok/s a card at emit/v ~2.6), even a perfect drafter accepting all 7 (8 emitted per step) reaches only ~500 tok/s a card, so the 1,000 bar on real work is step-time bound, not acceptance bound. Pass 3 (KL to target top-64 at T=0.7) forecasts emit/v ~4.25 (4.05-4.40), ~+3 % at N=32. Priority moves to the step: MoE GEMM 10.6 ms/step gap and the long-context attention share on real 20K-token sessions."
+      },
+      {
+       "src": "lab notes moe-gemm-gap-1202 (36d00ddf59)",
+       "note": "Step budget at N=32: MoE bucket 66.91 ms (GEMM 63.22, SwiGLU 1.31, route/gather/combine 2.38), weight floor 39.5 ms (24 layers, 6-17 looped 3x = 48 visits, 98.2/128 experts touched a visit, L2 24 MiB). Leads ranked: rare-route drop -4..-6, 3-bit gate_up -5..-7.5, fx6 reloads -1.5..-3, epilogue fusion -1.5..-3, worksteal -0.3..-1."
       }
      ]
     },
@@ -2155,8 +2175,8 @@
      "updated": "2026-12-01",
      "origin": {
       "run": "b70-esimd-q8-tile-1201 w8a16_esimd_xe2 microbench",
-      "unit": "another agent",
-      "proposer": "an agent",
+      "unit": "pool builder seat",
+      "proposer": "local-ai",
       "refuter": "another agent (w8a16_esimd_xe2 + oneDNN BF16 M>=256 microbench)"
      },
      "evidence": [
@@ -2176,15 +2196,15 @@
      "needs": [],
      "updated": "2026-12-01",
      "origin": {
-      "run": "b70-rig/bench/results/b70-dflash2-probabilistic-dup-2026-12-01",
-      "unit": "another agent",
-      "proposer": "another agent",
+      "run": "lab notes b70-dflash2-probabilistic-dup-2026-12-01",
+      "unit": "pool builder seat",
+      "proposer": "pool builder seat",
       "refuter": "check-(a) empirical 256x3 T=0.7 distribution test"
      },
      "evidence": [
       {
        "src": "Check (a) empirical lossless distribution test (256x3, T=0.7, b70-0 greedy vs b70-1 probabilistic)",
-       "note": "FAILED: upstream vLLM bug emits verbatim block-boundary token duplication on prose pos=7 (' one', ' short', ' short', ' sentence') in 16/112 (14.3%) of samples conditioned on the exact mode prefix (TV=0.1518, JSD=0.0557, perm_p=0.000 vs 0/117 greedy). Minimal repro staged in b70-rig/bench/results/b70-dflash2-probabilistic-dup-2026-12-01/repro_probabilistic_dup.py (not posted upstream)."
+       "note": "FAILED: upstream vLLM bug emits verbatim block-boundary token duplication on prose pos=7 (' one', ' short', ' short', ' sentence') in 16/112 (14.3%) of samples conditioned on the exact mode prefix (TV=0.1518, JSD=0.0557, perm_p=0.000 vs 0/117 greedy). Minimal repro staged in lab notes b70-dflash2-probabilistic-dup-2026-12-01repro_probabilistic_dup.py (not posted upstream)."
       },
       {
        "src": "Check (b) pos[0..6] & width smoke (10K warm pure decode, T=0.7)",
@@ -2220,7 +2240,7 @@
      "origin": {
       "source": "owner-forwarded X post",
       "proposer": "external (@Baidu_Inc)",
-      "saved_by": "an agent"
+      "saved_by": "local-ai"
      },
      "needs": [],
      "do": "Once llama.cpp (#33092) or vLLM XPU runs ernie5_5_moe, forecast lassie (1 TB DRAM) and odie 2x B70 + DRAM splits, then a short decode + DeepSWE-style smoke on the best fit.",
@@ -2332,7 +2352,7 @@
       },
       {
        "src": "an agent 12-02 12:47am PT probe",
-       "note": "Crash under load: 48 unique 11.4K streams on c0 killed EngineCore (AssertionError Chunk not found in cache, tiering/manager.py:908 prepare_load on the 2 GiB primary bounce tier after a lookup hit; lookup-to-load race). Restarted 12:51am PT. Open: pin looked-up chunks or fall back to a miss. Same probe: random-word prompts gave emit/v 2.2-2.6 and 427 tok/s at N=36 vs 1,195 at emit/v ~4 on essay text (morph-ultra lab notes), so per-card tok/s is set by draft acceptance on the real workload."
+       "note": "Crash under load: 48 unique 11.4K streams on c0 killed EngineCore (AssertionError Chunk not found in cache, tiering/manager.py:908 prepare_load on the 2 GiB primary bounce tier after a lookup hit; lookup-to-load race). Restarted 12:51am PT. Open: pin looked-up chunks or fall back to a miss. Same probe: random-word prompts gave emit/v 2.2-2.6 and 427 tok/s at N=36 vs 1,195 at emit/v ~4 on essay text (morph-ultra), so per-card tok/s is set by draft acceptance on the real workload."
       },
       {
        "src": "an agent 12-02 1:15am PT regression re-run",
@@ -2357,7 +2377,7 @@
      "leads": [],
      "needs": [],
      "updated": "2026-12-02",
-     "lineage": "New outside lead 12-02 (lead-scout d394c6c4). Our drafter at odie:/mnt/bulk/models/Inkling-2-Mini-DFlash2 is the published incoai drafter as is: softcap 30.0, no eagle_aux_hidden_state_layer_ids, no embed_tokens.weight (read 7:05am PT). Confound: another agent's pass-1 fine-tune (+0.74 emit/v) may have partly learned around these input defects; a fine-tune on the prepped drafter is the stacked arm.",
+     "lineage": "New outside lead 12-02 (lead-scout d394c6c4). Our drafter at Inkling-2-Mini-DFlash2 is the published incoai drafter as is: softcap 30.0, no eagle_aux_hidden_state_layer_ids, no embed_tokens.weight (read 7:05am PT). Confound: another agent's pass-1 fine-tune (+0.74 emit/v) may have partly learned around these input defects; a fine-tune on the prepped drafter is the stacked arm.",
      "evidence": [
       {
        "src": "RightNowAI/RightNow-Mini results/speed.md (1 GPU, greedy, 64 coding prompts, 512 tokens, measured 2026-12-01)",
@@ -2378,7 +2398,7 @@
      "leads": [],
      "needs": [],
      "updated": "2026-12-02",
-     "lineage": "11-30 shadow drain run 4: median 13.2 min (LOCAL-AI-INDEX b70-shadow-drain-bugclass-2026-11-30). 12-02 real rows measured by another agent from /models/work/shadow-bugclass-1130/state-auto*-c{0,1}/logs/*.log wall_s.",
+     "lineage": "11-30 shadow drain run 4: median 13.2 min (LOCAL-AI-INDEX b70-shadow-drain-bugclass-2026-11-30). 12-02 real rows measured by another agent from state-auto*-c{0,1}/logs/*.log wall_s.",
      "evidence": [
       {
        "src": "another agent 12-02 8:25am PT (lab notes)",
@@ -2399,9 +2419,53 @@
      "evidence": [
       {
        "src": "another agent 1202i-ab + blinded reader verdicts (an agent 9:35am PT)",
-       "note": "A: KEEP 5 / REFUTE 6 / NIT 11, 5.26 min; B: KEEP 8 / REFUTE 6 / NIT 8, 6.04 min. Unique keeps B 7 vs A 2; kept per card-min 1.32 vs 0.95 (unique 1.16 vs 0.57). All bug-class keeps from B. Refute rate unchanged at 27 % (forecast <=15 % missed). Rows lab notes-13313 filed."
+       "note": "A: KEEP 5 / REFUTE 6 / NIT 11, 5.26 min; B: KEEP 8 / REFUTE 6 / NIT 8, 6.04 min. Unique keeps B 7 vs A 2; kept per card-min 1.32 vs 0.95 (unique 1.16 vs 0.57). All bug-class keeps from B. Refute rate unchanged at 27 % (forecast <=15 % missed). Rows filed."
       }
      ]
+    },
+    {
+     "id": "dflash2-pass3-kl-1202",
+     "state": "todo",
+     "do": "DFlash2 drafter pass 3: pass-1 recipe (frozen selector, 300 steps, LR 5e-5) plus KL(target top-64 softmax at T=0.7 || drafter) weight 1.0 and CE weight 0.3; teacher built on the fly from the saved final-normed hidden state; re-extract aux (~42 GB) first. Trainer and lab notes at the pass-3 work dir on odie (CPU smoke: loss 21.18 -> 7.98 over 5 steps on synthetic aux).",
+     "gate": "One 1.5 h B70 booking when the pool is starved: extract, train, then eval_live_heldout.py at T=0 and T=0.7 with pass 1 re-scored in the same window.",
+     "falsifier": "pass 3 T=0.7 emit/v must beat 4.108 and pass 1's same-window score, else drop.",
+     "leads": [],
+     "needs": [],
+     "updated": "2026-12-02",
+     "evidence": [
+      {
+       "src": "lab notes (pass-3 builder, 2026-12-02)",
+       "note": "Forecast emit/v ~4.25 (4.05-4.40) -> 265-268 tok/s a card at N=32 real traffic (+3 %). Pass 2 dipped pos[0] from 1-hot CE without target KL (T=0.7 3.950 vs pass 1 4.108)."
+      }
+     ],
+     "origin": {
+      "run": "pass 1/2 lineage dflash2-ft-1202",
+      "unit": "an agent builder",
+      "proposer": "local-ai",
+      "refuter": "none yet"
+     }
+    },
+    {
+     "id": "fx6-hot-expert-reload-1202",
+     "state": "todo",
+     "do": "Cut the remaining hot-expert weight reloads in the fx6 MoE GEMM (8.82 extra tile loads a visit at N=32) so each hot expert's weights stream once per visit; bit-identical output.",
+     "gate": "Replay in the run-15 capture harness (capture_and_replay_moe_c1.log) before live.",
+     "falsifier": "Replay saves <1.5 ms/step against fx6's 50.75, or output not bit-identical.",
+     "leads": [],
+     "needs": [],
+     "updated": "2026-12-02",
+     "evidence": [
+      {
+       "src": "lab notes moe-gemm-gap-1202 (36d00ddf59)",
+       "note": "Forecast -1.5 to -3 ms/step. Router counts behind it come from a correlated batch (10 prompts, T=0, one shared prefix), likely overstating hot experts in real traffic."
+      }
+     ],
+     "origin": {
+      "run": "moe-gemm-gap-1202 derive",
+      "unit": "an agent builder",
+      "proposer": "local-ai",
+      "refuter": "none yet"
+     }
     }
    ]
   }
