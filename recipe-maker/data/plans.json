@@ -2137,6 +2137,10 @@
       {
        "src": "lab notes (morph, 2026-12-02)",
        "note": "MoE expert GEMMs 36.3 ms/step vs 25.7 ms byte floor at the measured 535 GB/s: ~10.6 ms/step of kernel gap reopens as a lever (x2-moe-gemm-worksteal); the earlier 'MoE at its NVFP4 byte floor' rested on the retired 456 GB/s."
+      },
+      {
+       "src": "lab notes (morph step split, 2026-12-02, lab notes)",
+       "note": "One B70 :8196, site-fx9-int4-sconv8, 11,377-token context a stream, 2,048 generated, T=0.7, code-shaped filler. Shared-prefix arm 511.8/800.5/1000.2/897.1 tok/s at W=12/24/36/48; unique-context arm 429.4/791.8/930.0/871.8. Peak 930 at W=36, falls at 48 (unique cache hits 97.44 % at 48 vs 99.52 % below: eviction pressure). Sharing inflated the rate by 1-16 %, not ~20 %. This is a ceiling for friendly text at emit/v ~4: random-word prompts measured 427 tok/s at N=36 (emit/v 2.2-2.6) and real run-9 pool traffic 256 tok/s a card at N=32. So clause 2 is acceptance-bound on real agent text plus the 10.6 ms/step MoE GEMM gap; width alone stops at ~930."
       }
      ]
     },
