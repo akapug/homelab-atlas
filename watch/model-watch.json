@@ -1,6 +1,6 @@
 {
   "doc": "One record per current OpenRouter model with tools and >= 128K context (free and stealth first, then by id): id, family, free, stealth, tools, context, max_output, open_weights (Hugging Face id or null), listed, screen (status try = a public score at its board's bar or open weights that fit a local tier, skip = no reliable tool endpoint, watch = neither, unscreened = a source unreadable or out of scope; reason; each part with its source and fetch time). Refreshed daily by the homelab lead-scout; fetch https://raw.githubusercontent.com/akapug/homelab-atlas/main/watch/model-watch.json",
-  "generated": "2026-12-03T15:02:15+00:00",
+  "generated": "2026-12-04T15:01:24+00:00",
   "models": [
     {
       "context": 1024000,
@@ -13,35 +13,35 @@
       "screen": {
         "evals": [
           {
-            "fetched": null,
+            "fetched": "2026-12-04T15:01:16+00:00",
             "match": null,
             "name": null,
-            "of": null,
+            "of": 77,
             "possible": [],
             "published": null,
             "rank": null,
-            "reason": "unreadable: HTTPError: HTTP Error 503: Service Unavailable",
+            "reason": "not on the board",
             "score": null,
             "source": "LMArena agent",
             "try_min": 0.0,
             "url": "https://datasets-server.huggingface.co/rows?dataset=lmarena-ai/leaderboard-dataset&config=agent&split=latest"
           },
           {
-            "fetched": null,
+            "fetched": "2026-12-04T15:01:20+00:00",
             "match": null,
             "name": null,
-            "of": null,
+            "of": 163,
             "possible": [],
             "published": null,
             "rank": null,
-            "reason": "unreadable: HTTPError: HTTP Error 503: Service Unavailable",
+            "reason": "not on the board",
             "score": null,
             "source": "LMArena webdev",
             "try_min": 1600.0,
             "url": "https://datasets-server.huggingface.co/rows?dataset=lmarena-ai/leaderboard-dataset&config=webdev&split=latest"
           },
           {
-            "fetched": "2026-12-03T15:01:52+00:00",
+            "fetched": "2026-12-04T15:01:20+00:00",
             "match": null,
             "name": null,
             "of": 264,
@@ -55,8 +55,8 @@
             "url": "https://epoch.ai/data/benchmark_data.zip"
           }
         ],
-        "reason": "no verdict: LMArena agent, LMArena webdev unreadable",
-        "screened": "2026-12-03T15:01:39+00:00",
+        "reason": "no public score; open weights ~168 GB fit 256 GB RAM (CPU tier), not a card",
+        "screened": "2026-12-04T15:01:16+00:00",
         "serving": {
           "endpoints": [
             {
@@ -67,11 +67,11 @@
               "structured_outputs": true,
               "throughput_30m": null,
               "tools": true,
-              "uptime_1d": 98.40277777777777,
+              "uptime_1d": 99.86111111111111,
               "uptime_30m": 100
             }
           ],
-          "fetched": "2026-12-03T15:01:39+00:00",
+          "fetched": "2026-12-04T15:01:16+00:00",
           "latency_30m_best": null,
           "nulls": {
             "latency_30m_best": "null on every tool-capable endpoint in the keyless API",
@@ -85,13 +85,13 @@
           "structured_output_providers": 1,
           "throughput_30m_best": null,
           "tool_providers": 1,
-          "uptime_1d_best": 98.40277777777777,
+          "uptime_1d_best": 99.86111111111111,
           "uptime_30m_best": 100,
           "url": "https://openrouter.ai/api/v1/models/baidu/ernie-5.5-flash-preview:free/endpoints"
         },
-        "status": "unscreened",
+        "status": "watch",
         "weights": {
-          "fetched": "2026-12-03T15:01:52+00:00",
+          "fetched": "2026-12-04T15:01:21+00:00",
           "fits": "256 GB RAM",
           "fits_try": false,
           "gb_4bit": 168.5,
@@ -105,7 +105,7 @@
           "params_active_source": null,
           "params_total": 299559241286,
           "public": true,
-          "quantized_derivatives": 23,
+          "quantized_derivatives": 24,
           "quantized_derivatives_capped": false,
           "source": "Hugging Face model API (keyless)",
           "url": "https://huggingface.co/api/models/baidu/ERNIE-5.5-Flash-Preview"
@@ -125,35 +125,35 @@
       "screen": {
         "evals": [
           {
-            "fetched": null,
+            "fetched": "2026-12-04T15:01:16+00:00",
             "match": null,
             "name": null,
-            "of": null,
+            "of": 77,
             "possible": [],
             "published": null,
             "rank": null,
-            "reason": "unreadable: HTTPError: HTTP Error 503: Service Unavailable",
+            "reason": "not on the board",
             "score": null,
             "source": "LMArena agent",
             "try_min": 0.0,
             "url": "https://datasets-server.huggingface.co/rows?dataset=lmarena-ai/leaderboard-dataset&config=agent&split=latest"
           },
           {
-            "fetched": null,
-            "match": null,
-            "name": null,
-            "of": null,
+            "fetched": "2026-12-04T15:01:20+00:00",
+            "match": "exact",
+            "name": "Gemma 4 26B A4B",
+            "of": 163,
             "possible": [],
-            "published": null,
-            "rank": null,
-            "reason": "unreadable: HTTPError: HTTP Error 503: Service Unavailable",
-            "score": null,
+            "published": "2026-12-02",
+            "rank": 129,
+            "reason": null,
+            "score": 1358.2101107361134,
             "source": "LMArena webdev",
             "try_min": 1600.0,
             "url": "https://datasets-server.huggingface.co/rows?dataset=lmarena-ai/leaderboard-dataset&config=webdev&split=latest"
           },
           {
-            "fetched": "2026-12-03T15:01:52+00:00",
+            "fetched": "2026-12-04T15:01:20+00:00",
             "match": "exact",
             "name": "Gemma 4 26B A4B",
             "of": 264,
@@ -167,8 +167,8 @@
             "url": "https://epoch.ai/data/benchmark_data.zip"
           }
         ],
-        "reason": "open weights ~15 GB at 4.5 bits/weight: fits 24 GB VRAM; Epoch ECI 141.6 < 152 (rank 122/264, exact 'Gemma 4 26B A4B')",
-        "screened": "2026-12-03T15:01:52+00:00",
+        "reason": "open weights ~15 GB at 4.5 bits/weight: fits 24 GB VRAM; LMArena webdev 1358.2 < 1600 (rank 129/163, exact 'Gemma 4 26B A4B'); Epoch ECI 141.6 < 152 (rank 122/264, exact 'Gemma 4 26B A4B')",
+        "screened": "2026-12-04T15:01:21+00:00",
         "serving": {
           "endpoints": [
             {
@@ -183,7 +183,7 @@
               "uptime_30m": 100
             }
           ],
-          "fetched": "2026-12-03T15:01:52+00:00",
+          "fetched": "2026-12-04T15:01:21+00:00",
           "latency_30m_best": null,
           "nulls": {
             "latency_30m_best": "null on every tool-capable endpoint in the keyless API",
@@ -203,7 +203,7 @@
         },
         "status": "try",
         "weights": {
-          "fetched": "2026-12-03T15:01:52+00:00",
+          "fetched": "2026-12-04T15:01:21+00:00",
           "fits": "24 GB VRAM",
           "fits_try": true,
           "gb_4bit": 14.5,
@@ -235,35 +235,35 @@
       "screen": {
         "evals": [
           {
-            "fetched": null,
+            "fetched": "2026-12-04T15:01:16+00:00",
             "match": null,
             "name": null,
-            "of": null,
+            "of": 77,
             "possible": [],
             "published": null,
             "rank": null,
-            "reason": "unreadable: HTTPError: HTTP Error 503: Service Unavailable",
+            "reason": "not on the board",
             "score": null,
             "source": "LMArena agent",
             "try_min": 0.0,
             "url": "https://datasets-server.huggingface.co/rows?dataset=lmarena-ai/leaderboard-dataset&config=agent&split=latest"
           },
           {
-            "fetched": null,
-            "match": null,
-            "name": null,
-            "of": null,
+            "fetched": "2026-12-04T15:01:20+00:00",
+            "match": "exact",
+            "name": "Gemma 4 31B",
+            "of": 163,
             "possible": [],
-            "published": null,
-            "rank": null,
-            "reason": "unreadable: HTTPError: HTTP Error 503: Service Unavailable",
-            "score": null,
+            "published": "2026-12-02",
+            "rank": 123,
+            "reason": null,
+            "score": 1370.91108364288,
             "source": "LMArena webdev",
             "try_min": 1600.0,
             "url": "https://datasets-server.huggingface.co/rows?dataset=lmarena-ai/leaderboard-dataset&config=webdev&split=latest"
           },
           {
-            "fetched": "2026-12-03T15:01:52+00:00",
+            "fetched": "2026-12-04T15:01:20+00:00",
             "match": "exact",
             "name": "Gemma 4 31B IT",
             "of": 264,
@@ -277,8 +277,8 @@
             "url": "https://epoch.ai/data/benchmark_data.zip"
           }
         ],
-        "reason": "open weights ~18 GB at 4.5 bits/weight: fits 24 GB VRAM; Epoch ECI 144.1 < 152 (rank 109/264, exact 'Gemma 4 31B IT')",
-        "screened": "2026-12-03T15:01:52+00:00",
+        "reason": "open weights ~18 GB at 4.5 bits/weight: fits 24 GB VRAM; LMArena webdev 1370.9 < 1600 (rank 123/163, exact 'Gemma 4 31B'); Epoch ECI 144.1 < 152 (rank 109/264, exact 'Gemma 4 31B IT')",
+        "screened": "2026-12-04T15:01:21+00:00",
         "serving": {
           "endpoints": [
             {
@@ -293,7 +293,7 @@
               "uptime_30m": 100
             }
           ],
-          "fetched": "2026-12-03T15:01:52+00:00",
+          "fetched": "2026-12-04T15:01:21+00:00",
           "latency_30m_best": null,
           "nulls": {
             "latency_30m_best": "null on every tool-capable endpoint in the keyless API",
@@ -313,7 +313,7 @@
         },
         "status": "try",
         "weights": {
-          "fetched": "2026-12-03T15:01:52+00:00",
+          "fetched": "2026-12-04T15:01:21+00:00",
           "fits": "24 GB VRAM",
           "fits_try": true,
           "gb_4bit": 17.6,
@@ -347,35 +347,35 @@
       "screen": {
         "evals": [
           {
-            "fetched": null,
+            "fetched": "2026-12-04T15:01:16+00:00",
             "match": null,
             "name": null,
-            "of": null,
+            "of": 77,
             "possible": [],
             "published": null,
             "rank": null,
-            "reason": "unreadable: HTTPError: HTTP Error 503: Service Unavailable",
+            "reason": "not on the board",
             "score": null,
             "source": "LMArena agent",
             "try_min": 0.0,
             "url": "https://datasets-server.huggingface.co/rows?dataset=lmarena-ai/leaderboard-dataset&config=agent&split=latest"
           },
           {
-            "fetched": null,
+            "fetched": "2026-12-04T15:01:20+00:00",
             "match": null,
             "name": null,
-            "of": null,
+            "of": 163,
             "possible": [],
             "published": null,
             "rank": null,
-            "reason": "unreadable: HTTPError: HTTP Error 503: Service Unavailable",
+            "reason": "not on the board",
             "score": null,
             "source": "LMArena webdev",
             "try_min": 1600.0,
             "url": "https://datasets-server.huggingface.co/rows?dataset=lmarena-ai/leaderboard-dataset&config=webdev&split=latest"
           },
           {
-            "fetched": "2026-12-03T15:01:52+00:00",
+            "fetched": "2026-12-04T15:01:20+00:00",
             "match": null,
             "name": null,
             "of": 264,
@@ -390,7 +390,7 @@
           }
         ],
         "reason": "open weights ~1 GB at 4.5 bits/weight: fits 24 GB VRAM; no public score",
-        "screened": "2026-12-03T15:01:53+00:00",
+        "screened": "2026-12-04T15:01:21+00:00",
         "serving": {
           "endpoints": [
             {
@@ -401,11 +401,11 @@
               "structured_outputs": true,
               "throughput_30m": null,
               "tools": true,
-              "uptime_1d": 99.09722222222223,
+              "uptime_1d": 99.375,
               "uptime_30m": 100
             }
           ],
-          "fetched": "2026-12-03T15:01:53+00:00",
+          "fetched": "2026-12-04T15:01:21+00:00",
           "latency_30m_best": null,
           "nulls": {
             "latency_30m_best": "null on every tool-capable endpoint in the keyless API",
@@ -419,13 +419,13 @@
           "structured_output_providers": 1,
           "throughput_30m_best": null,
           "tool_providers": 1,
-          "uptime_1d_best": 99.09722222222223,
+          "uptime_1d_best": 99.375,
           "uptime_30m_best": 100,
           "url": "https://openrouter.ai/api/v1/models/liquid/lfm-3-1.7b:free/endpoints"
         },
         "status": "try",
         "weights": {
-          "fetched": "2026-12-03T15:01:53+00:00",
+          "fetched": "2026-12-04T15:01:21+00:00",
           "fits": "24 GB VRAM",
           "fits_try": true,
           "gb_4bit": 1.0,
@@ -459,35 +459,35 @@
       "screen": {
         "evals": [
           {
-            "fetched": null,
+            "fetched": "2026-12-04T15:01:16+00:00",
             "match": null,
             "name": null,
-            "of": null,
+            "of": 77,
             "possible": [],
             "published": null,
             "rank": null,
-            "reason": "unreadable: HTTPError: HTTP Error 503: Service Unavailable",
+            "reason": "not on the board",
             "score": null,
             "source": "LMArena agent",
             "try_min": 0.0,
             "url": "https://datasets-server.huggingface.co/rows?dataset=lmarena-ai/leaderboard-dataset&config=agent&split=latest"
           },
           {
-            "fetched": null,
+            "fetched": "2026-12-04T15:01:20+00:00",
             "match": null,
             "name": null,
-            "of": null,
+            "of": 163,
             "possible": [],
             "published": null,
             "rank": null,
-            "reason": "unreadable: HTTPError: HTTP Error 503: Service Unavailable",
+            "reason": "not on the board",
             "score": null,
             "source": "LMArena webdev",
             "try_min": 1600.0,
             "url": "https://datasets-server.huggingface.co/rows?dataset=lmarena-ai/leaderboard-dataset&config=webdev&split=latest"
           },
           {
-            "fetched": "2026-12-03T15:01:52+00:00",
+            "fetched": "2026-12-04T15:01:20+00:00",
             "match": null,
             "name": null,
             "of": 264,
@@ -502,7 +502,7 @@
           }
         ],
         "reason": "open weights ~19 GB at 4.5 bits/weight: fits 24 GB VRAM; no public score",
-        "screened": "2026-12-03T15:01:53+00:00",
+        "screened": "2026-12-04T15:01:22+00:00",
         "serving": {
           "endpoints": [
             {
@@ -517,7 +517,7 @@
               "uptime_30m": 100
             }
           ],
-          "fetched": "2026-12-03T15:01:53+00:00",
+          "fetched": "2026-12-04T15:01:22+00:00",
           "latency_30m_best": null,
           "nulls": {
             "latency_30m_best": "null on every tool-capable endpoint in the keyless API",
@@ -537,7 +537,7 @@
         },
         "status": "try",
         "weights": {
-          "fetched": "2026-12-03T15:01:53+00:00",
+          "fetched": "2026-12-04T15:01:22+00:00",
           "fits": "24 GB VRAM",
           "fits_try": true,
           "gb_4bit": 18.6,
@@ -569,35 +569,35 @@
       "screen": {
         "evals": [
           {
-            "fetched": null,
-            "match": null,
-            "name": null,
-            "of": null,
+            "fetched": "2026-12-04T15:01:16+00:00",
+            "match": "exact",
+            "name": "Nemotron 3 Ultra",
+            "of": 77,
             "possible": [],
-            "published": null,
-            "rank": null,
-            "reason": "unreadable: HTTPError: HTTP Error 503: Service Unavailable",
-            "score": null,
+            "published": "2026-12-03",
+            "rank": 74,
+            "reason": null,
+            "score": -0.22596832947163156,
             "source": "LMArena agent",
             "try_min": 0.0,
             "url": "https://datasets-server.huggingface.co/rows?dataset=lmarena-ai/leaderboard-dataset&config=agent&split=latest"
           },
           {
-            "fetched": null,
+            "fetched": "2026-12-04T15:01:20+00:00",
             "match": null,
             "name": null,
-            "of": null,
+            "of": 163,
             "possible": [],
             "published": null,
             "rank": null,
-            "reason": "unreadable: HTTPError: HTTP Error 503: Service Unavailable",
+            "reason": "not on the board",
             "score": null,
             "source": "LMArena webdev",
             "try_min": 1600.0,
             "url": "https://datasets-server.huggingface.co/rows?dataset=lmarena-ai/leaderboard-dataset&config=webdev&split=latest"
           },
           {
-            "fetched": "2026-12-03T15:01:52+00:00",
+            "fetched": "2026-12-04T15:01:20+00:00",
             "match": "exact",
             "name": "Nemotron 3 Ultra",
             "of": 264,
@@ -611,8 +611,8 @@
             "url": "https://epoch.ai/data/benchmark_data.zip"
           }
         ],
-        "reason": "no verdict: LMArena agent, LMArena webdev unreadable",
-        "screened": "2026-12-03T15:01:53+00:00",
+        "reason": "LMArena agent -0.226 < 0 (rank 74/77, exact 'Nemotron 3 Ultra'); Epoch ECI 147 < 152 (rank 91/264, exact 'Nemotron 3 Ultra'); open weights ~315 GB at 4.5 bits/weight: fits no tier (largest 256 GB RAM)",
+        "screened": "2026-12-04T15:01:22+00:00",
         "serving": {
           "endpoints": [
             {
@@ -623,11 +623,11 @@
               "structured_outputs": false,
               "throughput_30m": null,
               "tools": true,
-              "uptime_1d": 99.79166666666667,
+              "uptime_1d": 94.86111111111111,
               "uptime_30m": 100
             }
           ],
-          "fetched": "2026-12-03T15:01:53+00:00",
+          "fetched": "2026-12-04T15:01:22+00:00",
           "latency_30m_best": null,
           "nulls": {
             "latency_30m_best": "null on every tool-capable endpoint in the keyless API",
@@ -641,13 +641,13 @@
           "structured_output_providers": 0,
           "throughput_30m_best": null,
           "tool_providers": 1,
-          "uptime_1d_best": 99.79166666666667,
+          "uptime_1d_best": 94.86111111111111,
           "uptime_30m_best": 100,
           "url": "https://openrouter.ai/api/v1/models/nvidia/nemotron-3-ultra-550b-a55b:free/endpoints"
         },
-        "status": "unscreened",
+        "status": "watch",
         "weights": {
-          "fetched": "2026-12-03T15:01:53+00:00",
+          "fetched": "2026-12-04T15:01:22+00:00",
           "fits": null,
           "fits_try": false,
           "gb_4bit": 315.3,
@@ -679,35 +679,35 @@
       "screen": {
         "evals": [
           {
-            "fetched": null,
+            "fetched": "2026-12-04T15:01:16+00:00",
             "match": null,
             "name": null,
-            "of": null,
+            "of": 77,
             "possible": [],
             "published": null,
             "rank": null,
-            "reason": "unreadable: HTTPError: HTTP Error 503: Service Unavailable",
+            "reason": "not on the board",
             "score": null,
             "source": "LMArena agent",
             "try_min": 0.0,
             "url": "https://datasets-server.huggingface.co/rows?dataset=lmarena-ai/leaderboard-dataset&config=agent&split=latest"
           },
           {
-            "fetched": null,
+            "fetched": "2026-12-04T15:01:20+00:00",
             "match": null,
             "name": null,
-            "of": null,
+            "of": 163,
             "possible": [],
             "published": null,
             "rank": null,
-            "reason": "unreadable: HTTPError: HTTP Error 503: Service Unavailable",
+            "reason": "not on the board",
             "score": null,
             "source": "LMArena webdev",
             "try_min": 1600.0,
             "url": "https://datasets-server.huggingface.co/rows?dataset=lmarena-ai/leaderboard-dataset&config=webdev&split=latest"
           },
           {
-            "fetched": "2026-12-03T15:01:52+00:00",
+            "fetched": "2026-12-04T15:01:20+00:00",
             "match": null,
             "name": null,
             "of": 264,
@@ -722,7 +722,7 @@
           }
         ],
         "reason": "open weights ~18 GB at 4.5 bits/weight: fits 24 GB VRAM; no public score",
-        "screened": "2026-12-03T15:01:53+00:00",
+        "screened": "2026-12-04T15:01:22+00:00",
         "serving": {
           "endpoints": [
             {
@@ -737,7 +737,7 @@
               "uptime_30m": 100
             }
           ],
-          "fetched": "2026-12-03T15:01:53+00:00",
+          "fetched": "2026-12-04T15:01:22+00:00",
           "latency_30m_best": null,
           "nulls": {
             "latency_30m_best": "null on every tool-capable endpoint in the keyless API",
@@ -757,7 +757,7 @@
         },
         "status": "try",
         "weights": {
-          "fetched": "2026-12-03T15:01:54+00:00",
+          "fetched": "2026-12-04T15:01:22+00:00",
           "fits": "24 GB VRAM",
           "fits_try": true,
           "gb_4bit": 17.8,
@@ -789,35 +789,39 @@
       "screen": {
         "evals": [
           {
-            "fetched": null,
+            "fetched": "2026-12-04T15:01:16+00:00",
             "match": null,
             "name": null,
-            "of": null,
-            "possible": [],
+            "of": 77,
+            "possible": [
+              "NVIDIA-Nemotron-3.5-Super-VL-120B-A12B (NVFP4)"
+            ],
             "published": null,
             "rank": null,
-            "reason": "unreadable: HTTPError: HTTP Error 503: Service Unavailable",
+            "reason": "possible match: NVIDIA-Nemotron-3.5-Super-VL-120B-A12B (NVFP4) (not taken as this model's score)",
             "score": null,
             "source": "LMArena agent",
             "try_min": 0.0,
             "url": "https://datasets-server.huggingface.co/rows?dataset=lmarena-ai/leaderboard-dataset&config=agent&split=latest"
           },
           {
-            "fetched": null,
+            "fetched": "2026-12-04T15:01:20+00:00",
             "match": null,
             "name": null,
-            "of": null,
-            "possible": [],
+            "of": 163,
+            "possible": [
+              "NVIDIA-Nemotron-3.5-Super-VL-120B-A12B (NVFP4)"
+            ],
             "published": null,
             "rank": null,
-            "reason": "unreadable: HTTPError: HTTP Error 503: Service Unavailable",
+            "reason": "possible match: NVIDIA-Nemotron-3.5-Super-VL-120B-A12B (NVFP4) (not taken as this model's score)",
             "score": null,
             "source": "LMArena webdev",
             "try_min": 1600.0,
             "url": "https://datasets-server.huggingface.co/rows?dataset=lmarena-ai/leaderboard-dataset&config=webdev&split=latest"
           },
           {
-            "fetched": "2026-12-03T15:01:52+00:00",
+            "fetched": "2026-12-04T15:01:20+00:00",
             "match": null,
             "name": null,
             "of": 264,
@@ -831,8 +835,8 @@
             "url": "https://epoch.ai/data/benchmark_data.zip"
           }
         ],
-        "reason": "open weights ~70 GB at 4.5 bits/weight: fits 96 GB VRAM; no public score",
-        "screened": "2026-12-03T15:01:54+00:00",
+        "reason": "open weights ~70 GB at 4.5 bits/weight: fits 96 GB VRAM; no public score; possible LMArena agent match NVIDIA-Nemotron-3.5-Super-VL-120B-A12B (NVFP4) (no score taken)",
+        "screened": "2026-12-04T15:01:22+00:00",
         "serving": {
           "endpoints": [
             {
@@ -847,7 +851,7 @@
               "uptime_30m": 100
             }
           ],
-          "fetched": "2026-12-03T15:01:54+00:00",
+          "fetched": "2026-12-04T15:01:22+00:00",
           "latency_30m_best": null,
           "nulls": {
             "latency_30m_best": "null on every tool-capable endpoint in the keyless API",
@@ -867,7 +871,7 @@
         },
         "status": "try",
         "weights": {
-          "fetched": "2026-12-03T15:01:54+00:00",
+          "fetched": "2026-12-04T15:01:22+00:00",
           "fits": "96 GB VRAM",
           "fits_try": true,
           "gb_4bit": 70.0,
@@ -879,7 +883,7 @@
           "params_active_source": "model name (A<n>B)",
           "params_total": 124453395976,
           "public": true,
-          "quantized_derivatives": 42,
+          "quantized_derivatives": 43,
           "quantized_derivatives_capped": false,
           "source": "Hugging Face model API (keyless)",
           "url": "https://huggingface.co/api/models/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16"
@@ -899,35 +903,35 @@
       "screen": {
         "evals": [
           {
-            "fetched": null,
+            "fetched": "2026-12-04T15:01:16+00:00",
             "match": null,
             "name": null,
-            "of": null,
+            "of": 77,
             "possible": [],
             "published": null,
             "rank": null,
-            "reason": "unreadable: HTTPError: HTTP Error 503: Service Unavailable",
+            "reason": "not on the board",
             "score": null,
             "source": "LMArena agent",
             "try_min": 0.0,
             "url": "https://datasets-server.huggingface.co/rows?dataset=lmarena-ai/leaderboard-dataset&config=agent&split=latest"
           },
           {
-            "fetched": null,
+            "fetched": "2026-12-04T15:01:20+00:00",
             "match": null,
             "name": null,
-            "of": null,
+            "of": 163,
             "possible": [],
             "published": null,
             "rank": null,
-            "reason": "unreadable: HTTPError: HTTP Error 503: Service Unavailable",
+            "reason": "not on the board",
             "score": null,
             "source": "LMArena webdev",
             "try_min": 1600.0,
             "url": "https://datasets-server.huggingface.co/rows?dataset=lmarena-ai/leaderboard-dataset&config=webdev&split=latest"
           },
           {
-            "fetched": "2026-12-03T15:01:52+00:00",
+            "fetched": "2026-12-04T15:01:20+00:00",
             "match": null,
             "name": null,
             "of": 264,
@@ -941,8 +945,8 @@
             "url": "https://epoch.ai/data/benchmark_data.zip"
           }
         ],
-        "reason": "no verdict: LMArena agent, LMArena webdev unreadable",
-        "screened": "2026-12-03T15:01:54+00:00",
+        "reason": "no public score; closed weights",
+        "screened": "2026-12-04T15:01:23+00:00",
         "serving": {
           "endpoints": [
             {
@@ -953,11 +957,11 @@
               "structured_outputs": true,
               "throughput_30m": null,
               "tools": true,
-              "uptime_1d": 99.6951219512195,
+              "uptime_1d": 99.86111111111111,
               "uptime_30m": 100
             }
           ],
-          "fetched": "2026-12-03T15:01:54+00:00",
+          "fetched": "2026-12-04T15:01:23+00:00",
           "latency_30m_best": null,
           "nulls": {
             "latency_30m_best": "null on every tool-capable endpoint in the keyless API",
@@ -971,11 +975,11 @@
           "structured_output_providers": 1,
           "throughput_30m_best": null,
           "tool_providers": 1,
-          "uptime_1d_best": 99.6951219512195,
+          "uptime_1d_best": 99.86111111111111,
           "uptime_30m_best": 100,
           "url": "https://openrouter.ai/api/v1/models/particle-ai/particle-1:free/endpoints"
         },
-        "status": "unscreened",
+        "status": "watch",
         "weights": null
       },
       "stealth": false,
@@ -992,35 +996,35 @@
       "screen": {
         "evals": [
           {
-            "fetched": null,
+            "fetched": "2026-12-04T15:01:16+00:00",
             "match": null,
             "name": null,
-            "of": null,
+            "of": 77,
             "possible": [],
             "published": null,
             "rank": null,
-            "reason": "unreadable: HTTPError: HTTP Error 503: Service Unavailable",
+            "reason": "not on the board",
             "score": null,
             "source": "LMArena agent",
             "try_min": 0.0,
             "url": "https://datasets-server.huggingface.co/rows?dataset=lmarena-ai/leaderboard-dataset&config=agent&split=latest"
           },
           {
-            "fetched": null,
+            "fetched": "2026-12-04T15:01:20+00:00",
             "match": null,
             "name": null,
-            "of": null,
+            "of": 163,
             "possible": [],
             "published": null,
             "rank": null,
-            "reason": "unreadable: HTTPError: HTTP Error 503: Service Unavailable",
+            "reason": "not on the board",
             "score": null,
             "source": "LMArena webdev",
             "try_min": 1600.0,
             "url": "https://datasets-server.huggingface.co/rows?dataset=lmarena-ai/leaderboard-dataset&config=webdev&split=latest"
           },
           {
-            "fetched": "2026-12-03T15:01:52+00:00",
+            "fetched": "2026-12-04T15:01:20+00:00",
             "match": null,
             "name": null,
             "of": 264,
@@ -1035,7 +1039,7 @@
           }
         ],
         "reason": "open weights ~22 GB at 4.5 bits/weight: fits 32 GB VRAM; no public score",
-        "screened": "2026-12-03T15:01:54+00:00",
+        "screened": "2026-12-04T15:01:23+00:00",
         "serving": {
           "endpoints": [
             {
@@ -1050,7 +1054,7 @@
               "uptime_30m": 100
             }
           ],
-          "fetched": "2026-12-03T15:01:54+00:00",
+          "fetched": "2026-12-04T15:01:23+00:00",
           "latency_30m_best": null,
           "nulls": {
             "latency_30m_best": "null on every tool-capable endpoint in the keyless API",
@@ -1070,7 +1074,7 @@
         },
         "status": "try",
         "weights": {
-          "fetched": "2026-12-03T15:01:54+00:00",
+          "fetched": "2026-12-04T15:01:23+00:00",
           "fits": "32 GB VRAM",
           "fits_try": true,
           "gb_4bit": 22.4,
@@ -1084,7 +1088,7 @@
           "params_active_source": null,
           "params_total": 39785287456,
           "public": true,
-          "quantized_derivatives": 23,
+          "quantized_derivatives": 37,
           "quantized_derivatives_capped": false,
           "source": "Hugging Face model API (keyless)",
           "url": "https://huggingface.co/api/models/RecursiveSI/flint-v1.1"
@@ -1103,8 +1107,8 @@
       "open_weights": null,
       "screen": {
         "evals": [],
-        "reason": "best tool endpoint uptime 75.8% < 90%",
-        "screened": "2026-12-03T15:01:54+00:00",
+        "reason": "best tool endpoint uptime 67.8% < 90%",
+        "screened": "2026-12-04T15:01:23+00:00",
         "serving": {
           "endpoints": [
             {
@@ -1115,11 +1119,11 @@
               "structured_outputs": false,
               "throughput_30m": null,
               "tools": true,
-              "uptime_1d": 75.76388888888889,
-              "uptime_30m": 100
+              "uptime_1d": 67.77777777777779,
+              "uptime_30m": 76.66666666666667
             }
           ],
-          "fetched": "2026-12-03T15:01:54+00:00",
+          "fetched": "2026-12-04T15:01:23+00:00",
           "latency_30m_best": null,
           "nulls": {
             "latency_30m_best": "null on every tool-capable endpoint in the keyless API",
@@ -1133,8 +1137,8 @@
           "structured_output_providers": 0,
           "throughput_30m_best": null,
           "tool_providers": 1,
-          "uptime_1d_best": 75.76388888888889,
-          "uptime_30m_best": 100,
+          "uptime_1d_best": 67.77777777777779,
+          "uptime_30m_best": 76.66666666666667,
           "url": "https://openrouter.ai/api/v1/models/scaledown/toolcall:free/endpoints"
         },
         "status": "skip",
@@ -2934,7 +2938,7 @@
       "free": false,
       "id": "meta/muse-glimmer-30b",
       "listed": "2026-08-09",
-      "max_output": 117964,
+      "max_output": 16384,
       "open_weights": "meta-models/Muse-Glimmer-30B",
       "screen": {
         "reason": "outside the screen scope (openrouter.screen.scope free_or_stealth)",
@@ -3116,6 +3120,21 @@
       "listed": "2026-05-31",
       "max_output": 512000,
       "open_weights": "MiniMaxAI/Minimax-M3",
+      "screen": {
+        "reason": "outside the screen scope (openrouter.screen.scope free_or_stealth)",
+        "status": "unscreened"
+      },
+      "stealth": false,
+      "tools": true
+    },
+    {
+      "context": 1000000,
+      "family": "minimax",
+      "free": false,
+      "id": "minimax/minimax-m4",
+      "listed": "2026-12-03",
+      "max_output": 524288,
+      "open_weights": null,
       "screen": {
         "reason": "outside the screen scope (openrouter.screen.scope free_or_stealth)",
         "status": "unscreened"
@@ -3574,7 +3593,7 @@
       "tools": true
     },
     {
-      "context": 1048576,
+      "context": 262144,
       "family": "nvidia",
       "free": false,
       "id": "nvidia/nemotron-3.5-lightning",
@@ -5629,6 +5648,21 @@
       "tools": true
     },
     {
+      "context": 1048576,
+      "family": "qwen",
+      "free": false,
+      "id": "qwen/qwen4-35b-a3b",
+      "listed": "2026-12-04",
+      "max_output": 65536,
+      "open_weights": "Qwen/Qwen4-35B-A3B",
+      "screen": {
+        "reason": "outside the screen scope (openrouter.screen.scope free_or_stealth)",
+        "status": "unscreened"
+      },
+      "stealth": false,
+      "tools": true
+    },
+    {
       "context": 1000000,
       "family": "qwen",
       "free": false,
@@ -5681,21 +5715,6 @@
       "listed": "2025-12-08",
       "max_output": 128000,
       "open_weights": null,
-      "screen": {
-        "reason": "outside the screen scope (openrouter.screen.scope free_or_stealth)",
-        "status": "unscreened"
-      },
-      "stealth": false,
-      "tools": true
-    },
-    {
-      "context": 1048576,
-      "family": "ricursiveai",
-      "free": false,
-      "id": "ricursiveai/ripple-65b-preview",
-      "listed": "2026-11-04",
-      "max_output": 131072,
-      "open_weights": "ricursiveAI/Ripple-65B-Preview",
       "screen": {
         "reason": "outside the screen scope (openrouter.screen.scope free_or_stealth)",
         "status": "unscreened"
@@ -5779,12 +5798,12 @@
       "tools": true
     },
     {
-      "context": 1000000,
+      "context": 1048576,
       "family": "stepfun",
       "free": false,
       "id": "stepfun/step-5",
       "listed": "2026-11-30",
-      "max_output": 64000,
+      "max_output": 943718,
       "open_weights": "stepfun-ai/Step-5",
       "screen": {
         "reason": "outside the screen scope (openrouter.screen.scope free_or_stealth)",
