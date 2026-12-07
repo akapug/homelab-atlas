@@ -2422,6 +2422,139 @@
      "note": "byte diff vs ggml-org IQ4_NL over HTTP range: only the 24 blk.N.attn_output.weight tensors differ (654 compared whole, 50 sampled); a concise-reasoning edit, unmeasured (b70-rig/bench/results/inkling2mini-leads-1127/README.md)"
     }
    ]
+  },
+  {
+   "id": "qwen4_35b",
+   "name": "Qwen4-35B-A3B",
+   "path_model": "q4-35b",
+   "rm_model": "qwen4_35b",
+   "base": {
+    "name": "Qwen4-35B-A3B",
+    "repo": "Qwen/Qwen4-35B-A3B",
+    "experts": 256
+   },
+   "variants": [
+    {
+     "id": "qwen4-35b-ud-iq4xs",
+     "label": "UD-IQ4_XS (unsloth GGUF rev 85a51187; IQ4_XS gate/up, Q4_K down)",
+     "kind": "quant",
+     "source": {
+      "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+      "author": "unsloth",
+      "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF"
+     },
+     "quant": {
+      "type": "UD-IQ4_XS",
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": 32036540704,
+     "bytes_src": "2 shards 20,516,282,464 + 11,520,258,240 B (HF tree, sha256 = LFS oid; lab notes)",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": null,
+     "speed": {
+      "tok_s": 284.77,
+      "metric": "decode tok/s, Strata qwen4-opt, code chat prompt, 1,024 tokens greedy, native MTP spec 4",
+      "box": "RTX 3090 Ti",
+      "path": "runs/runs.jsonl#snoopy-qwen4-35b-a3b-udiq4xs-3090ti-strata-qwen4opt-mtp4-1204"
+     },
+     "note": "LiveCodeBench hard 40: 11/40 at effort high with Strata's 24,576 thinking budget, 16/40 at xhigh with no budget and a 65,536 cap (16 cut); llama.cpp b12992 tg128 124.2 on the same file"
+    },
+    {
+     "id": "qwen4-35b-int4-twu31-autoround",
+     "label": "GPTQ int4 g128 (Twu31 LowLatency @ 5adb0e01: routed+shared experts, GDN and QSA projections) repacked to AutoRound auto_gptq; QSA q/k/v back to BF16; FP8 n-gram table",
+     "kind": "quant",
+     "source": {
+      "repo": "Twu31/Qwen4-35B-A3B-INT4-W4A16-LowLatency",
+      "author": "Twu31",
+      "url": "https://huggingface.co/Twu31/Qwen4-35B-A3B-INT4-W4A16-LowLatency"
+     },
+     "quant": {
+      "type": "GPTQ int4 g128 sym (AutoRound auto_gptq packing)",
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": 43319605876,
+     "bytes_src": "Twu31 download on odie /mnt/bulk (du apparent size, MANIFEST.tsv 2026-12-05); the repacked serve copy on odie NVMe /models/qwen4-35b-a3b/int4-ar-twu31",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": null,
+     "speed": {
+      "tok_s": 90.53,
+      "metric": "decode tok/s at 1 stream, AR, 256 tokens T 0.6 (Ornith bench_cell); 949 tok/s at 32 streams",
+      "box": "Arc Pro B70 (odie)",
+      "path": "lab notes"
+     },
+     "note": "vLLM 0.32.0+b70.7 (Lumnus kit) unmodified, config alias onto qwen4exp; lab notes + bf16_patch.py"
+    },
+    {
+     "id": "qwen4-35b-apprentice-19b-chantless",
+     "label": "Apprentice-19B-A3B (TokenBender Chantless prune: 128 of 256 experts a layer, Robinhood mixed precision 2.50 core bpw, PLE IQ4_NL; DFlash2 drafter)",
+     "kind": "prune",
+     "source": {
+      "repo": "TokenBender/Apprentice-19B-A3B-GGUF",
+      "author": "TokenBender",
+      "url": "https://huggingface.co/TokenBender/Apprentice-19B-A3B-GGUF"
+     },
+     "quant": {
+      "type": "Chantless mixed (Robinhood)",
+      "bpw": 2.5
+     },
+     "prune": {
+      "fraction": 0.5,
+      "experts_kept": 128,
+      "experts_total": 256,
+      "method": "Chantless mask fit on pi-harness agentic/MLE sessions (expert prune + Robinhood mixed precision)"
+     },
+     "total_bytes": 22718172480,
+     "bytes_src": "one file, HF rev d9201ed8 size; snoopy ~/models/apprentice-19b-a3b ls -l",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": null,
+     "speed": {
+      "tok_s": 154.9,
+      "metric": "decode tok/s, llama.cpp 59b71652 + Chantless patch, code chat prompt, 1,024 tokens greedy, DFlash2 n_max 4 (115.9 without)",
+      "box": "snoopy",
+      "path": "q4-35b-apprentice-19b-lcb-hard40-3090ti-1206"
+     },
+     "note": "LCB hard 40 9/40 vs parent 16/40 (paired p 0.14), lab notes"
+    },
+    {
+     "id": "qwen4-35b-gsqrco-iq2s",
+     "label": "Qwen4-35B-A3B GSQ-RCO IQ2_S (ISTA-DASLab: GSQ scalar quant, RCO per-tensor type search, 2.75 bpw; BF16 n-gram table as shard 2)",
+     "kind": "quant",
+     "source": {
+      "repo": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
+      "author": "ISTA-DASLab",
+      "url": "https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF"
+     },
+     "quant": {
+      "type": "GSQ-RCO mixed (routed experts IQ1_S..IQ3_S, attention IQ4_XS..Q6_K, shared experts Q8_0)",
+      "bpw": 2.75
+     },
+     "total_bytes": 13386391840,
+     "bytes_src": "shard 1, HF rev 07427053 size = snoopy ~/models/qwen4-35b-a3b-gsq-rco stat, sha256 = the LFS oid; the BF16 n-gram shard 40,960,917,696 B is host-only",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": null,
+     "speed": {
+      "tok_s": 164.5,
+      "metric": "decode tok/s, llama.cpp 59b71652, code chat prompt, 1,024 tokens greedy, DFlash2 n_max 4 (127.1 without, 156.4 MTP 3)",
+      "box": "snoopy",
+      "path": "q4-35b-gsqrco-iq2s-lcb-hard40-3090ti-1206"
+     },
+     "note": "LCB hard 40 11/40 vs parent 16/40 (paired p 0.23), thinks as long as the parent; lab notes"
+    }
+   ]
   }
  ]
 }
