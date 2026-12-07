@@ -25,6 +25,7 @@ a step. Terms: [GLOSSARY](../GLOSSARY.md).
 | Qwen3.8-27B (dense) | vLLM 0.31.0 (official CUDA image) + [`draft-vocab`](../b70/vllm-xpu/draft-vocab.py) + [`length-finish`](../b70/vllm-xpu/length-finish.py); AutoRound int4 (the same checkpoint as the B70) | **103-105 decode** at 1 stream (one pass; 95-107 over 10 runs); **279-288** for 3 streams together; prefill 1,407-1,410 on a 16k prompt; 88-95 decode at 32k depth | MTP 3 with a 50,521-token draft vocabulary, fp8 KV, 57,344-token window, temperature 0, thinking off, 512 tokens out, idle server, 2026-10-07 | the checkpoint passed the [B70 entry's](../b70/#at-a-glance) correctness eval (41 of 41 exact) | [Qwen3.8-27B on vLLM CUDA](#qwen38-27b-on-vllm-cuda-about-104-toks) |
 | Ornith-1.5-35B-A3B (35B MoE) | vLLM 0.33.0 (official CUDA image, unpatched), AutoRound int4 GPTQ checkpoint, fp8 KV | **1,639 decode with 32 streams** (51 a stream); 824 at 8; 430 for 4 agents at 40k-token contexts with 0.3-0.4 s next-turn TTFT | short 75-token prompts, `max_tokens` 1,500, no speculation, 131,072-token window, 33 short streams is the KV pool's cap; 2026-11-16 | three-prompt sanity read only (template, thinking split, arithmetic, an `is_palindrome`); **no KL or agent gate** | [Ornith on vLLM](#ornith-15-35b-a3b-on-vllm-the-batched-decode-reference) |
 | GLM-5.3-Flash (321B MoE) | the `glm53-flash-offload` engine (exllamav3-based), EXL3 3.05 bpw, 1,600 experts cached in VRAM, the rest computed on the CPU from RAM (a CPU lane on 14 cores, the same in the base and the trim runs) | **26.69 decode** with a route trim (keep 4 of 8 picks that miss VRAM, layers 29-44; not yet published); 23.08 without | 3 coding prompts x 300 tokens, two rounds (the arm's 4 agent briefs: 24.65), greedy, thinking off, 32,768-token window, 2026-10-20 | KL 0.0154, top-1 0.975 against the same weights computed exactly on the GPU: **passes** our bar (KL at most 0.03, top-1 at least 0.97) | [GLM route trim](#glm-53-flash-a-route-trim-clears-25-toks), [moe-offload points 1-3](../moe-offload/#what-we-learned-measured) |
+| Qwen4-35B-A3B (35B MoE, 3B active) | Strata (alesha-pro's `qwen4-opt` `a8f45982ba` for speed; upstream v0.2.27 for quality), unsloth UD-IQ4_XS, every expert in VRAM, MTP 4 | **284.8 decode** on code, 258.1 prose; prefill 3,484 at 2k; LiveCodeBench hard 40 **23/40** at the model card's settings | 262,144-token int8 KV, 1,024 tokens greedy for speed; for quality effort high, no thinking budget, ~261K tokens out, T 1.0; 2026-12-04/05 | LiveCodeBench hard 40, graded on hidden tests; 52/72 of our private coding tasks as agents at effort high | [Qwen4-35B-A3B](#qwen4-35b-a3b-give-it-the-output-room-its-card-asks-for) |
 | Ornith-1.5-35B-A3B (35B MoE) | vLLM nightly 0.34.1rc1.dev119, AutoRound int4 GPTQ + the stock DFlash drafter, K=7, target attention on FlashInfer | **416.6 decode** for one agent on short agent-shaped turns (2.17x without the drafter); **1.42x at 63k** tokens of context (215.5 against 151.9); 226.0 against 157.6 over a real 29-49k agent session | T=0, 14 prompts x 2 interleaved reps; depth rows 8 agent turns; 64k is the deepest bf16 K/V this card holds; 2026-11-25/26 | planted-defect screen passes in this exact config | [Ornith + DFlash](#ornith-15-35b-a3b-with-dflash-one-agent-at-417-toks) |
 | Inkling 2 Mini (looped MoE) | maya-ik2 (alesha-pro/maya-inkling-mini), UD-Q4_K_XL, FP8 K/V, every expert in VRAM | **140.3 decode** one request (2.24x our llama.cpp); 115.8 at 64k, 72.6 at 340k; 3,020 prompt reading at 4k | the engine's own command per row, cold process a row; 2026-11-26 | planted-defect screen passes | [Inkling 2 Mini](#inkling-2-mini-one-fast-agent-and-a-pool-replica) |
 | Inkling 2 Mini, pool replica | vLLM nightly CUDA + agent2x0r's sm_86 patch, our NVFP4 re-quantized tail, DSpark k=7 | **279.8 server tok/s for 16 real coding agents** (231.1 with the desktop up) | 20 min, 32k window; 2026-11-27 | 98.34 % top-1 agreement with the official checkpoint (its own floor 98.44 %) | [the pool page](../b70/inkling-2-mini.md#rtx-3090-ti-snoopy-vllm-nightly-cuda) |
@@ -35,6 +36,66 @@ a step. Terms: [GLOSSARY](../GLOSSARY.md).
 | sabi-noema (a Qwen3.8-27B fine-tune) | llama.cpp `d454a20` CUDA, i1-Q4_K_M (16.55 GB) | 35.9-47.3 decode | no speculation, f16 KV, 49,152-token window, card sampling, thinking on, 2026-10-21 | **5 of 5** planted defects caught, each with a working test; 1 soft false positive on 2 clean controls | [Code-review rounds](#code-review-rounds-four-models-on-one-card) |
 | Qwen3.8-27B and a coding fine-tune (GGUF) | the same llama.cpp build, UD-Q4_K_XL and Q3 GGUFs | 38.0-46.1 decode | as above | 4 of 5 each | [Code-review rounds](#code-review-rounds-four-models-on-one-card) |
 | Sage-A1.5 | the same llama.cpp build, Q4_K_M (21.7 GB) | **154-171 decode**, no speculation; 202-215 with its MTP head in a separate speed-only probe over the first 4k output tokens (quality not screened with MTP) | card conditions: thinking on, 131,072-token context, up to 118,000 tokens out | 2 of 5 with 2 false claims: **fails** our bar. Fast, not reliable enough to review code | [Code-review rounds](#code-review-rounds-four-models-on-one-card) |
+
+## Qwen4-35B-A3B: give it the output room its card asks for
+
+Qwen4-35B-A3B (35B MoE, 3B active; [model card](https://huggingface.co/Qwen/Qwen4-35B-A3B)) on this card, 2026-12-04 to
+12-06. The B70 runs of the same model: [B70 entry](../b70/qwen4-35b-a3b.md).
+
+**Speed.** alesha-pro's Strata `qwen4-opt` branch (`a8f45982ba`), unsloth's UD-IQ4_XS GGUF, every expert in VRAM,
+the n-gram table in host RAM, 262,144-token int8 KV and the model's MTP head drafting 4: **284.8 tok/s** decode on a code
+prompt and 258.1 on prose (1,024 tokens, greedy), 197.1 with MTP off, prefill 3,484 at 2,048 tokens, 23,982 MiB. Upstream
+llama.cpp `b12992` on the same file: tg128 124.2, and its MTP gains 4 % on code and loses 9 % on prose.
+
+**Quality: the output cap was holding it back.** LiveCodeBench, the 40 hard problems every local model here ran, one
+at a time, graded on public and private tests with no network:
+
+| settings (upstream Strata v0.2.27 unless noted) | pass | replies cut |
+|---|---:|---:|
+| the model card's: effort high, no server thinking budget, `max_tokens` 262,144 (the ~261K room a 262,144 window leaves), T 1.0, top_p 0.95, top_k 20, min_p 0, presence 0 | **23/40** (Wilson 42-72 %) | 2 |
+| the same run, if replies had been cut at 24,576 / 32,768 / 65,536 / 131,072 tokens | 9 / 9 / 16 / 19 | |
+| Strata `qwen4-opt`'s default thinking budget (24,576 of 32,768 `max_tokens`), effort high | 11/40 | 23 force-closed |
+| effort xhigh, no budget, 65,536 `max_tokens` | 16/40 | 16 |
+
+Paired on the same 40, the card's settings beat the budget run by 16 problems to 4 (McNemar p 0.012). 7 of the 23 passes
+needed more than 65,536 tokens; the longest pass took 222,472. The best local model we had measured on these 40 before scored 18.
+
+**Coding agents: effort high, not low.** On our private set of 72 coding tasks (pi coding agents through 4 Strata server slots, 131,072
+tokens of int8 KV in total, 6,865 of the 10,240 layer-expert pairs in VRAM): effort high passed **52/72** at 157.7 passing tasks an
+hour, effort low 50/72 at 132.6. High took fewer turns (12.2 a task against 12.6) and thought less a turn (144 tokens
+against 214), as the model card warns. 0 tool-call errors in 876 turns. Earlier thinking stays in the prompt
+(`preserve_thinking`, the template's default): Strata renders it, so a client need not send the flag.
+
+**A smaller quant.** ISTA-DASLab's GSQ-RCO IQ2_S (2.75 bits a weight, 11.88 GB on the card) on llama.cpp `59b716523f`,
+at effort xhigh with 65,536 tokens out against the UD-IQ4_XS control at the same request: **11/40** against 16/40 (paired
+3 / 8, p 0.23, not significant), with replies as long as the control's (17 against 16 cut; median ratio 0.93x on the 20
+problems both finished). Its room is the point: 131,072 tokens of f16 KV and the DFlash2 drafter fit in a 19,004 MiB server process.
+
+| drafter on llama.cpp, GSQ-RCO IQ2_S, 1,024 tokens greedy | code | prose |
+|---|---:|---:|
+| none | 127.1 | 118.4 |
+| the model's own MTP head, 3 drafts | 156.4 | 75.9 |
+| DFlash2 (RadixArk's Qwen4-35B-A3B-Dflash2 as a bf16 GGUF), 4 drafts | **164.5** | **126.2** |
+
+Over the LiveCodeBench run DFlash2 accepted 35.2 % of 2,571,911 drafted tokens (2.3-2.5 tokens a round).
+
+**Strata's Loop (2 steps).** Strata v0.2.27 with its opt-in Loop add-on (`Qwen4-35B-A3B-Loop.safetensors`: the 16 core layers run a second time; no MTP),
+on 20 of the 40 problems paired with the card's settings: **11 against 5** (8 gained, 2 lost, McNemar p 0.109), at 1.28x
+the tokens and 114.1 against 262.9 tok/s (2.9x the wall time). The 20 lean on problems the card's settings failed, so
+this is not a 40-problem score, and the gain is not significant.
+
+**The settings we serve it with, per use:**
+
+| use | settings | measured |
+|---|---|---|
+| one hard coding problem | effort high, no thinking budget, `max_tokens` 262,144, the card's thinking sampler | 23/40 |
+| coding agents | effort high, `max_tokens` 32,768 a turn | 52/72 tasks, 157.7 passing an hour |
+| judging two programs | effort low: the same picks as high (80 of 81 decisive matches each) at 0.46x the tokens | 80/81 |
+| drafter | Strata: the MTP head, 4 drafts; llama.cpp: DFlash2, 4 drafts | 284.8 / 164.5 tok/s code |
+| quant on this card | UD-IQ4_XS on Strata; GSQ-RCO IQ2_S where room matters more than 5 problems in 40 | 23/40; 11/40 at 65K |
+| repetition | presence 0 (no loops seen in replies past 100K tokens) | |
+
+Not measured: Q5_K and larger, FP8 (none fits 24 GB beside the context), and the card's non-thinking sampler.
 
 ## Ornith-1.5-35B-A3B with DFlash: one agent at 417 tok/s
 

@@ -57,6 +57,7 @@ the rest of the repo, are in the [GLOSSARY](GLOSSARY.md).
 | llama.cpp SYCL attention sinks and broadcast-mask fix: [`patches/`](b70/llama.cpp-sycl-fa-sinks/patches/) 0001-0002, branch [akapug/llama.cpp `sycl-mkl-fa-sinks`](https://github.com/akapug/llama.cpp/tree/sycl-mkl-fa-sinks) | Intel only | upstream llama.cpp `a34de8618b25` with SYCL; a model with attention sinks (Flint, gpt-oss) for the speed-up | B70 | [section 3](#attention-sinks-on-upstream-llamacpp) |
 | `-sm layer` and `-ot` balanced per card | Intel only (measured) | llama.cpp SYCL b12004 on two cards, a MoE model | two B70s | [section 3](#setting-two-b70s-keep-layer-split-and-balance--ot-per-card) |
 | [`sycl-graph-multi-device.patch`](b70/sycl-graph-multi-device.patch) | Intel only | llama.cpp `e574a17b0` with SYCL, two or more Intel GPUs | two B70s | [section 3](#sycl-graph-multi-devicepatch-sycl-graphs-on-two-or-more-gpus) |
+| [`sycl-small-k-batched-mul-mat.patch`](b70/sycl-small-k-batched-mul-mat.patch) | Intel only | llama.cpp `59b716523f` with SYCL, a model with small-K batched mat-muls (Qwen4-35B-A3B) | B70 | [section 3](#sycl-small-k-batched-mul-matpatch-one-launch-for-thousands-of-tiny-mat-muls) |
 | [`serving-cpu-guard.sh`](b70/vllm-xpu/serving-cpu-guard.sh) | host CPU | a CPU with two CCDs, vLLM in Docker, systemd | Ryzen 9 9950X3D | [section 4](#serving-cpu-guard-keep-other-work-off-the-servers-ccd) |
 | [`agent-eval/`](b70/agent-eval/) | no GPU needed | an OpenAI-compatible server, a proxy, Docker | two B70s | [section 6](#agent-eval-can-a-local-model-finish-real-repository-work) |
 | [`bench/`](b70/bench/) | no GPU needed | llama-server or an OpenAI-compatible server | B70 | [section 6](#bench-the-measurements-behind-the-numbers) |
@@ -530,6 +531,19 @@ Notes and numbers: [`b70/host-submission-bound-decode.md`](b70/host-submission-b
 - **Check.** `-v` logs `enabling SYCL graphs` once a GPU; decode against the same build with graphs off. Our output
   check: KL divergence 0.00000, same top token 63 of 63.
 - **Undo.** Unset `GGML_SYCL_ENABLE_GRAPH`, or `GGML_SYCL_GRAPH_SINGLE_DEVICE=1`.
+
+### `sycl-small-k-batched-mul-mat.patch`: one launch for thousands of tiny mat-muls
+
+Notes and numbers: [`b70/qwen4-35b-a3b.md`](b70/qwen4-35b-a3b.md#the-patch-8192-kernel-launch-pairs-a-token-now-one).
+
+- **Symptom.** A model with a per-channel convolution done as a batched mat-mul (Qwen4-35B-A3B's n-gram table:
+  src0 BF16 [4, 1, 8192]) decodes at a few tok/s on SYCL with the card nearly idle; a trace shows one convert + gemm
+  launch pair per batch matrix, 8,192 a token.
+- **For.** llama.cpp's SYCL backend, a mat-mul with K up to 32 and 64 or more batch matrices (src0 F32, F16 or BF16, any
+  strides). Measured on one B70 with ISTA-DASLab's Qwen4-35B-A3B GSQ-RCO IQ2_S: decode 4.2 -> 62.2 tok/s at one stream.
+- **Apply.** `git apply` [the patch](b70/sycl-small-k-batched-mul-mat.patch) on `59b716523f`, build with SYCL.
+- **Check.** `test-backend-ops -o MUL_MAT -b SYCL0`: the 12 cases it adds pass against the CPU.
+- **Undo.** Rebuild without the patch.
 
 ### Setting: two B70s, keep layer split and balance `-ot` per card
 

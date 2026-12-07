@@ -1,0 +1,70 @@
+# Qwen4-35B-A3B on the Arc Pro B70
+
+Qwen4-35B-A3B ([Qwen/Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B)): a 35B mixture-of-experts model with 3B
+active a token, Gated DeltaNet and Qwen Sparse Attention layers, a 20B n-gram embedding table read by lookup and one
+MTP layer. Measured on the Threadripper box (Threadripper 3960X, 128 GB DDR4, two Arc Pro B70 32 GB), 2026-12-04 to 12-06. The
+same model on the RTX 3090 Ti, with the settings that scored best there:
+[3090 Ti entry](../3090-ti/#qwen4-35b-a3b-give-it-the-output-room-its-card-asks-for).
+
+## At a glance
+
+| engine and weights | result | conditions | quality check | date |
+|---|---|---|---|---|
+| llama.cpp `59b716523f` SYCL + [`sycl-small-k-batched-mul-mat.patch`](sycl-small-k-batched-mul-mat.patch), ISTA-DASLab GSQ-RCO IQ2_S GGUF (2.75 bits a weight, 11.88 GB on the card; the BF16 n-gram table memory-mapped in host RAM) | **62.2 decode** at one stream (the unpatched build: 4.2); **115.7** over 4 streams with SYCL graphs (28.4-29.1 each) | code prompt, 1,024 tokens, greedy; 4 slots x 131,072 f16 KV a card; `-t 2` | LiveCodeBench hard 40: **17/40** at effort xhigh, 65,536 tokens out (the same file on the 3090 Ti: 11/40, paired p 0.11; the UD-IQ4_XS control: 16/40, p 1.0) | 2026-12-06 |
+| vLLM 0.32.0+b70.7 (our B70 build) with Qwen4's config aliased onto the qwen4exp model it already carries; Twu31's GPTQ int4 checkpoint repacked to AutoRound, QSA q/k/v in BF16, FP8 n-gram table | **90.5 decode** at one stream, **414.7** at 8, **949.2** at 32 (FP8 output head: 97.6 / 450.9 / 966.7); prefill 6,697 at 5,987 tokens | 256 tokens out, T 0.6, short prompts, 65,536-token window, 19.62 GiB of weights | coherence only on this run | 2026-12-04 |
+| the same engine and checkpoint at the model card's settings | LiveCodeBench hard 40 **19/40** (the 3090 Ti at the same settings: 23/40, paired p 0.34); replies **1.34x longer** at the median on the 26 problems both finished; 13 cut at the ~261K output room against 2 | effort high, T 1.0, top_p 0.95, top_k 20, `max_tokens` 262,144, FP8 KV, 8 in flight: 8.5 h for the 40 at 153 tok/s in total | as left | 2026-12-05 |
+| Strata v0.2.26 q4-lite SYCL package (upstream, unmodified), unsloth UD-IQ4_XS | **128.1 decode** with its MTP head (2.14 tokens a round); 76.1 without; prefill 788 at 2,048 | one card, 32K int8 KV, every expert resident | coherence only | 2026-12-04 |
+
+## Which checkpoint thinks long: the int4 build, not the B70
+
+On the card's own settings the B70 int4 build wrote longer replies than the 3090 Ti's UD-IQ4_XS (1.34x at the median,
+13 against 2 replies cut at the output room), and lost 4 passes, every one but one of them a reply cut at the room. Its
+tails are not loops (0.88-1.00 of the last ~30K characters' lines are unique). FP8 KV, dense attention and the FP8 head
+were each cleared on the B70 first. The test that settled it: one GGUF file, ISTA-DASLab's GSQ-RCO IQ2_S, run on both
+cards at one request body (effort xhigh, 65,536 tokens out, the same 40 problems and seeds):
+
+| | B70, llama.cpp SYCL | RTX 3090 Ti, llama.cpp CUDA | UD-IQ4_XS control (3090 Ti, Strata) |
+|---|---:|---:|---:|
+| pass | 17/40 | 11/40 | 16/40 |
+| replies cut at 65,536 | 15 | 17 | 16 |
+| median per-problem length, B70 against the other (problems both finished) | | **1.00x** (21) | 0.98x (22) |
+| censored sign test, B70 longer / shorter | | 13 / 14 (p 1.0) | 12 / 15 (p 0.70) |
+
+The same file thinks as long on the B70 as on the 3090 Ti, and a 2.75-bit build of the model thinks as long as the
+4-bit control. So the long thinking belongs to that int4 checkpoint (GPTQ, symmetric, group 128), not to the B70 path
+or to low bits. Serve the B70 a better-calibrated checkpoint before changing the engine. 17 against 11 is one T=1 draw
+each and not significant.
+
+## The patch: 8,192 kernel launch pairs a token, now one
+
+The stock llama.cpp `59b716523f` SYCL build decoded this file at **4.2 tok/s**. unitrace showed the card idle nearly
+all the time and 73,728 `gemm_kernel` + 73,728 bf16 `convert_unary` launches over ~9 tokens. The cause is the
+n-gram table's per-channel convolution (`blk.1.ple_conv1d`: src0 BF16 [4, 1, 8192] against a strided [4, n, 8192]
+window), which fell through `ggml_sycl_mul_mat` to the generic loop: one convert + gemm launch pair per batch
+matrix, 8,192 a token. [`sycl-small-k-batched-mul-mat.patch`](sycl-small-k-batched-mul-mat.patch) adds a
+single-launch kernel for small-K batched mat-mul (src0 F32/F16/BF16, K up to 32, at least 64 batch matrices, any
+strides, broadcast over dims 2-3) and 12 `test-backend-ops` cases, which pass against the CPU. `llama-bench` tg32
+went from 1.0-1.6 to 67.4 tok/s; served, 62.2 (code) and 56.6 (prose) at one stream.
+
+Every other op in the file has a SYCL kernel on that commit (an MMVQ and a fused MoE MMVQ for IQ1_S, IQ1_M, IQ2_XXS,
+IQ2_XS, IQ2_S, IQ3_XXS, IQ3_S, IQ4_XS and Q4_K-Q8_0); only the sparse-attention top-k mask and the embedding lookup run
+on the CPU.
+
+## Threads: `-t 2`
+
+With every layer on the card (`-ngl 99`), llama-server's default of one thread a core runs only those two CPU ops and
+spins between graph splits: about 19 cores a server. Capped at 6 CPUs, the spinners starved the thread that submits
+SYCL work and decode fell to 0.44x. With `-t 2` under the same 6-CPU cap a server used about 2 cores and decoded 1.1-1.4x
+faster than the uncapped default at the same context (27.4 tok/s a stream at 6K tokens, 4 slots busy).
+
+## Reproduce
+
+Build llama.cpp `59b716523f` with SYCL (oneAPI 2026.1) after `git apply sycl-small-k-batched-mul-mat.patch`. One server
+a card: `llama-server -m <IQ2_S shard 1> -ngl 99 -c 524288 -np 4 -b 4096 -ub 2048 -fa on -t 2 --reasoning-format deepseek` with `GGML_SYCL_ENABLE_GRAPH=1`, and the
+BF16 n-gram GGUF beside it as shard 2, as the model card says. Request body: `temperature` 1.0, `top_p` 0.95, `top_k`
+20, `min_p` 0, `presence_penalty` 0, `reasoning_effort` xhigh.
+
+## Not measured yet
+
+- A higher-precision checkpoint of the model on vLLM (the B70 path's next test of the int4 checkpoint).
+- The B70 SYCL build at the card's full output room (262,144 tokens); the 17/40 above is at 65,536.

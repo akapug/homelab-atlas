@@ -20,4 +20,6 @@ ledger_model(
      'kv_bytes_per_token': n(20480, R, '10 sparse-attention layers x 2 KV heads x 256 x K+V x 2 B (fp16); GDN state fixed at ~63 MB a sequence (' + _q4 + ')'),
      'read_gb_per_token': n({'UD-IQ4_XS': 2.659}, R, _q4b + ' (routed x 8/256 + shared + rest of blocks + output head)'),
      'files': n([{'quant': 'UD-IQ4_XS (unsloth/Qwen4-35B-A3B-GGUF@85a51187)', 'gib': 29.83, 'trunk_gib': 18.54, 'ple_table_gib': 10.73}], R, _q4b)},
-    'LiveCodeBench hard 40: 11/40 on Strata qwen4-opt at effort high, 23 of 40 force-closed at a 24,576 thinking budget (' + _q4 + '); no KL on our gate')
+    'LiveCodeBench hard 40: 23/40 at the card config (effort high, no thinking budget, ~261K output room; homelab '
+    'b70-rig/bench/results/qwen4-card-config-1205/README.md:27); 11/40 with Strata\'s 24,576 thinking budget (' + _q4 + '); '
+    'best known settings per use and card: data/cards/qwen4-35b.json best_known; no KL on our gate')

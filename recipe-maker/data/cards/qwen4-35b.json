@@ -1,0 +1,382 @@
+{
+ "key": "qwen4-35b",
+ "name": "Qwen4-35B-A3B",
+ "repo": "Qwen/Qwen4-35B-A3B",
+ "revision": "849378c8db0d4537b7c6731738147378729d8920",
+ "read": "2026-12-06",
+ "sampling": {
+  "temperature": {
+   "v": 1,
+   "tag": "READ",
+   "src": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/849378c8db0d4537b7c6731738147378729d8920/README.md#L115 (thinking mode: temperature=1.0, top_p=0.95, top_k=20, min_p=0.0, presence_penalty=0.0, repetition_penalty=1.0; non-thinking mode L116: temperature=0.7, top_p=0.80, top_k=20, min_p=0.0, presence_penalty=1.5)"
+  },
+  "top_p": {
+   "v": 0.95,
+   "tag": "READ",
+   "src": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/849378c8db0d4537b7c6731738147378729d8920/README.md#L115"
+  },
+  "top_k": {
+   "v": 20,
+   "tag": "READ",
+   "src": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/849378c8db0d4537b7c6731738147378729d8920/README.md#L115"
+  },
+  "min_p": {
+   "v": 0,
+   "tag": "READ",
+   "src": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/849378c8db0d4537b7c6731738147378729d8920/README.md#L115"
+  },
+  "presence_penalty": {
+   "v": 0,
+   "tag": "READ",
+   "src": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/849378c8db0d4537b7c6731738147378729d8920/README.md#L115 (thinking mode; L259: raise it between 0 and 2 against endless repetition, at a small cost)"
+  }
+ },
+ "thinking": {
+  "mode": {
+   "v": "on",
+   "tag": "READ",
+   "src": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/849378c8db0d4537b7c6731738147378729d8920/README.md#L122 (thinking mode by default)"
+  },
+  "effort": {
+   "v": "high",
+   "tag": "READ",
+   "src": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/849378c8db0d4537b7c6731738147378729d8920/README.md#L122 (reasoning_effort high by default; xhigh for complex tasks, low, off: L124-128)"
+  },
+  "control": {
+   "v": "reasoning_effort (xhigh / high / low / off); chat_template_kwargs.enable_thinking=False = off; preserve_thinking on by default",
+   "tag": "READ",
+   "src": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/849378c8db0d4537b7c6731738147378729d8920/README.md#L130"
+  }
+ },
+ "template": {
+  "chat_template": {
+   "v": null,
+   "tag": "UNKNOWN",
+   "src": "UNKNOWN: the repo ships no chat_template (tokenizer_config.json has none at 849378c8db0d4537b7c6731738147378729d8920); prompts are rendered by encoding_qwen4.py"
+  },
+  "reasoning_parser": {
+   "v": null,
+   "tag": "UNKNOWN",
+   "src": "UNKNOWN: the card names no reasoning parser; it points at the vLLM and SGLang recipes (README L95-96)"
+  }
+ },
+ "limits": {
+  "context": {
+   "v": 1048576,
+   "tag": "READ",
+   "src": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/849378c8db0d4537b7c6731738147378729d8920/README.md#L67 (context length 1,048,576 natively)"
+  },
+  "max_output": {
+   "v": 262144,
+   "tag": "READ",
+   "src": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/849378c8db0d4537b7c6731738147378729d8920/README.md#L263 (reasoning content up to 262,144 tokens; final response 131,072, L264)"
+  }
+ },
+ "best_known": {
+  "about": "Our best known settings for Qwen4-35B-A3B, per use and per card, each tied to the run that measured it (homelab results README path:line; MEASURED = our run, READ = the maker card, UNKNOWN = not run). verdict: use = the setting to serve with; avoid = measured worse; open = measured but not settled, or not measured. Read 2026-12-06 from the homelab records; nothing here is re-derived.",
+  "entries": [
+   {
+    "id": "sampling-thinking",
+    "group": "sampling",
+    "use": "every thinking use (single-agent coding, pool agents, judge, coach)",
+    "card": "any",
+    "setting": {
+     "temperature": 1,
+     "top_p": 0.95,
+     "top_k": 20,
+     "min_p": 0,
+     "presence_penalty": 0,
+     "repetition_penalty": 1
+    },
+    "verdict": "use",
+    "value": "the maker's thinking set; the 23/40 LiveCodeBench hard 40 and 51-52/72 pool-row runs used it (Strata v0.2.27, RTX 3090 Ti; Strata passes temperature / top_p / top_k <= 64 / seed and treats min_p 0 and presence 0 as off, TRACED)",
+    "tag": "MEASURED",
+    "src": "lab notes:42",
+    "run": "hw-qwen4-card-config-1205"
+   },
+   {
+    "id": "sampling-no-presence",
+    "group": "sampling",
+    "use": "long thinking (replies past 65K tokens)",
+    "card": "any",
+    "setting": {
+     "presence_penalty": 0,
+     "reasoning_loop_recovery": "off"
+    },
+    "verdict": "use",
+    "value": "no run of ours needed a presence penalty: the 13 B70 replies cut at the ~261K room were not loops (0.88-1.00 of their last ~30K characters' lines unique); Strata's reasoning_loop_recovery (which raises presence to 1.5) stays off",
+    "tag": "MEASURED",
+    "src": "lab notes:26",
+    "run": "hw-qwen4-lcb40-b70-1205"
+   },
+   {
+    "id": "sampling-non-thinking",
+    "group": "sampling",
+    "use": "thinking off (household assistant turns)",
+    "card": "any",
+    "setting": {
+     "temperature": 0.7,
+     "top_p": 0.8,
+     "top_k": 20,
+     "min_p": 0,
+     "presence_penalty": 1.5
+    },
+    "verdict": "open",
+    "value": "the maker's non-thinking set; not measured by us (the thinking-off runs on the RTX 6000 timed decode only)",
+    "tag": "READ",
+    "src": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/849378c8db0d4537b7c6731738147378729d8920/README.md#L116"
+   },
+   {
+    "id": "thinking-single-agent-coding",
+    "group": "thinking",
+    "use": "single hard coding problem (LiveCodeBench hard 40)",
+    "card": "RTX 3090 Ti",
+    "setting": {
+     "reasoning_effort": "high",
+     "server_thinking_budget": "none (Strata answer_room off)",
+     "max_tokens": 262144,
+     "context": 262144
+    },
+    "verdict": "use",
+    "value": "23/40 (Wilson 42-72 %); the cap each run allows: 24,576 -> 9, 32,768 -> 9, 65,536 -> 16, 131,072 -> 19, 262,144 -> 23; 7 of the 23 passes needed more than 65,536 tokens; tokens mean 73,018",
+    "tag": "MEASURED",
+    "src": "lab notes:27 (cap curve :29)",
+    "run": "hw-qwen4-card-config-1205"
+   },
+   {
+    "id": "thinking-budget-24k",
+    "group": "thinking",
+    "use": "single hard coding problem",
+    "card": "RTX 3090 Ti",
+    "setting": {
+     "server_thinking_budget": 24576,
+     "max_tokens": 32768
+    },
+    "verdict": "avoid",
+    "value": "11/40: Strata's default answer_room force-closed 23 of 40 replies at 24,576 thinking tokens",
+    "tag": "MEASURED",
+    "src": "lab notes:8",
+    "run": "hw-qwen4-35b-a3b-3090ti-1204"
+   },
+   {
+    "id": "thinking-pool-agents",
+    "group": "thinking",
+    "use": "pool coding agents (pi, duty8 rows)",
+    "card": "RTX 3090 Ti",
+    "setting": {
+     "reasoning_effort": "high",
+     "pi_max_tokens": 32768,
+     "agent_timeout_s": 3600,
+     "context": "131,072 over 4 slots"
+    },
+    "verdict": "use",
+    "value": "52/72 rows at 157.7 passing rows an hour vs effort low 50/72 at 132.6 on the same serving context; 12.2 turns a row, 144 reasoning tokens a turn, 0 tool-call errors in 876 turns",
+    "tag": "MEASURED",
+    "src": "lab notes:33 (arm C at 65K slots :32)",
+    "run": "hw-qwen4-card-config-1205"
+   },
+   {
+    "id": "thinking-judge",
+    "group": "thinking",
+    "use": "tournament judge (pick the hidden-test passer of two programs)",
+    "card": "RTX 3090 Ti",
+    "setting": {
+     "reasoning_effort": "low",
+     "server_thinking_budget": "none",
+     "max_tokens": 262144
+    },
+    "verdict": "use",
+    "value": "effort low picks the passer in 80 of 81 decisive matches, the same as high, at 10,610 vs 23,004 completion tokens a call (mean); for the final rank high is a little better (#1 passes 59/61 vs 57/61)",
+    "tag": "MEASURED",
+    "src": "lab notes:50",
+    "run": "hw-tournament-swarm-3a-1205"
+   },
+   {
+    "id": "thinking-coach",
+    "group": "thinking",
+    "use": "tournament coach + judge + ranker on Inkling teams",
+    "card": "RTX 3090 Ti",
+    "setting": {
+     "reasoning_effort": "high",
+     "max_tokens": 262144
+    },
+    "verdict": "use",
+    "value": "SOLVED@4 30 of 39 (flat fan 29), about 112K Qwen4 tokens a problem",
+    "tag": "MEASURED",
+    "src": "lab notes:31",
+    "run": "hw-tournament-swarm-3b-1205"
+   },
+   {
+    "id": "thinking-preserve",
+    "group": "thinking",
+    "use": "multi-turn agents",
+    "card": "any",
+    "setting": {
+     "preserve_thinking": "on (template default)"
+    },
+    "verdict": "use",
+    "value": "Strata renders earlier reasoning_content: the prompt grows by 0.996 of the reasoning tokens; a client preserve_thinking flag is dropped by Strata and not needed",
+    "tag": "MEASURED",
+    "src": "lab notes:40",
+    "run": "hw-qwen4-card-config-1205"
+   },
+   {
+    "id": "quant-3090ti-udiq4xs-strata",
+    "group": "quant",
+    "use": "best quality and speed on a 24 GB CUDA card",
+    "card": "RTX 3090 Ti",
+    "setting": {
+     "file": "unsloth UD-IQ4_XS (rev 85a51187)",
+     "engine": "Strata v0.2.27 q4_lite sm_86",
+     "kv": "int8, 256K",
+     "draft": "native MTP spec 4"
+    },
+    "verdict": "use",
+    "value": "23/40 at the card config; 284.8 tok/s code / 258.1 prose (1,024 tokens greedy), 259.4 median on LiveCodeBench; 23,982 MiB at 256K",
+    "tag": "MEASURED",
+    "src": "lab notes:26 (quality qwen4-card-config-1205/README.md:27)",
+    "run": "snoopy-qwen4-35b-a3b-udiq4xs-3090ti-strata-qwen4opt-mtp4-1204"
+   },
+   {
+    "id": "quant-3090ti-gsqrco-iq2s",
+    "group": "quant",
+    "use": "room: 11.88 GB of weights leaves 64K+ and a drafter beside a desktop, or a 16 GB card",
+    "card": "RTX 3090 Ti",
+    "setting": {
+     "file": "ISTA-DASLab GSQ-RCO IQ2_S (2.75 bpw, rev 07427053)",
+     "engine": "llama.cpp 59b71652 CUDA",
+     "draft": "DFlash2 n_max 4",
+     "kv": "f16 131K"
+    },
+    "verdict": "open",
+    "value": "11/40 vs the UD-IQ4_XS control 16/40 at the same request (effort xhigh, max_tokens 65,536; paired 3 vs 8, p 0.23); thinks as long as the parent (17 vs 16 cut); 132 tok/s on LiveCodeBench",
+    "tag": "MEASURED",
+    "src": "lab notes:37",
+    "run": "snoopy-qwen4-35b-a3b-gsqrco-iq2s-3090ti-llamacpp-lcb40-xhigh-nocap-1206"
+   },
+   {
+    "id": "quant-b70-gsqrco-iq2s-sycl",
+    "group": "quant",
+    "use": "Arc Pro B70 (32 GB), quality first",
+    "card": "Arc Pro B70",
+    "setting": {
+     "file": "ISTA-DASLab GSQ-RCO IQ2_S",
+     "engine": "llama.cpp 59b71652 SYCL + 0001-sycl-small-k-batched-mul-mat.patch",
+     "graphs": "GGML_SYCL_ENABLE_GRAPH=1",
+     "slots": "4 x 131,072 f16 KV a card",
+     "threads": "-t 2 under docker --cpus 6"
+    },
+    "verdict": "use",
+    "value": "17/40 at effort xhigh, max_tokens 65,536 (3090 Ti same file 11/40, p 0.11; control 16/40, p 1.0); thinks as long as the 3090 Ti (both-finished 1.00x); 62 tok/s one stream, 115.7 over 4 streams with graphs; without the patch 4.2 tok/s; default threads spin ~19 cores and under a 6-CPU cap fall to 0.44x",
+    "tag": "MEASURED",
+    "src": "lab notes:39 (speed :81, threads :96, patch :63)",
+    "run": "hw-qwen4-gsqrco-iq2s-b70-1206"
+   },
+   {
+    "id": "quant-b70-int4-twu31",
+    "group": "quant",
+    "use": "Arc Pro B70 on vLLM b70.7",
+    "card": "Arc Pro B70",
+    "setting": {
+     "file": "Twu31 Qwen4-35B-A3B-INT4-W4A16-LowLatency (GPTQ g128, repacked to AutoRound)",
+     "engine": "vLLM 0.32.0+b70.7",
+     "kv": "fp8, 262,144"
+    },
+    "verdict": "avoid",
+    "value": "19/40 at the card config vs 23/40 on the 3090 Ti (p 0.34); replies 1.34x longer at the median on the 26 both finished, 13 cut at the room vs 2; the long thinking is the checkpoint's (GSQ-RCO on the same B70 thinks 1.00x the 3090 Ti)",
+    "tag": "MEASURED",
+    "src": "lab notes:15 (length :19; cause qwen4-gsqrco-b70-1206/README.md:31)",
+    "run": "hw-qwen4-lcb40-b70-1205"
+   },
+   {
+    "id": "quant-rtx6000-udiq4xs-strata",
+    "group": "quant",
+    "use": "Quadro RTX 6000 (sm_75)",
+    "card": "Quadro RTX 6000",
+    "setting": {
+     "file": "unsloth UD-IQ4_XS",
+     "engine": "Strata v0.2.27 sm_75",
+     "kv": "int8, 2 x 64K",
+     "draft": "MTP spec 4"
+    },
+    "verdict": "open",
+    "value": "113-118 tok/s decode at 512 tokens, thinking off; no quality run on this card",
+    "tag": "MEASURED",
+    "src": "lab notes:28"
+   },
+   {
+    "id": "quant-higher-bits",
+    "group": "quant",
+    "use": "Q5_K / Q6_K / Q8_0 / FP8 trunk",
+    "card": "any",
+    "setting": {
+     "file": "unsloth UD-Q5_K_M 27.0 GB, UD-Q4_K_XL 24.7 GB, Q8_0 38.2 GB trunk; Qwen FP8"
+    },
+    "verdict": "open",
+    "value": "not run: none fits a 24 GB card beside the context; needs a 32 GB B70 or two cards",
+    "tag": "UNKNOWN",
+    "src": "UNKNOWN: lab notes:43"
+   },
+   {
+    "id": "draft-strata-mtp4",
+    "group": "draft",
+    "use": "Strata on CUDA",
+    "card": "RTX 3090 Ti",
+    "setting": {
+     "draft": "native MTP, spec 4"
+    },
+    "verdict": "use",
+    "value": "284.8 tok/s code vs 197.1 at T=1 decode; 272.9 / 259.4 median on the LiveCodeBench runs",
+    "tag": "MEASURED",
+    "src": "lab notes:26",
+    "run": "snoopy-qwen4-35b-a3b-udiq4xs-3090ti-strata-qwen4opt-mtp4-1204"
+   },
+   {
+    "id": "draft-llamacpp-dflash2",
+    "group": "draft",
+    "use": "llama.cpp (files Strata cannot pack)",
+    "card": "RTX 3090 Ti",
+    "setting": {
+     "draft": "DFlash2 (RadixArk Qwen4-35B-A3B-Dflash2, bf16 GGUF), n_max 4"
+    },
+    "verdict": "use",
+    "value": "164.5 code / 126.2 prose tok/s vs in-file MTP n_max 3 156.4 / 75.9 and no drafter 127.1 / 118.4; 35.2 % of drafted tokens accepted over the LiveCodeBench run; MTP 3 loses on prose (0.64x)",
+    "tag": "MEASURED",
+    "src": "lab notes:49 (acceptance :57)",
+    "run": "snoopy-qwen4-35b-a3b-gsqrco-iq2s-3090ti-llamacpp-lcb40-xhigh-nocap-1206"
+   },
+   {
+    "id": "draft-vllm-b70-mtp1",
+    "group": "draft",
+    "use": "vLLM on one B70, batched serving",
+    "card": "Arc Pro B70",
+    "setting": {
+     "draft": "MTP K=1 (BF16 head)"
+    },
+    "verdict": "avoid",
+    "value": "112.9 tok/s at 1 stream (0.637 accepted) vs 90.5 without, but lower than plain decoding at 8 and 32 streams (395.0 / 778.4 vs 415 / 949)",
+    "tag": "MEASURED",
+    "src": "lab notes:22",
+    "run": "hw-qwen4-35b-a3b-b70-1204"
+   },
+   {
+    "id": "loop-strata-2-steps",
+    "group": "loop",
+    "use": "single hard problem, quality over throughput",
+    "card": "RTX 3090 Ti",
+    "setting": {
+     "engine": "Strata v0.2.27",
+     "loop_adapter": "Qwen4-35B-A3B-Loop.safetensors",
+     "loop_passes": 2,
+     "loop_coda": "universal",
+     "draft": "none (Loop + MTP not shown lossless)"
+    },
+    "verdict": "open",
+    "value": "11 vs 5 of 20 paired LiveCodeBench hard problems against the card config (8 gains, 2 losses, McNemar p 0.109), 1.28x the tokens, 114.1 vs 262.9 tok/s; the subset leans on the card config's failures, so it is not a 40-problem score",
+    "tag": "MEASURED",
+    "src": "lab notes:17 (tokens :18, decode :19)",
+    "run": "hw-qwen4-strata-loop2-resume-1206"
+   }
+  ]
+ }
+}

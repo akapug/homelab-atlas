@@ -1533,6 +1533,7 @@ conditions = {
 # under its card conditions, or a recorded best-config sweep chose the departing value (owner 2026-10-21: Sage-A1.5 hit the
 # 32k cap on 11 of 14 requests and was deleted; those were configuration failures, not model failures)
 CARDS_DIR = os.path.join(HERE, 'data', 'cards')
+_SRC_LINE = re.compile(r'\S+:\d+')   # a source cited as path:line (card best_known entries, behaviour-lever rows)
 CARD_GROUPS = {'sampling': ('temperature', 'top_p', 'top_k', 'min_p', 'presence_penalty'), 'thinking': ('mode', 'effort', 'control'),
                'template': ('chat_template', 'reasoning_parser'), 'limits': ('context', 'max_output')}
 SCREEN_SRC = 'runs/screen.jsonl'
@@ -1557,8 +1558,35 @@ def load_cards(d):
                 if x['v'] is not None and 'https://' not in x['src']:
                     raise ValueError('card %s: %s.%s = %r names no source URL' % (f, g, k, x['v']))
                 x['evidence'] = evidence_of(x['tag'], x['src'])
+        if 'best_known' in c:
+            check_best_known(f, c['best_known'])
         out[c['key']] = c
     return out
+
+
+BEST_KNOWN_VERDICTS = ('use', 'avoid', 'open')
+
+
+def check_best_known(f, bk):
+    """a card's best_known entries: our best known setting per use and card, each tied to the run that measured it. A
+    MEASURED entry cites its record as path:line, a READ one the maker card's URL, an UNKNOWN one says why; a build error
+    otherwise"""
+    seen = set()
+    for e in bk.get('entries') or []:
+        where = 'card %s best_known %s' % (f, e.get('id'))
+        if not e.get('id') or e['id'] in seen:
+            raise ValueError('%s: an entry needs a unique id' % where)
+        seen.add(e['id'])
+        for k in ('group', 'use', 'card', 'setting', 'value', 'tag', 'src'):
+            if not e.get(k):
+                raise ValueError('%s: needs %s' % (where, k))
+        if e.get('verdict') not in BEST_KNOWN_VERDICTS:
+            raise ValueError('%s: verdict %r is not one of %s' % (where, e.get('verdict'), BEST_KNOWN_VERDICTS))
+        if e['tag'] == M and not _SRC_LINE.search(e['src']):
+            raise ValueError('%s: a MEASURED entry cites its record as path:line (%r)' % (where, e['src']))
+        if e['tag'] == R and 'https://' not in e['src']:
+            raise ValueError('%s: a READ entry names the card URL (%r)' % (where, e['src']))
+        e['evidence'] = evidence_of(e['tag'], e['src'])
 
 
 cards = load_cards(CARDS_DIR)
@@ -1567,7 +1595,6 @@ cards = load_cards(CARDS_DIR)
 # model file, with its measured rows (prompt + lever vs prompt is the label; prompt-only and lever-only rows are references).
 # A recipe carries one in recipe.levers (by ref or inline); src/model.js leverChecks judges it. A copy without the file has none.
 BL_SRC = 'data/behaviour-levers.json'
-_SRC_LINE = re.compile(r'\S+:\d+')
 
 
 def load_behaviour_levers(path):

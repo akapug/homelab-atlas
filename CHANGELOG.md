@@ -7,6 +7,20 @@ day). Results that change a headline number say so.
 ## [Unreleased]
 
 ### Added
+- `b70/qwen4-35b-a3b.md` (new): Qwen4-35B-A3B on one B70. A llama.cpp SYCL patch for small-K batched mat-mul
+  (`b70/sycl-small-k-batched-mul-mat.patch`, in `PATCHES.md`) takes ISTA-DASLab's 2.75-bit GSQ-RCO IQ2_S from 4.2 to
+  62.2 tok/s at one stream; 17/40 hard LiveCodeBench problems at effort xhigh, 65,536 tokens out; `-t 2`; vLLM with an
+  int4 checkpoint at 90.5 / 414.7 / 949.2 tok/s at 1 / 8 / 32 streams and 19/40 with 1.34x longer replies, which the
+  same-file test pins on that checkpoint, not on the B70.
+- `3090-ti/` (headline): Qwen4-35B-A3B on Strata at 284.8 tok/s decode; 23/40 hard LiveCodeBench problems at the model
+  card's settings against 11 under a 24,576-token thinking budget (p 0.012); effort high for coding agents (52/72 at
+  157.7 passing an hour); the GSQ-RCO IQ2_S quant (11/40 at 65,536); DFlash2 against the MTP head on llama.cpp; Strata's
+  Loop add-on (11 against 5 on 20 problems, p 0.109); the settings we serve it with, per use.
+- `b70/inkling-2-mini.md`: kernel work on one pool card. INT4 KV read in place by the ESIMD prefill attention kernel
+  (1.074x turns an hour), the routed-expert NVFP4 GEMM tile policy (1.065x) and a new ESIMD grouped NVFP4 GEMM (1.053x
+  on top, bit-exact); more agents a card and a shorter tool-result cap did not pay; the card is 97.4 % busy at 36 agents.
+- README "Where it stands" (2026-12-06), a best-result row for Qwen4-35B-A3B, the B70 page and `atlas.json` (two Qwen4
+  results) brought current.
 - `b70/inkling-2-mini.md` (headline changed): the Inkling 2 Mini pool on four cards. Two B70s, the RTX 3090 Ti and the
   Quadro RTX 6000 behind one gateway, 45 agents (16 : 16 : 5 : 8): 1,082.5 tok/s steady over a 20-minute arm (1,047.7
   over the wall) and 3,024.5 accepted attempts an hour; three cards 989.6. Every card at its decode ceiling; the fourth
@@ -24,6 +38,9 @@ day). Results that change a headline number say so.
   `atlas.json` (two pool results) brought current.
 
 ### Changed
+- `recipe-maker/`: refreshed from the Recipe Maker (fit-viz `fc6a9a7`): a Qwen4-35B-A3B model card with its best known
+  settings (sampling, thinking per use, quant per card, drafters, each tied to the run that measured it), and the path
+  nodes and run rows of 2026-12-04 to 12-06; `docs/` rebuilt from it.
 - `recipe-maker/`: refreshed from the Recipe Maker (its first export since 11-15). The export stamp now names the full
   source commit and whether the source tree had uncommitted changes, so the lag between the live and the public copy
   can be measured; private names in run ids and notes are renamed consistently in the copy.

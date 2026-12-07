@@ -342,6 +342,24 @@ the card's 93 C guard within seconds of load and the guard holds the server 20-3
 ~190 tok/s holds the whole card ~11 s for each new 2k prompt. The card stays a research card until it gets better
 cooling. Details on the [MI25 page](../mi25/#inkling-2-mini-as-a-pool-replica-too-hot).
 
+## Kernel work on one pool card (2026-12-04 to 12-06)
+
+Each lever ran as an ABBA on one B70 (the tool-result cut on both): 36 real-session agents a card on our private coding tasks, a cold server restart
+before every arm, the same 72 tasks an arm, the turns an hour counted over the arm's core window. The host shared its
+CPU with build jobs in most arms (load 5-45), so each pair's spread is wide; a lever is kept only if every window
+gained and the tasks passed did not drop.
+
+| lever | measured | verdict |
+|---|---|---|
+| The ESIMD prefill attention kernel reads INT4 KV pages in place (dequantized in registers into its SLM stage), replacing a torch dequant + Triton | one layer call 1.46x (full attention) to 2.99x (sliding) at the 36-agent turn shape; logits at the retiling floor; **1.074x** turns an hour (pairs 1.024 / 1.130), 0.928x card time a turn; tasks passed 92 against 91 | kept |
+| D0: the routed-expert NVFP4 GEMM at its m16 B-reuse policy above 64 rows an expert, instead of 128x256 tiles (no build, bit-identical) | the GEMM 0.74-0.86x at 1,204-2,048 tokens; **1.065x** turns an hour over two windows (1.031, 1.100); tasks passed 197 against 191 | kept |
+| D1: a new ESIMD grouped NVFP4 GEMM (128x256 work-group, B dequantized once into double-buffered SLM, the next k-tile's dequant interleaved with this one's DPAS), from 896 tokens up | bit-exact to D0 (24 of 24 shapes); 0.956 / 0.921 / 0.872x D0's time at 938 / 1,561 / 2,048 tokens; **1.053x** turns an hour over D0 in three windows (1.066, 1.076, 1.018); tasks passed 279 against 274 | kept |
+| 44 or 48 agents a card instead of 36 | 1.017-1.046x turns an hour: at 32 running rows a step's fixed cost is already ~12 % of a turn, and per-token work (prompt reading ~57 %, decode rows ~31 %) sets the card's speed | dropped |
+| Cut each tool result to 1,000 characters instead of 2,000 | turns an hour a card +17.0 % and +11.2 % over two windows, but agent time a task flat (+1.2 s on 101 s): agents took more turns a task. Tasks passed 140 against 140 of 144 | dropped |
+
+At 36 agents the card is busy 97.4 % of a 10-minute window (device-bound); removing every host gap would have bought
+at most 2.7 %.
+
 ## KV room is the binding limit (until reply-tail caching on 32 GB cards)
 
 On every card the pool initially ran out of KV room before it ran out of compute:

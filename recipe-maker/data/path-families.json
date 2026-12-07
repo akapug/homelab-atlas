@@ -1804,6 +1804,22 @@
               "cite": "runs/runs.jsonl#snoopy-qwen4-35b-a3b-gsqrco-iq2s-3090ti-llamacpp-lcb40-xhigh-nocap-1206; data/predictions-ledger.jsonl#hw-qwen4-gsqrco-iq2s-3090ti-1206"
             },
             {
+              "id": "q4-35b-gsqrco-iq2s-lcb-hard40-b70-1206",
+              "parents": [
+                "q4-35b-gsqrco-iq2s-lcb-hard40-3090ti-1206",
+                "q4-35b-lcb-hard40-xhigh-nocap-3090ti-1204"
+              ],
+              "short": "The same ISTA-DASLab Qwen4-35B-A3B GSQ-RCO IQ2_S file on odie's two Arc Pro B70s, llama.cpp 59b71652 SYCL + a small-K batched mul_mat patch (the n-gram conv ran as 8,192 launch pairs a token: 4.2 -> 62 tok/s), 4 slots a card, LiveCodeBench hard 40 at the sibling's request settings; the engine test: does the B70 think as long as the 3090 Ti on the same weights, unlike the B70 int4 checkpoint?",
+              "best": "MEASURED: yes. 15 of 40 cut at 65,536 (3090 Ti same file 17, control 16); both-finished median ratio 1.00x vs the 3090 Ti on 21 problems (geo 0.93, tokens mean over all 40 0.93x), 0.98x vs the control on 22; sign test 13 longer / 14 shorter (p 1.0). 17/40 (Wilson 29-58 %) vs 11/40 on the 3090 Ti (both 9, only B70 8, only 3090 Ti 2, McNemar p 0.11) and 16/40 control (12 / 5 / 4, p 1.0). 17.6 tok/s a stream at 4 in flight (client median), 26.5 GB a card at 4 x 131K. Forecast 10 of 11 in band (out: stock-build decode 4.2 vs [25, 95]).",
+              "state": "caveat",
+              "limit": "one T=1 draw each; 4 slots a card vs 1 on the 3090 Ti; in-flight problems were dropped and rerun at two restarts (pause 11:38am PT, CPU-thread fix 8:43pm PT); B70 over 3090 Ti on pass is not significant",
+              "next": "upstream the SYCL small-K batched mul_mat patch; a second draw on both engines to tell sampling from engine on pass",
+              "date": "2026-12-06",
+              "src": "b70-rig/bench/results/qwen4-gsqrco-b70-1206/README.md",
+              "variant": "qwen4-35b-gsqrco-iq2s",
+              "cite": "data/predictions-ledger.jsonl#hw-qwen4-gsqrco-iq2s-b70-1206"
+            },
+            {
               "id": "q4-35b-vllm-b70-alias-1204",
               "parents": [
                 "q4-35b-strata-3090ti-1204"
@@ -1931,6 +1947,66 @@
               "box": "snoopy + odie",
               "src": "b70-rig/bench/results/tournament-swarm-3b-1205/README.md",
               "variant": "qwen4-35b-int4-twu31-autoround"
+            },
+            {
+              "id": "q4-35b-card-config-3090ti-1205",
+              "parents": [
+                "q4-35b-lcb-hard40-3090ti-1204",
+                "q4-35b-pool-duty8-strata-3090ti-1204"
+              ],
+              "short": "Qwen4-35B-A3B served the way its model card says on snoopy's RTX 3090 Ti (Strata v0.2.27, UD-IQ4_XS, int8 KV): LiveCodeBench hard 40 at effort high with no thinking budget and ~261K output room, and the pool's 72 duty8 rows at pi effort high; the question: are our caps and effort holding Qwen4 back?",
+              "best": "MEASURED: yes, the output cap. LCB hard 40 23/40 (Wilson 42-72 %; 12-04: 11 budget-closed, 16 at a 65K cap; paired +12, p 0.012), the best local model on this set; the same run's cap curve 24K 9 / 32K 9 / 65K 16 / 128K 19 / 262K 23, 7 passes past 65K. Pool duty8 at effort high 52/72 at 157.7 passing rows/hr on 12-04's serving context (low 50/72, 132.6), fewer turns and thinking tokens. preserve_thinking already on; sampler = the card's. Forecast 9 of 15 in band (out: the LCB score above its band and every LCB length metric).",
+              "state": "kept",
+              "limit": "one T=1 draw a problem; CPU shared with fleet work after 4:53am PT (timings only); Q8/FP8 do not fit the card, so higher-bit quants are untested",
+              "next": "a higher-bit trunk (UD-Q5/Q6) on a 32 GB B70 or two cards at the same request",
+              "date": "2026-12-05",
+              "src": "b70-rig/bench/results/qwen4-card-config-1205/README.md",
+              "variant": "qwen4-35b-ud-iq4xs",
+              "cite": "data/predictions-ledger.jsonl#hw-qwen4-card-config-1205"
+            },
+            {
+              "id": "q4-35b-tournament-judge-strata-3090ti-1205",
+              "parents": [
+                "q4-35b-card-config-3090ti-1205"
+              ],
+              "short": "Qwen4-35B-A3B per its card on snoopy's RTX 3090 Ti as a tournament judge: replays the recorded round-1 matches and final ranks of tournament experiment 2 (LiveCodeBench hard 40 programs), at effort high and at effort low",
+              "best": "MEASURED: picks the hidden-test passer in 80 of 81 decisive matches at both effort high and low (the recorded hosted judge 79); rank #1 passes 59 / 61 at high, 57 / 61 at low (hosted 61); 0 cut, 0 coin flips; completion tokens a match call 23,004 mean at high, 10,610 at low. Forecast 8 of 13 in band.",
+              "state": "kept",
+              "limit": "a replay of recorded matches, not a live tournament; the hosted judge's verdicts are the reference",
+              "next": "the live coach + judge arm (tournament experiment 3b, node q4-35b-tournament-coach-strata-3090ti-1205)",
+              "date": "2026-12-05",
+              "src": "b70-rig/bench/results/tournament-swarm-3a-1205/README.md",
+              "variant": "qwen4-35b-ud-iq4xs",
+              "cite": "data/predictions-ledger.jsonl#hw-tournament-swarm-3a-1205"
+            },
+            {
+              "id": "q4-35b-assistant-strata-rtx6000-1204",
+              "parents": [
+                "q4-35b-lead-u9-assistant-rtx6000"
+              ],
+              "short": "Qwen4-35B-A3B UD-IQ4_XS on upstream Strata v0.2.27 built for sm_75 on droopy's Quadro RTX 6000, served as the household assistant's local model (2 x 64K int8 KV, MTP spec 4) in place of Ornith",
+              "best": "MEASURED: decode 113-118 tok/s at 512 tokens with thinking off through the assistant's real request path (Ornith 64.1 on the same probe); 4K prompt 1,000 tok/s (Ornith 980); tool calls well-formed (finish tool_calls); 22,246 of 23,040 MiB; image input refused (400). In the forecast band of the 12-04 price (150 [90, 220]), lower half.",
+              "state": "caveat",
+              "limit": "one speed probe and a role check, no quality or role eval; no image input on this build",
+              "next": "the U9 role eval (the assistant's shapes and real cases) on this card",
+              "date": "2026-12-04",
+              "src": "b70-rig/bench/results/assistant-qwen4-droopy-1204/README.md",
+              "variant": "qwen4-35b-ud-iq4xs"
+            },
+            {
+              "id": "q4-35b-pool-fair-b70-1204",
+              "parents": [
+                "q4-35b-vllm-b70-alias-1204"
+              ],
+              "short": "Qwen4-35B-A3B (Twu31 int4 on vLLM b70.7) as a pool model on one B70 with a fair prefix cache (fp8 KV, util 0.95, --prefix-match-unit 64 instead of the 1,088-token hybrid block grid), the frozen 72 duty8 rows at 8, 18 and 36 agents",
+              "best": "MEASURED: the block grid was the first cause: prefix reuse 92.1 % at 8 agents, 85.7 % at 18, 0 preemptions; at 36 agents reuse stays 24.1 % with KV about half empty; the frozen 210 s batch cannot fit Qwen4's ~22 turns an agent (2/16, 2/36, 0/72 rows); the new pool config guard stopped both 36-agent arms in 70-95 s. Forecast 4 of 8 measured metrics in band.",
+              "state": "caveat",
+              "limit": "measures the cache configuration, not the model as a pool model (the arms were stopped)",
+              "next": "a 36-agent arm with a time cap that fits ~22 turns an agent (lead qwen4-pool-model-36w-one-b70-1204 stays untested)",
+              "date": "2026-12-04",
+              "src": "b70-rig/bench/results/qwen4-pool-fair-1204/README.md",
+              "variant": "qwen4-35b-int4-twu31-autoround",
+              "cite": "data/predictions-ledger.jsonl#hw-b70-qwen4-pool-fair-1204"
             }
           ]
         }
@@ -4129,6 +4205,91 @@
               "box": "odie",
               "recipe": "none: derived, not run (derive_moe_tiles.py over the 12-02 real-traffic router counts + the 11-29/11-30 microbench anchors + the 12-05 live profiles)",
               "src": "b70-rig/bench/results/pool-moe-gemm-tiles-1206/README.md",
+              "variant": "inkling2-mini-nvfp4-l2023"
+            },
+            {
+              "id": "ink-kv-offload-block-batching-1207",
+              "parents": [
+                "ink-b70-width-past-36-1205"
+              ],
+              "short": "KV-offload per-block dispatch batching for a parked 64K agent at 36w on a B70 pool card (2 GiB CPU primary + lassie RDMA tier over the 56G RoCE link): B = 64-token blocks per dispatched unit (chunk, lookup key, RDMA work request), today 1",
+              "best": "DERIVED 12-07 (no card; odie CPU micro-check): a 64K resume reads 1,024 chunks (671 MB) in ~143 ms (0.32 ms a job + 139.7 us a chunk; wire 99.7 us), dispatch 4.6 us a key = 3.3 % of the read; the read hides inside one 240 ms 36w step, so the stall is two step boundaries (~480 ms) at every B. B = 1 optimal: batching saves at most 4.7 ms (1.0 %), each extra block a unit costs 9.5 ms of tail recompute, B >= 4 overflows the 2 MiB bounce slot. Live counters (gen5 run): promotion p50 ~170 ms for a 4 ms read, async lookup p50 ~455 ms, RDMA reads 4.2-4.5 GB/s, writes 6.8-7.1 GB/s. Micro: 640 KiB memmove 81.9 us p50, tier Python 1.26 us a key. Forecast hw-kv-offload-block-batching-64k-36w-1207 frozen ecfe338: micro 2 of 2 in band",
+              "limit": "the stall is step quantization (two boundaries), not dispatch or bytes; a sync GPU load would save the resuming agent ~240 ms but put a 52 ms copy in front of every agent's forward (net negative, INFERRED); the 64K turn length and a 64K resume on a card are unmeasured",
+              "state": "dead",
+              "untried": [
+                "a 64K park/resume probe on one B70 at 36w to score the frozen card metrics (resume stall, read us a chunk)",
+                "RDMA READ window 32 or zero-copy reads (the read gap is the READ path, INFERRED)"
+              ],
+              "next": "not built (under the +5 % bar). The 64K wall is GPU KV (5.46 contexts a card), not the tier",
+              "date": "2026-12-07",
+              "box": "odie",
+              "recipe": "none: derived, not run (derive.py over the 9 width arms and one /metrics read of c0/c1; micro.py on odie CPU)",
+              "src": "b70-rig/bench/results/kv-offload-batching-1207/README.md",
+              "variant": "inkling2-mini-nvfp4-l2023"
+            },
+            {
+              "id": "ink-b70-bashcap1000-36w-1204",
+              "parents": [
+                "ink-b70-width-bound-real-work-1203"
+              ],
+              "short": "pi bash tool-result cap 1,000 characters (head + tail, the whole output saved) instead of 2,000 on odie c1 at 36 agents a B70, one 72-row TRUE COLD duty8 smoke",
+              "best": "MEASURED: 11,265 turns/hr/card, +15.4 % over the quiet cap-2000 arms (9,669-9,815); computed prefill 450.8 tok a turn (563.6); eff step 223.4 ms (250.6); pass 50/72 (42-45). Forecast 1 of 3 in band, frozen falsifiers clear.",
+              "state": "caveat",
+              "limit": "one smoke; host shared with fleet builds; turns/hr stands in for work done (the paired run tests that)",
+              "next": "the paired 96+ row ABBA (node ink-b70-bashcap1000-paired-abba-1204)",
+              "date": "2026-12-04",
+              "src": "b70-rig/bench/results/bashcap1000-36w-one-b70-1204/README.md",
+              "cite": "data/predictions-ledger.jsonl#hw-b70-bashcap1000-36w-1204",
+              "variant": "inkling2-mini-nvfp4-l2023"
+            },
+            {
+              "id": "ink-b70-bashcap1000-paired-abba-1204",
+              "parents": [
+                "ink-b70-bashcap1000-36w-1204"
+              ],
+              "short": "bash cap 1,000 vs 2,000, paired ABBA on both odie B70s at once (36 agents a card, the same 72 rows on both cards a window, 144 paired rows an arm)",
+              "best": "MEASURED: turns/hr/card +17.0 % (window 1) / +11.2 % (window 2), prefill -91 / -80 tok a turn, pass 140 vs 140 of 144; but agent seconds a 2-row task flat (+1.19 s on 101 s, t 0.43): agents took +1.6 turns a task, so rows/hr/card did not move. Forecast 5 of 7 in band, no falsifier fired.",
+              "state": "dead",
+              "limit": "dead as a throughput lever: more turns, not more work; the live cap stays 2,000",
+              "next": "none on this lever; rows/hr, not turns/hr, is the bar for later prompt-size levers",
+              "date": "2026-12-04",
+              "src": "b70-rig/bench/results/bashcap1000-paired-abba-1204/README.md",
+              "cite": "data/predictions-ledger.jsonl#hw-b70-bashcap1000-paired-abba-1204",
+              "mechanism": "agents took +1.6 turns a 2-row task (+15.6 % turns a task, t 2.09) when tool output was cut to 1,000 characters, so agent seconds a task stayed flat (+1.19 s on 101 s, t 0.43) while turns/hr/card rose 11-17 %",
+              "ruled_out": [
+                "a quality change: pass 140 vs 140 of 144 paired rows",
+                "window noise: both ABBA windows moved the same way (+17.0 % / +11.2 % turns/hr/card)",
+                "card or row mix: both cards ran the same 72 rows in each window"
+              ],
+              "variant": "inkling2-mini-nvfp4-l2023"
+            },
+            {
+              "id": "ink-b70-step-time-36w-capture-1204",
+              "parents": [
+                "ink-b70-width-bound-real-work-1203"
+              ],
+              "short": "10-minute capture of the camped 36-agent real-session replay on odie c1, no config change: is the 36w step bound by the device or by the host?",
+              "best": "MEASURED: device-bound, 97.41 % GPU busy (DRM drm-cycles-ccs) over 600.15 s, ~15.5 s idle in total; 1,716 accepted turns (10,293.4 turns/hr/card across 4 passes vs the 9,742 baseline), 364.3 wall tok/s, 0 preemptions, accept length 3.866. Host-bubble and connector-idle levers bounded at +2.7 % even at zero idle: the host-bubble step is falsified by derivation.",
+              "state": "kept",
+              "limit": "one 10-minute window; the 87.55 % pure-decode figure in the first write-up is the histogram share at <= 128 tokens, not a decode share (corrected 12-04)",
+              "next": "per-token device work at width (node ink-b70-step-width-derive-1204)",
+              "date": "2026-12-04",
+              "src": "b70-rig/bench/results/step-time-36w-capture-1204/README.md",
+              "variant": "inkling2-mini-nvfp4-l2023"
+            },
+            {
+              "id": "ink-b70-moe-d1-tiles-1206",
+              "parents": [
+                "ink-b70-moe-gemm-tiles-1206"
+              ],
+              "short": "D1: an ESIMD NVFP4 grouped GEMM for Inkling's routed experts on one B70 (128x256 work-group, B dequantized once into double-buffered SLM, the next k-tile's dequant interleaved with this one's DPAS), against the camped D0 (policy 9)",
+              "best": "MEASURED: bit-exact to fx6 policy 9 (24 of 24 outputs, flipped-scale tooth); 0.956x / 0.921x / 0.872x policy 9 at 938 / 1,561 / 2,048 tokens (0.692x policy 7 at 1,561); 36w ABBAs on c1 1.066 / 1.076 / 1.018 core turns/hr (1.053 pooled) over the camped D0; camped on both pool units from 896 tokens (site-d1 + INK2_MOE_TILES=1). Forecast 5 of 5 in band.",
+              "state": "kept",
+              "limit": "every ABBA window ran at host load1 above 15 (noisy); slower than policy 9 below ~900 tokens, so it dispatches from 896 tokens up",
+              "next": "a quiet-host ABBA to settle the size; the MoE share of the mixed step at width",
+              "date": "2026-12-06",
+              "src": "b70-rig/bench/results/pool-moe-d1-1206/README.md",
+              "cite": "data/predictions-ledger.jsonl#hw-b70-moe-d1-tiles-36w-1206",
               "variant": "inkling2-mini-nvfp4-l2023"
             }
           ],

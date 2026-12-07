@@ -1,680 +1,710 @@
 {
- "schema": "homelab-atlas/1",
- "updated": "2026-11-29",
- "notes": "Mirrors the card pages; if they disagree the card page wins. decode_tps/prefill_tps are tokens per second for one request unless streams>1 (then summed). status: measured | unpublished-code (the build includes changes not in public branches). quality_on_this_build: false marks a result whose quality check ran on another build, card or configuration than the speed figure (its conditions and quality text say which); absent means the check ran on the configuration the result names. A result that needs several cards lists them all in cards; card is the one whose page it cites. workload: bench (fixed prompts, one request at a time), agent-served (per-request decode measured while serving a coding agent; the agent's wall time also holds prompt reading and tool time), synthetic-many-agents (every agent reads one prompt once, then writes: decode capacity, not what agents doing real work get), agent-pool (live coding agents, each its own session, working a task set with a grader; decode_tps is the server's generated tokens summed over agents over the window, prompt reading and tool time included in the window), agent-replay (recorded coding-agent sessions replayed with their own prompts, outputs and tool time; agent_useful_tps is output tokens over the measured window, summed over agents). agent_useful_tps: what agents got, prompt reading and tool time included.",
- "boxes": [
-  {
-   "id": "snoopy",
-   "letter": "A",
-   "name": "AM5 desktop",
-   "cpu": "Ryzen 9 9950X3D, 16 cores",
-   "memory": "192 GB DDR5, 4 DIMMs at 5200 MT/s",
-   "cards": [
-    "rtx-3090-ti"
-   ]
-  },
-  {
-   "id": "droopy",
-   "letter": "B",
-   "name": "HP Z8 G4 workstation (2019)",
-   "cpu": "2x Xeon Gold 5215, 10 cores each",
-   "memory": "192 GB DDR4-2666 (12 channels) + 256 GB Optane PMem 100 (App Direct)",
-   "cards": [
-    "quadro-rtx-6000"
-   ]
-  },
-  {
-   "id": "odie",
-   "letter": "C",
-   "name": "TRX40 workstation",
-   "cpu": "Threadripper 3960X, 24 cores",
-   "memory": "128 GB DDR4, 4 x 32 GB",
-   "cards": [
-    "arc-pro-b70-1",
-    "arc-pro-b70-2"
-   ],
-   "history": "B70s were in snoopy until 2026-10-07"
-  },
-  {
-   "id": "lassie",
-   "letter": "D",
-   "name": "Supermicro H11DSi server (2017)",
-   "cpu": "2x EPYC 7601, 32 cores each, 8 NUMA nodes",
-   "memory": "1 TB DDR4-2400, 16 x 64 GB LRDIMM, 16 channels",
-   "cards": [
-    "gtx-1080-ti",
-    "mi25",
-    "cpu-only"
-   ]
-  }
- ],
- "cards": [
-  {
-   "id": "rtx-3090-ti",
-   "box": "snoopy",
-   "model": "NVIDIA GeForce RTX 3090 Ti",
-   "vram_gb": 24,
-   "arch": "Ampere sm_86",
-   "bus": "PCIe 4 x16",
-   "page": "3090-ti/"
-  },
-  {
-   "id": "quadro-rtx-6000",
-   "box": "droopy",
-   "model": "NVIDIA Quadro RTX 6000",
-   "vram_gb": 24,
-   "arch": "Turing sm_75",
-   "bus": "PCIe 3 x16",
-   "page": "rtx-6000/"
-  },
-  {
-   "id": "arc-pro-b70-1",
-   "box": "odie",
-   "model": "Intel Arc Pro B70",
-   "vram_gb": 32,
-   "arch": "Xe2",
-   "bus": "PCIe 4 x16",
-   "page": "b70/",
-   "serves": "Qwen3.8 Flash-Next (2026-10-22)"
-  },
-  {
-   "id": "arc-pro-b70-2",
-   "box": "odie",
-   "model": "Intel Arc Pro B70",
-   "vram_gb": 32,
-   "arch": "Xe2",
-   "bus": "PCIe 4 x16",
-   "page": "b70/",
-   "serves": "Ornith-1.5-35B-A3B (2026-10-22)"
-  },
-  {
-   "id": "gtx-1080-ti",
-   "box": "lassie",
-   "model": "NVIDIA GeForce GTX 1080 Ti",
-   "vram_gb": 11,
-   "arch": "Pascal sm_61",
-   "bus": "PCIe 3",
-   "page": "1080-ti/"
-  },
-  {
-   "id": "mi25",
-   "box": "lassie",
-   "model": "AMD Radeon Instinct MI25",
-   "vram_gb": 16,
-   "arch": "Vega 10 gfx900, HBM2",
-   "bus": "PCIe 3 x16",
-   "page": "mi25/"
-  },
-  {
-   "id": "cpu-only",
-   "box": "lassie",
-   "model": "2x AMD EPYC 7601 (no GPU)",
-   "vram_gb": 0,
-   "arch": "Zen 1, AVX2",
-   "page": "epyc-cpu/"
-  }
- ],
- "results": [
-  {
-   "card": "rtx-3090-ti",
-   "model": "Qwen3.8-27B",
-   "weights": "AutoRound int4",
-   "engine": "vLLM 0.31.0 CUDA + draft-vocab + length-finish",
-   "decode_tps": [
-    103,
-    105
-   ],
-   "streams": 1,
-   "prefill_tps": [
-    1407,
-    1410
-   ],
-   "conditions": "MTP 3, 50,521-token draft vocabulary, fp8 KV, 57,344 window, temperature 0, thinking off, 512 out; decode_tps is one pass's three requests (95-107 over 10 runs); 279-288 for 3 streams together (output tokens over the wall time, prefill included)",
-   "quality": "41/41 exact on the B70 correctness eval (same checkpoint)",
-   "quality_on_this_build": false,
-   "date": "2026-10-07",
-   "status": "measured",
-   "source": "3090-ti/#qwen38-27b-on-vllm-cuda-about-104-toks",
-   "workload": "bench"
-  },
-  {
-   "card": "rtx-3090-ti",
-   "model": "GLM-5.3-Flash",
-   "weights": "EXL3 3.05 bpw",
-   "engine": "glm53-flash-offload (exllamav3-based) + route trim keep4 L29-44",
-   "decode_tps": 26.69,
-   "streams": 1,
-   "conditions": "1,600 experts cached in VRAM, a CPU lane on 14 cores as in the 23.08 base; the base also runs our unpublished CPU-lane changes over the public image, decode_tps is on 3 coding prompts x 300 tokens, two rounds (mean of the two rounds' medians of 6 requests; +17 % against 22.77 untrimmed in the same session); the same arm on 4 real coding-agent briefs (1.5-2.2k tokens) x 256 tokens gave 24.65 against 20.17, greedy, thinking off, 32,768 window",
-   "quality": "KL 0.0154, top-1 0.975: pass",
-   "date": "2026-10-20",
-   "status": "unpublished-code",
-   "source": "3090-ti/#glm-53-flash-a-route-trim-clears-25-toks",
-   "workload": "bench"
-  },
-  {
-   "card": "rtx-3090-ti",
-   "model": "Qwen3.8 Flash-Next",
-   "weights": "Q8_0",
-   "engine": "Strata 477ac13c sm_86",
-   "decode_tps": 49.13,
-   "streams": 1,
-   "conditions": "every expert in RAM, VRAM expert cache, MTP 4, card thinking sampling, 32,768 window for the speed run (131,072 for the agent runs); upper median of 6 requests (3 coding prompts x 2, 300 tokens), 42.27-55.38",
-   "quality": "agent eval 23/24 (21/24 inside 1,200 s), at a 131,072-token window rather than the speed run's 32,768; not a quality check of the speed configuration",
-   "quality_on_this_build": false,
-   "date": "2026-10-18",
-   "status": "measured",
-   "source": "3090-ti/#qwen38-flash-next-agent-work-from-ram",
-   "workload": "bench"
-  },
-  {
-   "card": "rtx-3090-ti",
-   "model": "DeepSeek V4.1 Flash",
-   "weights": "GSQ-RCO IQ2_XS experts",
-   "engine": "Strata, our sm_86 build (unpublished)",
-   "decode_tps": 27.39,
-   "prefill_tps": 240.5,
-   "streams": 1,
-   "conditions": "dense layers and hot experts in the card, 13,827 experts (134.2 GB) copied into RAM at load and computed on the CPU; DSpark Q8_0 draft model (auto, confidence 0.65); 65,536-token window; median over 217 agent requests with at least 50 tokens out (p10 25.57); prefill median over 85 reads of at least 1,000 tokens",
-   "quality": "agent eval 13/15 (battery 11/12, real repository 2/3); no KL check against the release weights (not measured)",
-   "date": "2026-10-24",
-   "status": "unpublished-code",
-   "source": "3090-ti/#deepseek-v41-flash-27-toks-on-a-gaming-card",
-   "ledger_id": "snoopy-v41-gsq-iq2xs-strata-ramcopy-eval",
-   "workload": "agent-served"
-  },
-  {
-   "card": "quadro-rtx-6000",
-   "model": "DeepSeek V4.1 Flash",
-   "weights": "split store: hot experts MXFP4, cold q2_K",
-   "engine": "ik_llama.cpp, our fork's branch tier-split (expert pre-binding + tier split + upstream #2712)",
-   "decode_tps": 12.69,
-   "decode_tps_no_draft": 10.29,
-   "prefill_tps": 69,
-   "streams": 1,
-   "conditions": "DSpark draft n_max 4, 7.0 GiB hot experts on GPU, rest DRAM+PMem, 3 coding-agent prompts x 300 tokens; -c 4096; ledger id droopy-v41-v41fs-ts2-0127 (its run summary prefill 67.9); layout recipe-maker/recipes/droopy-v41-fs1c.json",
-   "quality": "KL 0.0169, top-1 0.975 vs release-precision store: pass; measured with the earlier 10.6 build of the same store and layout, not re-measured on this build",
-   "quality_on_this_build": false,
-   "date": "2026-10-22",
-   "status": "measured",
-   "public_fork_decode_tps": 11.88,
-   "public_fork_note": "public_fork_decode_tps is the same recipe on branch mixed-cuda-vulkan-expert-banks, without pre-binding, the tier split and #2712; every input of the 12.69 run: rtx-6000/v41-recipe/",
-   "source": "rtx-6000/#deepseek-v41-flash-the-best-run",
-   "ledger_id": "droopy-v41-v41fs-ts2-0127",
-   "workload": "bench"
-  },
-  {
-   "card": "quadro-rtx-6000",
-   "model": "DeepSeek V4.1 Flash",
-   "weights": "split store",
-   "engine": "ik_llama.cpp, our fork",
-   "decode_tps": 7.18,
-   "streams": 1,
-   "prefill_tps": 57.7,
-   "conditions": "189,454-token prompt, 212,992 window, --swa-compress, micro-batch 2048, n0",
-   "quality": "recall 16/16",
-   "date": "2026-10-21",
-   "status": "measured",
-   "source": "rtx-6000/#v41-at-189k-tokens-every-fact-recalled",
-   "workload": "bench"
-  },
-  {
-   "card": "quadro-rtx-6000",
-   "model": "Ornith-1.5-122B",
-   "weights": "Q4_K_M",
-   "engine": "ik_llama.cpp, our fork",
-   "decode_tps": 31.6,
-   "streams": 1,
-   "prefill_tps": 165.5,
-   "conditions": "MTP n_max 3, experts of layers 0-8 on GPU, 4,000 tokens of context, 49,152 window",
-   "quality": "code-review screen 2/2 with 8k thinking; agent 0/3 in a limiting config",
-   "date": "2026-10-20",
-   "status": "measured",
-   "source": "rtx-6000/#at-a-glance",
-   "workload": "bench"
-  },
-  {
-   "card": "quadro-rtx-6000",
-   "model": "GLM-5.3-Flash",
-   "weights": "unsloth UD-Q4_K_XL",
-   "engine": "ik_llama.cpp, our fork",
-   "decode_tps": 16.06,
-   "streams": 1,
-   "conditions": "MTP 3 + reduced draft vocabulary, p_min 0.75, mean of 4 prompts x 3 rounds; 4 coding-agent briefs, raw completion without a chat template, greedy, 256 tokens out, 34,816-token window, 39 threads",
-   "quality": "KL 0.030, top-1 0.960 vs a 3-bit reference: miss",
-   "date": "2026-10-20",
-   "status": "measured",
-   "source": "rtx-6000/#at-a-glance",
-   "workload": "bench"
-  },
-  {
-   "card": "quadro-rtx-6000",
-   "model": "Ornith-1.5-35B-A3B",
-   "weights": "Q4_K_M + vision projector",
-   "engine": "llama.cpp b11175 CUDA",
-   "decode_tps": 59.6,
-   "streams": 1,
-   "conditions": "experts of 12 layers on the CPU bound to DRAM node 0, 32,768-token window, 2 slots, beside an embedding server on the same card; short reply, thinking off",
-   "quality": "none on this box (not measured)",
-   "date": "2026-10-24",
-   "status": "measured",
-   "source": "rtx-6000/#no-silent-fallback-experts-on-optane-by-accident",
-   "workload": "bench"
-  },
-  {
-   "card": "arc-pro-b70-1",
-   "model": "Qwen3.8 Flash-Next",
-   "weights": "GSQ-RCO IQ3_S",
-   "engine": "XeStrata xe0.1.45",
-   "decode_tps": 87.1,
-   "streams": 1,
-   "conditions": "~10,900 of 24,576 experts in VRAM, rest on CPU, MTP 4, int8 KV; speed: XeStrata xe0.1.45, 262,144 window, median of 3 x 512 tokens, one code prompt; agent runs: xe0.1.40.2.2, 229,376 window, 2026-10-18; card 1 serves IQ3_XXS since 2026-10-20",
-   "quality": "agent eval 11/12 (one pass); 3/3 real repository changes",
-   "quality_on_this_build": false,
-   "date": "2026-10-19",
-   "status": "measured",
-   "source": "b70/#at-a-glance",
-   "workload": "bench"
-  },
-  {
-   "card": "arc-pro-b70-1",
-   "model": "Qwen3.8-27B",
-   "weights": "AutoRound int4",
-   "engine": "vLLM llm-scaler 0.26.0-b2 + our changes + draft-vocab, eager",
-   "decode_tps": 74.6,
-   "streams": 1,
-   "conditions": "MTP 3 drafting over a 50,521-id vocabulary (59.5 with the full vocabulary, same settings), fp8 KV, 131,072 window, 1,024-token replies summarizing a log, two runs averaged; measured in snoopy",
-   "quality": "output unchanged by design (drafts checked against the full vocabulary), same tokens accepted a step; 41/41 exact in production with the list",
-   "date": "2026-09",
-   "status": "measured",
-   "source": "b70/vllm-xpu/#3-a-smaller-vocabulary-for-the-mtp-drafter-draft-vocabpy",
-   "workload": "bench"
-  },
-  {
-   "card": "arc-pro-b70-1",
-   "model": "Qwen3.8-27B",
-   "weights": "AutoRound int4",
-   "engine": "vLLM llm-scaler 0.26.0-b2 + inc-q40, compiled",
-   "decode_tps": [
-    61.2,
-    61.5
-   ],
-   "streams": 1,
-   "conditions": "MTP 3 with the full drafter vocabulary, compiled mode with XPU graphs (not yet supported by Intel; 54.4 eager), 1.5k prompts; 351.4 summed at 8 streams; measured in snoopy",
-   "quality": "41/41 exact; agent 22/24",
-   "date": "2026-09",
-   "status": "measured",
-   "source": "b70/#results",
-   "workload": "bench"
-  },
-  {
-   "card": "arc-pro-b70-2",
-   "model": "Ornith-1.5-35B-A3B",
-   "weights": "sym_int4 at load",
-   "engine": "vLLM llm-scaler 0.26.0-b2",
-   "decode_tps": 198,
-   "streams": 1,
-   "conditions": "MTP 3 + draft vocabulary, 6 host cores, 1,500-token replies; 290 summed at 2; measured in snoopy; MTP 3 later garbled 3 of 106 replies under mixed load and is off as served (about 118 at one stream without it, measured on the same architecture)",
-   "quality": "agent 17/24; household 31/40",
-   "date": "2026-10-04",
-   "status": "measured",
-   "source": "b70/ornith-35b-a3b.md#speed",
-   "workload": "bench"
-  },
-  {
-   "card": "arc-pro-b70-1",
-   "cards": [
-    "arc-pro-b70-1",
-    "arc-pro-b70-2"
-   ],
-   "model": "Qwen3.8 Flash-Next",
-   "weights": "GSQ-RCO IQ3_XXS",
-   "engine": "XeStrata + our batched-decode branches (experimental public fork akapug/XeStrata, branch homelab-batched; this row ran an earlier build of it)",
-   "decode_tps": 329.6,
-   "streams": 32,
-   "conditions": "32 agents at once in a mixed shape: 2 slots of 262,144 tokens + 30 of 131,072, with one 248k-token and two 114k-token prompts in flight, the rest ~14k; every agent 10.27-10.32 tok/s; layer split 25 across both B70s, 2 batch groups, k8v4 KV with the newest 4,096 tokens per agent in VRAM and older KV in pinned host RAM (52.0 GiB), no speculation in the batch, thinking on; tokens counted over a 60 s window once all agents decode; 529.2 W = 400.1 W for the two cards + 129.1 W CPU package, not wall power: 0.623 tok/s per W; one run (M32c), a later build than the 349.6 with the server's slot fix",
-   "quality": "no agent or KL check on this build (not measured); the engine card parity suites passed on the 349.6 build",
-   "date": "2026-10-24",
-   "status": "unpublished-code",
-   "source": "b70/many-agents.md#at-a-glance",
-   "quality_on_this_build": false,
-   "workload": "synthetic-many-agents"
-  },
-  {
-   "card": "arc-pro-b70-1",
-   "cards": [
-    "arc-pro-b70-1",
-    "arc-pro-b70-2"
-   ],
-   "model": "Qwen3.8 Flash-Next",
-   "weights": "GSQ-RCO IQ3_XXS",
-   "engine": "XeStrata + our batched-decode branches (experimental public fork akapug/XeStrata, branch homelab-batched; this row ran an earlier build of it)",
-   "decode_tps": 349.6,
-   "streams": 32,
-   "conditions": "32 agents at once, 10.92 tok/s each (slowest 10.92), every agent a 131,072-token slot; layer split 25 across both B70s, 2 batch groups, k8v4 KV with the newest 4,096 tokens per agent in VRAM and older KV in pinned host RAM (47.7 GiB), no speculation in the batch, thinking on; synthetic load: 8 coding-agent prompts of ~14k tokens, tokens counted over a 60 s window once all agents decode; 535.5 W = 404.4 W for the two cards + 131.1 W CPU package, not wall power: 0.653 tok/s per W; one run (C2bs); the same build with its four new switches off gave 337.1",
-   "quality": "engine card parity suites: 0 failures on this build; no agent or KL check on the batched build (not measured)",
-   "date": "2026-10-24",
-   "status": "unpublished-code",
-   "source": "b70/many-agents.md#at-a-glance",
-   "workload": "synthetic-many-agents"
-  },
-  {
-   "card": "arc-pro-b70-1",
-   "cards": [
-    "arc-pro-b70-1",
-    "arc-pro-b70-2"
-   ],
-   "model": "Qwen3.8 Flash-Next",
-   "weights": "GSQ-RCO IQ3_XXS",
-   "engine": "XeStrata + our batched-decode branches (experimental public fork akapug/XeStrata, branch homelab-batched; this row ran an earlier build of it)",
-   "decode_tps": 377.9,
-   "streams": 32,
-   "conditions": "32 agents, every slot 131,072, prompts of about 14k; the combined build of the winning switches; 11.81 tok/s per agent (slowest 11.80); 404.3 W cards + 114.3 W CPU package = 518.6 W, not wall power: 0.729 tok/s per W; one 60 s window (run served-c8-base). Synthetic load: decode capacity, not what agents doing real work get; for real agent traffic see the agent-replay entries (16 agents 79.6-86.0 tok/s in total)",
-   "quality": "no parity, agent or KL check on this build (not measured)",
-   "quality_on_this_build": false,
-   "date": "2026-10-24",
-   "status": "unpublished-code",
-   "source": "b70/many-agents.md#newer-build-3779-toks-at-32-agents",
-   "ledger_id": "odie-fnx-iq3xxs-2xb70-sweep-served-c8-base-1024",
-   "workload": "synthetic-many-agents"
-  },
-  {
-   "card": "mi25",
-   "model": "Ornith-1.5-35B-A3B",
-   "weights": "Q4_K_M",
-   "engine": "ik_llama.cpp, our fork, CUDA + Vulkan banks",
-   "decode_tps": 59.13,
-   "streams": 1,
-   "prefill_tps": 331,
-   "conditions": "every routed expert on GPUs (10 layers 1080 Ti, 30 MI25), MTP 3 (60.01 at MTP 2), 8,192 window, 3 prompts x 300; 15 of 16 DIMMs working (no experts on the CPUs)",
-   "quality": "code-review screen 1/2, 1 false alarm",
-   "date": "2026-10-21",
-   "status": "measured",
-   "source": "mi25/#ornith-15-35b-a3b-on-the-mi25-and-a-gtx-1080-ti-about-60-toks",
-   "ledger_id": "lassie-orn35-q4km-o6",
-   "cards": [
-    "mi25",
-    "gtx-1080-ti"
-   ],
-   "workload": "bench"
-  },
-  {
-   "card": "gtx-1080-ti",
-   "model": "DeepSeek V4.1 Flash",
-   "weights": "experts MXFP4 (release), rest Q8_0",
-   "engine": "ik_llama.cpp, our fork",
-   "decode_tps": 7.13,
-   "decode_tps_no_draft": 6.97,
-   "prefill_tps": 48.2,
-   "streams": 1,
-   "conditions": "card holds attention, KV, dense weights; experts row-split over 8 NUMA nodes; DSpark n_max 4; 64 threads; 15 of 16 DIMMs working (node 4 on one channel)",
-   "quality": "release-precision store (the reference)",
-   "date": "2026-10-20",
-   "status": "measured",
-   "source": "1080-ti/#at-a-glance",
-   "ledger_id": "lassie-v41-q8-fs3",
-   "workload": "bench"
-  },
-  {
-   "card": "gtx-1080-ti",
-   "model": "DeepSeek V4.1 Flash",
-   "weights": "experts MXFP4 (release), rest Q8_0",
-   "engine": "ik_llama.cpp, our fork, commit d3446fc3 (branch fa-dec-sinks) with LLAMA_FA_DEC=1: split-K decode attention for head size 512 with sinks",
-   "decode_tps": 12.09,
-   "decode_tps_no_draft": 11.74,
-   "prefill_tps": 52.2,
-   "streams": 1,
-   "conditions": "card holds attention, KV, dense weights; experts row-split over 8 NUMA nodes; DSpark n_max 4, draft weights on the CPU; 64 threads; -ub 512; 8,192 window; 3 coding prompts x 300 tokens; 16 of 16 DIMMs; matched control in the same binary with the kernel off: 8.28 / 7.96 / 52.0",
-   "quality": "kernel vs CPU attention on 16 shapes, NMSE <= 1.4e-4 (bar 1e-3), dropped sink caught; greedy texts equal the kernel-off run on 2 of 3 prompts and the long prompt",
-   "date": "2026-10-22",
-   "status": "measured",
-   "source": "1080-ti/#one-kernel-47-",
-   "ledger_id": "lassie-v41-q8-fs3dec",
-   "workload": "bench"
-  },
-  {
-   "card": "cpu-only",
-   "model": "DeepSeek V4.1 Flash",
-   "weights": "experts MXFP4 (release), rest Q8_0",
-   "engine": "ik_llama.cpp, our fork",
-   "decode_tps": 7.02,
-   "decode_tps_no_draft": 5.16,
-   "prefill_tps": 36.2,
-   "streams": 1,
-   "conditions": "experts + dense row-split over 8 NUMA nodes, 64 threads, DSpark n_max 4; 15 of 16 DIMMs working (node 4 on one channel)",
-   "quality": "release-precision store",
-   "date": "2026-10-20",
-   "status": "measured",
-   "source": "epyc-cpu/#at-a-glance",
-   "ledger_id": "lassie-v41-q8-rows8-dense-t64",
-   "workload": "bench"
-  },
-  {
-   "card": "arc-pro-b70-1",
-   "model": "Qwen3.8 Flash-Next",
-   "weights": "GSQ-RCO IQ3_XXS",
-   "engine": "XeStrata + our batched-decode branches (experimental public fork akapug/XeStrata, branch homelab-batched)",
-   "cards": [
-    "arc-pro-b70-1",
-    "arc-pro-b70-2"
-   ],
-   "workload": "agent-replay",
-   "decode_tps": null,
-   "streams": 16,
-   "agent_useful_tps": [
-    79.6,
-    86
-   ],
-   "conditions": "16 recorded coding-agent sessions (923 turns) replayed with their own prompts, outputs and tool time; 600 s warm-up, then a 600 s window; 3.9-4.9 new prompt tokens read per token written; prompt reading about 0.87k tok/s; three runs 86.0, 84.6, 79.6 (mean 83.4); 0 errors",
-   "quality": "none on this build",
-   "date": "2026-10-26",
-   "status": "measured",
-   "source": "b70/many-agents.md#real-coding-agent-traffic-the-number-to-plan-with"
-  },
-  {
-   "card": "arc-pro-b70-1",
-   "model": "Qwen3.8 Flash-Next",
-   "weights": "GSQ-RCO IQ3_XXS",
-   "engine": "XeStrata + our batched-decode branches (experimental public fork akapug/XeStrata, branch homelab-batched)",
-   "cards": [
-    "arc-pro-b70-1",
-    "arc-pro-b70-2"
-   ],
-   "workload": "agent-replay",
-   "decode_tps": null,
-   "streams": 1,
-   "agent_useful_tps": 32.6,
-   "conditions": "one agent replaying recorded sessions from the same 16-session trace with their prompts, outputs and tool time; 600 s window after a 600 s warm-up; decode 68.8 tok/s for 47 % of the time, prompt reading 31 %, tool time about 22 %",
-   "quality": "none on this build",
-   "date": "2026-10-26",
-   "status": "measured",
-   "source": "b70/many-agents.md#real-coding-agent-traffic-the-number-to-plan-with"
-  },
-  {
-   "card": "arc-pro-b70-2",
-   "model": "Ternary Bonsai 2 27B",
-   "weights": "PTQ1_0 (ternary, 1.75 bits a weight) with an MTP head (sudoingx/Ternary-Bonsai-2-27B-PTQ1_0-MTP-GGUF)",
-   "engine": "PrismML's llama.cpp fork, PR #235 head + our 19 SYCL patches (b70/llama.cpp-sycl-bonsai/patches)",
-   "decode_tps": [
-    71.5,
-    71.6
-   ],
-   "decode_tps_no_draft": [
-    52.8,
-    52.9
-   ],
-   "streams": 1,
-   "prefill_tps": 907.1,
-   "conditions": "MTP 2 (45 % of drafts accepted), f16 KV, one 16,384-token slot, chat endpoint, thinking off, temperature 0, 256-token replies, 3 requests; PR #235 unpatched 26.9 plain; at a 49,130-token depth with the served flags (-c 131072 -np 2 -kvu) decode 52.9 with MTP 2; prefill_tps is that cold 49,130-token prompt at ubatch 2,048; measured in snoopy, one window",
-   "quality": "test-backend-ops against the CPU: every PTQ1_0 op passes; greedy reply agrees with the fork's CUDA release for 536 of 569 characters (build with patches 0001-0012); no KL or agent eval on this build",
-   "quality_on_this_build": false,
-   "date": "2026-09-27",
-   "status": "measured",
-   "source": "b70/bonsai-2-27b.md#speed",
-   "workload": "bench"
-  },
-  {
-   "card": "rtx-3090-ti",
-   "model": "Flint (RecursiveSI flint v1.0)",
-   "weights": "unsloth UD-Q3_K_XL GGUF",
-   "engine": "llama.cpp b12004 (3c809f443), CUDA, the server-cuda image",
-   "decode_tps": 148.9,
-   "streams": 1,
-   "prefill_tps": 4052,
-   "conditions": "llama-bench tg128 and pp4096, FA on, f16 K/V, 3 runs; IQ4_XS 146.1 and 4,398; on replayed coding-agent sessions one agent ran 15.9 turns a minute at 87.3 tok/s median decode a request (IQ4_XS, q8_0 K/V), two agents 12.9 at 89.2 (UD-Q3_K_XL, f16 K/V)",
-   "quality": "2 short prompts answered correctly; a third carried a false premise by mistake, which IQ4_XS named; coding quality not measured",
-   "date": "2026-10-30",
-   "status": "measured",
-   "source": "b70/llama.cpp-sycl-fa-sinks/#flint-on-two-b70s-and-on-an-rtx-3090-ti",
-   "workload": "bench"
-  },
-  {
-   "card": "arc-pro-b70-1",
-   "model": "Flint (RecursiveSI flint v1.0)",
-   "weights": "bartowski Q4_K_M GGUF",
-   "engine": "llama.cpp b12004 (3c809f443), SYCL, the full-intel image; prompt reading at depth needs our attention-sinks change (b70/llama.cpp-sycl-fa-sinks, public branch akapug/llama.cpp sycl-mkl-fa-sinks)",
-   "decode_tps": 92.3,
-   "streams": 1,
-   "prefill_tps": 1922,
-   "conditions": "llama-bench on one card: tg128 and pp4096, FA on, ubatch 2,048, f16 K/V; with the sinks change and q8_0 K/V pp4096 2,087, and 857 against 483 at depth 48k; served as one llama-server per card; on replayed coding-agent sessions one agent ran 10.8 turns a minute at 66.1 tok/s median decode a request (8.1 at 65.0 without the change)",
-   "quality": "3 short prompts answered correctly; coding quality not measured",
-   "date": "2026-10-30",
-   "status": "measured",
-   "source": "b70/llama.cpp-sycl-fa-sinks/#flint-on-two-b70s-and-on-an-rtx-3090-ti",
-   "workload": "bench"
-  },
-  {
-   "card": "arc-pro-b70-1",
-   "cards": [
-    "arc-pro-b70-1",
-    "arc-pro-b70-2"
-   ],
-   "model": "Inkling 2 Mini",
-   "weights": "the official NVFP4/MXFP8 checkpoint with layers 20-23's MXFP8 experts re-quantized to NVFP4 (our script, unpublished)",
-   "engine": "vLLM nightly XPU 0.34.0rc1.dev1133 + mgaruccio/vllm-inkling2-xpu 2e9d28b + vLLM PR #69186, DSpark k=7, one server a card",
-   "decode_tps": 645.08,
-   "streams": 32,
-   "conditions": "32 real pi coding agents (16 a card) on our private coding-task set, temperature 1, effort high, 24,576-token history budget with our fold fix (unpublished), fp8 K/V, prefix caching on, --max-model-len 32768 --max-num-batched-tokens 2048, gpu-memory-utilization 0.97; server tok/s (engine counters) over 7,210 s; 636.75 counted from delivered replies; reply decode median 28.21 (p10 16.92), first token p50 1.11 s; quarters 630 / 641 / 629 / 647; 0 preemptions, 0 xe faults",
-   "quality": "943 of 1,073 task attempts accepted by the grader; the B70 stack's greedy token matches the same checkpoint on vLLM CUDA (RTX 3090 Ti) at 98.76 % against that reference's own 98.83 %; LiveCodeBench 104 on this stack: 54.8 % effort low, 64.4 % effort high with the thinking closed at 10k",
-   "date": "2026-11-27",
-   "status": "unpublished-code",
-   "source": "b70/inkling-2-mini.md#the-two-b70-pool",
-   "workload": "agent-pool"
-  },
-  {
-   "card": "arc-pro-b70-1",
-   "cards": [
-    "arc-pro-b70-1",
-    "arc-pro-b70-2",
-    "rtx-3090-ti",
-    "quadro-rtx-6000"
-   ],
-   "model": "Inkling 2 Mini",
-   "weights": "the pool checkpoint (layers 20-23 re-quantized to NVFP4, our script, unpublished) with Lucebox's LuceLoop-26B-Fast attention-output tensors grafted on (24 tensors, our script, unpublished) on the vLLM cards; ggml-org IQ4_NL (the base model) on the Quadro RTX 6000",
-   "engine": "vLLM nightly XPU with the Inkling plugin on each B70 and vLLM nightly CUDA with agent2x0r's sm_86 patch on the RTX 3090 Ti, DFlash 2 k=7; llama.cpp 4c7344447 CUDA on the RTX 6000; behind our sticky gateway (unpublished)",
-   "decode_tps": 1082.5,
-   "streams": 45,
-   "conditions": "45 real pi coding agents, 16 : 16 : 5 : 8 by card, our private coding-task set, effort low, 24,576-token history budget, thinking closed at 10k; one 20-minute arm; steady window from 2 min in to 30 s before the end (315.0 + 309.2 + 393.5 + 64.9); 1,047.7 over the whole wall; first token p50 0.71 s; 0 preemptions, 0 GPU faults",
-   "quality": "1,017 of 1,075 attempts accepted (3,024.5 an hour, all 150 distinct tasks, 98.64 % uncensored); the LuceLoop edit on the RTX 3090 Ti: 17 against 12 of 40 hard LiveCodeBench problems at effort low (p 0.18)",
-   "date": "2026-11-29",
-   "status": "unpublished-code",
-   "source": "b70/inkling-2-mini.md#three-and-four-cards",
-   "workload": "agent-pool"
-  },
-  {
-   "card": "arc-pro-b70-1",
-   "cards": [
-    "arc-pro-b70-1",
-    "arc-pro-b70-2",
-    "rtx-3090-ti"
-   ],
-   "model": "Inkling 2 Mini",
-   "weights": "the pool checkpoint with Lucebox's LuceLoop-26B-Fast attention-output tensors grafted on (24 tensors, our script, unpublished)",
-   "engine": "vLLM nightly XPU with the Inkling plugin on each B70 and vLLM nightly CUDA with agent2x0r's sm_86 patch on the RTX 3090 Ti, DFlash 2 k=7, behind our sticky gateway (unpublished)",
-   "decode_tps": 989.6,
-   "streams": 37,
-   "conditions": "37 real pi coding agents, 16 : 16 : 5 by card, our private coding-task set, effort low; one 20-minute arm; steady window (311.7 + 314.7 + 363.2); 957.1 over the whole wall; first token p50 0.69 s; the 3090 Ti's desktop slept (58,795-token KV pool)",
-   "quality": "941 of 983 attempts accepted (2,799.7 an hour, 98.94 % uncensored)",
-   "date": "2026-11-29",
-   "status": "unpublished-code",
-   "source": "b70/inkling-2-mini.md#three-and-four-cards",
-   "workload": "agent-pool"
-  },
-  {
-   "card": "arc-pro-b70-1",
-   "cards": [
-    "arc-pro-b70-1",
-    "arc-pro-b70-2",
-    "rtx-3090-ti"
-   ],
-   "model": "Inkling 2 Mini",
-   "weights": "as the two-B70 pool, on all three cards",
-   "engine": "the two-B70 pool's servers + vLLM nightly CUDA with agent2x0r's sm_86 patch on the RTX 3090 Ti, behind our sticky router (unpublished)",
-   "decode_tps": 874.67,
-   "streams": 40,
-   "conditions": "40 real pi coding agents, 16 : 16 : 8 by card, our private coding-task set, 20 minutes, one run; 829.53 counted from delivered replies; reply median 40.25 (p10 18.66); first token p50 2.74 s",
-   "quality": "214 of 280 attempts accepted; quality as the two-B70 pool",
-   "date": "2026-11-27",
-   "status": "unpublished-code",
-   "source": "b70/inkling-2-mini.md#three-and-four-cards",
-   "workload": "agent-pool"
-  },
-  {
-   "card": "rtx-3090-ti",
-   "model": "Ornith-1.5-35B-A3B",
-   "weights": "AutoRound int4 GPTQ + the stock DFlash drafter",
-   "engine": "vLLM nightly 0.34.1rc1.dev119 (g93873e7ac), DFlash K=7, target attention on FlashInfer, drafter on FA2",
-   "decode_tps": 416.6,
-   "decode_tps_no_draft": 191.6,
-   "streams": 1,
-   "conditions": "14 short agent-shaped coding turns x 2 interleaved reps, T=0, 32k context (95 % CI 366-513, paired 2.17x); the 416.6 run used FA2 target attention; with FlashInfer the drafter keeps 1.42x at 63k (215.5 against 151.9) and short turns run 378.7",
-   "quality": "planted-defect screen passes in this config",
-   "date": "2026-11-26",
-   "status": "measured",
-   "source": "3090-ti/#ornith-15-35b-a3b-with-dflash-one-agent-at-417-toks",
-   "workload": "bench"
-  },
-  {
-   "card": "rtx-3090-ti",
-   "model": "Inkling 2 Mini",
-   "weights": "unsloth UD-Q4_K_XL GGUF",
-   "engine": "alesha-pro/maya-inkling-mini (maya-ik2, Project Maya 1.1.70), unmodified",
-   "decode_tps": 140.3,
-   "prefill_tps": 3020,
-   "streams": 1,
-   "conditions": "FP8 K/V, every expert in VRAM, the engine's own command per row, cold process a row; decode after a 47-token prompt, prefill at 4,096; 115.8 decode at 64k, 72.6 at 340k",
-   "quality": "planted-defect screen passes",
-   "date": "2026-11-26",
-   "status": "measured",
-   "source": "3090-ti/#inkling-2-mini-one-fast-agent-and-a-pool-replica",
-   "workload": "bench"
-  },
-  {
-   "card": "quadro-rtx-6000",
-   "model": "Inkling 2 Mini",
-   "weights": "ggml-org IQ4_NL GGUF",
-   "engine": "llama.cpp 4c7344447 CUDA",
-   "decode_tps": 66,
-   "streams": 8,
-   "conditions": "8 real pi coding agents at 32,768 tokens a slot, per-slot q4_0 K/V, our private coding-task set, 1,212 s, the agents on another box; reply median 10.8 (p10 4.9); 38.6 accepted tasks an hour",
-   "quality": "K/V KL divergence against f16: q4_0 0.0113, q8_0 0.0061; 13 distinct tasks accepted of 25 attempts",
-   "date": "2026-11-27",
-   "status": "measured",
-   "source": "rtx-6000/#inkling-2-mini-a-small-pool-replica",
-   "workload": "agent-pool"
-  },
-  {
-   "card": "mi25",
-   "model": "Inkling 2 Mini",
-   "weights": "AtomicChat AD-IQ3_S GGUF",
-   "engine": "Atomic Engine e110381 (llama.cpp fork) + a strided SCALE patch, Vulkan RADV",
-   "decode_tps": 11.4,
-   "streams": 8,
-   "conditions": "8 streams of ~2,057-token fresh prompts, 256 tokens out each, q8_0 K/V, under the card's 93 C thermal guard (paused 20-30 % of the run); 15.4 with a shared prefix",
-   "quality": "not screened",
-   "date": "2026-11-26",
-   "status": "measured",
-   "source": "mi25/#inkling-2-mini-as-a-pool-replica-too-hot",
-   "workload": "bench"
-  }
- ]
+  "schema": "homelab-atlas/1",
+  "updated": "2026-12-06",
+  "notes": "Mirrors the card pages; if they disagree the card page wins. decode_tps/prefill_tps are tokens per second for one request unless streams>1 (then summed). status: measured | unpublished-code (the build includes changes not in public branches). quality_on_this_build: false marks a result whose quality check ran on another build, card or configuration than the speed figure (its conditions and quality text say which); absent means the check ran on the configuration the result names. A result that needs several cards lists them all in cards; card is the one whose page it cites. workload: bench (fixed prompts, one request at a time), agent-served (per-request decode measured while serving a coding agent; the agent's wall time also holds prompt reading and tool time), synthetic-many-agents (every agent reads one prompt once, then writes: decode capacity, not what agents doing real work get), agent-pool (live coding agents, each its own session, working a task set with a grader; decode_tps is the server's generated tokens summed over agents over the window, prompt reading and tool time included in the window), agent-replay (recorded coding-agent sessions replayed with their own prompts, outputs and tool time; agent_useful_tps is output tokens over the measured window, summed over agents). agent_useful_tps: what agents got, prompt reading and tool time included.",
+  "boxes": [
+    {
+      "id": "snoopy",
+      "letter": "A",
+      "name": "AM5 desktop",
+      "cpu": "Ryzen 9 9950X3D, 16 cores",
+      "memory": "192 GB DDR5, 4 DIMMs at 5200 MT/s",
+      "cards": [
+        "rtx-3090-ti"
+      ]
+    },
+    {
+      "id": "droopy",
+      "letter": "B",
+      "name": "HP Z8 G4 workstation (2019)",
+      "cpu": "2x Xeon Gold 5215, 10 cores each",
+      "memory": "192 GB DDR4-2666 (12 channels) + 256 GB Optane PMem 100 (App Direct)",
+      "cards": [
+        "quadro-rtx-6000"
+      ]
+    },
+    {
+      "id": "odie",
+      "letter": "C",
+      "name": "TRX40 workstation",
+      "cpu": "Threadripper 3960X, 24 cores",
+      "memory": "128 GB DDR4, 4 x 32 GB",
+      "cards": [
+        "arc-pro-b70-1",
+        "arc-pro-b70-2"
+      ],
+      "history": "B70s were in snoopy until 2026-10-07"
+    },
+    {
+      "id": "lassie",
+      "letter": "D",
+      "name": "Supermicro H11DSi server (2017)",
+      "cpu": "2x EPYC 7601, 32 cores each, 8 NUMA nodes",
+      "memory": "1 TB DDR4-2400, 16 x 64 GB LRDIMM, 16 channels",
+      "cards": [
+        "gtx-1080-ti",
+        "mi25",
+        "cpu-only"
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "id": "rtx-3090-ti",
+      "box": "snoopy",
+      "model": "NVIDIA GeForce RTX 3090 Ti",
+      "vram_gb": 24,
+      "arch": "Ampere sm_86",
+      "bus": "PCIe 4 x16",
+      "page": "3090-ti/"
+    },
+    {
+      "id": "quadro-rtx-6000",
+      "box": "droopy",
+      "model": "NVIDIA Quadro RTX 6000",
+      "vram_gb": 24,
+      "arch": "Turing sm_75",
+      "bus": "PCIe 3 x16",
+      "page": "rtx-6000/"
+    },
+    {
+      "id": "arc-pro-b70-1",
+      "box": "odie",
+      "model": "Intel Arc Pro B70",
+      "vram_gb": 32,
+      "arch": "Xe2",
+      "bus": "PCIe 4 x16",
+      "page": "b70/",
+      "serves": "Qwen3.8 Flash-Next (2026-10-22)"
+    },
+    {
+      "id": "arc-pro-b70-2",
+      "box": "odie",
+      "model": "Intel Arc Pro B70",
+      "vram_gb": 32,
+      "arch": "Xe2",
+      "bus": "PCIe 4 x16",
+      "page": "b70/",
+      "serves": "Ornith-1.5-35B-A3B (2026-10-22)"
+    },
+    {
+      "id": "gtx-1080-ti",
+      "box": "lassie",
+      "model": "NVIDIA GeForce GTX 1080 Ti",
+      "vram_gb": 11,
+      "arch": "Pascal sm_61",
+      "bus": "PCIe 3",
+      "page": "1080-ti/"
+    },
+    {
+      "id": "mi25",
+      "box": "lassie",
+      "model": "AMD Radeon Instinct MI25",
+      "vram_gb": 16,
+      "arch": "Vega 10 gfx900, HBM2",
+      "bus": "PCIe 3 x16",
+      "page": "mi25/"
+    },
+    {
+      "id": "cpu-only",
+      "box": "lassie",
+      "model": "2x AMD EPYC 7601 (no GPU)",
+      "vram_gb": 0,
+      "arch": "Zen 1, AVX2",
+      "page": "epyc-cpu/"
+    }
+  ],
+  "results": [
+    {
+      "card": "rtx-3090-ti",
+      "model": "Qwen3.8-27B",
+      "weights": "AutoRound int4",
+      "engine": "vLLM 0.31.0 CUDA + draft-vocab + length-finish",
+      "decode_tps": [
+        103,
+        105
+      ],
+      "streams": 1,
+      "prefill_tps": [
+        1407,
+        1410
+      ],
+      "conditions": "MTP 3, 50,521-token draft vocabulary, fp8 KV, 57,344 window, temperature 0, thinking off, 512 out; decode_tps is one pass's three requests (95-107 over 10 runs); 279-288 for 3 streams together (output tokens over the wall time, prefill included)",
+      "quality": "41/41 exact on the B70 correctness eval (same checkpoint)",
+      "quality_on_this_build": false,
+      "date": "2026-10-07",
+      "status": "measured",
+      "source": "3090-ti/#qwen38-27b-on-vllm-cuda-about-104-toks",
+      "workload": "bench"
+    },
+    {
+      "card": "rtx-3090-ti",
+      "model": "GLM-5.3-Flash",
+      "weights": "EXL3 3.05 bpw",
+      "engine": "glm53-flash-offload (exllamav3-based) + route trim keep4 L29-44",
+      "decode_tps": 26.69,
+      "streams": 1,
+      "conditions": "1,600 experts cached in VRAM, a CPU lane on 14 cores as in the 23.08 base; the base also runs our unpublished CPU-lane changes over the public image, decode_tps is on 3 coding prompts x 300 tokens, two rounds (mean of the two rounds' medians of 6 requests; +17 % against 22.77 untrimmed in the same session); the same arm on 4 real coding-agent briefs (1.5-2.2k tokens) x 256 tokens gave 24.65 against 20.17, greedy, thinking off, 32,768 window",
+      "quality": "KL 0.0154, top-1 0.975: pass",
+      "date": "2026-10-20",
+      "status": "unpublished-code",
+      "source": "3090-ti/#glm-53-flash-a-route-trim-clears-25-toks",
+      "workload": "bench"
+    },
+    {
+      "card": "rtx-3090-ti",
+      "model": "Qwen3.8 Flash-Next",
+      "weights": "Q8_0",
+      "engine": "Strata 477ac13c sm_86",
+      "decode_tps": 49.13,
+      "streams": 1,
+      "conditions": "every expert in RAM, VRAM expert cache, MTP 4, card thinking sampling, 32,768 window for the speed run (131,072 for the agent runs); upper median of 6 requests (3 coding prompts x 2, 300 tokens), 42.27-55.38",
+      "quality": "agent eval 23/24 (21/24 inside 1,200 s), at a 131,072-token window rather than the speed run's 32,768; not a quality check of the speed configuration",
+      "quality_on_this_build": false,
+      "date": "2026-10-18",
+      "status": "measured",
+      "source": "3090-ti/#qwen38-flash-next-agent-work-from-ram",
+      "workload": "bench"
+    },
+    {
+      "card": "rtx-3090-ti",
+      "model": "DeepSeek V4.1 Flash",
+      "weights": "GSQ-RCO IQ2_XS experts",
+      "engine": "Strata, our sm_86 build (unpublished)",
+      "decode_tps": 27.39,
+      "prefill_tps": 240.5,
+      "streams": 1,
+      "conditions": "dense layers and hot experts in the card, 13,827 experts (134.2 GB) copied into RAM at load and computed on the CPU; DSpark Q8_0 draft model (auto, confidence 0.65); 65,536-token window; median over 217 agent requests with at least 50 tokens out (p10 25.57); prefill median over 85 reads of at least 1,000 tokens",
+      "quality": "agent eval 13/15 (battery 11/12, real repository 2/3); no KL check against the release weights (not measured)",
+      "date": "2026-10-24",
+      "status": "unpublished-code",
+      "source": "3090-ti/#deepseek-v41-flash-27-toks-on-a-gaming-card",
+      "ledger_id": "snoopy-v41-gsq-iq2xs-strata-ramcopy-eval",
+      "workload": "agent-served"
+    },
+    {
+      "card": "quadro-rtx-6000",
+      "model": "DeepSeek V4.1 Flash",
+      "weights": "split store: hot experts MXFP4, cold q2_K",
+      "engine": "ik_llama.cpp, our fork's branch tier-split (expert pre-binding + tier split + upstream #2712)",
+      "decode_tps": 12.69,
+      "decode_tps_no_draft": 10.29,
+      "prefill_tps": 69,
+      "streams": 1,
+      "conditions": "DSpark draft n_max 4, 7.0 GiB hot experts on GPU, rest DRAM+PMem, 3 coding-agent prompts x 300 tokens; -c 4096; ledger id droopy-v41-v41fs-ts2-0127 (its run summary prefill 67.9); layout recipe-maker/recipes/droopy-v41-fs1c.json",
+      "quality": "KL 0.0169, top-1 0.975 vs release-precision store: pass; measured with the earlier 10.6 build of the same store and layout, not re-measured on this build",
+      "quality_on_this_build": false,
+      "date": "2026-10-22",
+      "status": "measured",
+      "public_fork_decode_tps": 11.88,
+      "public_fork_note": "public_fork_decode_tps is the same recipe on branch mixed-cuda-vulkan-expert-banks, without pre-binding, the tier split and #2712; every input of the 12.69 run: rtx-6000/v41-recipe/",
+      "source": "rtx-6000/#deepseek-v41-flash-the-best-run",
+      "ledger_id": "droopy-v41-v41fs-ts2-0127",
+      "workload": "bench"
+    },
+    {
+      "card": "quadro-rtx-6000",
+      "model": "DeepSeek V4.1 Flash",
+      "weights": "split store",
+      "engine": "ik_llama.cpp, our fork",
+      "decode_tps": 7.18,
+      "streams": 1,
+      "prefill_tps": 57.7,
+      "conditions": "189,454-token prompt, 212,992 window, --swa-compress, micro-batch 2048, n0",
+      "quality": "recall 16/16",
+      "date": "2026-10-21",
+      "status": "measured",
+      "source": "rtx-6000/#v41-at-189k-tokens-every-fact-recalled",
+      "workload": "bench"
+    },
+    {
+      "card": "quadro-rtx-6000",
+      "model": "Ornith-1.5-122B",
+      "weights": "Q4_K_M",
+      "engine": "ik_llama.cpp, our fork",
+      "decode_tps": 31.6,
+      "streams": 1,
+      "prefill_tps": 165.5,
+      "conditions": "MTP n_max 3, experts of layers 0-8 on GPU, 4,000 tokens of context, 49,152 window",
+      "quality": "code-review screen 2/2 with 8k thinking; agent 0/3 in a limiting config",
+      "date": "2026-10-20",
+      "status": "measured",
+      "source": "rtx-6000/#at-a-glance",
+      "workload": "bench"
+    },
+    {
+      "card": "quadro-rtx-6000",
+      "model": "GLM-5.3-Flash",
+      "weights": "unsloth UD-Q4_K_XL",
+      "engine": "ik_llama.cpp, our fork",
+      "decode_tps": 16.06,
+      "streams": 1,
+      "conditions": "MTP 3 + reduced draft vocabulary, p_min 0.75, mean of 4 prompts x 3 rounds; 4 coding-agent briefs, raw completion without a chat template, greedy, 256 tokens out, 34,816-token window, 39 threads",
+      "quality": "KL 0.030, top-1 0.960 vs a 3-bit reference: miss",
+      "date": "2026-10-20",
+      "status": "measured",
+      "source": "rtx-6000/#at-a-glance",
+      "workload": "bench"
+    },
+    {
+      "card": "quadro-rtx-6000",
+      "model": "Ornith-1.5-35B-A3B",
+      "weights": "Q4_K_M + vision projector",
+      "engine": "llama.cpp b11175 CUDA",
+      "decode_tps": 59.6,
+      "streams": 1,
+      "conditions": "experts of 12 layers on the CPU bound to DRAM node 0, 32,768-token window, 2 slots, beside an embedding server on the same card; short reply, thinking off",
+      "quality": "none on this box (not measured)",
+      "date": "2026-10-24",
+      "status": "measured",
+      "source": "rtx-6000/#no-silent-fallback-experts-on-optane-by-accident",
+      "workload": "bench"
+    },
+    {
+      "card": "arc-pro-b70-1",
+      "model": "Qwen3.8 Flash-Next",
+      "weights": "GSQ-RCO IQ3_S",
+      "engine": "XeStrata xe0.1.45",
+      "decode_tps": 87.1,
+      "streams": 1,
+      "conditions": "~10,900 of 24,576 experts in VRAM, rest on CPU, MTP 4, int8 KV; speed: XeStrata xe0.1.45, 262,144 window, median of 3 x 512 tokens, one code prompt; agent runs: xe0.1.40.2.2, 229,376 window, 2026-10-18; card 1 serves IQ3_XXS since 2026-10-20",
+      "quality": "agent eval 11/12 (one pass); 3/3 real repository changes",
+      "quality_on_this_build": false,
+      "date": "2026-10-19",
+      "status": "measured",
+      "source": "b70/#at-a-glance",
+      "workload": "bench"
+    },
+    {
+      "card": "arc-pro-b70-1",
+      "model": "Qwen3.8-27B",
+      "weights": "AutoRound int4",
+      "engine": "vLLM llm-scaler 0.26.0-b2 + our changes + draft-vocab, eager",
+      "decode_tps": 74.6,
+      "streams": 1,
+      "conditions": "MTP 3 drafting over a 50,521-id vocabulary (59.5 with the full vocabulary, same settings), fp8 KV, 131,072 window, 1,024-token replies summarizing a log, two runs averaged; measured in snoopy",
+      "quality": "output unchanged by design (drafts checked against the full vocabulary), same tokens accepted a step; 41/41 exact in production with the list",
+      "date": "2026-09",
+      "status": "measured",
+      "source": "b70/vllm-xpu/#3-a-smaller-vocabulary-for-the-mtp-drafter-draft-vocabpy",
+      "workload": "bench"
+    },
+    {
+      "card": "arc-pro-b70-1",
+      "model": "Qwen3.8-27B",
+      "weights": "AutoRound int4",
+      "engine": "vLLM llm-scaler 0.26.0-b2 + inc-q40, compiled",
+      "decode_tps": [
+        61.2,
+        61.5
+      ],
+      "streams": 1,
+      "conditions": "MTP 3 with the full drafter vocabulary, compiled mode with XPU graphs (not yet supported by Intel; 54.4 eager), 1.5k prompts; 351.4 summed at 8 streams; measured in snoopy",
+      "quality": "41/41 exact; agent 22/24",
+      "date": "2026-09",
+      "status": "measured",
+      "source": "b70/#results",
+      "workload": "bench"
+    },
+    {
+      "card": "arc-pro-b70-2",
+      "model": "Ornith-1.5-35B-A3B",
+      "weights": "sym_int4 at load",
+      "engine": "vLLM llm-scaler 0.26.0-b2",
+      "decode_tps": 198,
+      "streams": 1,
+      "conditions": "MTP 3 + draft vocabulary, 6 host cores, 1,500-token replies; 290 summed at 2; measured in snoopy; MTP 3 later garbled 3 of 106 replies under mixed load and is off as served (about 118 at one stream without it, measured on the same architecture)",
+      "quality": "agent 17/24; household 31/40",
+      "date": "2026-10-04",
+      "status": "measured",
+      "source": "b70/ornith-35b-a3b.md#speed",
+      "workload": "bench"
+    },
+    {
+      "card": "arc-pro-b70-1",
+      "cards": [
+        "arc-pro-b70-1",
+        "arc-pro-b70-2"
+      ],
+      "model": "Qwen3.8 Flash-Next",
+      "weights": "GSQ-RCO IQ3_XXS",
+      "engine": "XeStrata + our batched-decode branches (experimental public fork akapug/XeStrata, branch homelab-batched; this row ran an earlier build of it)",
+      "decode_tps": 329.6,
+      "streams": 32,
+      "conditions": "32 agents at once in a mixed shape: 2 slots of 262,144 tokens + 30 of 131,072, with one 248k-token and two 114k-token prompts in flight, the rest ~14k; every agent 10.27-10.32 tok/s; layer split 25 across both B70s, 2 batch groups, k8v4 KV with the newest 4,096 tokens per agent in VRAM and older KV in pinned host RAM (52.0 GiB), no speculation in the batch, thinking on; tokens counted over a 60 s window once all agents decode; 529.2 W = 400.1 W for the two cards + 129.1 W CPU package, not wall power: 0.623 tok/s per W; one run (M32c), a later build than the 349.6 with the server's slot fix",
+      "quality": "no agent or KL check on this build (not measured); the engine card parity suites passed on the 349.6 build",
+      "date": "2026-10-24",
+      "status": "unpublished-code",
+      "source": "b70/many-agents.md#at-a-glance",
+      "quality_on_this_build": false,
+      "workload": "synthetic-many-agents"
+    },
+    {
+      "card": "arc-pro-b70-1",
+      "cards": [
+        "arc-pro-b70-1",
+        "arc-pro-b70-2"
+      ],
+      "model": "Qwen3.8 Flash-Next",
+      "weights": "GSQ-RCO IQ3_XXS",
+      "engine": "XeStrata + our batched-decode branches (experimental public fork akapug/XeStrata, branch homelab-batched; this row ran an earlier build of it)",
+      "decode_tps": 349.6,
+      "streams": 32,
+      "conditions": "32 agents at once, 10.92 tok/s each (slowest 10.92), every agent a 131,072-token slot; layer split 25 across both B70s, 2 batch groups, k8v4 KV with the newest 4,096 tokens per agent in VRAM and older KV in pinned host RAM (47.7 GiB), no speculation in the batch, thinking on; synthetic load: 8 coding-agent prompts of ~14k tokens, tokens counted over a 60 s window once all agents decode; 535.5 W = 404.4 W for the two cards + 131.1 W CPU package, not wall power: 0.653 tok/s per W; one run (C2bs); the same build with its four new switches off gave 337.1",
+      "quality": "engine card parity suites: 0 failures on this build; no agent or KL check on the batched build (not measured)",
+      "date": "2026-10-24",
+      "status": "unpublished-code",
+      "source": "b70/many-agents.md#at-a-glance",
+      "workload": "synthetic-many-agents"
+    },
+    {
+      "card": "arc-pro-b70-1",
+      "cards": [
+        "arc-pro-b70-1",
+        "arc-pro-b70-2"
+      ],
+      "model": "Qwen3.8 Flash-Next",
+      "weights": "GSQ-RCO IQ3_XXS",
+      "engine": "XeStrata + our batched-decode branches (experimental public fork akapug/XeStrata, branch homelab-batched; this row ran an earlier build of it)",
+      "decode_tps": 377.9,
+      "streams": 32,
+      "conditions": "32 agents, every slot 131,072, prompts of about 14k; the combined build of the winning switches; 11.81 tok/s per agent (slowest 11.80); 404.3 W cards + 114.3 W CPU package = 518.6 W, not wall power: 0.729 tok/s per W; one 60 s window (run served-c8-base). Synthetic load: decode capacity, not what agents doing real work get; for real agent traffic see the agent-replay entries (16 agents 79.6-86.0 tok/s in total)",
+      "quality": "no parity, agent or KL check on this build (not measured)",
+      "quality_on_this_build": false,
+      "date": "2026-10-24",
+      "status": "unpublished-code",
+      "source": "b70/many-agents.md#newer-build-3779-toks-at-32-agents",
+      "ledger_id": "odie-fnx-iq3xxs-2xb70-sweep-served-c8-base-1024",
+      "workload": "synthetic-many-agents"
+    },
+    {
+      "card": "mi25",
+      "model": "Ornith-1.5-35B-A3B",
+      "weights": "Q4_K_M",
+      "engine": "ik_llama.cpp, our fork, CUDA + Vulkan banks",
+      "decode_tps": 59.13,
+      "streams": 1,
+      "prefill_tps": 331,
+      "conditions": "every routed expert on GPUs (10 layers 1080 Ti, 30 MI25), MTP 3 (60.01 at MTP 2), 8,192 window, 3 prompts x 300; 15 of 16 DIMMs working (no experts on the CPUs)",
+      "quality": "code-review screen 1/2, 1 false alarm",
+      "date": "2026-10-21",
+      "status": "measured",
+      "source": "mi25/#ornith-15-35b-a3b-on-the-mi25-and-a-gtx-1080-ti-about-60-toks",
+      "ledger_id": "lassie-orn35-q4km-o6",
+      "cards": [
+        "mi25",
+        "gtx-1080-ti"
+      ],
+      "workload": "bench"
+    },
+    {
+      "card": "gtx-1080-ti",
+      "model": "DeepSeek V4.1 Flash",
+      "weights": "experts MXFP4 (release), rest Q8_0",
+      "engine": "ik_llama.cpp, our fork",
+      "decode_tps": 7.13,
+      "decode_tps_no_draft": 6.97,
+      "prefill_tps": 48.2,
+      "streams": 1,
+      "conditions": "card holds attention, KV, dense weights; experts row-split over 8 NUMA nodes; DSpark n_max 4; 64 threads; 15 of 16 DIMMs working (node 4 on one channel)",
+      "quality": "release-precision store (the reference)",
+      "date": "2026-10-20",
+      "status": "measured",
+      "source": "1080-ti/#at-a-glance",
+      "ledger_id": "lassie-v41-q8-fs3",
+      "workload": "bench"
+    },
+    {
+      "card": "gtx-1080-ti",
+      "model": "DeepSeek V4.1 Flash",
+      "weights": "experts MXFP4 (release), rest Q8_0",
+      "engine": "ik_llama.cpp, our fork, commit d3446fc3 (branch fa-dec-sinks) with LLAMA_FA_DEC=1: split-K decode attention for head size 512 with sinks",
+      "decode_tps": 12.09,
+      "decode_tps_no_draft": 11.74,
+      "prefill_tps": 52.2,
+      "streams": 1,
+      "conditions": "card holds attention, KV, dense weights; experts row-split over 8 NUMA nodes; DSpark n_max 4, draft weights on the CPU; 64 threads; -ub 512; 8,192 window; 3 coding prompts x 300 tokens; 16 of 16 DIMMs; matched control in the same binary with the kernel off: 8.28 / 7.96 / 52.0",
+      "quality": "kernel vs CPU attention on 16 shapes, NMSE <= 1.4e-4 (bar 1e-3), dropped sink caught; greedy texts equal the kernel-off run on 2 of 3 prompts and the long prompt",
+      "date": "2026-10-22",
+      "status": "measured",
+      "source": "1080-ti/#one-kernel-47-",
+      "ledger_id": "lassie-v41-q8-fs3dec",
+      "workload": "bench"
+    },
+    {
+      "card": "cpu-only",
+      "model": "DeepSeek V4.1 Flash",
+      "weights": "experts MXFP4 (release), rest Q8_0",
+      "engine": "ik_llama.cpp, our fork",
+      "decode_tps": 7.02,
+      "decode_tps_no_draft": 5.16,
+      "prefill_tps": 36.2,
+      "streams": 1,
+      "conditions": "experts + dense row-split over 8 NUMA nodes, 64 threads, DSpark n_max 4; 15 of 16 DIMMs working (node 4 on one channel)",
+      "quality": "release-precision store",
+      "date": "2026-10-20",
+      "status": "measured",
+      "source": "epyc-cpu/#at-a-glance",
+      "ledger_id": "lassie-v41-q8-rows8-dense-t64",
+      "workload": "bench"
+    },
+    {
+      "card": "arc-pro-b70-1",
+      "model": "Qwen3.8 Flash-Next",
+      "weights": "GSQ-RCO IQ3_XXS",
+      "engine": "XeStrata + our batched-decode branches (experimental public fork akapug/XeStrata, branch homelab-batched)",
+      "cards": [
+        "arc-pro-b70-1",
+        "arc-pro-b70-2"
+      ],
+      "workload": "agent-replay",
+      "decode_tps": null,
+      "streams": 16,
+      "agent_useful_tps": [
+        79.6,
+        86
+      ],
+      "conditions": "16 recorded coding-agent sessions (923 turns) replayed with their own prompts, outputs and tool time; 600 s warm-up, then a 600 s window; 3.9-4.9 new prompt tokens read per token written; prompt reading about 0.87k tok/s; three runs 86.0, 84.6, 79.6 (mean 83.4); 0 errors",
+      "quality": "none on this build",
+      "date": "2026-10-26",
+      "status": "measured",
+      "source": "b70/many-agents.md#real-coding-agent-traffic-the-number-to-plan-with"
+    },
+    {
+      "card": "arc-pro-b70-1",
+      "model": "Qwen3.8 Flash-Next",
+      "weights": "GSQ-RCO IQ3_XXS",
+      "engine": "XeStrata + our batched-decode branches (experimental public fork akapug/XeStrata, branch homelab-batched)",
+      "cards": [
+        "arc-pro-b70-1",
+        "arc-pro-b70-2"
+      ],
+      "workload": "agent-replay",
+      "decode_tps": null,
+      "streams": 1,
+      "agent_useful_tps": 32.6,
+      "conditions": "one agent replaying recorded sessions from the same 16-session trace with their prompts, outputs and tool time; 600 s window after a 600 s warm-up; decode 68.8 tok/s for 47 % of the time, prompt reading 31 %, tool time about 22 %",
+      "quality": "none on this build",
+      "date": "2026-10-26",
+      "status": "measured",
+      "source": "b70/many-agents.md#real-coding-agent-traffic-the-number-to-plan-with"
+    },
+    {
+      "card": "arc-pro-b70-2",
+      "model": "Ternary Bonsai 2 27B",
+      "weights": "PTQ1_0 (ternary, 1.75 bits a weight) with an MTP head (sudoingx/Ternary-Bonsai-2-27B-PTQ1_0-MTP-GGUF)",
+      "engine": "PrismML's llama.cpp fork, PR #235 head + our 19 SYCL patches (b70/llama.cpp-sycl-bonsai/patches)",
+      "decode_tps": [
+        71.5,
+        71.6
+      ],
+      "decode_tps_no_draft": [
+        52.8,
+        52.9
+      ],
+      "streams": 1,
+      "prefill_tps": 907.1,
+      "conditions": "MTP 2 (45 % of drafts accepted), f16 KV, one 16,384-token slot, chat endpoint, thinking off, temperature 0, 256-token replies, 3 requests; PR #235 unpatched 26.9 plain; at a 49,130-token depth with the served flags (-c 131072 -np 2 -kvu) decode 52.9 with MTP 2; prefill_tps is that cold 49,130-token prompt at ubatch 2,048; measured in snoopy, one window",
+      "quality": "test-backend-ops against the CPU: every PTQ1_0 op passes; greedy reply agrees with the fork's CUDA release for 536 of 569 characters (build with patches 0001-0012); no KL or agent eval on this build",
+      "quality_on_this_build": false,
+      "date": "2026-09-27",
+      "status": "measured",
+      "source": "b70/bonsai-2-27b.md#speed",
+      "workload": "bench"
+    },
+    {
+      "card": "rtx-3090-ti",
+      "model": "Flint (RecursiveSI flint v1.0)",
+      "weights": "unsloth UD-Q3_K_XL GGUF",
+      "engine": "llama.cpp b12004 (3c809f443), CUDA, the server-cuda image",
+      "decode_tps": 148.9,
+      "streams": 1,
+      "prefill_tps": 4052,
+      "conditions": "llama-bench tg128 and pp4096, FA on, f16 K/V, 3 runs; IQ4_XS 146.1 and 4,398; on replayed coding-agent sessions one agent ran 15.9 turns a minute at 87.3 tok/s median decode a request (IQ4_XS, q8_0 K/V), two agents 12.9 at 89.2 (UD-Q3_K_XL, f16 K/V)",
+      "quality": "2 short prompts answered correctly; a third carried a false premise by mistake, which IQ4_XS named; coding quality not measured",
+      "date": "2026-10-30",
+      "status": "measured",
+      "source": "b70/llama.cpp-sycl-fa-sinks/#flint-on-two-b70s-and-on-an-rtx-3090-ti",
+      "workload": "bench"
+    },
+    {
+      "card": "arc-pro-b70-1",
+      "model": "Flint (RecursiveSI flint v1.0)",
+      "weights": "bartowski Q4_K_M GGUF",
+      "engine": "llama.cpp b12004 (3c809f443), SYCL, the full-intel image; prompt reading at depth needs our attention-sinks change (b70/llama.cpp-sycl-fa-sinks, public branch akapug/llama.cpp sycl-mkl-fa-sinks)",
+      "decode_tps": 92.3,
+      "streams": 1,
+      "prefill_tps": 1922,
+      "conditions": "llama-bench on one card: tg128 and pp4096, FA on, ubatch 2,048, f16 K/V; with the sinks change and q8_0 K/V pp4096 2,087, and 857 against 483 at depth 48k; served as one llama-server per card; on replayed coding-agent sessions one agent ran 10.8 turns a minute at 66.1 tok/s median decode a request (8.1 at 65.0 without the change)",
+      "quality": "3 short prompts answered correctly; coding quality not measured",
+      "date": "2026-10-30",
+      "status": "measured",
+      "source": "b70/llama.cpp-sycl-fa-sinks/#flint-on-two-b70s-and-on-an-rtx-3090-ti",
+      "workload": "bench"
+    },
+    {
+      "card": "arc-pro-b70-1",
+      "cards": [
+        "arc-pro-b70-1",
+        "arc-pro-b70-2"
+      ],
+      "model": "Inkling 2 Mini",
+      "weights": "the official NVFP4/MXFP8 checkpoint with layers 20-23's MXFP8 experts re-quantized to NVFP4 (our script, unpublished)",
+      "engine": "vLLM nightly XPU 0.34.0rc1.dev1133 + mgaruccio/vllm-inkling2-xpu 2e9d28b + vLLM PR #69186, DSpark k=7, one server a card",
+      "decode_tps": 645.08,
+      "streams": 32,
+      "conditions": "32 real pi coding agents (16 a card) on our private coding-task set, temperature 1, effort high, 24,576-token history budget with our fold fix (unpublished), fp8 K/V, prefix caching on, --max-model-len 32768 --max-num-batched-tokens 2048, gpu-memory-utilization 0.97; server tok/s (engine counters) over 7,210 s; 636.75 counted from delivered replies; reply decode median 28.21 (p10 16.92), first token p50 1.11 s; quarters 630 / 641 / 629 / 647; 0 preemptions, 0 xe faults",
+      "quality": "943 of 1,073 task attempts accepted by the grader; the B70 stack's greedy token matches the same checkpoint on vLLM CUDA (RTX 3090 Ti) at 98.76 % against that reference's own 98.83 %; LiveCodeBench 104 on this stack: 54.8 % effort low, 64.4 % effort high with the thinking closed at 10k",
+      "date": "2026-11-27",
+      "status": "unpublished-code",
+      "source": "b70/inkling-2-mini.md#the-two-b70-pool",
+      "workload": "agent-pool"
+    },
+    {
+      "card": "arc-pro-b70-1",
+      "cards": [
+        "arc-pro-b70-1",
+        "arc-pro-b70-2",
+        "rtx-3090-ti",
+        "quadro-rtx-6000"
+      ],
+      "model": "Inkling 2 Mini",
+      "weights": "the pool checkpoint (layers 20-23 re-quantized to NVFP4, our script, unpublished) with Lucebox's LuceLoop-26B-Fast attention-output tensors grafted on (24 tensors, our script, unpublished) on the vLLM cards; ggml-org IQ4_NL (the base model) on the Quadro RTX 6000",
+      "engine": "vLLM nightly XPU with the Inkling plugin on each B70 and vLLM nightly CUDA with agent2x0r's sm_86 patch on the RTX 3090 Ti, DFlash 2 k=7; llama.cpp 4c7344447 CUDA on the RTX 6000; behind our sticky gateway (unpublished)",
+      "decode_tps": 1082.5,
+      "streams": 45,
+      "conditions": "45 real pi coding agents, 16 : 16 : 5 : 8 by card, our private coding-task set, effort low, 24,576-token history budget, thinking closed at 10k; one 20-minute arm; steady window from 2 min in to 30 s before the end (315.0 + 309.2 + 393.5 + 64.9); 1,047.7 over the whole wall; first token p50 0.71 s; 0 preemptions, 0 GPU faults",
+      "quality": "1,017 of 1,075 attempts accepted (3,024.5 an hour, all 150 distinct tasks, 98.64 % uncensored); the LuceLoop edit on the RTX 3090 Ti: 17 against 12 of 40 hard LiveCodeBench problems at effort low (p 0.18)",
+      "date": "2026-11-29",
+      "status": "unpublished-code",
+      "source": "b70/inkling-2-mini.md#three-and-four-cards",
+      "workload": "agent-pool"
+    },
+    {
+      "card": "arc-pro-b70-1",
+      "cards": [
+        "arc-pro-b70-1",
+        "arc-pro-b70-2",
+        "rtx-3090-ti"
+      ],
+      "model": "Inkling 2 Mini",
+      "weights": "the pool checkpoint with Lucebox's LuceLoop-26B-Fast attention-output tensors grafted on (24 tensors, our script, unpublished)",
+      "engine": "vLLM nightly XPU with the Inkling plugin on each B70 and vLLM nightly CUDA with agent2x0r's sm_86 patch on the RTX 3090 Ti, DFlash 2 k=7, behind our sticky gateway (unpublished)",
+      "decode_tps": 989.6,
+      "streams": 37,
+      "conditions": "37 real pi coding agents, 16 : 16 : 5 by card, our private coding-task set, effort low; one 20-minute arm; steady window (311.7 + 314.7 + 363.2); 957.1 over the whole wall; first token p50 0.69 s; the 3090 Ti's desktop slept (58,795-token KV pool)",
+      "quality": "941 of 983 attempts accepted (2,799.7 an hour, 98.94 % uncensored)",
+      "date": "2026-11-29",
+      "status": "unpublished-code",
+      "source": "b70/inkling-2-mini.md#three-and-four-cards",
+      "workload": "agent-pool"
+    },
+    {
+      "card": "arc-pro-b70-1",
+      "cards": [
+        "arc-pro-b70-1",
+        "arc-pro-b70-2",
+        "rtx-3090-ti"
+      ],
+      "model": "Inkling 2 Mini",
+      "weights": "as the two-B70 pool, on all three cards",
+      "engine": "the two-B70 pool's servers + vLLM nightly CUDA with agent2x0r's sm_86 patch on the RTX 3090 Ti, behind our sticky router (unpublished)",
+      "decode_tps": 874.67,
+      "streams": 40,
+      "conditions": "40 real pi coding agents, 16 : 16 : 8 by card, our private coding-task set, 20 minutes, one run; 829.53 counted from delivered replies; reply median 40.25 (p10 18.66); first token p50 2.74 s",
+      "quality": "214 of 280 attempts accepted; quality as the two-B70 pool",
+      "date": "2026-11-27",
+      "status": "unpublished-code",
+      "source": "b70/inkling-2-mini.md#three-and-four-cards",
+      "workload": "agent-pool"
+    },
+    {
+      "card": "rtx-3090-ti",
+      "model": "Ornith-1.5-35B-A3B",
+      "weights": "AutoRound int4 GPTQ + the stock DFlash drafter",
+      "engine": "vLLM nightly 0.34.1rc1.dev119 (g93873e7ac), DFlash K=7, target attention on FlashInfer, drafter on FA2",
+      "decode_tps": 416.6,
+      "decode_tps_no_draft": 191.6,
+      "streams": 1,
+      "conditions": "14 short agent-shaped coding turns x 2 interleaved reps, T=0, 32k context (95 % CI 366-513, paired 2.17x); the 416.6 run used FA2 target attention; with FlashInfer the drafter keeps 1.42x at 63k (215.5 against 151.9) and short turns run 378.7",
+      "quality": "planted-defect screen passes in this config",
+      "date": "2026-11-26",
+      "status": "measured",
+      "source": "3090-ti/#ornith-15-35b-a3b-with-dflash-one-agent-at-417-toks",
+      "workload": "bench"
+    },
+    {
+      "card": "rtx-3090-ti",
+      "model": "Inkling 2 Mini",
+      "weights": "unsloth UD-Q4_K_XL GGUF",
+      "engine": "alesha-pro/maya-inkling-mini (maya-ik2, Project Maya 1.1.70), unmodified",
+      "decode_tps": 140.3,
+      "prefill_tps": 3020,
+      "streams": 1,
+      "conditions": "FP8 K/V, every expert in VRAM, the engine's own command per row, cold process a row; decode after a 47-token prompt, prefill at 4,096; 115.8 decode at 64k, 72.6 at 340k",
+      "quality": "planted-defect screen passes",
+      "date": "2026-11-26",
+      "status": "measured",
+      "source": "3090-ti/#inkling-2-mini-one-fast-agent-and-a-pool-replica",
+      "workload": "bench"
+    },
+    {
+      "card": "quadro-rtx-6000",
+      "model": "Inkling 2 Mini",
+      "weights": "ggml-org IQ4_NL GGUF",
+      "engine": "llama.cpp 4c7344447 CUDA",
+      "decode_tps": 66,
+      "streams": 8,
+      "conditions": "8 real pi coding agents at 32,768 tokens a slot, per-slot q4_0 K/V, our private coding-task set, 1,212 s, the agents on another box; reply median 10.8 (p10 4.9); 38.6 accepted tasks an hour",
+      "quality": "K/V KL divergence against f16: q4_0 0.0113, q8_0 0.0061; 13 distinct tasks accepted of 25 attempts",
+      "date": "2026-11-27",
+      "status": "measured",
+      "source": "rtx-6000/#inkling-2-mini-a-small-pool-replica",
+      "workload": "agent-pool"
+    },
+    {
+      "card": "mi25",
+      "model": "Inkling 2 Mini",
+      "weights": "AtomicChat AD-IQ3_S GGUF",
+      "engine": "Atomic Engine e110381 (llama.cpp fork) + a strided SCALE patch, Vulkan RADV",
+      "decode_tps": 11.4,
+      "streams": 8,
+      "conditions": "8 streams of ~2,057-token fresh prompts, 256 tokens out each, q8_0 K/V, under the card's 93 C thermal guard (paused 20-30 % of the run); 15.4 with a shared prefix",
+      "quality": "not screened",
+      "date": "2026-11-26",
+      "status": "measured",
+      "source": "mi25/#inkling-2-mini-as-a-pool-replica-too-hot",
+      "workload": "bench"
+    },
+    {
+      "card": "rtx-3090-ti",
+      "model": "Qwen4-35B-A3B",
+      "weights": "unsloth UD-IQ4_XS GGUF, every expert in VRAM, n-gram table in host RAM",
+      "engine": "Strata qwen4-opt a8f45982ba (alesha-pro), MTP head drafting 4",
+      "decode_tps": 284.8,
+      "prefill_tps": 3484,
+      "streams": 1,
+      "conditions": "code prompt, 1,024 tokens greedy, 262,144-token int8 KV; 258.1 on prose, 197.1 with MTP off; prefill at 2,048 tokens; 23,982 MiB on the card",
+      "quality": "LiveCodeBench hard 40: 23/40 on upstream Strata v0.2.27 at the model card's settings (effort high, no thinking budget, ~261K tokens out, T 1.0, top_p 0.95, top_k 20); 11/40 under a 24,576-token thinking budget (paired p 0.012)",
+      "quality_on_this_build": false,
+      "date": "2026-12-05",
+      "status": "measured",
+      "source": "3090-ti/#qwen4-35b-a3b-give-it-the-output-room-its-card-asks-for",
+      "workload": "bench"
+    },
+    {
+      "card": "arc-pro-b70-1",
+      "model": "Qwen4-35B-A3B",
+      "weights": "ISTA-DASLab GSQ-RCO IQ2_S GGUF (2.75 bits a weight), BF16 n-gram table memory-mapped in host RAM",
+      "engine": "llama.cpp 59b716523f SYCL + sycl-small-k-batched-mul-mat.patch",
+      "decode_tps": 62.2,
+      "streams": 1,
+      "conditions": "code prompt, 1,024 tokens greedy, one B70, 4 slots x 131,072 f16 KV, -t 2; 4.2 without the patch; 115.7 summed over 4 streams with SYCL graphs",
+      "quality": "LiveCodeBench hard 40: 17/40 at effort xhigh, 65,536 tokens out (the same file on the RTX 3090 Ti 11/40, paired p 0.11)",
+      "date": "2026-12-06",
+      "status": "measured",
+      "source": "b70/qwen4-35b-a3b.md",
+      "workload": "bench"
+    }
+  ]
 }

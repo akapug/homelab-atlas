@@ -16,9 +16,24 @@ were measured in tokens per second, and some in pages of confident garbage text.
 Pick one of our four boxes and see which layouts of a big MoE model fit it, how fast each should run, and how
 the predictions compare with our measured runs. Nothing to install.
 
-## Where it stands (2026-11-29)
+## Where it stands (2026-12-06)
 
 The target since 11-10: many coding agents at once from the boxes that run around the clock. Newest first:
+
+- **Qwen4-35B-A3B: 23 of 40 hard LiveCodeBench problems, once it may think as long as its card says.** On the RTX
+  3090 Ti (Strata, UD-IQ4_XS, every expert in VRAM, 284.8 tok/s decode with its MTP head) the model card's settings
+  (effort high, no thinking budget, ~261K tokens out) solved 23/40; the same model under a 24,576-token thinking budget
+  solved 11 (paired p 0.012). 7 of the 23 needed more than 65,536 tokens. As coding agents, effort high passed 52 of 72
+  tasks at 157.7 an hour against 50 at 132.6 for effort low.
+  [3090 Ti entry](3090-ti/#qwen4-35b-a3b-give-it-the-output-room-its-card-asks-for)
+- **Qwen4-35B-A3B on one B70: 4.2 to 62.2 tok/s with one llama.cpp SYCL patch,** and 17/40 at effort xhigh with
+  65,536 tokens out from a 2.75-bit GGUF that also runs on the 3090 Ti; the same file thinks as long on both cards, so
+  the long replies of the int4 vLLM build (19/40, 1.34x longer) belong to that checkpoint.
+  [B70 entry](b70/qwen4-35b-a3b.md)
+- **Three kernel levers on the Inkling 2 Mini pool card, each kept on ABBA runs with 36 real agents:** INT4 KV read in
+  place by the prefill attention kernel (1.074x turns an hour), a GEMM tile policy (1.065x) and a new ESIMD grouped NVFP4
+  GEMM on top of it (1.053x, bit-exact). More agents a card (44-48) and shorter tool results did not pay.
+  [Kernel work](b70/inkling-2-mini.md#kernel-work-on-one-pool-card-2026-12-04-to-12-06)
 
 - **45 coding agents on four cards: 1,082.5 tok/s.** The two B70s, the RTX 3090 Ti and the Quadro RTX 6000 behind one
   gateway, Inkling 2 Mini with the LuceLoop edit grafted on, 16 : 16 : 5 : 8 agents: 1,082.5 tok/s in the steady part
@@ -94,6 +109,7 @@ measured it, what agents doing real work get. The card pages hold every conditio
 | model | best one-request decode | prompt reading | where | real agent work | quality evidence | date |
 |---|---|---|---|---|---|---|
 | Inkling 2 Mini (looped MoE, NVFP4) | **140.3** | 3,020 at 4k | [RTX 3090 Ti](3090-ti/#inkling-2-mini-one-fast-agent-and-a-pool-replica), alesha-pro's maya-ik2 engine, every expert in VRAM; 115.8 at 64k | **1,082.5** tok/s steady for **45 real coding agents** on [four cards](b70/inkling-2-mini.md#three-and-four-cards) (two B70s, RTX 3090 Ti, Quadro RTX 6000; 20 min, LuceLoop graft, 3,024.5 accepted attempts an hour); certified over two hours: **650.7** for 32 on [two B70s](b70/inkling-2-mini.md), vLLM XPU with its DFlash 2 drafter (1,610.6 accepted an hour) | B70 stack 98.8 % top-1 against a CUDA reference (its floor 98.8 %); LiveCodeBench 104: 64.4 % with thinking closed at 10k; the LuceLoop edit 17 against 12 of 40 hard LCB on the 3090 Ti | 2026-11-29 |
+| Qwen4-35B-A3B (35B MoE, 3B active) | **284.8** on code, 258.1 prose (MTP 4); 62.2 on one B70 (2.75-bit GGUF, patched llama.cpp SYCL) | 3,484 at 2k | [RTX 3090 Ti](3090-ti/#qwen4-35b-a3b-give-it-the-output-room-its-card-asks-for), Strata, UD-IQ4_XS, every expert in VRAM, 262,144-token int8 KV; [B70](b70/qwen4-35b-a3b.md) | 52 of 72 private coding tasks as agents at effort high, 157.7 passing an hour | LiveCodeBench hard **23/40** at the model card's settings (11/40 under a 24,576-token thinking budget) | 2026-12-05 |
 | Ornith-1.5-35B-A3B with its DFlash drafter | **416.6** on short agent turns; 215.5 at 63k | not measured in this run | [RTX 3090 Ti](3090-ti/#ornith-15-35b-a3b-with-dflash-one-agent-at-417-toks), vLLM nightly, int4 + DFlash K=7, FlashInfer target attention; 296.6 on [one B70](3090-ti/#ornith-15-35b-a3b-with-dflash-one-agent-at-417-toks) | 226.0 tok/s a turn over a replayed 29-49k pi session (1.43x without the drafter) | planted-defect screen passes in this config | 2026-11-26 |
 | DeepSeek V4.1 Flash (748B MoE) | **27.39** | 240.5 | [RTX 3090 Ti](3090-ti/#deepseek-v41-flash-27-toks-on-a-gaming-card) + 192 GB DDR5, 2-bit experts; our sm_86 Strata build, not published | not measured | 13 of 15 agent tasks; no KL check | 2026-10-24 |
 | the same, release-precision hot experts | 12.69 (4,096-token window); 7.18 at 189k tokens | 69.0; 57.7 at 110-190k | [Quadro RTX 6000](rtx-6000/#deepseek-v41-flash-the-best-run) + DDR4 + Optane, public fork | not measured | KL 0.0169, top-1 0.975 (earlier build of the same store); 16 of 16 facts at 189k | 2026-10-22 |

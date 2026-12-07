@@ -839,7 +839,18 @@
     Object.values(data.cards).forEach(cd => {
       h += `<tr><td><span title="${esc(cd.repo + '@' + cd.revision + ', read ' + cd.read)}">${esc(cd.name)}</span></td>` + cols.map(([g, k]) => { const x = cd[g][k]; return `<td>${x.v === null ? '<span class="muted">-</span>' : esc(shortSha(x.v))}${chip(x)}</td>`; }).join('') + '</tr>';
     });
-    return h + '</table></div></details></div>';
+    h += '</table></div></details>';
+    // best known settings (data/cards/<key>.json best_known): our setting per use and card, each with the run that measured it
+    const bk = Object.values(data.cards).filter(cd => cd.best_known && (cd.best_known.entries || []).length);
+    if (bk.length) {
+      h += `<details><summary>Best known settings: ${bk.map(cd => esc(cd.name)).join(', ')} (hover a result for its record)</summary><div class="scroll"><table><tr><th>model</th><th>group</th><th>use</th><th>card</th><th>setting</th><th>verdict</th><th>measured</th></tr>`;
+      bk.forEach(cd => cd.best_known.entries.forEach(e => {
+        const set = Object.entries(e.setting).map(([k, x]) => k.replace(/_/g, ' ') + ' ' + x).join('; ');
+        h += `<tr data-best-known="${esc(e.id)}"><td>${esc(cd.name)}</td><td>${esc(e.group)}</td><td class="small">${esc(e.use)}</td><td class="small">${esc(e.card)}</td><td class="small">${esc(set)}</td><td style="font-weight:${e.verdict === 'avoid' ? 700 : 400}">${esc(e.verdict)}</td><td class="small"><span title="${esc(e.src + (e.run ? ' | ' + e.run : ''))}">${esc(e.value)}</span>${chip(e)}</td></tr>`;
+      }));
+      h += '</table></div></details>';
+    }
+    return h + '</div>';
   }
   // tools/placement_proof.py's verdict on the run (ledger field `placement`): a FALLBACK badge names what ran a tier or path
   // lower than the box allowed; hover lists each fallback with its receipt. PASS and UNKNOWN show no badge.
