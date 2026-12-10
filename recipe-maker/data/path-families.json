@@ -3199,7 +3199,7 @@
                 "version": "1.0.2",
                 "state": "measured",
                 "src": "b70-rig/bench/results/omp-harness-1209/README.md",
-                "note": "pool default; 17 valid / 1 strict of 18 lanes in 18.6 card-min on qwen4svc 12-08 base (12-09 window: 16 / 4)"
+                "note": "pool default. 12-09 2x2: 17 valid / 1 strict of 18 lanes in 18.6 card-min on qwen4svc 12-08 base (12-09 window: 16 / 4). 12-10 step 3, Qwen4 reasoning_effort through pi's thinking level (run_q4 pool config effort), live qwen4svc 6 x 128K q4_0, 18 lanes an arm run at once: low vs explicit high vs none sent: lane-s per valid 165.8 / 430.6 / 383.1, turns a lane 27.6 / 47.7 / 47.0, strict 2 / 1 / 4, strict per card-hour 14.4 / 2.9 / 12.8: low proposed for the pool after a confirming run (omp-harness-1209 README step 3)"
               },
               {
                 "id": "q4-harness-omp",
