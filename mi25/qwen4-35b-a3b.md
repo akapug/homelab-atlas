@@ -6,8 +6,8 @@ for four agents at a 16K-token shared prompt, and still 35 tok/s for one agent a
 Vulkan (Mesa RADV). The card runs at 180 W through a soft PowerPlay table instead of its vBIOS's 110 W cap, with no
 flash.
 
-All numbers are MEASURED on box D (a 2017 two-socket EPYC 7601 server, the `lassie` of [the card page](README.md)) on
-2026-12-09, from the raw benchmark files of the runs. Conditions are under each table.
+All numbers are MEASURED on a test box (a 2017 two-socket server: 2x EPYC 7601, 1 TB DDR4-2400, box D of [the card
+page](README.md)) on 2026-12-09, from the raw benchmark files of the runs. Conditions are under each table.
 
 ## At a glance
 
@@ -92,8 +92,12 @@ once before it starts.
 ```sh
 GGML_VK_VISIBLE_DEVICES=0 llama-server -m Qwen4-35B-A3B-GSQ-RCO-IQ2_S-00001-of-00002.gguf -dev Vulkan0 \
   -ngl 99 -fa on -c 196608 --parallel 4 -b 2048 -ub 512 -t 4 --jinja --metrics \
-  --host 0.0.0.0 --port 8211 -a qwen4-mi25 --no-webui
+  --host 127.0.0.1 --port 8211 -a qwen4-mi25 --no-webui
 ```
+
+- Loopback by default: the chat API and `/metrics` have no key. To serve other machines, opt in: `--host 0.0.0.0` (or
+  one LAN address) together with `--api-key-file <file>`, and firewall the port. We measured with the server on our
+  private LAN; the bind address does not change the numbers.
 
 - `-c 196608 --parallel 4` = 4 slots of 49,152 tokens with f16 KV, 16.49 of 17.16 GB of VRAM in use.
 - `-t 4`: the CPU only runs the input lookups.
@@ -119,7 +123,7 @@ without a flash ([next section](#180-w-without-a-flash)). All the numbers above 
 - **The trap.** Writing any table makes the driver turn AVFS off (`pp_dpm_set_pp_table` calls
   `avfs_control(hwmgr, false)`). Without AVFS each clock runs at a higher voltage, so less fits under the cap: at
   110 W, batched decode fell 20.5 % and prefill 25.7 %. Writing `pp_features` with bit `0x400` set turns AVFS back
-  on at runtime. `pptable.sh` does that after every write.
+  on at runtime. `pptable.sh` does that after every cap write.
 - The table lives in sysfs and is gone after a reboot. [`mi25-power.service`](qwen4-35b-a3b/mi25-power.service)
   runs `pptable.sh 300` with `CAP_W=180` at every boot.
 
@@ -157,10 +161,15 @@ UPP=$(command -v upp) CAP_W=180 ./pptable.sh 300   # table at 300 W, AVFS back o
 cat /sys/class/drm/card*/device/hwmon/hwmon*/power1_cap   # 180000000
 ```
 
-`pptable.sh` finds the card by PCI id 1002:6860. It refuses to write unless the live table is the stock table of our
-vBIOS (by sha256) or one it wrote itself; a card with another vBIOS needs its own stock hash (`STOCK=`). On its first
-run it saves the live stock table beside itself. Undo: reboot (the stock table comes back with AVFS on), or
-`./pptable.sh stock` (stock table, but AVFS stays off until a reboot). To try another cap without a reboot, write
+`pptable.sh` finds the card by PCI id 1002:6860. Before any write, the cap or the undo, it checks that the live table is
+the stock table of our vBIOS (by sha256) or one it wrote itself (the stock table with only the three power limits
+changed), and that its saved stock copy hashes to the stock hash; otherwise it refuses and writes nothing. A card with
+another vBIOS needs its own stock hash (`STOCK=`). On its first run on a stock table it saves that table beside itself.
+Undo: reboot, which brings back the stock table with AVFS on. `./pptable.sh stock` writes the stock table back without
+a reboot, but writing any table turns AVFS off, and this undo does not turn it back on: the card then runs slower than
+stock until the next reboot. This public copy of the script differs from the one we measured with in the `upp`
+default, `STOCK=`, the first-run save and the checks before the undo; we tested those changes against a fake sysfs
+(every refused case wrote nothing), not on the card. To try another cap without a reboot, write
 `W * 1000000` to `power1_cap` (up to 300).
 
 ## Cooling: the blower

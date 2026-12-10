@@ -1,6 +1,6 @@
 # qwen4-mi25.service (systemd user unit; paths are examples): Qwen4-35B-A3B GSQ-RCO IQ2_S with every layer and expert on the MI25
 # (RADV Vulkan, upstream llama.cpp 3a4d304 built at ~/apps/llama-vk-3a4d304), the n-gram table (per_layer_token_embd,
-# 39 GiB) read lazily from host RAM. 4 slots x 49,152 tokens (-c 196608 --parallel 4), f16 KV. OpenAI API on :8211, model id qwen4-mi25.
+# 39 GiB) read lazily from host RAM. 4 slots x 49,152 tokens (-c 196608 --parallel 4), f16 KV. OpenAI API on 127.0.0.1:8211, model id qwen4-mi25.
 # Measured in homelab-atlas mi25/qwen4-35b-a3b.md. Stop: systemctl --user stop qwen4-mi25.
 [Unit]
 Description=Qwen4-35B-A3B IQ2_S on an MI25 (Vulkan, :8211)
@@ -10,9 +10,12 @@ Description=Qwen4-35B-A3B IQ2_S on an MI25 (Vulkan, :8211)
 # inside app.slice. Measured not to matter at our load (mi25/qwen4-35b-a3b.md); optional.
 Slice=q4serve.slice
 Environment=GGML_VK_VISIBLE_DEVICES=0
+# Loopback only by default: chat and /metrics have no key. To serve other machines, opt in on purpose: --host 0.0.0.0 (or one
+# LAN address) together with --api-key-file /path/to/keyfile, and firewall the port. (We measured with --host 0.0.0.0 on a
+# private LAN; the bind address does not change the numbers.)
 # warm the page cache of both shards (the table is read row by row on demand; cold rows on the HDD stall decode)
 ExecStartPre=/bin/sh -c 'cat /mnt/models/q4-mi25/Qwen4-35B-A3B-GSQ-RCO-IQ2_S-0000*-of-00002.gguf > /dev/null'
-ExecStart=%h/apps/llama-vk-3a4d304/llama-server -m /mnt/models/q4-mi25/Qwen4-35B-A3B-GSQ-RCO-IQ2_S-00001-of-00002.gguf -dev Vulkan0 -ngl 99 -fa on -c 196608 --parallel 4 -b 2048 -ub 512 -t 4 --jinja --metrics --host 0.0.0.0 --port 8211 -a qwen4-mi25 --no-webui
+ExecStart=%h/apps/llama-vk-3a4d304/llama-server -m /mnt/models/q4-mi25/Qwen4-35B-A3B-GSQ-RCO-IQ2_S-00001-of-00002.gguf -dev Vulkan0 -ngl 99 -fa on -c 196608 --parallel 4 -b 2048 -ub 512 -t 4 --jinja --metrics --host 127.0.0.1 --port 8211 -a qwen4-mi25 --no-webui
 Nice=-5
 Restart=on-failure
 RestartSec=30
