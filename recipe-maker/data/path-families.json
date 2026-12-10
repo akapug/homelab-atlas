@@ -2544,14 +2544,14 @@
                 "q4-35b-assistant-ninfer-rtx6000-1209"
               ],
               "short": "droopy's RTX 6000, Qwen4 on NInfer-all b38f0019 + our router-steer patch: deny the top-N planning-associated (layer, expert) pairs (Routes of Reasoning, risk difference from a 300-turn pool route dump) to cut agent-turn thinking, against a same-shaped random mask and the template's reasoning_effort low",
-              "best": "MEASURED 12-10 (replay, greedy, width 2): planning masks RAISE reasoning: P-240 1.31x / 1.57x, P-480 5.40x (one 6,144-token runaway) / 2.49x of base on 30 random / 23 hi-think held-out turns; RAND-480 0.63x / 0.66x; reasoning_effort low 0.28x / 0.52x reasoning, 0.81x / 0.73x completion tokens, 0 invalid calls in every arm; F0 passed (empty mask = release text 6 of 6)",
+              "best": "CONFIG-SUSPECT (three unaudited suspects: regex behaviour labels where the paper used a judge model, greedy turns that barely think, a weak signal). MEASURED 12-10 (replay, greedy, width 2): planning masks RAISE reasoning: P-240 1.31x / 1.57x, P-480 5.40x (one 6,144-token runaway) / 2.49x of base on 30 random / 23 hi-think held-out turns; RAND-480 0.63x / 0.66x; reasoning_effort low 0.28x / 0.52x reasoning, 0.81x / 0.73x completion tokens, 0 invalid calls in every arm; F0 passed (empty mask = release text 6 of 6)",
               "limit": "single turns, not closed-loop lanes (stage 2 gated off by F1 + F2); lexical behaviour labels (the paper used an LLM judge); risk differences small (max 0.049, split-half overlap 0.45 at 480); IQ3_S quant",
-              "state": "dead",
+              "state": "caveat",
               "untried": [
-                "LLM-judged behaviour labels before picking pairs",
+                "the settling control: experts labelled by a judge model, measured at the pool's real sampling temperature instead of greedy",
                 "activating (not denying) experts negatively associated with planning"
               ],
-              "next": "a closed-loop pool A/B of reasoning_effort low on Qwen4 (pass rate, turns, time per passing task); the route dump stays as instrumentation",
+              "next": "the settling control (judge-model labels, pool sampling temperature); no card time until it is built. reasoning_effort low's closed-loop A/B rides the qwen4svc thinking-budget test",
               "date": "2026-12-10",
               "box": "droopy",
               "src": "b70-rig/bench/results/q4-router-steer-1210/README.md",
