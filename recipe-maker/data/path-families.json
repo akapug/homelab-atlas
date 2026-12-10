@@ -2141,6 +2141,28 @@
               "variant": "qwen4-35b-ud-iq4xs"
             },
             {
+              "id": "q4-35b-assistant-ninfer-rtx6000-1209",
+              "parents": [
+                "q4-35b-assistant-strata-rtx6000-1204"
+              ],
+              "short": "droopy's Quadro RTX 6000 as the household assistant's server on NInfer-all 2026-12-09.1 (prebuilt sm_75) with the GSQ-RCO IQ3_S NInfer-v3 artifact (every expert on the card), 2 x 64K int8, MTP 2, the picture reader streamed from pinned host memory; window against the live Strata trial, then the frozen-rule switch and a 35 min live trial",
+              "best": "MEASURED 12-09 22:50Z window: decode 165.8 / 145.4 tok/s code / prose vs Strata 136.4 / 128.3, 2 streams 195.9 vs 134.7, 4K prompt 1,745 vs 958 tok/s, tool answer 2.6 vs 4.0 s, photos PASS (Strata 400); UD-IQ4_XS 2 x 32K + photos OOM. Switched 12-10 00:11Z: Open WebUI weather tool loop + photo PASS through the real interface, 35 live rows 0 bad",
+              "limit": "one window and one 35 min live trial at evening household load; the switch changes the quant too (IQ3_S vs UD-IQ4_XS); a start pins ~40 GB of host memory (unit capped at CPUQuota 800 %)",
+              "state": "kept",
+              "untried": [
+                "ECC off on the RTX 6000 (+1.4 GiB, ~12 % bandwidth per NInfer's own warning; needs nvidia-smi -e 0 and a reboot)",
+                "--lookup-ngram with MTP on the household shapes",
+                "3 slots x 32K"
+              ],
+              "next": "watch the live service a day; ECC-off is the next lever (owner call: a reboot of droopy)",
+              "date": "2026-12-10",
+              "box": "droopy",
+              "src": "b70-rig/bench/results/ninfer-win-1209/README.md",
+              "variant": "qwen4-35b-gsqrco-iq3s",
+              "recipe": "Recipe Maker ledger rows droopy-qwen4-35b-a3b-gsqrco-iq3s-rtx6000-ninferall-b38f-mtp2-2x64k-vision-1209 vs droopy-qwen4-35b-a3b-udiq4xs-rtx6000-strata-v0227-assistant-trial-ctl-1209; frozen PREDICTION.json b_frozen_rule met",
+              "cite": "runs/runs.jsonl#droopy-qwen4-35b-a3b-gsqrco-iq3s-rtx6000-ninferall-b38f-mtp2-2x64k-vision-1209, runs/runs.jsonl#droopy-qwen4-35b-a3b-udiq4xs-rtx6000-strata-v0227-assistant-trial-ctl-1209"
+            },
+            {
               "id": "q4-35b-pool-fair-b70-1204",
               "parents": [
                 "q4-35b-vllm-b70-alias-1204"
@@ -2352,6 +2374,28 @@
               "recipe": "hand row snoopy-qwen4-35b-a3b-gsqrco-iq3s-3090ti-strata0177-lanes-6x64k-allres-1209 (MEASURED.json); Strata 0.1.77, 6 x 65,536, int8 KV",
               "src": "b70-rig/bench/results/q4-6x64k-lowbit-1209/README.md",
               "variant": "qwen4-35b-gsqrco-iq3s"
+            },
+            {
+              "id": "q4-35b-ninfer-batched-6x64k-3090ti-1210",
+              "parents": [
+                "q4-35b-6x64k-iq3s-allres-3090ti-1209"
+              ],
+              "short": "one RTX 3090 Ti at qwen4svc's 6 x 64K with every GSQ-RCO IQ3_S expert on the card: NInfer-all b38f0019 with our patch 0001 (CUDA graphs for plain decode steps of several sequences, eager upstream) and --host-kv-mib 24576, against qwen4svc in three ABBA windows on replay, conc and 6 closed-loop real pi-session lanes",
+              "best": "MEASURED 12-10: patch 0001 +10.5 % replay / +8.5-10.4 % conc on the same build, greedy text identical; host images 24 GiB lift the lanes' cache hit 0.91 -> 0.98: 10,457-11,109 turns/hr vs qwen4svc 4,217-4,663 (2.4-2.5x), turn p50 1.76 vs 4.0 s; replay rounds 2-5 296.7 vs 248-265 (1.16x); frozen replay clause (cached mean rounds 1-5) 0.98x because round 1 misses the 54,913-token prompt on NInfer: not met, no trial",
+              "limit": "lanes 105 s a window, 3 windows; quality not measured (LCB-20 owed); qwen4svc control at 04:24Z/04:53Z ran someone's 131K q4_0 config; MTP verify steps stay eager (patch covers plain decode)",
+              "state": "caveat",
+              "untried": [
+                "the round-1 cache miss: --device-snapshot-slots / KV capacity headroom above 6 x 65,536 so a finished sequence keeps its end snapshot",
+                "graphs for MTP verify steps of several sequences",
+                "LCB-20 spot vs qwen4svc, then a real-traffic trial behind a NInfer path in qwen4svc's serve.sh"
+              ],
+              "next": "coordinator decision: amend the replay clause to rounds 2-5 (cold round excluded) and run LCB-20 + the trial, or fix the round-1 miss first",
+              "date": "2026-12-10",
+              "box": "snoopy",
+              "src": "b70-rig/bench/results/ninfer-win-1209/README.md",
+              "variant": "qwen4-35b-gsqrco-iq3s",
+              "recipe": "Recipe Maker ledger rows snoopy-qwen4-35b-a3b-gsqrco-iq3s-3090ti-ninferall-b38f-p0001-mtp2-lookup8-hostkv24g-6x64k-1210 vs snoopy-qwen4-35b-a3b-gsqrco-iq3s-3090ti-qwen4svc-ctl-ninferwin-w0511-1210; frozen PREDICTION.json scored (rule a not met)",
+              "cite": "runs/runs.jsonl#snoopy-qwen4-35b-a3b-gsqrco-iq3s-3090ti-ninferall-b38f-p0001-mtp2-lookup8-hostkv24g-6x64k-1210"
             },
             {
               "id": "q4-35b-ple-nvme-3090ti-1209",
