@@ -2423,20 +2423,39 @@
               ],
               "short": "one RTX 3090 Ti, Qwen4 long context: our fork patch makes --kv-grow take free VRAM above --vram-reserve-mib before expert-cache slots (0002-kv-grow-vram-first on alesha ead3842d1a + 0001; STRATA_KV_GROW_VRAM_FIRST=0 = the old order), and the 6-agent lane shapes 6x64K int8 / 6x128K q4_0 / 6x128K int8 / 3x128K",
               "best": "MEASURED 12-10 02:48-03:00Z: VRAM-first kv-grow at 1 x 262K q4_0 keeps all 10,240 IQ3_S experts and decodes 183.0 / 174.1 / 165.1 tok/s at 128K / 200K / 252K (1.021x static 161.7 at 252K, peak 17.9 vs 19.1 GB), short 209.9 = static; the same binary in the old order gives 1,049 slots up and decodes 131.1 at 252K (0.811x); UD-IQ4_XS 262K int8 kv-grow still keeps 10,240 slots (short 212.7); 6 x 128K q4_0 --batch 6 serves at 413.0 / 410.2 conc vs 6 x 64K int8 412.2 / 428.8 (0.963x of the max round, 9,889 slots, needle recalled at 128K, 173.7 decode)",
-              "limit": "one request per depth (200K/252K reuse the 128K prefix); 6 x 128K q4_0 measured on synthetic conc + one 128K needle only (no replay, no LCB); the patch is a fork default, not upstream",
+              "limit": "one request per depth (200K/252K reuse the 128K prefix); 6 x 128K q4_0 measured on synthetic conc + one 128K needle only (no replay, no LCB); upstream as draft PR Niko1221/Strata#9156 (opt-in STRATA_KV_GROW_VRAM_FIRST=1 + a pool_grow partial-map fix), not merged",
               "state": "kept",
               "untried": [
-                "6 x 128K q4_0 on qwen4svc: real-conversation replay ABBA + LCB-20 spot before a switch",
-                "upstream issue/PR with these numbers (drafted in the lane; posting is the owner's)",
                 "kv-grow for --batch slots (upstream #8326 / #8908 shared pool; ordering VRAM first matches ours)"
               ],
-              "next": "replay ABBA of 6 x 128K q4_0 vs 6 x 64K int8 on the live fork; then qwen4svc doubles context per agent if >= 0.95x",
+              "next": "kv-grow for --batch slots (upstream #8326 / #8908) so 6 lanes can each reach 262K while short lanes hold little; the 6 x 128K q4_0 replay ABBA is done (q4-35b-6x128k-q4kv-live-3090ti-1210)",
               "date": "2026-12-10",
               "box": "snoopy",
               "src": "b70-rig/bench/results/q4-kvgrow-vram-1210/README.md",
               "variant": "qwen4-35b-gsqrco-iq3s",
               "recipe": "Recipe Maker rows snoopy-qwen4-35b-a3b-gsqrco-iq3s-3090ti-strata-fork-kvg-1x262k-q4kv-{kvgrow-vramfirst,kvgrow-cachefirst,static}-1210, snoopy-qwen4-35b-a3b-udiq4xs-3090ti-strata-fork-kvg-1x262k-int8kv-kvgrow-1210, snoopy-qwen4-35b-a3b-gsqrco-iq3s-3090ti-strata-fork-blk-lanes-{6x64k-ctl,6x128k-q4kv,6x128k-int8,3x128k}-1210; frozen PREDICTION.json",
               "cite": "runs/runs.jsonl#snoopy-qwen4-35b-a3b-gsqrco-iq3s-3090ti-strata-fork-kvg-1x262k-q4kv-kvgrow-vramfirst-1210"
+            },
+            {
+              "id": "q4-35b-6x128k-q4kv-live-3090ti-1210",
+              "parents": [
+                "q4-35b-kvgrow-vramfirst-3090ti-1210"
+              ],
+              "short": "qwen4svc's lane shape on one RTX 3090 Ti: 6 x 128K q4_0 K/V instead of 6 x 64K int8 (same fork 18e64e5, GSQ-RCO IQ3_S, --batch 6), by real-session replay ABBA + LCB-20 before a live switch",
+              "best": "MEASURED 12-10 03:48-04:05Z: real-session replay (6 q4-lane conversations x 12 rounds, cached rounds) 265.0 / 258.3 tok/s vs 6 x 64K int8 229.3 / 255.3 = 1.156x / 1.012x (mean 1.084x); LCB-20 twice per config 36 vs 30 of 40, 0 cut; 0 failed requests; the 91,507-token session that 6 x 64K refuses ran 6 x 2 rounds (198.4 tok/s cached); 9,889 of 10,240 experts on the card. Frozen rule met: qwen4svc switched 04:06:57Z (health 200, one real request, 6-agent smoke 349.5 tok/s cold round)",
+              "limit": "one window, one ABBA (ctl drifted 229.3 -> 255.3 between its starts, so the pair mean is the number); single LCB samples at T 1.0; why q4_0 beats int8 on real contexts (halved K/V read vs 351 experts on the CPU) is INFERRED, not isolated; q4_0 K/V is less precise on long documents per Strata docs (perplexity +8-12 %), LCB-20 did not show it",
+              "state": "kept",
+              "untried": [
+                "the same ABBA at 6 x 160K / 6 x 192K q4_0 (VRAM 1.7 GB free at 128K)",
+                "k8v4 K/V at 6 x 128K (keys 8-bit, values 4-bit)"
+              ],
+              "next": "watch qwen4svc pool quality over a day on 6 x 128K q4_0; rollback is one script (q4-6x128k-abba-1210/rollback.sh)",
+              "date": "2026-12-10",
+              "box": "snoopy",
+              "src": "b70-rig/bench/results/q4-6x128k-abba-1210/README.md",
+              "variant": "qwen4-35b-gsqrco-iq3s",
+              "recipe": "Recipe Maker rows snoopy-qwen4-35b-a3b-gsqrco-iq3s-3090ti-strata-fork-blk-lanes-{6x64k-int8-replay-ctl,6x128k-q4kv-replay}-1210; frozen PREDICTION.json",
+              "cite": "runs/runs.jsonl#snoopy-qwen4-35b-a3b-gsqrco-iq3s-3090ti-strata-fork-blk-lanes-6x128k-q4kv-replay-1210"
             },
             {
               "id": "q4-35b-dflash2-077-seppia064-3090ti-1210",
