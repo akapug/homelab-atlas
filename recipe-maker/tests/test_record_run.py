@@ -161,6 +161,38 @@ class Validate(unittest.TestCase):
         r['measured']['resident_gib_by_node'] = {'N0': 69.9}
         self.assertTrue(any('resident_gib_by_node' in b for b in R.validate(r)))
 
+    def test_append_refuses_the_shared_checkout_and_takes_a_lane_worktree(self):
+        git = lambda *a: subprocess.run(['git', '-c', 'user.name=t', '-c', 'user.email=t@t', *a], check=True, capture_output=True)
+        with tempfile.TemporaryDirectory() as d:
+            main, lane = os.path.join(d, 'fit-viz'), os.path.join(d, 'fit-viz-wt-x')
+            os.makedirs(os.path.join(main, 'runs'))
+            git('init', '-q', '-b', 'master', main)
+            open(os.path.join(main, 'runs', 'runs.jsonl'), 'w').close()
+            git('-C', main, 'add', '-A')
+            git('-C', main, 'commit', '-qm', 'base')
+            git('-C', main, 'worktree', 'add', '-q', '-b', 'lane/x', lane, 'master')
+            planted = os.path.join(main, 'runs', 'runs.jsonl')
+            env = os.environ.pop(R.SHARED_OK_ENV, None)
+            lone = os.path.join(d, 'lone')
+            os.makedirs(os.path.join(lone, 'runs'))
+            git('init', '-q', '-b', 'master', lone)
+            self.assertIsNone(R.shared_checkout(os.path.join(lone, 'runs', 'runs.jsonl')))   # no lanes: a private clone
+            self.assertIsNotNone(R.shared_checkout(planted))   # lane/x hangs off it: the shared checkout
+            try:
+                with self.assertRaises(ValueError) as e:
+                    R.append(good_row(), planted)
+                self.assertIn('main worktree', str(e.exception))
+                self.assertEqual(os.path.getsize(planted), 0)
+                R.append(good_row(), os.path.join(lane, 'runs', 'runs.jsonl'))
+                self.assertEqual(len(R.load(os.path.join(lane, 'runs', 'runs.jsonl'))), 1)
+                os.environ[R.SHARED_OK_ENV] = '1'
+                R.append(good_row(), planted)
+                self.assertEqual(len(R.load(planted)), 1)
+            finally:
+                os.environ.pop(R.SHARED_OK_ENV, None)
+                if env is not None:
+                    os.environ[R.SHARED_OK_ENV] = env
+
     def test_append_refuses_duplicates_and_invalid(self):
         with tempfile.TemporaryDirectory() as d:
             p = os.path.join(d, 'runs.jsonl')

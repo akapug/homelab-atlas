@@ -193,7 +193,38 @@ def load(path=RUNS):
     return LEDGER.rows(path)
 
 
+SHARED_OK_ENV = 'FITVIZ_RECORD_IN_MAIN_WORKTREE'
+
+
+def shared_checkout(path):
+    """The main worktree of the git repo that holds `path` when linked (lane) worktrees hang off it, or None. Rows written there sit uncommitted in the checkout every
+    helper lands through, and shard numbers sealed there collide with every lane's (12-10: eight xe-serve rows and runs.0419-0426
+    left in lab notes blocked other lands). A linked worktree (a lane, homelab-land's own) or a path outside git
+    is not the shared checkout."""
+    d = os.path.dirname(os.path.abspath(path))
+    while d and not os.path.isdir(d):
+        d = os.path.dirname(d)
+    try:
+        out = subprocess.run(['git', '-C', d, 'rev-parse', '--path-format=absolute', '--git-dir', '--git-common-dir', '--show-toplevel'],
+                             capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if out.returncode != 0:
+        return None
+    git_dir, common, top = (out.stdout.splitlines() + ['', '', ''])[:3]
+    if not git_dir or os.path.realpath(git_dir) != os.path.realpath(common):
+        return None
+    # Only a main worktree that lanes hang off is the shared checkout; a lone clone (a test's temp repo, a private copy) is not.
+    wt = subprocess.run(['git', '-C', top, 'worktree', 'list', '--porcelain'], capture_output=True, text=True, timeout=10)
+    return top if wt.returncode == 0 and wt.stdout.count('\nworktree ') + wt.stdout.startswith('worktree ') > 1 else None
+
+
 def append(row, path=RUNS):
+    top = shared_checkout(path)
+    if top and os.environ.get(SHARED_OK_ENV) != '1':
+        raise ValueError('refusing to write %s: it is in the main worktree %s, the checkout every lane lands through. Record from '
+                         'your lane worktree (git worktree add ../fit-viz-wt-<lane> -b lane/<lane> master, then run that tree\'s '
+                         'tools/record_run.py), or set %s=1 in a private single-user clone.' % (path, top, SHARED_OK_ENV))
     bad = validate(row)
     if bad:
         raise ValueError('invalid run row %s:\n  ' % row.get('id') + '\n  '.join(bad))

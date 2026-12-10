@@ -658,6 +658,11 @@ engines = {
                'types': [], 'models': ['qwen4_35b'], 'no_solver': True,
                'unmodelled_why': 'NInfer-all has no planner rate model (snoopy 3090 Ti c1 rows only, homelab q4-3090ti-max-1209); ledger-only',
                'overlap': n(0.0, 'UNKNOWN', 'UNKNOWN: no rate model; ninfer is ledger-only')},
+    # xe-serve (SergiioB/xe-serve, C++ Level Zero engine for Arc B-series; the build is the recipe's engine_build): ledger-only
+    'xe-serve': {'name': 'xe-serve (Arc B-series Level Zero engine: XeBit quants, unified paged KV, host prefix cache; check-only, no rate model)',
+                 'types': [], 'models': ['qwen4_35b'], 'no_solver': True,
+                 'unmodelled_why': 'xe-serve has no planner rate model (odie B70 24-lane rows only, homelab b70-q4-batch-1209); ledger-only',
+                 'overlap': n(0.0, 'UNKNOWN', 'UNKNOWN: no rate model; xe-serve is ledger-only')},
     'strata': {'name': 'Strata (Niko1221/Strata @477ac13c; Qwen3.8-Flash-Next engine: expert cache in VRAM, experts in RAM, PLE table read from NVMe)',
                'types': ['q8_0', 'q6_K', 'q5_K', 'q4_K', 'iq4_nl', 'q2_0', 'gsq_iq3s', 'gsq_iq3xxs', 'gsq41_iq1m', 'gsq41_iq2xxs', 'gsq41_iq2xs'],
                'types_src': 'gsq_iq3xxs SEEN 2026-10-19: XeStrata xe0.1.45-1 served the GSQ-RCO IQ3_XXS file on odie B70 #1 (pack built by its '
@@ -941,9 +946,9 @@ boxes = {
         'name': 'odie (TRX40)', 'atlas': 'C', 'role': 'build primary + central storage + resident model service',
         'cpu': {'desc': 'Threadripper 3960X (24 cores, Zen 2, AVX2)', 'threads': n(44, M, PROBE + ' user.slice cpuset 0-21,24-45'), 'phys': n(24, R, D01),
                 'used': n(24, E, 'ESTIMATE'), 'smt_mult': n(1.0, E, 'unmeasured'), 'f_default': n(0.8, E, 'ESTIMATE: the kernel-efficiency table itself was measured on odie (4 threads)'), 'f_fixed': True},
-        'gpus': [{'id': 'b70_1', 'name': 'Arc Pro B70 #1 (4c:00.0, PCIe 4 x16)', 'vram_gib': n(29.8, R, D01 + ' 32 GB per card'), 'bw': n(608, R, D01 + ' 608 GB/s'), 'engines': ['sycl', 'strata', 'vllm'],
+        'gpus': [{'id': 'b70_1', 'name': 'Arc Pro B70 #1 (4c:00.0, PCIe 4 x16)', 'vram_gib': n(29.8, R, D01 + ' 32 GB per card'), 'bw': n(608, R, D01 + ' 608 GB/s'), 'engines': ['sycl', 'strata', 'vllm', 'xe-serve'],
                   'other': [{'what': 'qwen27 experiment card (not loaded now: 226 MiB used)', 'gib': n(0.0, M, PROBE + ' xpu-smi')}]},
-                 {'id': 'b70_2', 'name': 'Arc Pro B70 #2 (23:00.0, PCIe 4 x16)', 'vram_gib': n(29.8, R, D01), 'bw': n(608, R, D01), 'engines': ['sycl', 'strata', 'vllm'],
+                 {'id': 'b70_2', 'name': 'Arc Pro B70 #2 (23:00.0, PCIe 4 x16)', 'vram_gib': n(29.8, R, D01), 'bw': n(608, R, D01), 'engines': ['sycl', 'strata', 'vllm', 'xe-serve'],
                   'other': [{'what': 'resident always-on model service (keep)', 'household': True, 'gib': n(26984 / 1024, M, PROBE + ' xpu-smi 26,984 MiB'),
                              'test_card': True, 'service': 'qwenlocal (Ornith-1.5-35B-A3B GPTQ, vLLM XPU, :8081; homelab lab notes B70 #2 row)'}]}],
         'dram': {'total_gib': n(121, M, PROBE + ' free -g'), 'usable_gib': n(90, E, 'ESTIMATE: odie is the build primary and hosts the resident model service'),
