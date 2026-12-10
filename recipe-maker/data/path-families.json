@@ -2628,9 +2628,39 @@
                 "version": "85a51187",
                 "state": "measured",
                 "match": {
-                  "quant": "^(unsloth )?(Qwen4-35B-A3B-GGUF \\w+ )?UD-IQ4_XS"
+                  "quant": "^(unsloth )?(Qwen4-35B-A3B-GGUF (\\w+ )?)?UD-IQ4_XS"
                 },
                 "note": "qwen4svc weights until 12-09 07:07Z"
+              },
+              {
+                "id": "q4-lms-q4km",
+                "kind": "quant",
+                "name": "lmstudio-community Q4_K_M GGUF (always-read tensors at 4-6 bits)",
+                "parents": [
+                  "q4-base"
+                ],
+                "refs": [],
+                "state": "measured",
+                "match": {
+                  "quant": "lmstudio-community.{0,40}Q4_K_M"
+                },
+                "src": "lab notes",
+                "note": "CPU-only 25.4 tok/s tg128 on lassie socket 1, 1.24-1.39x the bartowski file"
+              },
+              {
+                "id": "q4-bart-q4km",
+                "kind": "quant",
+                "name": "bartowski Q4_K_M GGUF (always-read tensors at 8 bits)",
+                "parents": [
+                  "q4-base"
+                ],
+                "refs": [],
+                "state": "measured",
+                "match": {
+                  "quant": "bartowski.{0,40}Q4_K_M"
+                },
+                "src": "lab notes",
+                "note": "CPU-only 18.2 tok/s tg128 on lassie socket 1"
               },
               {
                 "id": "q4-gsqrco-iq3s",

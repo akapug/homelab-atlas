@@ -1072,7 +1072,22 @@ boxes['odie']['disks'] = [
     {'mount': '/', 'kind': 'nvme', 'src': DM + ' (WD SN750)'}, {'mount': '/models', 'kind': 'nvme', 'src': DM + ' (WD SN850X 2 TB)'},
     {'mount': '/mnt/bulk', 'kind': 'hdd', 'src': DM + ': 2 x 8 TB SMR btrfs RAID1'}]
 boxes['lassie']['disks'] = [{'mount': '/', 'kind': 'sata-ssd', 'src': PROBE + ' (SATA SSD, no NVMe)'}]
-for bk, kind in (('droopy', 'nvme'), ('snoopy', 'nvme'), ('odie', 'nvme'), ('lassie', 'sata-ssd')):
+# z840 (homelab qwen4-cpu-lane-1210, 2026-12-10): the Junk GPU Lab video's CPU family (E5 v4) for the CPU-only Qwen4 rows; agent host + fab node
+z840 = 'probe z840 2026-12-10T22:20Z (data/boxes/z840.json)'
+boxes['z840'] = {
+    'name': 'z840 (2x E5-2687W v4)', 'atlas': 'E', 'role': 'agent host + fab node',
+    'cpu': {'desc': '2x Xeon E5-2687W v4 (24 cores, Broadwell, AVX2, 2 NUMA nodes)', 'threads': n(48, M, z840 + ' online CPUs'), 'phys': n(24, M, z840),
+            'used': n(12, E, 'ESTIMATE: one socket (qwen4-cpu-lane-1210 booked 12 cores)'), 'smt_mult': n(1.0, E, 'unmeasured'), 'f_default': n(0.2, E, 'prior before fit')},
+    'gpus': [],
+    'dram': {'total_gib': n(53.9, M, z840 + ' MemTotal of nodes 0-1'), 'usable_gib': n(40, E, 'ESTIMATE: agent host + fab jobs'),
+             'bw': n(76.8, P, 'PEAK, not measured: socket 0 4 x DDR4-2400 (dmidecode: CPU0 4 DIMMs, CPU1 3 DIMMs, 2400 MT/s configured)'),
+             'nodes': [{'name': 'node 0', 'gib': 30.29}, {'name': 'node 1', 'gib': 23.61}]},
+    'pmem': None,
+    'nvme': {'gib': n(618, M, 'df / 2026-12-10 (SATA SSD sda 954 GB, 618 GB free)'), 'bw': n(0.5, E, 'ESTIMATE SATA')},
+    'host_default': {}, 'threads_note': 'fab node and agent host: book cores before a CPU run',
+}
+boxes['z840']['disks'] = [{'mount': '/', 'kind': 'sata-ssd', 'src': 'lsblk 2026-12-10: sda 954 GB ROTA 0, no NVMe'}]
+for bk, kind in (('droopy', 'nvme'), ('snoopy', 'nvme'), ('odie', 'nvme'), ('lassie', 'sata-ssd'), ('z840', 'sata-ssd')):
     boxes[bk]['nvme']['kind'] = kind
 
 # ---------------- intake overlays: data/boxes/*.json (probe/probe_box.py), data/models/*.json (probe/model_intake.py) ----------------
