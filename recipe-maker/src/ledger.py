@@ -12,9 +12,12 @@ git line; a commit of the open file alone would drop the rows the pack moved out
   python3 src/ledger.py pack [LEDGER] [--max-bytes N] [--keep-days D] [--all]           seal rows (see pack())
   python3 src/ledger.py count [LEDGER]                                         rows per file
 """
+import contextlib
 import datetime
+import fcntl
 import glob
 import gzip
+import hashlib
 import itertools
 import json
 import os
@@ -22,6 +25,7 @@ import re
 import shlex
 import subprocess
 import sys
+import tempfile
 
 GIT_FILE_LIMIT = 1 << 20          # no tracked file is larger than this (1 MiB)
 MAX_OPEN_BYTES = 512 << 10        # pack seals rows once the open file passes this
@@ -128,6 +132,85 @@ def when(row):
     return d + datetime.timedelta(hours=int(m.group(2) or 0), minutes=int(m.group(3) or 0), seconds=int(m.group(4) or 0))
 
 
+# 12-10: two writers sealed the same segment number. In one checkout, two appends at once both read len(segments)+1; across
+# lanes, every worktree off one master counted the same segments, so two lanes each sealed runs.0419.. with different rows
+# and the second land conflicted (add/add). Now every pack runs under one lock in the repo's common git dir (shared by the
+# main checkout and every lane worktree on this host), takes the next number above both the segments it can see and the
+# highest number any worktree has sealed (a registry beside the lock), and never overwrites a segment file.
+_LOCK_DEPTH = {}
+
+
+def _common_dir(path):
+    p = git(path, 'rev-parse', '--path-format=absolute', '--git-common-dir')
+    return p.stdout.strip() if p is not None and not p.returncode and p.stdout.strip() else None
+
+
+def _registry(path):
+    """(registry file, this ledger's key) when path sits in a git work tree, else (None, None)"""
+    common = _common_dir(path)
+    top = git(path, 'rev-parse', '--show-toplevel')
+    if not common or top is None or top.returncode:
+        return None, None
+    key = os.path.relpath(os.path.realpath(os.path.abspath(base(path))), os.path.realpath(top.stdout.strip()))
+    return os.path.join(common, 'fitviz-ledger-shards.json'), key
+
+
+@contextlib.contextmanager
+def lock(path):
+    """exclusive lock for every write to the ledger at path, shared by all worktrees of its repo; re-entrant in a process"""
+    common = _common_dir(path)
+    if common:
+        lp = os.path.join(common, 'fitviz-ledger.lock')
+    else:   # outside git: a lock beside no data file (the ledger's directory stays exactly the rows written)
+        tag = hashlib.sha1(os.path.realpath(os.path.dirname(os.path.abspath(path))).encode()).hexdigest()[:16]
+        lp = os.path.join(tempfile.gettempdir(), 'fitviz-ledger-%s.lock' % tag)
+    if _LOCK_DEPTH.get(lp):
+        _LOCK_DEPTH[lp] += 1
+        try:
+            yield
+        finally:
+            _LOCK_DEPTH[lp] -= 1
+        return
+    with open(lp, 'a') as h:
+        fcntl.flock(h, fcntl.LOCK_EX)
+        _LOCK_DEPTH[lp] = 1
+        try:
+            yield
+        finally:
+            _LOCK_DEPTH[lp] = 0
+            fcntl.flock(h, fcntl.LOCK_UN)
+
+
+def _number(seg):
+    m = re.search(r'\.(\d{%d})\.jsonl(?:\.gz)?$' % SEGMENT_DIGITS, seg)
+    return int(m.group(1)) if m else 0
+
+
+def next_number(path):
+    """the next segment number: one above the highest seen here or sealed by any worktree of this repo (call under lock())"""
+    n = max([_number(s) for s in segments(path)] or [0])
+    reg, key = _registry(path)
+    if reg and os.path.exists(reg):
+        with open(reg, encoding='utf-8') as h:
+            n = max(n, int((json.load(h) or {}).get(key, 0)))
+    return n + 1
+
+
+def _reserve(path, number):
+    reg, key = _registry(path)
+    if not reg:
+        return
+    data = {}
+    if os.path.exists(reg):
+        with open(reg, encoding='utf-8') as h:
+            data = json.load(h) or {}
+    data[key] = max(int(data.get(key, 0)), number)
+    tmp = reg + '.tmp'
+    with open(tmp, 'w', encoding='utf-8') as h:
+        json.dump(data, h, sort_keys=True)
+    os.replace(tmp, reg)
+
+
 def chunks(lines, cap):
     """consecutive groups of lines, each at most cap bytes (a single longer line is a group of its own)"""
     out, n = [[]], 0
@@ -203,6 +286,11 @@ def pack(path, max_bytes=None, keep_days=None, everything=False, now=None, limit
     young ones too, so the open file always fits in git. Sealed rows go into plain-text segments of at most MAX_OPEN_BYTES each, as many as the rows need.
     With track_git, every new segment is marked tracked (track()) before the open file shrinks. Returns
     (rows sealed, the last segment written or None)."""
+    with lock(path):
+        return _pack(path, max_bytes, keep_days, everything, now, limit, track_git)
+
+
+def _pack(path, max_bytes, keep_days, everything, now, limit, track_git):
     max_bytes = MAX_OPEN_BYTES if max_bytes is None else max_bytes
     keep_days = KEEP_DAYS if keep_days is None else keep_days
     limit = GIT_FILE_LIMIT if limit is None else limit
@@ -222,13 +310,14 @@ def pack(path, max_bytes=None, keep_days=None, everything=False, now=None, limit
     for body in bodies:
         if len(body) > GIT_FILE_LIMIT:
             raise SystemExit('ledger pack: a row of %d bytes is over %d' % (len(body), GIT_FILE_LIMIT))
-    first = len(segments(path)) + 1
+    first = next_number(path)
     written = []
     for i, body in enumerate(bodies):
         seg = '%s.%0*d.jsonl' % (base(path), SEGMENT_DIGITS, first + i)
-        with open(seg, 'wb') as h:
+        with open(seg, 'xb') as h:   # a sealed segment is never overwritten
             h.write(body)
         written.append(seg)
+        _reserve(path, first + i)
     if track_git:
         track(written)
     tmp = path + '.pack-tmp'

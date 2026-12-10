@@ -115,6 +115,34 @@ class Ledger(unittest.TestCase):
         self.assertEqual(self.ids(), [r['id'] for r in self.rows] + ['r07'])
         self.assertEqual(node_rows(self.p), self.ids(), 'node reads the same rows in the same order')
 
+    def test_two_lane_worktrees_never_seal_the_same_segment_number(self):
+        # 12-10: two lanes off one master each sealed runs.0419.. with different rows; the second land conflicted.
+        git = lambda *a: subprocess.run(['git', '-c', 'user.name=t', '-c', 'user.email=t@t', *a], check=True, capture_output=True)
+        main = os.path.join(self.d, 'repo')
+        os.makedirs(os.path.join(main, 'runs'))
+        git('init', '-q', '-b', 'master', main)
+        open(os.path.join(main, 'runs', 'runs.jsonl'), 'w').close()
+        git('-C', main, 'add', '-A')
+        git('-C', main, 'commit', '-qm', 'base')
+        sealed = []
+        for lane in ('a', 'b'):
+            wt = os.path.join(self.d, 'wt-' + lane)
+            git('-C', main, 'worktree', 'add', '-q', '-b', 'lane/' + lane, wt, 'master')
+            p = os.path.join(wt, 'runs', 'runs.jsonl')
+            write_rows(p, [row(0, 14), row(1, 15)])
+            k, seg = L.pack(p, max_bytes=10, keep_days=1, now=NOW)
+            self.assertEqual(k, 2)
+            sealed.append(os.path.basename(seg))
+        self.assertEqual(sealed, ['runs.0001.jsonl', 'runs.0002.jsonl'])
+
+    def test_pack_takes_the_number_above_the_highest_and_never_overwrites(self):
+        with open(os.path.join(self.d, 'runs.0003.jsonl'), 'w') as f:   # a gap: 0001 and 0002 are not here
+            f.write(json.dumps(row(9, 1)) + '\n')
+        k, seg = L.pack(self.p, max_bytes=100, keep_days=1, now=NOW)
+        self.assertEqual((k, os.path.basename(seg)), (5, 'runs.0004.jsonl'))
+        with open(os.path.join(self.d, 'runs.0003.jsonl')) as f:
+            self.assertEqual([json.loads(x)['id'] for x in f], ['r09'])
+
     def test_pack_stops_at_the_first_young_or_undated_row(self):
         rows = [row(0, 14), {'id': 'nodate', 'model': 'm1'}, row(2, 14)]
         write_rows(self.p, rows)

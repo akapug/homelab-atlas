@@ -228,13 +228,14 @@ def append(row, path=RUNS):
     bad = validate(row)
     if bad:
         raise ValueError('invalid run row %s:\n  ' % row.get('id') + '\n  '.join(bad))
-    if any(r['id'] == row['id'] for r in load(path)):
-        raise ValueError('duplicate id %s in %s' % (row['id'], path))
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    before = LEDGER.segments(path)
-    with open(path, 'a') as f:
-        f.write(json.dumps(row, separators=(',', ':'), sort_keys=False) + '\n')
-    k, seg = LEDGER.pack(path, track_git=True)   # the writer keeps the open file under its size bound (src/ledger.py)
+    with LEDGER.lock(path):   # one writer at a time across every worktree: the duplicate check, the append and the pack
+        if any(r['id'] == row['id'] for r in load(path)):
+            raise ValueError('duplicate id %s in %s' % (row['id'], path))
+        before = LEDGER.segments(path)
+        with open(path, 'a') as f:
+            f.write(json.dumps(row, separators=(',', ':'), sort_keys=False) + '\n')
+        k, seg = LEDGER.pack(path, track_git=True)   # the writer keeps the open file under its size bound (src/ledger.py)
     if k:
         print('sealed %d older rows into %s' % (k, seg))
     for line in LEDGER.hint(path, before, [row['id']], 'runs: record %s' % row['id']):
