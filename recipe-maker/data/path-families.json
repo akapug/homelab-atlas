@@ -2211,6 +2211,23 @@
               "cite": "runs/runs.jsonl#odie-qwen4-35b-a3b-xebit49-b70-xeserve-q4b-lanes24-x3dt-cap4096-dspp6-tail-1209"
             },
             {
+              "id": "q4-35b-batch24-kvgate-b70-1210",
+              "parents": [
+                "q4-35b-batch24-tail-b70-1210"
+              ],
+              "short": "xe-serve steps 4-6 on ONE B70: KV admission counted in the 2 MiB chunks the unified pool runs out of (the stock token count misses ~33 near-empty scale/indexer chunks a slot, 20 % of the pool), a per-iteration preemption instead of failing every job, and ctl ladder/prio; 24 x 64K as park/resume with int4 KV",
+              "best": "MEASURED odie c0 12-10. The all-lane empty [DONE] was 'Unified KV pool exhausted' failing every in-flight job (logged with kvgate 0). With kvgate 1, 24 real lanes (int8) give 226.1 / 223.5 client tok/s with every lane served and 0 empty replies (kvgate 0: 205.6 / 218.8). int4 + kvgate + ladder 0: 24 unique 60.8K agents park/resume in host RAM, the 6 oldest resume at TTFT p50 0.30 s (99.8 % cached), and 6 decode at 255.9 tok/s with 18 parked. With ladder snapshots on, every resume missed (13-14 s). Gates: int8 4/4 equal to the release image; int4 gives the same tool with parseable arguments 4/4.",
+              "state": "caveat",
+              "limit": "0.78x the goal (288). The prefill queue still sets the rate (mean_M 8-10 of 24). int4 KV is no faster (decode-only iterations 23-29 ms against 20-22). One setting does not do both: int8 + ladder is the throughput setting, int4 + no ladder is the 64K one. ladder 0 costs ~600 prefill tokens a steady turn (182.6 / 189.2 with prio 0). Short-first prefill starves >16K first prompts (prio 0 fixes it).",
+              "next": "LRU evicts ladder rungs before other agents' tail/end entries; a ladder 1 / prio 0 arm; ~20 GB host budget or lassie's RDMA tier for int8 64K; then the prefill queue itself",
+              "date": "2026-12-10",
+              "box": "odie",
+              "recipe": "xe-serve f884c57 + q4b_patch.py (a private patch, not published yet) (xeserve-q4b:p7), XeBit4.9 + int8 PLE, --max-concurrent 24 --max-seq 65536 --mtp-k 0 --prefill-chunk 4096, control cap=2048 dspp=6 tail=1 kvgate=1 (int8, ladder 1, prio 1 for throughput; int4, ladder 0, prio 0 for 24 x 64K)",
+              "src": "b70-rig/bench/results/b70-q4-batch-1209/README.md",
+              "variant": "qwen4-35b-xebit49",
+              "cite": "runs/runs.jsonl#odie-qwen4-35b-a3b-xebit49-b70-xeserve-q4b-lanes24-c0w3-g1-kvgate-1210"
+            },
+            {
               "id": "q4-35b-df2-sycl-b70-1207",
               "parents": [
                 "q4-35b-strata-sycl-b70-1204",
