@@ -13,6 +13,11 @@ day). Results that change a headline number say so.
   four agents). `mi25/qwen4-35b-a3b/pptable.sh`: a soft PowerPlay table lifts the card's 110 W vBIOS cap to 180 W
   without a flash (AVFS turned back on; 1.167x batched decode, 1.227x prefill on Inkling 2 Mini); why 180 W and not
   220 W; the new blower's numbers. In `PATCHES.md`, the README and `atlas.json`.
+- `3090-ti/` (headline): Qwen4-35B-A3B single stream with every engine in one streamed harness: 321.0 tok/s on code and
+  260.9 on prose (upstream Strata main, MTP 4 with the 12-07 head), ninfer-all 317.0 / 252.1 with greedy text identical to
+  no drafting, seppia DFlash2 301.2 / 273.0.
+- `b70/qwen4-35b-a3b.md`: Qwen4-35B-A3B for 24 real-session lanes on one B70: xe-serve with a 13.5 GiB host prefix cache
+  164.9 tok/s (4,840 turns an hour, 86 % cached), from 99.0; vLLM b70.7 54.5 -> 97.4 with a 16 GiB CPU KV tier.
 - `b70/qwen4-35b-a3b.md` (new): Qwen4-35B-A3B on one B70. A llama.cpp SYCL patch for small-K batched mat-mul
   (`b70/sycl-small-k-batched-mul-mat.patch`, in `PATCHES.md`) takes ISTA-DASLab's 2.75-bit GSQ-RCO IQ2_S from 4.2 to
   62.2 tok/s at one stream; 17/40 hard LiveCodeBench problems at effort xhigh, 65,536 tokens out; `-t 2`; vLLM with an

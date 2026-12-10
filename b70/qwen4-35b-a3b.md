@@ -57,6 +57,23 @@ spins between graph splits: about 19 cores a server. Capped at 6 CPUs, the spinn
 SYCL work and decode fell to 0.44x. With `-t 2` under the same 6-CPU cap a server used about 2 cores and decoded 1.1-1.4x
 faster than the uncapped default at the same context (27.4 tok/s a stream at 6K tokens, 4 slots busy).
 
+## Many agents on one card: 164.9 tok/s at 24 real-session lanes (2026-12-09)
+
+24 closed-loop lanes on one B70, each walking one recorded coding-agent session turn by turn (8K to 28K-token prompts,
+thinking off), so the cache sees real prefix reuse. Cache settings only; no engine changes.
+
+| engine and cache | tok/s in total | turns an hour | prompt tokens cached |
+|---|---:|---:|---:|
+| [xe-serve](https://github.com/SergiioB/xe-serve) v0.11.0, `--max-seq 65536 --prefix-cache-mb 16384` (clamped to 13,495 MiB) | **164.9** | **4,840** | 86.0 % |
+| xe-serve v0.11.0, `--max-seq 40960`, 4 GiB host cache (the earlier run) | 99.0 | 2,740 | 71.7 % |
+| vLLM 0.32.0+b70.7 (our build) | 54.5 | 1,400 | 12.1 % |
+| the same + a 16 GiB CPU KV tier | 97.4 | 2,740 | 71.3 % |
+
+- Every engine is prompt-bound at this width, not weight-bound: by our arithmetic from the checkpoint's tensor sizes the
+  weights alone would allow about 1,000 tok/s at 24 lanes. xe-serve's uncached prompt rate stayed at about 3,260 tok/s
+  in both runs; the gain came from caching more. It caps prefill at 512-token chunks while any slot decodes.
+- On the same card the Inkling 2 Mini pool runs about 288 tok/s at 24 lanes, so Qwen4 is at 0.57x of it here.
+
 ## Reproduce
 
 Build llama.cpp `59b716523f` with SYCL (oneAPI 2026.1) after `git apply sycl-small-k-batched-mul-mat.patch`. One server

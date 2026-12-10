@@ -47,6 +47,21 @@ the n-gram table in host RAM, 262,144-token int8 KV and the model's MTP head dra
 prompt and 258.1 on prose (1,024 tokens, greedy), 197.1 with MTP off, prefill 3,484 at 2,048 tokens, 23,982 MiB. Upstream
 llama.cpp `b12992` on the same file: tg128 124.2, and its MTP gains 4 % on code and loses 9 % on prose.
 
+**Single stream, every engine in one harness (2026-12-09): 321.0 tok/s on code.** Same file (unsloth UD-IQ4_XS), every
+expert in VRAM, the n-gram table in host RAM, int8 KV, 64K context, one request; greedy, 1,024 tokens, a 1,807-token
+code-review prompt and a 51-token prose prompt, one untimed warm-up; decode timed from the streamed tokens (first to
+last), median of 2-4 runs. This timing differs from the figures above.
+
+| engine, drafting | code | prose | greedy text against the same engine without drafting |
+|---|---:|---:|---|
+| [Strata](https://github.com/Niko1221/Strata) main `7f7dda38`, MTP 4, min-p 0.35, the 12-07 MTP head | **321.0** | **260.9** | differs (not run-to-run identical either) |
+| [ninfer-all](https://github.com/iamwavecut/ninfer-all) `051c2646fb`, MTP 3, floor 0.5, lookup 8 | 317.0 | 252.1 | **identical** on both prompts |
+| [seppia](https://github.com/sfumato-ai/seppia) `d42194aed7`, DFlash2 | 301.2 | 273.0 | differs |
+| Strata main, 6 slots x 64K, no drafting (our agent server) | 172.0 | 176.4 | reference |
+
+The 12-07 MTP head was the largest single lever: seppia gained 1.10x on code and 1.13x on prose from it over the 12-04 head,
+in the same window.
+
 **Quality: the output cap was holding it back.** LiveCodeBench, the 40 hard problems every local model here ran, one
 at a time, graded on public and private tests with no network:
 

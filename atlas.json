@@ -720,6 +720,34 @@
       "status": "measured",
       "source": "mi25/qwen4-35b-a3b.md#results",
       "workload": "bench"
+    },
+    {
+      "card": "rtx-3090-ti",
+      "model": "Qwen4-35B-A3B",
+      "weights": "unsloth UD-IQ4_XS GGUF, every expert in VRAM, n-gram table in host RAM",
+      "engine": "Strata main 7f7dda38 (upstream), MTP 4 with the 12-07 MTP head",
+      "decode_tps": 321,
+      "streams": 1,
+      "conditions": "greedy, 1,024 tokens, 1,807-token code-review prompt (260.9 on a 51-token prose prompt), int8 KV, 64K context, decode timed from streamed tokens, median of 2-4 runs; ninfer-all MTP 3 317.0 with greedy text identical to no drafting",
+      "quality": "greedy text differs from the no-draft run (the server is not run-to-run identical either); the same weights: LiveCodeBench hard 23/40 at the model card settings",
+      "date": "2026-12-09",
+      "status": "measured",
+      "source": "3090-ti/#qwen4-35b-a3b-give-it-the-output-room-its-card-asks-for",
+      "workload": "bench"
+    },
+    {
+      "card": "arc-pro-b70-1",
+      "model": "Qwen4-35B-A3B",
+      "weights": "XeBit4.9 + int8 n-gram table (xe-serve format)",
+      "engine": "xe-serve v0.11.0 (SergiioB), --max-seq 65536 --prefix-cache-mb 16384",
+      "decode_tps": 164.9,
+      "streams": 24,
+      "conditions": "24 closed-loop lanes walking recorded coding-agent sessions turn by turn (8-28K-token prompts, thinking off), 4,840 turns an hour, 86 % of prompt tokens cached; 99.0 with a 4 GiB cache at 40K; vLLM b70.7 97.4 with a 16 GiB CPU KV tier",
+      "quality": "not screened on this engine",
+      "date": "2026-12-09",
+      "status": "measured",
+      "source": "b70/qwen4-35b-a3b.md#many-agents-on-one-card-1649-toks-at-24-real-session-lanes-2026-12-09",
+      "workload": "agent-replay"
     }
   ]
 }
