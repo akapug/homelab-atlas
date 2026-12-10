@@ -76,6 +76,30 @@ turns in 180 s = 4,840), it is not an hour-long run.
   in both runs; the gain came from caching more. It caps prefill at 512-token chunks while any slot decodes.
 - On the same card the Inkling 2 Mini pool runs about 288 tok/s at 24 lanes, so Qwen4 is at 0.57x of it here.
 
+## Batched greedy decode is exact only with the 9-16-row fix (2026-12-10)
+
+In xe-serve, one decode step for 9 to 16 concurrent requests runs batched kernels. Their rounding depends on each request's row
+in the batch. We measured it on our fork of xe-serve, which forked at f884c57 (v0.11.x) and adds scheduler patches:
+
+- **The test.** N identical greedy requests at once (a 700-word prompt, 600 tokens, temperature 0, logprobs), each compared
+  with the same request run alone.
+- **Control.** Two runs alone matched exactly: same tokens, log-probability difference 0.0.
+- **Without the fix** (N = 10, 12 and 14): every copy left the serial output somewhere from token 38 to token 117. Before
+  that point, the chosen token's log-probability had already drifted by up to 0.75. The divergence points repeated exactly
+  across widths and runs, so this is a property of the row, not noise.
+- **With the fix:** upstream's v0.13.0 fix runs 9-16-row steps on the exact 16-row kernels that speculative verify already
+  uses. We ported it to the batched decode path. Every copy then matched serial over all 600 tokens (difference 0.0) at
+  N = 10, 12 and 14.
+- **Cost:** 5.3 % a decode step at 12 rows (49.5 to 52.1 ms). Upstream reports 5.3 % at 16.
+
+Two things follow for this card:
+
+- **Releases before v0.13.0:** batched greedy outputs are not reproducible request by request at 9-16 concurrent rows.
+  That is our measurement on the fork, and it agrees with upstream's v0.13.0 note. It likely includes the stock v0.11.0
+  24-lane run above, which we did not re-test.
+- **v0.13.0 and later:** the fix is on by default and also slices 17-32 rows into passes of 16 or fewer. Our port does not
+  cover 17 rows or more.
+
 ## Reproduce
 
 Build llama.cpp `59b716523f` with SYCL (oneAPI 2026.1) after `git apply sycl-small-k-batched-mul-mat.patch`. One server
@@ -85,5 +109,6 @@ BF16 n-gram GGUF beside it as shard 2, as the model card says. Request body: `te
 
 ## Not measured yet
 
+- The 9-16-row exactness fix on the 24-lane agent pool: its throughput cost there, and batches of 17 rows or more.
 - A higher-precision checkpoint of the model on vLLM (the B70 path's next test of the int4 checkpoint).
 - The B70 SYCL build at the card's full output room (262,144 tokens); the 17/40 above is at 65,536.
