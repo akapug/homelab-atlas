@@ -6007,6 +6007,26 @@
               "box": "odie",
               "src": "b70-rig/bench/results/inkling-pi-adapter-1208/README.md",
               "variant": "inkling2-mini-nvfp4-l2023"
+            },
+            {
+              "id": "ink-pool-gen5-strict-screen-calibration-1210",
+              "parents": [
+                "ink-pool-teeth-sweep-gen5-1204"
+              ],
+              "short": "the gen5 drafting pool's strict screen gets a state tooth (a step asserting only empty/default values must fail with the draft's setup dropped), calibrated on a positive control: gen5 main's reviewed scenarios",
+              "best": "MEASURED 12-10: the first cut (every strict step must fail without setup) passed 2 of 25 reviewed main scenarios, since they set state through the verb's own subcommands; the calibrated cut (only default-value steps, incl. a number under a route flag the step did not pass) passes 24 of 25 and keeps 20 of 20 kept 12-09 drafts. Re-scored without card time (rejudge.py): c1 04:32-06:29Z 0 -> 30 strict on 9 routes; 12-09 59 -> 37 strict. 12-09 per card-hour: Inkling 2.06 strict, Qwen4 0.30 (Qwen4 1.42 % vs 0.61 % per draft); Inkling kept on c1.",
+              "limit": "a default no flag or word names (a hard-coded window) still reads as a value; shape-only assertions (output keys) pass like main's fleet who; the main chain's pool configs carry no broken_local table, so a local-state route has no broken-local tooth; the one main miss (fleet projects) asserts only an empty board.",
+              "state": "open",
+              "untried": [
+                "read each verb's default values from gen3's own handler source instead of the flags list",
+                "carry broken_local into the chained pool configs"
+              ],
+              "next": "daily strict rate from the pool states under this rule; rank the owed refill by sibling passes and route size if the rate stays low",
+              "date": "2026-12-10",
+              "box": "odie",
+              "recipe": "screen_q4 (lab notes) on both B70 pools; rescreen.py --paths for the control; rejudge.py over recorded screens",
+              "src": "b70-rig/bench/results/gen5-pool-c1-owed-1210/README.md",
+              "variant": "inkling2-mini-nvfp4-l2023"
             }
           ],
           "links": [
