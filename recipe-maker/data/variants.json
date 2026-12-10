@@ -2490,6 +2490,13 @@
      "edit_of": "qwen4-35b-ud-iq4xs",
      "edit": {
       "kind": "lora",
+      "adapter": "wolfiesch/Qwen4-35B-A3B-omp-v3-lora",
+      "rank": 16,
+      "alpha": 32,
+      "targets": "attention q/k/v/o, Gated DeltaNet in_proj_qkv / in_proj_z / out_proj, the shared expert's gate/up/down (19.2M parameters)",
+      "layers": "all: every attention and Gated DeltaNet layer; no routed experts, no MTP",
+      "apply": "merged",
+      "quant": "merged into qwen4svc's UD-IQ4_XS and requantized per tensor to its own type (250 tensors: Q8_0 attention, shared expert, ssm_out; Q5_K attn_qkv, attn_gate), no imatrix; experts untouched",
       "spec": "PEFT rank 16, alpha 32, on attention q/k/v/o, Gated DeltaNet in_proj_qkv / in_proj_z / out_proj and the shared expert; W' = deq(W) + s(BA) requantized to each tensor's own type",
       "path": "b70-rig/bench/results/ninfer-omplora-1208/README.md"
      },

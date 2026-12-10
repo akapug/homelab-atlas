@@ -2555,18 +2555,26 @@ workload['turn_rescore'] = turn_rescores(HERE)
 
 def task_profiles(path, ledger, variants):
     """data/task-profiles.json (src/model.js taskTime / taskRank, node report.js --task): workload profiles and serving entries,
-    checked here so a bad record stops the build, never the page. A ledger speed is read from its run row's measured block now
-    (MEASURED, with the row's own source), so the profile never holds a copy that can drift from the ledger. Refused: an entry id
-    that repeats, a base entry that does not exist or has a base of its own, an edit without a known kind, an entry with neither a
-    speed nor a base, a variant the registry does not hold, a number without {v, tag, src} or with a tag the settings do not
-    list, and a check naming an entry that does not exist"""
+    checked here so a bad record stops the build, never the page. A scaled speed's ratio is read from its two run rows' measured
+    blocks now (MEASURED: the mean over its fields of num / den, each field one pass of an ABBA on one rig), so the profile never
+    holds a copy that can drift from the ledger. Refused: an entry id that repeats, a base entry that does not exist or has a base
+    of its own, an edit without a known kind or with neither a registry variant nor a src, an edit variant the registry holds with
+    no edit spec, an entry with neither a speed nor a base, a scaled speed whose base has no loaded speed or whose run rows lack a
+    field, a variant the registry does not hold, a number without {v, tag, src} or with a tag the settings do not list, a pass rate
+    outside (0, 1], a check naming an entry that does not exist or a metric a row does not carry"""
     if not os.path.exists(path):
         return None
     d = json.load(open(path))
     S = d['settings']
     tags, kinds = set(S['tags']), set(S['edit_kinds'])
-    reg = {x['id'] for f in (variants or {}).get('families', []) for x in f['variants']}
     ids, bad = {}, []
+    reg = {x['id']: x for f in (variants or {}).get('families', []) for x in f['variants']}
+    metrics = {'tasks_per_hr_card', 'passes_per_hr_card', 'lane_s_per_pass', 'card_s_per_pass', 'task_s', 'card_s'}
+    for k in ('unknown_label', 'inherited_label', 'scaled_label', 'fallback_label'):
+        if not isinstance(S.get(k), str):
+            bad.append('settings.%s: a label string' % k)
+    if not (isinstance(S.get('pass'), dict) and S['pass'].get('what') and S['pass'].get('about')):
+        bad.append('settings.pass: what a passing task is (what, about)')
 
     def num(where, x, allow_null=False):
         if x is None and allow_null:
@@ -2587,38 +2595,58 @@ def task_profiles(path, ledger, variants):
             if not b or b.get('base'):
                 bad.append('%s: base %s is not an entry with a speed of its own' % (w, e['base']))
             ed = e.get('edit') or {}
-            if ed.get('kind') not in kinds or not ed.get('src'):
-                bad.append('%s: edit needs a kind from settings.edit_kinds and a src' % w)
+            if ed.get('kind') not in kinds or not (ed.get('variant') or ed.get('src')):
+                bad.append('%s: edit needs a kind from settings.edit_kinds and a registry variant (which holds its spec) or a src' % w)
             if ed.get('variant') and ed['variant'] not in reg:
                 bad.append('%s: edit variant %s is not in data/variants.json' % (w, ed['variant']))
+            elif ed.get('variant') and not reg[ed['variant']].get('edit'):
+                bad.append('%s: edit variant %s has no edit spec in data/variants.json (edit_of + edit)' % (w, ed['variant']))
         elif not e.get('speed'):
             bad.append('%s: neither a speed nor a base' % w)
         else:
             if not (isinstance(e.get('lanes'), int) and e['lanes'] >= 1):
                 bad.append('%s: lanes must be an integer >= 1' % w)
             sp = e['speed']
-            if sp['kind'] == 'ledger':
-                row = ledger.get(sp['run'])
-                m = (row or {}).get('measured') or {}
-                head, _, leaf = sp['field'].partition('.')
-                val = (m.get(head) or {}).get(leaf) if leaf else m.get(head)
-                if not isinstance(val, (int, float)):
-                    bad.append('%s: ledger row %s has no number at measured.%s' % (w, sp['run'], sp['field']))
+            if sp['kind'] == 'scaled':
+                b = ids.get(sp.get('base'))
+                if not b or (b.get('speed') or {}).get('kind') != 'loaded':
+                    bad.append('%s: scaled from %s, which is not an entry with a loaded speed' % (w, sp.get('base')))
+                rs, srcs = [], set()
+                for f in sp.get('fields') or []:
+                    head, _, leaf = f.partition('.')
+                    got = []
+                    for run in (sp.get('num_run'), sp.get('den_run')):
+                        m = (ledger.get(run) or {}).get('measured') or {}
+                        val = (m.get(head) or {}).get(leaf) if leaf else m.get(head)
+                        got.append(val)
+                        srcs.add((m.get('src') or {}).get(head, 'runs/runs.jsonl'))
+                    if not all(isinstance(x, (int, float)) and x > 0 for x in got):
+                        bad.append('%s: run rows %s / %s have no number at measured.%s' % (w, sp.get('num_run'), sp.get('den_run'), f))
+                    else:
+                        rs.append(got[0] / got[1])
+                if not rs:
+                    bad.append('%s: a scaled speed needs fields both run rows measured' % w)
                 else:
-                    src = (m.get('src') or {}).get(head, 'runs/runs.jsonl')
-                    sp['tok_s'] = {'v': val, 'tag': 'MEASURED', 'src': 'MEASURED: runs/runs.jsonl#%s measured.%s (%s)' % (sp['run'], sp['field'], src)}
+                    sp['ratio'] = {'v': round(sum(rs) / len(rs), 4), 'tag': 'MEASURED', 'src': 'MEASURED: runs/runs.jsonl#%s / #%s, the mean over measured.%s of num / den (%s; %s)' % (
+                        sp['num_run'], sp['den_run'], ', '.join(sp['fields']), ', '.join('%.4f' % x for x in rs), '; '.join(sorted(srcs)))}
             elif sp['kind'] == 'loaded':
-                for k in ('tok_s', 'out_per_turn', 'prompt_per_turn', 'cached_share', 'ttft_share'):
+                for k in ('tok_s', 'out_per_turn', 'prompt_per_turn', 'cached_share') + (('ttft_share',) if (sp.get('streamed') or {}).get('v') else ()):
                     num('%s speed.%s' % (w, k), sp.get(k))
             else:
-                bad.append('%s: speed kind %r is not loaded or ledger' % (w, sp['kind']))
-            num('%s speed.streamed' % w, sp.get('streamed'))
+                bad.append('%s: speed kind %r is not loaded or scaled' % (w, sp['kind']))
+            if sp['kind'] != 'scaled':
+                num('%s speed.streamed' % w, sp.get('streamed'))
     for wid, wl in d['workloads'].items():
         for sid, smp in wl['samples'].items():
             for subj, row in smp['subjects'].items():
                 for k in ('turns_per_task', 'out_per_turn', 'think_per_turn'):
                     num('%s/%s/%s %s' % (wid, sid, subj, k), row.get(k))
-                num('%s/%s/%s prompt_per_turn' % (wid, sid, subj), row.get('prompt_per_turn'), allow_null=True)
+                for k in ('prompt_per_turn', 'tool_s_per_turn', 'pass_rate', 'strict_rate'):
+                    num('%s/%s/%s %s' % (wid, sid, subj, k), row.get(k), allow_null=True)
+                for k in ('pass_rate', 'strict_rate'):
+                    x = (row.get(k) or {}).get('v')
+                    if row.get(k) and not (isinstance(x, (int, float)) and 0 < x <= 1):
+                        bad.append('%s/%s/%s %s: a rate in (0, 1]' % (wid, sid, subj, k))
             for ent, ref in (smp.get('reference') or {}).items():
                 if ent not in ids:
                     bad.append('%s/%s reference: entry %s does not exist' % (wid, sid, ent))
@@ -2627,6 +2655,8 @@ def task_profiles(path, ledger, variants):
             for c in smp.get('checks', []):
                 if c['entry'] not in ids:
                     bad.append('%s/%s check: entry %s does not exist' % (wid, sid, c['entry']))
+                if c.get('metric') not in metrics:
+                    bad.append('%s/%s check %s: metric %r is not one a row carries (%s)' % (wid, sid, c['entry'], c.get('metric'), ', '.join(sorted(metrics))))
                 num('%s/%s check %s read' % (wid, sid, c['entry']), c.get('read'))
                 num('%s/%s check %s band' % (wid, sid, c['entry']), c.get('band'))
     num('settings.max_turn_tokens_ratio', S.get('max_turn_tokens_ratio'))

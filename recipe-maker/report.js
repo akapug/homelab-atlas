@@ -492,32 +492,40 @@ if (pri >= 0) {
 // (the same pipelinePlan / pipelineRoof as --multibox). settings.whatif_bases adds untried prunes (settings.whatif_prunes).
 // Quality is never predicted: a pruned or requantized copy needs a screen first.
 // time per task (src/model.js taskRank, data/task-profiles.json): node report.js --task [WORKLOAD] [--sample S] [--json]. Each sample
-// of the workload ranks the serving entries by card-seconds a task (turns a task x (prefill + output tokens x seconds a token) /
-// lanes), with tasks an hour per card, the entry's tok/s and its rank by tok/s beside, the speed's tag (MEASURED / INHERITED),
-// the UNKNOWN rows with why, and the sample's checks against the rates its record READ
+// of the workload ranks the serving entries by card-seconds a passing task (turns a task x (prefill + output tokens x seconds a
+// token + tool seconds) / the pass rate / lanes), with passes and tasks an hour per card, the entry's tok/s and its rank by tok/s
+// beside, the speed's tag (MEASURED / SCALED / INHERITED), an edit's spec, the terms the sample leaves out, the entries with no
+// agent-loop measurement in tok/s order (TOK_S_ONLY, never ranked with the others), the UNKNOWN rows with why, and the sample's
+// checks against what its record measured
 const tki = args.indexOf('--task');
 if (tki >= 0) {
   const want = args[tki + 1] && !args[tki + 1].startsWith('--') ? args[tki + 1] : null, si = args.indexOf('--sample');
   const R = FM.taskRank(data, want, si >= 0 ? args[si + 1] : null);
   if (args.includes('--json')) { fs.writeSync(1, JSON.stringify(R, null, 1) + '\n'); process.exit(R.status === 'OK' ? 0 : 2); }
   if (R.status !== 'OK') { console.log('--task: ' + R.why); process.exit(2); }
-  const f0 = x => x === null || x === undefined ? '-' : x >= 100 ? x.toFixed(0) : x.toFixed(1);
-  console.log('time per task: ' + R.workload + ' = ' + R.label + (R.agentic ? ' (agentic: turns a task x a turn)' : ' (one turn a task)'));
+  const f0 = x => x === null || x === undefined ? '-' : x >= 100 ? x.toFixed(0) : x.toFixed(1), pc = x => x === null || x === undefined ? '-' : (100 * x).toFixed(0) + ' %';
+  console.log('time per task: ' + R.workload + ' = ' + R.label + (R.agentic ? ' (agentic: turns a task x (a model turn + tool wait))' : ' (one turn a task)'));
+  console.log('a passing task: ' + R.pass.about);
   R.samples.forEach(s => {
-    console.log('\nsample ' + s.id + ': ' + s.label + '\n  ' + s.stat + '\n  thinking: ' + s.thinking);
-    console.log('  rank  card s/task  tasks/hr/card  task s = turns x turn s (prefill + decode)    tok/s (rank by tok/s)  speed      entry');
+    console.log('\nsample ' + s.id + ': ' + s.label + '\n  ' + s.stat + '\n  thinking: ' + s.thinking + '\n  ranked by ' + s.rank_by + (s.unmodelled.length ? '; left out for every row: ' + s.unmodelled.join('; ') : ''));
+    console.log('  rank  ' + (s.terms.pass ? 'card s/pass' : 'card s/task') + '  passes/hr/card  pass  lane s/task = turns x (turn s (prefill + decode) + tool s)   tok/s (rank by tok/s)  speed      entry');
     s.ranked.forEach(r => {
-      console.log('  ' + String(r.rank).padStart(4) + '  ' + f0(r.card_s).padStart(11) + '  ' + f0(r.tasks_per_hr_card).padStart(13) + '  ' + (f0(r.task_s) + ' = ' + f0(r.turns) + ' x ' + f0(r.turn_s) + ' (' + (r.prefill_s === null ? 'inside' : f0(r.prefill_s)) + ' + ' + f0(r.decode_s) + ')').padEnd(42) +
+      console.log('  ' + String(r.rank).padStart(4) + '  ' + f0(r.rank_s).padStart(11) + '  ' + f0(r.passes_per_hr_card).padStart(14) + '  ' + pc(r.pass_rate).padStart(4) + '  ' +
+        (f0(r.task_s) + ' = ' + f0(r.turns) + ' x (' + f0(r.turn_s) + ' (' + (r.prefill_s === null ? 'inside' : f0(r.prefill_s)) + ' + ' + f0(r.decode_s) + ') + ' + f0(r.tool_s_per_turn) + ')').padEnd(57) +
         (f0(r.speed.tok_s) + ' (' + r.rank_by_tok_s + ')').padStart(21) + '  ' + r.speed.tag.padEnd(9) + '  ' + r.entry + ' [' + r.lanes + ' lanes]');
       console.log('        ' + r.label + '; ' + r.subject + ': ' + f0(r.out_per_turn) + ' tokens a turn' + (r.think_per_turn ? ' + ' + f0(r.think_per_turn) + ' thinking' : '') + (r.prompt_per_turn ? ', prompt ' + f0(r.prompt_per_turn) : '') +
         '; ' + (r.speed.streamed ? 'prefill ' + f0(r.speed.lane_prefill_tps) + ' fresh tok/s a lane at ' + (100 * r.speed.cached_share).toFixed(1) + ' % cached, ' : 'prefill inside the rate, ') + (1e3 * r.speed.s_per_token).toFixed(1) + ' ms a token a lane' +
-        (r.speed.inherited_from ? '; speed INHERITED from ' + r.speed.inherited_from : '') + '; quality ' + (r.quality.status === 'MEASURED' ? r.quality.verdict : r.quality.status));
-      if (r.reference) console.log('        measured: ' + Object.entries(r.reference).map(([k, x]) => k + ' ' + x.v).join(', ') + ' (tool time between turns is not modelled)');
+        (r.speed.inherited_from ? '; speed INHERITED from ' + r.speed.inherited_from : '') + (r.speed.scaled ? '; speed ' + r.speed.scaled.from + ' x ' + r.speed.scaled.ratio + ' (measured ratio)' : '') +
+        (r.strict_rate !== null ? '; strict ' + pc(r.strict_rate) : '') + '; card s a task attempt ' + f0(r.card_s) + ', ' + f0(r.tasks_per_hr_card) + ' an hour; quality ' + (r.quality.status === 'MEASURED' ? r.quality.verdict : r.quality.status));
+      if (r.edit) console.log('        edit: ' + r.edit.kind + ' ' + (r.edit.variant || '') + (r.edit.spec && r.edit.spec.adapter ? ' = ' + r.edit.spec.adapter + ' rank ' + r.edit.spec.rank + ' alpha ' + r.edit.spec.alpha + ', ' + r.edit.spec.apply + '; layers ' + r.edit.spec.layers + '; quant ' + r.edit.spec.quant : r.edit.what ? ': ' + r.edit.what : ''));
+      if (r.reference) console.log('        measured: ' + Object.entries(r.reference).map(([k, x]) => k + ' ' + x.v).join(', '));
     });
+    if (s.fallback.length) console.log('  ' + R.fallback_label + ' (no agent-loop measurement in this sample, so ordered by tok/s alone, never ranked with the rows above):\n' +
+      s.fallback.map(r => '    ' + String(r.fallback_rank).padStart(2) + '  ' + f0(r.speed.tok_s).padStart(6) + ' tok/s ' + r.speed.tag.padEnd(9) + ' ' + r.entry + ' (' + r.subject + ')').join('\n'));
     if (s.unknown.length) console.log('  not ranked (UNKNOWN):\n' + s.unknown.map(r => '    ' + r.entry + ': ' + r.why).join('\n'));
     s.checks.forEach(c => console.log('  check ' + c.entry + ' ' + c.metric + ': predicted ' + f0(c.predicted) + ', record ' + f0(c.read) + ', band [' + c.band.join(', ') + ']: ' + c.status));
   });
-  console.log('\nNot modelled: tool execution between turns; the pass rate (a task is a draft attempt, not a passing draft). Speeds: MEASURED = a loaded lane run at its lane count or a ledger field; INHERITED = an edited entry\'s base speed until its own is measured.');
+  console.log('\nSpeeds: MEASURED = a loaded lane run or an agent loop at its own lanes; SCALED = a base entry\'s measured speed x a ratio both arms measured on one rig; INHERITED = an edited entry\'s base speed until its own is measured. ' + R.fallback_label + ' rows have no turns measured for their model in the sample.');
   process.exit(0);
 }
 if (args.includes('--variants')) {

@@ -108,6 +108,22 @@ class Registry(unittest.TestCase):
             v['edit']['kind'] = bad_kind
             assert any(want in x for x in V.validate(reg)), (want, V.validate(reg))
 
+    def test_an_adapter_edit_carries_its_spec_and_is_merged_or_runtime(self):
+        # a variant = base + edit spec; Recipe Maker plans from the spec, so each field is present (null = UNKNOWN)
+        idx = V.index(self.reg)
+        lora = [v for f, v in idx.values() if (v.get('edit') or {}).get('kind') in V.ADAPTER_EDITS]
+        assert lora and all(set(V.ADAPTER_SPEC) <= set(v['edit']) for v in lora)
+        for mutate, want in ((lambda e: e.pop('alpha'), 'missing alpha'), (lambda e: e.update(apply='compiled'), 'apply (merged | runtime)'),
+                             (lambda e: e.update(adapter=None), 'names its adapter')):
+            reg = copy.deepcopy(self.reg)
+            v = next(x for f in reg['families'] for x in f['variants'] if (x.get('edit') or {}).get('kind') == 'lora')
+            mutate(v['edit'])
+            assert any(want in x for x in V.validate(reg)), (want, V.validate(reg))
+        # an UNKNOWN field (null) is allowed: the spec is honest, not complete
+        reg = copy.deepcopy(self.reg)
+        next(x for f in reg['families'] for x in f['variants'] if (x.get('edit') or {}).get('kind') == 'lora')['edit']['layers'] = None
+        assert V.validate(reg) == [], V.validate(reg)
+
     def test_a_reading_missing_a_key_is_a_named_flag_not_a_crash(self):
         # 11-26: a screen written as {kind, score, ...} with no verdict made every page build die with a bare KeyError 'verdict'
         reg = copy.deepcopy(self.reg)

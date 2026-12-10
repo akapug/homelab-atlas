@@ -6532,84 +6532,119 @@
   }
 
   // ---------- time per task (data.task from data/task-profiles.json; node report.js --task) ----------
-  // A task (one pool draft, say) costs turns x a turn; a turn costs prefill + (output + thinking) tokens x seconds a token. Turns,
-  // tokens and prompt a turn are the workload's (one sample = one measurement set of subjects); the seconds are the serving
-  // entry's, MEASURED, or INHERITED from the base entry of an edited one (base + edit). Entries rank by card-seconds a task (task
-  // seconds / the lanes sharing the card), so a model that takes more turns or writes more tokens for the same task ranks below
-  // one with the same tok/s; an entry whose subject the sample does not name has UNKNOWN turns and is not ranked
+  // A task (one pool draft, say) costs turns x (a turn on the model + the tool wait before the next turn); a model turn costs
+  // prefill + (output + thinking) tokens x seconds a token; a PASSING task costs that / the pass rate. Turns, tokens, prompt, tool
+  // wait and pass rate a turn are the workload's (one sample = one measurement set of subjects); the seconds are the serving
+  // entry's: MEASURED, SCALED (a base entry's speed x a measured ratio, an ABBA on one rig), or INHERITED from the base entry of an
+  // edited one (base + edit). Entries rank by card-seconds a passing task (lane seconds / the lanes sharing the card), so a model
+  // that takes more turns, more tokens a turn, longer tool waits or fails more drafts ranks below one with the same tok/s. A sample
+  // that lacks the tool wait or the pass rate for any rankable entry leaves that term out for all of them and says so. An entry
+  // whose subject the sample does not name has no agent-loop measurement: it is never ranked with the others, only listed after
+  // them in tok/s order under settings.fallback_label
   function taskEntry(data, id) { return (((data.task || {}).entries) || []).find(e => e.id === id) || null; }
   function taskSubject(e) { return e.subject || (e.edit && e.edit.variant) || null; }
   function taskSpeed(data, e) {
     const S = data.task.settings, un = why => ({ status: v(S.unknown_label), why });
-    let own = e, tag = 'MEASURED', from = null;
+    let own = e, tag = 'MEASURED', from = null, ratio = 1, scaled = null;
     if (!e.speed) {
       const b = e.base ? taskEntry(data, e.base) : null;
       if (!b || !b.speed) return un('no speed of its own and no base entry with one');
       own = b; tag = v(S.inherited_label); from = b.id;
     }
-    const sp = own.speed, lanes = own.lanes, tok = v(sp.tok_s);
+    if (own.speed.kind === 'scaled') {
+      // a base entry's speed x a measured ratio (both arms on one rig): the base's turn size and lanes, its seconds a token / ratio
+      const b = taskEntry(data, own.speed.base), r = v(own.speed.ratio);
+      if (!b || !b.speed || b.speed.kind === 'scaled') return un('entry ' + own.id + ': scaled from ' + own.speed.base + ', which has no measured speed of its own');
+      if (!(r > 0)) return un('entry ' + own.id + ': no measured ratio');
+      scaled = { from: b.id, ratio: r, src: own.speed.ratio.src, own: own.id }; ratio = r; own = b;
+      if (!from) tag = v(S.scaled_label);
+    }
+    const sp = own.speed, lanes = own.lanes, tok = v(sp.tok_s) * ratio;
     if (!(tok > 0)) return un('entry ' + own.id + ': no tok/s');
-    const streamed = !!v(sp.streamed), out = { status: 'OK', tag, inherited_from: from, lanes, streamed, tok_s: tok, kind: sp.kind, run: sp.run, src: sp.tok_s.src };
-    // a non-streaming engine (or a rate with no split): the lane's seconds an output token, prefill and queueing inside
-    if (!streamed) return Object.assign(out, { s_per_token: lanes / tok, lane_prefill_tps: null, cached_share: sp.cached_share ? v(sp.cached_share) : null });
+    const streamed = !!v(sp.streamed), out = { status: 'OK', tag, inherited_from: from, scaled, lanes, streamed, tok_s: tok, kind: sp.kind, run: sp.run, src: sp.tok_s.src,
+      out_per_turn: v(sp.out_per_turn), cached_share: sp.cached_share ? v(sp.cached_share) : null };
+    // a non-streaming engine (or a loop that stamps only send and reply): the lane's seconds an output token, prefill and queueing inside
+    if (!streamed) return Object.assign(out, { s_per_token: lanes / tok, lane_prefill_tps: null });
     // a streaming engine: the run's own turn (lanes x output a turn / tok/s, its counted throughput) split by its measured TTFT
     // share into the lane's prefill rate over fresh prompt tokens and its seconds a decoded token
-    const o = v(sp.out_per_turn), turn = lanes * o / tok, f = v(sp.ttft_share), cs = v(sp.cached_share), fresh = v(sp.prompt_per_turn) * (1 - cs);
-    return Object.assign(out, { s_per_token: (1 - f) * turn / o, lane_prefill_tps: fresh / (f * turn), cached_share: cs, run_turn_s: turn });
+    const o = v(sp.out_per_turn), turn = lanes * o / tok, f = v(sp.ttft_share), fresh = v(sp.prompt_per_turn) * (1 - out.cached_share);
+    return Object.assign(out, { s_per_token: (1 - f) * turn / o, lane_prefill_tps: fresh / (f * turn), run_turn_s: turn });
+  }
+  // the edit an entry carries, its spec from the registry variant (data/variants.json edit: adapter, rank, alpha, targets, layers,
+  // apply merged | runtime, quant), so the registry is the one place a variant's edit is written down
+  function taskEdit(data, e) {
+    if (!e.edit) return null;
+    const hit = e.edit.variant ? variantFind(data, e.edit.variant) : null, spec = hit && hit.v.edit ? hit.v.edit : null;
+    return { kind: e.edit.kind, variant: e.edit.variant || null, spec, what: e.edit.what || (spec && spec.spec) || null };
   }
   function taskQuality(data, e) {
     const id = (e.edit && e.edit.variant) || e.variant, hit = id ? variantFind(data, id) : null;
     if (!hit) return { status: VAR_UNMEASURED, variant: id || null };
     return Object.assign({ variant: id }, variantReadings(hit.v).screen);
   }
-  // one entry against one sample of one workload
-  function taskTime(data, e, wid, sid) {
+  // one entry against one sample of one workload; terms = { tool, pass }: whether the tool wait and the pass rate enter (taskRank
+  // sets them per sample); without terms both enter where the sample has them
+  function taskTime(data, e, wid, sid, terms) {
     const T = data.task, S = T.settings, W = T.workloads[wid], smp = W && W.samples[sid], UNK = v(S.unknown_label);
     const subject = taskSubject(e), sp = taskSpeed(data, e);
-    const row = { entry: e.id, label: e.label, subject, base: e.base || null, edit: e.edit || null, lanes: sp.lanes || null, speed: sp, quality: taskQuality(data, e), status: 'OK', why: null };
-    const unk = why => Object.assign(row, { status: UNK, why });
+    const row = { entry: e.id, label: e.label, subject, base: e.base || null, edit: taskEdit(data, e), lanes: sp.lanes || null, speed: sp, quality: taskQuality(data, e), status: 'OK', why: null, code: null };
+    const unk = (why, code) => Object.assign(row, { status: UNK, why, code: code || null });
     if (!smp) return unk('no sample ' + sid + ' in workload ' + wid);
     if (sp.status !== 'OK') return unk('speed: ' + sp.why);
     const P = smp.subjects[subject];
-    if (!P) return unk('turns: sample ' + sid + ' has no row for ' + subject + (e.base ? ' (an edited entry keeps UNKNOWN turns until they are measured)' : ''));
+    if (!P) return unk('turns: sample ' + sid + ' has no agent-loop measurement for ' + subject + (e.base ? ' (an edited entry keeps UNKNOWN turns until they are measured)' : ''), 'no_turns');
     const turns = W.agentic ? v(P.turns_per_task) : 1, o = v(P.out_per_turn), think = v(P.think_per_turn) || 0, prompt = P.prompt_per_turn ? v(P.prompt_per_turn) : null;
     // a loaded rate holds at its run's own turn size: a sample whose tokens a turn are far from it is not priced with it
-    const own = sp.kind === 'loaded' ? v(((sp.inherited_from ? taskEntry(data, sp.inherited_from) : e).speed || {}).out_per_turn) : null, lim = v(S.max_turn_tokens_ratio);
+    const own = sp.out_per_turn, lim = v(S.max_turn_tokens_ratio);
     if (own && lim && Math.max((o + think) / own, own / (o + think)) > lim)
       return unk('speed: its loaded rate was measured at ' + own + ' tokens a turn, the sample has ' + (o + think) + ' (beyond ' + lim + 'x, settings.max_turn_tokens_ratio)');
-    Object.assign(row, { turns, out_per_turn: o, think_per_turn: think, prompt_per_turn: prompt, reference: (smp.reference || {})[e.id] || null });
+    const tool = P.tool_s_per_turn ? v(P.tool_s_per_turn) : null, pass = P.pass_rate ? v(P.pass_rate) : null;
+    Object.assign(row, { turns, out_per_turn: o, think_per_turn: think, prompt_per_turn: prompt, tool_s_per_turn_sample: tool, pass_rate_sample: pass, strict_rate: P.strict_rate ? v(P.strict_rate) : null, reference: (smp.reference || {})[e.id] || null });
     let prefill = 0;
     if (sp.streamed) {
       if (prompt === null) return unk('prefill: sample ' + sid + ' has no prompt tokens a turn for ' + subject + ', and this entry\'s speed splits prefill off');
       prefill = prompt * (1 - sp.cached_share) / sp.lane_prefill_tps;
     }
-    const decode = (o + think) * sp.s_per_token, turn = prefill + decode, task = turns * turn;
-    return Object.assign(row, { prefill_s: sp.streamed ? prefill : null, decode_s: decode, turn_s: turn, task_s: task, card_s: task / sp.lanes, tasks_per_hr_card: 3600 * sp.lanes / task });
+    const useTool = terms ? terms.tool : tool !== null, usePass = terms ? terms.pass : pass !== null;
+    const decode = (o + think) * sp.s_per_token, turn = prefill + decode, toolS = useTool ? tool : null, task = turns * (turn + (toolS || 0));
+    const passTask = usePass ? task / pass : null;
+    return Object.assign(row, { prefill_s: sp.streamed ? prefill : null, decode_s: decode, turn_s: turn, tool_s_per_turn: toolS, model_task_s: turns * turn, task_s: task,
+      card_s: task / sp.lanes, tasks_per_hr_card: 3600 * sp.lanes / task, pass_rate: usePass ? pass : null, lane_s_per_pass: passTask,
+      card_s_per_pass: usePass ? passTask / sp.lanes : null, passes_per_hr_card: usePass ? 3600 * sp.lanes / passTask : null, rank_s: usePass ? passTask / sp.lanes : task / sp.lanes });
   }
-  // every entry on every sample (or one) of a workload: ranked rows (card-seconds a task, ascending), the UNKNOWN rows with why, the
-  // same ranked rows in tok/s order (what a tok/s ranking would say), and each sample's checks (a READ rate and its band)
+  // every entry on every sample (or one) of a workload: ranked rows (card-seconds a passing task, ascending; a task attempt when the
+  // sample has no pass rate for every rankable row), the same rows in tok/s order (what a tok/s ranking would say), the rows with no
+  // agent-loop measurement in tok/s order under settings.fallback_label (never interleaved with the ranked ones), the UNKNOWN rows
+  // with why, and each sample's checks (a recorded rate and its band)
   function taskRank(data, wid, sid) {
     const T = data.task;
     if (!T) return { status: 'UNMODELLED', why: 'no data.task (data/task-profiles.json)' };
-    const w = wid || v(T.settings.default_workload), W = T.workloads[w];
+    const w = wid || v(T.settings.default_workload), W = T.workloads[w], FB = v(T.settings.fallback_label);
     if (!W) return { status: 'UNMODELLED', why: 'no workload ' + w + '; workloads: ' + Object.keys(T.workloads).join(', ') };
     const sids = sid ? [sid] : Object.keys(W.samples);
     const bad = sids.find(s => !W.samples[s]);
     if (bad) return { status: 'UNMODELLED', why: 'no sample ' + bad + ' in ' + w + '; samples: ' + Object.keys(W.samples).join(', ') };
     const samples = sids.map(s => {
-      const smp = W.samples[s], rows = T.entries.map(e => taskTime(data, e, w, s));
-      const ranked = rows.filter(r => r.status === 'OK').sort((a, b) => a.card_s - b.card_s).map((r, i) => Object.assign(r, { rank: i + 1 }));
+      const smp = W.samples[s], first = T.entries.map(e => taskTime(data, e, w, s)), ok = first.filter(r => r.status === 'OK');
+      // a term enters the rank only when every rankable row has it, so rows compare like with like
+      const terms = { tool: ok.length > 0 && ok.every(r => r.tool_s_per_turn_sample !== null), pass: ok.length > 0 && ok.every(r => r.pass_rate_sample !== null) };
+      const rows = T.entries.map(e => taskTime(data, e, w, s, terms));
+      const ranked = rows.filter(r => r.status === 'OK').sort((a, b) => a.rank_s - b.rank_s).map((r, i) => Object.assign(r, { rank: i + 1 }));
       const byTok = ranked.slice().sort((a, b) => b.speed.tok_s - a.speed.tok_s).map(r => r.entry);
       ranked.forEach(r => { r.rank_by_tok_s = byTok.indexOf(r.entry) + 1; });
+      const fallback = rows.filter(r => r.code === 'no_turns' && r.speed.status === 'OK').sort((a, b) => b.speed.tok_s - a.speed.tok_s)
+        .map((r, i) => Object.assign(r, { fallback: FB, fallback_rank: i + 1 }));
       const checks = (smp.checks || []).map(c => {
         const r = ranked.find(x => x.entry === c.entry), band = v(c.band), got = r ? r[c.metric] : null;
         return { entry: c.entry, metric: c.metric, predicted: got, read: v(c.read), read_src: c.read.src, band, band_src: c.band.src, status: got === null || got === undefined ? 'UNKNOWN' : got >= band[0] && got <= band[1] ? 'IN' : 'OUT' };
       });
-      return { id: s, label: smp.label, stat: smp.stat, thinking: smp.thinking, src: smp.src, ranked, unknown: rows.filter(r => r.status !== 'OK'), checks };
+      const unmodelled = [!terms.tool && 'tool wait between turns (no tool_s_per_turn for every ranked row)', !terms.pass && 'pass rate (no pass_rate for every ranked row: ranked per task attempt, not per passing task)'].filter(Boolean);
+      return { id: s, label: smp.label, stat: smp.stat, thinking: smp.thinking, src: smp.src, terms, rank_by: terms.pass ? 'card-seconds a passing task' : 'card-seconds a task attempt (pass rate UNKNOWN)',
+        unmodelled, ranked, fallback, unknown: rows.filter(r => r.status !== 'OK' && !r.fallback), checks };
     });
-    return { status: 'OK', workload: w, label: W.label, agentic: !!W.agentic, about: T.about, samples };
+    return { status: 'OK', workload: w, label: W.label, agentic: !!W.agentic, about: T.about, pass: T.settings.pass, fallback_label: FB, samples };
   }
 
-  const api = { taskEntry, taskSubject, taskSpeed, taskTime, taskRank, rlEta, rlPlacement, shapeRate, shapeTime, rooflinePredict, rooflineScore, rooflineAttribute, rooflineAttributeFrozen, rlInstant, rlAfterRecord, rooflineRearrange, rooflineExplain, decodeFit, batchLandscape, agentLandscape, batchModeStep, pipelinePlan, pipelineRoof, variantFind, variantReadings, variantStore, variantPredict, variantReport, pipelinePrefill, pipelineLandscape, xePlan, xePlans, xeAt, xeRescore, xeEfficiency, xeFrontier, xeRowTable, xeRowPick, replicaRecipes, replicaBaseline, replicaGate, replicaMeasured, replicaRank, cardStage, cardConsts, cardCurveFit, cardCurveRescore, agentPointRescore, batchCurveOf, ceilingOf, unlockState, prefillRoof, decodeRoof, rooflineFit, phaseBound, rooflineChecks, recipeRoofQuery, phaseBoundCheck, RL_SHAPE_A, RESIDENT_LEVERS, residentTerms, residentAgentPlan, agentTurns, agentReplaySim, agentEngineSim, agentTurnPredict, agentTurnRescore, prefillPass, prefillFit, prefillPassChecks, chunksPerRead, predictionFirstCheck, priorFacts, priorsFor, priorValue, fmtPrior, freshReference, replayArtifactCheck, steadyStateCheck, replayChecks, agentThroughput, agentReference, agentEvidence, agentProfile, agentPlan, agentPlans, agentWorkloadCheck, cpuPoolCheck, buildKey, fallbackCheck, expertResidencyCheck, networkAssumptions, networkCanonical, networkCheck, networkTransfer, networkPower, networkResources, winComparison, winNetwork, hostPinnedBudget, curveFit, curveHost, curveWatts, curveReport, curveReports, winInterp, winClassMs, winFloorMs, winLayerMs, winStageMs, winPointSplit, winLaw, winStep, winRebalance, winFit, winAnchor, winLevers, winProfCompile, winProfFit, winProfLevers, winEvidence, winFrontier, winProposals, winProposalTemplate, winReport, batchDistinct, batchWeights, batchRowGiB, batchStep, batchFit, batchTable, verdictReady, screenChecks, layerMap, layerWeights, layerDamage, recipeDamage, trimKl, trimKeeps, trimSupport, mapQuality, lsq, dllmTerms, dllmValidation, predictDllm, dllmCheck, dllmCover, dllmLine, evidenceOf, term, rollup, fmtRollup, predictionEvidence, predictExternal, predictDense, predictDenseAll, addModels, denseCards, denseCal, denseCalReport, densePointMs, numaGain, externalSummary, externalDerived, fmtExternal, quantType, hostSrc, draftSrc, splitSrc, kappaSrc, checkRecipe, cpuReserveCheck, leverChecks, leverLabel, behaviourCheck, servingOf, kvHostPlan, kvHostCheck, hostPinnedPlan, hostPinnedCheck, placeCheck, predictRecipe, prefillModel, heatCite, storeTypes, recipeLowShare, recipeQuality, mountKind, vramGiB, kappaOf, marginOf, lowShare, gateOf, gateRepair, layoutFacts, runChecks, checksFor, checkRecipes, GiB, v, qualityOf, heatSet, typeBytes, typeKld, context, prepare, solveLambda, expand, evaluate, fill, frontier, bestAt, layoutAt, calibrate, applyCal, anchorBytes, anchorTime, ownerLayout, routingSkew, exportMap, LAMS };
+  const api = { taskEntry, taskSubject, taskSpeed, taskEdit, taskTime, taskRank, rlEta, rlPlacement, shapeRate, shapeTime, rooflinePredict, rooflineScore, rooflineAttribute, rooflineAttributeFrozen, rlInstant, rlAfterRecord, rooflineRearrange, rooflineExplain, decodeFit, batchLandscape, agentLandscape, batchModeStep, pipelinePlan, pipelineRoof, variantFind, variantReadings, variantStore, variantPredict, variantReport, pipelinePrefill, pipelineLandscape, xePlan, xePlans, xeAt, xeRescore, xeEfficiency, xeFrontier, xeRowTable, xeRowPick, replicaRecipes, replicaBaseline, replicaGate, replicaMeasured, replicaRank, cardStage, cardConsts, cardCurveFit, cardCurveRescore, agentPointRescore, batchCurveOf, ceilingOf, unlockState, prefillRoof, decodeRoof, rooflineFit, phaseBound, rooflineChecks, recipeRoofQuery, phaseBoundCheck, RL_SHAPE_A, RESIDENT_LEVERS, residentTerms, residentAgentPlan, agentTurns, agentReplaySim, agentEngineSim, agentTurnPredict, agentTurnRescore, prefillPass, prefillFit, prefillPassChecks, chunksPerRead, predictionFirstCheck, priorFacts, priorsFor, priorValue, fmtPrior, freshReference, replayArtifactCheck, steadyStateCheck, replayChecks, agentThroughput, agentReference, agentEvidence, agentProfile, agentPlan, agentPlans, agentWorkloadCheck, cpuPoolCheck, buildKey, fallbackCheck, expertResidencyCheck, networkAssumptions, networkCanonical, networkCheck, networkTransfer, networkPower, networkResources, winComparison, winNetwork, hostPinnedBudget, curveFit, curveHost, curveWatts, curveReport, curveReports, winInterp, winClassMs, winFloorMs, winLayerMs, winStageMs, winPointSplit, winLaw, winStep, winRebalance, winFit, winAnchor, winLevers, winProfCompile, winProfFit, winProfLevers, winEvidence, winFrontier, winProposals, winProposalTemplate, winReport, batchDistinct, batchWeights, batchRowGiB, batchStep, batchFit, batchTable, verdictReady, screenChecks, layerMap, layerWeights, layerDamage, recipeDamage, trimKl, trimKeeps, trimSupport, mapQuality, lsq, dllmTerms, dllmValidation, predictDllm, dllmCheck, dllmCover, dllmLine, evidenceOf, term, rollup, fmtRollup, predictionEvidence, predictExternal, predictDense, predictDenseAll, addModels, denseCards, denseCal, denseCalReport, densePointMs, numaGain, externalSummary, externalDerived, fmtExternal, quantType, hostSrc, draftSrc, splitSrc, kappaSrc, checkRecipe, cpuReserveCheck, leverChecks, leverLabel, behaviourCheck, servingOf, kvHostPlan, kvHostCheck, hostPinnedPlan, hostPinnedCheck, placeCheck, predictRecipe, prefillModel, heatCite, storeTypes, recipeLowShare, recipeQuality, mountKind, vramGiB, kappaOf, marginOf, lowShare, gateOf, gateRepair, layoutFacts, runChecks, checksFor, checkRecipes, GiB, v, qualityOf, heatSet, typeBytes, typeKld, context, prepare, solveLambda, expand, evaluate, fill, frontier, bestAt, layoutAt, calibrate, applyCal, anchorBytes, anchorTime, ownerLayout, routingSkew, exportMap, LAMS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.FitModel = api;
 })(this);

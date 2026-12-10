@@ -15,6 +15,9 @@ UNMEASURED = 'UNMEASURED'
 PREFIXED = ('b70-rig/', 'docs/')   # lab-repo paths: shown with the homelab/ prefix, like the path nodes' sources
 READING_ANCHORS = ('runs/runs.jsonl#', 'data/path-families.json#', 'README.md#')   # in-repo records: tests/test_variants.py resolves each
 # the keys each measured reading must carry: the page renders them, and a reading missing one is a registry flag, never a crash
+# an adapter edit's spec (data/variants.json edit): Recipe Maker plans the variant from it (base + edit), so each field is present
+ADAPTER_EDITS = ('lora', 'steer')
+ADAPTER_SPEC = ('adapter', 'rank', 'alpha', 'targets', 'layers', 'apply', 'quant')
 READING_KEYS = {'fidelity': ('reference', 'path'), 'screen': ('verdict', 'path'), 'speed': ('tok_s', 'box', 'metric', 'path')}
 
 
@@ -69,6 +72,13 @@ def validate(reg):
                 bad.append(f'{i}: edit_of {v["edit_of"]} is not another variant of the family {f["id"]}')
             if v.get('edit') and (v['edit'].get('kind') not in set(reg['settings'].get('edit_kinds', [])) or not v['edit'].get('spec') or not v['edit'].get('path')):
                 bad.append(f'{i}: edit needs a kind from settings.edit_kinds, a spec and the path of its record')
+            # an adapter edit (a LoRA, a steer) is planned from its spec: the adapter, where it applies and how it is served; a
+            # field may be null (UNKNOWN) but never absent, and it is merged into the weights or applied at runtime, nothing else
+            ed = v.get('edit') or {}
+            if ed.get('kind') in ADAPTER_EDITS:
+                miss = [k for k in ADAPTER_SPEC if k not in ed]
+                if miss or not ed.get('adapter') or ed.get('apply') not in ('merged', 'runtime'):
+                    bad.append(f'{i}: a {ed["kind"]} edit names its adapter and apply (merged | runtime) and carries {", ".join(ADAPTER_SPEC)} (null = UNKNOWN)' + (f'; missing {", ".join(miss)}' if miss else ''))
     return bad
 
 

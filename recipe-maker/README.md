@@ -525,26 +525,38 @@ is never predicted: a prune or re-quant needs a planted-defect screen and a fide
 ### Time per task (`--task`)
 
 Tok/s is the wrong rank when models need different work for one task: on our gen5 pool drafts Qwen4-35B-A3B takes a median 40 turns a
-draft and Inkling-2-Mini 17, and the omp-v3 LoRA writes 0.90x the tokens a turn but takes 1.41x the turns. `data/task-profiles.json`
-holds the inputs and `node report.js --task [WORKLOAD] [--sample S] [--json]` (and the page's Time per task tab) ranks them:
+draft and Inkling-2-Mini 17, and the omp-v3 LoRA writes 0.90x the tokens a turn but takes 1.41x the turns, waits longer in its tools
+and so costs 1.35x the lane time a valid draft. `data/task-profiles.json` holds the inputs and
+`node report.js --task [WORKLOAD] [--sample S] [--json]` (and the page's Time per task tab) ranks them by the time one PASSING task
+takes:
 
 - **Workload profiles** (`workloads.<id>.samples.<sample>.subjects.<subject>`): turns a task, output tokens a turn, thinking tokens
-  a turn (0 when the usage count already holds them, as the sample says) and prompt tokens a turn, each `{v, tag, src}` from a
-  record. One sample is one measurement set, so entries compare like with like; nothing mixes samples.
-- **Serving entries** (`entries`): a box, card, engine and lane count with a MEASURED speed. A `loaded` speed is a closed-loop lane
-  run's own counted throughput (seconds a turn = lanes x output a turn / tok/s); for a streaming engine that turn is split by its
-  measured TTFT share into a lane prefill rate and seconds a decoded token (`tools/loaded_turn_split.py` reads a `lanes.py` folder
-  for these numbers). A `ledger` speed is a run row's field, read by the build. An **edited entry** (`base` + `edit`: a LoRA, a
-  quant, a drafter, an engine flag) uses its base's speed, tagged INHERITED; its turns are UNKNOWN and it is not ranked until a sample
-  names its subject; its quality is its registry variant's reading (`data/variants.json`, `edit_of`) or UNMEASURED.
-- **The rank:** turn = prefill + (output + thinking) x seconds a token; task = turns x turn; card-seconds a task = task / lanes,
-  printed with tasks an hour a card, the entry's tok/s and its rank by tok/s. A sample's `checks` compare a predicted rate with the
-  rate its record READ, inside a band that is data; its `reference` prints what the record measured for named entries.
-- **Not modelled:** tool time between turns, and the pass rate: a task is a draft attempt, not a passing draft.
+  a turn (0 when the usage count already holds them, as the sample says), prompt tokens a turn, tool seconds a turn (the gap between a
+  reply and the next request: the agent running its tools) and the pass rate (`settings.pass` says what passes: a valid draft;
+  the strict screen's rate is printed beside), each `{v, tag, src}` from a record. One sample is one measurement set, so entries
+  compare like with like; nothing mixes samples.
+- **Serving entries** (`entries`): a box, card, engine and lane count with a speed. A `loaded` speed is MEASURED, a closed-loop lane
+  run's own throughput (seconds a turn = lanes x output a turn / tok/s); for a streaming engine that turn is split by its measured
+  TTFT share into a lane prefill rate and seconds a decoded token (`tools/loaded_turn_split.py` reads a `lanes.py` folder for these
+  numbers); an agent loop that stamps only send and reply (pi) keeps prefill inside the rate. A `scaled` speed is SCALED: a base
+  entry's loaded speed x the ratio two run rows measured on one rig (the mean over the named fields, each one pass of an ABBA), read by
+  the build. An **edited entry** (`base` + `edit`: a LoRA, a quant, a drafter, an engine flag, a steer) uses its base's speed,
+  tagged INHERITED; its edit spec (adapter, rank, alpha, targets, layers, merged or runtime, quant) is its registry variant's
+  (`data/variants.json` `edit`, checked by `tools/variants.py`); its quality is that variant's reading or UNMEASURED.
+- **The rank:** a model turn = prefill + (output + thinking) x seconds a token; a task = turns x (model turn + tool seconds); a
+  passing task = task / pass rate; card-seconds = lane seconds / lanes, printed with passes and tasks an hour a card, the entry's
+  tok/s and its rank by tok/s. A sample that lacks the tool wait or the pass rate for any rankable entry leaves that term out for all
+  of them and names it (the pool-1209 sample has neither, so it ranks per task attempt). A loaded rate prices a sample only within
+  `settings.max_turn_tokens_ratio` of its own tokens a turn; a scaled or inherited speed carries its base's turn size.
+- **No agent-loop measurement:** an entry whose model has no row in a sample is never ranked with the measured ones; it is listed
+  after them in tok/s order, labelled TOK_S_ONLY.
+- **Checks:** a sample's `checks` compare a predicted rate with the rate its record measured, inside a band that is data; its
+  `reference` prints what the record measured for named entries.
 
-`tests/test_task_time.js` holds the two checks that motivated it: Inkling outranks Qwen4 per draft on one B70 at 24 lanes (234 vs 77.6
-drafts an hour, inside the record's ~240 and 70-80), and the omp-v3 LoRA ranks below its base (590 vs 467 s a draft) once its
-measured turns are entered, UNKNOWN before.
+`tests/test_task_time.js` holds the checks that motivated it: Inkling outranks Qwen4 per draft on one B70 at 24 lanes (234 vs 77.6
+drafts an hour, inside the record's ~240 and 70-80); on the omp A/B the predicted lane-seconds a valid draft (484 base, 623 omp-v3 at
+the base's inherited speed) sit inside +-15 % of the measured 489 and 661, and the LoRA ranks below its base, TOK_S_ONLY until its
+turns are entered; a planted variant 1.3x faster by tok/s ranks below its base on time per passing task.
 
 ### Research plans (`path_tree.py --frontier`)
 

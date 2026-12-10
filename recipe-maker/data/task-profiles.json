@@ -1,8 +1,10 @@
 {
- "about": "Time per task (src/model.js taskTime / taskRank, node report.js --task): Recipe Maker ranks serving entries by the time one task takes, not by tok/s. A turn costs prefill + output tokens x seconds a token (+ thinking tokens when the workload counts them apart); a task costs turns per task x that, for an agentic workload; the rank is card-seconds per task (task seconds / the lanes sharing the card), printed beside tasks an hour per card and the entry's tok/s. Turns, tokens and prompt a turn come from a workload profile (workloads.<id>.samples.<sample>.subjects.<subject>), each sample one measurement set, so entries rank like for like within a sample and never mix samples; a sample's reference holds what its record measured for named entries (a lane's wall, the server's tok/s), printed beside the prediction. An entry's speed is MEASURED (a loaded lane run, or a ledger row's field read at build time) or INHERITED: an edited entry (base + edit: a LoRA, a quant, a drafter, an engine flag) takes its base entry's speed, tagged INHERITED, never MEASURED, until a speed of its own is entered; its turns are UNKNOWN (and it is not ranked) until a sample names its subject, and its quality is the registry variant's reading or UNMEASURED. A loaded speed is the run's own counted throughput: seconds a turn = lanes x output tokens a turn / tok/s; for a streaming engine that turn is split by the measured TTFT share into a lane prefill rate (fresh prompt tokens / its share) and seconds a decoded token, for a non-streaming one the whole turn is a per-token rate with prefill inside. A loaded rate prices a sample only when the sample's tokens a turn sit within settings.max_turn_tokens_ratio of its run's own (either way); a ledger rate carries no turn size, so nothing guards it (its entry says so). Not modelled: tool execution time between turns, and the pass rate (a task here is a draft attempt, not a passing draft).",
+ "about": "Time per task (src/model.js taskTime / taskRank, node report.js --task): Recipe Maker ranks serving entries by the time one PASSING task takes, not by tok/s. A model turn costs prefill + output tokens x seconds a token (+ thinking tokens when the workload counts them apart); a task costs turns per task x (a model turn + the tool wait before the next turn), for an agentic workload; a passing task costs that / the pass rate (settings.pass says what passes). The rank is card-seconds a passing task (lane seconds / the lanes sharing the card), printed beside passes and tasks an hour per card and the entry's tok/s with its rank by tok/s. Turns, tokens and prompt a turn, tool seconds a turn and the pass rate come from a workload profile (workloads.<id>.samples.<sample>.subjects.<subject>), each sample one measurement set, so entries rank like for like within a sample and never mix samples; a sample that lacks the tool wait or the pass rate for any rankable entry leaves that term out for all of them and says so (then the rank is per task attempt). A sample's reference holds what its record measured for named entries (a lane's wall, lane-seconds a valid draft), and its checks hold the prediction to them. An entry's speed is MEASURED (a loaded lane run or an agent loop at its own lanes), SCALED (kind scaled: a base entry's measured speed x a ratio both arms measured on one rig, read from their run rows at build time) or INHERITED: an edited entry (base + edit: a LoRA, a quant, a drafter, an engine flag, a steer) takes its base entry's speed, tagged INHERITED, never MEASURED, until a speed of its own is entered; the edit's spec (adapter, rank, alpha, targets, layers, merged or runtime, quant) is its registry variant's (data/variants.json); its turns are UNKNOWN until a sample names its subject, and its quality is the registry variant's reading or UNMEASURED. An entry with no agent-loop measurement in a sample (its subject has no row there) is never ranked with the measured ones: it is listed after them in tok/s order, labelled settings.fallback_label. A loaded speed is the run's own counted throughput: seconds a turn = lanes x output tokens a turn / tok/s; for a streaming engine that turn is split by the measured TTFT share into a lane prefill rate (fresh prompt tokens / its share) and seconds a decoded token, for a non-streaming one (or a loop that stamps only send and reply) the whole turn is a per-token rate with prefill inside. A loaded rate prices a sample only when the sample's tokens a turn sit within settings.max_turn_tokens_ratio of its run's own (either way); a scaled or inherited speed carries its base's turn size into that guard.",
  "settings": {
   "unknown_label": "UNKNOWN",
   "inherited_label": "INHERITED",
+  "scaled_label": "SCALED",
+  "fallback_label": "TOK_S_ONLY",
   "default_workload": "gen5-pool-draft",
   "edit_kinds": [
    "lora",
@@ -20,6 +22,11 @@
    "v": 1.5,
    "tag": "ESTIMATE",
    "src": "ESTIMATE: a loaded rate is a lane's throughput at its run's own turn size (batch fill, prefill share and queueing all move with it), so it prices a sample only when the sample's tokens a turn sit within 1.5x of the run's, either way; outside that the row is UNKNOWN until a run at that turn size is entered"
+  },
+  "pass": {
+   "what": "valid",
+   "label": "a valid draft",
+   "about": "a passing task is a valid draft: the pool's draft check (the lane wrote a draft file the screen can judge), the rate the omp A/B's lane-seconds a valid draft divide by; the strict screen's pass rate is printed beside it (strict_rate) but does not rank, since 18 lanes an arm cannot separate 4 from 3 strict passes"
   }
  },
  "workloads": {
@@ -116,8 +123,8 @@
      ]
     },
     "omp-ab-1209": {
-     "label": "the omp-v3 LoRA A/B on qwen4svc (snoopy 3090 Ti, qwen4svc's config, only the weights swapped): 18 real pool lanes an arm on 6 q4c routes, one round each",
-     "stat": "the mean over the 18 lanes of an arm (turns a lane) and the pooled mean over all of an arm's turns (tokens a turn)",
+     "label": "the omp-v3 LoRA A/B on qwen4svc (snoopy 3090 Ti, qwen4svc's config until 12-09 07:07Z, only the weights swapped): 18 real pool lanes an arm on 6 q4c routes, one round each",
+     "stat": "the mean over the 18 lanes of an arm (turns a lane), the pooled mean over all of an arm's turns (tokens, prompt, tool seconds a turn), and valid / strict drafts of the 18",
      "thinking": "out tokens are pi's usage output tokens, which count the reasoning the server returns (reasoning_chars_mean 503 / 336 on the replay): thinking is inside out_per_turn",
      "src": "lab notes",
      "subjects": {
@@ -132,11 +139,30 @@
         "tag": "MEASURED",
         "src": "MEASURED: lab notes lanes_18_per_arm.base.out_per_turn_pooled"
        },
-       "prompt_per_turn": null,
+       "prompt_per_turn": {
+        "v": 26620.6,
+        "tag": "MEASURED",
+        "src": "MEASURED: lab notes base.prompt_per_turn (usage input + cacheRead, pooled over 749 turns; 94.1 % cached)"
+       },
        "think_per_turn": {
         "v": 0,
         "tag": "READ",
         "src": "READ: inside out_per_turn"
+       },
+       "tool_s_per_turn": {
+        "v": 2.279,
+        "tag": "MEASURED",
+        "src": "MEASURED: lab notes base.gap_s_per_turn: the gaps between a reply and the next request (pi running the tools, plus its own overhead), pooled over 749 turns"
+       },
+       "pass_rate": {
+        "v": 0.8889,
+        "tag": "MEASURED",
+        "src": "MEASURED: lab notes lanes_18_per_arm.base.valid: 16 valid drafts of 18 lanes"
+       },
+       "strict_rate": {
+        "v": 0.2222,
+        "tag": "MEASURED",
+        "src": "MEASURED: lab notes lanes_18_per_arm.base.strict: 4 strict passes of 18 lanes"
        }
       },
       "qwen4-35b-omp-v3-lora": {
@@ -150,11 +176,30 @@
         "tag": "MEASURED",
         "src": "MEASURED: lab notes lanes_18_per_arm.omp.out_per_turn_pooled"
        },
-       "prompt_per_turn": null,
+       "prompt_per_turn": {
+        "v": 30443.8,
+        "tag": "MEASURED",
+        "src": "MEASURED: lab notes omp.prompt_per_turn (usage input + cacheRead, pooled over 1057 turns; 94.0 % cached)"
+       },
        "think_per_turn": {
         "v": 0,
         "tag": "READ",
         "src": "READ: inside out_per_turn"
+       },
+       "tool_s_per_turn": {
+        "v": 2.803,
+        "tag": "MEASURED",
+        "src": "MEASURED: lab notes omp.gap_s_per_turn: the gaps between a reply and the next request (pi running the tools, plus its own overhead), pooled over 1057 turns"
+       },
+       "pass_rate": {
+        "v": 0.9444,
+        "tag": "MEASURED",
+        "src": "MEASURED: lab notes lanes_18_per_arm.omp.valid: 17 valid drafts of 18 lanes"
+       },
+       "strict_rate": {
+        "v": 0.1667,
+        "tag": "MEASURED",
+        "src": "MEASURED: lab notes lanes_18_per_arm.omp.strict: 3 strict passes of 18 lanes"
        }
       }
      },
@@ -194,7 +239,42 @@
        }
       }
      },
-     "checks": []
+     "checks": [
+      {
+       "entry": "snoopy-qwen4svc-strata-main",
+       "metric": "lane_s_per_pass",
+       "read": {
+        "v": 489.4,
+        "tag": "MEASURED",
+        "src": "MEASURED: lab notes lanes_18_per_arm.base.lane_s_per_valid_draft (18 lanes x the mean lane wall / 16 valid)"
+       },
+       "band": {
+        "v": [
+         416,
+         563
+        ],
+        "tag": "ESTIMATE",
+        "src": "ESTIMATE: +-15 % of 489.4. This arm's own loop gives the entry its speed, so the check holds the arithmetic (pooled turn and tool means, the pass rate) to the record's per-lane walls, not the speed"
+       }
+      },
+      {
+       "entry": "snoopy-qwen4svc-omp-v3",
+       "metric": "lane_s_per_pass",
+       "read": {
+        "v": 660.9,
+        "tag": "MEASURED",
+        "src": "MEASURED: lab notes lanes_18_per_arm.omp.lane_s_per_valid_draft (18 lanes x the mean lane wall / 17 valid)"
+       },
+       "band": {
+        "v": [
+         562,
+         760
+        ],
+        "tag": "ESTIMATE",
+        "src": "ESTIMATE: +-15 % of 660.9. The LoRA's speed is INHERITED from the base arm, so this check tests the inheritance: its own turns, tokens, tool wait and pass rate priced at the base's seconds a token"
+       }
+      }
+     ]
     }
    }
   }
@@ -521,16 +601,16 @@
    "engine": "alesha-pro Strata fork ead3842d1a + homelab batch-lookup long-K patch = 18e64e5, --batch 6, STRATA_BATCH_LOOKUP_KLONG=7, STRATA_PIPED_CONCURRENT=1, 6 x 65,536, int8 KV, --spec 2 (serve-q4svc-main.json on snoopy, read 12-09 21:40Z)",
    "lanes": 6,
    "speed": {
-    "kind": "ledger",
-    "run": "snoopy-qwen4-35b-a3b-gsqrco-iq3s-3090ti-strata-fork-blk-lanes-6x64k-allres-1209",
-    "field": "aggregate_tps.replay6",
-    "streamed": {
-     "v": false,
-     "tag": "READ",
-     "src": "READ: the ledger row gives one aggregate rate, replay.py tokens / wall over six real q4-lane conversations x 12 rounds (rounds 1-11 decode on cached prefixes): one cold prompt read a conversation is inside the per-token rate, tool gaps are not (lab notes)"
-    }
+    "kind": "scaled",
+    "base": "snoopy-qwen4svc-strata-main",
+    "num_run": "snoopy-qwen4-35b-a3b-gsqrco-iq3s-3090ti-strata-fork-blk-lanes-6x64k-allres-1209",
+    "den_run": "snoopy-qwen4-35b-a3b-udiq4xs-3090ti-strata-main-lanes-6x64k-ctl-1209b",
+    "fields": [
+     "aggregate_tps.replay6",
+     "aggregate_tps.replay6_b"
+    ]
    },
-   "note": "the live qwen4svc since the 12-09 07:07Z switch (homelab q4-blk-077-iq3s-1209: 1.157x Strata main on replay, ABBA); the same per-token caveat as snoopy-qwen4svc-strata-main"
+   "note": "the live qwen4svc since the 12-09 07:07Z switch: Strata main's loop speed (snoopy-qwen4svc-strata-main) x the ABBA ratio the switch measured on one replay rig (lab notes: the mean of the A and B passes, 1.157x), read from both run rows at build time; turns, tool wait and pass rate are qwen4_35b's (the A/B measured them on Strata main, not on this quant: INFERRED to carry over)"
   },
   {
    "id": "snoopy-qwen4svc-strata-main",
@@ -542,16 +622,35 @@
    "engine": "Strata main 7f7dda38 (0.1.75.2), 6 x 65,536, int8 KV, no drafter",
    "lanes": 6,
    "speed": {
-    "kind": "ledger",
-    "run": "snoopy-qwen4-35b-a3b-udiq4xs-3090ti-strata-main-lanes-6x64k-ctl-1209b",
-    "field": "aggregate_tps.replay6",
+    "kind": "loaded",
+    "run": "lab notes base arm (18 pool lanes, 6 at a time)",
     "streamed": {
      "v": false,
      "tag": "READ",
-     "src": "READ: the ledger row gives one aggregate rate, replay.py tokens / wall over six real q4-lane conversations x 12 rounds (rounds 1-11 decode on cached prefixes): one cold prompt read a conversation is inside the per-token rate, tool gaps are not"
+     "src": "READ: pi stamps a turn only when the request is sent and when the reply is complete (no first-token time), so prefill stays inside the per-token rate (lab notes)"
+    },
+    "tok_s": {
+     "v": 304.4,
+     "tag": "MEASURED",
+     "src": "MEASURED: lab notes base: 6 lanes x 409 output tokens a turn / 8.063 model s a turn (reply complete - request sent, pooled over 749 turns), so lanes x tokens / tok/s gives back the loop's own model turn"
+    },
+    "out_per_turn": {
+     "v": 409,
+     "tag": "MEASURED",
+     "src": "MEASURED: lab notes base.out_per_turn (= lab notes lanes_18_per_arm.base.out_per_turn_pooled)"
+    },
+    "prompt_per_turn": {
+     "v": 26620.6,
+     "tag": "MEASURED",
+     "src": "MEASURED: lab notes base.prompt_per_turn"
+    },
+    "cached_share": {
+     "v": 0.9407,
+     "tag": "MEASURED",
+     "src": "MEASURED: lab notes base.cached_share (usage cacheRead / prompt)"
     }
    },
-   "note": "the ledger rate carries no tokens a turn of its own, so settings.max_turn_tokens_ratio cannot guard it: the same per-token rate prices the pool samples' 115 and the omp A/B's 409 tokens a turn"
+   "note": "the speed is the A/B's own agent loop (real pool lanes, tool gaps between turns, not a replay), at its 409 tokens a turn, so settings.max_turn_tokens_ratio keeps it off samples with B70-sized turns (115); it replaced the q4-blk-077-iq3s-1209 replay rate (runs/runs.jsonl#snoopy-qwen4-35b-a3b-udiq4xs-3090ti-strata-main-lanes-6x64k-ctl-1209b aggregate_tps.replay6 218.5), which carried no turn size and priced this loop's turns at 11.2 s against the 8.1 s measured"
   },
   {
    "id": "snoopy-qwen4svc-omp-v3",
@@ -559,9 +658,7 @@
    "base": "snoopy-qwen4svc-strata-main",
    "edit": {
     "kind": "lora",
-    "variant": "qwen4-35b-omp-v3-lora",
-    "what": "wolfiesch/omp-lora v3 (rank 16) merged into qwen4svc's own UD-IQ4_XS, requantized per tensor, no imatrix",
-    "src": "lab notes"
+    "variant": "qwen4-35b-omp-v3-lora"
    }
   }
  ]
