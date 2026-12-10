@@ -2373,6 +2373,27 @@
               "variant": "qwen4-35b-ud-iq4xs"
             },
             {
+              "id": "q4-35b-ple-hot-remote-3090ti-1209",
+              "parents": [
+                "q4-35b-ple-nvme-3090ti-1209"
+              ],
+              "short": "Qwen4's 10.7 GiB n-gram (PLE) table off RAM at <= 2 GiB resident for qwen4svc's 6-agent batch: a hot-row set pinned from real q4-pool traffic (--ple-hot) + rows it misses read from another box's RAM over 10 GbE (--ple-remote, strata-ple-server on droopy), fork patch 0002 on alesha 18e64e5",
+              "best": "MEASURED 12-10 card A/B on qwen4svc (snoopy 3090 Ti, 6 x 64K, fresh start per arm): 1.5 GiB hot set + rows from droopy's RAM vs the RAM table = 0.986x / 0.993x on 6 agents (conc 6 x 2 x 768 rounds 0/1), c1 0.979-0.984x, engine RSS 22.1 vs 31.3 GB (-9.2 GB), greedy c1 equal to RAM in 4 remote arms incl. a STRATA_PLE_CHECK=2 build (every delivered row compared with the file: 0 differ); droopy RTX 6000 at 6 x 32K 1.001x / 0.998x, RSS -9.2 GB. Table side (ple_window_bench on the real test-half sessions, snoopy): remote tier + 512-1536 MiB hot set adds 0.37-0.64 % to a 14 ms 6-row window (p99 0.9-1.6 ms), steady through fab write storms that moved the same hot set read from snoopy's QLC NVMe from 1.0 % to 18.9 %; tmpfs floor 0.26 %; byte check vs the RAM path 0 mismatched tokens in ~161K a arm (hot, remote, remote 512 MiB, default), tooth 1/1; DERIVED (plesim, 1,043 sessions): ~5 % of decode keys are novel, so no RAM cache gets P(window miss) under 0.41",
+              "limit": "one droopy remote + late-gather arm once decoded other greedy text (did not repeat on snoopy; timing reading, not proven); the live config still reads the table from RAM (the row server must run as a droopy unit); one remote bench arm (256 MiB) hit read p50 18.8 ms while droopy sat at load 134 (server CPU must be booked); without a hot set the remote tier is prompt-chunk bound (42.7 %)",
+              "state": "kept",
+              "untried": [
+                "the live switch: qwen4svc on make_hot_config.py's hotr arm with strata-ple-server as a droopy unit, then a second Strata server or +10 GiB conversation cache in the freed RAM",
+                "odie -> droopy over the IB triangle",
+                "batched receive in the remote client (prompt-chunk read rate)"
+              ],
+              "next": "the card holds >= 0.98x: qwen4svc's owner can move it to the hotr config (droopy's server feeds every Strata qwen4 server, each frees ~9 GiB)",
+              "date": "2026-12-10",
+              "box": "snoopy",
+              "recipe": "none (qwen4svc unchanged; hotr config in make_hot_config.py)",
+              "src": "b70-rig/bench/results/ple-hot-1209/README.md",
+              "variant": "qwen4-35b-ud-iq4xs"
+            },
+            {
               "id": "q4-35b-longctx-kvgrow-3090ti-1209",
               "parents": [
                 "q4-35b-concurrency-strata-3090ti-1207",
