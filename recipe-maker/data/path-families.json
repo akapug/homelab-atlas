@@ -2228,6 +2228,23 @@
               "cite": "runs/runs.jsonl#odie-qwen4-35b-a3b-xebit49-b70-xeserve-q4b-lanes24-c0w3-g1-kvgate-1210"
             },
             {
+              "id": "q4-35b-batch24-rdma-b70-1210",
+              "parents": [
+                "q4-35b-batch24-kvgate-b70-1210"
+              ],
+              "short": "xe-serve steps 7-9 on ONE B70: dominated-first host eviction (ladder rungs and older resume points go before other agents' newest), a max-wait prefill bump, forced-pressure/requeue test words, and an RDMA spill tier for the host prefix cache: Inkling's rdma_kv client to lassie's rdma_kv_server over InfiniBand; one setting serves 24 lanes and 24 x 64K int8",
+              "best": "MEASURED odie c0 12-10, each arm from an empty cache (ctl pcclear). int8, kvgate 1, ladder 1, prio 1 (short-first), edom 1, host 4 GiB + RDMA: 257.9 / 246.1 client tok/s at 24 real lanes (252.0 mean, 0 errors). The same settings resume 24 unique 60.8K agents at 0.998 cached (2A TTFT p50 1.10 s; each resume a 708 MB read from lassie in ~190 ms), 6 decode at 262.2 tok/s with 18 parked; int8 without the tier missed every resume. Fair setting prio 0 + merge 4: 237.2, every lane 10-27 turns in 270 s, slowest turn 75 s. Preemption path ran on the card: 43 requeues, 7 decode victims failed under forced pressure. Gates 4/4 equal to the release image.",
+              "state": "caveat",
+              "limit": "0.875x the goal (288). Short-first skews lanes (1-54 turns in 270 s, slowest turn 160-249 s). prio 0 costs 21 % (200.3), a 3 s max-wait as much (204.9). Merge lifts decoding lanes 9 -> 19 but the rate only to 237.2: prefill tokens a turn are the bound, not the queue (the 16+-decode forecast of 290-343 is refuted). Restores block the scheduler (~7 % of its time). xe-serve keeps 20.3 GB of weight mappings resident; at --memory 24g it OOMs, and odie-memguard stopped it once under fleet load. Window 6's warm-tier arms (266-331) are an arm-order confound, not admissible.",
+              "next": "cut uncached tokens a turn (warm arms bound it at 1.2-1.3x); asynchronous restore (prefetch on admission); requeue decode preemption victims with their generated tokens; a tens-of-seconds max-wait; drop the resident weight mappings after upload",
+              "date": "2026-12-10",
+              "box": "odie",
+              "recipe": "xe-serve f884c57 + q4b_patch.py (a private patch, not published yet) (xeserve-q4b:p10), XeBit4.9 + int8 PLE, --kv-quant int8 --max-concurrent 24 --max-seq 65536 --mtp-k 0 --prefill-chunk 4096 --prefix-cache-mb 4096, XE_Q4_RDMA to lassie <ib-peer>:18515 (96 GiB region), docker --memory 34g, control cap=2048 dspp=6 tail=1 kvgate=1 ladder=1 edom=1 prio=1 (rate) or prio=0 merge=4 (fair)",
+              "src": "b70-rig/bench/results/b70-q4-batch-1209/README.md",
+              "variant": "qwen4-35b-xebit49",
+              "cite": "runs/runs.jsonl#odie-qwen4-35b-a3b-xebit49-b70-xeserve-q4b-lanes24-c0w9-a-rdma-1210"
+            },
+            {
               "id": "q4-35b-df2-sycl-b70-1207",
               "parents": [
                 "q4-35b-strata-sycl-b70-1204",
