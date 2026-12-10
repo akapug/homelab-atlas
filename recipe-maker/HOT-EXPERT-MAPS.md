@@ -87,6 +87,7 @@ the same run do not.
 | ik_llama.cpp | `llama-imatrix` with `tools/heat-capture/patch-imatrix-expert-counts.py` applied to `examples/imatrix/imatrix.cpp`. It writes `<imatrix>.expert-counts.tsv` beside each save; `--save-frequency 100` gives counts after 100 chunks. Our runs: `-c 512 -b 512 -ub 512 -ngl 99 -ot exps=CPU -fa 1 --no-mmap`. ik fuses gate and up, so only `ffn_up_exps` rows appear, and the converter takes up, then gate, then down | one TSV row per expert tensor | `from-imatrix-tsv` (phase `prefill`) |
 | glm53 offload (exllamav3 + nv2) | `tools/heat-capture/route_stats.py`, bind-mounted over the image's `decode_kl_nv.py` and run through its `decode-kl` entrypoint. `GLM53_RS_TEXT` is prefilled in `GLM53_RS_CHUNK`-token chunks; `GLM53_RS_PROMPTS` is decoded `GLM53_RS_DECODE` tokens each. It counts the router's picks before lane masking | `route_stats.json` | `from-route-stats` |
 | exllamav3 DeepSeek V4.1 recipe | the recipe's `EXL3_EXPERT_STATS` dump, with the capture-safe patch so it never dumps while a CUDA graph captures, then `snap2json.py` | `{layer: [[decode], [prefill]]}` | `from-exl3-stats` |
+| ik_llama.cpp route dump (droopy GLM) | an ik build with `LLAMA_ROUTE_DUMP=FILE` (the dvocab-ee53cdd6-nc package's `route_dump_cb`, an eval callback on `ffn_moe_topk`), paused while `FILE.off` exists; a client (homelab `route_dv.py`) records each prompt's byte range. A layer with GPU bank experts runs `ffn_moe_topk` twice, so every such record repeats with call + 1 and the same ids, and each banked layer writes one 40-id record per prompt | `routes.bin` (int32 records magic, layer, n_used, n_tokens, call, ids) + `routes.json` | `from-ik-route-dump` (drops the repeats and the n_used != k records, names both counts in the provenance) |
 | vLLM, SGLang | not done yet. A forward hook on the router's top-k gives the same counts | | |
 
 ### Convert, check, publish
@@ -167,6 +168,10 @@ the hottest 10 % / 25 % of experts, averaged over layers.
 | `dsv41-flash-1017__v41q-corpus__ik-imatrix__2026-10-17` | prefill | 131,072* | 0.483 / 0.720 |
 | `dsv4-flash__a5-docs__ik-imatrix__2026-10-14` (V4 0731, calibration only) | prefill | 51,201* | 0.469 / 0.694 |
 | `kimi-k3__skew72-prompts0-9__llamacpp-cpu__2026-10-09` (UD-Q2_K_XL, PRELIMINARY, 10 prompts) | decode | 480 | 0.526 / 0.756 |
+| `glm53-flash__dvocab-coding-agent__ik-route-dump__2026-12-08` (UD-Q4_K_XL, ik on droopy, 8 coding-agent briefs as raw prompts, greedy 256; the GLM Atlas skew row since 12-08) | decode | 2,040 | 0.263 / 0.490 |
+| | decode_a (briefs 0-3) | 1,020 | 0.283 / 0.519 |
+| | decode_b (briefs 4-7) | 1,020 | 0.295 / 0.529 |
+| | prefill | 14,800 | 0.277 / 0.497 |
 
 Two checks back the converters:
 
@@ -180,6 +185,10 @@ Two checks back the converters:
   map ships as a reproducible Atlas recipe input, it needs a public prompt set of the same shape, re-captured.
 - **No V4.1 1017 decode map.** The 1017 maps are imatrix prefill counts. A decode capture of 1017 on a coding
   workload is owed.
+- **The own-load GLM map is small.** 1,020 decode tokens a half overfit the DRAM/PMem cut: planned on half a, the
+  cut leaves 22.5 PMem picks a token on half b against 20.1 for a cut ranked by the nv2 map (homelab
+  droopy-glm-brim-1207 ana_mapd.py, 12-08). Use it for banks and as a score set; a longer capture is owed before it ranks
+  the cold tail.
 - **The GLM coding decode slice is small.** It holds 1,536 tokens, so the GLM recipes plan on the 3,456-token skew72
   decode map.
 - **Missing checkpoint hashes.** The EXL3 packs and V4 0731 have no shard manifest recorded. Their maps say so.

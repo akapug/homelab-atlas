@@ -205,7 +205,10 @@ class SkewEvidence(unittest.TestCase):
         cls.specs = HM.jload(os.path.join(ROOT, 'tools', 'heat_sources.json'))['skew']
 
     def test_fixed_workload_summaries_and_identities(self):
-        for spec, expected in zip(self.specs, [(3456, 0.3782, 0.6266), (480, 0.5258, 0.7558)]):
+        want = {'glm53-flash__skew72__llamacpp-cpu__2026-10-09': (3456, 0.3782, 0.6266), 'kimi-k3__skew72-prompts0-9__llamacpp-cpu__2026-10-09': (480, 0.5258, 0.7558),
+                'glm53-flash__dvocab-coding-agent__ik-route-dump__2026-12-08': (2040, 0.2633, 0.4902)}
+        self.assertEqual([s['map_id'] for s in self.specs], list(want))
+        for spec, expected in zip(self.specs, want.values()):
             if spec['map_id'] not in self.maps:  # public copy omits the compressed K3 map
                 continue
             e = HM.skew_evidence(self.maps, spec)
@@ -217,8 +220,11 @@ class SkewEvidence(unittest.TestCase):
             self.assertEqual(e['prompt_set_sha256'], m['workload']['prompt_set_sha256'])
             self.assertNotIn('counts', json.dumps(e))
             self.assertNotIn('converted_from', e)
-        glm, k3 = self.specs
+        glm, k3, glm_d = self.specs
         self.assertEqual((glm['prompts'], glm['planned_prompts'], glm['preliminary']), (72, 72, False))
+        self.assertEqual((glm_d['prompts'], glm_d['planned_prompts'], glm_d['preliminary']), (8, 8, False))
+        # the GLM model row cites the target engine/GGUF/box capture; skew72 stays as model-less cross-model evidence
+        self.assertEqual([s['map_id'] for s in self.specs if s['model'] == 'glm'], [glm_d['map_id']])
         self.assertEqual((k3['prompts'], k3['planned_prompts'], k3['preliminary']), (10, 72, True))
         self.assertIn('Small sample inflates coverage', k3['warning'])
         self.assertIn('all capture timings are invalid', glm['warning'])
@@ -294,7 +300,8 @@ const m = {name:'toy', L:1, E:1, heat:{sets:{decode:{map:{map_id:'toy',digest:'s
 const ctx = {data, mk:'glm', m, bk:'box', eng:'ik', planName:'decode', scoreName:'decode', kn:{},
   tiers:[{id:'dram',name:'DRAM',cap:FM.GiB}], types:['q8_0']};
 const out = FM.exportMap(ctx, {tier:[0],type:[0]}, ev);
-assert.deepStrictEqual(out.routing_skew, data.routing_skew[0]);
+assert.deepStrictEqual(out.routing_skew, data.routing_skew.find(s => s.model === 'glm'));
+assert.strictEqual(out.routing_skew.map.map_id, 'glm53-flash__dvocab-coding-agent__ik-route-dump__2026-12-08');
 assert.deepStrictEqual(out.heat_maps, {plan:[m.heat.sets.decode.map],score:[m.heat.sets.decode.map]});
 assert.strictEqual(FM.exportMap({...ctx,mk:'other'}, {tier:[0],type:[0]}, ev).routing_skew, null);
 '''
@@ -325,6 +332,38 @@ class Planner(unittest.TestCase):
         sets = data['models']['glm']['heat']['sets']
         self.assertIn('nv2_code_prefill', sets)
         self.assertIn('dsv41-flash-1017__a5-docs-51k__ik-imatrix__2026-10-17:prefill', data['models']['v41']['heat']['sets'])
+
+
+
+class IkRouteDump(unittest.TestCase):
+    def test_prompts_phases_halves_and_bad_magic(self):
+        def rec(layer, n_tok, ids):
+            return struct.pack('<5i', 0x31525452, layer, 2, n_tok, 0) + struct.pack('<%di' % len(ids), *ids)
+        def rec_c(layer, n_used, call, ids):
+            return struct.pack('<5i', 0x31525452, layer, n_used, 1, call) + struct.pack('<%di' % len(ids), *ids)
+        p0 = (rec(3, 2, [0, 1, 1, 2]) + rec(4, 2, [2, 3, 0, 1]) + rec_c(4, 4, 5, [0, 1, 2, 3]) + rec_c(3, 2, 6, [0, 1])
+              + rec_c(4, 2, 7, [3, 3]) + rec_c(4, 2, 8, [3, 3]))   # a 4-id record (n_used != k) and a banked-layer repeat
+        p1 = rec(3, 1, [2, 2]) + rec(4, 1, [1, 0])
+        b = tmpfile(self, 'routes.bin', p0 + p1, 'wb')
+        idx = {'rows': [{'idx': 0, 'bytes': [0, len(p0)]}, {'idx': 1, 'bytes': [len(p0), len(p0) + len(p1)]}]}
+        with open(os.path.join(os.path.dirname(b), 'routes.json'), 'w') as f:
+            json.dump(idx, f)
+        layers, sl = HM.conv_ik_route_dump(b, {'experts': 4, 'k': 2, 'halves': {'decode_a': [0], 'decode_b': [1]}})
+        self.assertEqual(layers, [3, 4])
+        self.assertEqual(sl['prefill']['counts'], [[1, 2, 1, 0], [1, 1, 1, 1]])
+        self.assertEqual(sl['prefill']['tokens'], 2)
+        self.assertEqual(sl['decode']['counts'], [[1, 1, 2, 0], [1, 1, 0, 2]])
+        self.assertEqual(sl['decode']['tokens'], 2)
+        self.assertEqual((sl['decode_a']['counts'], sl['decode_a']['half']), ([[1, 1, 0, 0], [0, 0, 0, 2]], 'a'))
+        self.assertEqual(sl['decode_b']['counts'], [[0, 0, 2, 0], [1, 1, 0, 0]])
+        m = HM.build_map('from-ik-route-dump', b, META, {'experts': 4, 'k': 2, 'halves': {'decode_a': [0], 'decode_b': [1]}})
+        self.assertIn('records dropped: 1 with n_used != 2, 1 repeats', ' '.join(m['provenance']['notes']))
+        self.assertEqual(m['summary']['decode']['picks'], 8)
+        bad = tmpfile(self, 'routes.bin', b'\x00' * 20, 'wb')
+        with open(os.path.join(os.path.dirname(bad), 'routes.json'), 'w') as f:
+            json.dump({'rows': [{'idx': 0, 'bytes': [0, 20]}]}, f)
+        with self.assertRaises(HM.MapError):
+            HM.conv_ik_route_dump(bad, {'experts': 4, 'k': 2})
 
 
 if __name__ == '__main__':

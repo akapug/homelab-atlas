@@ -99,7 +99,9 @@
     // lane probes and parts (src/advisor.js): kn.lane = { scale: { vram_bw, dram_bw, pmem_bw, nvme_bw, cpu }, add_gib: { vram, dram, pmem } }
     const LS = (kn.lane && kn.lane.scale) || {}, LA = (kn.lane && kn.lane.add_gib) || {}, ls = k => LS[k] || 1;
     // GPUs
-    const gpus = box.gpus.map(g => JSON.parse(JSON.stringify(g)));
+    // a plan for today (recipe.today: harvest's candidates) leaves out a card that has left the box (g.retired, build.py);
+    // a ledger replay keeps it, since the run was made on it
+    const gpus = box.gpus.filter(g => !(kn.today && g.retired)).map(g => JSON.parse(JSON.stringify(g)));
     if (kn.moveB70 && kn.moveB70 === bk) gpus.push(JSON.parse(JSON.stringify(data.b70move.gpu)));
     if (kn.moveB70 && bk === 'odie' && kn.moveB70 !== 'none') {
       const i = gpus.findIndex(g => g.id === 'b70_1');
@@ -1190,8 +1192,8 @@
     const inp = [], notes = [];
     const box = data.boxes[r.box], m = data.models[r.model], E = data.engines[r.engine];
     if (!box || !m || !E) return { checks: [{ id: 'inputs', status: 'FAIL', detail: 'unknown ' + [!box && 'box ' + r.box, !m && 'model ' + r.model, !E && 'engine ' + r.engine].filter(Boolean).join(', ') + ' (boxes: ' + Object.keys(data.boxes).join(' ') + '; models: ' + Object.keys(data.models).join(' ') + '; engines: ' + Object.keys(data.engines).join(' ') + ')' }], facts: null, notes, bad_input: true };
-    const kn = Object.assign({}, data.knobs, r.knobs || {}, { ub: r.ub !== undefined ? String(r.ub) : 'auto', draft: r.draft !== undefined ? !!r.draft : !!(r.knobs && r.knobs.draft), rtr: !!r.rtr }, storeKnobs(r));
-    const gpus = box.gpus.concat(kn.moveB70 === r.box ? [data.b70move.gpu] : []);
+    const kn = Object.assign({}, data.knobs, r.knobs || {}, { ub: r.ub !== undefined ? String(r.ub) : 'auto', draft: r.draft !== undefined ? !!r.draft : !!(r.knobs && r.knobs.draft), rtr: !!r.rtr, today: !!r.today }, storeKnobs(r));
+    const gpus = box.gpus.filter(g => !(kn.today && g.retired)).concat(kn.moveB70 === r.box ? [data.b70move.gpu] : []);
     if (!gpus.some(g => (g.engines || []).indexOf(r.engine) >= 0)) inp.push(['FAIL', r.engine + ' drives no GPU on ' + r.box + ' (' + gpus.map(g => g.id + ': ' + (g.engines || []).join('/')).join(', ') + ')']);
     if (E.models && E.models.indexOf(r.model) < 0) inp.push(['FAIL', r.engine + ' runs only ' + E.models.join('/')]);
     if (E.packages && !E.packages[r.box]) inp.push(['UNKNOWN', 'no ' + r.engine + ' build for ' + r.box + ': ' + (E.backend_note || '')]);
@@ -1636,7 +1638,7 @@
     const decision = x => x && source(x) && typeof x.reason === 'string' && x.reason.trim();
     const identity = ['box', 'model', 'engine', 'engine_build'];
     const bound = L && source(L) && identity.every(k => typeof r[k] === 'string' && r[k] && L.identity && L.identity[k] === r[k]);
-    const ctx = context(data, r.box, r.model, r.engine, Object.assign({}, data.knobs, r.knobs || {}));
+    const ctx = context(data, r.box, r.model, r.engine, Object.assign({}, data.knobs, r.knobs || {}, { today: !!r.today }));
     const memory = new Set(ctx.tiers.filter(t => t.id !== 'pmem' || box.pmem).map(t => family(t.id)));
     // GPU presence alone is not engine capability. USB exists only when an actual box mount identifies it.
     if (!(box.gpus || []).some(g => (g.engines || []).includes(r.engine))) memory.delete('gpu');
@@ -1825,7 +1827,7 @@
     const m = data.models[r.model], E = data.engines[r.engine];
     if (E.no_solver) return null;
     const nf = r.numa || {};
-    const kn = Object.assign({}, data.knobs, r.knobs || {}, { ub: r.ub !== undefined ? String(r.ub) : 'auto', draft: !!r.draft, rtr: !!r.rtr,
+    const kn = Object.assign({}, data.knobs, r.knobs || {}, { ub: r.ub !== undefined ? String(r.ub) : 'auto', draft: !!r.draft, rtr: !!r.rtr, today: !!r.today,
       perExpertTypes: r.engine === 'ik' && !!(r.store || {}).split, numaHeadroom: 0, threads: r.threads }, storeKnobs(r));
     if (nf.headroom_gib !== undefined && nf.headroom_gib !== null) kn.numaHeadroom = nf.headroom_gib;
     if (nf.layout) kn.numaLayout = nf.layout;
@@ -2161,7 +2163,7 @@
   function denseCards(data, bk, kn, eng) {
     const B = data.bench || {}, nb = (B.native_backend && B.native_backend.v) || {}, P = (data.dense_cal && data.dense_cal.plan) || {};
     const freeTest = kn.freeTestCards !== undefined ? !!kn.freeTestCards : !!(P.free_test_cards && P.free_test_cards.v);
-    return data.boxes[bk].gpus.map(g => {
+    return data.boxes[bk].gpus.filter(g => !g.retired).map(g => {   // the dense path plans today's box: a card that left it is not a card
       const be = nb[g.vendor], L = be && B.gpu && B.gpu[be];
       const freed = o => (o.desktop && kn.freeDesktop) || (o.household && kn.freeHousehold) || (o.test_card && freeTest);
       const res = (g.other || []).reduce((a, o) => a + (freed(o) ? 0 : v(o.gib) || 0), 0);
@@ -2179,7 +2181,11 @@
     const o = opts || {}, kn = o.knobs || {}, box = data.boxes[bk], T = (n, x) => term(data, n, x), terms = [];
     const kvB = (spec.kv_type && data.types[spec.kv_type] ? v(data.types[spec.kv_type].bpw) / 8 : 2) / 2;   // x f16 bytes
     const kvEff = o.kvReadEff || 1, ctx = spec.ctx, Lyr = q.layer_bytes.length;
-    const kvAt = (i, d) => spec.kv_layers[i] ? spec.kv_layers[i].f16_bytes_per_token * kvB * Math.min(d, spec.kv_layers[i].window || d) : 0;
+    // a looped model (spec.loops: config num_loops / GGUF <arch>.num_loops) runs its physical layers N times for each token, and llama.cpp
+    // shares the weights across passes but gives every pass its own KV slot (src/models/nanbeige.cpp), so a layer's weights
+    // are held once and read N times, its KV is held and read N times, and the output head is read once
+    const loops = spec.loops ? (typeof spec.loops === 'object' ? v(spec.loops) : spec.loops) : 1;
+    const kvAt = (i, d) => spec.kv_layers[i] ? loops * spec.kv_layers[i].f16_bytes_per_token * kvB * Math.min(d, spec.kv_layers[i].window || d) : 0;
     // vLLM runs one backend (tensor parallel over cards of the first card's backend); llama.cpp splits layers over any cards
     const live = denseCards(data, bk, kn, q.engine).filter(c => c.line), cards = q.engine === 'vllm' ? live.filter(c => c.backend === (live[0] || {}).backend) : live;
     // fill from the output end (llama.cpp -ngl offloads the last layers first), card by card
@@ -2197,6 +2203,7 @@
     if (allGpu) { const k = cards.findIndex((c, j) => caps[j] >= q.output_bytes); outOn = k; if (k >= 0) caps[k] -= q.output_bytes; }
     const cpuL = on.map((x, i) => x < 0 ? i : -1).filter(i => i >= 0);
     const cpuW = cpuL.reduce((a, i) => a + q.layer_bytes[i], 0) + (outOn < 0 ? q.output_bytes : 0);
+    const cpuRead = loops * cpuL.reduce((a, i) => a + q.layer_bytes[i], 0) + (outOn < 0 ? q.output_bytes : 0);   // bytes a token reads
     const cpuKvCtx = cpuL.reduce((a, i) => a + kvAt(i, ctx), 0);
     const dramNeed = (cpuW + cpuKvCtx + q.embd_bytes) / GiB, dramCap = v(box.dram.usable_gib);
     const fits = dramNeed > dramCap ? 'no' : 'yes';
@@ -2224,6 +2231,7 @@
     const hb = data.external.host_borrow.v.cpu, gl = cards.find((c, j) => on.includes(j));
     const host = gl ? gl.line.host_ms : hostSrc(data, data.assume.host_ref_box, hb[0], hb[1]);
     terms.push(T('host overhead ms/token (' + (gl ? gl.backend + ' line' : 'borrowed, ' + hb.join('|')) + ')', host));
+    if (loops !== 1) terms.push(T('loop passes a token (layer weights read, layer cost and KV x passes; output head once)', typeof spec.loops === 'object' ? spec.loops : { v: loops, tag: 'READ', src: 'spec.loops' }));
     if (q.engine !== 'llamacpp') terms.push(T(q.engine + ' decode rate', { v: null, tag: 'ESTIMATE', src: 'ESTIMATE: the llama.cpp bench line stands in for ' + q.engine + ' (the planner has no ' + q.engine + ' rate model: ' + ((data.engines[q.engine] || {}).unmodelled_why || '') + ')' }));
     // per card: each layer's weights at their types' kernel rates, its KV at the card's read rate, its kind's cost (denseCal);
     // o.uncal = the plain line (every byte at the line rate, KV at kvEff, no layer cost)
@@ -2245,7 +2253,7 @@
       return denseTypesMs(DC, lns[j], types);
     };
     // the fixed part of a step per card (weights + layer cost) does not change with depth
-    const fixedMs = cards.map((c, j) => on.reduce((a, x, i) => a + (x === j ? typesMs(j, q.layer_types && q.layer_types[i], q.layer_bytes[i]) + layerMs(j, i) : 0), 0) +
+    const fixedMs = cards.map((c, j) => loops * on.reduce((a, x, i) => a + (x === j ? typesMs(j, q.layer_types && q.layer_types[i], q.layer_bytes[i]) + layerMs(j, i) : 0), 0) +
       (outOn === j ? typesMs(j, q.output_types, q.output_bytes) : 0));
     cards.forEach((c, j) => {
       if (!on.includes(j) && outOn !== j) return;
@@ -2263,7 +2271,7 @@
         const ke = v(cardKv(j).v);
         t += fixedMs[j] / 1000 + on.reduce((a, x, i) => a + (x === j ? kvAt(i, d) : 0), 0) / (c.rate * ke);
       });
-      if (cpuSide) t += (cpuW + cpuL.reduce((a, i) => a + kvAt(i, d) / kvEff, 0)) / cpuRate;
+      if (cpuSide) t += (cpuRead + cpuL.reduce((a, i) => a + kvAt(i, d) / kvEff, 0)) / cpuRate;
       return t;
     };
     // the stated error: the largest holdout miss on the cards' backends (denseCal), widened toward slower for each term no
@@ -2283,7 +2291,7 @@
       const lk = new Set();
       cards.forEach((c, j) => { if (lns[j]) on.forEach((x, i) => { if (x === j && kinds[i] !== 'full') { const lt = denseLayerTerm(DC, lns[j], kinds[i]); if (!lt || lt.tag !== 'FIT' && !(lt.measured_on || []).includes(bk + '/' + c.id)) lk.add(kinds[i] + ' layers on ' + bk + ' ' + c.id); } }); });
       if (lk.size) { minus += pct('unmeasured_layer_pct'); err.why.push('no fitted cost: ' + [...lk].join(', ') + ' (-' + v(E.unmeasured_layer_pct) + ' %)'); }
-      if (Lyr > v(E.deep_layers)) { minus += pct('deep_model_pct'); err.why.push(Lyr + ' layers, the lines saw at most ' + v(E.deep_layers) + ' (-' + v(E.deep_model_pct) + ' %)'); }
+      if (Lyr * loops > v(E.deep_layers)) { minus += pct('deep_model_pct'); err.why.push(Lyr * loops + ' layer passes, the lines saw at most ' + v(E.deep_layers) + ' (-' + v(E.deep_model_pct) + ' %)'); }
       if (cpuSide) { minus += pct('cpu_spill_pct'); err.why.push((cpuL.length ? cpuL.length + ' layers' : '') + (cpuL.length && outOn < 0 ? ' and ' : '') + (outOn < 0 ? 'the output head' : '') + ' on the CPU (-' + v(E.cpu_spill_pct) + ' %)'); }
       // a borrowed rate can be wrong both ways: the faster side re-times every borrowed byte at the fastest kernel-bound rate
       // measured on its card (dense-cal.json error.borrowed_kernel_plus)
@@ -2291,12 +2299,12 @@
       const hiOf = new Set();
       cards.forEach((c, j) => {
         if (!lns[j] || !(on.includes(j) || outOn === j)) return;
-        const add = types => Object.keys(types || {}).forEach(t => {
+        const add = (types, k = 1) => Object.keys(types || {}).forEach(t => {
           const T_ = t.toUpperCase(), f = DC.kernel_bound.test(T_) ? denseTypeFactor(DC, lns[j], T_) : null, hi = f ? denseFastestKernel(DC, lns[j], T_) : null;
           if (!f || f.per !== 'byte' || ['MEASURED', 'FIT'].includes(f.tag) || !hi || hi.eff <= f.eff) return;
-          tb += types[t] / (lns[j].rate * f.eff); tbHi += types[t] / (lns[j].rate * hi.eff); hiOf.add(hi.type + ' on ' + bk + ' ' + c.id);
+          tb += k * types[t] / (lns[j].rate * f.eff); tbHi += k * types[t] / (lns[j].rate * hi.eff); hiOf.add(hi.type + ' on ' + bk + ' ' + c.id);
         });
-        on.forEach((x, i) => { if (x === j && q.layer_types) add(q.layer_types[i]); });
+        on.forEach((x, i) => { if (x === j && q.layer_types) add(q.layer_types[i], loops); });
         if (outOn === j) add(q.output_types);
       });
       let plus = base;
@@ -4474,6 +4482,9 @@
   // m per token. t(T) = ceil(T / C) x t_pass + T x m. m = sum over stages of layer share x 2 x active / (eta x card int8 ops),
   // eta the one FIT factor per engine (its fit rows' server prompt time). Attention / DeltaNet depth terms are left out.
   const lastNum = (re, s) => { const g = new RegExp(re, 'g'); let h, x = null; while ((h = g.exec(s))) x = h[1]; return x === null || x === undefined ? null : Number(x); };
+  // the cards of a box as a query sees them: today (recipe.today, harvest's candidates) leaves out a card that left the box
+  // (build.py retired), as context() does, so a card index means the same card in both
+  const boxCards = (box, today) => box.gpus.filter(g => !(today && g.retired));
   function passTerms(data, q, o) {
     const PP = (data.workload || {}).prefill_pass, E = PP && PP.engines[q.engine], S = PP && PP.stores[q.model], box = data.boxes[q.box], m = data.models[q.model] || {};
     const cache = S && S.cache_bytes_per_card[q.box], flags = String(q.flags || ''), st = PP && PP.settings, oo = o || {};
@@ -4484,7 +4495,7 @@
     const share = oo.cpu_share !== undefined ? oo.cpu_share : lastNum(v(st.cpu_share_re), flags) !== null ? lastNum(v(st.cpu_share_re), flags) : v(E.cpu_share_default);
     const C = oo.chunk || lastNum(v(st.chunk_re), flags) || v(E.chunk_default), lane = v(st.pcie_gbs_per_lane), eff = v(st.link_eff);
     const stages = layers.map((n, i) => {
-      const g = box.gpus[i], geo = g && g.pcie ? v(g.pcie) : null, card = g ? Object.keys(PP.cards).find(k => new RegExp(PP.cards[k].match).test(v(g.model) + ' ' + g.name)) : null;
+      const g = boxCards(box, q.today)[i], geo = g && g.pcie ? v(g.pcie) : null, card = g ? Object.keys(PP.cards).find(k => new RegExp(PP.cards[k].match).test(v(g.model) + ' ' + g.name)) : null;
       const bytes = v(S.expert_bytes) * n / L, res = Math.min(bytes, v(cache));
       return { layers: n, gpu: g ? g.id : null, card, resident_gb: res / 1e9, nonresident_gb: (bytes - res) / 1e9, vram_gbs: g ? v(g.bw) : null,
         link_gbs: geo && lane[geo.gen] ? lane[geo.gen] * geo.width * eff : null, int8_tops: card ? v(PP.cards[card].int8_tops) : null };
@@ -4879,11 +4890,11 @@
   function rlStages(data, q, eng, shape) {
     const box = data.boxes[q.box];
     if (eng.prefill.pass === 'prefill_pass') {
-      const b = passTerms(data, { box: q.box, model: q.model, engine: q.engine, flags: q.flags || '' });
+      const b = passTerms(data, { box: q.box, model: q.model, engine: q.engine, flags: q.flags || '', today: q.today });
       if (b.status !== 'OK') return { why: b.why };
-      return { chunk: b.chunk, cpu_share: b.cpu_share, stages: b.stages.map((s, i) => ({ gi: i, g: box.gpus[i], frac: s.layers / b.L, resident: s.resident_gb * 1e9, host: s.nonresident_gb * 1e9 })) };
+      return { chunk: b.chunk, cpu_share: b.cpu_share, stages: b.stages.map((s, i) => ({ gi: i, g: boxCards(box, q.today)[i], frac: s.layers / b.L, resident: s.resident_gb * 1e9, host: s.nonresident_gb * 1e9 })) };
     }
-    const gi = q.gpu || 0, g = box.gpus[gi], all = q.store_bytes || v(shape.expert_bytes);
+    const gi = q.gpu || 0, g = boxCards(box, q.today)[gi], all = q.store_bytes || v(shape.expert_bytes);
     const res = q.resident_bytes !== undefined ? q.resident_bytes : eng.prefill.stream === 'all' ? 0 : all;
     return { chunk: null, cpu_share: 0, stages: [{ gi, g, frac: 1, resident: Math.min(res, all), host: all - Math.min(res, all), host_tiers: q.host_tiers || null }] };
   }
@@ -6476,7 +6487,7 @@
   // computed on the CPU from DRAM)
   function recipeRoofQuery(data, r, prediction) {
     const q = { box: r.box, model: r.model, engine: r.engine, store: r.roofline_store || (r.store && r.store.type) || null, tokens: r.prefill_tokens || 2048,
-      chunk: Number(r.ub) > 0 ? Number(r.ub) : undefined, flags: (r.conditions && r.conditions.engine_flags) || '', unlock: r.unlock, at: r.date || r.at };
+      chunk: Number(r.ub) > 0 ? Number(r.ub) : undefined, flags: (r.conditions && r.conditions.engine_flags) || '', unlock: r.unlock, at: r.date || r.at, today: !!r.today };
     // where the GEMMs run (recipe roofline_placement, a name in data.roofline.settings.placements; none = the GPU placement), the
     // threads (the CPU core share) and the expert quants (the engine's cpu path). The recipe's own placement is the planner's
     // per-card expert placement (data.placements shape: gpu_layers, cards), never read here
@@ -6520,6 +6531,85 @@
     return { id: 'phase_bound', label: 'prefill and decode bounds per phase, binding term named (data.roofline)', status: st, detail: detail + exd + ud, bound: pb, explain: ex, batch_curve: nMax > 1 ? (unc ? 'UNCALIBRATED' : 'MEASURED') : null };
   }
 
-  const api = { rlEta, rlPlacement, shapeRate, shapeTime, rooflinePredict, rooflineScore, rooflineAttribute, rooflineAttributeFrozen, rlInstant, rlAfterRecord, rooflineRearrange, rooflineExplain, decodeFit, batchLandscape, agentLandscape, batchModeStep, pipelinePlan, pipelineRoof, variantFind, variantReadings, variantStore, variantPredict, variantReport, pipelinePrefill, pipelineLandscape, xePlan, xePlans, xeAt, xeRescore, xeEfficiency, xeFrontier, xeRowTable, xeRowPick, replicaRecipes, replicaBaseline, replicaGate, replicaMeasured, replicaRank, cardStage, cardConsts, cardCurveFit, cardCurveRescore, agentPointRescore, batchCurveOf, ceilingOf, unlockState, prefillRoof, decodeRoof, rooflineFit, phaseBound, rooflineChecks, recipeRoofQuery, phaseBoundCheck, RL_SHAPE_A, RESIDENT_LEVERS, residentTerms, residentAgentPlan, agentTurns, agentReplaySim, agentEngineSim, agentTurnPredict, agentTurnRescore, prefillPass, prefillFit, prefillPassChecks, chunksPerRead, predictionFirstCheck, priorFacts, priorsFor, priorValue, fmtPrior, freshReference, replayArtifactCheck, steadyStateCheck, replayChecks, agentThroughput, agentReference, agentEvidence, agentProfile, agentPlan, agentPlans, agentWorkloadCheck, cpuPoolCheck, buildKey, fallbackCheck, expertResidencyCheck, networkAssumptions, networkCanonical, networkCheck, networkTransfer, networkPower, networkResources, winComparison, winNetwork, hostPinnedBudget, curveFit, curveHost, curveWatts, curveReport, curveReports, winInterp, winClassMs, winFloorMs, winLayerMs, winStageMs, winPointSplit, winLaw, winStep, winRebalance, winFit, winAnchor, winLevers, winProfCompile, winProfFit, winProfLevers, winEvidence, winFrontier, winProposals, winProposalTemplate, winReport, batchDistinct, batchWeights, batchRowGiB, batchStep, batchFit, batchTable, verdictReady, screenChecks, layerMap, layerWeights, layerDamage, recipeDamage, trimKl, trimKeeps, trimSupport, mapQuality, lsq, dllmTerms, dllmValidation, predictDllm, dllmCheck, dllmCover, dllmLine, evidenceOf, term, rollup, fmtRollup, predictionEvidence, predictExternal, predictDense, predictDenseAll, addModels, denseCards, denseCal, denseCalReport, densePointMs, numaGain, externalSummary, externalDerived, fmtExternal, quantType, hostSrc, draftSrc, splitSrc, kappaSrc, checkRecipe, cpuReserveCheck, leverChecks, leverLabel, behaviourCheck, servingOf, kvHostPlan, kvHostCheck, hostPinnedPlan, hostPinnedCheck, placeCheck, predictRecipe, prefillModel, heatCite, storeTypes, recipeLowShare, recipeQuality, mountKind, vramGiB, kappaOf, marginOf, lowShare, gateOf, gateRepair, layoutFacts, runChecks, checksFor, checkRecipes, GiB, v, qualityOf, heatSet, typeBytes, typeKld, context, prepare, solveLambda, expand, evaluate, fill, frontier, bestAt, layoutAt, calibrate, applyCal, anchorBytes, anchorTime, ownerLayout, routingSkew, exportMap, LAMS };
+  // ---------- time per task (data.task from data/task-profiles.json; node report.js --task) ----------
+  // A task (one pool draft, say) costs turns x a turn; a turn costs prefill + (output + thinking) tokens x seconds a token. Turns,
+  // tokens and prompt a turn are the workload's (one sample = one measurement set of subjects); the seconds are the serving
+  // entry's, MEASURED, or INHERITED from the base entry of an edited one (base + edit). Entries rank by card-seconds a task (task
+  // seconds / the lanes sharing the card), so a model that takes more turns or writes more tokens for the same task ranks below
+  // one with the same tok/s; an entry whose subject the sample does not name has UNKNOWN turns and is not ranked
+  function taskEntry(data, id) { return (((data.task || {}).entries) || []).find(e => e.id === id) || null; }
+  function taskSubject(e) { return e.subject || (e.edit && e.edit.variant) || null; }
+  function taskSpeed(data, e) {
+    const S = data.task.settings, un = why => ({ status: v(S.unknown_label), why });
+    let own = e, tag = 'MEASURED', from = null;
+    if (!e.speed) {
+      const b = e.base ? taskEntry(data, e.base) : null;
+      if (!b || !b.speed) return un('no speed of its own and no base entry with one');
+      own = b; tag = v(S.inherited_label); from = b.id;
+    }
+    const sp = own.speed, lanes = own.lanes, tok = v(sp.tok_s);
+    if (!(tok > 0)) return un('entry ' + own.id + ': no tok/s');
+    const streamed = !!v(sp.streamed), out = { status: 'OK', tag, inherited_from: from, lanes, streamed, tok_s: tok, kind: sp.kind, run: sp.run, src: sp.tok_s.src };
+    // a non-streaming engine (or a rate with no split): the lane's seconds an output token, prefill and queueing inside
+    if (!streamed) return Object.assign(out, { s_per_token: lanes / tok, lane_prefill_tps: null, cached_share: sp.cached_share ? v(sp.cached_share) : null });
+    // a streaming engine: the run's own turn (lanes x output a turn / tok/s, its counted throughput) split by its measured TTFT
+    // share into the lane's prefill rate over fresh prompt tokens and its seconds a decoded token
+    const o = v(sp.out_per_turn), turn = lanes * o / tok, f = v(sp.ttft_share), cs = v(sp.cached_share), fresh = v(sp.prompt_per_turn) * (1 - cs);
+    return Object.assign(out, { s_per_token: (1 - f) * turn / o, lane_prefill_tps: fresh / (f * turn), cached_share: cs, run_turn_s: turn });
+  }
+  function taskQuality(data, e) {
+    const id = (e.edit && e.edit.variant) || e.variant, hit = id ? variantFind(data, id) : null;
+    if (!hit) return { status: VAR_UNMEASURED, variant: id || null };
+    return Object.assign({ variant: id }, variantReadings(hit.v).screen);
+  }
+  // one entry against one sample of one workload
+  function taskTime(data, e, wid, sid) {
+    const T = data.task, S = T.settings, W = T.workloads[wid], smp = W && W.samples[sid], UNK = v(S.unknown_label);
+    const subject = taskSubject(e), sp = taskSpeed(data, e);
+    const row = { entry: e.id, label: e.label, subject, base: e.base || null, edit: e.edit || null, lanes: sp.lanes || null, speed: sp, quality: taskQuality(data, e), status: 'OK', why: null };
+    const unk = why => Object.assign(row, { status: UNK, why });
+    if (!smp) return unk('no sample ' + sid + ' in workload ' + wid);
+    if (sp.status !== 'OK') return unk('speed: ' + sp.why);
+    const P = smp.subjects[subject];
+    if (!P) return unk('turns: sample ' + sid + ' has no row for ' + subject + (e.base ? ' (an edited entry keeps UNKNOWN turns until they are measured)' : ''));
+    const turns = W.agentic ? v(P.turns_per_task) : 1, o = v(P.out_per_turn), think = v(P.think_per_turn) || 0, prompt = P.prompt_per_turn ? v(P.prompt_per_turn) : null;
+    // a loaded rate holds at its run's own turn size: a sample whose tokens a turn are far from it is not priced with it
+    const own = sp.kind === 'loaded' ? v(((sp.inherited_from ? taskEntry(data, sp.inherited_from) : e).speed || {}).out_per_turn) : null, lim = v(S.max_turn_tokens_ratio);
+    if (own && lim && Math.max((o + think) / own, own / (o + think)) > lim)
+      return unk('speed: its loaded rate was measured at ' + own + ' tokens a turn, the sample has ' + (o + think) + ' (beyond ' + lim + 'x, settings.max_turn_tokens_ratio)');
+    Object.assign(row, { turns, out_per_turn: o, think_per_turn: think, prompt_per_turn: prompt, reference: (smp.reference || {})[e.id] || null });
+    let prefill = 0;
+    if (sp.streamed) {
+      if (prompt === null) return unk('prefill: sample ' + sid + ' has no prompt tokens a turn for ' + subject + ', and this entry\'s speed splits prefill off');
+      prefill = prompt * (1 - sp.cached_share) / sp.lane_prefill_tps;
+    }
+    const decode = (o + think) * sp.s_per_token, turn = prefill + decode, task = turns * turn;
+    return Object.assign(row, { prefill_s: sp.streamed ? prefill : null, decode_s: decode, turn_s: turn, task_s: task, card_s: task / sp.lanes, tasks_per_hr_card: 3600 * sp.lanes / task });
+  }
+  // every entry on every sample (or one) of a workload: ranked rows (card-seconds a task, ascending), the UNKNOWN rows with why, the
+  // same ranked rows in tok/s order (what a tok/s ranking would say), and each sample's checks (a READ rate and its band)
+  function taskRank(data, wid, sid) {
+    const T = data.task;
+    if (!T) return { status: 'UNMODELLED', why: 'no data.task (data/task-profiles.json)' };
+    const w = wid || v(T.settings.default_workload), W = T.workloads[w];
+    if (!W) return { status: 'UNMODELLED', why: 'no workload ' + w + '; workloads: ' + Object.keys(T.workloads).join(', ') };
+    const sids = sid ? [sid] : Object.keys(W.samples);
+    const bad = sids.find(s => !W.samples[s]);
+    if (bad) return { status: 'UNMODELLED', why: 'no sample ' + bad + ' in ' + w + '; samples: ' + Object.keys(W.samples).join(', ') };
+    const samples = sids.map(s => {
+      const smp = W.samples[s], rows = T.entries.map(e => taskTime(data, e, w, s));
+      const ranked = rows.filter(r => r.status === 'OK').sort((a, b) => a.card_s - b.card_s).map((r, i) => Object.assign(r, { rank: i + 1 }));
+      const byTok = ranked.slice().sort((a, b) => b.speed.tok_s - a.speed.tok_s).map(r => r.entry);
+      ranked.forEach(r => { r.rank_by_tok_s = byTok.indexOf(r.entry) + 1; });
+      const checks = (smp.checks || []).map(c => {
+        const r = ranked.find(x => x.entry === c.entry), band = v(c.band), got = r ? r[c.metric] : null;
+        return { entry: c.entry, metric: c.metric, predicted: got, read: v(c.read), read_src: c.read.src, band, band_src: c.band.src, status: got === null || got === undefined ? 'UNKNOWN' : got >= band[0] && got <= band[1] ? 'IN' : 'OUT' };
+      });
+      return { id: s, label: smp.label, stat: smp.stat, thinking: smp.thinking, src: smp.src, ranked, unknown: rows.filter(r => r.status !== 'OK'), checks };
+    });
+    return { status: 'OK', workload: w, label: W.label, agentic: !!W.agentic, about: T.about, samples };
+  }
+
+  const api = { taskEntry, taskSubject, taskSpeed, taskTime, taskRank, rlEta, rlPlacement, shapeRate, shapeTime, rooflinePredict, rooflineScore, rooflineAttribute, rooflineAttributeFrozen, rlInstant, rlAfterRecord, rooflineRearrange, rooflineExplain, decodeFit, batchLandscape, agentLandscape, batchModeStep, pipelinePlan, pipelineRoof, variantFind, variantReadings, variantStore, variantPredict, variantReport, pipelinePrefill, pipelineLandscape, xePlan, xePlans, xeAt, xeRescore, xeEfficiency, xeFrontier, xeRowTable, xeRowPick, replicaRecipes, replicaBaseline, replicaGate, replicaMeasured, replicaRank, cardStage, cardConsts, cardCurveFit, cardCurveRescore, agentPointRescore, batchCurveOf, ceilingOf, unlockState, prefillRoof, decodeRoof, rooflineFit, phaseBound, rooflineChecks, recipeRoofQuery, phaseBoundCheck, RL_SHAPE_A, RESIDENT_LEVERS, residentTerms, residentAgentPlan, agentTurns, agentReplaySim, agentEngineSim, agentTurnPredict, agentTurnRescore, prefillPass, prefillFit, prefillPassChecks, chunksPerRead, predictionFirstCheck, priorFacts, priorsFor, priorValue, fmtPrior, freshReference, replayArtifactCheck, steadyStateCheck, replayChecks, agentThroughput, agentReference, agentEvidence, agentProfile, agentPlan, agentPlans, agentWorkloadCheck, cpuPoolCheck, buildKey, fallbackCheck, expertResidencyCheck, networkAssumptions, networkCanonical, networkCheck, networkTransfer, networkPower, networkResources, winComparison, winNetwork, hostPinnedBudget, curveFit, curveHost, curveWatts, curveReport, curveReports, winInterp, winClassMs, winFloorMs, winLayerMs, winStageMs, winPointSplit, winLaw, winStep, winRebalance, winFit, winAnchor, winLevers, winProfCompile, winProfFit, winProfLevers, winEvidence, winFrontier, winProposals, winProposalTemplate, winReport, batchDistinct, batchWeights, batchRowGiB, batchStep, batchFit, batchTable, verdictReady, screenChecks, layerMap, layerWeights, layerDamage, recipeDamage, trimKl, trimKeeps, trimSupport, mapQuality, lsq, dllmTerms, dllmValidation, predictDllm, dllmCheck, dllmCover, dllmLine, evidenceOf, term, rollup, fmtRollup, predictionEvidence, predictExternal, predictDense, predictDenseAll, addModels, denseCards, denseCal, denseCalReport, densePointMs, numaGain, externalSummary, externalDerived, fmtExternal, quantType, hostSrc, draftSrc, splitSrc, kappaSrc, checkRecipe, cpuReserveCheck, leverChecks, leverLabel, behaviourCheck, servingOf, kvHostPlan, kvHostCheck, hostPinnedPlan, hostPinnedCheck, placeCheck, predictRecipe, prefillModel, heatCite, storeTypes, recipeLowShare, recipeQuality, mountKind, vramGiB, kappaOf, marginOf, lowShare, gateOf, gateRepair, layoutFacts, runChecks, checksFor, checkRecipes, GiB, v, qualityOf, heatSet, typeBytes, typeKld, context, prepare, solveLambda, expand, evaluate, fill, frontier, bestAt, layoutAt, calibrate, applyCal, anchorBytes, anchorTime, ownerLayout, routingSkew, exportMap, LAMS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.FitModel = api;
 })(this);

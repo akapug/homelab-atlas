@@ -14,6 +14,14 @@ import os
 import re
 
 STEP_STATES = {'todo', 'running', 'passed', 'failed', 'dropped'}
+# the catalog ships publicly (publish/manifest.json, tests/test_export.py PlanPublishing): a write that binds a plan to our
+# private task / job ids, host paths or lab result paths is refused here, at check --quick, not first at the export
+PRIVATE_SHAPES = ((r'\bjob_[0-9a-f]{8,}', 'a fab job id'), (r'\btask/\d', 'a private task id'),
+                  (r'/home/|/mnt/|/scratch/|/work/', 'a host path: name the box and folder in words'),
+                  (r'b70-rig/', "a lab result path: write 'lab notes <record dir>'"))
+# an id or binding (a string with no space) that the export's rewrite rules would change breaks the public copy's links
+# (PlanPublishing: prose may lose a private name, an identifier never changes), so a write that holds one is refused too
+MANIFEST = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'publish', 'manifest.json')
 LEAD_STATES = {'untested', 'reproduced', 'failed', 'adopted'}
 READ_LEVELS = {'full', 'abstract', 'highlights', 'memory', 'not-read'}
 BIND_KINDS = {'models', 'nodes', 'levers', 'null_searches'}
@@ -39,6 +47,25 @@ def ref(plan_id, step_id):
     return step_id if ':' in step_id else plan_id + ':' + step_id
 
 
+def rewritten_identifiers(doc, manifest=MANIFEST):
+    """(identifier, rule) for each string with no space that a publish/manifest.json rewrite rule matches"""
+    if not os.path.exists(manifest):
+        return []
+    with open(manifest, encoding='utf-8') as f:
+        rules = [re.compile(p) for p, _r, _why in json.load(f).get('rewrite', [])]
+    def leaves(x):
+        if isinstance(x, dict):
+            for k, v in x.items():
+                yield k
+                yield from leaves(v)
+        elif isinstance(x, list):
+            for v in x:
+                yield from leaves(v)
+        elif isinstance(x, str):
+            yield x
+    return [(s, rule.pattern) for s in leaves(doc) if isinstance(s, str) and ' ' not in s for rule in rules if rule.search(s)]
+
+
 def validate(doc, catalog, today=None):
     """Structural errors only. Staleness is a separate, actionable frontier flag."""
     today = today or utc_today()
@@ -50,6 +77,13 @@ def validate(doc, catalog, today=None):
         errors.append('plans: settings.stale_after_days must be a nonnegative integer (0 disables)')
     if not isinstance(doc.get('plans'), list):
         return errors + ['plans: plans must be a list']
+    raw = json.dumps(doc, ensure_ascii=False)
+    for shape, what in PRIVATE_SHAPES:
+        hit = re.search(shape, raw)
+        if hit:
+            errors.append('plans: %r is %s; the catalog ships publicly' % (raw[max(0, hit.start() - 30):hit.end() + 20], what))
+    errors += ['plans: identifier %r would be rewritten by the export rule %r; name it without the private word' % (s, p)
+               for s, p in rewritten_identifiers(doc)]
     for plan in doc['plans']:
         if not isinstance(plan, dict):
             errors.append('plan: expected an object')

@@ -52,6 +52,12 @@
    "what": "unsloth's dynamic 3-bit K-quant GGUF"
   },
   {
+   "id": "quant-ud-q4kxl",
+   "kind": "quant",
+   "label": "UD-Q4_K_XL",
+   "what": "unsloth's dynamic 4-bit K-quant GGUF"
+  },
+  {
    "id": "quant-exl3-3bpw",
    "kind": "quant",
    "label": "EXL3 3.05 bpw",
@@ -98,6 +104,24 @@
    "kind": "placement",
    "label": "experts on Optane PMem",
    "what": "cold routed experts on Optane PMem below DRAM"
+  },
+  {
+   "id": "placement-brim-waterfall",
+   "kind": "placement",
+   "label": "VRAM-brim waterfall",
+   "what": "hottest experts by measured decode heat per byte fill the GPU banks to the measured VRAM edge, then DRAM (socket-local rows), then PMem for the coldest"
+  },
+  {
+   "id": "placement-bank-superset",
+   "kind": "placement",
+   "label": "bank superset",
+   "what": "a GPU bank that keeps every expert of a measured control bank and adds the next by heat, so bank size is the only change"
+  },
+  {
+   "id": "heat-own-load-map",
+   "kind": "placement",
+   "label": "own-load heat map",
+   "what": "plan banks and the DRAM/PMem cut from a route dump of the served load itself, on the target engine and GGUF"
   },
   {
    "id": "experts-all-vram",

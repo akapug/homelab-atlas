@@ -1,0 +1,13 @@
+{
+ "run_id": "qsa-kv-tier-131k-1207",
+ "src": "lab notes (arm C, the ~131K transcript, on the RTX 6000)",
+ "metrics": {
+  "temporal_reuse_mean": 0.5678,
+  "cross_layer_reuse_mean": 0.531,
+  "decode_working_set_share": 0.3047,
+  "last2k_pick_share": 0.0636,
+  "miss_blocks_per_token_cap2048_warm": 831.73,
+  "miss_blocks_per_token_cap8192_warm": 256.98,
+  "prefill_ubatch_union_share": 0.3613
+ }
+}

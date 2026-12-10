@@ -653,6 +653,11 @@ engines = {
                'types': [], 'models': ['inkling2mini'], 'no_solver': True,
                'unmodelled_why': 'atlas-ingine has no planner rate model (one run: droopy RTX 6000 sm_75, fa4ecb9, 34.4 tok/s at c1, 16 sequences at most); ledger-only',
                'overlap': n(0.0, 'UNKNOWN', 'UNKNOWN: no rate model; ingine is ledger-only')},
+    # NInfer-all (iamwavecut/ninfer-all, the community sm_86 line of NInfer; the build is the recipe's engine_build): ledger-only
+    'ninfer': {'name': 'NInfer-all (CUDA; MTP + context-lookup drafting; check-only, no rate model)',
+               'types': [], 'models': ['qwen4_35b'], 'no_solver': True,
+               'unmodelled_why': 'NInfer-all has no planner rate model (snoopy 3090 Ti c1 rows only, homelab q4-3090ti-max-1209); ledger-only',
+               'overlap': n(0.0, 'UNKNOWN', 'UNKNOWN: no rate model; ninfer is ledger-only')},
     'strata': {'name': 'Strata (Niko1221/Strata @477ac13c; Qwen3.8-Flash-Next engine: expert cache in VRAM, experts in RAM, PLE table read from NVMe)',
                'types': ['q8_0', 'q6_K', 'q5_K', 'q4_K', 'iq4_nl', 'q2_0', 'gsq_iq3s', 'gsq_iq3xxs', 'gsq41_iq1m', 'gsq41_iq2xxs', 'gsq41_iq2xs'],
                'types_src': 'gsq_iq3xxs SEEN 2026-10-19: XeStrata xe0.1.45-1 served the GSQ-RCO IQ3_XXS file on odie B70 #1 (pack built by its '
@@ -922,7 +927,7 @@ boxes = {
                 'used': n(16, R, 'ik p16 layout (lab notes S1); glm-lite: 14 lane + main + ctl, readers on SMT siblings (NOTES)'),
                 'smt_mult': n(0.88, M, 'lab notes S1: s32 (SMT on) 11.40 vs p16 12.93 tok/s on V4.0'), 'f_default': n(0.9, E, 'prior before fit')},
         'gpus': [{'id': '3090ti', 'name': 'RTX 3090 Ti (sm_86, PCIe 4 x16)', 'vram_gib': n(24564 / 1024, M, PROBE + ' nvidia-smi 24,564 MiB'),
-                  'bw': n(1008, R, D01 + ' (1,008 GB/s)'), 'engines': ['ik', 'glmlite', 'maya', 'strata', 'vllm'],
+                  'bw': n(1008, R, D01 + ' (1,008 GB/s)'), 'engines': ['ik', 'glmlite', 'maya', 'strata', 'vllm', 'ninfer'],
                   'other': [{'what': 'desktop compositor (gnome-shell + clients)', 'desktop': True,
                              'gib': n(5.6, M, PROBE + ': gnome-shell 5,549 MiB + ~330 MiB other clients; NOTES: 3.9-5.6 GiB')}]}],
         'dram': {'total_gib': n(182, M, PROBE + ' free -g'), 'usable_gib': n(150, R, 'lab notes 08:37Z: user.slice reserve 16 -> 166G cap; V4-0731 ran with 150 GiB resident'),
@@ -954,9 +959,19 @@ boxes = {
         'name': 'lassie (H11DSi)', 'atlas': 'D', 'role': 'instrument / build box',
         'cpu': {'desc': '2x EPYC 7601 (64 cores, Zen 1, AVX2, 8 NUMA nodes)', 'threads': n(128, M, PROBE + ' nproc'), 'phys': n(64, M, PROBE + ' lscpu'),
                 'used': n(64, E, 'ESTIMATE'), 'smt_mult': n(1.0, E, 'unmeasured'), 'f_default': n(0.2, E, 'prior before fit')},
-        'gpus': [{'id': '1080ti', 'pci': '0000:31:00.0', 'vendor': 'nvidia', 'name': 'GTX 1080 Ti (sm_61, PCIe 3)', 'vram_gib': n(10.9, M, D01 + ' 11 GB'), 'bw': n(484, R, 'lab notes (484 GB/s)'), 'engines': ['ik'],
-                  'other': [], 'note': 'probe 2026-10-21: nvidia-smi reads the card (driver 580.178.04); the 10-17 driver/library mismatch is gone'},
-                 {'id': 'mi25', 'pci': '0000:23:00.0', 'vendor': 'amd', 'name': 'Radeon Instinct MI25 (gfx900 Vega10, HBM2, PCIe 3 x16)', 'vram_gib': n(16368 / 1024, M, 'llama.cpp Vulkan device list 2026-10-20 (16,368 MiB)'),
+        # a card that left the box stays listed so the ledger runs made on it still resolve (their recipes name it, and the
+        # replays place on it); retired: a plan for today (harvest, the dense path: recipe.today) skips it
+        # the card's last probe on lassie (2026-10-21T20:41:33Z, the fields the overlay gave it until the 12-09 re-probe found
+        # it gone): the replays of the runs made on it keep the card they ran on, link and all
+        'gpus': [{'id': '1080ti', 'pci': '0000:31:00.0', 'vendor': 'nvidia', 'name': 'GTX 1080 Ti (sm_61, PCIe 3)', 'bw': n(484, R, 'lab notes (484 GB/s)'), 'engines': ['ik'],
+                  'model': n('NVIDIA GeForce GTX 1080 Ti', M, 'probe lassie 2026-10-21T20:41:33Z nvidia-smi memory.total/free (MiB)'), 'driver': 'nvidia 580.178.04', 'discrete': True,
+                  'vram_gib': n(11.0, M, 'probe lassie 2026-10-21T20:41:33Z nvidia-smi memory.total/free (MiB)'),
+                  'vram_free_gib': n(6.05, M, 'probe lassie 2026-10-21T20:41:33Z nvidia-smi memory.total/free (MiB) (now)'),
+                  'pcie': n({'gen': 1, 'width': 16, 'max_gen': 3, 'max_width': 16}, M, 'probe lassie 2026-10-21T20:41:33Z sysfs current/max link (current gen can idle down)'),
+                  'other': [], 'note': 'probe 2026-10-21: nvidia-smi reads the card (driver 580.178.04); the 10-17 driver/library mismatch is gone',
+                  'retired': {'at': '2026-12-02', 'to': 'goofy', 'tag': M, 'src': 'lspci 2026-12-09: no NVIDIA device on lassie, GP102 GTX 1080 Ti at goofy 04:00.0 '
+                                                                      '(the goofy plan: the owner moved it back from lassie 12-02); lassie probe 2026-12-09T15:16Z lists the MI25 alone'}},
+                 {'id': 'mi25', 'pci': '0000:33:00.0', 'vendor': 'amd', 'name': 'Radeon Instinct MI25 (gfx900 Vega10, HBM2, PCIe 3 x16)', 'vram_gib': n(16368 / 1024, M, 'llama.cpp Vulkan device list 2026-10-20 (16,368 MiB)'),
                   'bw': n(484, R, 'lab notes: 945 MHz HBM2 x 2048-bit = 484 GB/s plate'), 'engines': ['llamacpp', 'ik'], 'other': [],
                   # how an engine reaches a card through a second backend (model.js context): banks = routed experts only (dense
                   # weights, KV and the draft stay on the engine's first card); the card reads at its bench line on that backend
@@ -964,7 +979,7 @@ boxes = {
                   'drive': {'ik': {'backend': 'vulkan-radv', 'role': 'banks', 'types': ['q4_K', 'q6_K', KQM_TY, 'mxfp4'],
                                    'build': 'ik_llama.cpp fork github.com/akapug/ik_llama.cpp branch mixed-cuda-vulkan-expert-banks (LLAMA_EXTRA_VULKAN=1, LLAMA_HOT_EXPERTS_DEVICE=Vulkan0)',
                                    'src': 'SEEN in the run ledger: lassie-orn35-q4km-o2 / o6 / q6 (Ornith-35B Q4_K/Q6_K experts of 30-31 whole layers on the MI25, 13.5-14 GiB) and lassie-v41-q8-hs1 ... hs5 (V4.1 MXFP4 hottest experts, 14 GiB) on that build'}},
-                  'note': 'Vulkan RADV only (no ROCm installed). 110 W cap = cap max (vBIOS 113-D0513500-N00); passive heatsink + owner shroud with a 120 mm fan: continuous load reaches HBM 93 C in ~4 min, fit plateau ~94.5 C vs 95 C crit (lab notes R1b, 2026-10-20): minutes of load are safe, sustained 110 W is marginal'}],
+                  'note': 'PCIe slot link gen3 x8 of x16 since the 12-02 move (0000:33:00.0, root port 30:03.1): on the boot from 15:56Z the sysfs chain reads root port 30:03.1 8.0 GT/s x8 (max x16), the card switch upstream port 31:00.0 (1022:1470) x8, its downstream port 32:00.0 x16 and the GPU endpoint 33:00.0 x16 (2026-12-09T16:49Z); the x16 a read of 33:00.0 alone shows (sysfs current_link_width, lspci LnkSta at 16:48Z) is the on-card switch-to-GPU hop, not the slot. The probes at 15:16Z (boot before) and 16:49Z both read the root port: x8. On 10-21 (slot 23:00.0) the root port read x16. The slot follows the 1080 Ti (owner 12-09): the MI25 went to this x8 slot when its blower went in, and goes back to its x16 slot if the 1080 Ti returns to lassie, so when the 1080 Ti is back, re-probe lassie (root port 30:03.1 today, and the new MI25 address and link). Vulkan RADV only (no ROCm installed). 110 W cap = cap max (vBIOS 113-D0513500-N00); passive heatsink + owner shroud with a 120 mm fan: continuous load reaches HBM 93 C in ~4 min, fit plateau ~94.5 C vs 95 C crit (lab notes R1b, 2026-10-20): minutes of load are safe, sustained 110 W is marginal'}],
         'dram': {'total_gib': n(1007.7, M, 'read-only probe 2026-10-21T20:41Z (boot 19:14:53Z, 16 of 16 DIMMs): MemTotal of the 8 nodes, free -g 1007'),
                  'usable_gib': n(850, E, 'ESTIMATE: builds run here'),
                  'bw': n(257.7, M, D01 + ' NUMA-local read'), 'nodes': [{'name': 'node %d' % i, 'gib': 125.9} for i in range(8)]},
@@ -2533,6 +2548,93 @@ workload['turn_model']['traces'] = {k: _wtag(x) for k, x in json.load(open(os.pa
 workload['turn_rescore'] = turn_rescores(HERE)
 
 
+def task_profiles(path, ledger, variants):
+    """data/task-profiles.json (src/model.js taskTime / taskRank, node report.js --task): workload profiles and serving entries,
+    checked here so a bad record stops the build, never the page. A ledger speed is read from its run row's measured block now
+    (MEASURED, with the row's own source), so the profile never holds a copy that can drift from the ledger. Refused: an entry id
+    that repeats, a base entry that does not exist or has a base of its own, an edit without a known kind, an entry with neither a
+    speed nor a base, a variant the registry does not hold, a number without {v, tag, src} or with a tag the settings do not
+    list, and a check naming an entry that does not exist"""
+    if not os.path.exists(path):
+        return None
+    d = json.load(open(path))
+    S = d['settings']
+    tags, kinds = set(S['tags']), set(S['edit_kinds'])
+    reg = {x['id'] for f in (variants or {}).get('families', []) for x in f['variants']}
+    ids, bad = {}, []
+
+    def num(where, x, allow_null=False):
+        if x is None and allow_null:
+            return
+        if not (isinstance(x, dict) and 'v' in x and x.get('tag') in tags and str(x.get('src', '')).startswith(x.get('tag', '?') + ':')):
+            bad.append('%s: not a {v, tag, src} number with a known tag and a src that starts with it' % where)
+    for e in d['entries']:
+        if e['id'] in ids:
+            bad.append('entry %s: id repeats' % e['id'])
+        ids[e['id']] = e
+    for e in d['entries']:
+        w = 'entry ' + e['id']
+        for k in ('variant',):
+            if e.get(k) and e[k] not in reg:
+                bad.append('%s: variant %s is not in data/variants.json' % (w, e[k]))
+        if e.get('base'):
+            b = ids.get(e['base'])
+            if not b or b.get('base'):
+                bad.append('%s: base %s is not an entry with a speed of its own' % (w, e['base']))
+            ed = e.get('edit') or {}
+            if ed.get('kind') not in kinds or not ed.get('src'):
+                bad.append('%s: edit needs a kind from settings.edit_kinds and a src' % w)
+            if ed.get('variant') and ed['variant'] not in reg:
+                bad.append('%s: edit variant %s is not in data/variants.json' % (w, ed['variant']))
+        elif not e.get('speed'):
+            bad.append('%s: neither a speed nor a base' % w)
+        else:
+            if not (isinstance(e.get('lanes'), int) and e['lanes'] >= 1):
+                bad.append('%s: lanes must be an integer >= 1' % w)
+            sp = e['speed']
+            if sp['kind'] == 'ledger':
+                row = ledger.get(sp['run'])
+                m = (row or {}).get('measured') or {}
+                head, _, leaf = sp['field'].partition('.')
+                val = (m.get(head) or {}).get(leaf) if leaf else m.get(head)
+                if not isinstance(val, (int, float)):
+                    bad.append('%s: ledger row %s has no number at measured.%s' % (w, sp['run'], sp['field']))
+                else:
+                    src = (m.get('src') or {}).get(head, 'runs/runs.jsonl')
+                    sp['tok_s'] = {'v': val, 'tag': 'MEASURED', 'src': 'MEASURED: runs/runs.jsonl#%s measured.%s (%s)' % (sp['run'], sp['field'], src)}
+            elif sp['kind'] == 'loaded':
+                for k in ('tok_s', 'out_per_turn', 'prompt_per_turn', 'cached_share', 'ttft_share'):
+                    num('%s speed.%s' % (w, k), sp.get(k))
+            else:
+                bad.append('%s: speed kind %r is not loaded or ledger' % (w, sp['kind']))
+            num('%s speed.streamed' % w, sp.get('streamed'))
+    for wid, wl in d['workloads'].items():
+        for sid, smp in wl['samples'].items():
+            for subj, row in smp['subjects'].items():
+                for k in ('turns_per_task', 'out_per_turn', 'think_per_turn'):
+                    num('%s/%s/%s %s' % (wid, sid, subj, k), row.get(k))
+                num('%s/%s/%s prompt_per_turn' % (wid, sid, subj), row.get('prompt_per_turn'), allow_null=True)
+            for ent, ref in (smp.get('reference') or {}).items():
+                if ent not in ids:
+                    bad.append('%s/%s reference: entry %s does not exist' % (wid, sid, ent))
+                for k, x in ref.items():
+                    num('%s/%s reference %s.%s' % (wid, sid, ent, k), x)
+            for c in smp.get('checks', []):
+                if c['entry'] not in ids:
+                    bad.append('%s/%s check: entry %s does not exist' % (wid, sid, c['entry']))
+                num('%s/%s check %s read' % (wid, sid, c['entry']), c.get('read'))
+                num('%s/%s check %s band' % (wid, sid, c['entry']), c.get('band'))
+    num('settings.max_turn_tokens_ratio', S.get('max_turn_tokens_ratio'))
+    if S['default_workload'] not in d['workloads']:
+        bad.append('settings.default_workload %s is not a workload' % S['default_workload'])
+    if bad:
+        raise ValueError('data/task-profiles.json: ' + '; '.join(bad))
+    return d
+
+
+task = task_profiles(os.path.join(HERE, 'data', 'task-profiles.json'), _bl, VARIANTS)
+
+
 def serving_priors(d, profiles):
     """data/priors-serving.json: each row keeps its fields and gains evidence (EVIDENCE.by_tag); a row needs an id of its own, a
     statement, a value, a unit, one of the file's tags, a source and an applies_when of known predicates (at least one), and every
@@ -2592,7 +2694,7 @@ data = {
     'meta': {'built': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'by': 'fit-viz build.py', 'home': PUBLIC_HOME,
              'tags': {M: 'we ran it or read it live', R: 'read from a doc, file header or spec', P: 'community prior', E: 'our estimate', FIT: 'fitted to measured points'}, 'left_out': left_out},
     'types': types, 'engines': engines, 'models': models, 'boxes': boxes, 'b70move': b70move, 'anchors': anchors, 'assume': assume, 'knobs': knobs, 'conditions': conditions, 'accuracy': accuracy, 'causes': causes, 'external': external, 'bench': bench,
-    'checks': checks, 'cards': cards, 'screen': screen, 'levers': levers, 'behaviour_levers': behaviour_levers, 'paths': paths, 'recipes': recipes, 'placements': placements, 'draft_twins': draft_twins, 'decode_fits': decode_fits, 'prefill': prefill, 'dllm': dllm, 'batch': batch, 'window': window, 'network': network, 'multibox': MULTIBOX, 'variants': VARIANTS, 'curves': curves, 'workload': workload, 'priors': priors, 'dense_cal': dense_cal, 'moe_cal': moe_cal, 'layer_maps': layer_maps, 'upgrade': upgrade, 'roofline': roofline,
+    'checks': checks, 'cards': cards, 'screen': screen, 'levers': levers, 'behaviour_levers': behaviour_levers, 'paths': paths, 'recipes': recipes, 'placements': placements, 'draft_twins': draft_twins, 'decode_fits': decode_fits, 'prefill': prefill, 'dllm': dllm, 'batch': batch, 'window': window, 'network': network, 'multibox': MULTIBOX, 'variants': VARIANTS, 'curves': curves, 'workload': workload, 'task': task, 'priors': priors, 'dense_cal': dense_cal, 'moe_cal': moe_cal, 'layer_maps': layer_maps, 'upgrade': upgrade, 'roofline': roofline,
     'window_ops': json.load(open(os.path.join(HERE, 'data', 'window-ops.json'))),   # batch decode window cost per op class; tools/predict.py reads the same file
     'routing_skew': [HM.skew_evidence(HEAT_MAPS, spec) for spec in HM.jload(os.path.join(HERE, 'tools', 'heat_sources.json')).get('skew', [])],
     'alloc3': {'src': 'homelab dsv41/skew/results/2026-10-08-alloc-3bpw.json (' + alloc['rule'] + ')', 'layers': alloc_layers, 'count': sum(len(x) for x in alloc_layers)} if alloc else None,

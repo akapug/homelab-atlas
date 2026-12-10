@@ -1,0 +1,16 @@
+{
+ "run_id": "droopy-glm-brim-t18-1207",
+ "src": "lab notes (run.log DVOCAB lines, vram.txt peaks, placement-verify-load.json; arms C then L, 02:18-03:18Z, co-tenants stopped, QSA helper idle since 02:18:18Z)",
+ "metrics": {
+  "ratio_plain_L_over_C": 0.9569,
+  "ratio_mtp3_L_over_C": 0.948,
+  "C_plain_tps": 9.229,
+  "C_mtp3_tps": 12.388,
+  "L_mtp3_tps": 11.744,
+  "L_vram_peak_mib": 21978,
+  "C_vram_peak_mib": 20134,
+  "acceptance_L": 0.9448,
+  "place_verify_pass_both": 1
+ },
+ "note": "budget departure: live DRAM budget N0 56.6 / N1 80.0 GiB (forecast assumed r1's 70.99/82.99); node 0 lost ~11 GB to /dev/shm held by deleted-open files of fab-user python3.14 processes. Banks: only 283 of C's 457 experts are in L's 583 (L re-picked by pooled A+B+C heat)."
+}

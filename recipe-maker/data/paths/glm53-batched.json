@@ -72,7 +72,7 @@
    "box": "droopy",
    "levers": [
     "engine-llamacpp-cuda",
-    "quant-ud-q3kxl",
+    "quant-ud-q4kxl",
     "experts-host-ram",
     "mtp"
    ],
@@ -146,6 +146,161 @@
    }
   },
   {
+   "id": "A0-brim",
+   "label": "A0 + VRAM-brim waterfall placement: banks 6.5 -> 8.3 GiB by pooled live decode heat, coldest on PMem; T18 inside research.slice (measured: 5 % slower than the r1 rule)",
+   "parents": [
+    "A0"
+   ],
+   "box": "droopy",
+   "levers": [
+    "engine-llamacpp-cuda",
+    "quant-ud-q4kxl",
+    "experts-host-ram",
+    "experts-pmem",
+    "mtp",
+    "placement-brim-waterfall"
+   ],
+   "recipe": "none: run script lab notes (arm L), plan files in runs/1208T0217Z",
+   "results": "lab notes",
+   "points": [
+    {
+     "agents": 1,
+     "per_agent": {
+      "v": 11.744,
+      "tag": "MEASURED",
+      "src": "lab notes:124"
+     },
+     "aggregate": {
+      "v": 11.744,
+      "tag": "MEASURED",
+      "src": "lab notes:124"
+     },
+     "ttft_s": {
+      "v": null,
+      "tag": "UNKNOWN",
+      "src": "not measured"
+     }
+    }
+   ],
+   "verdict": {
+    "state": "open",
+    "why": "measured 12-08 at T18 in research.slice, live DRAM budget 56.6/80.0 GiB: L (583 bank experts by pooled A+B+C heat) 8.83 plain / 11.74 MTP3 vs C (r1 rule, 457 by map B) 9.23 / 12.39; L/C 0.957 / 0.948, forecast 1.05 [1.02, 1.10] (ledger hw-droopy-glm-brim-t18-1207, 5 of 9 in band, falsifier fired). L kept only 283 of C's 457 experts: the pooled heat swapped out experts this load uses; the brim as built loses, the brim as a superset of C is untested",
+    "binding": {
+     "what": "which experts sit in the bank (map choice) outweighed bank size; the T18 quota cut C to 9.23 plain vs 12.27 at T39",
+     "tag": "MEASURED"
+    },
+    "untried": [
+     "banks = C's 457 plus the next 126 by pooled heat (a superset, so the bank change is the only change)",
+     "route dump on this dvocab load to plan from its own heat",
+     "a whole-box (T39) window: the 16.06 condition",
+     "cold experts re-encoded to fewer bits so all of them fit DRAM (an ik split store, as the V4.1 split pack)"
+    ]
+   },
+   "variant": "glm53-ud-q4kxl"
+  },
+  {
+   "id": "A0-superset",
+   "label": "A0 + bank superset: C's 457 bank experts + the next 126 by pooled heat (8.3 GiB), DRAM/PMem cut as C; T18 inside research.slice (measured: +2.7-5.7 % plain, ~0 MTP3)",
+   "parents": [
+    "A0-brim"
+   ],
+   "box": "droopy",
+   "levers": [
+    "engine-llamacpp-cuda",
+    "quant-ud-q4kxl",
+    "experts-host-ram",
+    "experts-pmem",
+    "mtp",
+    "placement-bank-superset"
+   ],
+   "recipe": "none: run script lab notes ORDER=\"S C\" (arm S), plan files in runs/1208T0735Z",
+   "results": "lab notes",
+   "points": [
+    {
+     "agents": 1,
+     "per_agent": {
+      "v": 12.087,
+      "tag": "MEASURED",
+      "src": "lab notes:181"
+     },
+     "aggregate": {
+      "v": 12.087,
+      "tag": "MEASURED",
+      "src": "lab notes:181"
+     },
+     "ttft_s": {
+      "v": null,
+      "tag": "UNKNOWN",
+      "src": "not measured"
+     }
+    }
+   ],
+   "verdict": {
+    "state": "open",
+    "why": "measured 12-08 run 1208T0735Z: S 9.477 plain / 12.087 MTP3 vs C 8.963 / 12.008 (S/C 1.057 / 1.007; vs 12-08 C 1.027 / 0.976); ledger hw-droopy-glm-superset-t18-1208 9 of 10 in band. Bank size helps when membership is held; MTP acceptance fell 0.966 -> 0.932, so the MTP number did not move; 12-08 run 1208T0945Z, MTP3 over all 8 briefs: S0 (the S banks) 10.67 vs C 10.19 = 1.047 (plain 1.017; S0 wins 5 of 8 briefs), acceptance fixed per bank+brief with its sign flipping by brief (4-7: S0 0.863, C 0.809): the superset is the deployable placement (homelab README.md:294, ledger hw-droopy-glm-mapd-c-t18-1208)",
+    "binding": {
+     "what": "MTP draft acceptance in the bigger-bank arms (0.932 S, 0.945 L vs 0.966 C) and the PMem pick cost (~2.7 ms under map D, INFERRED)",
+     "tag": "MEASURED"
+    },
+    "untried": [
+     "a whole-box (T39) window: the 16.06 condition"
+    ]
+   },
+   "variant": "glm53-ud-q4kxl"
+  },
+  {
+   "id": "A0-mapd",
+   "label": "A0 + own-load heat: banks and DRAM/PMem cut by map D briefs 0-3 + map B, at the brim; T18 inside research.slice (measured: = S0 over 8 briefs, +2 % in sample, -4 % held out)",
+   "parents": [
+    "A0-superset"
+   ],
+   "box": "droopy",
+   "levers": [
+    "engine-llamacpp-cuda",
+    "quant-ud-q4kxl",
+    "experts-host-ram",
+    "experts-pmem",
+    "mtp",
+    "placement-brim-waterfall",
+    "heat-own-load-map"
+   ],
+   "recipe": "none: run script lab notes ORDER=\"D S0 C\" MPROMPTS=8 (arm D), plan files in runs/1208T0945Z",
+   "results": "lab notes",
+   "points": [
+    {
+     "agents": 1,
+     "per_agent": {
+      "v": 10.585,
+      "tag": "MEASURED",
+      "src": "lab notes:293"
+     },
+     "aggregate": {
+      "v": 10.585,
+      "tag": "MEASURED",
+      "src": "lab notes:293"
+     },
+     "ttft_s": {
+      "v": null,
+      "tag": "UNKNOWN",
+      "src": "not measured"
+     }
+    }
+   ],
+   "verdict": {
+    "state": "open",
+    "why": "measured 12-08 run 1208T0945Z (MTP3 over all 8 briefs x 2 rounds, budget 52.7/74.4 GiB): D 10.585 vs S0 10.67 (0.992; plain 0.993); in sample (briefs 0-3) 1.021 plain, held out (4-7) 0.964: the 1,020-token map overfits the cut as the held-out check said; ledger hw-droopy-glm-mapd-t18-1208 7 of 12 in band, no falsifier fired",
+    "binding": {
+     "what": "the size of the own-load capture (1,020 decode tokens a half) and the live DRAM budget (PMem picks at 1.30 ms)",
+     "tag": "MEASURED"
+    },
+    "untried": [
+     "a longer own-load route dump (thousands of decode tokens a half) so the cut stops overfitting",
+     "N0 budget back (the /dev/shm leak holds ~11 GB of node 0)"
+    ]
+   },
+   "variant": "glm53-ud-q4kxl"
+  },
+  {
    "id": "glmlite-snoopy",
    "label": "glm-flash-lite on snoopy (3090 Ti), route trim",
    "parents": [],
@@ -179,7 +334,7 @@
     }
    ],
    "verdict": {
-    "state": "dropped",
+    "state": "open",
     "why": "the fastest GLM so far, but snoopy is a gaming box, not a 24/7 server; kept as the ceiling",
     "binding": {
      "what": "placement policy: snoopy is a gaming box, never a 24/7 server; not a performance limit",

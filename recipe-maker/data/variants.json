@@ -1,5 +1,5 @@
 {
- "about": "Variants registry: every copy of a model we run, price or watch (quants, expert prunes such as REAP, fine-tunes, re-quants by others), keyed by a stable variant id. The path tracker names a variant on every node (tools/variants.py) and Recipe Maker prices a variant (node report.js --variants). A variant with no fidelity, screen or speed reading shows UNMEASURED; nothing is borrowed from another variant or from a neighbour in the file. Paths are relative to the lab repo (b70-rig/, docs/ get the homelab/ prefix on the page) or to this repo (runs/, data/, README.md#anchor). Sizes marked HF were read from the keyless Hugging Face API on the date in settings.hf_verified.",
+ "about": "Variants registry: every copy of a model we run, price or watch (quants, expert prunes such as REAP, fine-tunes, re-quants by others), keyed by a stable variant id. The path tracker names a variant on every node (tools/variants.py) and Recipe Maker prices a variant (node report.js --variants). A variant with no fidelity, screen or speed reading shows UNMEASURED; nothing is borrowed from another variant or from a neighbour in the file. A weight edit of a registry variant (a LoRA merge, say) names it in edit_of with its edit spec; base stays the name of a foreign base model. Recipe Maker's time per task (data/task-profiles.json, node report.js --task) lets an edited serving entry use its base entry's speed, tagged INHERITED there, never written here as the variant's own speed reading. Paths are relative to the lab repo (b70-rig/, docs/ get the homelab/ prefix on the page) or to this repo (runs/, data/, README.md#anchor). Sizes marked HF were read from the keyless Hugging Face API on the date in settings.hf_verified.",
  "settings": {
   "hf_verified": "2026-11-16",
   "unmeasured_label": "UNMEASURED",
@@ -11,6 +11,12 @@
    "prune",
    "finetune",
    "requant",
+   "merge"
+  ],
+  "edit_kinds": [
+   "lora",
+   "quant",
+   "steer",
    "merge"
   ],
   "layouts": [
@@ -597,13 +603,20 @@
      "prune": null,
      "total_bytes": 199707321472,
      "bytes_src": "HF tree listing, verified 2026-11-16",
-     "levers": [],
+     "levers": [
+      "quant-ud-q4kxl"
+     ],
      "rm_store": null,
      "price_from": null,
      "fidelity": null,
      "screen": null,
-     "speed": null,
-     "note": "downloaded; 186 GB, fits only spread over the IB link"
+     "speed": {
+      "tok_s": 16.06,
+      "metric": "decode tok/s, MTP3 p_min 0.75 with the 61,039-id draft head, mean of 4 prompts x 3 rounds (fit-viz run droopy-glm-glm-be1dvnc-1202, recipe ud_q4kxl)",
+      "box": "droopy RTX 6000 + DDR4",
+      "path": "README.md#best-measured-result-per-model-2026-10-26"
+     },
+     "note": "downloaded; 186 GB, fits only spread over the IB link; 12-07: droopy best 16.06 (MTP3, r1 rows layout, 6.5 GiB banks, coldest 22.8 GiB on PMem)"
     },
     {
      "id": "glm53-ud-q3kxl",
@@ -628,13 +641,8 @@
      "price_from": null,
      "fidelity": null,
      "screen": null,
-     "speed": {
-      "tok_s": 16.06,
-      "metric": "decode tok/s, mean of 4 prompts x 3 rounds",
-      "box": "droopy RTX 6000 + DDR4",
-      "path": "README.md#best-measured-result-per-model-2026-10-26"
-     },
-     "note": null
+     "speed": null,
+     "note": "12-07: the 16.06 droopy speed moved to UD-Q4_K_XL, the quant it ran on (runs droopy-glm-glm-be1r1-1140 / be1dvnc-1202: files GLM-5.3-Flash-UD-Q4_K_XL); no Q3 arm ran the rows layout"
     },
     {
      "id": "glm53-ud-q2kxl",
@@ -2464,6 +2472,39 @@
      "note": "LiveCodeBench hard 40: 11/40 at effort high with Strata's 24,576 thinking budget, 16/40 at xhigh with no budget and a 65,536 cap (16 cut); llama.cpp b12992 tg128 124.2 on the same file"
     },
     {
+     "id": "qwen4-35b-omp-v3-lora",
+     "label": "omp-v3 LoRA (rank 16) merged into qwen4svc's UD-IQ4_XS, requantized per tensor (no imatrix)",
+     "kind": "finetune",
+     "source": {
+      "repo": "wolfiesch/Qwen4-35B-A3B-omp-v3-lora",
+      "author": "wolfiesch",
+      "url": "https://huggingface.co/wolfiesch/Qwen4-35B-A3B-omp-v3-lora"
+     },
+     "quant": {
+      "type": "UD-IQ4_XS with the LoRA merged: 250 tensors requantized (Q8_0 / Q5_K), experts untouched",
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": null,
+     "bytes_src": "merged GGUF size not recorded (sha256 1e87a481...; b70-rig/bench/results/ninfer-omplora-1208/README.md)",
+     "edit_of": "qwen4-35b-ud-iq4xs",
+     "edit": {
+      "kind": "lora",
+      "spec": "PEFT rank 16, alpha 32, on attention q/k/v/o, Gated DeltaNet in_proj_qkv / in_proj_z / out_proj and the shared expert; W' = deq(W) + s(BA) requantized to each tensor's own type",
+      "path": "b70-rig/bench/results/ninfer-omplora-1208/README.md"
+     },
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": {
+      "verdict": "LCB-40 31 vs the base's 30; on 18 real q4c pool lanes an arm, strict v3 passes 3 vs 4 (not separable at that n), 0 invalid tool calls; 1.41x the turns a lane at 0.90x the tokens a turn",
+      "path": "b70-rig/bench/results/omp-agent-loop-1209/README.md"
+     },
+     "speed": null,
+     "note": "its time per task on gen5 pool drafts is ranked by node report.js --task (data/task-profiles.json, sample omp-ab-1209): the speed is inherited from qwen4svc, the turns are its own"
+    },
+    {
      "id": "qwen4-35b-int4-twu31-autoround",
      "label": "GPTQ int4 g128 (Twu31 LowLatency @ 5adb0e01: routed+shared experts, GDN and QSA projections) repacked to AutoRound auto_gptq; QSA q/k/v back to BF16; FP8 n-gram table",
      "kind": "quant",
@@ -2488,9 +2529,38 @@
       "tok_s": 90.53,
       "metric": "decode tok/s at 1 stream, AR, 256 tokens T 0.6 (Ornith bench_cell); 949 tok/s at 32 streams",
       "box": "Arc Pro B70 (odie)",
-      "path": "lab notes"
+      "path": "b70-rig/bench/results/qwen4-35b-a3b-b70-1204/out/vllm/cell-ar.json"
      },
      "note": "vLLM 0.32.0+b70.7 (Lumnus kit) unmodified, config alias onto qwen4exp; lab notes + bf16_patch.py"
+    },
+    {
+     "id": "qwen4-35b-xebit49",
+     "label": "xe-serve XeBit4.9: routed experts 4-bit g16 Hadamard-rotated (hf_int4_g16), GDN/QSA/shared int8 per-row, HC bf16; int8 row128 n-gram (PLE) table on the host",
+     "kind": "quant",
+     "source": {
+      "repo": "SergiioB/Qwen4-35B-A3B-XeBit4.9",
+      "author": "SergiioB",
+      "url": "https://huggingface.co/SergiioB/Qwen4-35B-A3B-XeBit4.9"
+     },
+     "quant": {
+      "type": "XeBit4.9 (4-bit g16 experts + int8 dense)",
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": 23127228400,
+     "bytes_src": "du -sb on odie /mnt/bulk/models/xeserve-1209/Qwen4-35B-A3B-XeBit4.9 (12-09; the int8 PLE table is another 21,262,791,678 B beside it)",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": null,
+     "speed": {
+      "tok_s": 125.3,
+      "metric": "decode tok/s at 1 stream, plain, 1,024 greedy (xe-serve v0.11.0); 222.7 with DFlash-K7; 164.9 aggregate at 24 real lanes",
+      "box": "Arc Pro B70 (odie)",
+      "path": "b70-rig/bench/results/b70-q4-kernel-climb-1209/README.md"
+     },
+     "note": "served by xe-serve v0.11.0 (ghcr.io/sergiiob/xe-serve); batched rows in homelab b70-q4-batch-1209"
     },
     {
      "id": "qwen4-35b-apprentice-19b-chantless",
@@ -2522,7 +2592,7 @@
       "tok_s": 154.9,
       "metric": "decode tok/s, llama.cpp 59b71652 + Chantless patch, code chat prompt, 1,024 tokens greedy, DFlash2 n_max 4 (115.9 without)",
       "box": "snoopy",
-      "path": "q4-35b-apprentice-19b-lcb-hard40-3090ti-1206"
+      "path": "data/path-families.json#q4-35b-apprentice-19b-lcb-hard40-3090ti-1206"
      },
      "note": "LCB hard 40 9/40 vs parent 16/40 (paired p 0.14), lab notes"
     },
@@ -2550,9 +2620,32 @@
       "tok_s": 164.5,
       "metric": "decode tok/s, llama.cpp 59b71652, code chat prompt, 1,024 tokens greedy, DFlash2 n_max 4 (127.1 without, 156.4 MTP 3)",
       "box": "snoopy",
-      "path": "q4-35b-gsqrco-iq2s-lcb-hard40-3090ti-1206"
+      "path": "data/path-families.json#q4-35b-gsqrco-iq2s-lcb-hard40-3090ti-1206"
      },
      "note": "LCB hard 40 11/40 vs parent 16/40 (paired p 0.23), thinks as long as the parent; lab notes"
+    },
+    {
+     "id": "qwen4-35b-gsqrco-iq3s",
+     "label": "Qwen4-35B-A3B GSQ-RCO IQ3_S (ISTA-DASLab: GSQ scalar quant, RCO per-tensor type search, 3.50 bpw; BF16 n-gram table as shard 2)",
+     "kind": "quant",
+     "source": {
+      "repo": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
+      "author": "ISTA-DASLab",
+      "url": "https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF"
+     },
+     "quant": {
+      "type": "GSQ-RCO mixed (routed experts mostly IQ3_S/IQ3_XXS, a few IQ2_*/IQ1_M gate/up; attention IQ4_XS..Q8_0, shared experts Q8_0)",
+      "bpw": 3.5
+     },
+     "total_bytes": 16613949728,
+     "bytes_src": "shard 1 size = snoopy ~/models/qwen4-35b-a3b-gsq-rco stat, sha256 4177fa74... = the LFS oid; the BF16 n-gram shard 40,960,917,696 B is host-only",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": null,
+     "speed": null,
+     "note": "Arm 2 gate vs UD-IQ4_XS on llama.cpp: LCB 43 vs 44 of 54 paired (p 1), PPL ratio 1.0089, strict 3/6 vs 3/6; lab notes"
     }
    ]
   }

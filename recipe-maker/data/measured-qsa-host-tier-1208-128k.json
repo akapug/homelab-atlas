@@ -1,0 +1,13 @@
+{
+ "run_id": "qsa-host-tier-1208",
+ "src": "lab notes (phase a, 2026-12-08)",
+ "metrics": {
+  "decode_tok_s_q8_all_vram_128k": 36.44,
+  "decode_tok_s_tier_128k": 58.37,
+  "decode_ratio_tier_vs_q8_128k": 1.602,
+  "tokens_matching_prefix_tier_vs_f16_128k": 32,
+  "tier_miss_blocks_per_token_128k": 400.25,
+  "vram_session_ratio_256k": 1.77,
+  "prefill_ratio_tier_vs_q8_128k": 1.273
+ }
+}

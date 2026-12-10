@@ -44,6 +44,10 @@ day). Results that change a headline number say so.
   `atlas.json` (two pool results) brought current.
 
 ### Changed
+- `recipe-maker/` and `docs/`: refreshed from the Recipe Maker (fit-viz `83efd06`): run rows and path nodes through 2026-12-09,
+  including Qwen4-35B-A3B on the MI25 (eight ledger rows), the MI25 power-cap sweep, Qwen4 batched on one B70 at 24
+  real-session lanes (xe-serve 164.9 tok/s), Qwen4's single-stream maximum on the 3090 Ti, Qwen4 on old boxes' CPUs, the
+  Qwen4 model card and lineage, and the GLM and sparse-attention host-tier forecasts with their measured results.
 - `recipe-maker/`: refreshed from the Recipe Maker (fit-viz `fc6a9a7`): a Qwen4-35B-A3B model card with its best known
   settings (sampling, thinking per use, quant per card, drafters, each tied to the run that measured it), and the path
   nodes and run rows of 2026-12-04 to 12-06; `docs/` rebuilt from it.

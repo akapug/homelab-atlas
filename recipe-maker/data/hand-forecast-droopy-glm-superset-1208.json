@@ -1,0 +1,133 @@
+{
+ "id": "hw-droopy-glm-superset-t18-1208",
+ "run_id": "droopy-glm-superset-t18-1208",
+ "label": "DERIVED",
+ "geometry": {
+  "model": "GLM-5.3-Flash UD-Q4_K_XL (unsloth, 6 shards, 176.8 GiB routed experts incl. MTP blk.45; 42 MoE blocks x 288 experts top-8)",
+  "box": "droopy",
+  "cards": "Quadro RTX 6000 24 GB (sm_75; 23,040 MiB visible), the household assistant stopped for the window",
+  "engine": "ik_llama.cpp package dvocab-ee53cdd6-nc via ~/srv-arm.sh, --no-mmap, --interleave=0,1 + LLAMA_EXPERT_PLACEMENT + spill-heal, -ub/-b 2048, ctx 34,816, MTP blk.45 experts on the host, draft head glm53-freq32k; the same kit and package as run 1208T0217Z",
+  "load": "research.slice (20-CPU quota), T18 -cr 0-8,10-18, GGML_MOE_GROUPS=2; dvocab.py DVS=1 ROUNDS=2 NMAX=3 PMIN=0.75 MPROMPTS=4 (no-spec 256-token reference per prompt, then MTP3 x 2 rounds); arm C then runs route_dv.py with LLAMA_ROUTE_DUMP on (8 briefs, raw /completion, greedy 256, drafts off) after its timed cells",
+  "arms": "ORDER S C at the live DRAM budget (MemFree after drop_caches minus 15/6 GiB): S = C's 457 bank experts + the next 126 by pooled A+B+C heat (583, 8.298 GiB), DRAM/PMem cut ranked by map B as C; C = the r1 rule (457 by map B, 6.5 GiB), its server with LLAMA_ROUTE_DUMP paused (routes.bin.off) through warm-up and the timed cells"
+ },
+ "metrics": [
+  {
+   "id": "ratio_plain_S_over_C",
+   "unit": "x",
+   "value": 1.02,
+   "band": [
+    0.99,
+    1.05
+   ],
+   "definition": "no-spec decode tok/s mean over 4 prompts, S / C, same window",
+   "basis": "gen_brim_place.py at 56.6/80.0 GiB: S - C picks/token under map B gpu +5.85, dram -4.46, pmem -1.41 (map C: +11.74/-9.48/-2.26; map A: +23.2/-17.9/-5.3). Map B is the one that explains 12-08: L - C under B gpu -1.18, dram -3.28, pmem +4.44 vs a measured +4.89 ms a token (108.35 -> 113.24) gives ~1.19 ms a PMem pick (DRAM 0.115, GPU 0.03; INFERRED, one point). S under B: -2.0 ms -> 1.019; under C 1.032; a superset cannot move a pick off the GPU, so a ratio under 1 means bank size costs on its own"
+  },
+  {
+   "id": "ratio_mtp3_S_over_C",
+   "unit": "x",
+   "value": 1.02,
+   "band": [
+    0.99,
+    1.05
+   ],
+   "definition": "MTP n_max 3 p_min 0.75 decode tok/s mean over 4 prompts x 2 rounds, S / C",
+   "basis": "as the plain ratio (12-08 L/C was 0.957 plain, 0.948 MTP3: the same direction and size)"
+  },
+  {
+   "id": "S_plain_tps",
+   "unit": "tok/s",
+   "value": 9.4,
+   "band": [
+    8.8,
+    9.9
+   ],
+   "definition": "arm S no-spec mean",
+   "basis": "12-08 C 9.229 x 1.02; band holds a +-5 % DRAM-budget/day drift (budget is planned live)"
+  },
+  {
+   "id": "S_mtp3_tps",
+   "unit": "tok/s",
+   "value": 12.6,
+   "band": [
+    11.8,
+    13.3
+   ],
+   "definition": "arm S MTP3 mean",
+   "basis": "12-08 C 12.388 x 1.02, same drift band"
+  },
+  {
+   "id": "C_plain_over_1208",
+   "unit": "x",
+   "value": 1,
+   "band": [
+    0.95,
+    1.03
+   ],
+   "definition": "this window's C no-spec mean / 12-08 C 9.229",
+   "basis": "same plan, kit and budget rule; the paused route-dump eval callback on ffn_moe_topk is the one change (its cost is UNKNOWN: the CPU MoE path already syncs on the ids each layer)"
+  },
+  {
+   "id": "S_vram_peak_mib",
+   "unit": "MiB",
+   "value": 21980,
+   "band": [
+    21800,
+    22200
+   ],
+   "definition": "max nvidia-smi memory.used at 1 Hz over arm S",
+   "basis": "12-08 L 21,978 MiB with the same bank bytes (8.298 GiB)"
+  },
+  {
+   "id": "acceptance_S",
+   "unit": "share",
+   "value": 0.955,
+   "band": [
+    0.93,
+    0.97
+   ],
+   "definition": "MTP3 draft acceptance in S",
+   "basis": "12-08 C 0.966, L 0.945 (greedy text shifts with which experts run on the GPU)"
+  },
+  {
+   "id": "route_decode_tokens",
+   "unit": "tokens",
+   "value": 2048,
+   "band": [
+    1500,
+    2048
+   ],
+   "definition": "decode tokens per MoE layer in the arm C route dump (8 briefs x up to 256)",
+   "basis": "dvocab's 4 briefs all ran the full 256 on 12-08; briefs 4-7 may stop early"
+  },
+  {
+   "id": "D_pmem_L_minus_C",
+   "unit": "picks/token",
+   "value": 4.4,
+   "band": [
+    0.5,
+    10
+   ],
+   "definition": "under the new map D (decode routes of briefs 0-3 from the dump), the 12-08 L plan's PMem picks/token minus the C plan's",
+   "basis": "map B gives +4.44 and fits 12-08's measured L loss; map C gave -10.4 and A -29.9 (both wrong direction)"
+  },
+  {
+   "id": "place_verify_pass_both",
+   "unit": "bool",
+   "value": 1,
+   "band": [
+    1,
+    1
+   ],
+   "definition": "srv-arm PLACE_VERIFY=fail passes in both arms",
+   "basis": "12-08 both arms 0.00 % off"
+  }
+ ],
+ "hand": true,
+ "falsifiers": [
+  "ratio_plain_S_over_C <= 1.00: with no expert leaving the bank, more bank experts still cost time; the brim is not a lever on this engine/card (look at the GPU side: bank lookup, H2D, compute buffers)",
+  "C_plain_over_1208 < 0.95: the paused dump callback costs time; C is no same-window control, compare S with 12-08 C instead",
+  "D_pmem_L_minus_C <= 0: this load's own heat does not explain L's loss through PMem picks"
+ ],
+ "src": "homelab lane/droopy-glm-superset-1208 b70-rig/bench/results/droopy-glm-brim-1207/README.md (Superset arm section)",
+ "note": "frozen 12-08 before card time; arms planned by gen_brim_place.py --bank-base C-hot.tsv --bank-add 126 --cold-maps B; DRY run 1208T0358Z planned S = 457 kept + 126"
+}

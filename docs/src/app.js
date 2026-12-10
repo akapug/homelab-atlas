@@ -617,12 +617,32 @@
     return h;
   }
 
+  // ---------- time per task (data.task, src/model.js taskRank; node report.js --task) ----------
+  function taskHTML() {
+    const R = FM.taskRank(data);
+    if (R.status !== 'OK') return '<h2 id="task-h">Time per task</h2><p>' + esc(R.why) + '</p>';
+    const f0 = x => x === null || x === undefined ? '-' : x >= 100 ? x.toFixed(0) : x.toFixed(1);
+    let h = '<h2 id="task-h">Time per task: ' + esc(R.label) + '</h2>';
+    h += '<p class="small">Each setup is ranked by the card-seconds one task takes: turns a task x (prefill + output tokens x seconds a token), divided by the lanes sharing the card. Tok/s alone misses a model that needs more turns, or more tokens a turn, for the same task. Turns and tokens come from one measured sample at a time, so setups compare like with like. An edited setup (a LoRA, a quant, a drafter, an engine flag) borrows its base setup\'s speed, marked INHERITED. Until its own turns are measured it is UNKNOWN and not ranked.</p>';
+    R.samples.forEach(s => {
+      h += '<h3>' + esc(s.id) + '</h3><p class="small muted">' + esc(s.label) + '. ' + esc(s.stat) + '. Thinking: ' + esc(s.thinking) + '</p>';
+      h += '<div style="overflow-x:auto"><table class="small" aria-label="Time per task, sample ' + esc(s.id) + '"><thead><tr><th>rank</th><th>setup</th><th>lanes</th><th>card s a task</th><th>tasks/hr a card</th><th>task s = turns x turn s</th><th>turn: prefill + decode s</th><th>tok/s (rank by tok/s)</th><th>speed</th><th>quality</th></tr></thead><tbody>' +
+        s.ranked.map(r => '<tr data-task-entry="' + esc(r.entry) + '"><td style="white-space:nowrap">' + r.rank + '</td><td>' + esc(r.label) + (r.reference ? '<br><span class="muted">measured: ' + esc(Object.entries(r.reference).map(([k, x]) => k + ' ' + x.v).join(', ')) + '</span>' : '') + '</td><td>' + r.lanes + '</td><td>' + f0(r.card_s) + '</td><td>' + f0(r.tasks_per_hr_card) + '</td><td>' + f0(r.task_s) + ' = ' + f0(r.turns) + ' x ' + f0(r.turn_s) + '</td><td>' +
+          (r.prefill_s === null ? 'inside' : f0(r.prefill_s)) + ' + ' + f0(r.decode_s) + '</td><td>' + f0(r.speed.tok_s) + ' (' + r.rank_by_tok_s + ')</td><td style="white-space:nowrap" title="' + esc(r.speed.src) + '">' + esc(r.speed.tag) + (r.speed.inherited_from ? ' from ' + esc(r.speed.inherited_from) : '') + '</td><td>' + esc(r.quality.status === 'MEASURED' ? r.quality.verdict : r.quality.status) + '</td></tr>').join('') +
+        '</tbody></table></div>';
+      if (s.unknown.length) h += '<p class="small">Not ranked (UNKNOWN): ' + s.unknown.map(r => esc(r.entry) + ': ' + esc(r.why)).join('; ') + '</p>';
+      if (s.checks.length) h += '<p class="small">Checks against the record: ' + s.checks.map(c => esc(c.entry) + ' ' + esc(c.metric) + ' predicted ' + f0(c.predicted) + ', record ' + f0(c.read) + ' [' + c.band.join(', ') + '] ' + c.status).join('; ') + '</p>';
+    });
+    return h + '<p class="small muted">Not modelled: tool time between turns, and the pass rate (a task here is one draft attempt, not a passing draft). Command line: <code>node report.js --task</code>.</p>';
+  }
+
   // ---------- main render ----------
   // the page in tabs: [id = its first section, tab name, the one-line summary first, every section on it]; a link to any section opens its tab
   const PAGES = [
     ['box', 'Plan', 'Pick a box, then a large marker on the chart. The layout card sums that layout up.', ['box', 'whatif', 'chart', 'layout']],
     ['network', 'Kernel + network', 'What a kernel rewrite or a plan that spans boxes would pay, from the same batch-window report. Needs measured links between your boxes; anything unmeasured is listed but not ranked.', ['network']],
     ['agents', 'Agents at once', 'How many agents one box can serve at the same time, and how fast each one goes. The curves are decode speed on a synthetic load from measured runs; real coding agents also read new prompt text every turn and get less (see the note under the headline).', ['agents']],
+    ['task', 'Time per task', 'Setups ranked by the time one task takes (a pool draft, say): turns a task x (prefill + tokens x seconds a token), not tok/s alone. An edited setup borrows its base\'s speed. Its turns stay UNKNOWN until they are measured.', ['task']],
     ['paths', 'Summit paths', 'Each target we climb toward (a model, an agent count, a speed each agent must get) as a lineage of layouts: what each one composed, where it landed on tok/s each against tok/s in total, and which pairs of levers were never tried together.', ['paths']],
     ['bytes', 'Where it lives', 'The loaded layout, byte by byte: one bar per memory tier, then how many bits each expert gets by how often it is used.', ['bytes', 'bits']],
     ['trust', 'Trust', 'How far each number goes: its evidence class, the hard checks each recorded run met or failed, whether each screening round may give a verdict, and how close the model came to every measured run. Each card opens one level deeper.', ['trust', 'checks', 'screen', 'calibration']],
@@ -706,6 +726,7 @@
     h += '</section><section class="card" id="layout" aria-labelledby="layout-h">' + selectionHTML(sel) + '</section></div></div>';
     h += page('network') + '<section class="card" id="network" aria-labelledby="network-h">' + networkHTML() + '</section></div>';
     h += page('agents') + '<section class="card" id="agents" aria-labelledby="agents-h">' + curveHTML() + '</section></div>';
+    h += page('task') + '<section class="card" id="task" aria-labelledby="task-h">' + taskHTML() + '</section></div>';
     h += page('paths') + '<section class="card" id="paths" aria-labelledby="paths-h">' + window.FitPaths.html(data, { width: Math.round(Math.max(300, Math.min(760, (app.clientWidth || 720) - 40))) }) + '</section></div>';
     // waterfall
     h += page('bytes') + '<section class="card" id="bytes" aria-labelledby="bytes-h"><h2 id="bytes-h">Where every byte sits</h2>' + (sel ? `<div class="sub">${esc(sel.label)}</div>` : '') + wfLegend(sel) + `<p class="small muted">One bar per memory tier, to scale within the tier. Hover a segment, or tab to a bar and use the arrow keys, for its full name and size.</p>` + waterfallHTML(sel) + '</section>';

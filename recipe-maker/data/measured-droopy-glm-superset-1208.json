@@ -1,0 +1,17 @@
+{
+ "run_id": "droopy-glm-superset-t18-1208",
+ "src": "lab notes (arm dirs dvocab.json, vram.txt, placement-verify-load.json; run.log ROUTES lines; inputs/dvocab-live-routes.json from routes.bin sha256 17e8e01f; ana_d.py for D_pmem_L_minus_C)",
+ "metrics": {
+  "ratio_plain_S_over_C": 1.0574,
+  "ratio_mtp3_S_over_C": 1.0066,
+  "S_plain_tps": 9.477,
+  "S_mtp3_tps": 12.087,
+  "C_plain_over_1208": 0.9712,
+  "S_vram_peak_mib": 21976,
+  "acceptance_S": 0.9319,
+  "route_decode_tokens": 2040,
+  "D_pmem_L_minus_C": 1.87,
+  "place_verify_pass_both": 1
+ },
+ "note": "window 07:36-08:46Z, booking b1796715316-042950, live budget 56.4/80.0 GiB; C no-spec 8.963 (12-08 C 9.229), MTP3 12.008, acceptance 0.966; S/C vs 12-08 C: 1.027 plain, 0.976 MTP3"
+}

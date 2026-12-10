@@ -73,7 +73,7 @@
   }
  },
  "best_known": {
-  "about": "Our best known settings for Qwen4-35B-A3B, per use and per card, each tied to the run that measured it (homelab results README path:line; MEASURED = our run, READ = the maker card, UNKNOWN = not run). verdict: use = the setting to serve with; avoid = measured worse; open = measured but not settled, or not measured. Read 2026-12-06 from the homelab records; nothing here is re-derived.",
+  "about": "Our best known settings for Qwen4-35B-A3B, per use and per card, each tied to the run that measured it (homelab results README path:line; MEASURED = our run, READ = the maker card, UNKNOWN = not run). verdict: use = the setting to serve with; avoid = measured worse; open = measured but not settled, or not measured. Read 2026-12-06 from the homelab records (serving entries and thinking-lanes-off added 2026-12-07); nothing here is re-derived.",
   "entries": [
    {
     "id": "sampling-thinking",
@@ -219,6 +219,20 @@
     "tag": "MEASURED",
     "src": "lab notes:40",
     "run": "hw-qwen4-card-config-1205"
+   },
+   {
+    "id": "thinking-off-drafting-lanes",
+    "group": "thinking",
+    "use": "pi drafting lanes (many agents, tool calls each turn)",
+    "card": "RTX 3090 Ti",
+    "setting": {
+     "enable_thinking": false,
+     "pi": "--thinking off + thinkingFormat qwen-chat-template"
+    },
+    "verdict": "avoid",
+    "value": "the lanes thrash: tool calls up 1.5-3x, prefill 384 s with 40 cold reads, 3 of 8 drafts screened when stopped at ~690 s (thinking on: 5-8 of 8 in 283-483 s); pi --thinking low does not reach Qwen4's template (same reasoning tokens as default)",
+    "tag": "MEASURED",
+    "src": "lab notes:68 (run D :49)"
    },
    {
     "id": "quant-3090ti-udiq4xs-strata",
@@ -376,6 +390,91 @@
     "tag": "MEASURED",
     "src": "lab notes:17 (tokens :18, decode :19)",
     "run": "hw-qwen4-strata-loop2-resume-1206"
+   },
+   {
+    "id": "serving-3090ti-drafting-lanes",
+    "group": "serving",
+    "use": "fleet drafting lanes: 8 headless pi agents writing staging scenarios",
+    "card": "RTX 3090 Ti",
+    "setting": {
+     "parallel": 6,
+     "max_context_per_slot": 65536,
+     "vram_reserve_mib": 1536,
+     "conversation_cache": "default",
+     "pi_tools": "read,bash,write",
+     "pi_system_prompt": "one line",
+     "thinking": "default (on)"
+    },
+    "verdict": "use",
+    "value": "88 and 102 screened drafts an hour (runs G and I, 15/16 pass the staging guard screen) vs untrimmed 6 x 64K 83 and 60, 8 x 48K 48-78 (17/24 screened); the trimmed prompt cuts a lane's first prompt from ~2.5K to ~1.6K tokens; slot wait 0; served on Strata v0.2.27 + MTP 12-07 5:31am-12:29pm PT (serve-q4svc.json); the same shape now runs on Strata main with no drafter (serving-3090ti-lanes-strata-main)",
+    "tag": "MEASURED",
+    "src": "lab notes:89 (runs G :52, I :54)",
+    "run": "snoopy-qwen4-35b-a3b-udiq4xs-3090ti-strata0227-lanes-6x64k-trimmed-1207"
+   },
+   {
+    "id": "serving-3090ti-lanes-fork-blk-iq3s",
+    "group": "serving",
+    "use": "fleet drafting lanes: 6 pi agents x 64K (qwen4svc :8200), live since 12-09 07:07Z",
+    "card": "RTX 3090 Ti",
+    "setting": {
+     "engine": "alesha-pro Strata fork + batch-lookup long-K patch (18e64e5), --batch 6, STRATA_BATCH_LOOKUP_KLONG=7",
+     "quant": "GSQ-RCO IQ3_S, all 10,240 experts on the card",
+     "drafter": "batch prompt lookup (--spec 2, no MTP head)",
+     "parallel": 6,
+     "max_context_per_slot": 65536,
+     "vram_reserve_mib": 1536
+    },
+    "verdict": "use",
+    "value": "replay of six real q4-lane conversations 260.3 / 255.4 tok/s vs Strata main 218.5 (1.157x, ABBA); 6-agent conc 423.6 vs 358.8 (1.18x); LCB-20 16 vs 17; 0 errors; frozen switch rule met and qwen4svc switched 07:07Z (read live 12-09 21:40Z)",
+    "tag": "MEASURED",
+    "src": "lab notes:37 (arm table :32, switch rule :61)",
+    "run": "snoopy-qwen4-35b-a3b-gsqrco-iq3s-3090ti-strata-fork-blk-lanes-6x64k-allres-1209"
+   },
+   {
+    "id": "serving-3090ti-lanes-strata-main",
+    "group": "serving",
+    "use": "fleet drafting lanes: 6 pi agents x 64K (qwen4svc :8200)",
+    "card": "RTX 3090 Ti",
+    "setting": {
+     "engine": "Strata main 7f7dda38 sm_86",
+     "drafter": "none",
+     "parallel": 6,
+     "max_context_per_slot": 65536,
+     "vram_reserve_mib": 1536
+    },
+    "verdict": "avoid",
+    "value": "superseded 12-09 07:07Z by serving-3090ti-lanes-fork-blk-iq3s at the same 6 x 64K shape (replay 218.5 vs 260.3 tok/s, 0.84x; conc 358.8 vs 423.6, ABBA, homelab q4-blk-077-iq3s-1209). Before: real load, 25 min an arm: heartbeat mean 190.6 / median 190.5 tok/s vs Strata v0.2.27 + MTP 149.3 / 142.9 (+27.6 % / +33.3 %), 7,415 expert slots, 0 OOMs; synthetic 6 x 64K warm 287.0 vs 241.8; kept live 12-07 12:29pm PT (serve-q4svc-main.json). Screened drafts an hour not yet measured on this engine",
+    "tag": "MEASURED",
+    "src": "lab notes:59 (A/B table :51, synthetic :46)",
+    "run": "hw-qwen4-dflash2-3090ti-1207"
+   },
+   {
+    "id": "serving-3090ti-synthetic-total",
+    "group": "serving",
+    "use": "most total tok/s over many short requests",
+    "card": "RTX 3090 Ti",
+    "setting": {
+     "parallel": 8,
+     "max_context_per_slot": 32768
+    },
+    "verdict": "open",
+    "value": "258.1 tok/s total warm (247.5 cold), 33.2 a lane, expert cache 8,733 slots; synthetic (8 x ~1.5K-token prompts, 768 tokens); not run under agent load (INFERRED: a 32K slot sits below pi's compaction edge, which at 48K already re-read 4-6 conversations a run)",
+    "tag": "MEASURED",
+    "src": "lab notes:27",
+    "run": "snoopy-qwen4-35b-a3b-udiq4xs-3090ti-strata0227-conc-8x32k-1207"
+   },
+   {
+    "id": "serving-vram-reserve-low",
+    "group": "serving",
+    "use": "many agents with batched MTP",
+    "card": "RTX 3090 Ti",
+    "setting": {
+     "vram_reserve_mib": "128 or 512"
+    },
+    "verdict": "avoid",
+    "value": "mtp: round capture: out of memory kills the batch window and the next request restarts the engine (~2.5 min lost), 4 times in 1 h; at 1536 MiB 0 crashes over 5 runs, for 11 % fewer expert-cache slots",
+    "tag": "MEASURED",
+    "src": "lab notes:69 (1536 :70)"
    }
   ]
  }

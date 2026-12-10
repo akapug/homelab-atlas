@@ -373,8 +373,68 @@ def conv_moe_trace(path, opts):
     return layers, sl
 
 
+def conv_ik_route_dump(path, opts):
+    """ik_llama.cpp LLAMA_ROUTE_DUMP (route_dump_cb, an eval callback on ffn_moe_topk): int32 records {0x31525452, layer,
+    n_used, n_tokens, call} + n_used*n_tokens expert ids, appended per MoE layer per graph eval. The client's index
+    (opts.index, default routes.json beside the dump: {"rows": [{"idx", "bytes": [a, b]}]}) gives each prompt's byte range.
+    Decode = records with n_tokens == 1, prefill = n_tokens > 1. Slices: decode and prefill over every prompt, plus one
+    decode slice per entry of opts.halves ({name: [prompt idx]}, half = the name's last letter after '_').
+    Dropped, counted in a provenance note: records whose n_used is not model k (opts.k, default 8; the dvocab package writes
+    one 40-id record per banked layer per prompt) and a record that repeats the previous record of its layer with call + 1
+    and the same ids (a layer with GPU bank experts runs ffn_moe_topk twice: 39 of 42 GLM layers in both droopy dumps)."""
+    E = opts['experts']
+    data = slurp(path, 'rb')
+    ip = os.path.expanduser(opts['index']) if opts.get('index') else os.path.join(os.path.dirname(path), 'routes.json')
+    idx = jload(ip)
+    opts.setdefault('_notes', []).append('prompt byte ranges from %s sha256 %s' % (opts.get('index') or 'routes.json beside the dump', sha256_file(ip)))
+    halves = opts.get('halves') or {}
+    k = opts.get('k', 8)
+    acc, tok, skip = {}, {}, {'n_used_not_k': 0, 'duplicate': 0}
+    for row in idx['rows']:
+        a, b = row['bytes']
+        names = {'decode': ['decode'] + [n for n, ps in halves.items() if row['idx'] in ps], 'prefill': ['prefill']}
+        off, last = a, {}
+        while off < b:
+            magic, layer, n_used, n_tok, _call = struct.unpack_from('<5i', data, off)
+            if magic != 0x31525452:
+                raise MapError('%s: bad record magic at byte %d' % (path, off))
+            off += 20
+            ids = struct.unpack_from('<%di' % (n_used * n_tok), data, off)
+            off += 4 * n_used * n_tok
+            if n_used != k:
+                skip['n_used_not_k'] += 1
+                continue
+            prev = last.get(layer)
+            last[layer] = (_call, ids)
+            if prev and prev[0] == _call - 1 and prev[1] == ids:
+                skip['duplicate'] += 1
+                continue
+            for nm in names['decode' if n_tok == 1 else 'prefill']:
+                r = acc.setdefault(nm, {}).setdefault(layer, [0] * E)
+                for e in ids:
+                    r[e] += 1
+                tok.setdefault(nm, {}).setdefault(layer, 0)
+                tok[nm][layer] += n_tok
+        if off != b:
+            raise MapError('%s: prompt %s byte range ends inside a record' % (path, row['idx']))
+    opts.setdefault('_notes', []).append('records dropped: %d with n_used != %d, %d repeats of the previous record of their layer (call + 1, same ids)' % (skip['n_used_not_k'], k, skip['duplicate']))
+    layers = sorted(set.intersection(*(set(v) for v in acc.values())))
+    sl = {}
+    for nm in ['decode', 'prefill'] + list(halves):
+        if nm not in acc:
+            continue
+        ts = {tok[nm][l] for l in layers}
+        if len(ts) != 1:
+            raise MapError('%s: slice %s has uneven token counts per layer %s' % (path, nm, sorted(ts)))
+        sl[nm] = {'phase': 'prefill' if nm == 'prefill' else 'decode', 'tokens': ts.pop(), 'tokens_tag': 'MEASURED',
+                  'counts': [acc[nm][l] for l in layers]}
+        if nm in halves:
+            sl[nm]['half'] = nm.rsplit('_', 1)[-1]
+    return layers, sl
+
+
 CONVERTERS = {'from-imatrix-tsv': conv_imatrix_tsv, 'from-route-stats': conv_route_stats, 'from-sets-json': conv_sets_json,
-              'from-exl3-stats': conv_exl3_stats, 'from-moe-trace': conv_moe_trace}
+              'from-exl3-stats': conv_exl3_stats, 'from-moe-trace': conv_moe_trace, 'from-ik-route-dump': conv_ik_route_dump}
 
 
 def deep_merge(a, b):

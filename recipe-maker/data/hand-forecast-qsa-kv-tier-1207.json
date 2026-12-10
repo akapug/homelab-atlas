@@ -1,0 +1,86 @@
+{
+ "id": "hw-qwen4-qsa-kv-tier-trace-1207",
+ "run_id": "qsa-kv-tier-1207",
+ "label": "DERIVED",
+ "geometry": {
+  "model": "Qwen4-35B-A3B GSQ-RCO IQ2_S (ISTA-DASLab GGUF) + BF16 n-gram table; QSA: 10 of 40 layers, top 2048 cells a token as 512 blocks of 4 plus the incomplete tail",
+  "box": "odie (CPU only, no card)",
+  "cards": "none",
+  "engine": "llama.cpp 59b716523f CPU build + qsa_trace (cb_eval on indexer_top_k-<il>), systemd-run CPUQuota=200% IOWeight=10, 2 threads",
+  "load": "one sequence: a ~32K-token coding-agent transcript (6 real homelab scripts read by tool calls + git log, then a fix request), greedy decode up to 256 tokens with thinking; picks of the last 4 prefill ubatches and every decode step"
+ },
+ "metrics": [
+  {
+   "id": "temporal_reuse_mean",
+   "unit": "share",
+   "value": 0.7,
+   "band": [
+    0.45,
+    0.9
+   ],
+   "definition": "mean over QSA layers and decode steps of |picks(t) & picks(t-1)| / |picks(t)|, same layer",
+   "basis": "MFlashKV 6.1: on MiniMax-M4 production traces the next step reselects about two thirds of a layer's distinct blocks (16-token blocks, 128 a query); Qwen4 picks finer 4-token blocks, 512 a token, so the margin flips more but the bulk is shared"
+  },
+  {
+   "id": "cross_layer_reuse_mean",
+   "unit": "share",
+   "value": 0.45,
+   "band": [
+    0.2,
+    0.7
+   ],
+   "definition": "mean over QSA layers 2..10 and decode steps of |picks(l) & picks(previous QSA layer)| / |picks(l)|, same step",
+   "basis": "different indexer weights on a hidden state 4 layers apart; MFlashKV fig 5: training-free one-layer-early selection misses 12.4 % in a typical M4 layer and ~50 % in the worst, and ours is a different indexer, so lower"
+  },
+  {
+   "id": "decode_working_set_share",
+   "unit": "share",
+   "value": 0.35,
+   "band": [
+    0.15,
+    0.7
+   ],
+   "definition": "mean over QSA layers of distinct blocks picked over the decode window / prompt blocks",
+   "basis": "two-thirds reuse a step leaves ~170 new blocks a step, most of them returning picks; the union saturates well below the 8K-block history over 256 steps"
+  },
+  {
+   "id": "last2k_pick_share",
+   "unit": "share",
+   "value": 0.3,
+   "band": [
+    0.1,
+    0.6
+   ],
+   "definition": "share of decode picks that land in the last 2,048 prompt tokens (mean over layers)",
+   "basis": "a local window carries much of attention mass in long-context models; QSA always adds the tail besides"
+  },
+  {
+   "id": "miss_blocks_per_token_cap2048_warm",
+   "unit": "blocks",
+   "value": 300,
+   "band": [
+    60,
+    1200
+   ],
+   "definition": "exact-LRU per layer, 2,048 blocks (8,192 tokens) a layer, warmed from the 4 kept prefill ubatches, newest 2,048 tokens resident: misses a token summed over the 10 QSA layers, mean over decode steps",
+   "basis": "with ~0.7 reuse each layer brings ~150 blocks a step that were not picked the step before; a cache 4x the pick set catches most returns (MFlashKV 91.5 % steady hit at a 32K-token quota with 16-token blocks)"
+  },
+  {
+   "id": "prefill_ubatch_union_share",
+   "unit": "share",
+   "value": 0.7,
+   "band": [
+    0.4,
+    0.95
+   ],
+   "definition": "blocks a 512-token prefill ubatch needs (union of its tokens' picks) / blocks before that ubatch, mean over layers and kept ubatches",
+   "basis": "512 queries x 512 picks over ~8K blocks: the union covers most of the history, so append prefill streams nearly all of a QSA layer's KV"
+  }
+ ],
+ "falsifiers": [
+  "temporal_reuse_mean below 0.3: picks churn so fast that a step-to-step cache cannot hold them and a slow tier serves most reads",
+  "miss_blocks_per_token_cap2048_warm above 2,000 (16 MiB a token at f16): no PCIe 3 host tier feeds 100 tok/s"
+ ],
+ "src": "lab notes",
+ "note": "Frozen before the trace ran (no card). The MFlashKV mechanism (sparse picks + block cache + slow tier) mapped to Qwen4 QSA."
+}

@@ -1,0 +1,122 @@
+{
+ "id": "hw-droopy-glm-brim-t18-1207",
+ "run_id": "droopy-glm-brim-t18-1207",
+ "label": "DERIVED",
+ "geometry": {
+  "model": "GLM-5.3-Flash UD-Q4_K_XL (unsloth, 6 shards, 176.8 GiB routed experts incl. MTP blk.45; 42 MoE blocks x 288 experts top-8, ~14.5 MiB an expert)",
+  "box": "droopy",
+  "cards": "Quadro RTX 6000 24 GB (sm_75; 23,040 MiB visible), the household assistant stopped for the window",
+  "engine": "ik_llama.cpp package dvocab-ee53cdd6-nc (mtp-draft-vocab ee53cdd6 over expert-rows 17acecef, GGML_EXPERT_CHUNKING=OFF), llama-server via ~/srv-arm.sh sha 49408460, --no-mmap, --interleave=0,1 + LLAMA_EXPERT_PLACEMENT + spill-heal, -ub/-b 2048, ctx 34,816, MTP blk.45 experts on the host, draft head glm53-freq32k (61,039 ids)",
+  "load": "research.slice (20-CPU quota), T18 on physical cores -cr 0-8,10-18, GGML_MOE_GROUPS=2, no SYS_PIN; dvocab.py DVS=1 ROUNDS=2 NMAX=3 PMIN=0.75 MPROMPTS=4: per prompt a no-spec greedy 256-token reference, then MTP n_max 3 p_min 0.75 greedy 256 x 2 rounds, 4 coding-agent briefs, cache_prompt false",
+  "arms": "C = r1 rule re-planned at the live DRAM budget (banks 6.5 GiB = 457 experts by map B heat); L = banks 8.3 GiB (583 experts) by pooled decode heat A+B+C (A skew72 code/diff/tool, B nv2 decode, C the 10-19 q4x live ik route dump), DRAM rows:0,1 then one node, coldest + bank host copies on PMem node 2; both from gen_brim_place.py at the same budget (live MemFree after drop_caches minus 15/6 GiB)"
+ },
+ "metrics": [
+  {
+   "id": "ratio_plain_L_over_C",
+   "unit": "x",
+   "value": 1.05,
+   "band": [
+    1.02,
+    1.1
+   ],
+   "definition": "no-spec decode tok/s mean over the 4 prompts, L / C, same load conditions",
+   "basis": "held-out live halves (sens.json): GPU picks/token C 41.2 -> L 52.8, PMem 8.75 -> 5.1 at r1's budget (PMem 18.0 -> 12.3 at -5 GiB a node); per-pick cost DRAM 0.10-0.13 ms (r1 K1 op profile: 34.4 ms / 298 CPU experts), PMem 0.4-1.2 ms (INFERRED from r1 K1 tol5 vs tol0: +9.05 ms for +10 PMem experts), GPU 0.03; r1-lineage plain step 81.5 ms (dvpm no-spec 12.27); center 1.046 at r1's budget, 1.07 at -5 GiB"
+  },
+  {
+   "id": "ratio_mtp3_L_over_C",
+   "unit": "x",
+   "value": 1.05,
+   "band": [
+    1.01,
+    1.1
+   ],
+   "definition": "MTP n_max 3 p_min 0.75 decode tok/s mean over 4 prompts x 2 rounds, L / C",
+   "basis": "verify steps read the union of ~4 positions' picks (r1 K4: 919 distinct, 20 on PMem), the same tier shares move; assumed the plain ratio (INFERRED)"
+  },
+  {
+   "id": "C_plain_tps",
+   "unit": "tok/s",
+   "value": 11,
+   "band": [
+    9.5,
+    12.5
+   ],
+   "definition": "arm C no-spec mean",
+   "basis": "r1-lineage 12.27 at T39 on all 40 CPUs; T18 inside the 20-CPU quota scales the CPU expert term (~50 of 81.5 ms) by 1.0-1.35 (compute-bound AVX-512 kernels, SMT siblings gone); never measured for this lineage (UNKNOWN)"
+  },
+  {
+   "id": "C_mtp3_tps",
+   "unit": "tok/s",
+   "value": 14.4,
+   "band": [
+    12.3,
+    16.3
+   ],
+   "definition": "arm C MTP3 p_min 0.75 mean",
+   "basis": "16.06 at T39 (dvnc/dvpm) x the C_plain scaling"
+  },
+  {
+   "id": "L_mtp3_tps",
+   "unit": "tok/s",
+   "value": 15.1,
+   "band": [
+    12.8,
+    17.2
+   ],
+   "definition": "arm L MTP3 p_min 0.75 mean",
+   "basis": "C_mtp3 x ratio"
+  },
+  {
+   "id": "L_vram_peak_mib",
+   "unit": "MiB",
+   "value": 22010,
+   "band": [
+    21700,
+    22500
+   ],
+   "definition": "max of nvidia-smi memory.used at 1 Hz over arm L",
+   "basis": "r1 peak 19,946 MiB (6.5 GiB banks, no draft head) + 1,843 (1.8 GiB more banks) + 221 (one 253 MiB draft head; dvnc's two cost 442)"
+  },
+  {
+   "id": "C_vram_peak_mib",
+   "unit": "MiB",
+   "value": 20170,
+   "band": [
+    19900,
+    20500
+   ],
+   "definition": "max memory.used over arm C",
+   "basis": "r1 19,946 + one draft head"
+  },
+  {
+   "id": "acceptance_L",
+   "unit": "share",
+   "value": 0.954,
+   "band": [
+    0.93,
+    0.97
+   ],
+   "definition": "MTP3 draft acceptance in L",
+   "basis": "dvnc/dvpm 0.954 (placement does not change the draft)"
+  },
+  {
+   "id": "place_verify_pass_both",
+   "unit": "bool",
+   "value": 1,
+   "band": [
+    1,
+    1
+   ],
+   "definition": "srv-arm PLACE_VERIFY=fail passes in both arms",
+   "basis": "r1/dvnc 0.00 % off with the same kit"
+  }
+ ],
+ "hand": true,
+ "falsifiers": [
+  "ratio_plain_L_over_C <= 1.00: the held-out live heat does not transfer to this load (the tier shares were the wrong model of the step)",
+  "C_plain_tps < 9.5: the 20-CPU quota costs more than the SMT siblings did (spin barriers under a CFS quota), the T18 condition needs its own lever before any placement work",
+  "L_vram_peak_mib > 22,700 or a CUDA OOM at 8.3 GiB: the brim margin was wrong (the fallback 7.4 runs and the metric is scored on it)"
+ ],
+ "src": "homelab lane/droopy-glm-brim-1207 b70-rig/bench/results/droopy-glm-brim-1207/README.md",
+ "note": "frozen before any card time; the T39 lever-only forecast (if a whole-box window is ever granted): L MTP3 16.8 [16.4, 17.2] vs dvnc 16.06"
+}

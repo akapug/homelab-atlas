@@ -1,0 +1,96 @@
+{
+ "id": "hw-qwen4-qsa-kv-tier-trace-131k-1207",
+ "run_id": "qsa-kv-tier-131k-1207",
+ "label": "DERIVED",
+ "geometry": {
+  "model": "Qwen4-35B-A3B GSQ-RCO IQ2_S (same file as the CPU arms) + BF16 n-gram table memory-mapped in host RAM",
+  "box": "droopy",
+  "cards": "Quadro RTX 6000 24 GB (sm_75), booked; the household assistant trial unit stopped for the window",
+  "engine": "llama.cpp 59b716523f CUDA build + qsa_trace (cb_eval on indexer_top_k-<il>), -ngl 99, f16 KV",
+  "load": "one sequence: prompt C, a ~131K-token coding-agent transcript (prompt A's 6 files + git log first, 24 more homelab scripts after, the same closing request), greedy decode 256 tokens; picks of the last 4 prefill ubatches and every decode token"
+ },
+ "metrics": [
+  {
+   "id": "temporal_reuse_mean",
+   "unit": "share",
+   "value": 0.6,
+   "band": [
+    0.45,
+    0.75
+   ],
+   "definition": "as hw-qwen4-qsa-kv-tier-trace-1207",
+   "basis": "0.619 at 29K and 0.612 at 21K: a per-step property of the indexer, assumed flat in context"
+  },
+  {
+   "id": "cross_layer_reuse_mean",
+   "unit": "share",
+   "value": 0.58,
+   "band": [
+    0.4,
+    0.72
+   ],
+   "definition": "as hw-qwen4-qsa-kv-tier-trace-1207",
+   "basis": "0.582 / 0.621 at 29K / 21K"
+  },
+  {
+   "id": "decode_working_set_share",
+   "unit": "share",
+   "value": 0.4,
+   "band": [
+    0.2,
+    0.75
+   ],
+   "definition": "as hw-qwen4-qsa-kv-tier-trace-1207 (history ~32.8K blocks)",
+   "basis": "~195 new blocks a layer a step against a history 4.5x A's; the union grows sublinearly with history"
+  },
+  {
+   "id": "last2k_pick_share",
+   "unit": "share",
+   "value": 0.06,
+   "band": [
+    0.02,
+    0.15
+   ],
+   "definition": "as hw-qwen4-qsa-kv-tier-trace-1207",
+   "basis": "0.129 / 0.125 at 29K / 21K; a fixed 2K window is a smaller share of a 4.5x history"
+  },
+  {
+   "id": "miss_blocks_per_token_cap2048_warm",
+   "unit": "blocks",
+   "value": 900,
+   "band": [
+    400,
+    1800
+   ],
+   "definition": "as hw-qwen4-qsa-kv-tier-trace-1207 (cap 2,048 blocks a layer = 6 % of the history here)",
+   "basis": "384 at 29K (28 % of history) and the no-cache bound (1 - 0.62) x 5,120 = ~1,950; a cache 6 % of history keeps fewer returns"
+  },
+  {
+   "id": "miss_blocks_per_token_cap8192_warm",
+   "unit": "blocks",
+   "value": 250,
+   "band": [
+    60,
+    800
+   ],
+   "definition": "the same replay at 8,192 blocks (32K tokens) a layer, 25 % of the history",
+   "basis": "about the 29K arm's cap-2048 share of history (28 %): 384 there"
+  },
+  {
+   "id": "prefill_ubatch_union_share",
+   "unit": "share",
+   "value": 0.5,
+   "band": [
+    0.25,
+    0.85
+   ],
+   "definition": "as hw-qwen4-qsa-kv-tier-trace-1207 (frozen definition: union / blocks before the ubatch)",
+   "basis": "512 queries x 512 picks = 262K picks against ~32.8K blocks: coverage falls as the history grows (0.88 at 29K)"
+  }
+ ],
+ "falsifiers": [
+  "the long-context miss rate does not hold: temporal_reuse_mean below 0.45, or warm cap-2048 misses above 2,000 a token (16 MiB at f16)"
+ ],
+ "src": "lab notes",
+ "note": "Frozen before card time (the CUDA build still compiling). Decides whether the host-tier prototype (plan sparse-kv-tier step qsa-host-tier-cuda) starts."
+}

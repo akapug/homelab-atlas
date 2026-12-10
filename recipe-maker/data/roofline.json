@@ -215,6 +215,30 @@
     "src": {"tag": "ESTIMATE", "src": "ESTIMATE: glm-lite CUDA trellis kernels dequantize to FP16; CPU lanes compute the CPU experts"}
    },
    "decode": {"miss_path": "cpu", "overlap": "sum", "src": {"tag": "ESTIMATE", "src": "ESTIMATE: CPU lanes read the CPU experts from DRAM"}}
+  },
+  "strata_q4_sycl": {
+   "prefill": {
+    "trunk": "int8_tensor", "experts": "int8_tensor", "attention": "fp16_tensor", "overlap": "sum", "chunk_default": 512,
+    "trunk_path": "strata_q4", "experts_path": "strata_q4", "stream": "nonresident", "link_eff": null,
+    "src": {"tag": "ESTIMATE", "src": "ESTIMATE: upstream Strata v0.2.26 strata-q4-lite 0.1.74 SYCL package on one B70 (lab notes: --expert-cache 10240 = every expert resident, --prefill 512); kernel precisions not read from its source. No measured shape curve for its path, so its GEMMs price at the square ceiling; at one decode token they are under 1 % of the step"}
+   },
+   "decode": {"miss_path": "cpu", "overlap": "sum", "src": {"tag": "READ", "src": "every expert resident (--expert-cache 10240 = 40 x 256; the 1204 T=1 log: CPU experts 0.00 distinct a layer), so no miss term; the n-gram table rows come from host RAM (--ple-io ram, 1,152 B a token, not counted)"}}
+  },
+  "strata_q4_cuda": {
+   "prefill": {
+    "trunk": "int8_tensor", "experts": "int8_tensor", "attention": "fp16_tensor", "overlap": "sum", "chunk_default": 512,
+    "trunk_path": "strata_q4", "experts_path": "strata_q4", "stream": "nonresident", "link_eff": null,
+    "src": {"tag": "ESTIMATE", "src": "ESTIMATE: Strata qwen4-opt (alesha-pro a8f45982ba, sm_86, 22 exact speed switches incl. the fused 256x8 router, QFUSE, Q8_INPLACE, LFUSE) on snoopy's RTX 3090 Ti (lab notes: --expert-cache 10240, --prefill 512); kernel precisions not read from its source; no shape curve, square ceiling"}
+   },
+   "decode": {"miss_path": "cpu", "overlap": "sum", "src": {"tag": "READ", "src": "every expert resident (10,240 of 10,240), n-gram table in locked host RAM (--ple-io ram); no miss term"}}
+  },
+  "strata_q4_fused": {
+   "prefill": {
+    "trunk": "int8_tensor", "experts": "int8_tensor", "attention": "fp16_tensor", "overlap": "sum", "chunk_default": 512,
+    "trunk_path": "strata_q4", "experts_path": "strata_q4", "stream": "nonresident", "link_eff": null,
+    "src": {"tag": "ESTIMATE", "src": "ESTIMATE: NOT BUILT. A fused Qwen4 decode for one B70: one pass a token that streams the dense and the resident expert bytes, as Strata qwen4-opt does on sm_86 (fused router, QFUSE / LFUSE), every expert resident; prefill not modelled. Its decode efficiency is the 3090 Ti Strata path's (decode_fits.strata_q4_fused), so a build is scored against that claim"}
+   },
+   "decode": {"miss_path": "cpu", "overlap": "sum", "src": {"tag": "ESTIMATE", "src": "ESTIMATE: as strata_q4_sycl (every expert resident, no miss term)"}}
   }
  },
  "models": {
@@ -262,6 +286,20 @@
     "sym_int4": {"expert_bytes": {"v": 17.6e9, "tag": "ESTIMATE", "src": "ESTIMATE: 40 x 256 x 3.146M x 4.25 bits / 8 (sym_int4 + scales)"},
                  "dense_read_bytes": {"v": 1.1e9, "tag": "ESTIMATE", "src": "ESTIMATE: 1.96B trunk + head params at 4.25 bits"}}
    }
+  },
+  "qwen4_35b": {
+   "trunk_params": {"v": 1808233600, "tag": "READ", "src": "src/hdr-qwen4_35b.json tensor dims (the UD-IQ4_XS GGUF header, snoopy), classes as probe/model_intake.py: attention 285,744,640 + linear attention 1,011,553,920 + hyper-connection 343,023,616 (with output_hc) + router 20,971,520 + shared expert 125,911,040 + the n-gram branch's projections 21,028,864 (blk.1.ple_key [2048, 8192], ple_value [2048, 2048], ple_conv1d and three norms: GEMV weights every token, which the intake files under its lookup class ple)"},
+   "head_params": {"v": 508559360, "tag": "READ", "src": "src/hdr-qwen4_35b.json: output.weight [2048, 248320] (Q6_K)"},
+   "attn_layers": {"v": 10, "tag": "READ", "src": "data/models/qwen4_35b.json: 40 layers minus 30 Gated DeltaNet layers (qwen4exp.attention.recurrent_layers)"},
+   "q_dim": {"v": 4096, "tag": "READ", "src": "src/hdr-qwen4_35b.json: qwen4exp.attention.head_count 16 x key_length 256"},
+   "attn_keys_cap": {"v": 2048, "tag": "READ", "src": "src/hdr-qwen4_35b.json: qwen4exp.attention.indexer.top_k 2048 (Qwen Sparse Attention reads the indexer's 2,048 keys a query past 2,048 of context; the indexer's own scan over every key, 4 heads x 128, is not counted)"},
+   "draft_mult": {"v": 2.0, "tag": "MEASURED", "src": "MEASURED lab notes (Strata qwen4-opt, MTP spec 4, code, 1,024 tokens): 2.00 tokens a round; the B70 SYCL arms read 2.14 (code, 1204 and 1207), 1.75 (prose), 2.27 at 256 tokens (sycl-decode-2611-1208). Used only by a query with draft: the decode fit cells are one-token steps"},
+   "state_geometry": {"v": {"gdn_layers": 30, "value_heads": 32, "key_dim": 128, "value_dim": 128, "conv_channels": 8192, "conv_tail": 3, "bytes": 4}, "tag": "ESTIMATE",
+    "src": "ESTIMATE: the geometry is READ from the GGUF header (src/hdr-qwen4_35b.json: 30 Gated DeltaNet layers in qwen4exp.attention.recurrent_layers, ssm.time_step_rank 32 value heads, ssm.state_size 128, blk.N.ssm_conv1d [4, 8192] = conv kernel 4 over 8,192 channels, a 3-row tail), the same as orn35; the 4-byte (fp32) element is not traced in Strata q4-lite. 30 x (32 x 128 x 128 + 8,192 x 3) x 4 = 65,863,680 B a stream"},
+   "stores": {
+    "ud_iq4_xs": {"expert_bytes": {"v": 17448304640, "tag": "READ", "src": "src/hdr-qwen4_35b.json: routed experts of the 40 layers, ffn_down_exps q4_K 6,039,797,760 + ffn_gate_exps iq4_xs 5,704,253,440 + ffn_up_exps iq4_xs 5,704,253,440 B (16.25 GiB; x 8/256 = 545,260,928 B a token at one token)"},
+                  "dense_read_bytes": {"v": 2113450496, "tag": "READ", "src": "src/hdr-qwen4_35b.json: every non-expert weight a token reads: attention 315,914,240 + linear attention 794,565,120 + hyper-connection 325,779,456 + output 417,177,600 + router (f32) 83,886,080 + shared expert 134,021,120 + n-gram projections (blk.1.ple_*, bf16) 42,106,880 B. Not counted: the token embedding row and the n-gram table's rows (16 rows x 72 B = 1,152 B a token from host RAM: iq4_nl rows of 128, 2 n-gram orders x 8 heads), the MTP block (0.55 GiB, read only when drafting). With the experts at 8/256 this is 2,658,711,424 B a token, equal to homelab qwen4-35b-a3b-3090ti-1204/out/active_bytes.json"}}
+   }
   }
  },
  "fits": {
@@ -276,7 +314,10 @@
  "decode_fits": {
   "strata": {"cells": ["r8-decode"], "src": "decode efficiency = measured / bound on the R8 one-agent decode (68.8 tok/s with MTP)"},
   "vllm": {"cells": ["fitvram-decode"], "src": "decode efficiency = measured / bound on the Ornith sym_int4 one-agent decode (58.4 tok/s, vLLM XPU eager)"},
-  "tqllm": {"cells": ["tq-snoopy-decode"], "src": "decode efficiency = measured / bound on the tqLLM one-agent decode (44.5 tok/s with MTP 3, pre-unlock)"}
+  "tqllm": {"cells": ["tq-snoopy-decode"], "src": "decode efficiency = measured / bound on the tqLLM one-agent decode (44.5 tok/s with MTP 3, pre-unlock)"},
+  "strata_q4_sycl": {"cells": ["q4-sycl-b70-decode-t1", "q4-sycl-b70-fork-decode-1209"], "src": "decode efficiency = the mean of measured / bound over two one-token-class decodes of Qwen4-35B-A3B on one B70, both on the fast GPU stack (IGC 2.42.14 / compute-runtime 26.40.40196): upstream Strata q4-lite SYCL 0.1.74 (76.06 tok/s, no MTP, 1204, native) and the homelab fork with STRATA_MMVQ_WIDE_GRF256=1 (77.51 tok/s, 1209, in the IGC 2.42.14 image); both 1,024 tokens of code with suffix drafts on (1.05 tokens a round). The 1208 fork cell (75.94) ran IGC 2.43.9 and is retired (homelab b70-igc-pin-1209)"},
+  "strata_q4_cuda": {"cells": ["q4-strata-3090ti-decode-t1"], "src": "decode efficiency = measured / bound on Strata qwen4-opt's one-token decode of Qwen4-35B-A3B on the RTX 3090 Ti (197.10 tok/s, MTP off, 1204)"},
+  "strata_q4_fused": {"cells": ["q4-strata-3090ti-decode-t1"], "src": "BORROWED, the claim under test: a fused B70 engine reaches the fraction of its byte bound that Strata qwen4-opt reaches on the RTX 3090 Ti (the 3090 Ti cell; the B70 cell's own fraction is strata_q4_sycl)"}
  },
  "landscapes": [
   {"id": "r8-odie", "explain_agents": 16, "query": {"box": "odie", "model": "fnx", "engine": "strata", "store": "gsq_iq3xxs", "flags": "--prefill auto; layer split 25; STRATA_PREFILL_STREAM_CPU_SHARE=0.25", "ctx": 60000, "draft": true, "other_gib": 0, "kv_format": "k8v4"},
@@ -341,6 +382,16 @@
   {"id": "fitvram-cold-64k", "role": "fit", "query": {"box": "odie", "model": "orn35", "engine": "vllm", "store": "sym_int4", "tokens": 64281},
    "measured": {"ttft_s": 17.3, "prefill_tps": 3716}, "tag": "MEASURED", "src": "MEASURED 2026-10-27 fit-in-VRAM: one 64,281-token prompt in 17.3 s on one B70 (vLLM XPU, Ornith-1.5-35B-A3B sym_int4, every weight resident)"},
   {"id": "fitvram-agent-read", "role": "held_out", "query": {"box": "odie", "model": "orn35", "engine": "vllm", "store": "sym_int4", "tokens": 3700, "depth": 60000},
-   "measured": {"prefill_tps": 3450}, "tag": "MEASURED", "src": "MEASURED 2026-10-27 fit-in-VRAM 1-agent replay: ~3.45k prompt tok/s (the record's own INFERRED rate: prefill busy 13.8 % x 600 s over 285,484 fresh tokens); read size ~3.7k fresh tokens (F 11.9 x ~310 output tokens a turn, INFERRED) at depth 15-120k (mean ~60k, INFERRED)"}
+   "measured": {"prefill_tps": 3450}, "tag": "MEASURED", "src": "MEASURED 2026-10-27 fit-in-VRAM 1-agent replay: ~3.45k prompt tok/s (the record's own INFERRED rate: prefill busy 13.8 % x 600 s over 285,484 fresh tokens); read size ~3.7k fresh tokens (F 11.9 x ~310 output tokens a turn, INFERRED) at depth 15-120k (mean ~60k, INFERRED)"},
+  {"id": "q4-sycl-b70-decode-t1", "role": "bound", "phase": "decode", "query": {"box": "odie", "gpu": 1, "model": "qwen4_35b", "engine": "strata_q4_sycl", "store": "ud_iq4_xs", "batch": 1, "ctx": 594, "other_gib": 0},
+   "measured": {"decode_tps": 76.06}, "tag": "MEASURED", "src": "MEASURED 2026-12-05 00:5xZ odie B70 c1 (0000:4c:00.0), upstream Strata v0.2.26 strata-q4-lite 0.1.74 SYCL, UD-IQ4_XS, every expert resident, int8 KV, arm t1-code (no --mtp): 'decode 1024 tokens in 13462.8 ms -> 76.06 tok/s' after an 82-token prompt (ctx 594 = 82 + half of 1,024) (lab notes). Not a pure one-token arm: 0.1.74 has no --suffix-draft switch, so suffix drafts ran: 975 rounds, 71 drafted windows, 49 of 1,045 drafts accepted, 1.05 tokens a round (72.4 rounds a second: the step efficiency is 0.952 x the tok/s one). Drafted arms on the same card, not fit cells: MTP spec 4 code 1,024 tokens 128.1 (2.14 a round, 1204), 118.5 (2.14, locked table, 1207), prose 112.4 (1.75, 1204); DFlash2 spec 8 code 123.9 (2.11, 1207), prose 102.8 (1.67); at 256 tokens MTP 123.7 (2.27) and DFlash2 162.5 (3.07) on the oneAPI 2026.1.1 build, 123.6 / 162.0 on 2026.2 (sycl-dflash2-qwen4-1207, sycl-decode-2611-1208)"},
+  {"id": "q4-sycl-b70-fork-decode-1209", "role": "bound", "phase": "decode", "query": {"box": "odie", "gpu": 1, "model": "qwen4_35b", "engine": "strata_q4_sycl", "store": "ud_iq4_xs", "batch": 1, "ctx": 594, "other_gib": 0},
+   "measured": {"decode_tps": 77.51}, "tag": "MEASURED", "src": "MEASURED 2026-12-09 02:22-02:26Z odie B70 c1 (0000:4c:00.0), the homelab Strata SYCL fork (q4-moe-grf-1208 f55494548) with STRATA_MMVQ_WIDE_GRF256=1, in image strata-sycl-dev:oneapi-2026.1.1-igc2.42.14 (oneAPI 2026.1.1 + the host's IGC 2.42.14 / compute-runtime 26.40.40196), UD-IQ4_XS pack-trunk40, every expert resident, int8 KV, locked n-gram table, the 1204 code prompt (82 tokens), --spec 2 with no drafter (suffix drafts on, as in the 1204 cell): '975 rounds of 4 ... 1.05 tokens per round', 'decode 1024 tokens in 13200.3 ms -> 77.57 tok/s' and '13223.3 ms -> 77.44' (mean 77.51); the same binary on the host stack in the same window (ABBA) 77.20 / 77.69, same greedy tokens (lab notes*.log, nd1k-nfork-q5*.log). Replaces q4-sycl-b70-fork-decode-1208 (75.94 tok/s), which ran the strata-sycl-dev:dflash2-1207 image's IGC 2.43.9: that compiler costs this decode 9-10 % without the switch and changes the greedy tokens (b70-q4-fork-gap-1208, b70-igc-pin-1209)"},
+  {"id": "q4-sycl-b70-fork-mtp-1209", "role": "bound", "phase": "decode", "query": {"box": "odie", "gpu": 1, "model": "qwen4_35b", "engine": "strata_q4_sycl", "store": "ud_iq4_xs", "batch": 1, "ctx": 594, "draft": true, "other_gib": 0},
+   "measured": {"decode_tps": 132.70}, "tag": "MEASURED", "src": "MEASURED 2026-12-09 02:58Z odie B70 c1, the homelab Strata SYCL fork (q4-moe-grf-1208 f55494548) with STRATA_MMVQ_WIDE_GRF256=1, in image strata-sycl-dev:oneapi-2026.1.1-igc2.42.14 (oneAPI 2026.1.1 + the host's IGC 2.42.14 / compute-runtime 26.40.40196), UD-IQ4_XS pack-trunk40, every expert resident, int8 KV, locked n-gram table, the 1204 code prompt (82 tokens), MTP --spec 4 --spec-min-p 0.35, 1,024 tokens (a drafted arm, not a fit cell): '479 rounds of 6, drafts accepted 547 of 906 (0.604), 2.14 tokens per round', 'decode 1024 tokens in 7716.4 ms -> 132.70 tok/s', output identical to the host stack's (lab notes); host stack 132.53 / 132.90 (b70-q4-fork-gap-1208 win3); the IGC 2.43.9 image read 126.9 (b70-q4-moe-grf-1208)"},
+  {"id": "q4-sycl-b70-fork-df2-1209", "role": "bound", "phase": "decode", "query": {"box": "odie", "gpu": 1, "model": "qwen4_35b", "engine": "strata_q4_sycl", "store": "ud_iq4_xs", "batch": 1, "ctx": 594, "draft": true, "other_gib": 0},
+   "measured": {"decode_tps": 141.52}, "tag": "MEASURED", "src": "MEASURED 2026-12-09 02:59Z odie B70 c1, the homelab Strata SYCL fork (q4-moe-grf-1208 f55494548) with STRATA_MMVQ_WIDE_GRF256=1, in image strata-sycl-dev:oneapi-2026.1.1-igc2.42.14 (oneAPI 2026.1.1 + the host's IGC 2.42.14 / compute-runtime 26.40.40196), UD-IQ4_XS pack-trunk40, every expert resident, int8 KV, locked n-gram table, the 1204 code prompt (82 tokens), DFlash2 (qwen4-df2-q4_0 drafter, block-input tap) --spec 8, 1,024 tokens (a drafted arm, not a fit cell): '476 rounds of 8, drafts accepted 549 of 676 (0.812), 2.15 tokens per round', 'decode 1024 tokens in 7235.6 ms -> 141.52 tok/s', output identical to the host stack's (lab notes); host stack 141.89 (b70-q4-fork-gap-1208 win3); the IGC 2.43.9 image read 130.8 (b70-q4-moe-grf-1208)"},
+  {"id": "q4-strata-3090ti-decode-t1", "role": "bound", "phase": "decode", "query": {"box": "snoopy", "gpu": 0, "model": "qwen4_35b", "engine": "strata_q4_cuda", "store": "ud_iq4_xs", "batch": 1, "ctx": 594, "other_gib": 0},
+   "measured": {"decode_tps": 197.10}, "tag": "MEASURED", "src": "MEASURED 2026-12-04 18:31Z snoopy RTX 3090 Ti (480 W, driver 595.71), Strata qwen4-opt a8f45982ba, UD-IQ4_XS, every expert resident, arm t1-code (NOMTP=1: no --mtp, --spec 2 with suffix and lookup drafts off): '1024 rounds of 2, drafts accepted 0 of 0, 1.00 tokens per round', 'decode 1024 tokens in 5195.2 ms -> 197.10 tok/s' after an 82-token prompt (lab notes, strata-t1-code.log). Drafted arms on the same card, not fit cells: MTP spec 4 code 284.8 (2.00 a round), prose 258.1 (1.74), code 2,048 tokens 281.8 (1204); LiveCodeBench decode medians 259.4 (one slot, card config 1205) and 275.6 / 272.9 (1204), all with MTP"}
  ]
 }

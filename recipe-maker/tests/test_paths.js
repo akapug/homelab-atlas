@@ -29,7 +29,12 @@ t('GLM: every node with a total gets a head marker, every lineage edge is drawn,
   assert.match(s, /data-edge="glmlite-snoopy glmlite-b70-tier"(?![^>]*stroke-dasharray)/, 'a measured edge is solid');
   assert.match(s, /data-node="d3" data-state="open"/);
   assert.match(s, /data-node="odie-sycl" data-state="blocked"/);
-  assert.match(s, /data-node="glmlite-snoopy" data-state="dropped"/);
+  // glmlite-snoopy was dropped until 12-07 (fit-viz 5fb7890): snoopy being a gaming box is a placement policy, not a speed or
+  // quality verdict, so the node is open; the dropped marker is checked on a planted copy below
+  assert.match(s, /data-node="glmlite-snoopy" data-state="open"/);
+  const planted = JSON.parse(JSON.stringify(g));
+  planted.nodes.find(x => x.id === 'glmlite-snoopy').verdict.state = 'dropped';
+  assert.match(FP.chart(planted, { width: 720, height: 420 }), /data-node="glmlite-snoopy" data-state="dropped"/);
   assert.match(s, /data-node="odie-cpulane" data-state="parked"[^>]*><title>[^<]*parked \(owner decision\) \(parked by owner 2026-11-24T04:29Z; resumes on an owner word only/, 'a parked head names its park');
   assert.strictEqual(FP.headOf(g.nodes.find(x => x.id === 'd3')).agents, 8);
   assert.ok(count(s, /<rect class="range"/g) >= 5, 'predicted ranges draw their boxes (a single predicted number draws none)');

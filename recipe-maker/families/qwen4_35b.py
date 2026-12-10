@@ -6,7 +6,8 @@ Loaded by build.py (families/*.py, run in the build namespace): ledger_model, n,
 What we hold: the unsloth UD-IQ4_XS GGUF tensor table read by homelab
 b70-rig/bench/results/qwen4-35b-a3b-3090ti-1204/active_bytes.py (out/active_bytes.json) and the Qwen config.json the
 README quotes. The MoE planner has no term for QSA's indexer, the 4-branch hyper-connection residual or the n-gram table,
-so every prediction is UNMODELLED until a family entry prices them."""
+so every planner prediction is UNMODELLED until a family entry prices them. The roofline prices its decode from the GGUF
+header (data/models/qwen4_35b.json overlays this entry; data/roofline.json models.qwen4_35b, engines strata_q4_*)."""
 
 _q4 = 'lab notes'
 _q4b = 'lab notes'

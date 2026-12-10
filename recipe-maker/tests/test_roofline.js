@@ -470,6 +470,32 @@ test('orn35 state: the geometry matches its GGUF header and counts the convoluti
   assert.strictEqual(d.status, 'OK', d.why); assert.strictEqual(d.kv_state_bytes_per_step, 2 * 65863680);
 });
 
+test('qwen4_35b: roofline bytes and state come from its GGUF header; the fused B70 engine borrows the 3090 Ti efficiency', () => {
+  const M = data.roofline.models.qwen4_35b, H = JSON.parse(fs.readFileSync('src/hdr-qwen4_35b.json', 'utf8')), kv = H.kv;
+  const mtp = 'blk.' + (kv['qwen4exp.block_count'] - kv['qwen4exp.nextn_predict_layers']) + '.';
+  const main = H.tensors.filter(t => !t[0].startsWith(mtp)), sum = ts => ts.reduce((a, t) => a + t[3], 0);
+  const experts = main.filter(t => /_exps\.weight$/.test(t[0])), lookup = main.filter(t => /^(token_embd|per_layer_token_embd)\.weight$/.test(t[0]));
+  const S = M.stores.ud_iq4_xs;
+  assert.strictEqual(S.expert_bytes.v, sum(experts));
+  assert.strictEqual(S.dense_read_bytes.v, sum(main) - sum(experts) - sum(lookup));
+  assert.strictEqual(M.head_params.v, H.tensors.find(t => t[0] === 'output.weight')[1].reduce((a, x) => a * x, 1));
+  const rec = kv['qwen4exp.attention.recurrent_layers'].slice(0, kv['qwen4exp.block_count'] - kv['qwen4exp.nextn_predict_layers']);
+  const G = M.state_geometry.v, conv = H.tensors.find(t => t[0] === 'blk.0.ssm_conv1d.weight');
+  assert.strictEqual(G.gdn_layers, rec.filter(Boolean).length); assert.strictEqual(M.attn_layers.v, rec.length - G.gdn_layers);
+  assert.strictEqual(G.value_heads, kv['qwen4exp.ssm.time_step_rank']); assert.strictEqual(G.key_dim, kv['qwen4exp.ssm.state_size']);
+  assert.deepStrictEqual([G.conv_tail + 1, G.conv_channels], conv[1]);
+  assert.strictEqual(M.attn_keys_cap.v, kv['qwen4exp.attention.indexer.top_k']);
+  const m = data.models.qwen4_35b;
+  assert.strictEqual(m.E, kv['qwen4exp.expert_count']); assert.strictEqual(m.k, kv['qwen4exp.expert_used_count']);
+  // one decode token reads the dense bytes and 8 of 256 experts a layer: the homelab active_bytes.json total
+  const c = id => data.roofline.checks.find(x => x.id === id), d = FM.decodeRoof(data, c('q4-strata-3090ti-decode-t1').query);
+  assert.strictEqual(d.status, 'OK', d.why); assert.strictEqual(d.binding.term, 'read.resident');
+  assert(Math.abs(d.weight_bytes_per_step - 2658711424) < 2e3, d.weight_bytes_per_step);
+  const sy = FM.decodeFit(data, 'strata_q4_sycl'), cu = FM.decodeFit(data, 'strata_q4_cuda'), fu = FM.decodeFit(data, 'strata_q4_fused');
+  [sy, cu, fu].forEach(f => assert.strictEqual(f.status, 'FIT', f.why));
+  assert.strictEqual(fu.eta, cu.eta); assert(sy.eta < cu.eta && cu.eta < 1, sy.eta + ' ' + cu.eta);
+});
+
 test('QFN state: the per-stream recurrent state is derived from the traced engine geometry (48 value heads + convolution), not stated', () => {
   const G = data.roofline.models.fnx.state_geometry;
   assert.strictEqual(G.tag, 'TRACED'); assert(/layout\.hpp:34-65/.test(G.src) && /session\.cpp/.test(G.src), G.src);

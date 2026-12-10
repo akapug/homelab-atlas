@@ -1,0 +1,7 @@
+{
+ "run_id": "qsa-host-tier-1208",
+ "src": "lab notes (phase b, 2026-12-08)",
+ "metrics": {
+  "decode_ratio_tier_vs_q8_512k": 3.423
+ }
+}

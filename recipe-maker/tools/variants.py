@@ -13,6 +13,7 @@ import argparse, json, os, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UNMEASURED = 'UNMEASURED'
 PREFIXED = ('b70-rig/', 'docs/')   # lab-repo paths: shown with the homelab/ prefix, like the path nodes' sources
+READING_ANCHORS = ('runs/runs.jsonl#', 'data/path-families.json#', 'README.md#')   # in-repo records: tests/test_variants.py resolves each
 # the keys each measured reading must carry: the page renders them, and a reading missing one is a registry flag, never a crash
 READING_KEYS = {'fidelity': ('reference', 'path'), 'screen': ('verdict', 'path'), 'speed': ('tok_s', 'box', 'metric', 'path')}
 
@@ -52,12 +53,22 @@ def validate(reg):
             if v.get('total_bytes') is None and not v.get('bytes_src'):
                 bad.append(f'{i}: no total_bytes and no note saying why')
             for k in READING_KEYS:
+                rp = (v.get(k) or {}).get('path')
+                if rp and not rp.startswith(PREFIXED + READING_ANCHORS):   # 12-06: two screens named a bare path-node id
+                    bad.append(f'{i}: {k} path {rp!r} is not a lab file ({", ".join(PREFIXED)}) or an anchor ({", ".join(READING_ANCHORS)})')
                 if missing_keys(v, k):
                     bad.append(f'{i}: {k} reading lacks {", ".join(missing_keys(v, k))} (a {k} reading carries {", ".join(READING_KEYS[k])})')
             if v.get('speed') and not isinstance(v['speed'].get('tok_s'), (int, float)):
                 bad.append(f'{i}: speed without a number')
             if v.get('price_from') and v['price_from'] not in {x['id'] for ff in reg['families'] for x in ff['variants']}:
                 bad.append(f'{i}: price_from {v["price_from"]} is not a variant')
+            # a weight edit of a registry variant (a LoRA merge): edit_of names a variant of the same family, edit says what changed
+            if bool(v.get('edit_of')) != bool(v.get('edit')):
+                bad.append(f'{i}: edit_of and edit must go together')
+            if v.get('edit_of') and v['edit_of'] not in {x['id'] for x in f['variants'] if x is not v}:
+                bad.append(f'{i}: edit_of {v["edit_of"]} is not another variant of the family {f["id"]}')
+            if v.get('edit') and (v['edit'].get('kind') not in set(reg['settings'].get('edit_kinds', [])) or not v['edit'].get('spec') or not v['edit'].get('path')):
+                bad.append(f'{i}: edit needs a kind from settings.edit_kinds, a spec and the path of its record')
     return bad
 
 
@@ -73,7 +84,8 @@ def lever_owners(reg):
 
 def resolve_node(reg, model_id, node, owners=None, variants_from=None):
     """-> (variant id | None, flag | None). An explicit node['variant'] wins and must exist; else the node's Recipe Maker
-    levers name one variant of its model; an untested idea may say variant_open with its reason. Anything else is a flag.
+    levers name one variant of its model; a node with no file yet (an untested idea, a planned or blocked lead) may say
+    variant_open with its reason. Anything else is a flag.
     variants_from: the path model whose registry family the node's variants come from (a model that runs another model's
     files, path-families variants_from); model_id still names the node in a flag."""
     idx = index(reg)

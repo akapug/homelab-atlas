@@ -34,7 +34,11 @@ class BestKnown(unittest.TestCase):
         self.assertIn('17/40', by['quant-b70-gsqrco-iq2s-sycl']['value'])
         self.assertIn('11/40', by['quant-3090ti-gsqrco-iq2s']['value'])
         self.assertIn('p 0.109', by['loop-strata-2-steps']['value'])
-        self.assertEqual({e['group'] for e in by.values()}, {'sampling', 'thinking', 'quant', 'draft', 'loop'})
+        self.assertEqual(by['serving-3090ti-drafting-lanes']['verdict'], 'use')
+        self.assertIn('102', by['serving-3090ti-drafting-lanes']['value'])
+        self.assertEqual(by['serving-3090ti-drafting-lanes']['setting']['max_context_per_slot'], 65536)
+        self.assertEqual(by['thinking-off-drafting-lanes']['verdict'], 'avoid')
+        self.assertEqual({e['group'] for e in by.values()}, {'sampling', 'thinking', 'quant', 'draft', 'loop', 'serving'})
         for e in by.values():
             if e['tag'] == 'MEASURED':
                 self.assertRegex(e['src'], r'results/[^ ]+/README\.md:\d+', e['id'])

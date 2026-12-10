@@ -1,0 +1,155 @@
+{
+ "id": "hw-droopy-glm-mapd-t18-1208",
+ "run_id": "droopy-glm-mapd-t18-1208",
+ "label": "DERIVED",
+ "geometry": {
+  "model": "GLM-5.3-Flash UD-Q4_K_XL (unsloth, 6 shards; 42 MoE blocks x 288 experts top-8, ~14.5 MiB an expert)",
+  "box": "droopy",
+  "cards": "Quadro RTX 6000 24 GB (sm_75), the household assistant stopped for the window",
+  "engine": "ik_llama.cpp package dvocab-ee53cdd6-nc via ~/srv-arm.sh, the 1208T0735Z kit (no-mmap, placement file + spill-heal, -ub/-b 2048, ctx 34,816, MTP head on the host)",
+  "load": "research.slice (20-CPU quota), T18 -cr 0-8,10-18, GGML_MOE_GROUPS=2; dvocab.py DVS=1 ROUNDS=2 NMAX=3 PMIN=0.75 MPROMPTS=8: per brief a no-spec greedy 256-token reference, then MTP3 x 2 rounds, all 8 coding-agent briefs; no route dump",
+  "arms": "ORDER D S0 at the live DRAM budget: D = banks (584, 8.299 GiB) and DRAM/PMem cut by the mean heat of map D briefs 0-3 (fit-viz glm53-flash__dvocab-coding-agent__ik-route-dump__2026-12-08 slice decode_a, de-duplicated) and map B; S0 = run 1208T0735Z's S banks exactly (inputs/S-1208T0735Z-hot.tsv), cut by map B (placement identical to 1208T0735Z S at 56.4/80.0)"
+ },
+ "metrics": [
+  {
+   "id": "ratio_plain_D_over_S0_briefs0_3",
+   "unit": "x",
+   "value": 1.08,
+   "band": [
+    1.03,
+    1.11
+   ],
+   "definition": "no-spec tok/s, mean over briefs 0-3 of D / S0 (in sample for D)",
+   "basis": "expert_ms under D_train (COST_MS: rows 0.1255, n1 0.274, n0 0.297, PMem 1.297 ms a pick MEASURED by pmem_expert_read.c, GPU 0.03 INFERRED): D 55.42 vs S0 60.92 = -5.50 ms; x1.43 [1.2, 1.7] measured/model (12-08 L-C 4.89/3.20, S-C 2.83/2.12) = -7.9 ms on S0's 105.5 ms"
+  },
+  {
+   "id": "ratio_plain_D_over_S0_briefs4_7",
+   "unit": "x",
+   "value": 0.955,
+   "band": [
+    0.92,
+    0.99
+   ],
+   "definition": "no-spec tok/s, mean over briefs 4-7 of D / S0 (held out for D)",
+   "basis": "expert_ms under D_test: D 68.56 vs S0 65.05 = +3.51 ms x1.43 = +5.0 ms on ~107.6 ms (S0 on briefs 4-7 INFERRED 2 % slower than 0-3 from the 12-08 dump pass)"
+  },
+  {
+   "id": "ratio_plain_D_over_S0_all8",
+   "unit": "x",
+   "value": 1.02,
+   "band": [
+    0.98,
+    1.05
+   ],
+   "definition": "no-spec tok/s mean over all 8 briefs, D / S0",
+   "basis": "mean of the two halves"
+  },
+  {
+   "id": "ratio_mtp3_D_over_S0_briefs0_3",
+   "unit": "x",
+   "value": 1.07,
+   "band": [
+    0.98,
+    1.12
+   ],
+   "definition": "MTP3 tok/s mean over briefs 0-3 x 2 rounds, D / S0",
+   "basis": "as plain; acceptance moves with the text (12-08: S/C 1.057 plain, 1.007 MTP3)"
+  },
+  {
+   "id": "ratio_mtp3_D_over_S0_briefs4_7",
+   "unit": "x",
+   "value": 0.95,
+   "band": [
+    0.88,
+    1
+   ],
+   "definition": "MTP3 tok/s mean over briefs 4-7 x 2 rounds, D / S0",
+   "basis": "as plain"
+  },
+  {
+   "id": "S0_plain_tps_briefs0_3",
+   "unit": "tok/s",
+   "value": 9.48,
+   "band": [
+    9.2,
+    9.75
+   ],
+   "definition": "S0 no-spec mean over briefs 0-3 (repeat of 1208T0735Z S 9.477)",
+   "basis": "same banks and placement; +-3 % day drift"
+  },
+  {
+   "id": "S0_mtp3_tps_briefs0_3",
+   "unit": "tok/s",
+   "value": 12.09,
+   "band": [
+    11.7,
+    12.45
+   ],
+   "definition": "S0 MTP3 mean over briefs 0-3 x 2 rounds (repeat of 12.087)",
+   "basis": "same banks and placement"
+  },
+  {
+   "id": "acceptance_S0_briefs0_3",
+   "unit": "share",
+   "value": 0.932,
+   "band": [
+    0.93,
+    0.934
+   ],
+   "definition": "S0 draft acceptance over briefs 0-3 (1208T0735Z S: 1424/1528)",
+   "basis": "greedy text is a function of the banks: C repeated 1472/1524 exactly in two windows (1208T0217Z, 1208T0735Z)"
+  },
+  {
+   "id": "acceptance_S0_briefs4_7",
+   "unit": "share",
+   "value": 0.95,
+   "band": [
+    0.92,
+    0.97
+   ],
+   "definition": "S0 draft acceptance over briefs 4-7",
+   "basis": "C 0.966 / S 0.932 / L 0.945 on briefs 0-3; not measured on 4-7"
+  },
+  {
+   "id": "acceptance_D_all8",
+   "unit": "share",
+   "value": 0.95,
+   "band": [
+    0.92,
+    0.97
+   ],
+   "definition": "D draft acceptance over all 8 briefs",
+   "basis": "as above"
+  },
+  {
+   "id": "D_vram_peak_mib",
+   "unit": "MiB",
+   "value": 21980,
+   "band": [
+    21800,
+    22200
+   ],
+   "definition": "max memory.used over arm D",
+   "basis": "S 21,976 MiB at 8.298 GiB banks; D 8.299"
+  },
+  {
+   "id": "place_verify_pass_both",
+   "unit": "bool",
+   "value": 1,
+   "band": [
+    1,
+    1
+   ],
+   "definition": "srv-arm PLACE_VERIFY=fail passes in both arms",
+   "basis": "every arm so far 0.00 % off"
+  }
+ ],
+ "hand": true,
+ "falsifiers": [
+  "ratio_plain_D_over_S0_briefs4_7 >= 1.00: a 1,020-token own-load map does not overfit the cold tail; plan placements from the load's own heat",
+  "ratio_plain_D_over_S0_briefs0_3 <= 1.00: the per-pick read model does not explain even in-sample picks; COST_MS is the wrong model of the step",
+  "acceptance_S0_briefs0_3 outside [0.930, 0.934]: MTP acceptance is not a fixed function of the banks, so the 12-08 drop (0.966 -> 0.932) may be load noise"
+ ],
+ "src": "homelab lane/droopy-glm-mapd-1208 b70-rig/bench/results/droopy-glm-brim-1207/README.md (Map D section)",
+ "note": "frozen 12-08 before card time; candidates scored held out by ana_mapd.py (mapd.json); every map-D-trained DRAM/PMem cut lost on briefs 4-7 (PMem 22.5 vs 20.1 picks) while banks barely mattered, so D is forecast to win in sample and lose held out"
+}

@@ -139,6 +139,7 @@ node report.js --workload            # real agents: turns/agent-minute, useful t
 node report.js --workload --n 1,16 --warmup-s 300 --window-s 600 # explicit agent counts and window seconds
 node report.js --roofline            # per-phase bounds, the binding term, rearrangements and the B = 1..128 landscape
 node report.js --paths               # summit paths: each target's lineage of layouts, levers composed, pairs never tried
+node report.js --task                # serving setups ranked by time per task (turns x a turn), not tok/s alone
 ```
 
 Open `index.html` after the build. It shows our boxes, models and runs. The same page, built from this folder, is at
@@ -521,6 +522,30 @@ measured best. `settings.whatif_bases` and `settings.whatif_prunes` add untried 
 same experts read a token, so a prune mostly changes what fits). A family the multibox model does not hold is NOT PRICED. Quality
 is never predicted: a prune or re-quant needs a planted-defect screen and a fidelity panel before it counts.
 
+### Time per task (`--task`)
+
+Tok/s is the wrong rank when models need different work for one task: on our gen5 pool drafts Qwen4-35B-A3B takes a median 40 turns a
+draft and Inkling-2-Mini 17, and the omp-v3 LoRA writes 0.90x the tokens a turn but takes 1.41x the turns. `data/task-profiles.json`
+holds the inputs and `node report.js --task [WORKLOAD] [--sample S] [--json]` (and the page's Time per task tab) ranks them:
+
+- **Workload profiles** (`workloads.<id>.samples.<sample>.subjects.<subject>`): turns a task, output tokens a turn, thinking tokens
+  a turn (0 when the usage count already holds them, as the sample says) and prompt tokens a turn, each `{v, tag, src}` from a
+  record. One sample is one measurement set, so entries compare like with like; nothing mixes samples.
+- **Serving entries** (`entries`): a box, card, engine and lane count with a MEASURED speed. A `loaded` speed is a closed-loop lane
+  run's own counted throughput (seconds a turn = lanes x output a turn / tok/s); for a streaming engine that turn is split by its
+  measured TTFT share into a lane prefill rate and seconds a decoded token (`tools/loaded_turn_split.py` reads a `lanes.py` folder
+  for these numbers). A `ledger` speed is a run row's field, read by the build. An **edited entry** (`base` + `edit`: a LoRA, a
+  quant, a drafter, an engine flag) uses its base's speed, tagged INHERITED; its turns are UNKNOWN and it is not ranked until a sample
+  names its subject; its quality is its registry variant's reading (`data/variants.json`, `edit_of`) or UNMEASURED.
+- **The rank:** turn = prefill + (output + thinking) x seconds a token; task = turns x turn; card-seconds a task = task / lanes,
+  printed with tasks an hour a card, the entry's tok/s and its rank by tok/s. A sample's `checks` compare a predicted rate with the
+  rate its record READ, inside a band that is data; its `reference` prints what the record measured for named entries.
+- **Not modelled:** tool time between turns, and the pass rate: a task is a draft attempt, not a passing draft.
+
+`tests/test_task_time.js` holds the two checks that motivated it: Inkling outranks Qwen4 per draft on one B70 at 24 lanes (234 vs 77.6
+drafts an hour, inside the record's ~240 and 70-80), and the omp-v3 LoRA ranks below its base (590 vs 467 s a draft) once its
+measured turns are entered, UNKNOWN before.
+
 ### Research plans (`path_tree.py --frontier`)
 
 `data/plans.json` is the canonical ordered research plan catalog, separate from measured recipes and results.
@@ -575,7 +600,7 @@ capture one for your model with `tools/heat-capture/` and convert it with `tools
 | --- | --- |
 | `build.py`, `families/` | the planner's tables: boxes, models, quant types, fitted terms; one file per extra model family |
 | `src/model.js`, `src/app.js` | the solver and the gate (shared by the page and `report.js`), and the page |
-| `report.js` | the command line: report, `--check`, `--accuracy`, `--external`, `--advice`, `--batch`, `--window`, `--curve`, `--workload`, `--resident`, `--agent`, `--paths`, `--variants` |
+| `report.js` | the command line: report, `--check`, `--accuracy`, `--external`, `--advice`, `--batch`, `--window`, `--curve`, `--workload`, `--resident`, `--agent`, `--paths`, `--variants`, `--task` |
 | `probe/` | the box probe, the model intake, and the batch-window spec and microbenchmark readers |
 | `data/` | probed boxes, model layouts, hot-expert maps, layer maps, the upgrade catalog, batch-window configs (`data/window/`), summit paths (`data/paths/`) |
 | `runs/` | the run ledger (`runs.jsonl`, older rows in numbered segments), bench terms, cause labels, community measurements |

@@ -1,0 +1,568 @@
+{
+ "about": "Time per task (src/model.js taskTime / taskRank, node report.js --task): Recipe Maker ranks serving entries by the time one task takes, not by tok/s. A turn costs prefill + output tokens x seconds a token (+ thinking tokens when the workload counts them apart); a task costs turns per task x that, for an agentic workload; the rank is card-seconds per task (task seconds / the lanes sharing the card), printed beside tasks an hour per card and the entry's tok/s. Turns, tokens and prompt a turn come from a workload profile (workloads.<id>.samples.<sample>.subjects.<subject>), each sample one measurement set, so entries rank like for like within a sample and never mix samples; a sample's reference holds what its record measured for named entries (a lane's wall, the server's tok/s), printed beside the prediction. An entry's speed is MEASURED (a loaded lane run, or a ledger row's field read at build time) or INHERITED: an edited entry (base + edit: a LoRA, a quant, a drafter, an engine flag) takes its base entry's speed, tagged INHERITED, never MEASURED, until a speed of its own is entered; its turns are UNKNOWN (and it is not ranked) until a sample names its subject, and its quality is the registry variant's reading or UNMEASURED. A loaded speed is the run's own counted throughput: seconds a turn = lanes x output tokens a turn / tok/s; for a streaming engine that turn is split by the measured TTFT share into a lane prefill rate (fresh prompt tokens / its share) and seconds a decoded token, for a non-streaming one the whole turn is a per-token rate with prefill inside. A loaded rate prices a sample only when the sample's tokens a turn sit within settings.max_turn_tokens_ratio of its run's own (either way); a ledger rate carries no turn size, so nothing guards it (its entry says so). Not modelled: tool execution time between turns, and the pass rate (a task here is a draft attempt, not a passing draft).",
+ "settings": {
+  "unknown_label": "UNKNOWN",
+  "inherited_label": "INHERITED",
+  "default_workload": "gen5-pool-draft",
+  "edit_kinds": [
+   "lora",
+   "quant",
+   "drafter",
+   "engine_flag",
+   "steer"
+  ],
+  "tags": [
+   "MEASURED",
+   "READ",
+   "ESTIMATE"
+  ],
+  "max_turn_tokens_ratio": {
+   "v": 1.5,
+   "tag": "ESTIMATE",
+   "src": "ESTIMATE: a loaded rate is a lane's throughput at its run's own turn size (batch fill, prefill share and queueing all move with it), so it prices a sample only when the sample's tokens a turn sit within 1.5x of the run's, either way; outside that the row is UNKNOWN until a run at that turn size is entered"
+  }
+ },
+ "workloads": {
+  "gen5-pool-draft": {
+   "label": "one gen5 pool draft: a pi lane from its route prompt to its written draft (read, bash, write tools)",
+   "agentic": true,
+   "samples": {
+    "pool-1209": {
+     "label": "the B70 pools as run 12-09: turns a draft from the pools' own pi sessions on odie, tokens and prompt a turn from the walked-lane replay of 24 real pool conversations",
+     "stat": "turns a draft: the session MEDIAN (the record gives no Inkling mean; Qwen4 mean 46); tokens and prompt a turn: the pooled mean over every counted request of the model, all widths and engines",
+     "thinking": "completion tokens (usage) count reasoning tokens, so thinking is inside out_per_turn; Inkling ran pi effort low, Qwen4 thinking off",
+     "src": "lab notes",
+     "subjects": {
+      "qwen4_35b": {
+       "turns_per_task": {
+        "v": 40,
+        "tag": "READ",
+        "src": "READ: lab notes (Drafts an hour): median 40 assistant turns over 789 q4-lane pi sessions (mean 46)"
+       },
+       "out_per_turn": {
+        "v": 114.8,
+        "tag": "MEASURED",
+        "src": "MEASURED: tools/loaded_turn_split.py over lab notes (lanes.py request lines, the requests lanes.py counts): pooled over 1456 counted Qwen4 requests (bline-w12, bline-w16, bline-w6, q4v-w24, xe-xeq4-w12, xe-xeq4-w24, xe-xeq4-w6)"
+       },
+       "prompt_per_turn": {
+        "v": 15757,
+        "tag": "MEASURED",
+        "src": "MEASURED: tools/loaded_turn_split.py over lab notes (lanes.py request lines, the requests lanes.py counts): pooled, as out_per_turn"
+       },
+       "think_per_turn": {
+        "v": 0,
+        "tag": "READ",
+        "src": "READ: inside out_per_turn (usage completion tokens); thinking off"
+       }
+      },
+      "inkling2mini": {
+       "turns_per_task": {
+        "v": 17,
+        "tag": "READ",
+        "src": "READ: lab notes (Drafts an hour): median 17 assistant turns over 4,231 c0 pool sessions (c1: 14 over 4,097), last 3 days"
+       },
+       "out_per_turn": {
+        "v": 263.8,
+        "tag": "MEASURED",
+        "src": "MEASURED: tools/loaded_turn_split.py over lab notes (lanes.py request lines, the requests lanes.py counts): pooled over 544 counted Inkling requests (ink-w12, ink-w24, ink-w6)"
+       },
+       "prompt_per_turn": {
+        "v": 19550,
+        "tag": "MEASURED",
+        "src": "MEASURED: tools/loaded_turn_split.py over lab notes (lanes.py request lines, the requests lanes.py counts): pooled, as out_per_turn"
+       },
+       "think_per_turn": {
+        "v": 0,
+        "tag": "READ",
+        "src": "READ: inside out_per_turn (usage completion tokens count reasoning); pi effort low"
+       }
+      }
+     },
+     "checks": [
+      {
+       "entry": "odie-b70-inkling-vllm-24",
+       "metric": "tasks_per_hr_card",
+       "read": {
+        "v": 240,
+        "tag": "READ",
+        "src": "READ: lab notes (Drafts an hour): 4,080 turns/hr / 17 turns a draft = ~240 drafts/hr per card (ESTIMATE; the B1 arm of inkling-pi-adapter-1208 READ 372/hr, same order)"
+       },
+       "band": {
+        "v": [
+         204,
+         276
+        ],
+        "tag": "ESTIMATE",
+        "src": "ESTIMATE: the record rounds its per-draft rates to ~10 %, so +-15 % of its ~240"
+       }
+      },
+      {
+       "entry": "odie-b70-qwen4-xeserve-24",
+       "metric": "tasks_per_hr_card",
+       "read": {
+        "v": 75,
+        "tag": "READ",
+        "src": "READ: lab notes (Drafts an hour): Qwen4 xe-serve 2,740-3,220 turns/hr / 40 = ~70-80 drafts/hr per card"
+       },
+       "band": {
+        "v": [
+         68.5,
+         80.5
+        ],
+        "tag": "READ",
+        "src": "READ: the record's own range: 2,740 / 40 (counted turns) to 3,220 / 40 (with the 24 turns that ended without a usage block)"
+       }
+      }
+     ]
+    },
+    "omp-ab-1209": {
+     "label": "the omp-v3 LoRA A/B on qwen4svc (snoopy 3090 Ti, qwen4svc's config, only the weights swapped): 18 real pool lanes an arm on 6 q4c routes, one round each",
+     "stat": "the mean over the 18 lanes of an arm (turns a lane) and the pooled mean over all of an arm's turns (tokens a turn)",
+     "thinking": "out tokens are pi's usage output tokens, which count the reasoning the server returns (reasoning_chars_mean 503 / 336 on the replay): thinking is inside out_per_turn",
+     "src": "lab notes",
+     "subjects": {
+      "qwen4_35b": {
+       "turns_per_task": {
+        "v": 41.6,
+        "tag": "MEASURED",
+        "src": "MEASURED: lab notes lanes_18_per_arm.base.turns_mean (median 27)"
+       },
+       "out_per_turn": {
+        "v": 409,
+        "tag": "MEASURED",
+        "src": "MEASURED: lab notes lanes_18_per_arm.base.out_per_turn_pooled"
+       },
+       "prompt_per_turn": null,
+       "think_per_turn": {
+        "v": 0,
+        "tag": "READ",
+        "src": "READ: inside out_per_turn"
+       }
+      },
+      "qwen4-35b-omp-v3-lora": {
+       "turns_per_task": {
+        "v": 58.7,
+        "tag": "MEASURED",
+        "src": "MEASURED: lab notes lanes_18_per_arm.omp.turns_mean (median 49.5)"
+       },
+       "out_per_turn": {
+        "v": 366.3,
+        "tag": "MEASURED",
+        "src": "MEASURED: lab notes lanes_18_per_arm.omp.out_per_turn_pooled"
+       },
+       "prompt_per_turn": null,
+       "think_per_turn": {
+        "v": 0,
+        "tag": "READ",
+        "src": "READ: inside out_per_turn"
+       }
+      }
+     },
+     "reference": {
+      "snoopy-qwen4svc-omp-v3": {
+       "lane_wall_s": {
+        "v": 624.1,
+        "tag": "MEASURED",
+        "src": "MEASURED: lab notes lanes_18_per_arm.omp.wall_mean_s (tool time included)"
+       },
+       "lane_s_per_valid_draft": {
+        "v": 660.9,
+        "tag": "MEASURED",
+        "src": "MEASURED: lab notes lanes_18_per_arm.omp.lane_s_per_valid_draft"
+       },
+       "server_tok_s": {
+        "v": 289.1,
+        "tag": "MEASURED",
+        "src": "MEASURED: lab notes lanes_18_per_arm.omp.server_tok_s_mean (more slots busy on its longer lanes, not a faster model: per-request replay decode 0.94x)"
+       }
+      },
+      "snoopy-qwen4svc-strata-main": {
+       "lane_wall_s": {
+        "v": 435,
+        "tag": "MEASURED",
+        "src": "MEASURED: lab notes lanes_18_per_arm.base.wall_mean_s (tool time included)"
+       },
+       "lane_s_per_valid_draft": {
+        "v": 489.4,
+        "tag": "MEASURED",
+        "src": "MEASURED: lab notes lanes_18_per_arm.base.lane_s_per_valid_draft"
+       },
+       "server_tok_s": {
+        "v": 264.8,
+        "tag": "MEASURED",
+        "src": "MEASURED: lab notes lanes_18_per_arm.base.server_tok_s_mean (the server's metrics while the arm ran)"
+       }
+      }
+     },
+     "checks": []
+    }
+   }
+  }
+ },
+ "entries": [
+  {
+   "id": "odie-b70-inkling-vllm-24",
+   "label": "Inkling-2-Mini on one B70, vLLM pool server, 24 lanes",
+   "subject": "inkling2mini",
+   "variant": "inkling2-mini-nvfp4-l2023",
+   "box": "odie",
+   "card": "Arc Pro B70 (c0)",
+   "engine": "vLLM pool server (c0 unit: DFlash2 K7, INT4 KV, 36 seqs)",
+   "lanes": 24,
+   "note": "the pool serves the l2023 NVFP4 file with the LuceLoop graft and, since 12-08, the B1 pi adapter (lab notes); pi effort low",
+   "speed": {
+    "kind": "loaded",
+    "run": "lab notes ink-w24",
+    "streamed": {
+     "v": true,
+     "tag": "READ",
+     "src": "READ: the engine streams tokens: TTFT is 15.6 % of the mean turn (tools/loaded_turn_split.py over lab notes (lanes.py request lines, the requests lanes.py counts), ink-w24)"
+    },
+    "tok_s": {
+     "v": 287.8,
+     "tag": "MEASURED",
+     "src": "MEASURED: lab notes tok_s: output tokens of the counted turns / the 180 s window at 24 lanes (README table)"
+    },
+    "out_per_turn": {
+     "v": 253.9,
+     "tag": "MEASURED",
+     "src": "MEASURED: tools/loaded_turn_split.py over lab notes (lanes.py request lines, the requests lanes.py counts), ink-w24: 204 counted turns"
+    },
+    "prompt_per_turn": {
+     "v": 20702,
+     "tag": "MEASURED",
+     "src": "MEASURED: tools/loaded_turn_split.py over lab notes (lanes.py request lines, the requests lanes.py counts), ink-w24"
+    },
+    "cached_share": {
+     "v": 0.9353,
+     "tag": "MEASURED",
+     "src": "MEASURED: tools/loaded_turn_split.py over lab notes (lanes.py request lines, the requests lanes.py counts), ink-w24: cached / prompt tokens by the client's usage blocks"
+    },
+    "ttft_share": {
+     "v": 0.156,
+     "tag": "MEASURED",
+     "src": "MEASURED: tools/loaded_turn_split.py over lab notes (lanes.py request lines, the requests lanes.py counts), ink-w24: mean TTFT 3.181 s / mean turn 20.398 s"
+    }
+   }
+  },
+  {
+   "id": "odie-b70-inkling-vllm-6",
+   "label": "Inkling-2-Mini on one B70, vLLM pool server, 6 lanes",
+   "subject": "inkling2mini",
+   "variant": "inkling2-mini-nvfp4-l2023",
+   "box": "odie",
+   "card": "Arc Pro B70 (c0)",
+   "engine": "vLLM pool server (c0 unit: DFlash2 K7, INT4 KV, 36 seqs)",
+   "lanes": 6,
+   "speed": {
+    "kind": "loaded",
+    "run": "lab notes ink-w6",
+    "streamed": {
+     "v": true,
+     "tag": "READ",
+     "src": "READ: the engine streams tokens: TTFT is 6.9 % of the mean turn (tools/loaded_turn_split.py over lab notes (lanes.py request lines, the requests lanes.py counts), ink-w6)"
+    },
+    "tok_s": {
+     "v": 216.6,
+     "tag": "MEASURED",
+     "src": "MEASURED: lab notes tok_s: output tokens of the counted turns / the 180 s window at 6 lanes (README table)"
+    },
+    "out_per_turn": {
+     "v": 243.6,
+     "tag": "MEASURED",
+     "src": "MEASURED: tools/loaded_turn_split.py over lab notes (lanes.py request lines, the requests lanes.py counts), ink-w6: 160 counted turns"
+    },
+    "prompt_per_turn": {
+     "v": 17263,
+     "tag": "MEASURED",
+     "src": "MEASURED: tools/loaded_turn_split.py over lab notes (lanes.py request lines, the requests lanes.py counts), ink-w6"
+    },
+    "cached_share": {
+     "v": 0.9885,
+     "tag": "MEASURED",
+     "src": "MEASURED: tools/loaded_turn_split.py over lab notes (lanes.py request lines, the requests lanes.py counts), ink-w6: cached / prompt tokens by the client's usage blocks"
+    },
+    "ttft_share": {
+     "v": 0.069,
+     "tag": "MEASURED",
+     "src": "MEASURED: tools/loaded_turn_split.py over lab notes (lanes.py request lines, the requests lanes.py counts), ink-w6: mean TTFT 0.45 s / mean turn 6.49 s"
+    }
+   }
+  },
+  {
+   "id": "odie-b70-qwen4-xeserve-24",
+   "label": "Qwen4-35B-A3B on one B70, xe-serve v0.11.0, 24 lanes",
+   "subject": "qwen4_35b",
+   "variant": null,
+   "box": "odie",
+   "card": "Arc Pro B70 (c0)",
+   "engine": "xe-serve v0.11.0 XeBit4.9, --max-concurrent 24, int8 KV, host n-gram table",
+   "lanes": 24,
+   "note": "24 more turns ended without a usage block and are not counted (the README's 2,740 vs 3,220 turns/hr); thinking off",
+   "speed": {
+    "kind": "loaded",
+    "run": "lab notes xe-xeq4-w24",
+    "streamed": {
+     "v": false,
+     "tag": "READ",
+     "src": "READ: TTFT is 93.7 % of the mean turn: the engine returns a tool-call turn in one piece, so its TTFT holds decode too and prefill cannot be split off (tools/loaded_turn_split.py over lab notes (lanes.py request lines, the requests lanes.py counts), xe-xeq4-w24)"
+    },
+    "tok_s": {
+     "v": 99,
+     "tag": "MEASURED",
+     "src": "MEASURED: lab notes tok_s: output tokens of the counted turns / the 180 s window at 24 lanes (README table)"
+    },
+    "out_per_turn": {
+     "v": 130.1,
+     "tag": "MEASURED",
+     "src": "MEASURED: tools/loaded_turn_split.py over lab notes (lanes.py request lines, the requests lanes.py counts), xe-xeq4-w24: 137 counted turns"
+    },
+    "prompt_per_turn": {
+     "v": 15166,
+     "tag": "MEASURED",
+     "src": "MEASURED: tools/loaded_turn_split.py over lab notes (lanes.py request lines, the requests lanes.py counts), xe-xeq4-w24"
+    },
+    "cached_share": {
+     "v": 0.7175,
+     "tag": "MEASURED",
+     "src": "MEASURED: tools/loaded_turn_split.py over lab notes (lanes.py request lines, the requests lanes.py counts), xe-xeq4-w24: cached / prompt tokens by the client's usage blocks"
+    },
+    "ttft_share": {
+     "v": 0.937,
+     "tag": "MEASURED",
+     "src": "MEASURED: tools/loaded_turn_split.py over lab notes (lanes.py request lines, the requests lanes.py counts), xe-xeq4-w24: mean TTFT 22.712 s / mean turn 24.247 s"
+    }
+   }
+  },
+  {
+   "id": "odie-b70-qwen4-xeserve-6",
+   "label": "Qwen4-35B-A3B on one B70, xe-serve v0.11.0, 6 lanes",
+   "subject": "qwen4_35b",
+   "variant": null,
+   "box": "odie",
+   "card": "Arc Pro B70 (c0)",
+   "engine": "xe-serve v0.11.0 XeBit4.9, --max-concurrent 24, int8 KV, host n-gram table",
+   "lanes": 6,
+   "speed": {
+    "kind": "loaded",
+    "run": "lab notes xe-xeq4-w6",
+    "streamed": {
+     "v": false,
+     "tag": "READ",
+     "src": "READ: TTFT is 94.3 % of the mean turn: the engine returns a tool-call turn in one piece, so its TTFT holds decode too and prefill cannot be split off (tools/loaded_turn_split.py over lab notes (lanes.py request lines, the requests lanes.py counts), xe-xeq4-w6)"
+    },
+    "tok_s": {
+     "v": 142.5,
+     "tag": "MEASURED",
+     "src": "MEASURED: lab notes tok_s: output tokens of the counted turns / the 180 s window at 6 lanes (README table)"
+    },
+    "out_per_turn": {
+     "v": 107.3,
+     "tag": "MEASURED",
+     "src": "MEASURED: tools/loaded_turn_split.py over lab notes (lanes.py request lines, the requests lanes.py counts), xe-xeq4-w6: 239 counted turns"
+    },
+    "prompt_per_turn": {
+     "v": 14998,
+     "tag": "MEASURED",
+     "src": "MEASURED: tools/loaded_turn_split.py over lab notes (lanes.py request lines, the requests lanes.py counts), xe-xeq4-w6"
+    },
+    "cached_share": {
+     "v": 0.8586,
+     "tag": "MEASURED",
+     "src": "MEASURED: tools/loaded_turn_split.py over lab notes (lanes.py request lines, the requests lanes.py counts), xe-xeq4-w6: cached / prompt tokens by the client's usage blocks"
+    },
+    "ttft_share": {
+     "v": 0.943,
+     "tag": "MEASURED",
+     "src": "MEASURED: tools/loaded_turn_split.py over lab notes (lanes.py request lines, the requests lanes.py counts), xe-xeq4-w6: mean TTFT 4.292 s / mean turn 4.551 s"
+    }
+   }
+  },
+  {
+   "id": "odie-b70-qwen4-vllm-24",
+   "label": "Qwen4-35B-A3B on one B70, vLLM 0.32.0+b70.7, 24 lanes",
+   "subject": "qwen4_35b",
+   "variant": null,
+   "box": "odie",
+   "card": "Arc Pro B70 (c0)",
+   "engine": "vLLM 0.32.0+b70.7 (head8, fp8 KV, prefix unit 64, 32 seqs, 64K)",
+   "lanes": 24,
+   "note": "its hybrid prefix cache keeps 8.3 % of prompt tokens at 24 walked lanes",
+   "speed": {
+    "kind": "loaded",
+    "run": "lab notes q4v-w24",
+    "streamed": {
+     "v": true,
+     "tag": "READ",
+     "src": "READ: the engine streams tokens: TTFT is 21.1 % of the mean turn (tools/loaded_turn_split.py over lab notes (lanes.py request lines, the requests lanes.py counts), q4v-w24)"
+    },
+    "tok_s": {
+     "v": 52.4,
+     "tag": "MEASURED",
+     "src": "MEASURED: lab notes tok_s: output tokens of the counted turns / the 180 s window at 24 lanes (README table)"
+    },
+    "out_per_turn": {
+     "v": 130.9,
+     "tag": "MEASURED",
+     "src": "MEASURED: tools/loaded_turn_split.py over lab notes (lanes.py request lines, the requests lanes.py counts), q4v-w24: 72 counted turns"
+    },
+    "prompt_per_turn": {
+     "v": 13401,
+     "tag": "MEASURED",
+     "src": "MEASURED: tools/loaded_turn_split.py over lab notes (lanes.py request lines, the requests lanes.py counts), q4v-w24"
+    },
+    "cached_share": {
+     "v": 0.0832,
+     "tag": "MEASURED",
+     "src": "MEASURED: tools/loaded_turn_split.py over lab notes (lanes.py request lines, the requests lanes.py counts), q4v-w24: cached / prompt tokens by the client's usage blocks"
+    },
+    "ttft_share": {
+     "v": 0.211,
+     "tag": "MEASURED",
+     "src": "MEASURED: tools/loaded_turn_split.py over lab notes (lanes.py request lines, the requests lanes.py counts), q4v-w24: mean TTFT 11.992 s / mean turn 56.744 s"
+    }
+   }
+  },
+  {
+   "id": "odie-b70-qwen4-bline-16",
+   "label": "Qwen4-35B-A3B on one B70, b-line b72de7c + DFlash2, 16 lanes (its slot cap)",
+   "subject": "qwen4_35b",
+   "variant": null,
+   "box": "odie",
+   "card": "Arc Pro B70 (c0)",
+   "engine": "b-line b72de7c int4 bake + RadixArk DFlash2 drafter, 16 slots",
+   "lanes": 16,
+   "speed": {
+    "kind": "loaded",
+    "run": "lab notes bline-w16",
+    "streamed": {
+     "v": false,
+     "tag": "READ",
+     "src": "READ: TTFT is 89.6 % of the mean turn: the engine returns a tool-call turn in one piece, so its TTFT holds decode too and prefill cannot be split off (tools/loaded_turn_split.py over lab notes (lanes.py request lines, the requests lanes.py counts), bline-w16)"
+    },
+    "tok_s": {
+     "v": 156.1,
+     "tag": "MEASURED",
+     "src": "MEASURED: lab notes tok_s: output tokens of the counted turns / the 180 s window at 16 lanes (README table)"
+    },
+    "out_per_turn": {
+     "v": 115.1,
+     "tag": "MEASURED",
+     "src": "MEASURED: tools/loaded_turn_split.py over lab notes (lanes.py request lines, the requests lanes.py counts), bline-w16: 244 counted turns"
+    },
+    "prompt_per_turn": {
+     "v": 17327,
+     "tag": "MEASURED",
+     "src": "MEASURED: tools/loaded_turn_split.py over lab notes (lanes.py request lines, the requests lanes.py counts), bline-w16"
+    },
+    "cached_share": {
+     "v": 0.855,
+     "tag": "MEASURED",
+     "src": "MEASURED: tools/loaded_turn_split.py over lab notes (lanes.py request lines, the requests lanes.py counts), bline-w16: cached / prompt tokens by the client's usage blocks"
+    },
+    "ttft_share": {
+     "v": 0.896,
+     "tag": "MEASURED",
+     "src": "MEASURED: tools/loaded_turn_split.py over lab notes (lanes.py request lines, the requests lanes.py counts), bline-w16: mean TTFT 9.92 s / mean turn 11.075 s"
+    }
+   }
+  },
+  {
+   "id": "odie-b70-qwen4-bline-6",
+   "label": "Qwen4-35B-A3B on one B70, b-line b72de7c + DFlash2, 6 lanes",
+   "subject": "qwen4_35b",
+   "variant": null,
+   "box": "odie",
+   "card": "Arc Pro B70 (c0)",
+   "engine": "b-line b72de7c int4 bake + RadixArk DFlash2 drafter, 16 slots",
+   "lanes": 6,
+   "speed": {
+    "kind": "loaded",
+    "run": "lab notes bline-w6",
+    "streamed": {
+     "v": false,
+     "tag": "READ",
+     "src": "READ: TTFT is 93.5 % of the mean turn: the engine returns a tool-call turn in one piece, so its TTFT holds decode too and prefill cannot be split off (tools/loaded_turn_split.py over lab notes (lanes.py request lines, the requests lanes.py counts), bline-w6)"
+    },
+    "tok_s": {
+     "v": 217.8,
+     "tag": "MEASURED",
+     "src": "MEASURED: lab notes tok_s: output tokens of the counted turns / the 180 s window at 6 lanes (README table)"
+    },
+    "out_per_turn": {
+     "v": 106.2,
+     "tag": "MEASURED",
+     "src": "MEASURED: tools/loaded_turn_split.py over lab notes (lanes.py request lines, the requests lanes.py counts), bline-w6: 369 counted turns"
+    },
+    "prompt_per_turn": {
+     "v": 14783,
+     "tag": "MEASURED",
+     "src": "MEASURED: tools/loaded_turn_split.py over lab notes (lanes.py request lines, the requests lanes.py counts), bline-w6"
+    },
+    "cached_share": {
+     "v": 0.9274,
+     "tag": "MEASURED",
+     "src": "MEASURED: tools/loaded_turn_split.py over lab notes (lanes.py request lines, the requests lanes.py counts), bline-w6: cached / prompt tokens by the client's usage blocks"
+    },
+    "ttft_share": {
+     "v": 0.935,
+     "tag": "MEASURED",
+     "src": "MEASURED: tools/loaded_turn_split.py over lab notes (lanes.py request lines, the requests lanes.py counts), bline-w6: mean TTFT 2.729 s / mean turn 2.919 s"
+    }
+   }
+  },
+  {
+   "id": "snoopy-qwen4svc",
+   "label": "qwen4svc (live since 12-09 07:07Z): Qwen4-35B-A3B GSQ-RCO IQ3_S, every expert on the snoopy 3090 Ti, Strata fork 18e64e5 + batch lookup, 6 lanes",
+   "subject": "qwen4_35b",
+   "variant": "qwen4-35b-gsqrco-iq3s",
+   "box": "snoopy",
+   "card": "RTX 3090 Ti",
+   "engine": "alesha-pro Strata fork ead3842d1a + homelab batch-lookup long-K patch = 18e64e5, --batch 6, STRATA_BATCH_LOOKUP_KLONG=7, STRATA_PIPED_CONCURRENT=1, 6 x 65,536, int8 KV, --spec 2 (serve-q4svc-main.json on snoopy, read 12-09 21:40Z)",
+   "lanes": 6,
+   "speed": {
+    "kind": "ledger",
+    "run": "snoopy-qwen4-35b-a3b-gsqrco-iq3s-3090ti-strata-fork-blk-lanes-6x64k-allres-1209",
+    "field": "aggregate_tps.replay6",
+    "streamed": {
+     "v": false,
+     "tag": "READ",
+     "src": "READ: the ledger row gives one aggregate rate, replay.py tokens / wall over six real q4-lane conversations x 12 rounds (rounds 1-11 decode on cached prefixes): one cold prompt read a conversation is inside the per-token rate, tool gaps are not (lab notes)"
+    }
+   },
+   "note": "the live qwen4svc since the 12-09 07:07Z switch (homelab q4-blk-077-iq3s-1209: 1.157x Strata main on replay, ABBA); the same per-token caveat as snoopy-qwen4svc-strata-main"
+  },
+  {
+   "id": "snoopy-qwen4svc-strata-main",
+   "label": "qwen4svc until 12-09 07:07Z: Qwen4-35B-A3B UD-IQ4_XS on the snoopy 3090 Ti, Strata main, 6 lanes (the omp-v3 A/B base)",
+   "subject": "qwen4_35b",
+   "variant": "qwen4-35b-ud-iq4xs",
+   "box": "snoopy",
+   "card": "RTX 3090 Ti",
+   "engine": "Strata main 7f7dda38 (0.1.75.2), 6 x 65,536, int8 KV, no drafter",
+   "lanes": 6,
+   "speed": {
+    "kind": "ledger",
+    "run": "snoopy-qwen4-35b-a3b-udiq4xs-3090ti-strata-main-lanes-6x64k-ctl-1209b",
+    "field": "aggregate_tps.replay6",
+    "streamed": {
+     "v": false,
+     "tag": "READ",
+     "src": "READ: the ledger row gives one aggregate rate, replay.py tokens / wall over six real q4-lane conversations x 12 rounds (rounds 1-11 decode on cached prefixes): one cold prompt read a conversation is inside the per-token rate, tool gaps are not"
+    }
+   },
+   "note": "the ledger rate carries no tokens a turn of its own, so settings.max_turn_tokens_ratio cannot guard it: the same per-token rate prices the pool samples' 115 and the omp A/B's 409 tokens a turn"
+  },
+  {
+   "id": "snoopy-qwen4svc-omp-v3",
+   "label": "qwen4svc with the omp-v3 LoRA merged (only the weights swapped)",
+   "base": "snoopy-qwen4svc-strata-main",
+   "edit": {
+    "kind": "lora",
+    "variant": "qwen4-35b-omp-v3-lora",
+    "what": "wolfiesch/omp-lora v3 (rank 16) merged into qwen4svc's own UD-IQ4_XS, requantized per tensor, no imatrix",
+    "src": "lab notes"
+   }
+  }
+ ]
+}

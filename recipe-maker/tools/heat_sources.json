@@ -67,8 +67,8 @@
  },
  "skew": [
   {
-   "model": "glm",
-   "name": "GLM-5.3-Flash",
+   "model": null,
+   "name": "GLM-5.3-Flash (skew72, llama.cpp CPU)",
    "map_id": "glm53-flash__skew72__llamacpp-cpu__2026-10-09",
    "slice": "decode",
    "prompts": 72,
@@ -85,6 +85,16 @@
    "planned_prompts": 72,
    "preliminary": true,
    "warning": "PRELIMINARY: only prompts 0-9 of skew72, not the complete paired workload. Small sample inflates coverage; do not rank models from it. No timing or fit prediction."
+  },
+  {
+   "model": "glm",
+   "name": "GLM-5.3-Flash (UD-Q4_K_XL, ik on droopy, coding-agent load)",
+   "map_id": "glm53-flash__dvocab-coding-agent__ik-route-dump__2026-12-08",
+   "slice": "decode",
+   "prompts": 8,
+   "planned_prompts": 8,
+   "preliminary": false,
+   "warning": "8 coding-agent briefs as raw prompts, greedy, 255 decode tokens each (2,040 a layer); small sample: coverage reads high against skew72. Routing only; timings of the capture pass are not used."
   }
  ],
  "sources": [
@@ -569,6 +579,64 @@
     "provenance": {
      "tag": "MEASURED",
      "src": "droopy PMem lane place/hot6.tsv (expert_placement.py)"
+    }
+   }
+  },
+  {
+   "out": "glm53-flash__dvocab-coding-agent__ik-route-dump__2026-12-08.heatmap.json",
+   "converter": "from-ik-route-dump",
+   "model_ref": "glm53-q4kxl",
+   "src": "lab notes",
+   "manifest": {
+    "checkpoint": "data/heat/manifests/glm53-flash-unsloth-UD-Q4_K_XL.sha256"
+   },
+   "opts": {
+    "experts": 288,
+    "index": "lab notes",
+    "halves": {
+     "decode_a": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "decode_b": [
+      4,
+      5,
+      6,
+      7
+     ]
+    },
+    "default_slice": "decode",
+    "k": 8
+   },
+   "meta": {
+    "id": "glm53-flash__dvocab-coding-agent__ik-route-dump__2026-12-08",
+    "title": "GLM-5.3-Flash UD-Q4_K_XL routing on the dvocab coding-agent load (8 briefs as raw prompts, greedy 256), ik_llama.cpp on droopy",
+    "workload": {
+     "name": "dvocab-coding-agent",
+     "description": "prompts/coding-agent.json, all 8 briefs, each sent as one raw /completion prompt (no chat template: the same request form as the dvocab.py timed cells, whose prompts are briefs 0-3), greedy, 256 tokens, drafts off, cache_prompt false; decode_a = briefs 0-3 (the timed prompts), decode_b = briefs 4-7",
+     "prompt_set_sha256": "191bc78af4be3ed6f66e865ad658ec39b8a9a079635a360ea786b57bfbfddf2d",
+     "prompt_set_files": [
+      "coding-agent.json"
+     ],
+     "decoding": "greedy, 256 tokens (raw prompt, no chat template)"
+    },
+    "producer": {
+     "tool": "ik route_dump_cb (LLAMA_ROUTE_DUMP, eval callback on ffn_moe_topk) + route_dv.py client",
+     "tool_version": "route_dv.py sha256 84fb59a1d92c (lab notes)",
+     "engine": "ik_llama.cpp llama-server, RTX 6000 + CPU experts (-cr 0-8,10-18, T18), 457 GPU bank experts, MTP head loaded, drafts off for the capture",
+     "engine_version": "package dvocab-ee53cdd6-nc, llama-server sha256 64ef4365a884",
+     "box": "droopy (2x Xeon Gold 5215, Quadro RTX 6000, Optane PMem 100)",
+     "date": "2026-12-08"
+    },
+    "provenance": {
+     "tag": "MEASURED",
+     "src": "homelab run 1208T0735Z arm C (glm-brim-C-t18-1208T0735Z-2): route_dv.py after the timed dvocab cells, dump paused through warm-up and those cells; 8 briefs x 255 decode tokens a layer; routing valid, timings of the dump pass not used",
+     "notes": [
+      "the first generated token of each brief comes from the prefill pass, so decode slices hold 255 tokens a brief",
+      "GPU-bank numerics shift greedy text slightly between placements (12-08: same brief, different text under C and S banks), so a map is tied to the bank it was captured under (C, 457 experts)"
+     ]
     }
    }
   }

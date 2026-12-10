@@ -1,0 +1,12 @@
+{
+ "run_id": "qsa-kv-tier-1207",
+ "src": "lab notes (arm A, the forecast's ~29K transcript)",
+ "metrics": {
+  "temporal_reuse_mean": 0.6192,
+  "cross_layer_reuse_mean": 0.5822,
+  "decode_working_set_share": 0.6801,
+  "last2k_pick_share": 0.1289,
+  "miss_blocks_per_token_cap2048_warm": 383.75,
+  "prefill_ubatch_union_share": 0.8838
+ }
+}

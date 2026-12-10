@@ -1,0 +1,16 @@
+{
+ "run_id": "droopy-glm-mapd-t18-1208",
+ "src": "lab notes (each arm's dvocab.json: per-brief no-spec and MTP3 cells, draft counts; vram.txt; placement-verify-load.json; cpu-sampler-1208T0945Z.log for fab load: D 1.4, S0 0.9, C 2.33 fab cores over each client pass)",
+ "note": "live budget 52.7/74.4 GiB (prior windows 56.4/80.0): every arm ~5-8 % slower in absolute terms; client passes D 10:07-10:33Z, S0 10:53-11:19Z, C 11:38-12:05Z (booking cores given back to fab at 11:39Z)",
+ "metrics": {
+  "ratio_plain_S0_over_C_briefs0_3": 1.0287,
+  "ratio_plain_S0_over_C_briefs4_7": 1.0052,
+  "ratio_mtp3_S0_over_C_briefs0_3": 0.9908,
+  "ratio_mtp3_S0_over_C_briefs4_7": 1.1156,
+  "ratio_mtp3_S0_over_C_all8": 1.0471,
+  "C_plain_tps_briefs0_3": 8.549,
+  "C_mtp3_tps_briefs0_3": 11.181,
+  "acceptance_C_briefs0_3": 0.9659,
+  "acceptance_C_briefs4_7": 0.8086
+ }
+}

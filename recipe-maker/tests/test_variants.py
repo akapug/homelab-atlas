@@ -36,8 +36,10 @@ class Registry(unittest.TestCase):
             n_seen += 1
             if n['variant']:
                 assert n['variant'] in idx and idx[n['variant']][0]['path_model'] == (m['variants_from'] or m['id']), (m['id'], n['id'])
-            else:   # an idea with no file yet says why, in words
-                assert n['state'] == 'untested' and n['variant_open'], (m['id'], n['id'])
+            else:   # a node with no file yet says why, in words; its state is its verdict (an untested idea, or a planned,
+                # blocked, caveat or open lead: the node states grew past 'untested' after 11-15 and resolve_node takes the
+                # reason in any state), but a kept or live node runs a file, so it must name its variant
+                assert n['variant_open'] and n['state'] not in ('kept', 'live'), (m['id'], n['id'], n['state'])
         assert n_seen > 30
 
     def test_a_node_with_no_resolvable_variant_is_flagged_never_guessed(self):
@@ -94,6 +96,18 @@ class Registry(unittest.TestCase):
         top1 = {'reference': 'the original', 'kl_generated': None, 'top1_generated': 0.9834, 'path': 'p'}
         assert V.reading_text({'fidelity': top1})['fidelity'] == 'top-1 0.9834 vs the original'
 
+    def test_a_weight_edit_names_a_variant_of_its_family_and_a_known_edit_kind(self):
+        idx = V.index(self.reg)
+        edited = [v for f, v in idx.values() if v.get('edit_of')]
+        assert edited and all(not v.get('speed') for v in edited), 'an edit keeps its own speed reading empty until measured'
+        for bad_of, bad_kind, want in (('no-such-variant', 'lora', 'is not another variant of the family'), (None, 'retrain', 'edit needs a kind from settings.edit_kinds')):
+            reg = copy.deepcopy(self.reg)
+            v = next(x for f in reg['families'] for x in f['variants'] if x.get('edit_of'))
+            if bad_of:
+                v['edit_of'] = bad_of
+            v['edit']['kind'] = bad_kind
+            assert any(want in x for x in V.validate(reg)), (want, V.validate(reg))
+
     def test_a_reading_missing_a_key_is_a_named_flag_not_a_crash(self):
         # 11-26: a screen written as {kind, score, ...} with no verdict made every page build die with a bare KeyError 'verdict'
         reg = copy.deepcopy(self.reg)
@@ -103,6 +117,9 @@ class Registry(unittest.TestCase):
         flags = V.validate(reg)
         assert f'{v["id"]}: screen reading lacks verdict (a screen reading carries verdict, path)' in flags, flags
         assert f'{v["id"]}: speed reading lacks box, metric (a speed reading carries tok_s, box, metric, path)' in flags, flags
+        # 12-06: two speed readings named a bare path-node id (no data/path-families.json# anchor); validate names the shape
+        assert any(x.startswith(f"{v['id']}: speed path 'p' is not a lab file") for x in flags), flags
+        assert not any(x.startswith(f"{v['id']}: screen path") for x in flags), flags   # a lab file passes
         r = V.reading_text(v)
         assert r['screen'] == 'INVALID: no verdict' and r['speed'] == 'INVALID: no box, metric', r
 

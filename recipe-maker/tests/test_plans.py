@@ -155,6 +155,26 @@ class Plans(unittest.TestCase):
         self.assertEqual(plans.validate(doc, CATALOG, TODAY), [])
         self.assertEqual(plans.frontier(doc, CATALOG, TODAY)['plans'][0]['frontier']['state'], 'closed')
 
+    def test_private_bindings_are_refused_at_write(self):
+        # 12-09: lab result paths, host paths and task ids reached data/plans.json from 12-04 on and were caught only by the
+        # heavy export test (test_export PlanPublishing); validate, which check --quick runs, now refuses each shape
+        self.assertEqual(plans.validate(fixture(), CATALOG, TODAY), [])
+        for text, want in (('see task/' + '12493', 'private task id'), ('rerun job_' + '0123abcd99', 'fab job id'),
+                           ('staged at snoopy /' + 'scratch/x', 'host path'), ('homelab b70-' + 'rig/bench/results/x/README.md', 'lab result path')):
+            doc = fixture()
+            doc['plans'][0]['steps'][0]['do'] = text
+            self.assertTrue(any(want in e for e in plans.validate(doc, CATALOG, TODAY)), text)
+
+    def test_an_identifier_the_export_rewrites_is_refused_at_write(self):
+        # 12-09: step assistant-prefill-turn-route-shadow-1204 and lead clef-assistant-turn-route-1204 (5689883) met the export's
+        # assistant- rule, so the public copy's ids no longer matched their links (PlanPublishing); validate now names such an id
+        doc = fixture()
+        doc['plans'][0]['steps'][0]['id'] = 'assistant-' + 'planted-step'
+        errs = plans.validate(doc, CATALOG, TODAY)
+        self.assertTrue(any('would be rewritten by the export rule' in e and 'planted-step' in e for e in errs), errs)
+        doc['plans'][0]['steps'][0]['do'] = 'the assistant' + '-shaped prose keeps its words'   # prose (a space) is the rewrite's to fix
+        self.assertEqual([e for e in plans.validate(doc, CATALOG, TODAY) if 'prose keeps' in e], [])
+
     def test_strict_loader_rejects_duplicate_json_keys(self):
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / 'plans.json'

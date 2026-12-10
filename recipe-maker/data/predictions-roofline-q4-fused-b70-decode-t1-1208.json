@@ -1,0 +1,52 @@
+{
+ "about": "roofline prediction written BEFORE its run by report.js --roofline --predict; never edit the predicted block: score with --score and add a measured block beside it",
+ "written_utc": "2026-12-08T21:58:37Z",
+ "rm_commit": "11fe7ed3e70320174e853b6280ed930d3dae90f4",
+ "rm_dirty": false,
+ "id": "q4-fused-b70-decode-t1-1208",
+ "phase": "decode",
+ "query": {
+  "box": "odie",
+  "gpu": 1,
+  "model": "qwen4_35b",
+  "engine": "strata_q4_fused",
+  "store": "ud_iq4_xs",
+  "batch": 1,
+  "ctx": 594,
+  "other_gib": 0
+ },
+ "hypothesis": "A fused Qwen4-35B-A3B decode on one Arc Pro B70 (one pass a token over the dense 2.11 GB and the 8-of-256 resident experts, 0.55 GB, as Strata qwen4-opt does on sm_86: fused router, QFUSE / LFUSE) reaches the fraction of its byte bound that Strata qwen4-opt reaches on the RTX 3090 Ti (197.10 of 357.0 tok/s = 0.552), so one-token decode reads 118 tok/s against upstream Strata q4-lite SYCL 76.06 (0.356)",
+ "tests_term": "read.resident",
+ "band_pct": 15,
+ "conditions": {
+  "card": "odie B70 c1 (0000:4c:00.0)",
+  "arm": "one-token decode, no drafter (1.00 tokens a round: a run with suffix or lookup drafts on is a different arm), code prompt of the 1204 records (82 tokens), 1,024 new tokens greedy",
+  "store": "UD-IQ4_XS, every expert resident, int8 KV, n-gram table locked in host RAM",
+  "measure": "the engine decode line (tokens / decode ms)",
+  "scored_against": "q4-sycl-b70-decode-t1 is the unfused baseline; a drafted arm is not this claim"
+ },
+ "predicted": {
+  "decode_tps": 117.96624912532694,
+  "bound_tps": 213.66713256366634,
+  "binding": "read.resident",
+  "decode_eta": 0.5521029262194856,
+  "terms": [
+   {
+    "id": "read.resident",
+    "s": 0.004416461820598007
+   },
+   {
+    "id": "read.kv_state",
+    "s": 0.00023902405315614619
+   },
+   {
+    "id": "compute.trunk",
+    "s": 0.00001721242912332838
+   },
+   {
+    "id": "compute.experts",
+    "s": 0.0000074786995542347695
+   }
+  ]
+ }
+}
