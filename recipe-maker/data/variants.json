@@ -2545,7 +2545,7 @@
      "price_from": null,
      "fidelity": null,
      "screen": {
-      "verdict": "6 real q4c pool lanes an arm, paired on one llama.cpp server (scale 0 / 1 per request): valid 4 vs 4, strict 0 vs 1, turns 1.86x, lane-seconds per valid draft 1.30x: not adopted",
+      "verdict": "CONFIG-SUSPECT: 6 real q4c pool lanes an arm, paired on one llama.cpp server (scale 0 / 1 per request, part of the experts on the CPU): valid 4 vs 4, strict 0 vs 1, turns 1.86x, lane-seconds per valid draft 1.30x; settle on our serving path: the adapter on our serving path (Strata runtime LoRA, or the layer-39 q/v kept in F16 in qwen4svc's trunk) with all experts on the card, 18+ lanes an arm",
       "path": "b70-rig/bench/results/omp-harness-1209/README.md"
      },
      "speed": null,

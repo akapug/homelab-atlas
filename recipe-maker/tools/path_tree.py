@@ -4,7 +4,8 @@ path-tree.html, an interactive collapsible tree-table (family -> model -> recipe
 what binds it and its next test; a negative result without its evidence shows as blocked (levers left), not dead.
 Every node that names a model carries a variant id from data/variants.json (the quant, prune, fine-tune or re-quant it ran on);
 a node with no resolvable variant is flagged in the build output (out['flags'], printed as FLAG: lines, --strict fails), never
-guessed. Each model's page section holds its variant table, with Recipe Maker's PREDICTED speed per layout (node report.js
+guessed. A config-suspect node (open: a named setting, template, engine or placement is not proven best) names its
+suspect and the one control run that settles it, or it is flagged. Each model's page section holds its variant table, with Recipe Maker's PREDICTED speed per layout (node report.js
 --variants) beside the measured best, and quality as measured or UNMEASURED.
 Run from the repo: python3 tools/path_tree.py [--out path-tree.html] [--strict] [--no-predict]
 Plan cross-check: python3 -I tools/path_tree.py --frontier --results-root <results dir> [--strict] reads each results
@@ -15,7 +16,18 @@ import argparse, json, os, sys, traceback
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 # the node states the page draws (src/path-tree.html STATES gives each its glyph; tests/test_path_tree.py holds the two equal):
 # a state outside this set is a build flag, never a page that throws in render
-STATES = ('live', 'open', 'caveat', 'kept', 'blocked', 'parked', 'planned', 'dead', 'untested')
+STATES = ('live', 'open', 'caveat', 'config-suspect', 'kept', 'blocked', 'parked', 'planned', 'dead', 'untested')
+# config-suspect: the result is not a dead end but a config not yet proven best (a named setting, template, engine or
+# placement). The path stays open; the node names that suspect and the one control run that would settle it. tools/lineage.py
+# holds its lineage nodes to the same two fields (lineage --check), so both trackers share this one rule.
+CONFIG_SUSPECT_FIELDS = ('suspect', 'control')
+
+
+def config_suspect_missing(n):
+    """the fields a config-suspect node lacks (blank counts as missing); [] for any other state"""
+    if n.get('state') != 'config-suspect':
+        return []
+    return [k for k in CONFIG_SUSPECT_FIELDS if not (isinstance(n.get(k), str) and n[k].strip())]
 import variants as V   # the variants registry (data/variants.json): every node names the copy of the model it ran
 import plans as P     # one research plan catalog; a frontier read never runs a model
 
@@ -73,6 +85,7 @@ def model_nodes(model, rm_dir, flags=None):
                           'limit': o.get('limit') or ((v.get('binding') or {}).get('what') or v['why'] if st in ('dead', 'blocked') else ''),
                           'next': o.get('next') or ('untried: ' + '; '.join(v.get('untried') or []) if v.get('untried') else ''),
                           'ruled_out': v.get('ruled_out') or [], 'superseded_by': v.get('superseded_by', ''),
+                          'suspect': o.get('suspect', ''), 'control': o.get('control', ''),
                           'mechanism': v.get('mechanism') or o.get('mechanism') or '',
                           'untried': v.get('untried') or o.get('untried') or [],
                           'detail': n['label'], 'box': n.get('box', ''), 'verdict': n['verdict']['why'],
@@ -87,6 +100,10 @@ def model_nodes(model, rm_dir, flags=None):
     for n in nodes:   # the same park record src/paths.py asks of an RM node: who, when, where it was said, what resumes it
         if n.get('state') not in STATES:
             flags.append(f"{model['id']}/{n['id']}: state {n.get('state')!r} has no page glyph (one of {', '.join(STATES)})")
+        miss = config_suspect_missing(n)
+        if miss:
+            flags.append(f"{model['id']}/{n['id']}: a config-suspect node names its suspect (the unproven setting or placement) "
+                         f"and its control (the one run that settles it); missing: {', '.join(miss)}")
         if not isinstance(n.get('untried', []), list):
             flags.append(f"{model['id']}/{n['id']}: untried is a list of levers, not {type(n['untried']).__name__}")
         p = n.get('parked')

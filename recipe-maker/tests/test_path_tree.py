@@ -70,13 +70,14 @@ class PathTree(unittest.TestCase):
         import re
         tpl = open(os.path.join(ROOT, 'src', 'path-tree.html')).read()
         m = re.search(r'const STATES=\{(.*?)\};', tpl)
-        page_states = set(re.findall(r'(\w+):\[', m.group(1)))
+        page_states = set(re.findall(r"'?([\w-]+)'?:\[", m.group(1)))
         data = path_tree.build(os.path.join(ROOT, 'data', 'path-families.json'), ROOT, predict=False)
         used = {n['state'] for _, n in nodes(data)} | {mm['state'] for f in data['families'] for mm in f['models'] if mm['state']}
         self.assertEqual(page_states, set(path_tree.STATES), 'path_tree.STATES and the page STATES map name the same states')
         self.assertLessEqual(used, page_states, 'states with no page glyph: %s' % (used - page_states))
         self.assertIn('parked', page_states)
-        for cls in ('.g-parked', '.node.b-parked', '.n.parked', '.g-planned', '.node.b-planned'):
+        for cls in ('.g-parked', '.node.b-parked', '.n.parked', '.g-planned', '.node.b-planned',
+                    '.g-config-suspect', '.node.b-config-suspect', '.n.config-suspect'):
             self.assertIn(cls, tpl)
         with tempfile.TemporaryDirectory() as d:
             out = os.path.join(d, 'pt.html')
@@ -105,6 +106,41 @@ class PathTree(unittest.TestCase):
             self.assertTrue(any(f.startswith(want) for f in flags), (want, flags))
         clean = path_tree.build(os.path.join(ROOT, 'data', 'path-families.json'), ROOT, predict=False)['flags']
         self.assertFalse([f for f in clean if 'page glyph' in f or 'untried is a list' in f or 'overlay next' in f], clean)
+
+    def test_a_config_suspect_node_is_open_and_names_its_suspect_and_control(self):
+        """CONFIG-SUSPECT is not dead: a named setting, template, engine or placement is unproven, and one control run would
+        settle it. The tooth: before 12-10 the state had no glyph (a flag), so the router-steer node sat in caveat; now a node in it builds
+        clean only when it names both its suspect and its control, and is flagged when either is missing."""
+        full = {'suspect': 'greedy turns, regex labels', 'control': 'judge-model labels at the pool temperature'}
+        cases = [({'id': 'c1', 'short': 'x', 'state': 'config-suspect', **full}, None),
+                 ({'id': 'c2', 'short': 'x', 'state': 'config-suspect', 'suspect': full['suspect']}, 'control'),
+                 ({'id': 'c3', 'short': 'x', 'state': 'config-suspect', 'control': full['control']}, 'suspect'),
+                 ({'id': 'c4', 'short': 'x', 'state': 'config-suspect', 'suspect': ' ', 'control': ''}, 'suspect, control')]
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, 'fam.json')
+            json.dump({'about': 'x', 'families': [{'id': 'f', 'name': 'F', 'models': [
+                {'id': 'm', 'name': 'M', 'extra': [c[0] for c in cases]}]}]}, open(p, 'w'))
+            out = path_tree.build(p, ROOT, predict=False)
+        got = {n['id']: n for n in out['families'][0]['models'][0]['nodes']}
+        for node, missing in cases:
+            with self.subTest(node=node['id']):
+                self.assertEqual(got[node['id']]['state'], 'config-suspect', 'config-suspect stays open, never demoted')
+                mine = [f for f in out['flags'] if f.startswith('m/%s:' % node['id']) and 'config-suspect' in f]
+                if missing is None:
+                    self.assertEqual(mine, [])
+                else:
+                    self.assertEqual(len(mine), 1, mine)
+                    self.assertIn('missing: ' + missing, mine[0])
+        self.assertEqual(got['c1']['control'], full['control'])
+
+    def test_the_repo_config_suspect_nodes_carry_their_record(self):
+        """the Qwen4 router-steer node is on config-suspect (moved off caveat 12-10) with its suspect and control"""
+        data = path_tree.build(os.path.join(ROOT, 'data', 'path-families.json'), ROOT, predict=False)
+        n = next(n for _, n in nodes(data) if n['id'] == 'q4-35b-router-steer-rtx6000-1210')
+        self.assertEqual(n['state'], 'config-suspect')
+        self.assertIn('judge model', n['control'])
+        self.assertIn('greedy', n['suspect'])
+        self.assertFalse([f for f in data['flags'] if 'config-suspect' in f], data['flags'])
 
     def test_a_dead_end_always_lists_its_evidence(self):
         data = path_tree.build(os.path.join(ROOT, 'data', 'path-families.json'), ROOT)

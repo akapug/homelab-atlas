@@ -36,18 +36,19 @@ svg.edges path.dash{stroke-dasharray:4 4}
 .node:hover{box-shadow:0 1px 6px rgba(0,0,0,.12)}
 .node.sel{outline:2px solid var(--link)}
 .node.b-live,.node.b-open{border-left-color:var(--good)} .node.b-caveat{border-left-color:var(--warn)} .node.b-dead{border-left-color:var(--crit)}
+.node.b-config-suspect{border-left-color:var(--good);border-left-style:dotted;border-left-width:5px;background:repeating-linear-gradient(135deg,var(--card) 0 10px,var(--warnbg) 10px 11px)}
 .node.b-kept{border-left-color:var(--kept)} .node.b-parked{border-left-color:var(--muted);border-left-style:double} .node.b-planned{border-left-color:var(--link);border-style:dashed} .node.b-untested{border-left-color:var(--muted);border-style:dashed}
 .node .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px;font-weight:550}
 .node .b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink)}
 .node .n{font-size:11.5px;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.n.caveat{color:var(--warn)} .n.dead{color:var(--crit)} .n.open{color:var(--good)} .n.parked{color:var(--muted)}
+.n.caveat{color:var(--warn)} .n.config-suspect{color:var(--warn)} .n.dead{color:var(--crit)} .n.open{color:var(--good)} .n.parked{color:var(--muted)}
 .node.s-dead .t,.node.s-dead .b,.node.s-parked .b{color:var(--muted)} .node.s-untested .t{color:var(--muted);font-style:italic}
 .node.dim{opacity:.22}
 .tag{font-size:10px;color:var(--muted);border:1px solid var(--rule);border-radius:4px;padding:0 4px;margin-left:4px;font-weight:400}
 .fold{position:absolute;top:4px;right:5px;font-size:11px;color:var(--muted);padding:0 4px;border-radius:4px}
 .fold:hover{background:var(--hover);color:var(--ink)}
 .more{color:var(--muted);font-size:11px}
-.g-live,.g-open{color:var(--good)} .g-blocked{color:var(--warn)} .g-caveat{color:var(--warn)} .g-dead{color:var(--crit)} .g-kept{color:var(--kept)} .g-untested{color:var(--muted)} .g-parked{color:var(--muted)} .g-planned{color:var(--link)}
+.g-live,.g-open{color:var(--good)} .g-blocked{color:var(--warn)} .g-caveat{color:var(--warn)} .g-config-suspect{color:var(--good)} .g-dead{color:var(--crit)} .g-kept{color:var(--kept)} .g-untested{color:var(--muted)} .g-parked{color:var(--muted)} .g-planned{color:var(--link)}
 #drawer{position:fixed;right:16px;bottom:16px;width:min(520px,calc(100vw - 32px));max-height:60vh;overflow:auto;background:var(--panel);border:1px solid var(--rule);border-radius:10px;
  box-shadow:0 4px 24px rgba(0,0,0,.2);padding:12px 14px;font-size:12.5px;color:var(--ink2);display:none;z-index:10}
 #drawer.on{display:block} #drawer h3{margin:0 24px 6px 0;font-size:14px;color:var(--ink)} #drawer b{color:var(--ink)} #drawer a{color:var(--link)}
@@ -71,7 +72,7 @@ mark{background:var(--warnbg);color:inherit}
 <header>
  <h1>Path tracker</h1>
  <div class="lede">Every model we have tried, by family. Each model's recipes read left to right as a line of descent; each shaded band is one line.
-  The colored edge and note on a recipe say what limits it (<span class="g-caveat">&#9650; caveat</span>), why it ended (<span class="g-dead">&#10005; dead end</span>),
+  The colored edge and note on a recipe say what limits it (<span class="g-caveat">&#9650; caveat</span>), which config is still unproven and the one control that settles it (<span class="g-config-suspect">&#9671; config suspect</span>: open, not a dead end), why it ended (<span class="g-dead">&#10005; dead end</span>),
   where headroom is left (<span class="g-open">&#9670; next test</span>), or that the owner parked it (<span class="g-parked">&#9208; parked</span>: a decision, not a result; no runs until it resumes). Click a recipe for its full record and sources.</div>
  <div class="controls">
   <input type="search" id="q" placeholder="Search (e.g. B70, 2-bit, prefill)">
@@ -84,7 +85,7 @@ mark{background:var(--warnbg);color:inherit}
 <div id="drawer"><span class="x" id="dx">&#10005;</span><div id="dbody"></div></div>
 <script>
 const DATA=/*DATA*/null;
-const STATES={live:['\u25cf','live / serving'],open:['\u25c6','headroom left'],caveat:['\u25b2','best so far, with a caveat'],kept:['\u25cf','measured, still valid'],blocked:['\u25d0','blocked, levers left'],parked:['\u23f8','parked by the owner (a decision, not a result)'],planned:['\u25cc','planned: a plan step, no result yet'],dead:['\u2715','dead end (evidence listed)'],untested:['\u25cb','available, untested']};
+const STATES={live:['\u25cf','live / serving'],open:['\u25c6','headroom left'],caveat:['\u25b2','best so far, with a caveat'],'config-suspect':['\u25c7','open: config suspect (one control settles it)'],kept:['\u25cf','measured, still valid'],blocked:['\u25d0','blocked, levers left'],parked:['\u23f8','parked by the owner (a decision, not a result)'],planned:['\u25cc','planned: a plan step, no result yet'],dead:['\u2715','dead end (evidence listed)'],untested:['\u25cb','available, untested']};
 const CW=262,GAP=34,RH=86,PADX=12,PADY=10;
 const LS='pathtree:v3:';
 const stored=(key,fallback)=>{try{const raw=localStorage.getItem(LS+key);if(Array.isArray(fallback)){const v=JSON.parse(raw||'[]');return Array.isArray(v)?v:fallback}return raw??fallback}catch{return fallback}};
@@ -116,6 +117,7 @@ function layout(m){
 
 function noteOf(n){
  if(n.state==='caveat'&&n.limit)return['\u25b2 '+n.limit,'caveat'];
+ if(n.state==='config-suspect')return['\u25c7 suspect: '+n.suspect+' \u2192 control: '+n.control,'config-suspect'];
  if(n.state==='dead'&&n.limit)return['\u2715 '+n.limit,'dead'];
  if(n.state==='blocked'&&n.limit)return['\u25d0 '+n.limit,'blocked'];
  if(n.state==='parked')return['\u23f8 parked by '+n.parked.by+' '+n.parked.when+(n.limit?': '+n.limit:''),'parked'];
@@ -131,6 +133,7 @@ function showDrawer(m,n){
   (n.variant||n.variant_open)&&`<div><b>Variant:</b> ${n.variant?esc(n.variant_label)+' <code>'+esc(n.variant)+'</code>':'none yet: '+esc(n.variant_open)}</div>`,
   n.best&&`<div><b>Best:</b> ${esc(n.best)}${n.tag&&n.tag!=='MEASURED'?' ('+esc(n.tag.toLowerCase())+')':''}</div>`,
   n.limit&&`<div><b>${n.state==='dead'?'Why it ended':'Limit'}:</b> ${esc(n.limit)}</div>`,
+  n.state==='config-suspect'&&`<div><b>Config suspect (unproven):</b> ${esc(n.suspect)}</div><div><b>Control that settles it:</b> ${esc(n.control)}</div>`,
   (n.ruled_out||[]).length&&`<div><b>Ruled out before giving up:</b> ${n.ruled_out.map(esc).join('; ')}</div>`,
   n.superseded_by&&`<div><b>Carried on by:</b> ${esc(n.superseded_by)}</div>`,
   n.parked&&`<div><b>Parked:</b> by ${esc(n.parked.by)} at ${esc(n.parked.when)} (${esc(n.parked.src)}); resumes on ${esc(n.parked.resume)}</div>`,
@@ -190,7 +193,7 @@ function render(){
   if(!models.length)continue;
   const c={};fam.models.forEach(m=>m.nodes.forEach(n=>c[n.state]=(c[n.state]||0)+1));
   const fc=collapsed.has('f:'+fam.id);
-  const fh=el('div','famhead',`<h2>${fc?'\u25b8':'\u25be'} ${esc(fam.name)}</h2><span class="sum">${fam.models.length} model${fam.models.length>1?'s':''} &middot; ${c.open||0} with headroom &middot; ${c.caveat||0} caveated &middot; ${c.blocked||0} blocked &middot; ${c.parked||0} parked &middot; ${c.dead||0} dead ends &middot; ${c.untested||0} untested</span>`);
+  const fh=el('div','famhead',`<h2>${fc?'\u25b8':'\u25be'} ${esc(fam.name)}</h2><span class="sum">${fam.models.length} model${fam.models.length>1?'s':''} &middot; ${c.open||0} with headroom &middot; ${c.caveat||0} caveated &middot; ${c['config-suspect']||0} config-suspect &middot; ${c.blocked||0} blocked &middot; ${c.parked||0} parked &middot; ${c.dead||0} dead ends &middot; ${c.untested||0} untested</span>`);
   fh.onclick=()=>toggle('f:'+fam.id);root.appendChild(fh);
   if(fc)continue;
   for(const m of models){
@@ -216,7 +219,7 @@ function render(){
     I.insertAdjacentHTML('beforeend',`<svg class="edges" width="${W}" height="${H}">${paths}</svg>`);
     for(const n of m.nodes){if(!L.pos[n.id])continue;
      const [x,y]=xy(n.id);const [note,cls]=noteOf(n);
-     const text=[n.variant_label,n.variant,n.short,n.best,n.limit,n.next,n.detail,n.verdict,n.box,(n.levers||[]).join(' '),m.name].join(' ').toLowerCase();
+     const text=[n.variant_label,n.variant,n.short,n.best,n.limit,n.suspect,n.control,n.next,n.detail,n.verdict,n.box,(n.levers||[]).join(' '),m.name].join(' ').toLowerCase();
      const dim=dimStates.has(n.state)||(q&&!text.includes(q));
      const N=el('div',`node b-${n.state} s-${n.state}${dim?' dim':''}`);N.style.left=x+'px';N.style.top=y+'px';
      const hasKids=L.kids[n.id].length>0,folded=collapsed.has('n:'+m.id+':'+n.id);

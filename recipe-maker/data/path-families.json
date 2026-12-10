@@ -2546,7 +2546,9 @@
               "short": "droopy's RTX 6000, Qwen4 on NInfer-all b38f0019 + our router-steer patch: deny the top-N planning-associated (layer, expert) pairs (Routes of Reasoning, risk difference from a 300-turn pool route dump) to cut agent-turn thinking, against a same-shaped random mask and the template's reasoning_effort low",
               "best": "CONFIG-SUSPECT (three unaudited suspects: regex behaviour labels where the paper used a judge model, greedy turns that barely think, a weak signal). MEASURED 12-10 (replay, greedy, width 2): planning masks RAISE reasoning: P-240 1.31x / 1.57x, P-480 5.40x (one 6,144-token runaway) / 2.49x of base on 30 random / 23 hi-think held-out turns; RAND-480 0.63x / 0.66x; reasoning_effort low 0.28x / 0.52x reasoning, 0.81x / 0.73x completion tokens, 0 invalid calls in every arm; F0 passed (empty mask = release text 6 of 6)",
               "limit": "single turns, not closed-loop lanes (stage 2 gated off by F1 + F2); lexical behaviour labels (the paper used an LLM judge); risk differences small (max 0.049, split-half overlap 0.45 at 480); IQ3_S quant",
-              "state": "caveat",
+              "state": "config-suspect",
+              "suspect": "three unaudited config suspects: regex behaviour labels where the paper used a judge model, greedy turns that barely think, and a weak signal (max risk difference 0.049)",
+              "control": "label the planning experts with a judge model and measure at the pool's real sampling temperature instead of greedy",
               "untried": [
                 "the settling control: experts labelled by a judge model, measured at the pool's real sampling temperature instead of greedy",
                 "activating (not denying) experts negatively associated with planning"
@@ -2756,10 +2758,12 @@
                 ],
                 "variant": "qwen4-35b-pilora-atomicchat",
                 "refs": [],
-                "state": "measured",
+                "state": "config-suspect",
+                "suspect": "the engine and placement, not our serving path: a runtime F16 adapter on llama.cpp with part of the experts on the CPU, and n = 6 lanes an arm",
+                "control": "the adapter on our serving path (Strata runtime LoRA, or the layer-39 q/v kept in F16 in qwen4svc's trunk) with all experts on the card, 18+ lanes an arm",
                 "readings": [],
                 "src": "b70-rig/bench/results/omp-harness-1209/README.md",
-                "note": "in plain pi on llama.cpp, paired with base on one server (6 lanes an arm): turns 1.86x, lane-s per valid 1.30x, strict 0 vs 1: not adopted; cannot ride qwen4svc (Q8_0 merge erases it, Strata has no runtime LoRA)"
+                "note": "CONFIG-SUSPECT (thin read, not our serving path): runtime F16 adapter on llama.cpp with part of the experts on the CPU, paired with base on one server, 6 lanes an arm: turns 1.86x, lane-s per valid 1.30x, valid 4 vs 4, strict 0 vs 1. Cannot ride qwen4svc as is (a Q8_0 merge erases it; Strata has no runtime LoRA). Control: the adapter on our serving path (Strata runtime LoRA, or the layer-39 q/v kept in F16 in qwen4svc's trunk) with all experts on the card, 18+ lanes an arm"
               },
               {
                 "id": "q4-unbound",
@@ -3192,9 +3196,11 @@
                   "gh:can1357/oh-my-pi"
                 ],
                 "version": "19.4.5",
-                "state": "measured",
+                "state": "config-suspect",
+                "suspect": "its stop behaviour and its system prompt on our staging tasks: as configured it has no stop rule and its own ~10.7K-char system prompt (first request 6,543 prompt tokens vs pi's 1,396)",
+                "control": "omp with a stop rule (a turn cap or a done-check extension) and pi's 1.4K sys-short task prompt in place of its own system prompt, same routes on qwen4svc",
                 "src": "b70-rig/bench/results/omp-harness-1209/README.md",
-                "note": "loses on pool drafts: base 10 valid / 2 strict in 90 card-min (9 of 18 at the 1,800 s cap, 94 turns a lane), omp-v3 4 / 1 in 90 (14 at the cap); first request 6,543 prompt tokens vs pi's 1,396. Setting kept (run_q4 harness=omp, default pi)"
+                "note": "CONFIG-SUSPECT, path open (owner rates the oh-my line): as configured (lean tools, its own ~10.7K-char prompt, no stop rule) it lost on pool drafts, base 10 valid / 2 strict in 90 card-min (9 of 18 at the 1,800 s cap, 94 turns a lane), omp-v3 4 / 1 (14 at the cap); first request 6,543 prompt tokens vs pi's 1,396. Control that settles it: omp with a stop rule (a turn cap or a done-check extension) and pi's 1.4K sys-short task prompt in place of its own system prompt, same routes on qwen4svc. run_q4 harness=omp, default pi"
               }
             ]
           }
