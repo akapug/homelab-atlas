@@ -199,7 +199,7 @@ SHARED_OK_ENV = 'FITVIZ_RECORD_IN_MAIN_WORKTREE'
 def shared_checkout(path):
     """The main worktree of the git repo that holds `path` when linked (lane) worktrees hang off it, or None. Rows written there sit uncommitted in the checkout every
     helper lands through, and shard numbers sealed there collide with every lane's (12-10: eight xe-serve rows and runs.0419-0426
-    left in lab notes blocked other lands). A linked worktree (a lane, homelab-land's own) or a path outside git
+    left uncommitted in the shared checkout blocked other lands). A linked worktree (a lane, homelab-land's own) or a path outside git
     is not the shared checkout."""
     d = os.path.dirname(os.path.abspath(path))
     while d and not os.path.isdir(d):

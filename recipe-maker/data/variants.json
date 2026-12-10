@@ -2531,7 +2531,7 @@
       "box": "Arc Pro B70 (odie)",
       "path": "b70-rig/bench/results/qwen4-35b-a3b-b70-1204/out/vllm/cell-ar.json"
      },
-     "note": "vLLM 0.32.0+b70.7 (Lumnus kit) unmodified, config alias onto qwen4exp; lab notes + bf16_patch.py"
+     "note": "vLLM 0.32.0+b70.7 (Lumnus kit) unmodified, config alias onto qwen4exp; lab notes + bf16_patch.py (a private patch, not published yet)"
     },
     {
      "id": "qwen4-35b-xebit49",

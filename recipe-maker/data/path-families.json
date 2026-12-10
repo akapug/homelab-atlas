@@ -2183,7 +2183,7 @@
               "next": "MTP drafts at <=16 decoding slots (--mtp-k, a flag); a prefill pass shared by several jobs plus the decode rows (DERIVED ~390 tok/s); dspp/cap sweep on two cards in pairs",
               "date": "2026-12-10",
               "box": "odie",
-              "recipe": "xe-serve f884c57 + homelab xe/q4b_patch.py (xeserve-q4b:p3), XeBit4.9 + int8 PLE, --kv-quant int8 --max-concurrent 24 --max-seq 65536, XE_PREFIX_RAM_FRAC 0.35, XE_Q4_TAIL_TOKEN 248045, control cap=4096 dspp=6 tail=1, one B70",
+              "recipe": "xe-serve f884c57 + q4b_patch.py (a private patch, not published yet) (xeserve-q4b:p3), XeBit4.9 + int8 PLE, --kv-quant int8 --max-concurrent 24 --max-seq 65536, XE_PREFIX_RAM_FRAC 0.35, XE_Q4_TAIL_TOKEN 248045, control cap=4096 dspp=6 tail=1, one B70",
               "src": "b70-rig/bench/results/b70-q4-batch-1209/README.md",
               "variant": "qwen4-35b-xebit49",
               "cite": "runs/runs.jsonl#odie-qwen4-35b-a3b-xebit49-b70-xeserve-q4b-lanes24-x3dt-cap4096-dspp6-tail-1209"
@@ -2829,7 +2829,7 @@
                 "refs": [
                   "lab notes"
                 ],
-                "version": "f884c57 + q4b_patch.py (xeserve-q4b:p3)",
+                "version": "f884c57 + q4b_patch.py (a private patch, not published yet) (xeserve-q4b:p3)",
                 "state": "measured",
                 "match": {
                   "engine": "xe-serve",
