@@ -2723,8 +2723,22 @@
                 "refs": [],
                 "state": "measured",
                 "readings": [],
-                "src": "b70-rig/bench/results/omp-agent-loop-1209/README.md",
-                "note": "1.35x lane time per valid draft on pool work: not served"
+                "src": "b70-rig/bench/results/omp-harness-1209/README.md",
+                "note": "1.35x lane time per valid draft on pool work (omp-agent-loop-1209); 12-09 2x2 (omp-harness-1209): in pi 15 valid / 5 strict of 18 in 38 card-min vs base 17 / 1 in 18.6; output tokens 0.82x on omp's own core suite (reasoning 0.61x): the saving is in thinking, the pool pays it back in turns. Not served"
+              },
+              {
+                "id": "q4-pilora-atomicchat",
+                "kind": "adapter",
+                "name": "AtomicChat Pi-LoRA step 070 (rank 8, q/v of layer 39)",
+                "parents": [
+                  "q4-ud-iq4xs"
+                ],
+                "variant": "qwen4-35b-pilora-atomicchat",
+                "refs": [],
+                "state": "measured",
+                "readings": [],
+                "src": "b70-rig/bench/results/omp-harness-1209/README.md",
+                "note": "in plain pi on llama.cpp, paired with base on one server (6 lanes an arm): turns 1.86x, lane-s per valid 1.30x, strict 0 vs 1: not adopted; cannot ride qwen4svc (Q8_0 merge erases it, Strata has no runtime LoRA)"
               },
               {
                 "id": "q4-unbound",
@@ -3129,6 +3143,34 @@
                   "gh:mw00/project-maya"
                 ],
                 "state": "read"
+              },
+              {
+                "id": "q4-harness-pi",
+                "kind": "harness",
+                "name": "pi (the gen5 pool's lane harness: sys-short prompt, read,bash,write)",
+                "parents": [],
+                "profile": "pi",
+                "refs": [],
+                "version": "1.0.2",
+                "state": "measured",
+                "src": "b70-rig/bench/results/omp-harness-1209/README.md",
+                "note": "pool default; 17 valid / 1 strict of 18 lanes in 18.6 card-min on qwen4svc 12-08 base (12-09 window: 16 / 4)"
+              },
+              {
+                "id": "q4-harness-omp",
+                "kind": "harness",
+                "name": "oh-my-pi (omp), lean flags (read,grep,glob,edit,write,bash)",
+                "parents": [
+                  "q4-harness-pi"
+                ],
+                "profile": "omp",
+                "refs": [
+                  "gh:can1357/oh-my-pi"
+                ],
+                "version": "19.4.5",
+                "state": "measured",
+                "src": "b70-rig/bench/results/omp-harness-1209/README.md",
+                "note": "loses on pool drafts: base 10 valid / 2 strict in 90 card-min (9 of 18 at the 1,800 s cap, 94 turns a lane), omp-v3 4 / 1 in 90 (14 at the cap); first request 6,543 prompt tokens vs pi's 1,396. Setting kept (run_q4 harness=omp, default pi)"
               }
             ]
           }

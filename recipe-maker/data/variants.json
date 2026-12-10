@@ -2505,11 +2505,51 @@
      "price_from": null,
      "fidelity": null,
      "screen": {
-      "verdict": "LCB-40 31 vs the base's 30; on 18 real q4c pool lanes an arm, strict v3 passes 3 vs 4 (not separable at that n), 0 invalid tool calls; 1.41x the turns a lane at 0.90x the tokens a turn",
-      "path": "b70-rig/bench/results/omp-agent-loop-1209/README.md"
+      "verdict": "LCB-40 31 vs the base's 30; pool lanes in pi (2 windows, 36 lanes an arm) strict 8 vs 5, valid drafts per card-hour 24.0 vs 36.9; in omp's own harness 4 valid / 1 strict of 18 (14 at the cap); omp core suite 20/20 vs 19/20 at 0.82x output tokens (reasoning 0.61x)",
+      "path": "b70-rig/bench/results/omp-harness-1209/README.md"
      },
      "speed": null,
      "note": "its time per task on gen5 pool drafts is ranked by node report.js --task (data/task-profiles.json, sample omp-ab-1209): the speed is inherited from qwen4svc, the turns are its own"
+    },
+    {
+     "id": "qwen4-35b-pilora-atomicchat",
+     "label": "AtomicChat Pi-LoRA step 070 (rank 8, q/v of layer 39) on UD-IQ4_XS, runtime F16 adapter on llama.cpp",
+     "kind": "finetune",
+     "source": {
+      "repo": "AtomicChat/Qwen4-35B-A3B-Pi-LoRA",
+      "author": "AtomicChat",
+      "url": "https://huggingface.co/AtomicChat/Qwen4-35B-A3B-Pi-LoRA"
+     },
+     "quant": {
+      "type": "UD-IQ4_XS base + runtime F16 LoRA (llama.cpp --lora); a merge into qwen4svc's Q8_0 attention rounds the delta away",
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": null,
+     "bytes_src": "adapter.gguf (F16, 4 tensors) sha256 135fa675...; base = unsloth UD-IQ4_XS (b70-rig/bench/results/omp-harness-1209/README.md)",
+     "edit_of": "qwen4-35b-ud-iq4xs",
+     "edit": {
+      "kind": "lora",
+      "adapter": "AtomicChat/Qwen4-35B-A3B-Pi-LoRA (step 070)",
+      "rank": 8,
+      "alpha": 16,
+      "targets": "attention q_proj / v_proj",
+      "layers": "39 only (a full-attention layer)",
+      "apply": "runtime",
+      "quant": "runtime F16 adapter over UD-IQ4_XS on llama.cpp 59b7165; merged into Q8_0 it vanishes (|q(W+d)-W-d|/|d| = 1.05 / 1.02)",
+      "spec": "PEFT rank 8, alpha 16, q_proj + v_proj of text layer 39; |d|/|W| 9e-4 / 5e-4; trained thinking off",
+      "path": "b70-rig/bench/results/omp-harness-1209/README.md"
+     },
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": {
+      "verdict": "6 real q4c pool lanes an arm, paired on one llama.cpp server (scale 0 / 1 per request): valid 4 vs 4, strict 0 vs 1, turns 1.86x, lane-seconds per valid draft 1.30x: not adopted",
+      "path": "b70-rig/bench/results/omp-harness-1209/README.md"
+     },
+     "speed": null,
+     "note": "cannot ride qwen4svc (Strata has no runtime LoRA, and the Q8_0 merge erases it)"
     },
     {
      "id": "qwen4-35b-int4-twu31-autoround",
