@@ -2305,20 +2305,20 @@
                 "q4-35b-qsa-host-tier-cuda-1208"
               ],
               "short": "the QSA host tier live in Strata (KV streaming, --kv-resident 32768) on qwen4svc's fork binary: batched long-context Qwen4 agents, 6 x 256K / 2 x 512K on snoopy's 3090 Ti, 2 x 256K / 4 x 128K on droopy's RTX 6000 (the household assistant engine)",
-              "best": "MEASURED 12-09: 6 x 262,144 streamed keeps all 10,240 experts (slot 0.77 GiB vs 0.81 at 64K), greedy equal at 61K, set12 0.998x, conc 0.968x qwen4svc; real sessions 6 x ~128K, 4 x ~250K, 2 x ~499K all served, 0 errors; 499K single decode 167-197 tok/s",
-              "limit": "conc 0.968x under the frozen 0.97 rule: qwen4svc stays 6 x 64K (opt-in serve-q4svc-s6x256k.json); per-turn slot hand-off through host images 0.5-0.8 s at 128K (snoopy), 2-21 s at 250K (droopy), serialized",
+              "best": "MEASURED 12-10: 6 x 262,144 q4_0 KV-streamed + the fork's direct slot hand-off keeps all 10,240 experts (live 6 x 128K q4_0: 9,889), 6 real sessions at ~128K cached 204.1 tok/s (12-09 without the hand-off settings: 112.4), conc 0.989x and set12 1.025x the live default, greedy cold vs through a hand-off equal at 132,704 tokens; 12-09: 2 x ~499K single decode 167-197 tok/s",
+              "limit": "pooled conc with an unexplained 501 ctl round 0.969x; one launch per row for attention under streaming (~1 %); proposed as qwen4svc default, not switched (coordinator's call); pi compaction caps lanes near 52K, so the depth needs a pi setting too",
               "state": "open",
               "untried": [
-                "STRATA_SLOT_COPY_DIRECT + SLOT_CKPT_KV_DIRECT + KV_COPY_RESIDENT + PARK_HOST_MEMCPY (direct hand-off)",
                 "batched attention rows under streaming (fork disables STRATA_BATCH_ATTN_ROWS)",
-                "STRATA_SLOT_READ with piped MTP slots"
+                "STRATA_SLOT_READ with piped MTP slots",
+                "the direct hand-off on sm_75 (droopy d2h did not start)"
               ],
-              "next": "the direct hand-off knobs at 6 x 256K (window_diag.sh s6h, greedy-twice tooth), then rescore conc",
-              "date": "2026-12-09",
+              "next": "switch qwen4svc to serve-q4svc-s6x256k.json under the frozen rule, then raise pi's compaction threshold so pool lanes use the depth",
+              "date": "2026-12-10",
               "box": "snoopy",
               "variant": "qwen4-35b-gsqrco-iq3s",
               "src": "b70-rig/bench/results/qsa-tier-live-1209/README.md",
-              "cite": "runs/runs.jsonl#snoopy-qwen4-35b-a3b-gsqrco-iq3s-3090ti-strata-fork-blk-kvstream-6x256k-1209"
+              "cite": "runs/runs.jsonl#snoopy-qwen4-35b-a3b-gsqrco-iq3s-3090ti-strata-fork-blk-kvstream-6x256k-1209, runs/runs.jsonl#snoopy-qwen4-35b-a3b-gsqrco-iq3s-3090ti-strata-fork-blk-kvstream-6x256k-q40-handoff-1210"
             },
             {
               "id": "q4-35b-mtp-1207-head-lead",
@@ -2537,6 +2537,27 @@
               "variant": "qwen4-35b-ud-iq4xs",
               "recipe": "Recipe Maker rows snoopy-qwen4-35b-a3b-udiq4xs-3090ti-strata077-{dflash2-c1s,dflash2-batch6,mtp1207-c1s}-1210, snoopy-qwen4-35b-a3b-udiq4xs-3090ti-seppia-{v064c134,v064c128,v063}-dflash2-c1s-1210",
               "cite": "runs/runs.jsonl#snoopy-qwen4-35b-a3b-udiq4xs-3090ti-strata077-dflash2-c1s-1210"
+            },
+            {
+              "id": "q4-35b-router-steer-rtx6000-1210",
+              "parents": [
+                "q4-35b-assistant-ninfer-rtx6000-1209"
+              ],
+              "short": "droopy's RTX 6000, Qwen4 on NInfer-all b38f0019 + our router-steer patch: deny the top-N planning-associated (layer, expert) pairs (Routes of Reasoning, risk difference from a 300-turn pool route dump) to cut agent-turn thinking, against a same-shaped random mask and the template's reasoning_effort low",
+              "best": "MEASURED 12-10 (replay, greedy, width 2): planning masks RAISE reasoning: P-240 1.31x / 1.57x, P-480 5.40x (one 6,144-token runaway) / 2.49x of base on 30 random / 23 hi-think held-out turns; RAND-480 0.63x / 0.66x; reasoning_effort low 0.28x / 0.52x reasoning, 0.81x / 0.73x completion tokens, 0 invalid calls in every arm; F0 passed (empty mask = release text 6 of 6)",
+              "limit": "single turns, not closed-loop lanes (stage 2 gated off by F1 + F2); lexical behaviour labels (the paper used an LLM judge); risk differences small (max 0.049, split-half overlap 0.45 at 480); IQ3_S quant",
+              "state": "dead",
+              "untried": [
+                "LLM-judged behaviour labels before picking pairs",
+                "activating (not denying) experts negatively associated with planning"
+              ],
+              "next": "a closed-loop pool A/B of reasoning_effort low on Qwen4 (pass rate, turns, time per passing task); the route dump stays as instrumentation",
+              "date": "2026-12-10",
+              "box": "droopy",
+              "src": "b70-rig/bench/results/q4-router-steer-1210/README.md",
+              "variant": "qwen4-35b-gsqrco-iq3s",
+              "recipe": "Recipe Maker rows droopy-qwen4-35b-a3b-gsqrco-iq3s-rtx6000-ninfer-steer-{w2,w3}-{base,p-240,p-480,rand-480,low}-1210; frozen PREDICTION.json (5 of 8 stage-1 metrics in band; F1, F2 fired) + amendment_1 (3 of 4)",
+              "cite": "runs/runs.jsonl#droopy-qwen4-35b-a3b-gsqrco-iq3s-rtx6000-ninfer-steer-w3-p-240-1210"
             }
           ],
           "lineage": {
@@ -2920,6 +2941,9 @@
                 ],
                 "version": "v0.6.3",
                 "state": "measured",
+                "match": {
+                  "engine": "seppia"
+                },
                 "readings": [
                   {
                     "card": "snoopy RTX 3090 Ti",
