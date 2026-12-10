@@ -2394,6 +2394,48 @@
               "variant": "qwen4-35b-gsqrco-iq3s",
               "recipe": "Recipe Maker ledger rows snoopy-qwen4-35b-a3b-gsqrco-iq3s-3090ti-strata-fork-blk-{1x262k-q4kv-kvgrow,1x262k-q4kv-static,lanes-3x128k,lanes-6x64k-ctl}-1209(k), snoopy-qwen4-35b-a3b-udiq4xs-3090ti-strata-fork-blk-1x262k-int8kv-{static,kvgrow}-1209; frozen PREDICTION.json 12 of 15 banded items in band",
               "cite": "runs/runs.jsonl#snoopy-qwen4-35b-a3b-gsqrco-iq3s-3090ti-strata-fork-blk-1x262k-q4kv-static-1209, runs/runs.jsonl#snoopy-qwen4-35b-a3b-gsqrco-iq3s-3090ti-strata-fork-blk-1x262k-q4kv-kvgrow-1209"
+            },
+            {
+              "id": "q4-35b-kvgrow-vramfirst-3090ti-1210",
+              "parents": [
+                "q4-35b-longctx-kvgrow-3090ti-1209"
+              ],
+              "short": "one RTX 3090 Ti, Qwen4 long context: our fork patch makes --kv-grow take free VRAM above --vram-reserve-mib before expert-cache slots (0002-kv-grow-vram-first on alesha ead3842d1a + 0001; STRATA_KV_GROW_VRAM_FIRST=0 = the old order), and the 6-agent lane shapes 6x64K int8 / 6x128K q4_0 / 6x128K int8 / 3x128K",
+              "best": "MEASURED 12-10 02:48-03:00Z: VRAM-first kv-grow at 1 x 262K q4_0 keeps all 10,240 IQ3_S experts and decodes 183.0 / 174.1 / 165.1 tok/s at 128K / 200K / 252K (1.021x static 161.7 at 252K, peak 17.9 vs 19.1 GB), short 209.9 = static; the same binary in the old order gives 1,049 slots up and decodes 131.1 at 252K (0.811x); UD-IQ4_XS 262K int8 kv-grow still keeps 10,240 slots (short 212.7); 6 x 128K q4_0 --batch 6 serves at 413.0 / 410.2 conc vs 6 x 64K int8 412.2 / 428.8 (0.963x of the max round, 9,889 slots, needle recalled at 128K, 173.7 decode)",
+              "limit": "one request per depth (200K/252K reuse the 128K prefix); 6 x 128K q4_0 measured on synthetic conc + one 128K needle only (no replay, no LCB); the patch is a fork default, not upstream",
+              "state": "kept",
+              "untried": [
+                "6 x 128K q4_0 on qwen4svc: real-conversation replay ABBA + LCB-20 spot before a switch",
+                "upstream issue/PR with these numbers (drafted in the lane; posting is the owner's)",
+                "kv-grow for --batch slots (upstream #8326 / #8908 shared pool; ordering VRAM first matches ours)"
+              ],
+              "next": "replay ABBA of 6 x 128K q4_0 vs 6 x 64K int8 on the live fork; then qwen4svc doubles context per agent if >= 0.95x",
+              "date": "2026-12-10",
+              "box": "snoopy",
+              "src": "b70-rig/bench/results/q4-kvgrow-vram-1210/README.md",
+              "variant": "qwen4-35b-gsqrco-iq3s",
+              "recipe": "Recipe Maker rows snoopy-qwen4-35b-a3b-gsqrco-iq3s-3090ti-strata-fork-kvg-1x262k-q4kv-{kvgrow-vramfirst,kvgrow-cachefirst,static}-1210, snoopy-qwen4-35b-a3b-udiq4xs-3090ti-strata-fork-kvg-1x262k-int8kv-kvgrow-1210, snoopy-qwen4-35b-a3b-gsqrco-iq3s-3090ti-strata-fork-blk-lanes-{6x64k-ctl,6x128k-q4kv,6x128k-int8,3x128k}-1210; frozen PREDICTION.json",
+              "cite": "runs/runs.jsonl#snoopy-qwen4-35b-a3b-gsqrco-iq3s-3090ti-strata-fork-kvg-1x262k-q4kv-kvgrow-vramfirst-1210"
+            },
+            {
+              "id": "q4-35b-dflash2-077-seppia064-3090ti-1210",
+              "parents": [
+                "q4-35b-single-stream-max-3090ti-1209"
+              ],
+              "short": "one RTX 3090 Ti, Qwen4 single stream + 6 agents: Strata v0.2.29 (engine 0.1.77) opt-in DFlash2 (RadixArk drafter, spec 6, conf 0.35, block-input tap) against the 12-07 MTP head control, and seppia v0.6.4 (cu128 / cu134 release) against v0.6.3",
+              "best": "MEASURED 12-10: Strata 0.1.77 DFlash2 306.8 code / 262.8 prose vs the MTP control 321.0 / 260.3 (0.956x / 1.01x); 0.1.77 + MTP 0.994x of 7f7dda38 + MTP; DFlash2 per-slot drafts at --batch 6: 311.1 conc = 0.726x qwen4svc (7,531 slots, UD-IQ4_XS); seppia v0.6.4 cu134 305.5 / 276.4 = 1.023x v0.6.3 (298.5 / 270.3), cu128 1.011x",
+              "limit": "two timed runs a prompt; the 0227 python server strips --draft dflash2 for Qwen4 (window 1 arm void), 0.1.77's own server keeps it",
+              "state": "dead",
+              "untried": [
+                "DFlash2 with a Qwen4 drafter trained on the 12-07 target head"
+              ],
+              "next": "none on this card: the 12-07 MTP head stays the single-stream drafter (321.0)",
+              "date": "2026-12-10",
+              "box": "snoopy",
+              "src": "b70-rig/bench/results/q4-kvgrow-vram-1210/README.md",
+              "variant": "qwen4-35b-ud-iq4xs",
+              "recipe": "Recipe Maker rows snoopy-qwen4-35b-a3b-udiq4xs-3090ti-strata077-{dflash2-c1s,dflash2-batch6,mtp1207-c1s}-1210, snoopy-qwen4-35b-a3b-udiq4xs-3090ti-seppia-{v064c134,v064c128,v063}-dflash2-c1s-1210",
+              "cite": "runs/runs.jsonl#snoopy-qwen4-35b-a3b-udiq4xs-3090ti-strata077-dflash2-c1s-1210"
             }
           ],
           "lineage": {

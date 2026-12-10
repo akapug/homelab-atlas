@@ -658,6 +658,11 @@ engines = {
                'types': [], 'models': ['qwen4_35b'], 'no_solver': True,
                'unmodelled_why': 'NInfer-all has no planner rate model (snoopy 3090 Ti c1 rows only, homelab q4-3090ti-max-1209); ledger-only',
                'overlap': n(0.0, 'UNKNOWN', 'UNKNOWN: no rate model; ninfer is ledger-only')},
+    # seppia (sfumato-ai/seppia, single-request CUDA engine with MTP / DFlash2 drafting; the build is the recipe's engine_build): ledger-only
+    'seppia': {'name': 'seppia (CUDA, one active request; MTP / DFlash2 / hybrid drafting; check-only, no rate model)',
+               'types': [], 'models': ['qwen4_35b'], 'no_solver': True,
+               'unmodelled_why': 'seppia has no planner rate model (snoopy 3090 Ti c1 rows only, homelab q4-kvgrow-vram-1210); ledger-only',
+               'overlap': n(0.0, 'UNKNOWN', 'UNKNOWN: no rate model; seppia is ledger-only')},
     # xe-serve (SergiioB/xe-serve, C++ Level Zero engine for Arc B-series; the build is the recipe's engine_build): ledger-only
     'xe-serve': {'name': 'xe-serve (Arc B-series Level Zero engine: XeBit quants, unified paged KV, host prefix cache; check-only, no rate model)',
                  'types': [], 'models': ['qwen4_35b'], 'no_solver': True,
@@ -932,7 +937,7 @@ boxes = {
                 'used': n(16, R, 'ik p16 layout (lab notes S1); glm-lite: 14 lane + main + ctl, readers on SMT siblings (NOTES)'),
                 'smt_mult': n(0.88, M, 'lab notes S1: s32 (SMT on) 11.40 vs p16 12.93 tok/s on V4.0'), 'f_default': n(0.9, E, 'prior before fit')},
         'gpus': [{'id': '3090ti', 'name': 'RTX 3090 Ti (sm_86, PCIe 4 x16)', 'vram_gib': n(24564 / 1024, M, PROBE + ' nvidia-smi 24,564 MiB'),
-                  'bw': n(1008, R, D01 + ' (1,008 GB/s)'), 'engines': ['ik', 'glmlite', 'maya', 'strata', 'vllm', 'ninfer'],
+                  'bw': n(1008, R, D01 + ' (1,008 GB/s)'), 'engines': ['ik', 'glmlite', 'maya', 'strata', 'vllm', 'ninfer', 'seppia'],
                   'other': [{'what': 'desktop compositor (gnome-shell + clients)', 'desktop': True,
                              'gib': n(5.6, M, PROBE + ': gnome-shell 5,549 MiB + ~330 MiB other clients; NOTES: 3.9-5.6 GiB')}]}],
         'dram': {'total_gib': n(182, M, PROBE + ' free -g'), 'usable_gib': n(150, R, 'lab notes 08:37Z: user.slice reserve 16 -> 166G cap; V4-0731 ran with 150 GiB resident'),

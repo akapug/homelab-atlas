@@ -1,8 +1,8 @@
 status=CLEAN
-source_commit=cfcc49c58d1e4d5c46b9e1488483d634925f4bb0
+source_commit=006c601f921db29c82b005dd8fe006a306cef67b
 source_tree=clean
-exported=2026-12-10T03:13Z
-files=454
+exported=2026-12-10T03:21Z
+files=456
 built_files=14
 scan_hits=0
 admitted=4
