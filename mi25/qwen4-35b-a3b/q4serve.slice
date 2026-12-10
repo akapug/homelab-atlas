@@ -1,0 +1,4 @@
+[Unit]
+Description=qwen4-mi25 serving: CPU weight 1000 against the build jobs' slice (100)
+[Slice]
+CPUWeight=1000

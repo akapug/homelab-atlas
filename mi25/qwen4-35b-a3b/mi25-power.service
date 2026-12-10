@@ -1,0 +1,19 @@
+# mi25-power.service (system unit): at boot, raise the MI25's soft PowerPlay table to 300 W (pptable.sh) and set the
+# winning power cap of the 12-09 sweep, CAP_W=180 (homelab-atlas mi25/qwen4-35b-a3b.md). The table is not
+# persistent (sysfs), so this unit is what makes the setting survive a reboot. Rollback: systemctl disable --now mi25-power
+# and reboot (a reboot restores the stock 110 W table with AVFS on).
+[Unit]
+Description=MI25 soft PowerPlay table 300 W + power cap 180 W
+After=systemd-modules-load.service
+
+[Service]
+Type=oneshot
+Environment=CAP_W=180 UPP=/usr/local/lib/mi25-power/venv/bin/upp
+# install: mkdir -p /usr/local/lib/mi25-power && cp pptable.sh /usr/local/lib/mi25-power/ && python3 -m venv /usr/local/lib/mi25-power/venv
+#          && /usr/local/lib/mi25-power/venv/bin/pip install upp; then cp this file to /etc/systemd/system/ and systemctl enable --now mi25-power
+ExecStartPre=/bin/sh -c 'for i in $(seq 1 120); do for d in /sys/bus/pci/devices/*; do [ "$(cat $d/vendor):$(cat $d/device)" = "0x1002:0x6860" ] && [ -e $d/pp_table ] && ls -d $d/hwmon/hwmon* >/dev/null 2>&1 && exit 0; done; sleep 1; done; exit 1'
+ExecStart=/usr/local/lib/mi25-power/pptable.sh 300
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

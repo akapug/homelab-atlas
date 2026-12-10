@@ -12,6 +12,10 @@ It sits in box D of [the MoE offload entry](../moe-offload/): 2x EPYC 7601, 1 TB
 them, in one ik_llama.cpp process, in a 2017 server. With the model's own MTP draft head it decodes 59.1-60.0 tok/s
 on coding prompts, against 47.3 with the same draft head and the experts on the CPUs (42.0 with neither).
 [Details, commands and the quality screens below](#ornith-15-35b-a3b-on-the-mi25-and-a-gtx-1080-ti-about-60-toks).
+**Newest (2026-12-09): [Qwen4-35B-A3B whole on the MI25 alone](qwen4-35b-a3b.md),** every layer and expert on the card,
+upstream llama.cpp Vulkan: 44.4 tok/s for one agent, 75.2 in total for four at a 16K prompt, 34.55 at 64K, and the card
+at 180 W through a soft PowerPlay table instead of its 110 W vBIOS cap, with no flash.
+
 The same hardware does not help DeepSeek V4.1 Flash: [that result is negative](#as-a-hot-expert-store-for-deepseek-v41-stopped-bound-by-hop-latency),
 and we explain why.
 
@@ -490,9 +494,9 @@ is 95 C, the junction's 105 C):
 - Why the external DFlash draft for Ornith-1.5-35B-A3B is almost never accepted in this engine.
 - Ornith-1.5-35B-A3B on the two cards as an agent on real repository work, and at depths beyond 21k.
 - The ROCm path on this card, for a same-build comparison with Vulkan.
-- Decode at 32k depth and beyond.
-- Whether a WX9100 vBIOS (a 170 W cap) helps. Decode mostly reads memory, so the 110 W cap may cost little there,
-  but we have not measured it.
+- Measured since (2026-12-09, [Qwen4 on the MI25](qwen4-35b-a3b.md)): decode at 32K and 64K depth (35.28 and 34.55
+  tok/s), and power above 110 W without a flash (a soft PowerPlay table: batched decode 1.167x at 180 W; no WX9100
+  vBIOS needed).
 
 ---
 

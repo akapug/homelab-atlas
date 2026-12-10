@@ -7,6 +7,12 @@ day). Results that change a headline number say so.
 ## [Unreleased]
 
 ### Added
+- `mi25/qwen4-35b-a3b.md` (new, headline): Qwen4-35B-A3B whole on one Radeon Instinct MI25, upstream llama.cpp 3a4d304
+  on Vulkan with ISTA-DASLab's GSQ-RCO IQ2_S: 44.4 tok/s decode for one agent, 75.2 in total for four at a 16K prompt,
+  34.55 at 64K, prefill 580 to 316 tok/s from 4K to 64K; a server unit with 4 x 49,152-token slots (15.9 tok/s each for
+  four agents). `mi25/qwen4-35b-a3b/pptable.sh`: a soft PowerPlay table lifts the card's 110 W vBIOS cap to 180 W
+  without a flash (AVFS turned back on; 1.167x batched decode, 1.227x prefill on Inkling 2 Mini); why 180 W and not
+  220 W; the new blower's numbers. In `PATCHES.md`, the README and `atlas.json`.
 - `b70/qwen4-35b-a3b.md` (new): Qwen4-35B-A3B on one B70. A llama.cpp SYCL patch for small-K batched mat-mul
   (`b70/sycl-small-k-batched-mul-mat.patch`, in `PATCHES.md`) takes ISTA-DASLab's 2.75-bit GSQ-RCO IQ2_S from 4.2 to
   62.2 tok/s at one stream; 17/40 hard LiveCodeBench problems at effort xhigh, 65,536 tokens out; `-t 2`; vLLM with an

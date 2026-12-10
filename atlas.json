@@ -1,6 +1,6 @@
 {
   "schema": "homelab-atlas/1",
-  "updated": "2026-12-06",
+  "updated": "2026-12-09",
   "notes": "Mirrors the card pages; if they disagree the card page wins. decode_tps/prefill_tps are tokens per second for one request unless streams>1 (then summed). status: measured | unpublished-code (the build includes changes not in public branches). quality_on_this_build: false marks a result whose quality check ran on another build, card or configuration than the speed figure (its conditions and quality text say which); absent means the check ran on the configuration the result names. A result that needs several cards lists them all in cards; card is the one whose page it cites. workload: bench (fixed prompts, one request at a time), agent-served (per-request decode measured while serving a coding agent; the agent's wall time also holds prompt reading and tool time), synthetic-many-agents (every agent reads one prompt once, then writes: decode capacity, not what agents doing real work get), agent-pool (live coding agents, each its own session, working a task set with a grader; decode_tps is the server's generated tokens summed over agents over the window, prompt reading and tool time included in the window), agent-replay (recorded coding-agent sessions replayed with their own prompts, outputs and tool time; agent_useful_tps is output tokens over the measured window, summed over agents). agent_useful_tps: what agents got, prompt reading and tool time included.",
   "boxes": [
     {
@@ -704,6 +704,21 @@
       "date": "2026-12-06",
       "status": "measured",
       "source": "b70/qwen4-35b-a3b.md",
+      "workload": "bench"
+    },
+    {
+      "card": "mi25",
+      "model": "Qwen4-35B-A3B",
+      "weights": "ISTA-DASLab GSQ-RCO IQ2_S GGUF (2.75 bits a weight), BF16 n-gram table memory-mapped in host RAM",
+      "engine": "llama.cpp 3a4d304 Vulkan (RADV), no patches",
+      "decode_tps": 44.38,
+      "streams": 1,
+      "prefill_tps": 580,
+      "conditions": "llama-batched-bench, 4,096-token prompt, 64 tokens out, -ngl 99 -fa on, f16 KV, every layer and expert on the card, MI25 at 180 W through a soft PowerPlay table; 42.39 at 16K, 34.55 at 64K; 75.2 in total for 4 agents at 16K; server 4 x 49,152 slots: 15.89 a stream for 4 agents",
+      "quality": "not scored on this build (the same file: LiveCodeBench hard 17/40 on a B70, 11/40 on the RTX 3090 Ti); one coding question answered correctly through the server",
+      "date": "2026-12-09",
+      "status": "measured",
+      "source": "mi25/qwen4-35b-a3b.md#results",
       "workload": "bench"
     }
   ]

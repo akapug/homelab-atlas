@@ -66,6 +66,7 @@ the rest of the repo, are in the [GLOSSARY](GLOSSARY.md).
 | [`tail-trainer/`](tail-trainer/): a LoRA on the last blocks of a MoE GGUF, checked against llama.cpp, exported as a llama.cpp adapter | per card (any torch backend) | stock llama.cpp (CPU, to dump), torch + gguf-py | RTX 6000, MI25 | [section 7](#tail-trainer-a-lora-on-the-last-blocks-of-any-moe-gguf) |
 | [`tail-portable/`](tail-portable/): torch builds and install scripts per card, an op probe, an XPU wrong-result repro | per card (Intel, NVIDIA, AMD) | torch 2.10-2.15+xpu, 2.9.1+cu126, TheRock 2.11 for gfx900 | B70, RTX 6000, MI25 (1080 Ti install only) | [section 7](#7-pytorch-on-older-and-other-cards-which-torch-build-works) |
 | `amdgpu` cold-boot wait (`psp_v3_1.c`) | AMD Vega 10 only | Ubuntu kernel 6.8 `amdgpu`, rebuilt | MI25 | [the MI25 entry](mi25/README.md#the-card-and-the-stack) |
+| [`pptable.sh`](mi25/qwen4-35b-a3b/pptable.sh) + [`mi25-power.service`](mi25/qwen4-35b-a3b/mi25-power.service): a soft PowerPlay table that lifts a 110 W vBIOS cap to 180 W, no flash, AVFS turned back on | AMD Vega 10 only | `amdgpu` with sysfs `pp_table`, [upp](https://github.com/sibradzic/upp), root | MI25 | [Qwen4 on the MI25](mi25/qwen4-35b-a3b.md#180-w-without-a-flash) |
 | ik_llama.cpp changes: expert and dense rows per NUMA node, no host weights, in-place ops follow their target, CUDA and Vulkan in one process, a bank device per layer, expert pre-binding, tier-concurrent expert reads, NUMA-local expert sharding, attention sinks on Pascal | [akapug/ik_llama.cpp](https://github.com/akapug/ik_llama.cpp) branches | ik_llama.cpp, MoE models with experts on the CPU | 2x EPYC 7601 with a GTX 1080 Ti and an MI25; 2x Xeon Gold 5215 with an RTX 6000 | [moe-offload, engine changes](moe-offload/README.md#engine-changes) |
 
 ## Our machine
@@ -666,7 +667,8 @@ llm-scaler supports is in Intel's documentation.
 
 The AMD Radeon Instinct MI25 (Vega 10) is measured under llama.cpp Vulkan in [its own entry](mi25/), with a
 kernel-side fix for a card that does not start on a cold boot, and as an expert store beside a CUDA card in our
-ik_llama.cpp fork. Otherwise untested. The [section 1](#1-any-gpu-serving-software-and-chat-template-fixes) entries are not tied to
+ik_llama.cpp fork. [Qwen4-35B-A3B runs whole on it](mi25/qwen4-35b-a3b.md) at 44 tok/s, at 180 W through a soft PowerPlay
+table (no flash). Otherwise untested. The [section 1](#1-any-gpu-serving-software-and-chat-template-fixes) entries are not tied to
 a GPU, with the version limits each entry states, and the
 [tools](#6-tools-that-need-no-particular-gpu) apply.
 
