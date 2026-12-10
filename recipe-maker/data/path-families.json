@@ -2419,17 +2419,38 @@
               "limit": "lanes 105 s a window, 3 windows; quality not measured (LCB-20 owed); qwen4svc control at 04:24Z/04:53Z ran someone's 131K q4_0 config; MTP verify steps stay eager (patch covers plain decode)",
               "state": "caveat",
               "untried": [
-                "the round-1 cache miss: --device-snapshot-slots / KV capacity headroom above 6 x 65,536 so a finished sequence keeps its end snapshot",
-                "graphs for MTP verify steps of several sequences",
-                "LCB-20 spot vs qwen4svc, then a real-traffic trial behind a NInfer path in qwen4svc's serve.sh"
+                "graphs for MTP verify steps of several sequences"
               ],
-              "next": "coordinator decision: amend the replay clause to rounds 2-5 (cold round excluded) and run LCB-20 + the trial, or fix the round-1 miss first",
+              "next": "superseded by q4-35b-ninfer-batched-6x256k-3090ti-1210 (patch 0002 cured the round-1 miss; compared at the served 6 x 256K)",
               "date": "2026-12-10",
               "box": "snoopy",
               "src": "b70-rig/bench/results/ninfer-win-1209/README.md",
               "variant": "qwen4-35b-gsqrco-iq3s",
               "recipe": "Recipe Maker ledger rows snoopy-qwen4-35b-a3b-gsqrco-iq3s-3090ti-ninferall-b38f-p0001-mtp2-lookup8-hostkv24g-6x64k-1210 vs snoopy-qwen4-35b-a3b-gsqrco-iq3s-3090ti-qwen4svc-ctl-ninferwin-w0511-1210; frozen PREDICTION.json scored (rule a not met)",
               "cite": "runs/runs.jsonl#snoopy-qwen4-35b-a3b-gsqrco-iq3s-3090ti-ninferall-b38f-p0001-mtp2-lookup8-hostkv24g-6x64k-1210"
+            },
+            {
+              "id": "q4-35b-ninfer-batched-6x256k-3090ti-1210",
+              "parents": [
+                "q4-35b-ninfer-batched-6x64k-3090ti-1210",
+                "q4-35b-qsa-kvstream-batched-3090ti-1209"
+              ],
+              "short": "one RTX 3090 Ti at qwen4svc's served 6 x 256K (and 6 x 128K) with every GSQ-RCO IQ3_S expert on the card: NInfer-all b38f0019 + our patches 0001 (batch decode CUDA graphs) and 0002 (the anchor one token short of the prompt end, so a resent prompt resumes), KV 1,572,864 int8 explicit (sparse-attention KV streamed from pinned host), MTP 2 + lookup 8, 24 GiB host images; ABBA vs qwen4svc on replay, conc and 6 real pi-session lanes, then LCB-20 through qwen4svc's own serve.sh NInfer engine",
+              "best": "MEASURED 12-10 window 4: replay rounds 1-5 357.3 vs 229.9 / 244.8 (1.505x ABBA), lanes W6 12,514 vs 4,594 / 4,114 turns/hr (2.87x), turn p50 1.47 vs 4.7 s, 0 errors; 6 x 128K 1.465x / 2.67x; 0002 off: round 1 46.3 vs 347 tok/s, lanes unchanged (1.04x with it); through serve.sh (window 5) start 36 s, replay 358.2",
+              "limit": "LCB-20 (T 1.0, effort high) 15 + 16 vs qwen4svc 17 + 17 of 40: the frozen rule (>= ctl - 2) missed by one, so no real-traffic trial; conc 6 x 768 synthetic 0.85x (MTP verify steps eager); Strata's model aliases not served",
+              "state": "caveat",
+              "untried": [
+                "a larger quality sample (LCB-57 x 2, or the pool's own screen pass rate) to settle the 31 vs 34 of 40",
+                "CUDA graphs for MTP verify steps of several sequences (the conc gap)",
+                "the real-traffic trial behind serve.sh's NInfer engine (rule: q4 pool drafts/hr >= 1.0x over 45 min)"
+              ],
+              "next": "coordinator decision on the quality read; the switch is one command (serve.sh stop; QWEN4SVC_CONFIG=serve-q4svc-ninfer.json serve.sh start)",
+              "date": "2026-12-10",
+              "box": "snoopy",
+              "src": "b70-rig/bench/results/ninfer-win-1209/README.md",
+              "variant": "qwen4-35b-gsqrco-iq3s",
+              "recipe": "Recipe Maker ledger rows snoopy-qwen4-35b-a3b-gsqrco-iq3s-3090ti-ninferall-b38f-p0001-p0002-mtp2-lookup8-hostkv24g-6x256k-1210 vs snoopy-qwen4-35b-a3b-gsqrco-iq3s-3090ti-qwen4svc-ctl-6x256k-ninferwin-w1035-1210; frozen PREDICTION.json amendments 2-4 scored",
+              "cite": "runs/runs.jsonl#snoopy-qwen4-35b-a3b-gsqrco-iq3s-3090ti-ninferall-b38f-p0001-p0002-mtp2-lookup8-hostkv24g-6x256k-1210, runs/runs.jsonl#snoopy-qwen4-35b-a3b-gsqrco-iq3s-3090ti-qwen4svc-ctl-6x256k-ninferwin-w1035-1210"
             },
             {
               "id": "q4-35b-ple-nvme-3090ti-1209",
