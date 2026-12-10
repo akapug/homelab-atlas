@@ -60,11 +60,13 @@ faster than the uncapped default at the same context (27.4 tok/s a stream at 6K 
 ## Many agents on one card: 164.9 tok/s at 24 real-session lanes (2026-12-09)
 
 24 closed-loop lanes on one B70, each walking one recorded coding-agent session turn by turn (8K to 28K-token prompts,
-thinking off), so the cache sees real prefix reuse. Cache settings only; no engine changes.
+thinking off), so the cache sees real prefix reuse. Cache settings only; no engine changes. Each arm ran a 90 s warm-up,
+then a 180 s measured window; "turns an hour" projects the turns finished in that window to an hour (xe-serve: 242
+turns in 180 s = 4,840), it is not an hour-long run.
 
-| engine and cache | tok/s in total | turns an hour | prompt tokens cached |
+| engine and cache | tok/s in total | turns an hour (projected from 180 s) | prompt tokens cached |
 |---|---:|---:|---:|
-| [xe-serve](https://github.com/SergiioB/xe-serve) v0.11.0, `--max-seq 65536 --prefix-cache-mb 16384` (clamped to 13,495 MiB) | **164.9** | **4,840** | 86.0 % |
+| [xe-serve](https://github.com/SergiioB/xe-serve) v0.11.0, `--max-seq 65536 --prefix-cache-mb 16384` (clamped to 13,495 MiB = 13.18 GiB) | **164.9** | **4,840** | 86.0 % |
 | xe-serve v0.11.0, `--max-seq 40960`, 4 GiB host cache (the earlier run) | 99.0 | 2,740 | 71.7 % |
 | vLLM 0.32.0+b70.7 (our build) | 54.5 | 1,400 | 12.1 % |
 | the same + a 16 GiB CPU KV tier | 97.4 | 2,740 | 71.3 % |

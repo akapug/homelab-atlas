@@ -5026,9 +5026,9 @@
    ]
   },
   {
-   "id": "goofy-1080ti-work",
+   "id": "z840-1080ti-work",
    "state": "open",
-   "goal": "Give the GTX 1080 Ti real work where it now sits (goofy, the Z840's only video card, on nouveau since the owner moved it back from lassie 12-02) without touching its POST role: goofy's own seat model for agent-host trials, so they stop borrowing snoopy's 3090 Ti.",
+   "goal": "Give the GTX 1080 Ti real work where it now sits (z840, the Z840's only video card, on nouveau since the owner moved it back from lassie 12-02) without touching its POST role: z840's own seat model for agent-host trials, so they stop borrowing snoopy's 3090 Ti.",
    "binds": {
     "models": [
      "inkling2mini"
@@ -5039,9 +5039,9 @@
     {
      "id": "nvidia-580-driver",
      "state": "todo",
-     "do": "On goofy install nvidia-headless-580-server, nvidia-utils-580-server and linux-modules-nvidia-580-server for the running kernel (7.0.0-44), blacklist nouveau (done 12-08); reboot when the owner sets the time (not a helper's call: the cofounder's agent host); read nvidia-smi and the console.",
-     "gate": "Frozen 12-08 (TRACED from goofy's apt archive, SecureBoot off): the prebuilt module loads p 0.9; the console survives on nvidia-drm p 0.9.",
-     "falsifier": "The module does not load on 7.0.0-44, or goofy loses its console.",
+     "do": "On z840 install nvidia-headless-580-server, nvidia-utils-580-server and linux-modules-nvidia-580-server for the running kernel (7.0.0-44), blacklist nouveau (done 12-08); reboot when the owner sets the time; read nvidia-smi and the console.",
+     "gate": "Frozen 12-08 (TRACED from z840's apt archive, SecureBoot off): the prebuilt module loads p 0.9; the console survives on nvidia-drm p 0.9.",
+     "falsifier": "The module does not load on 7.0.0-44, or z840 loses its console.",
      "needs": [],
      "leads": [],
      "updated": "2026-12-08",
@@ -5052,13 +5052,13 @@
       "refuter": "none yet"
      },
      "evidence": [],
-     "note": "12-08: installed with no reboot (lead: installs are standing-authorized, the reboot of the cofounder's agent host is the owner's call): nvidia-headless/utils-580-server 580.196.07 + linux-modules-nvidia-580-server-7.0.0-44-generic (+ dkms), nouveau blacklisted by the package's modprobe.d file inside the rebuilt initrd (update-initramfs rc 0); nouveau stays loaded until the reboot. Rollback: purge the packages (listed in the result README), update-initramfs, reboot."
+     "note": "12-08: installed with no reboot (the reboot is scheduled separately): nvidia-headless/utils-580-server 580.196.07 + linux-modules-nvidia-580-server-7.0.0-44-generic (+ dkms), nouveau blacklisted by the package's modprobe.d file inside the rebuilt initrd (update-initramfs rc 0); nouveau stays loaded until the reboot. Rollback: purge the packages (listed in the result README), update-initramfs, reboot."
     },
     {
-     "id": "ink-gsq-seat-goofy",
+     "id": "ink-gsq-seat-z840",
      "state": "todo",
-     "do": "Serve GSQ-RCO Inkling 2 Mini IQ3_XXS (the 11-27 file) on goofy's 1080 Ti, llama.cpp sm_61, one 49K slot, q8_0 K/V; llama-bench tg128/pp512; rerun the 12-07 fleet-host trial piece set with the seat pointed at goofy.",
-     "gate": "Frozen 12-08 before card time (INFERRED from the same card in lassie 11-27): tg128 34 [31, 38], pp512 700 [620, 760], one 49,152 slot fits p 0.7 (else 40,960), seat turns 1.6x [1.3, 2.2] snoopy's Qwen4, idle draw 60 W [15, 80]. Keep it as goofy's seat model if tg128 >= 30, a 40K+ slot fits and the trial pieces pass as on snoopy:8200.",
+     "do": "Serve GSQ-RCO Inkling 2 Mini IQ3_XXS (the 11-27 file) on z840's 1080 Ti, llama.cpp sm_61, one 49K slot, q8_0 K/V; llama-bench tg128/pp512; rerun the 12-07 fleet-host trial piece set with the seat pointed at z840.",
+     "gate": "Frozen 12-08 before card time (INFERRED from the same card in lassie 11-27): tg128 34 [31, 38], pp512 700 [620, 760], one 49,152 slot fits p 0.7 (else 40,960), seat turns 1.6x [1.3, 2.2] snoopy's Qwen4, idle draw 60 W [15, 80]. Keep it as z840's seat model if tg128 >= 30, a 40K+ slot fits and the trial pieces pass as on snoopy:8200.",
      "falsifier": "tg128 below 30 or no 32K slot.",
      "needs": [
       "nvidia-580-driver"
@@ -5072,7 +5072,7 @@
       "refuter": "none yet"
      },
      "evidence": [],
-     "note": "12-08: staged, no card time: the GSQ IQ3_XXS GGUF (sha256 equal to the 11-27 custody) and an sm_61 llama.cpp 4c7344447 build on goofy; after-reboot.sh in the result dir runs bench + the 49K server."
+     "note": "12-08: staged, no card time: the GSQ IQ3_XXS GGUF (sha256 equal to the 11-27 custody) and an sm_61 llama.cpp 4c7344447 build on z840; after-reboot.sh in the result dir runs bench + the 49K server."
     }
    ]
   },
@@ -5137,7 +5137,7 @@
      "claim": "Nanbeige4.3-3B (Apache-2.0, 12-08): a looped transformer, 22 physical layers run num_loops = 2 times (config.json), 3B non-embedding parameters, on-policy distilled from Nanbeige4.3-33B; maker claims lead every <= 4B baseline on 41 benchmarks and a fast non-thinking mode. Official GGUFs (Q4_K_M 2.60 GiB, Q6_K 3.47 GiB, QAT under quantized KV) and a DFlash2 drafter; llama.cpp has the nanbeige arch with num_loops since d7a2074112 (08-27).",
      "cost": "A GGUF download (2.6 GiB) and one llama-bench on any box; a quality screen of a few hours.",
      "read_level": "highlights",
-     "fit": "Not a drafter for Qwen4: vocab 166,144 (LlamaTokenizer, SPM) against Qwen4's 248,320 (Qwen4Tokenizer), from both config.json files. Not a faster the household assistant tier: with two loops a token reads the 22-layer body twice, so the harvest's 22-layer rows (droopy Q4_K_M 123.9, snoopy 201.3) are about 1.8x high (DERIVED, the planner has no loop term), which puts it under the household assistant's Qwen4 at 113-118 on the same RTX 6000. Possible small-card seat (goofy 1080 Ti) beside the Inkling IQ3_XXS plan; prior: the 33B sibling screened 3/5 on 10-25.",
+     "fit": "Not a drafter for Qwen4: vocab 166,144 (LlamaTokenizer, SPM) against Qwen4's 248,320 (Qwen4Tokenizer), from both config.json files. Not a faster the household assistant tier: with two loops a token reads the 22-layer body twice, so the harvest's 22-layer rows (droopy Q4_K_M 123.9, snoopy 201.3) are about 1.8x high (DERIVED, the planner has no loop term), which puts it under the household assistant's Qwen4 at 113-118 on the same RTX 6000. Possible small-card seat (z840 1080 Ti) beside the Inkling IQ3_XXS plan; prior: the 33B sibling screened 3/5 on 10-25.",
      "origin": {
       "run": "lead-scout 12-09 (fleet chat afa49fe5c69f; Recipe Maker harvest c0c6c138d006)",
       "proposer": "Nanbeige (release)",
@@ -5266,7 +5266,7 @@
     {
      "id": "nanbeige43-3b-loop-check",
      "state": "todo",
-     "do": "Read nanbeige.num_loops from the official Q4_K_M GGUF header; one CPU llama-bench (tg128, pp512) on an old box with a llama.cpp build >= d7a2074112; compare with the planner's 22-layer CPU line to set a loop term; then decide whether a goofy 1080 Ti seat screen beats the Inkling plan.",
+     "do": "Read nanbeige.num_loops from the official Q4_K_M GGUF header; one CPU llama-bench (tg128, pp512) on an old box with a llama.cpp build >= d7a2074112; compare with the planner's 22-layer CPU line to set a loop term; then decide whether a z840 1080 Ti seat screen beats the Inkling plan.",
      "gate": "Frozen 12-09 (DERIVED: 2 loops read the body twice): measured tg is 0.5-0.6x the planner's 22-layer line on the same box.",
      "falsifier": "tg within 15 % of the 22-layer line (the engine does not re-read the body per loop).",
      "needs": [],

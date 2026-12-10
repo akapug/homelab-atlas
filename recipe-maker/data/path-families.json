@@ -2354,6 +2354,29 @@
               "recipe": "none (no recipe change)",
               "src": "b70-rig/bench/results/ple-nvme-1209/README.md",
               "variant": "qwen4-35b-ud-iq4xs"
+            },
+            {
+              "id": "q4-35b-longctx-kvgrow-3090ti-1209",
+              "parents": [
+                "q4-35b-concurrency-strata-3090ti-1207",
+                "q4-35b-qsa-host-tier-cuda-1208"
+              ],
+              "short": "one RTX 3090 Ti, Qwen4 past 64K: the pasted 3060 lead's --kv q4_0 --kv-grow at 1 x 262K against static 262K K/V, qwen4svc's 6 x 64K and 3 x 128K lanes; single stream, 6 agents, 60K-252K depth decode + needle recall, all on the live alesha fork 18e64e5 with GSQ-RCO IQ3_S (UD-IQ4_XS for the slot pair)",
+              "best": "MEASURED 12-09 22:16-22:22Z: static 262K q4_0 (every expert resident) decodes 161.7 tok/s at 252K with 4,914 tok/s cold prefill, needle recalled; --kv-grow decodes 141.9 / 130.6 / 122.4 at 128K / 200K / 252K (0.757x static at 252K) because the elastic K/V takes expert slots (1,049 by 252K) while 7.4 GiB VRAM sat free; short c1 208-215 on every IQ3_S arm; 3 x 128K lanes 0.81x of 6 x 64K on 6 agents (347.7 vs 429.8) with 192.0 decode at 128K; UD-IQ4_XS: kv-grow keeps 10,240 vs 9,665 experts and decodes short 213.9 vs 194.7 (1.10x)",
+              "limit": "one request per depth; k1's 200K/252K requests reused the previous prefix (conversation cache); kv-grow takes expert-cache slots before free VRAM (Strata generate.cpp kvg_ensure at upstream 3f72fa282; the fork binary logs the same steps)",
+              "state": "kept",
+              "untried": [
+                "kv-grow that grows from free VRAM first (a fork patch to kvg_ensure: take new VRAM above the reserve before cache slots), then the same depth arms",
+                "a 7th, long route: static 262K q4_0 beside qwen4svc needs its own card (6 x 64K leaves 2.3 GiB free)",
+                "seppia / pproyect long-context engines at the same needle documents (LEADS.md rank 2)"
+              ],
+              "next": "the free-VRAM-first kv-grow patch and an upstream issue with these numbers (owner posts); qwen4svc keeps 6 x 64K",
+              "date": "2026-12-09",
+              "box": "snoopy",
+              "src": "b70-rig/bench/results/q4-kvgrow-longctx-1209/README.md",
+              "variant": "qwen4-35b-gsqrco-iq3s",
+              "recipe": "Recipe Maker ledger rows snoopy-qwen4-35b-a3b-gsqrco-iq3s-3090ti-strata-fork-blk-{1x262k-q4kv-kvgrow,1x262k-q4kv-static,lanes-3x128k,lanes-6x64k-ctl}-1209(k), snoopy-qwen4-35b-a3b-udiq4xs-3090ti-strata-fork-blk-1x262k-int8kv-{static,kvgrow}-1209; frozen PREDICTION.json 12 of 15 banded items in band",
+              "cite": "runs/runs.jsonl#snoopy-qwen4-35b-a3b-gsqrco-iq3s-3090ti-strata-fork-blk-1x262k-q4kv-static-1209, runs/runs.jsonl#snoopy-qwen4-35b-a3b-gsqrco-iq3s-3090ti-strata-fork-blk-1x262k-q4kv-kvgrow-1209"
             }
           ],
           "lineage": {
@@ -5682,16 +5705,16 @@
               "parents": [
                 "ink-gsq-1080ti-1127"
               ],
-              "short": "Where the GTX 1080 Ti is and what it could do there: lassie has no NVIDIA device since 12-02; the card is goofy's only video, on nouveau",
-              "best": "MEASURED 12-08: lassie lspci 0 NVIDIA functions, every slot's link up with a child; goofy 04:00.0 GP102 on nouveau, no NVIDIA driver; lassie:8097 embed standby answers on the CPU. Ranked: goofy seat model (GSQ IQ3_XXS, forecast tg128 34 [31, 38]) > fab CUDA capacity (no demand) > embed/rerank (no consumer) > pool lane (dead 11-27) > IB drafter (goofy not on IB).",
-              "limit": "no card ran: the driver install on goofy is an ask (the owner's POST card on a box earmarked for a cofounder; reboots a fab node)",
+              "short": "Where the GTX 1080 Ti is and what it could do there: lassie has no NVIDIA device since 12-02; the card is z840's only video, on nouveau",
+              "best": "MEASURED 12-08: lassie lspci 0 NVIDIA functions, every slot's link up with a child; z840 04:00.0 GP102 on nouveau, no NVIDIA driver; lassie:8097 embed standby answers on the CPU. Ranked: z840 seat model (GSQ IQ3_XXS, forecast tg128 34 [31, 38]) > fab CUDA capacity (no demand) > embed/rerank (no consumer) > pool lane (dead 11-27) > IB drafter (z840 not on IB).",
+              "limit": "no card ran: the driver install on z840 is an ask (the box's only video card; the install reboots a build node)",
               "state": "untested",
               "untried": [
-                "NVIDIA 580-server on goofy + GSQ IQ3_XXS as goofy's seat model (plan goofy-1080ti-work)"
+                "NVIDIA 580-server on z840 + GSQ IQ3_XXS as z840's seat model (plan z840-1080ti-work)"
               ],
-              "next": "plan goofy-1080ti-work:nvidia-580-driver, on the lead's or owner's ok",
+              "next": "plan z840-1080ti-work:nvidia-580-driver, on the lead's or owner's ok",
               "date": "2026-12-08",
-              "box": "goofy",
+              "box": "z840",
               "src": "b70-rig/bench/results/gtx1080ti-placement-1207/README.md",
               "variant": "inkling2-mini-gsq-rco-iq3xxs"
             },

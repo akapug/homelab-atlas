@@ -444,7 +444,7 @@
     "cpu-lane-hybrid"
    ],
    "recipe": "none: design converged 11-21, F1 bench next",
-   "results": "homelab /work/1000/design-cpulane-20261120/DESIGN-CPULANE.md",
+   "results": "lab notes",
    "points": [
     {
      "agents": 1,
@@ -454,7 +454,7 @@
        22.4
       ],
       "tag": "PREDICTED",
-      "src": "homelab /work/1000/design-cpulane-20261120/DESIGN-CPULANE.md:177"
+      "src": "lab notes"
      },
      "aggregate": {
       "v": [
@@ -462,7 +462,7 @@
        22.4
       ],
       "tag": "PREDICTED",
-      "src": "homelab /work/1000/design-cpulane-20261120/DESIGN-CPULANE.md:177"
+      "src": "lab notes"
      },
      "ttft_s": {
       "v": null,
@@ -493,7 +493,7 @@
     "mtp"
    ],
    "recipe": "none: design",
-   "results": "homelab /work/1000/design-cpulane-20261120/DESIGN-CPULANE.md",
+   "results": "lab notes",
    "points": [
     {
      "agents": 1,
@@ -503,7 +503,7 @@
        37.7
       ],
       "tag": "PREDICTED",
-      "src": "homelab /work/1000/design-cpulane-20261120/DESIGN-CPULANE.md:178"
+      "src": "lab notes"
      },
      "aggregate": {
       "v": [
@@ -511,7 +511,7 @@
        37.7
       ],
       "tag": "PREDICTED",
-      "src": "homelab /work/1000/design-cpulane-20261120/DESIGN-CPULANE.md:178"
+      "src": "lab notes"
      },
      "ttft_s": {
       "v": null,

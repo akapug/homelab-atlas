@@ -1,5 +1,5 @@
 'use strict';
-// A card that left its box (build.py boxes[].gpus[].retired; lassie's GTX 1080 Ti went to goofy on 12-02): the ledger runs made on
+// A card that left its box (build.py boxes[].gpus[].retired; lassie's GTX 1080 Ti went to z840 on 12-02): the ledger runs made on
 // it still resolve and replay on it, and a plan for today (recipe.today, harvest's candidates; the dense path) leaves it out.
 // Run after python3 build.py (it reads data.json and the run ledger).
 const assert = require('assert'), fs = require('fs'), path = require('path');
@@ -10,9 +10,9 @@ const test = (name, fn) => { fn(); passed++; console.log('ok ' + name); };
 const mentions = (x, re) => { const out = []; const walk = (y, p) => { if (y && typeof y === 'object') Object.entries(y).forEach(([k, z]) => walk(z, p + '.' + k)); else if (re.test(String(y))) out.push(p); }; walk(x, '$'); return out; };
 const runs = L.rows(path.join(__dirname, '..', 'runs', 'runs.jsonl'));
 
-test('lassie lists the 1080 Ti as retired (to goofy, 12-02) and the MI25 at its 12-09 address', () => {
+test('lassie lists the 1080 Ti as retired (to z840, 12-02) and the MI25 at its 12-09 address', () => {
   const g = data().boxes.lassie.gpus, ti = g.find(x => x.id === '1080ti'), mi = g.find(x => x.id === 'mi25');
-  assert(ti && ti.retired && ti.retired.to === 'goofy' && ti.retired.at === '2026-12-02', JSON.stringify(ti && ti.retired));
+  assert(ti && ti.retired && ti.retired.to === 'z840' && ti.retired.at === '2026-12-02', JSON.stringify(ti && ti.retired));
   assert(mi && !mi.retired && mi.pci === '0000:33:00.0', mi && mi.pci);
 });
 

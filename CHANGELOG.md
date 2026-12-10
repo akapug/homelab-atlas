@@ -6,6 +6,16 @@ day). Results that change a headline number say so.
 
 ## [Unreleased]
 
+### Fixed
+- README best-result table, Qwen4-35B-A3B row: the 2026-12-09 figures (321.0 / 260.9, 64K int8 KV) and the earlier
+  2026-12-04/05 ones (284.8 / 258.1, 262,144-token int8 KV, the 3,484 prefill, the agent and LiveCodeBench results) are
+  now labelled separately; the row had mixed them under one setup and one date.
+- `b70/qwen4-35b-a3b.md`, README, `atlas.json`: the B70 host prefix cache is 13,495 MiB = 13.18 GiB (not 13.5 GiB), and
+  4,840 turns an hour is projected from 242 turns in a 180 s measured window, not an hour-long run; the table says so.
+- Recipe Maker export: a host that is not one of the four public box ids is renamed at the source (file names, keys and
+  tests included), absolute work-area paths become "lab notes", and the export scan now refuses both and also reads the
+  page built from the copy (the one `docs/` serves).
+
 ### Added
 - `mi25/qwen4-35b-a3b.md` (new, headline): Qwen4-35B-A3B whole on one Radeon Instinct MI25, upstream llama.cpp 3a4d304
   on Vulkan with ISTA-DASLab's GSQ-RCO IQ2_S: 44.4 tok/s decode for one agent, 75.2 in total for four at a 16K prompt,
@@ -16,8 +26,8 @@ day). Results that change a headline number say so.
 - `3090-ti/` (headline): Qwen4-35B-A3B single stream with every engine in one streamed harness: 321.0 tok/s on code and
   260.9 on prose (upstream Strata main, MTP 4 with the 12-07 head), ninfer-all 317.0 / 252.1 with greedy text identical to
   no drafting, seppia DFlash2 301.2 / 273.0.
-- `b70/qwen4-35b-a3b.md`: Qwen4-35B-A3B for 24 real-session lanes on one B70: xe-serve with a 13.5 GiB host prefix cache
-  164.9 tok/s (4,840 turns an hour, 86 % cached), from 99.0; vLLM b70.7 54.5 -> 97.4 with a 16 GiB CPU KV tier.
+- `b70/qwen4-35b-a3b.md`: Qwen4-35B-A3B for 24 real-session lanes on one B70: xe-serve with a 13.18 GiB (13,495 MiB) host
+  prefix cache 164.9 tok/s (86 % cached; 4,840 turns an hour projected from 242 turns in a 180 s window), from 99.0; vLLM b70.7 54.5 -> 97.4 with a 16 GiB CPU KV tier.
 - `b70/qwen4-35b-a3b.md` (new): Qwen4-35B-A3B on one B70. A llama.cpp SYCL patch for small-K batched mat-mul
   (`b70/sycl-small-k-batched-mul-mat.patch`, in `PATCHES.md`) takes ISTA-DASLab's 2.75-bit GSQ-RCO IQ2_S from 4.2 to
   62.2 tok/s at one stream; 17/40 hard LiveCodeBench problems at effort xhigh, 65,536 tokens out; `-t 2`; vLLM with an

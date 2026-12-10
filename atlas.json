@@ -742,7 +742,7 @@
       "engine": "xe-serve v0.11.0 (SergiioB), --max-seq 65536 --prefix-cache-mb 16384",
       "decode_tps": 164.9,
       "streams": 24,
-      "conditions": "24 closed-loop lanes walking recorded coding-agent sessions turn by turn (8-28K-token prompts, thinking off), 4,840 turns an hour, 86 % of prompt tokens cached; 99.0 with a 4 GiB cache at 40K; vLLM b70.7 97.4 with a 16 GiB CPU KV tier",
+      "conditions": "24 closed-loop lanes walking recorded coding-agent sessions turn by turn (8-28K-token prompts, thinking off), a 180 s measured window after 90 s warm-up: 242 turns (4,840 an hour, projected), 86 % of prompt tokens cached, host prefix cache 13,495 MiB (16,384 asked, clamped); 99.0 with a 4 GiB cache at 40K; vLLM b70.7 97.4 with a 16 GiB CPU KV tier",
       "quality": "not screened on this engine",
       "date": "2026-12-09",
       "status": "measured",

@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "graded_at": "2026-11-19T03:33Z",
- "the_bench": "/work/1000/window15-shared-20261119/expert-concentration.txt, rc 0, ran 03:24Z on a B70",
+ "the_bench": "lab notes, rc 0, ran 03:24Z on a B70",
  "coverage": {
   "bench_rows": 180,
   "measured": 150,

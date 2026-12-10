@@ -969,8 +969,8 @@ boxes = {
                   'vram_free_gib': n(6.05, M, 'probe lassie 2026-10-21T20:41:33Z nvidia-smi memory.total/free (MiB) (now)'),
                   'pcie': n({'gen': 1, 'width': 16, 'max_gen': 3, 'max_width': 16}, M, 'probe lassie 2026-10-21T20:41:33Z sysfs current/max link (current gen can idle down)'),
                   'other': [], 'note': 'probe 2026-10-21: nvidia-smi reads the card (driver 580.178.04); the 10-17 driver/library mismatch is gone',
-                  'retired': {'at': '2026-12-02', 'to': 'goofy', 'tag': M, 'src': 'lspci 2026-12-09: no NVIDIA device on lassie, GP102 GTX 1080 Ti at goofy 04:00.0 '
-                                                                      '(the goofy plan: the owner moved it back from lassie 12-02); lassie probe 2026-12-09T15:16Z lists the MI25 alone'}},
+                  'retired': {'at': '2026-12-02', 'to': 'z840', 'tag': M, 'src': 'lspci 2026-12-09: no NVIDIA device on lassie, GP102 GTX 1080 Ti at z840 04:00.0 '
+                                                                      '(the z840 plan: the owner moved it back from lassie 12-02); lassie probe 2026-12-09T15:16Z lists the MI25 alone'}},
                  {'id': 'mi25', 'pci': '0000:33:00.0', 'vendor': 'amd', 'name': 'Radeon Instinct MI25 (gfx900 Vega10, HBM2, PCIe 3 x16)', 'vram_gib': n(16368 / 1024, M, 'llama.cpp Vulkan device list 2026-10-20 (16,368 MiB)'),
                   'bw': n(484, R, 'lab notes: 945 MHz HBM2 x 2048-bit = 484 GB/s plate'), 'engines': ['llamacpp', 'ik'], 'other': [],
                   # how an engine reaches a card through a second backend (model.js context): banks = routed experts only (dense
