@@ -2437,20 +2437,18 @@
               ],
               "short": "one RTX 3090 Ti at qwen4svc's served 6 x 256K (and 6 x 128K) with every GSQ-RCO IQ3_S expert on the card: NInfer-all b38f0019 + our patches 0001 (batch decode CUDA graphs) and 0002 (the anchor one token short of the prompt end, so a resent prompt resumes), KV 1,572,864 int8 explicit (sparse-attention KV streamed from pinned host), MTP 2 + lookup 8, 24 GiB host images; ABBA vs qwen4svc on replay, conc and 6 real pi-session lanes, then LCB-20 through qwen4svc's own serve.sh NInfer engine",
               "best": "MEASURED 12-10 window 4: replay rounds 1-5 357.3 vs 229.9 / 244.8 (1.505x ABBA), lanes W6 12,514 vs 4,594 / 4,114 turns/hr (2.87x), turn p50 1.47 vs 4.7 s, 0 errors; 6 x 128K 1.465x / 2.67x; 0002 off: round 1 46.3 vs 347 tok/s, lanes unchanged (1.04x with it); through serve.sh (window 5) start 36 s, replay 358.2",
-              "limit": "quality: with the same text weights (checked tensor by tensor; only the n-gram table, the final mixer and KV precision differ) and the same sampler, LCB-20 15 + 16 vs qwen4svc 17 + 17 of 40 and LCB-57 x 2 (n-gram table matched, new seeds for the second runs) 44 + 46 vs 46 + 48 of 114 both missed their frozen rules (>= ctl - 2), pooled 121 vs 128 of 154 (sign test p 0.17), so no real-traffic trial; NInfer's median completion ~10 % shorter; conc 6 x 768 synthetic 0.85x (MTP verify steps eager); Strata's model aliases not served",
+              "limit": "real agent turns: the 12-10 real-traffic trial (ABBA q4 pi pool width 6 on the 13 gen5 port routes, 2.97 card-h) gave NInfer / Strata 0.89x turns, 0.92x output tokens and 0.61x valid drafts per card-hour, strict 0 vs 0 (34 judged): lanes are model-bound at ~540 output tokens a turn and per-lane decode is equal by context bucket, so the 2.87x lanes-replay win (~105 tokens a turn, cache and prefill) does not carry. Quality matches (same text weights, sampler and prompt token ids; pooled LCB-57 136 vs 134 of 171)",
               "state": "caveat",
               "untried": [
-                "the prompt token ids each engine renders for one LCB prompt (lengths match; ids UNKNOWN)",
-                "the final mixer at BF16 and KV at q4_0 on NInfer (differences 2 and 4)",
-                "CUDA graphs for MTP verify steps of several sequences (the conc gap)",
-                "the real-traffic trial behind serve.sh's NInfer engine (gated on quality)"
+                "NInfer batched decode at 6 long contexts (CUDA graphs for MTP verify steps of several sequences; the conc 0.85x gap is the same seam)",
+                "the final mixer at BF16 and KV at q4_0 on NInfer (differences 2 and 4; quality already matches)"
               ],
-              "next": "quality first: render-diff one LCB prompt on both engines, then the two unmatched precisions; the speed win (1.5x replay, 2.87x lanes) holds",
+              "next": "no switch: qwen4svc stays on Strata. NInfer's lead is turn overhead, not decode; a decode-side change (graphs for batched MTP verify) is the only lever left, measured on the trial's own routes",
               "date": "2026-12-10",
               "box": "snoopy",
               "src": "b70-rig/bench/results/ninfer-win-1209/README.md",
               "variant": "qwen4-35b-gsqrco-iq3s",
-              "recipe": "Recipe Maker ledger rows snoopy-qwen4-35b-a3b-gsqrco-iq3s-3090ti-ninferall-b38f-p0001-p0002-mtp2-lookup8-hostkv24g-6x256k-1210 vs snoopy-qwen4-35b-a3b-gsqrco-iq3s-3090ti-qwen4svc-ctl-6x256k-ninferwin-w1035-1210; frozen PREDICTION.json amendments 2-5 scored (window 6: LCB-57 x 2 ABBA, n-gram table matched)",
+              "recipe": "Recipe Maker ledger rows snoopy-qwen4-35b-a3b-gsqrco-iq3s-3090ti-ninferall-b38f-p0001-p0002-mtp2-lookup8-hostkv24g-6x256k-1210 vs snoopy-qwen4-35b-a3b-gsqrco-iq3s-3090ti-qwen4svc-ctl-6x256k-ninferwin-w1035-1210; frozen PREDICTION.json amendments 2-6 scored (window 6/7: LCB-57 ABBA, token parity; trial: real-traffic ABBA q4 pi pool)",
               "cite": "runs/runs.jsonl#snoopy-qwen4-35b-a3b-gsqrco-iq3s-3090ti-ninferall-b38f-p0001-p0002-mtp2-lookup8-hostkv24g-6x256k-1210, runs/runs.jsonl#snoopy-qwen4-35b-a3b-gsqrco-iq3s-3090ti-qwen4svc-ctl-6x256k-ninferwin-w1035-1210"
             },
             {
