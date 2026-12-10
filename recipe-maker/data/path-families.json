@@ -2323,14 +2323,14 @@
               ],
               "short": "the QSA host tier live in Strata (KV streaming, --kv-resident 32768) on qwen4svc's fork binary: batched long-context Qwen4 agents, 6 x 256K / 2 x 512K on snoopy's 3090 Ti, 2 x 256K / 4 x 128K on droopy's RTX 6000 (the household assistant engine)",
               "best": "MEASURED 12-10: 6 x 262,144 q4_0 KV-streamed + the fork's direct slot hand-off keeps all 10,240 experts (live 6 x 128K q4_0: 9,889), 6 real sessions at ~128K cached 204.1 tok/s (12-09 without the hand-off settings: 112.4), conc 0.989x and set12 1.025x the live default, greedy cold vs through a hand-off equal at 132,704 tokens; 12-09: 2 x ~499K single decode 167-197 tok/s",
-              "limit": "pooled conc with an unexplained 501 ctl round 0.969x; one launch per row for attention under streaming (~1 %); proposed as qwen4svc default, not switched (coordinator's call); pi compaction caps lanes near 52K, so the depth needs a pi setting too",
-              "state": "open",
+              "limit": "pooled conc with an unexplained 501 ctl round 0.969x; one launch per row for attention under streaming (~1 %); droopy (sm_75) did not start with the hand-off settings",
+              "state": "live",
               "untried": [
                 "batched attention rows under streaming (fork disables STRATA_BATCH_ATTN_ROWS)",
                 "STRATA_SLOT_READ with piped MTP slots",
                 "the direct hand-off on sm_75 (droopy d2h did not start)"
               ],
-              "next": "switch qwen4svc to serve-q4svc-s6x256k.json under the frozen rule, then raise pi's compaction threshold so pool lanes use the depth",
+              "next": "live since 12-10 08:31:44Z as qwen4svc's default (serving/qwen4svc/serve-q4svc-main.json); q4 pool pi lanes compact at ~200K (a lane reached 170,046 tokens, 0 compactions); next: measure real pool lanes that use the depth",
               "date": "2026-12-10",
               "box": "snoopy",
               "variant": "qwen4-35b-gsqrco-iq3s",
