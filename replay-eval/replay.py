@@ -17,11 +17,11 @@ commit trailers give the hosted side's numbers on the same tasks.
   replay.py score --task ID --candidate PATCH|landed [--arm A] [--session FILE] [--apply-args ...]
   replay.py scorecard / judge / real-rates / calibrate                   per-arm table, blind pairwise judge, eval of the eval
   replay.py judge --arm A --family F --judge-cmd CMD [--against landed|HOSTED_ARM]   both orders, a third family judging
-  replay.py ask --base-url URL --model M [--key-file F|--key-env-file F --key-env NAME] &lt; text   a judge command
+  replay.py ask --base-url URL --model M [--key-file F|--key-env-file F --key-env NAME] < text   a judge command
   replay.py routes [--fast] [--brief v1|v2] --out pieces.json           pool-driver pieces (kind port, base = parent)
   replay.py screen [port_screen flags] < tar                             port_screen.py's protocol, judged by score
   replay.py metrics FILE...                                              turns, tokens, wall, tool loops of a pi or Claude session
-  replay.py lane-metrics LANES_DIR... &gt; RESULTS/lanes-X.jsonl             (on the pool's node) each lane's numbers by its patch
+  replay.py lane-metrics LANES_DIR... >> RESULTS/lanes-X.jsonl             (on the pool's node) each lane's numbers by its patch
   replay.py job --spec FILE                                              (inside a check) the phases of one check
   replay.py export-public DIR                                            the public copy of this tool (private lines dropped)
 
@@ -1581,7 +1581,7 @@ def env_file_value(path, name):
 def sse_text(lines):
     """The reply text of a streamed chat completion: each data: line's choices[0].delta.content, joined; a reasoning
     delta (reasoning_content) is not the reply. A stream that ends without [DONE] is cut: ValueError."""
-    out, done = [], False
+    out, done, finish = [], False, None
     for raw in lines:
         line = raw.decode(errors="replace").strip() if isinstance(raw, bytes) else raw.strip()
         if not line.startswith("data:"):
@@ -1592,8 +1592,12 @@ def sse_text(lines):
             break
         ch = (json.loads(data).get("choices") or [{}])[0]
         out.append((ch.get("delta") or {}).get("content") or "")
+        finish = ch.get("finish_reason") or finish
     if not done:
         raise ValueError("stream ended without [DONE]")
+    if not "".join(out).strip():
+        # a reasoning model that spends its whole budget thinking ends with finish_reason length and no reply
+        raise ValueError("no reply text (finish_reason %s)" % finish)
     return "".join(out)
 
 
@@ -1604,7 +1608,7 @@ def cmd_ask(a):
            env_file_value(a.key_env_file, a.key_env) if a.key_env_file else None)
     # streamed: a reasoning model can think past a gateway's idle cut (one free endpoint drops a silent request at ~5 min)
     body = {"model": a.model, "messages": [{"role": "user", "content": sys.stdin.read()}], "max_tokens": a.max_tokens,
-            "stream": True}
+            "stream": True, **json.loads(a.body)}
     req = urllib.request.Request(a.base_url.rstrip("/") + "/chat/completions", data=json.dumps(body).encode(),
                                  headers={"Content-Type": "application/json", **({"Authorization": "Bearer " + key} if key else {})})
     for attempt in range(a.tries):
@@ -1766,7 +1770,8 @@ def main(argv=None):
     p.add_argument("--key-file")
     p.add_argument("--key-env-file")
     p.add_argument("--key-env", default="API_KEY")
-    p.add_argument("--max-tokens", type=int, default=16384)
+    p.add_argument("--max-tokens", type=int, default=32768)
+    p.add_argument("--body", default="{}", help="JSON merged into the request body (a model's reasoning settings)")
     p.add_argument("--timeout", type=int, default=600)
     p.add_argument("--tries", type=int, default=3)
     p = sub.add_parser("lane-metrics")

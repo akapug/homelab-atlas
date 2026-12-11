@@ -597,6 +597,10 @@ class PairwiseAgainstAnArm(unittest.TestCase):
         self.assertEqual(r.sse_text(lines), "VOTE A\nwhy")
         with self.assertRaises(ValueError):
             r.sse_text(lines[:-1])
+        thought_only = [chunk({"reasoning_content": "hmm"}).encode(),
+                        ("data: " + json.dumps({"choices": [{"delta": {}, "finish_reason": "length"}]})).encode(), b"data: [DONE]"]
+        with self.assertRaisesRegex(ValueError, "finish_reason length"):
+            r.sse_text(thought_only)
 
     def test_an_order_flip_is_a_tie_and_an_abstain_unknown(self):
         self.assertEqual(r.fold_votes({"AB": "A", "BA": "A"}), "TIE")

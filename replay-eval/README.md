@@ -76,7 +76,26 @@ wrong patch preferred the landed change in both orders. Per scoring run the hidd
 58 s and the crate's lib plus its related test modules 24 to 38 s, builds included; time queued for a build node
 comes on top.
 
-Not measured yet: local model runs on the set. The first ones come from a pi agent on an RTX 3090 Ti.
+## Local against hosted on the v2 tuning set (2026-12-11)
+
+Qwen4-35B-A3B served locally on one RTX 6000 (two concurrent requests) against a hosted GPT-6.2 (a subscription, reasoning
+effort high), each in the same pi agent harness with the same v2 briefs, a 114,688-token window, a 28,672-token reply
+budget, the same tool-result caps and a 30-minute lane wall. Process numbers are medians per task over each run's lane
+sessions; the pairwise judge is Nemotron 3 Ultra (a third family), both orders per task, a flip counted as a tie.
+
+| arm | tasks scored | resolved | hidden fail-to-pass tests passed | turns | tokens (cache reads incl.) | output tokens | wall s | tool loops |
+|---|---|---|---|---|---|---|---|---|
+| local, run 1 | 11 | 3 | 10 of 27 | 49 | 1,937,676 | 19,859 | 309 | 0 |
+| local, run 2 | 12 | 3 | 13 of 32 | 41.5 | 1,171,578 | 16,421 | 221 | 0 |
+| hosted | 11 | 3 | 18 of 30 | 36 | 1,200,663 | 24,358 | 657 | 0 |
+
+Both models resolve the same three tasks; the hosted one passes more of the hidden tests on the tasks neither resolves.
+Pairwise, local against hosted on the same task: run 1 local 3, hosted 1, tie 6 (10 tasks); run 2 local 3, hosted 2, tie 6
+(11 tasks). Most ties are the judge choosing the same position in both orders, so its position bias, not the changes,
+decides most pairs; the decided pairs are too few to rank the two models.
+
+A pool's lane trees are reused by its next run, so run `lane-metrics` on the pool's node as each run finishes and append
+its records (`>>`): the scorecard keeps the record whose patch it scored.
 
 ## Briefs: v1 and v2
 
