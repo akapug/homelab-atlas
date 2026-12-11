@@ -214,6 +214,23 @@ test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out
         got = r.closeness(pool, landed, agent_paths=r.patch_paths(["-p1", "--directory=rust"]))
         self.assertEqual((got["files_common"], got["line_jaccard"]), (1, 1.0))
 
+    def test_an_infrastructure_error_is_not_a_build_failure(self):
+        self.assertEqual(r.parse_cargo("error: No space left on device (os error 28)\n", ["t"])["t"]["status"], "error")
+        out = "error[E0432]: unresolved import `x`\nerror: could not compile `c` (test \"t\") due to 1 previous error\n"
+        self.assertEqual(r.parse_cargo(out, ["t"])["t"]["status"], "build-fail")
+
+    def test_a_new_failure_inside_an_already_red_target_is_new_red(self):
+        base = {"c::lib": {"status": "fail", "tests": {"a": "FAILED", "b": "ok", "c": "ok"}}}
+        foc = {"c::lib": {"status": "fail", "tests": {"a": "FAILED", "b": "ok", "c": "FAILED"}}}
+        self.assertEqual((r.green_tests(base) - r.green_tests(foc)) | (r.failed_tests(foc) - r.failed_tests(base)), {"c::lib::c"})
+
+    def test_a_git_patch_applied_under_a_directory_compares_in_repository_paths(self):
+        landed = "diff --git a/rust/crates/x/src/a.rs b/rust/crates/x/src/a.rs\n--- a/rust/crates/x/src/a.rs\n+++ b/rust/crates/x/src/a.rs\n@@ -1 +1 @@\n-old\n+new\n"
+        pool = "diff --git a/crates/x/src/a.rs b/crates/x/src/a.rs\n--- a/crates/x/src/a.rs\n+++ b/crates/x/src/a.rs\n@@ -1 +1 @@\n-old\n+new\n"
+        got = r.closeness(pool, landed, agent_paths=r.patch_paths(["-p1", "--directory=rust"]))
+        self.assertEqual((got["files_common"], got["line_jaccard"]), (1, 1.0))
+        self.assertEqual(r.closeness(landed, landed)["line_jaccard"], 1.0)
+
     def test_an_abstain_is_not_a_vote_for_a(self):
         self.assertEqual(re.search(r"VOTE (ABSTAIN|TIE|A|B)\b", "VOTE ABSTAIN").group(1), "ABSTAIN")
 

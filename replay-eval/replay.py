@@ -567,7 +567,7 @@ def cmd_metrics(a):
 # ---------- the check inside a fab job ----------
 
 CARGO_RUNNING = re.compile(r"^\s+Running (?:tests/(\w+)\.rs|unittests src/(lib|main)\.rs|(\S+)) ")
-CARGO_BUILD_FAIL = re.compile(r"^error(\[E\d+\])?: |^error: could not compile", re.M)
+CARGO_BUILD_FAIL = re.compile(r"^error\[E\d{4}\]: |^error: could not compile ", re.M)   # the compiler refused, nothing else
 CARGO_RESULT = re.compile(r"^test result: (ok|FAILED)\. (\d+) passed; (\d+) failed")
 CARGO_TEST = re.compile(r"^test (\S+) \.\.\. (ok|FAILED|ignored)")
 
@@ -810,6 +810,10 @@ def green_tests(res):
     return {"%s::%s" % (k, n) for k, r in res.items() for n, s in (r.get("tests") or {}).items() if s == "ok"}
 
 
+def failed_tests(res):
+    return {"%s::%s" % (k, n) for k, r in res.items() for n, s in (r.get("tests") or {}).items() if s == "FAILED"}
+
+
 def verify_one(t):
     phases = [{"name": "parent_hidden", "do": "run", "group": hidden_group(t)}]
     if focused_group(t):
@@ -924,7 +928,7 @@ def parse_diff(text, comments=("#", "//"), path=None):
     is_git = text.lstrip().startswith("diff --git ")
     for ln in text.splitlines():
         if ln.startswith("diff --git "):
-            cur = ln.split(" b/", 1)[1] if " b/" in ln else None
+            cur = path("b/" + ln.split(" b/", 1)[1]) if " b/" in ln else None
             if cur is not None:
                 files.setdefault(cur, collections.Counter())
         elif not is_git and ln.startswith("+++ "):
@@ -1011,7 +1015,7 @@ def score_one(t, candidate, arm, apply_args=(), session=None, extra=None):
     foc = ph.get("candidate_focused", {}).get("targets", {})
     # new red by test id (a new failure inside a target that already had one counts), and by target for a target that
     # passed at the parent and no longer finishes
-    row["new_red"] = sorted((green_tests(base) - green_tests(foc)) |
+    row["new_red"] = sorted((green_tests(base) - green_tests(foc)) | (failed_tests(foc) - failed_tests(base)) |
                             {k for k, r in foc.items() if r["status"] != "pass" and base.get(k, {}).get("status") == "pass"})
     row["focused_ran"] = len(foc)
     hidden_green = all(row["hidden"][k] == "pass" for k in expected)
@@ -1153,10 +1157,13 @@ def cmd_scorecard(a):
         if r.get("task") in by and r.get("verdict") not in (None, "harness"):
             last[(r["arm"], r["task"])] = r
     scored = {(r["arm"], r["task"], r["candidate_sha256"]) for r in last.values()}
-    votes = collections.defaultdict(collections.Counter)
+    lastvote = {}                       # one vote per scored candidate and judge family: the latest
     for v in read_rows(a.votes or sorted(glob.glob(os.path.join(RESULTS, "votes-*.jsonl")))):
         if (v.get("arm"), v.get("task"), v.get("candidate_sha256")) in scored:     # a vote on the scored candidate only
-            votes[v["arm"]][v["result"]] += 1
+            lastvote[(v["arm"], v["task"], v["candidate_sha256"], v.get("family"))] = v
+    votes = collections.defaultdict(collections.Counter)
+    for v in lastvote.values():
+        votes[v["arm"]][v["result"]] += 1
     card = {}
     for arm in sorted({k[0] for k in last}):
         rs = [r for (ar, _), r in last.items() if ar == arm]
@@ -1201,9 +1208,16 @@ def cmd_judge(a):
     (--family) that is neither the local arm's nor, where the task's hosted seat is known, the hosted seat's."""
     doc = load_json(a.tasks)
     by = {t["id"]: t for t in doc["tasks"]}
-    rows = [r for r in read_rows([os.path.join(RESULTS, a.arm + ".jsonl")]) if r.get("task") in by and r.get("candidate_path")]
+    last = {}                           # the row the scorecard counts: the last scored one per task
+    for r in read_rows([os.path.join(RESULTS, a.arm + ".jsonl")]):
+        if r.get("task") in by and r.get("candidate_path") and r.get("verdict") not in (None, "harness"):
+            last[r["task"]] = r
+    vp = os.path.join(RESULTS, "votes-%s.jsonl" % a.arm)
+    done = {(v.get("task"), v.get("candidate_sha256"), v.get("family")) for v in read_rows([vp] if os.path.exists(vp) else [])}
     out = []
-    for r in rows:
+    for r in last.values():
+        if (r["task"], r["candidate_sha256"], a.family) in done:
+            continue                    # one vote per candidate and judge family
         t = by[r["task"]]
         with open(os.path.join(RESULTS, r["candidate_path"])) as f:
             cand = f.read()
@@ -1218,7 +1232,7 @@ def cmd_judge(a):
         result = "UNKNOWN" if "ABSTAIN" in mapped else mapped[0] if mapped[0] == mapped[1] else "TIE"
         v = {"task": t["id"], "arm": a.arm, "family": a.family, "judge_cmd": a.judge_cmd, "orders": choices, "result": result,
              "candidate_sha256": r["candidate_sha256"], "at": int(time.time())}
-        append_row(v, os.path.join(RESULTS, "votes-%s.jsonl" % a.arm))
+        append_row(v, vp)
         out.append(v)
         print(json.dumps(v), flush=True)
 

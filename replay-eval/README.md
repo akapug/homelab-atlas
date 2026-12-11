@@ -8,7 +8,7 @@ comes to what landed.
 Public benchmarks measure someone else's tasks. A model that tops them can still fail at the changes your repository
 needs, and the reverse. Your trunk already holds hundreds of solved tasks with their own tests, so it is the eval set
 you want, and it stays private as long as you keep it on machines you control: the checks run locally or on your own
-build nodes, and the optional judge sees briefs and diffs only if you point it at a hosted model.
+build nodes, and the optional judge reads briefs and diffs, so point it at a model you trust with them.
 
 ## How it works
 
