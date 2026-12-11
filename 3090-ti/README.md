@@ -81,6 +81,20 @@ hour, effort low 50/72 at 132.6. High took fewer turns (12.2 a task against 12.6
 against 214), as the model card warns. 0 tool-call errors in 876 turns. Earlier thinking stays in the prompt
 (`preserve_thinking`, the template's default): Strata renders it, so a client need not send the flag.
 
+**Six agents at long context: HyperQwen (2026-12-11).** [HyperQwen](https://github.com/syv-ai/HyperQwen)'s vLLM image
+(`055c7de4`, image `sha256:e67f689b...`) with its checkpoint (syvai/Qwen4-35B-A3B-HyperQwen: NVFP4 experts, int8 dense layers, the
+MTP layer), `MODE=mtp KV=nvfp4 SEQS=6 LOOKUP=0 HQ_LM_SCREEN=0 MML=216064 KVM=2000000000` with `--enable-prefix-caching
+--kv-offloading-size 16 --kv-offloading-backend native`. The LM head's top-k screen is off, and its 0.5 GB goes to the KV cache
+(255,429 tokens on the card). vLLM's own CPU offload keeps 16 GiB of prefix blocks in host RAM behind it. Six real coding-agent
+sessions at 128K-133K tokens each (about 790K together), 512 tokens a turn, sent again turn after turn: **324.2 tok/s**
+aggregate on the cached turns against 190.9 for our Strata server (alesha-pro's fork, GSQ-RCO IQ3_S, 6 x 262,144 with the
+K/V streamed from host RAM; 178.7 before and 203.0 after, same window), 0 errors. At 10K-55K-token sessions it is 542.7 against
+about 250. LiveCodeBench, 20 of the hard 40 at effort high and 16,384 tokens out: 17 and 18 of 20 in two runs, against the
+Strata server's 18. It takes 54 GiB of host RAM while serving: the n-gram table is pinned, and so is the offload pool. Our 24 GB
+card drives a desktop, so the KV sizes upstream ships run out of memory at boot here; take about 0.5 GB off them. HyperQwen's
+own long-context tier (`HOST_KV=16 HOST_CHATS=12`, fp8) stalled on the same six sessions: five finished their first turn, and
+the sixth was never admitted.
+
 **A smaller quant.** ISTA-DASLab's GSQ-RCO IQ2_S (2.75 bits a weight, 11.88 GB on the card) on llama.cpp `59b716523f`,
 at effort xhigh with 65,536 tokens out against the UD-IQ4_XS control at the same request: **11/40** against 16/40 (paired
 3 / 8, p 0.23, not significant), with replies as long as the control's (17 against 16 cut; median ratio 0.93x on the 20
@@ -105,6 +119,7 @@ this is not a 40-problem score, and the gain is not significant.
 |---|---|---|
 | one hard coding problem | effort high, no thinking budget, `max_tokens` 262,144, the card's thinking sampler | 23/40 |
 | coding agents | effort high, `max_tokens` 32,768 a turn | 52/72 tasks, 157.7 passing an hour |
+| six coding agents at once, long sessions | HyperQwen, nvfp4 KV on the card + vLLM CPU offload 16 GiB, prefix caching, 6 x 216,064 | 324.2 tok/s at 6 x ~128K (1.70x Strata) |
 | judging two programs | effort low: the same picks as high (80 of 81 decisive matches each) at 0.46x the tokens | 80/81 |
 | drafter | Strata: the MTP head, 4 drafts; llama.cpp: DFlash2, 4 drafts | 284.8 / 164.5 tok/s code |
 | quant on this card | UD-IQ4_XS on Strata; GSQ-RCO IQ2_S where room matters more than 5 problems in 40 | 23/40; 11/40 at 65K |
