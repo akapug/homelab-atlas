@@ -1,6 +1,7 @@
 # Replay eval: your own history as your private eval set
 
-**Goal:** score a local model on the work you actually do, by replaying the changes your repository already landed:
+**Goal:** turn your own agent history into a private eval set. Score a local model on the work you actually do, by
+replaying the changes your repository already landed:
 each landed change that added tests becomes a task (its parent commit, its brief, its tests hidden as the judge), and a
 candidate from any agent is judged by those tests, by the neighbouring tests it must not break, and by how close it
 comes to what landed.
@@ -28,9 +29,13 @@ build nodes, and the optional judge reads briefs and diffs, so point it at a mod
 4. **Score.** A candidate patch is applied to the parent with the hidden tests laid over it. One JSON row per run:
    fail-to-pass tests fixed, pass-to-pass tests broken, new reds among the crate's tests most tied to the changed
    files, changed-line Jaccard and recall against the landed diff, and turns, tokens, wall time and tool loops read
-   from the agent's session file (pi's JSON session or a Claude Code transcript).
-5. **Judge.** Optional: a blind pairwise judge from a third model family reads the landed change and the candidate in
-   both orders; a vote that flips with the order counts as a tie.
+   from the agent's session file (pi's JSON session or `--mode json` stream, or a Claude Code transcript). For agents run
+   on another machine, `lane-metrics` runs there and keys each run's numbers by the sha256 of the patch it left, and the
+   scorecard joins them onto the score row of that patch.
+5. **Judge.** Optional: a blind pairwise judge from a third model family reads two changes for the same task in both
+   orders: the landed change against a candidate, or (`--against ARM`) a hosted model's candidate against a local one.
+   A vote that flips with the order counts as a tie. `ask` is a judge command for any OpenAI-compatible endpoint
+   (streamed, key read from a file, never from the command line).
 
 ```
 export REPLAY_DIR=~/replay-data REPLAY_REPO_MYREPO=~/src/myrepo REPLAY_RUNNER=local
@@ -40,6 +45,8 @@ python3 replay.py enrich --mined "$REPLAY_DIR/mined.json"
 python3 replay.py verify --fast-shape --limit 30
 python3 replay.py fast-set --n 12
 python3 replay.py score --task <id> --candidate change.patch --arm my-model --session session.jsonl
+python3 replay.py judge --arm my-model --against hosted-model --family other-family \
+    --judge-cmd "python3 replay.py ask --base-url URL --model M --key-file ~/.config/judge.key"
 python3 replay.py scorecard
 ```
 
@@ -71,9 +78,35 @@ comes on top.
 
 Not measured yet: local model runs on the set. The first ones come from a pi agent on an RTX 3090 Ti.
 
+## Briefs: v1 and v2
+
+A replay is only as fair as its brief. Brief v1 is what the task row or the commits said. On our 12-task FAST set a
+hosted model scored no better than the local one under v1 and failed every task the local model failed, so v1 measured
+the briefs more than the models: a merge commit's brief reads as already done, a row can describe other work than what
+landed, and nothing says what the starting tree lacks.
+
+Brief v2 (setting `REPLAY_BRIEF=v2` or `--brief v2`; v1 stays the default, so earlier runs stay comparable) is built from
+three parts:
+
+1. **The real ask:** what the landing author was asked, from the row, dispatch or chat message they worked from, kept in
+   an asks file (`{task id: {"ask", "source", "crate"}}`). A task whose landed change matches no findable ask is marked
+   `{"mislabeled": true, "why": ...}` and kept out of the v2 set.
+2. **What the parent lacks:** `observe` runs the hidden tests at the parent once and records, for each fail-to-pass test,
+   its name and failure message: the panic or assertion text, or the compiler's error lines when it does not build there.
+   Never its code: the test's own prints, source excerpts and panic locations are dropped.
+3. **Where to work:** the crate or directory.
+
+```
+python3 replay.py observe --eligible
+python3 replay.py brief-v2 --asks "$REPLAY_DIR/asks-v2.json"
+python3 replay.py fast-set --brief v2      # fast_v2: v1's FAST tasks that have an ask, each dropped one replaced by the same rule
+python3 replay.py routes --fast --brief v2 --out pieces-v2.json
+```
+
 ## Limits
 
-- A task's brief is what the row or the commits said, not always what the original agent was told.
+- A v1 brief is what the row or the commits said, not always what the original agent was told; a v2 brief is a curated
+  reading of what it was told, so it is only as good as the search for the ask.
 - A hosted agent's numbers come from its session between its first commit (minus 30 min) and the land; a long-lived
   session doing other work in that window inflates them.
 - Closeness rewards the landed shape; a different correct fix scores low there and is still judged by the tests.

@@ -11,12 +11,17 @@ commit trailers give the hosted side's numbers on the same tasks.
   replay.py mine-git --repo DIR --ref REF --project NAME [--runner cargo|unittest] [--since DATE]  > mined.json
   replay.py enrich --mined mined.json [--mined ...] [--out tasks.json]   briefs (fab task list), transcripts (cv ls)
   replay.py verify [--ids ID ...|--fast-shape] [--par N]                 red at the parent, green on the landed change
-  replay.py fast-set [--n 12]                                            tag the small fast tuning set
+  replay.py fast-set [--n 12] [--brief v1|v2]                            tag the small fast tuning set (v2: fast_v2)
+  replay.py observe [--ids ID ...|--fast|--eligible] [--par N]           the hidden tests' failures at the parent (name, message)
+  replay.py brief-v2 --asks ASKS.json                                    brief v2: the real ask + what the parent lacks + where
   replay.py score --task ID --candidate PATCH|landed [--arm A] [--session FILE] [--apply-args ...]
   replay.py scorecard / judge / real-rates / calibrate                   per-arm table, blind pairwise judge, eval of the eval
-  replay.py routes [--fast] --out pieces.json                            pool-driver pieces (kind port, base = parent)
+  replay.py judge --arm A --family F --judge-cmd CMD [--against landed|HOSTED_ARM]   both orders, a third family judging
+  replay.py ask --base-url URL --model M [--key-file F|--key-env-file F --key-env NAME] &lt; text   a judge command
+  replay.py routes [--fast] [--brief v1|v2] --out pieces.json           pool-driver pieces (kind port, base = parent)
   replay.py screen [port_screen flags] < tar                             port_screen.py's protocol, judged by score
   replay.py metrics FILE...                                              turns, tokens, wall, tool loops of a pi or Claude session
+  replay.py lane-metrics LANES_DIR... &gt; RESULTS/lanes-X.jsonl             (on the pool's node) each lane's numbers by its patch
   replay.py job --spec FILE                                              (inside a check) the phases of one check
   replay.py export-public DIR                                            the public copy of this tool (private lines dropped)
 
@@ -25,6 +30,13 @@ Checks run as fab jobs where fab is installed (REPLAY_RUNNER=fab), else in a thr
 
 A task is FAST (the tuning set) when its change and hidden tests sit in one crate, its production diff is at most
 FAST_LINES lines, its hidden tests need no extra client, and verify measured its green check under FAST_CHECK_S.
+
+Two brief versions (setting REPLAY_BRIEF or --brief; v1 is the default, so earlier runs stay comparable):
+  v1  the row the commit names, else the commits' subjects (enrich builds it).
+  v2  what the landing author was actually asked (a curated ask per task, from the row, dispatch or chat ask the seat
+      worked from), plus the hidden tests' names and failure messages observed at the parent (never their code or the
+      fix), plus the crate to work in. A task whose landed change matches no findable ask is marked mislabeled in the
+      asks file and kept out of the v2 FAST set (fast_v2).
 """
 import argparse
 import collections
@@ -33,10 +45,13 @@ import glob
 import hashlib
 import importlib.util
 import io
+import itertools
 import json
 import os
+import pathlib
 import re
 import shlex
+import signal
 import shutil
 import statistics
 import subprocess
@@ -44,6 +59,8 @@ import sys
 import tarfile
 import tempfile
 import time
+import urllib.error
+import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # The task set and run rows are data mined from private history (row notes, briefs, transcripts' numbers): they live
@@ -65,6 +82,9 @@ FAST_LINES = 200            # production diff, added + removed lines
 FAST_CHECK_S = 120          # the green check (build + hidden tests) on a fab node
 MAX_PROD_LINES = 600        # past this a landed lane is not a replay task
 FOCUSED_MAX = 6             # crate test targets besides the lib that the no-new-red check runs
+BRIEFS = ("v1", "v2")
+BRIEF = os.environ.get("REPLAY_BRIEF", "v1")   # which brief a pool run is given; v1 keeps earlier runs comparable
+MESSAGE_MAX = 600           # characters of one observed failure message a v2 brief quotes
 GEN3_CLIENT_ENV = re.compile(r"FLEETC_BIN|FABC_BIN|FLEETC_KEPT_BIN|GEN3_CLIENT")
 ROW = re.compile(r"\b(task/\d+|hl/\d+)\b")
 IGNORED_GEN5 = re.compile(r"^(ledger/|docs/|changes/|journal/)|\.md$|^(PROVENANCE\.json|DECISIONS\.md|PLAN\.md)$")
@@ -476,14 +496,16 @@ def session_events(path):
                 continue
             if not isinstance(e, dict):
                 continue
-            t = _ts(e.get("timestamp"))
+            m = e.get("message") if isinstance(e.get("message"), dict) else None
+            # pi's --mode json stream dates a message inside it (epoch ms), its saved session on the line
+            t = _ts(e.get("timestamp") if e.get("timestamp") is not None else (m or {}).get("timestamp"))
             if e.get("type") == "session" and "version" in e:
                 kind = "pi"
-            if e.get("type") == "compaction" or (e.get("type") == "system" and e.get("subtype") == "compact_boundary"):
+            if e.get("type") in ("compaction", "compaction_end") or (e.get("type") == "system" and e.get("subtype") == "compact_boundary"):
                 evs.append((t, "compaction", None))
-            m = e.get("message") if isinstance(e.get("message"), dict) else None
-            # pi: type message; Claude Code: type assistant/user (progress lines embed sub-agents' messages: not ours)
-            if not m or e.get("type") not in ("message", "assistant", "user") or e.get("isSidechain"):
+            # pi: type message (saved session) or message_end (--mode json stream; its turn_end and agent_end repeat the
+            # message, so they are not read); Claude Code: type assistant/user (progress lines embed sub-agents' messages)
+            if not m or e.get("type") not in ("message", "message_end", "assistant", "user") or e.get("isSidechain"):
                 continue
             role = m.get("role")
             content = m.get("content") if isinstance(m.get("content"), list) else []
@@ -557,6 +579,65 @@ def session_metrics(path, start=None, end=None):
     return summarize(*session_events(path), start=start, end=end)
 
 
+LANE_DIR = re.compile(r"^w-(?P<backend>[A-Za-z0-9]+)-(?P<idx>\d+)-(?P<slug>.+)$")
+LANE_SESSION = re.compile(r"^\.pi(?P<round>\d+)(?:f\d+)?\.stdout$")
+
+
+def lane_metrics(d):
+    """A pool lane's process numbers, one record per round that left a patch: the agent's sessions of that round (pi's
+    --mode json stdout of the draft and of its fix turns, .pi<round>[f<n>].stdout) summed, keyed by the lane's slug and
+    index and by the sha256 of the patch it wrote (round 1 port.patch, round N portN.patch), which is the candidate a
+    screen row scores. The lane's tree is on the node that ran it, so this runs there."""
+    m = LANE_DIR.match(os.path.basename(os.path.normpath(d)))
+    if not m:
+        return []
+    by_round = collections.defaultdict(list)
+    for f in sorted(os.listdir(d)):
+        s = LANE_SESSION.match(f)
+        if s:
+            by_round[int(s.group("round"))].append(os.path.join(d, f))
+    out = []
+    for rnd, files in sorted(by_round.items()):
+        patch = os.path.join(d, "port.patch" if rnd == 1 else "port%d.patch" % rnd)
+        if not os.path.exists(patch):
+            continue
+        kind, evs = "unknown", []
+        for i, f in enumerate(files):
+            k, e = session_events(f)
+            kind = k if kind == "unknown" else kind
+            # message and call ids are per session (pi's stream numbers neither): key them by the file too
+            evs += [(t, w, ((i, x[0]), x[1], [(None if c is None else (i, c), n, g) for c, n, g in x[2]], x[3]) if w == "assistant" else x)
+                    for t, w, x in e]
+        with open(patch, "rb") as fh:
+            sha = hashlib.sha256(fh.read()).hexdigest()
+        out.append({"lane": os.path.basename(os.path.normpath(d)), "backend": m.group("backend"), "idx": int(m.group("idx")),
+                    "slug": m.group("slug"), "round": rnd, "patch_sha256": sha, "sessions": [os.path.basename(f) for f in files],
+                    "process": summarize(kind, evs)})
+    return out
+
+
+def cmd_lane_metrics(a):
+    for p in a.dirs:
+        lanes = [p] if LANE_DIR.match(os.path.basename(os.path.normpath(p))) else sorted(glob.glob(os.path.join(p, "w-*")))
+        for d in lanes:
+            m = LANE_DIR.match(os.path.basename(os.path.normpath(d)))
+            if not m or not m.group("slug").startswith(a.slug_prefix):
+                continue
+            for rec in lane_metrics(d):
+                print(json.dumps(rec, sort_keys=True), flush=True)
+
+
+def lane_process(paths):
+    """(slug, idx, patch sha256) -> process, from lane-metrics records (files named lanes-*.jsonl under RESULTS)."""
+    return {(x["slug"], x["idx"], x["patch_sha256"]): x["process"] for x in read_rows(paths)}
+
+
+def row_lane_key(r):
+    """A screen row's lane: its cand is <slug>-<lane index>, its candidate the lane's patch."""
+    slug, _, idx = (r.get("cand") or "").rpartition("-")
+    return (slug, int(idx), r.get("candidate_sha256")) if idx.isdigit() else None
+
+
 def cmd_metrics(a):
     for p in a.files:
         files = sorted(glob.glob(os.path.join(p, "**", "*.jsonl"), recursive=True)) if os.path.isdir(p) else [p]
@@ -571,6 +652,41 @@ CARGO_BUILD_FAIL = re.compile(r"^error\[E\d{4}\]: |^error: could not compile ", 
 CARGO_KILLED = re.compile(r"\(signal: \d+|SIGKILL|SIGSEGV|out of memory|No space left", re.I)    # ...unless it was killed
 CARGO_RESULT = re.compile(r"^test result: (ok|FAILED)\. (\d+) passed; (\d+) failed")
 CARGO_TEST = re.compile(r"^test (\S+) \.\.\. (ok|FAILED|ignored)")
+
+
+CARGO_FAIL_BLOCK = re.compile(r"^---- (\S+) stdout ----\n(.*?)(?=^---- \S+ stdout ----$|^failures:$|\Z)", re.M | re.S)
+CARGO_PANIC = re.compile(r"^thread '[^']*'(?: \(\d+\))? panicked at (?:'(.*)', \S+|\S+:)$", re.M)   # 1.9x: "(tid)"
+COMPILER_ERROR = re.compile(r"^error(\[E\d{4}\])?: (.+)$", re.M)
+
+
+def cargo_failure_messages(out):
+    """{test: what its failure said}: the panic message libtest printed under "---- test stdout ----" (the lines after
+    "panicked at", up to the backtrace note). The test's own prints and the panic's source location stay out: a v2
+    brief quotes what failed, never the test's code."""
+    msgs = {}
+    for name, block in CARGO_FAIL_BLOCK.findall(out):
+        m = CARGO_PANIC.search(block)
+        if not m:
+            continue
+        if m.group(1) is not None:              # the pre-1.73 one-line form: panicked at 'msg', path
+            text = m.group(1)
+        else:
+            rest = block[m.end():].lstrip("\n").split("\n")
+            text = "\n".join(itertools.takewhile(lambda l: not l.startswith("note: ") and not l.startswith("thread '"), rest))
+        msgs[name] = text.strip()[:MESSAGE_MAX]
+    return msgs
+
+
+def compiler_errors(out):
+    """The compiler's error lines (`error[E0425]: cannot find function ...`), without the source excerpts under them
+    (those quote the hidden tests' code) and without cargo's closing summary lines."""
+    seen = []
+    for code, text in COMPILER_ERROR.findall(out):
+        line = ("error%s: %s" % (code, text)).strip()
+        if re.match(r"error: (could not compile|aborting due to)", line) or line in seen:
+            continue
+        seen.append(line[:MESSAGE_MAX])
+    return seen[:8]
 
 
 def parse_cargo(out, wanted, rc=None):
@@ -600,17 +716,22 @@ def parse_cargo(out, wanted, rc=None):
             res[cur].update(status="pass" if m.group(1) == "ok" else "fail", passed=int(m.group(2)))
             cur = None
     timed_out = "REPLAY: timed out" in out
+    msgs = cargo_failure_messages(out)
     for w in wanted:
         r = res.setdefault(w, {"status": "error", "failed": [], "passed": 0, "tests": {}})
+        if r["failed"] and msgs:
+            r["messages"] = {n: msgs[n] for n in r["failed"] if n in msgs}
         if timed_out and r["status"] != "fail":
             r["status"] = "timeout"
         elif r["status"] == "error" and CARGO_BUILD_FAIL.search(out) and not CARGO_KILLED.search(out):
             r["status"] = "build-fail"
+            r["build_errors"] = compiler_errors(out)
         elif r["status"] == "pass" and rc not in (None, 0):
             r["status"] = "error"           # libtest said ok but cargo did not: never a pass
     return {w: res[w] for w in wanted}
 
 
+UNITTEST_FAIL_BLOCK = re.compile(r"^={20,}\n(FAIL|ERROR): (\S+ \([^)]*\))\n-{20,}\n(.*?)(?=^={20,}$|^-{20,}\nRan |\Z)", re.M | re.S)
 UNITTEST_TEST = re.compile(r"^(\w+) \(([\w.]+)\)(?:\n.*?)?\s\.\.\.\s(ok|FAIL|ERROR|skipped.*|expected failure|unexpected success)$", re.M)
 
 
@@ -627,6 +748,13 @@ def parse_unittest(out):
             tests[key(m.group(1), m.group(2))] = "FAILED"
     ran = re.findall(r"^Ran (\d+) tests?", out, re.M)
     ok = re.search(r"^OK", out, re.M) is not None
+    messages = {}
+    for kind, f, body in UNITTEST_FAIL_BLOCK.findall(out):
+        # the exception lines only: the traceback's File lines and the code under them are the test's own text
+        lines = [l for l in body.splitlines() if l.strip() and not l.startswith((" ", "Traceback"))]
+        m = re.match(r"(\w+) \(([\w.]+)\)", f)
+        if lines and m:
+            messages[key(m.group(1), m.group(2))] = "\n".join(lines)[:MESSAGE_MAX]
     if "REPLAY: timed out" in out:
         status = "timeout"
     elif re.search(r"unittest\.loader\._FailedTest|^ImportError|^ModuleNotFoundError", out, re.M) and \
@@ -634,7 +762,10 @@ def parse_unittest(out):
         status = "build-fail"           # the test module does not import at this tree: red, like a compile error
     else:
         status = "pass" if ok and ran and int(ran[-1]) else "fail" if ran else "error"
-    return {"status": status, "failed": fails, "passed": sum(1 for s in tests.values() if s == "ok"), "tests": tests}
+    res = {"status": status, "failed": fails, "passed": sum(1 for s in tests.values() if s == "ok"), "tests": tests}
+    if messages:
+        res["messages"] = messages
+    return res
 
 
 def run_targets(spec, group, root):
@@ -742,15 +873,17 @@ def fab_check(t, phases, patch_files, key, cores=4):
         h = hashlib.sha256(json.dumps([spec, sorted(patch_files.items())], sort_keys=True).encode())
         h.update(open(os.path.abspath(__file__), "rb").read())
         key = "%s-%s" % (key, h.hexdigest()[:12])      # a key names one payload: any changed input is a new job
-        cmd = ["fab", "test", "--repo", repo_of(t["project"]), "--ref", t["parent"], "--patch", hp, "--input", inp,
-               "--cores", str(cores), "--key", key]
+        cmd = [fab_bin() or "fab", "test", "--repo", repo_of(t["project"]), "--ref", t["parent"], "--patch", hp, "--input", inp,
+               "--cores", str(cores), "--key", key, "--wall-min", str(max(1, -(-FAB_CHECK_TIMEOUT_S // 60))), "--cancel-on-exit"]
         cmd += ["--compiler-use", "rust"] if t["runner"] == "cargo" else ["--isolated-home"]
         cmd += ["--", "sh", "-c", inner]
         t0, text = time.time(), ""
         for attempt in range(2):
-            p = subprocess.run(cmd, capture_output=True, text=True, errors="replace", timeout=4 * 3600)
-            text += p.stdout + p.stderr
+            out, late = fab_bounded(cmd, FAB_CHECK_TIMEOUT_S)
+            text += out
             m = re.findall(r"^REPLAY-RESULT (.*)$", text, re.M)
+            if late or FAB_WALL.search(text):
+                break                   # a job past its wall says something about the code; never run it again
             # Two faults that say nothing about the code get one more try, and the log keeps both attempts: fabd
             # refusing an upload whose blob a parallel job finished first ("invalid offset N ... (size N)"), and a
             # job the node cancelled under it.
@@ -764,9 +897,45 @@ def fab_check(t, phases, patch_files, key, cores=4):
         shutil.rmtree(work, ignore_errors=True)
 
 
+# subprocess.run(timeout=) SIGKILLs the fab client, and a killed client keeps its job (client.keep_on_loss, a 24 h wall),
+# so a check is bounded on both sides: fabd's wall (--wall-min) and a client that cancels its job on TERM (--cancel-on-exit).
+FAB_CHECK_TIMEOUT_S = 4 * 3600
+CANCEL_SETTLE_S = 150           # a TERMed client follows its cancelled job up to 60 s (fabclient.CancelSettle), twice for a missed wake
+FAB_TIMEOUT = "REPLAY: fab job timed out"
+FAB_WALL = re.compile(r"^\[fab\] attempt \S+ exceeded timeout|^%s" % FAB_TIMEOUT, re.M)
+FAB_RUNNING = re.compile(r"^fab: job job_\w+: RUNNING ", re.M)
+
+
+def fab_bounded(cmd, timeout_s):
+    """(output, timed_out) of a fab client CMD in its own process group. Past TIMEOUT_S it gets TERM, so a --cancel-on-exit
+    client cancels its job and prints its end; KILL only if it has not ended CANCEL_SETTLE_S later."""
+    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", start_new_session=True,
+                         env={**os.environ, "FAB_CANCEL_ON_EXIT": "1"})
+    try:
+        return p.communicate(timeout=timeout_s)[0], False
+    except subprocess.TimeoutExpired:
+        os.killpg(p.pid, signal.SIGTERM)
+        try:
+            out = p.communicate(timeout=CANCEL_SETTLE_S)[0]
+        except subprocess.TimeoutExpired:
+            os.killpg(p.pid, signal.SIGKILL)
+            out = p.communicate()[0]
+        return (out or "") + "\n%s after %d s; the client was sent TERM to cancel its job\n" % (FAB_TIMEOUT, timeout_s), True
+
+
+def fab_bin():
+    """fab on PATH, else ~/.local/bin/fab: a pool driver runs `replay.py screen` over a non-interactive ssh, whose PATH lacks
+    ~/.local/bin (port_screen.py's same fix), and the runner must not fall back to building on the screen's host."""
+    found = shutil.which("fab")
+    if found:
+        return found
+    loc = os.path.join(os.path.expanduser("~"), ".local", "bin", "fab")
+    return loc if os.access(loc, os.X_OK) else None
+
+
 # Where a check runs: "fab" (a fab test job at the parent, the hidden tests laid over it by --patch) or "local" (a
 # throwaway git worktree here; for a machine without fab). REPLAY_RUNNER sets it.
-RUNNER = os.environ.get("REPLAY_RUNNER", "fab" if shutil.which("fab") else "local")
+RUNNER = os.environ.get("REPLAY_RUNNER", "fab" if fab_bin() else "local")
 
 
 def local_check(t, work, inp, hidden_patch):
@@ -850,12 +1019,17 @@ def verify_one(t):
     return v
 
 
-def select(doc, ids=None, fast=False, fast_shape=False):
+def fast_key(brief):
+    """The task field naming brief BRIEF's FAST set: v1's is "fast" (unchanged), v2's "fast_v2"."""
+    return "fast" if brief == "v1" else "fast_" + brief
+
+
+def select(doc, ids=None, fast=False, fast_shape=False, brief="v1"):
     ts = doc["tasks"]
     if ids:
         ts = [t for t in ts if t["id"] in ids]
     if fast:
-        ts = [t for t in ts if t.get("fast")]
+        ts = [t for t in ts if t.get(fast_key(brief))]
     if fast_shape:
         ts = [t for t in ts if t.get("fast_shape")]
     return ts
@@ -866,8 +1040,21 @@ def cmd_fast_set(a):
     FAST_CHECK_S), row-briefed first, at most two per crate and one per hidden test unit (successive lands of one row
     reuse its test file), spread over production-diff sizes. Deterministic for a given tasks file."""
     doc = load_json(a.tasks)
-    el = [t for t in doc["tasks"] if t.get("fast_eligible")]
-    el.sort(key=lambda t: (t["prompt_source"] != "row", t["prod_lines"] < 8, -t["prod_lines"], t["id"]))
+    picked = pick_fast(doc["tasks"], a.n, a.brief)
+    key = fast_key(a.brief)
+    for t in doc["tasks"]:
+        t[key] = t["id"] in picked
+    write_tasks(a.tasks, doc)
+    print(json.dumps({key: picked, "eligible": sum(1 for t in doc["tasks"] if t.get("fast_eligible"))}))
+
+
+def pick_fast(tasks, n, brief="v1"):
+    """v1: the rule above. v2: only tasks with a v2 brief (an ask found, not mislabeled); v1's FAST tasks that have one
+    stay first, so the two sets share every task they can and each dropped task is replaced from the verified pool by
+    the same rule."""
+    el = [t for t in tasks if t.get("fast_eligible") and (brief == "v1" or t.get("brief_v2"))]
+    el.sort(key=lambda t: (brief != "v1" and not t.get("fast"), t["prompt_source"] != "row", t["prod_lines"] < 8,
+                           -t["prod_lines"], t["id"]))
     picked, crates, units = [], collections.Counter(), set()
     for t in el:
         us = {u for x in t["targets"] for u in (x.get("units") or [x["path"]])}
@@ -876,12 +1063,9 @@ def cmd_fast_set(a):
         picked.append(t["id"])
         crates[t["crates"][0]] += 1
         units |= us
-        if len(picked) >= a.n:
+        if len(picked) >= n:
             break
-    for t in doc["tasks"]:
-        t["fast"] = t["id"] in picked
-    write_tasks(a.tasks, doc)
-    print(json.dumps({"fast": picked, "eligible": len(el)}))
+    return picked
 
 
 def cmd_verify(a):
@@ -905,6 +1089,103 @@ def cmd_verify(a):
             write_tasks(a.tasks, doc)
             print(json.dumps({"task": tid, "ok": v.get("ok"), "fast_eligible": t["fast_eligible"], "red_s": v.get("red_s"), "green_s": v.get("green_s"),
                               "F2P": len(v.get("F2P") or []), "job": v.get("job"), "why": v.get("why", "")[:200]}), flush=True)
+
+
+# ---------- brief v2: the real ask, what the parent lacks, where to work ----------
+
+def observe_one(t):
+    """One parent-only check: the hidden tests at the parent, with what each failure said."""
+    phases = [{"name": "parent_hidden", "do": "run", "group": hidden_group(t)}]
+    key = "replay-observe-%s-%s" % (t["id"], hashlib.sha256(json.dumps(phases, sort_keys=True).encode()).hexdigest()[:10])
+    res, job, wall, text = fab_check(t, phases, {}, key)
+    o = {"job": job, "wall_s": wall, "at": int(time.time())}
+    if not res:
+        return dict(o, ok=False, why="no REPLAY-RESULT (harness): " + text.strip()[-600:])
+    return dict(o, ok=True, failures=parent_failures(t, res["phases"].get("parent_hidden", {}).get("targets", {})))
+
+
+def parent_failures(t, red):
+    """[{test, target, message}] for the task's fail-to-pass tests, as the parent run reported them: a FAILED test's
+    message, or the compiler's errors when its target did not build there."""
+    f2p = set((t.get("verify") or {}).get("F2P") or [])
+    out = []
+    for k, r in sorted(red.items()):
+        mine = sorted(x[len(k) + 2:] for x in f2p if x.startswith(k + "::"))
+        if r.get("status") == "build-fail":
+            why = "\n".join(["does not build at the parent:"] + (r.get("build_errors") or []))
+            out += [{"test": n, "target": k, "message": why} for n in mine]
+            continue
+        msgs = r.get("messages") or {}      # keyed as the tests are: cargo "module::test", unittest "module.Class.test"
+        out += [{"test": n, "target": k, "message": msgs.get(n, "")} for n in mine if (r.get("tests") or {}).get(n) == "FAILED"]
+    return out
+
+
+def cmd_observe(a):
+    doc = load_json(a.tasks)
+    todo = select(doc, a.ids, fast=a.fast, brief=a.brief)
+    if a.eligible:
+        todo = [t for t in todo if t.get("fast_eligible")]
+    if not a.again:
+        todo = [t for t in todo if not (t.get("observed") or {}).get("ok")]
+    by = {t["id"]: t for t in doc["tasks"]}
+    def one(t):
+        try:
+            return t["id"], observe_one(t)
+        except Exception as e:
+            return t["id"], {"ok": False, "why": "harness: %r" % (e,)}
+    with concurrent.futures.ThreadPoolExecutor(a.par) as ex:
+        for tid, o in ex.map(one, todo):
+            by[tid]["observed"] = o
+            write_tasks(a.tasks, doc)
+            print(json.dumps({"task": tid, "ok": o.get("ok"), "job": o.get("job"), "failures": len(o.get("failures") or []),
+                              "why": o.get("why", "")[:200]}), flush=True)
+
+
+def compose_v2(t, ask):
+    """Brief v2 from ASK ({ask, source, crate?}) and the parent observation: what the author was asked, then the tests
+    that fail at the parent by name and message, then where to work. None when the ask is mislabeled or missing."""
+    if not ask or ask.get("mislabeled") or not (ask.get("ask") or "").strip():
+        return None
+    obs = t.get("observed") or {}
+    if not obs.get("ok"):
+        raise ValueError("%s: no parent observation; run observe first" % t["id"])
+    lines = [ask["ask"].strip(), "",
+             "What the starting tree (commit %s) lacks: these tests, which your change must make pass, fail there now. "
+             "They are hidden: they are not in this folder." % t["parent"][:12]]
+    for f in obs.get("failures") or []:
+        msg = (f.get("message") or "(no message)").strip().replace("\n", "\n    ")
+        lines.append("- %s\n    %s" % (f["test"], msg))
+    crates = ask.get("crate") or ", ".join(t.get("crates") or [])
+    where = "rust/crates/%s/src" % crates if t["runner"] == "cargo" and "," not in crates else crates
+    lines += ["", "Work in: %s." % where]
+    return "\n".join(lines)
+
+
+def cmd_brief_v2(a):
+    asks = load_json(a.asks)
+    doc = load_json(a.tasks)
+    made, skipped = [], {}
+    for t in doc["tasks"]:
+        ask = asks.get(t["id"])
+        if ask is None:
+            continue
+        t["ask_v2"] = ask
+        b = compose_v2(t, ask)
+        t["brief_v2"] = b
+        t["prompt_v2"] = None if b is None else b + "\n\n---\n" + SANDBOX_RULES[t["runner"]].format(base=t["parent"][:12], project=t["project"])
+        (made.append(t["id"]) if b else skipped.__setitem__(t["id"], ask.get("why") or "no ask"))
+    write_tasks(a.tasks, doc)
+    print(json.dumps({"v2": made, "mislabeled_or_no_ask": skipped}))
+
+
+def task_prompt(t, brief):
+    """The prompt a pool lane is given under brief BRIEF."""
+    if brief == "v1":
+        return t["prompt"]
+    p = t.get("prompt_" + brief)
+    if not p:
+        raise ValueError("%s has no %s brief (brief-v2 --asks first)" % (t["id"], brief))
+    return p
 
 
 # ---------- score ----------
@@ -993,6 +1274,10 @@ def score_one(t, candidate, arm, apply_args=(), session=None, extra=None):
            "check_wall_s": wall, "at": int(time.time()), "fast": t.get("fast", False)}
     if extra:
         row.update(extra)
+    if not res and FAB_WALL.search(text) and FAB_RUNNING.search(text):
+        # the job ran and never ended: a hung candidate is a red, judged once (an unjudged one is screened again, and hangs again)
+        row.update(verdict="timeout", resolved=False, why="TIMEOUT: the check job ran past its wall and was cancelled: " + text.strip()[-500:])
+        return row
     if not res:
         row.update(verdict="harness", why="no REPLAY-RESULT: " + text.strip()[-500:])
         return row
@@ -1069,19 +1354,21 @@ def cmd_routes(a):
     replay brief rides as "prompt" (run_q4 uses p.get("prompt") over port_prompt1 for a replay piece) and the judge
     is replay.py screen, named in the pool config's port_screen.script."""
     doc = load_json(a.tasks)
-    ts = [t for t in select(doc, fast=a.fast) if t["runner"] == "cargo" and (t.get("verify") or {}).get("ok")]
+    ts = [t for t in select(doc, fast=a.fast, brief=a.brief) if t["runner"] == "cargo" and (t.get("verify") or {}).get("ok")]
     pieces = []
     for t in ts:
         pieces.append({"kind": "port", "class": "replay", "slug": "replay-" + t["id"], "verb": "replay " + t["id"],
                        "scenario": None, "scenarios": [], "base": t["parent"], "targets": [], "base_fails": [], "steps": [],
                        "flags": [], "rows": t["rows"], "handler": "", "help": "", "test": "hidden: " + ", ".join(entry_key(x) if isinstance(x, dict) and "crate" in x else "%s/%s" % (x["dir"], x["target"])
                                                      for x in hidden_group(t)),
-                       "lane_cap_s": a.lane_cap_s, "priority": 0, "prompt": t["prompt"], "replay": {
-                           "task": t["id"], "tasks_file": os.path.abspath(a.tasks), "fast": t.get("fast", False),
+                       "lane_cap_s": a.lane_cap_s, "priority": 0, "prompt": task_prompt(t, a.brief), "replay": {
+                           "task": t["id"], "tasks_file": os.path.abspath(a.tasks), "fast": t.get(fast_key(a.brief), False),
+                           **({} if a.brief == "v1" else {"brief": a.brief}),
                            "hidden": hidden_group(t), "focused": focused_group(t), "landed": t["landed"],
                            "prod_lines": t["prod_lines"], "green_s": t["verify"].get("green_s")},
                        "source": "replay of %s (%s)" % (t["landed"][:10], t["subject"][:80])})
-    doc_out = {"source": "replay tasks %s (%d, fast=%s)" % (os.path.abspath(a.tasks), len(pieces), a.fast),
+    doc_out = {"source": "replay tasks %s (%d, fast=%s%s)" % (os.path.abspath(a.tasks), len(pieces), a.fast,
+                                                              "" if a.brief == "v1" else ", brief=" + a.brief),
                "pieces": pieces, "gen3": None}
     write_tasks(a.out, doc_out)
     print(json.dumps({"pieces": len(pieces), "out": a.out}))
@@ -1104,7 +1391,8 @@ def cmd_screen(a, extra):
             return c, None, "no replay task %s in %s" % (tid, a.tasks), None
         with open(os.path.join(inbox, c["patch"])) as f:
             patch = f.read()
-        row = score_one(t, patch, a.arm, ("-p1", "--directory=rust"), extra={"cand": c["cand"]})
+        extra = {"cand": c["cand"]} if a.brief == "v1" else {"cand": c["cand"], "brief": a.brief, "fast_v2": t.get(fast_key(a.brief), False)}
+        row = score_one(t, patch, a.arm, ("-p1", "--directory=rust"), extra=extra)
         append_row(row)
         if row["verdict"] == "harness":
             return c, None, row["why"], row
@@ -1152,37 +1440,46 @@ def cmd_scorecard(a):
     doc = load_json(a.tasks)
     by = {t["id"]: t for t in doc["tasks"]}
     rows = read_rows(a.rows or sorted(p for p in glob.glob(os.path.join(RESULTS, "*.jsonl"))
-                                      if not os.path.basename(p).startswith("votes-")))
+                                      if not os.path.basename(p).startswith(("votes-", "lanes-"))))
     last = {}
     for r in rows:
         if r.get("task") in by and r.get("verdict") not in (None, "harness"):
             last[(r["arm"], r["task"])] = r
     scored = {(r["arm"], r["task"], r["candidate_sha256"]) for r in last.values()}
-    lastvote = {}                       # one vote per scored candidate and judge family: the latest
+    lastvote = {}                       # one vote per scored candidate, judge family and reference: the latest
     for v in read_rows(a.votes or sorted(glob.glob(os.path.join(RESULTS, "votes-*.jsonl")))):
         if (v.get("arm"), v.get("task"), v.get("candidate_sha256")) in scored:     # a vote on the scored candidate only
-            lastvote[(v["arm"], v["task"], v["candidate_sha256"], v.get("family"))] = v
-    votes = collections.defaultdict(collections.Counter)
+            lastvote[(v["arm"], v["task"], v["candidate_sha256"], v.get("family"), v.get("against", "landed"))] = v
+    votes = collections.defaultdict(lambda: collections.defaultdict(collections.Counter))
     for v in lastvote.values():
-        votes[v["arm"]][v["result"]] += 1
+        votes[v["arm"]]["%s by %s" % (v.get("against", "landed"), v.get("family"))][v["result"]] += 1
+    lanes = lane_process(a.lanes if a.lanes is not None else sorted(glob.glob(os.path.join(RESULTS, "lanes-*.jsonl"))))
     card = {}
     for arm in sorted({k[0] for k in last}):
         rs = [r for (ar, _), r in last.items() if ar == arm]
         tids = [r["task"] for r in rs]
         hosted = [m for tid in tids for x in by[tid]["hosted"].get("transcripts", []) for m in [x.get("metrics")] if m and not m.get("error")]
-        proc = [r.get("process") or {} for r in rs]
+        proc = [r.get("process") or lanes.get(row_lane_key(r)) or {} for r in rs]   # a pool lane's numbers come from its node
         card[arm] = {
             "tasks": len(rs), "resolved": sum(bool(r.get("resolved")) for r in rs),
             "verdicts": dict(collections.Counter(r.get("verdict") for r in rs)),
             "fast_tasks": sum(bool(by[r["task"]].get("fast")) for r in rs),
+            "fast_v2_tasks": sum(bool(by[r["task"]].get("fast_v2")) for r in rs),
+            "briefs": sorted({r.get("brief", "v1") for r in rs}),
             "closeness_jaccard_median": med([(r.get("closeness") or {}).get("line_jaccard") for r in rs]),
-            "local": {"turns_median": med([p.get("turns") for p in proc]), "tokens_median": med([p.get("tokens_total") for p in proc]),
-                      "wall_s_median": med([p.get("wall_s") for p in proc]), "tool_loops": sum(p.get("tool_loops") or 0 for p in proc)},
+            "process": {"with_session": sum(bool(p) for p in proc),
+                        "turns_median": med([p.get("turns") for p in proc]), "tokens_median": med([p.get("tokens_total") for p in proc]),
+                        "output_tokens_median": med([(p.get("tokens") or {}).get("output") for p in proc]),
+                        "wall_s_median": med([p.get("wall_s") for p in proc]), "tool_calls_median": med([p.get("tool_calls") for p in proc]),
+                        "tool_errors": sum(p.get("tool_errors") or 0 for p in proc),
+                        "tool_loops": sum(p.get("tool_loops") or 0 for p in proc),
+                        "lanes_with_loop": sum(bool(p.get("tool_loops")) for p in proc),
+                        "compactions": sum(p.get("compactions") or 0 for p in proc)},
             "hosted_same_tasks": {"with_transcript": len(hosted), "turns_median": med([m["turns"] for m in hosted]),
                                   "tokens_median": med([m["tokens_total"] for m in hosted]),
                                   "wall_s_median": med([m["wall_s"] for m in hosted]),
                                   "caveat": "a hosted window is first lane commit - lead_s .. land of a session that may run other work"},
-            "pairwise": dict(votes.get(arm, {})),
+            "pairwise": {k: dict(c) for k, c in sorted(votes.get(arm, {}).items())},
         }
     out = {"schema": 1, "tasks_file": os.path.abspath(a.tasks), "rows": len(rows), "arms": card, "at": int(time.time())}
     if a.out:
@@ -1196,46 +1493,129 @@ JUDGE_INSTRUCTION = ("Two changes, A and B, answer the same task brief in the sa
                      "ABSTAIN, then at most five lines of evidence.")
 
 
-def judge_views(t, candidate):
-    """The blind position-swapped pair: AB = (landed, candidate), BA = (candidate, landed); identity never named."""
-    landed = landed_prod_patch(t)
-    view = lambda x, y: "%s\n\nTASK BRIEF:\n%s\n\n=== CHANGE A ===\n%s\n=== CHANGE B ===\n%s" % (JUDGE_INSTRUCTION, t["brief"], x, y)
-    return {"AB": view(landed, candidate), "BA": view(candidate, landed)}
+def judge_views(t, candidate, reference=None, brief=None):
+    """The blind position-swapped pair: AB = (reference, candidate), BA = (candidate, reference); identity never named.
+    The reference is the landed change unless another arm's candidate is given."""
+    ref = landed_prod_patch(t) if reference is None else reference
+    view = lambda x, y: "%s\n\nTASK BRIEF:\n%s\n\n=== CHANGE A ===\n%s\n=== CHANGE B ===\n%s" % (
+        JUDGE_INSTRUCTION, brief or t["brief"], x, y)
+    return {"AB": view(ref, candidate), "BA": view(candidate, ref)}
+
+
+def fold_votes(choices):
+    """Both orders' votes to one result: in AB the reference is A, in BA it is B. A vote that flips with the order is a
+    TIE; an ABSTAIN (or no VOTE line) in either order is UNKNOWN."""
+    mapped = [{"A": "hosted", "B": "local"}.get(choices["AB"], choices["AB"]),
+              {"A": "local", "B": "hosted"}.get(choices["BA"], choices["BA"])]
+    return "UNKNOWN" if "ABSTAIN" in mapped else mapped[0] if mapped[0] == mapped[1] else "TIE"
+
+
+def last_scored(arm, by):
+    """ARM's row the scorecard counts per task: the last scored one with its candidate kept."""
+    last = {}
+    for r in read_rows([os.path.join(RESULTS, arm + ".jsonl")]):
+        if r.get("task") in by and r.get("candidate_path") and r.get("verdict") not in (None, "harness"):
+            last[r["task"]] = r
+    return last
 
 
 def cmd_judge(a):
     """For each scored row of ARM: both orders to the judge command (stdin = the view, stdout's VOTE line), folded by
-    private_history.votes's rule (an order-flipped disagreement is a TIE, an ABSTAIN is UNKNOWN). The judge is one family
-    (--family) that is neither the local arm's nor, where the task's hosted seat is known, the hosted seat's."""
+    fold_votes. The reference (the "hosted" side of a result) is the landed change, or with --against HOSTED_ARM that
+    arm's scored candidate on the same task (tasks it has none on are skipped). The judge is one family (--family) that is
+    neither contestant's: name it so the scorecard can tell the judges apart."""
     doc = load_json(a.tasks)
     by = {t["id"]: t for t in doc["tasks"]}
-    last = {}                           # the row the scorecard counts: the last scored one per task
-    for r in read_rows([os.path.join(RESULTS, a.arm + ".jsonl")]):
-        if r.get("task") in by and r.get("candidate_path") and r.get("verdict") not in (None, "harness"):
-            last[r["task"]] = r
+    last = last_scored(a.arm, by)
+    ref = last_scored(a.against, by) if a.against != "landed" else None
     vp = os.path.join(RESULTS, "votes-%s.jsonl" % a.arm)
-    done = {(v.get("task"), v.get("candidate_sha256"), v.get("family")) for v in read_rows([vp] if os.path.exists(vp) else [])}
-    out = []
+    done = {(v.get("task"), v.get("candidate_sha256"), v.get("family"), v.get("against", "landed"))
+            for v in read_rows([vp] if os.path.exists(vp) else [])}
+    skipped = []
     for r in last.values():
-        if (r["task"], r["candidate_sha256"], a.family) in done:
-            continue                    # one vote per candidate and judge family
+        if (r["task"], r["candidate_sha256"], a.family, a.against) in done:
+            continue                    # one vote per candidate, judge family and reference
+        if ref is not None and r["task"] not in ref:
+            skipped.append(r["task"])
+            continue
         t = by[r["task"]]
-        with open(os.path.join(RESULTS, r["candidate_path"])) as f:
-            cand = f.read()
-        choices = {}
-        for order, text in judge_views(t, cand).items():
-            p = subprocess.run(shlex.split(a.judge_cmd), input=text, capture_output=True, text=True, timeout=900)
+        read = lambda row: pathlib.Path(RESULTS, row["candidate_path"]).read_text()
+        brief = t.get("brief_" + r["brief"]) if r.get("brief", "v1") != "v1" else None
+        choices, failed = {}, None
+        for order, text in judge_views(t, read(r), None if ref is None else read(ref[r["task"]]), brief).items():
+            try:
+                p = subprocess.run(shlex.split(a.judge_cmd), input=text, capture_output=True, text=True, timeout=a.timeout)
+            except subprocess.TimeoutExpired:
+                failed = "%s: judge command timed out after %d s" % (order, a.timeout)
+                break
             m = re.search(r"VOTE (ABSTAIN|TIE|A|B)\b", p.stdout)
-            choices[order] = m.group(1) if m else "ABSTAIN"
-        # in order AB, B is the candidate; in BA, A is
-        mapped = [{"A": "hosted", "B": "local"}.get(choices["AB"], choices["AB"]),
-                  {"A": "local", "B": "hosted"}.get(choices["BA"], choices["BA"])]
-        result = "UNKNOWN" if "ABSTAIN" in mapped else mapped[0] if mapped[0] == mapped[1] else "TIE"
-        v = {"task": t["id"], "arm": a.arm, "family": a.family, "judge_cmd": a.judge_cmd, "orders": choices, "result": result,
-             "candidate_sha256": r["candidate_sha256"], "at": int(time.time())}
+            if p.returncode or not m:
+                # a judge that failed or answered without a VOTE line cast no vote: nothing is recorded, so the
+                # next run asks again (an ABSTAIN is only the judge's own answer)
+                failed = "%s: rc %s, no VOTE line: %s" % (order, p.returncode, (p.stderr or p.stdout).strip()[-400:])
+                break
+            choices[order] = m.group(1)
+        if failed:
+            print(json.dumps({"task": t["id"], "arm": a.arm, "against": a.against, "no_vote": failed}), flush=True)
+            continue
+        v = {"task": t["id"], "arm": a.arm, "against": a.against, "family": a.family, "judge_cmd": a.judge_cmd,
+             "orders": choices, "result": fold_votes(choices), "candidate_sha256": r["candidate_sha256"], "at": int(time.time())}
+        if ref is not None:
+            v["reference_sha256"] = ref[r["task"]]["candidate_sha256"]
         append_row(v, vp)
-        out.append(v)
         print(json.dumps(v), flush=True)
+    if skipped:
+        print(json.dumps({"skipped_no_reference": sorted(skipped), "against": a.against}), flush=True)
+
+
+def env_file_value(path, name):
+    """NAME's value from a KEY=VALUE env file (an optional export, optional quotes), read without a shell."""
+    with open(os.path.expanduser(path)) as f:
+        for line in f:
+            k, eq, v = line.strip().removeprefix("export ").partition("=")
+            if eq and k.strip() == name:
+                return v.strip().strip("'\"")
+    raise KeyError("%s: no %s" % (path, name))
+
+
+def sse_text(lines):
+    """The reply text of a streamed chat completion: each data: line's choices[0].delta.content, joined; a reasoning
+    delta (reasoning_content) is not the reply. A stream that ends without [DONE] is cut: ValueError."""
+    out, done = [], False
+    for raw in lines:
+        line = raw.decode(errors="replace").strip() if isinstance(raw, bytes) else raw.strip()
+        if not line.startswith("data:"):
+            continue
+        data = line[5:].strip()
+        if data == "[DONE]":
+            done = True
+            break
+        ch = (json.loads(data).get("choices") or [{}])[0]
+        out.append((ch.get("delta") or {}).get("content") or "")
+    if not done:
+        raise ValueError("stream ended without [DONE]")
+    return "".join(out)
+
+
+def cmd_ask(a):
+    """A --judge-cmd for judge: stdin as one user message to an OpenAI-compatible chat completions endpoint, the reply's
+    text on stdout. The key comes from a file (--key-file) or an env file's line (--key-env-file, --key-env), never argv."""
+    key = (open(os.path.expanduser(a.key_file)).read().strip() if a.key_file else
+           env_file_value(a.key_env_file, a.key_env) if a.key_env_file else None)
+    # streamed: a reasoning model can think past a gateway's idle cut (one free endpoint drops a silent request at ~5 min)
+    body = {"model": a.model, "messages": [{"role": "user", "content": sys.stdin.read()}], "max_tokens": a.max_tokens,
+            "stream": True}
+    req = urllib.request.Request(a.base_url.rstrip("/") + "/chat/completions", data=json.dumps(body).encode(),
+                                 headers={"Content-Type": "application/json", **({"Authorization": "Bearer " + key} if key else {})})
+    for attempt in range(a.tries):
+        try:
+            with urllib.request.urlopen(req, timeout=a.timeout) as resp:
+                print(sse_text(resp))
+            return 0
+        except (urllib.error.URLError, TimeoutError, ConnectionError, KeyError, IndexError, ValueError) as e:
+            print("ask: attempt %d: %s" % (attempt + 1, e), file=sys.stderr)
+            time.sleep(min(60, 10 * (attempt + 1)))
+    return 1
 
 
 def cmd_real_rates(a):
@@ -1335,6 +1715,18 @@ def main(argv=None):
     p = sub.add_parser("fast-set")
     p.add_argument("--tasks", default=TASKS_FILE)
     p.add_argument("--n", type=int, default=12)
+    p.add_argument("--brief", choices=BRIEFS, default=BRIEF)
+    p = sub.add_parser("observe")
+    p.add_argument("--tasks", default=TASKS_FILE)
+    p.add_argument("--ids", nargs="*")
+    p.add_argument("--fast", action="store_true")
+    p.add_argument("--brief", choices=BRIEFS, default=BRIEF, help="with --fast: whose FAST set")
+    p.add_argument("--eligible", action="store_true", help="only FAST-eligible tasks")
+    p.add_argument("--par", type=int, default=4)
+    p.add_argument("--again", action="store_true")
+    p = sub.add_parser("brief-v2")
+    p.add_argument("--tasks", default=TASKS_FILE)
+    p.add_argument("--asks", required=True, help='{task id: {"ask", "source", "crate"?} or {"mislabeled": true, "why"}}')
     p = sub.add_parser("score")
     p.add_argument("--tasks", default=TASKS_FILE)
     p.add_argument("--task", required=True)
@@ -1348,21 +1740,38 @@ def main(argv=None):
     p.add_argument("--tasks", default=TASKS_FILE)
     p.add_argument("--fast", action="store_true")
     p.add_argument("--lane-cap-s", type=int, default=1200)
+    p.add_argument("--brief", choices=BRIEFS, default=BRIEF)
     p.add_argument("--out", required=True)
     p = sub.add_parser("screen")
     p.add_argument("--tasks", default=TASKS_FILE)
     p.add_argument("--n", type=int, default=3)
     p.add_argument("--arm", default="pool")
+    p.add_argument("--brief", choices=BRIEFS, default=BRIEF)
     p = sub.add_parser("scorecard")
     p.add_argument("--tasks", default=TASKS_FILE)
     p.add_argument("--rows", nargs="*")
     p.add_argument("--votes", nargs="*")
+    p.add_argument("--lanes", nargs="*", help="lane-metrics files (default RESULTS/lanes-*.jsonl)")
     p.add_argument("--out")
     p = sub.add_parser("judge")
     p.add_argument("--tasks", default=TASKS_FILE)
     p.add_argument("--arm", required=True)
     p.add_argument("--family", required=True)
     p.add_argument("--judge-cmd", required=True)
+    p.add_argument("--against", default="landed", help="'landed' or a hosted arm whose candidates are the reference")
+    p.add_argument("--timeout", type=int, default=900)
+    p = sub.add_parser("ask")
+    p.add_argument("--base-url", required=True)
+    p.add_argument("--model", required=True)
+    p.add_argument("--key-file")
+    p.add_argument("--key-env-file")
+    p.add_argument("--key-env", default="API_KEY")
+    p.add_argument("--max-tokens", type=int, default=16384)
+    p.add_argument("--timeout", type=int, default=600)
+    p.add_argument("--tries", type=int, default=3)
+    p = sub.add_parser("lane-metrics")
+    p.add_argument("dirs", nargs="+", help="pool lane trees (w-<backend>-<index>-<slug>) or a directory holding them")
+    p.add_argument("--slug-prefix", default="replay-")
     p = sub.add_parser("real-rates")
     p.add_argument("--tasks", default=TASKS_FILE)
     p.add_argument("--window-h", type=float, default=72)
@@ -1384,6 +1793,7 @@ def main(argv=None):
     return {"mine-git": cmd_mine_git, "enrich": cmd_enrich, "verify": cmd_verify, "score": cmd_score, "routes": cmd_routes,
             "metrics": cmd_metrics, "job": cmd_job, "scorecard": cmd_scorecard, "judge": cmd_judge,
             "calibrate": cmd_calibrate, "fast-set": cmd_fast_set, "real-rates": cmd_real_rates,
+            "observe": cmd_observe, "brief-v2": cmd_brief_v2, "ask": cmd_ask, "lane-metrics": cmd_lane_metrics,
             "export-public": cmd_export_public}[a.cmd](a)
 
 

@@ -2,10 +2,12 @@
 """replay.py: the miner's classification and target resolution, the cargo and session parsers, the pool screen
 protocol. No fab, no network: a throwaway git repo stands in for gen5."""
 import importlib.util
+import hashlib
 import io
 import json
 import re
 import os
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -32,6 +34,19 @@ def write(root, path, text):
     p = Path(root) / path
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(text)
+
+
+class FabOffPath(unittest.TestCase):
+    def test_fab_in_local_bin_is_found_when_path_lacks_it(self):
+        with tempfile.TemporaryDirectory() as home:
+            fab = Path(home) / ".local" / "bin" / "fab"
+            fab.parent.mkdir(parents=True)
+            fab.write_text("#!/bin/sh\n")
+            fab.chmod(0o755)
+            with mock.patch.dict(os.environ, {"PATH": "/nonexistent", "HOME": home}):
+                self.assertEqual(r.fab_bin(), str(fab))
+            with mock.patch.dict(os.environ, {"PATH": "/nonexistent", "HOME": home + "/none"}):
+                self.assertIsNone(r.fab_bin())
 
 
 class Gen5Repo(unittest.TestCase):
@@ -160,6 +175,32 @@ class LocalRunner(unittest.TestCase):
         self.assertEqual((rows["landed"]["verdict"], rows["landed"]["closeness"]["line_jaccard"]), ("pass", 1.0))
         self.assertEqual(rows["wrong"]["verdict"], "wrong-change")
 
+    def test_brief_v2_quotes_the_ask_and_the_parents_failure_never_the_tests_code_and_v1_stays(self):
+        with redirect_stdout(io.StringIO()):
+            r.main(["verify", "--tasks", self.tasks, "--par", "1"])
+            r.main(["observe", "--tasks", self.tasks, "--par", "1"])
+        t = json.loads(Path(self.tasks).read_text())["tasks"][0]
+        v1_prompt = t["prompt"]
+        self.assertTrue(t["observed"]["ok"], t["observed"])
+        self.assertEqual([f["test"] for f in t["observed"]["failures"]], ["test_calc.T.test_triple"])
+        self.assertIn("AttributeError", t["observed"]["failures"][0]["message"])
+        asks = os.path.join(self.tmp.name, "asks.json")
+        Path(asks).write_text(json.dumps({t["id"]: {"ask": "Callers need calc to triple a number.", "source": "row task/1",
+                                                    "crate": "tool"}}))
+        with redirect_stdout(io.StringIO()):
+            r.main(["brief-v2", "--tasks", self.tasks, "--asks", asks])
+        t = json.loads(Path(self.tasks).read_text())["tasks"][0]
+        b = t["brief_v2"]
+        self.assertTrue(b.startswith("Callers need calc to triple a number."))
+        self.assertIn("test_calc.T.test_triple", b)
+        self.assertIn("has no attribute 'triple'", b)
+        self.assertIn("Work in: tool.", b)
+        self.assertNotIn("assertEqual", b)                   # the hidden test's code stays hidden
+        self.assertNotIn("3 * x", b)                         # and so does the fix
+        self.assertEqual(t["prompt"], v1_prompt)             # v1 is untouched
+        self.assertEqual(r.task_prompt(t, "v1"), v1_prompt)
+        self.assertTrue(r.task_prompt(t, "v2").startswith(b))
+
 
 class Parsers(unittest.TestCase):
     def test_closeness_drops_rust_comments(self):
@@ -245,6 +286,116 @@ test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out
         self.assertNotIn("tests/t.rs", kept)
 
 
+class BriefV2(unittest.TestCase):
+    CARGO = """     Running tests/suite.rs (target/debug/deps/suite-1)
+
+running 2 tests
+test new_one::k ... ok
+test new_one::m ... FAILED
+
+failures:
+
+---- new_one::m stdout ----
+debug: probing the door with secret_fixture_value
+thread 'new_one::m' panicked at crates/fleetd-x/tests/new_one.rs:9:5:
+assertion `left == right` failed: the room names its reason
+  left: 0
+ right: 1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    new_one::m
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+"""
+
+    def test_a_failed_tests_message_is_its_panic_without_its_prints_or_location(self):
+        got = r.parse_cargo(self.CARGO, ["suite"])["suite"]
+        self.assertEqual(got["messages"], {"new_one::m": "assertion `left == right` failed: the room names its reason\n"
+                                                         "  left: 0\n right: 1"})
+        self.assertNotIn("secret_fixture_value", json.dumps(got))
+        self.assertNotIn("new_one.rs:9", json.dumps(got))
+
+    def test_a_panic_under_a_numbered_thread_is_read_too(self):
+        # rustc 1.9x prints the thread id after its name; a parser keyed on the older line read every message as empty
+        out = self.CARGO.replace("thread 'new_one::m' panicked", "thread 'new_one::m' (413) panicked")
+        self.assertEqual(r.parse_cargo(out, ["suite"])["suite"]["messages"]["new_one::m"].splitlines()[0],
+                         "assertion `left == right` failed: the room names its reason")
+
+    def test_a_build_failure_names_the_compiler_errors_without_the_source_excerpt(self):
+        out = ("error[E0425]: cannot find function `knock` in module `door`\n --> crates/fleetd-x/tests/new_one.rs:1:40\n"
+               "  |\n1 | #[test] fn k() { assert_eq!(fleetd_x::door::knock(), 2) }\n  |                    ^^^^^ not found\n\n"
+               "error: could not compile `fleetd-x` (test \"suite\") due to 1 previous error\n")
+        got = r.parse_cargo(out, ["suite"])["suite"]
+        self.assertEqual(got["build_errors"], ["error[E0425]: cannot find function `knock` in module `door`"])
+        t = {"runner": "cargo", "verify": {"F2P": ["fleetd-x::suite[new_one::]::new_one::k"]}}
+        f = r.parent_failures(t, {"fleetd-x::suite[new_one::]": got})
+        self.assertEqual([x["test"] for x in f], ["new_one::k"])
+        self.assertIn("cannot find function `knock`", f[0]["message"])
+        self.assertNotIn("assert_eq", f[0]["message"])
+
+    def test_only_fail_to_pass_tests_are_quoted(self):
+        res = r.parse_cargo(self.CARGO, ["suite"])
+        red = {"c::suite": res["suite"]}
+        t = {"runner": "cargo", "verify": {"F2P": ["c::suite::new_one::m"]}}
+        self.assertEqual(r.parent_failures(t, red), [{"test": "new_one::m", "target": "c::suite",
+                                                      "message": res["suite"]["messages"]["new_one::m"]}])
+        self.assertEqual(r.parent_failures({"runner": "cargo", "verify": {"F2P": []}}, red), [])
+
+    def test_unittest_message_is_the_exception_line(self):
+        out = ("test_t (m.T.test_t) ... FAIL\n\n" + "=" * 70 + "\nFAIL: test_t (m.T.test_t)\n" + "-" * 70 +
+               "\nTraceback (most recent call last):\n  File \"/x/test_m.py\", line 6, in test_t\n"
+               "    self.assertEqual(m.f(2), 6)\nAssertionError: 4 != 6\n\n" + "-" * 70 + "\nRan 1 test in 0.0s\n\nFAILED (failures=1)\n")
+        got = r.parse_unittest(out)
+        self.assertEqual(got["messages"], {"m.T.test_t": "AssertionError: 4 != 6"})
+
+    def tasks(self):
+        def t(i, crate, fast, v2=True, lines=50):
+            return {"id": "g5-%d" % i, "runner": "cargo", "crates": [crate], "prompt_source": "row", "prod_lines": lines,
+                    "fast_eligible": True, "fast": fast, "targets": [{"crate": crate, "target": "suite", "filters": ["u%d::" % i],
+                                                                     "units": ["u%d" % i]}],
+                    "brief_v2": "ask %d" % i if v2 else None}
+        return [t(1, "a", True), t(2, "a", True, v2=False), t(3, "b", True), t(4, "a", False, lines=40),
+                t(5, "c", False, lines=30), t(6, "c", False, v2=False, lines=90)]
+
+    def test_v2_keeps_v1s_fast_tasks_that_have_an_ask_and_replaces_the_mislabeled_one_by_the_same_rule(self):
+        ts = self.tasks()
+        self.assertEqual(r.pick_fast(ts, 3), ["g5-6", "g5-1", "g5-2"])          # v1: the rule as before
+        self.assertEqual(r.pick_fast(ts, 3, "v2"), ["g5-1", "g5-3", "g5-4"])    # v2: g5-2 dropped, g5-4 in its place
+        self.assertEqual(r.fast_key("v1"), "fast")
+        self.assertEqual(r.fast_key("v2"), "fast_v2")
+
+    def test_routes_gives_v2_lanes_the_v2_prompt_of_the_v2_set_and_v1_by_default(self):
+        doc = {"tasks": []}
+        for i, (fast, fast_v2) in enumerate(((True, True), (True, False), (False, True))):
+            doc["tasks"].append({"id": "g5-%d" % i, "runner": "cargo", "parent": "p" * 40, "landed": "l" * 40, "rows": [],
+                                 "subject": "s", "prod_lines": 5, "verify": {"ok": True, "green_s": 9},
+                                 "targets": [{"crate": "a", "target": "suite", "filters": []}], "focused": [],
+                                 "fast": fast, "fast_v2": fast_v2, "prompt": "v1 brief %d" % i, "prompt_v2": "v2 brief %d" % i})
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d)
+        tasks, out = os.path.join(d, "tasks.json"), os.path.join(d, "pieces.json")
+        Path(tasks).write_text(json.dumps(doc))
+        pieces = {}
+        for brief in ("v1", "v2"):
+            with redirect_stdout(io.StringIO()):
+                r.main(["routes", "--tasks", tasks, "--fast", "--out", out] + (["--brief", brief] if brief == "v2" else []))
+            pieces[brief] = {p["replay"]["task"]: p for p in json.loads(Path(out).read_text())["pieces"]}
+        self.assertEqual({k: p["prompt"] for k, p in pieces["v1"].items()}, {"g5-0": "v1 brief 0", "g5-1": "v1 brief 1"})
+        self.assertNotIn("brief", pieces["v1"]["g5-0"]["replay"])
+        self.assertEqual({k: p["prompt"] for k, p in pieces["v2"].items()}, {"g5-0": "v2 brief 0", "g5-2": "v2 brief 2"})
+        self.assertEqual(pieces["v2"]["g5-2"]["replay"]["brief"], "v2")
+
+    def test_a_v2_run_on_a_task_without_a_v2_brief_refuses(self):
+        with self.assertRaises(ValueError):
+            r.task_prompt({"id": "g5-x", "prompt": "p", "prompt_v2": None}, "v2")
+
+    def test_a_mislabeled_task_gets_no_v2_brief(self):
+        t = {"id": "g5-x", "parent": "p" * 40, "runner": "cargo", "crates": ["a"], "observed": {"ok": True, "failures": []}}
+        self.assertIsNone(r.compose_v2(t, {"mislabeled": True, "why": "no findable ask"}))
+
+
 class Sessions(unittest.TestCase):
     def file(self, lines):
         f = tempfile.NamedTemporaryFile("w", suffix=".jsonl", delete=False)
@@ -269,6 +420,29 @@ class Sessions(unittest.TestCase):
         self.assertEqual((m["tool_loops"], m["longest_repeat"]), (1, 4))
         self.assertEqual(m["wall_s"], 240.0)
 
+    def test_pi_json_stream_counts_each_message_once(self):
+        """pi -p --mode json (a pool lane's stdout): a message arrives as message_start/update/end and again inside
+        turn_end and agent_end; only message_end counts, dated by the message's own epoch-ms timestamp."""
+        t0 = 1797008888000
+        call = lambda i: {"type": "toolCall", "id": "c%d" % i, "name": "bash", "arguments": {"command": "ls"}}
+        lines = [{"type": "session", "version": 3, "id": "s", "timestamp": "2026-12-11T17:08:07.882Z"}, {"type": "agent_start"}]
+        for i in range(3):
+            a = {"role": "assistant", "content": [call(i)], "model": "qwenlocal", "timestamp": t0 + i * 60000,
+                 "usage": {"input": 10, "output": 5, "cacheRead": 100, "cacheWrite": 0, "totalTokens": 115}}
+            res = {"role": "toolResult", "toolCallId": "c%d" % i, "isError": i == 2, "content": [], "timestamp": t0 + i * 60000 + 1000}
+            lines += [{"type": "turn_start"}, {"type": "message_start", "message": a}, {"type": "message_update", "message": a},
+                      {"type": "message_end", "message": a}, {"type": "tool_execution_end", "toolCallId": "c%d" % i},
+                      {"type": "message_start", "message": res}, {"type": "message_end", "message": res},
+                      {"type": "turn_end", "message": a, "toolResults": [res]}]
+        lines += [{"type": "compaction_start", "reason": "threshold"}, {"type": "compaction_end", "reason": "threshold"},
+                  {"type": "agent_end", "messages": [{"role": "assistant", "usage": {"input": 999}}]}]
+        m = r.session_metrics(self.file(lines))
+        self.assertEqual((m["kind"], m["turns"], m["tool_calls"], m["tool_errors"], m["compactions"]), ("pi", 3, 3, 1, 1))
+        self.assertEqual(m["tokens"], {"input": 30, "output": 15, "cache_read": 300, "cache_write": 0})
+        self.assertEqual((m["tool_loops"], m["longest_repeat"]), (1, 3))
+        self.assertEqual(m["wall_s"], 121.0)
+        self.assertEqual(m["models"], {"qwenlocal": 3})
+
     def test_claude_transcript_counts_a_message_once_and_skips_sub_agents(self):
         u = {"input_tokens": 3, "output_tokens": 7, "cache_read_input_tokens": 50, "cache_creation_input_tokens": 1}
         msg = lambda blk: {"type": "assistant", "timestamp": "2026-12-09T10:00:00Z", "message": {
@@ -282,6 +456,190 @@ class Sessions(unittest.TestCase):
         m = r.session_metrics(self.file(lines))
         self.assertEqual((m["kind"], m["turns"], m["tool_calls"], m["tool_errors"]), ("claude-code", 1, 1, 1))
         self.assertEqual(m["tokens"]["output"], 7)
+
+
+def pi_stream(turns, model="m"):
+    lines = [{"type": "session", "version": 3, "id": "s"}]
+    for i in range(turns):
+        lines.append({"type": "message_end", "message": {"role": "assistant", "model": model, "timestamp": 1797000000000 + i * 1000,
+                      "content": [{"type": "toolCall", "id": "c%d" % i, "name": "read", "arguments": {"path": str(i)}}],
+                      "usage": {"input": 1, "output": 2, "cacheRead": 0, "cacheWrite": 0}}})
+    return "\n".join(json.dumps(x) for x in lines) + "\n"
+
+
+class LaneProcess(unittest.TestCase):
+    """A pool lane's session lives on the node that ran it; lane-metrics keys its numbers by the patch it left, and the
+    scorecard joins them onto the screen row that scored that patch."""
+    def setUp(self):
+        self.d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.d)
+
+    def lane(self, name, files):
+        p = os.path.join(self.d, "lanes", name)
+        os.makedirs(p)
+        for f, text in files.items():
+            Path(p, f).write_text(text)
+        return p
+
+    def test_a_lane_round_sums_its_draft_and_fix_sessions_and_names_its_patch(self):
+        p = self.lane("w-d0-99101-replay-g5-aaa", {".pi1.stdout": pi_stream(3), ".pi1f1.stdout": pi_stream(2),
+                                                    ".pi1.stderr": "", "port.patch": "PATCH-1"})
+        self.lane("w-d0-5-port-fleet-x", {".pi1.stdout": pi_stream(1), "port.patch": "P"})     # not a replay lane
+        self.lane("w-hc-99102-replay-g5-bbb", {".pi1.stdout": pi_stream(1)})                  # no patch: nothing to join
+        self.lane("w-scratch", {"port.patch": "P"})                                          # not a lane tree
+        recs = r.lane_metrics(p)
+        self.assertEqual(len(recs), 1)
+        x = recs[0]
+        self.assertEqual((x["backend"], x["idx"], x["slug"], x["round"]), ("d0", 99101, "replay-g5-aaa", 1))
+        self.assertEqual(x["patch_sha256"], hashlib.sha256(b"PATCH-1").hexdigest())
+        self.assertEqual((x["process"]["turns"], x["process"]["tokens_total"]), (5, 15))
+        out = io.StringIO()
+        with redirect_stdout(out):
+            r.main(["lane-metrics", os.path.join(self.d, "lanes")])
+        self.assertEqual([json.loads(l)["lane"] for l in out.getvalue().splitlines()], ["w-d0-99101-replay-g5-aaa"])
+
+    def test_the_scorecard_takes_a_rows_process_from_the_lane_that_wrote_its_candidate(self):
+        res = os.path.join(self.d, "results")
+        os.makedirs(res)
+        tasks = os.path.join(self.d, "tasks.json")
+        Path(tasks).write_text(json.dumps({"tasks": [{"id": "g5-aaa", "hosted": {}}, {"id": "g5-bbb", "hosted": {}}]}))
+        sha = hashlib.sha256(b"PATCH-1").hexdigest()
+        rows = [{"arm": "loc", "task": "g5-aaa", "cand": "replay-g5-aaa-99101", "candidate_sha256": sha, "verdict": "pass", "resolved": True},
+                {"arm": "loc", "task": "g5-bbb", "cand": "replay-g5-bbb-99102", "candidate_sha256": "other", "verdict": "wrong-change"}]
+        Path(res, "loc.jsonl").write_text("".join(json.dumps(x) + "\n" for x in rows))
+        proc = r.summarize("pi", [])
+        lanes = [{"slug": "replay-g5-aaa", "idx": 99101, "patch_sha256": sha, "process": dict(proc, turns=7, tokens_total=70)},
+                 {"slug": "replay-g5-bbb", "idx": 99102, "patch_sha256": "not-the-scored-patch", "process": dict(proc, turns=9)}]
+        Path(res, "lanes-node.jsonl").write_text("".join(json.dumps(x) + "\n" for x in lanes))
+        out = io.StringIO()
+        with mock.patch.object(r, "RESULTS", res), redirect_stdout(out):
+            r.main(["scorecard", "--tasks", tasks])
+        card = json.loads(out.getvalue())["arms"]["loc"]
+        self.assertEqual(json.loads(out.getvalue())["rows"], 2)            # lanes-*.jsonl is not read as score rows
+        self.assertEqual((card["process"]["with_session"], card["process"]["turns_median"]), (1, 7))
+
+
+JUDGE = """import sys
+t = sys.stdin.read()
+a = t.split("=== CHANGE A ===")[1].split("=== CHANGE B ===")[0]
+b = t.split("=== CHANGE B ===")[1]
+print("VOTE A" if "GOOD" in a else "VOTE B" if "GOOD" in b else "VOTE TIE")
+"""
+
+
+class PairwiseAgainstAnArm(unittest.TestCase):
+    def setUp(self):
+        self.d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.d)
+        self.res = os.path.join(self.d, "results")
+        os.makedirs(os.path.join(self.res, "candidates"))
+        self.tasks = os.path.join(self.d, "tasks.json")
+        Path(self.tasks).write_text(json.dumps({"tasks": [
+            {"id": "t1", "brief": "v1 brief", "brief_v2": "THE V2 BRIEF", "hosted": {}},
+            {"id": "t2", "brief": "b", "hosted": {}}, {"id": "t3", "brief": "b", "hosted": {}}]}))
+        Path(self.d, "judge.py").write_text(JUDGE)
+
+    def rows(self, arm, cands):
+        rows = []
+        for task, text in cands.items():
+            sha = hashlib.sha256(text.encode()).hexdigest()
+            Path(self.res, "candidates", sha[:16] + ".patch").write_text(text)
+            rows.append({"arm": arm, "task": task, "brief": "v2", "candidate_sha256": sha, "verdict": "wrong-change",
+                         "candidate_path": "candidates/%s.patch" % sha[:16]})
+        Path(self.res, arm + ".jsonl").write_text("".join(json.dumps(x) + "\n" for x in rows))
+
+    def judge(self, *extra):
+        out = io.StringIO()
+        with mock.patch.object(r, "RESULTS", self.res), redirect_stdout(out):
+            r.main(["judge", "--tasks", self.tasks, "--arm", "loc", "--family", "third", "--judge-cmd",
+                    "%s %s" % (sys.executable, os.path.join(self.d, "judge.py")), *extra])
+        return [json.loads(l) for l in out.getvalue().splitlines()]
+
+    def test_the_hosted_arms_candidate_is_the_reference_in_both_orders(self):
+        self.rows("loc", {"t1": "local GOOD", "t2": "local plain", "t3": "local only"})
+        self.rows("hosted-x", {"t1": "hosted plain", "t2": "hosted GOOD"})
+        got = self.judge("--against", "hosted-x")
+        votes = {v["task"]: v for v in got if "task" in v}
+        self.assertEqual({k: v["result"] for k, v in votes.items()}, {"t1": "local", "t2": "hosted"})
+        self.assertEqual(votes["t1"]["orders"], {"AB": "B", "BA": "A"})
+        self.assertEqual(votes["t1"]["against"], "hosted-x")
+        self.assertEqual(votes["t1"]["reference_sha256"], hashlib.sha256(b"hosted plain").hexdigest())
+        self.assertEqual(got[-1], {"skipped_no_reference": ["t3"], "against": "hosted-x"})
+        self.assertEqual(self.judge("--against", "hosted-x"), [{"skipped_no_reference": ["t3"], "against": "hosted-x"}])  # voted once
+        out = io.StringIO()
+        with mock.patch.object(r, "RESULTS", self.res), redirect_stdout(out):
+            r.main(["scorecard", "--tasks", self.tasks])
+        self.assertEqual(json.loads(out.getvalue())["arms"]["loc"]["pairwise"], {"hosted-x by third": {"local": 1, "hosted": 1}})
+
+    def test_a_judge_that_fails_casts_no_vote_and_is_asked_again(self):
+        self.rows("loc", {"t1": "x"})
+        self.rows("hosted-x", {"t1": "y"})
+        Path(self.d, "judge.py").write_text("import sys\nsys.stdin.read()\nprint('upstream 429', file=sys.stderr)\nsys.exit(1)\n")
+        got = self.judge("--against", "hosted-x")
+        self.assertEqual(len(got), 1)
+        self.assertIn("upstream 429", got[0]["no_vote"])
+        self.assertFalse(os.path.exists(os.path.join(self.res, "votes-loc.jsonl")))
+        Path(self.d, "judge.py").write_text(JUDGE)
+        self.assertEqual(self.judge("--against", "hosted-x")[0]["result"], "TIE")
+
+    def test_the_judge_reads_the_brief_the_run_was_given(self):
+        seen = os.path.join(self.d, "seen.txt")
+        Path(self.d, "judge.py").write_text("import sys\nopen(%r, 'a').write(sys.stdin.read())\nprint('VOTE TIE')\n" % seen)
+        self.rows("loc", {"t1": "x"})
+        self.rows("hosted-x", {"t1": "y"})
+        self.assertEqual(self.judge("--against", "hosted-x")[0]["result"], "TIE")
+        self.assertIn("THE V2 BRIEF", Path(seen).read_text())
+
+    def test_ask_reads_the_streamed_reply_not_the_reasoning(self):
+        chunk = lambda d: "data: " + json.dumps({"choices": [{"delta": d}]})
+        lines = [b": keepalive", chunk({"reasoning_content": "VOTE B maybe"}).encode(), chunk({"content": "VOTE "}).encode(),
+                 b"", chunk({"content": "A\nwhy"}).encode(), b"data: [DONE]"]
+        self.assertEqual(r.sse_text(lines), "VOTE A\nwhy")
+        with self.assertRaises(ValueError):
+            r.sse_text(lines[:-1])
+
+    def test_an_order_flip_is_a_tie_and_an_abstain_unknown(self):
+        self.assertEqual(r.fold_votes({"AB": "A", "BA": "A"}), "TIE")
+        self.assertEqual(r.fold_votes({"AB": "A", "BA": "B"}), "hosted")
+        self.assertEqual(r.fold_votes({"AB": "B", "BA": "ABSTAIN"}), "UNKNOWN")
+
+
+FAKE_FAB = """#!/bin/sh
+# a fab client: records its argv and FAB_CANCEL_ON_EXIT; FAKE_FAB_MODE ok|wall end at once, hang|queued wait for TERM and cancel
+printf '%s\\n' "$@" > "$FAKE_FAB_DIR/argv"; echo "$FAB_CANCEL_ON_EXIT" > "$FAKE_FAB_DIR/env"
+J=job_aaaaaaaaaaaaaaaaaaaaaaaa
+case "$FAKE_FAB_MODE" in
+  ok) echo "fab: job $J: RUNNING node1"; echo "CASE_TEST_RC=0 CASE_PASSED=1"; echo "fab: exit=0"; exit 0;;
+  wall) echo "fab: job $J: RUNNING node1"; echo "[fab] attempt att_1 exceeded timeout"; echo "fab: exit=90"; exit 90;;
+esac
+trap 'echo TERM >> "$FAKE_FAB_DIR/signals"; echo "fab: job $J: CANCELLED -"; exit 130' TERM
+if [ "$FAKE_FAB_MODE" = hang ]; then echo "fab: job $J: RUNNING node1"; else echo "fab: job $J: ACCEPTED - (queued)"; fi
+sleep 30 & wait $!
+"""
+
+
+class FabBounded(unittest.TestCase):
+    """A screen's timeout SIGKILLed the fab client and a killed client keeps its job (one held a build node 109 min). A
+    check's fab job carries fabd's wall and a cancel on TERM; a job that ran past it is a timeout verdict."""
+    def test_a_hung_check_is_cancelled_and_scored_timeout(self):
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(d + "/bin")
+            Path(d + "/bin/fab").write_text(FAKE_FAB)
+            os.chmod(d + "/bin/fab", 0o755)
+            t = {"id": "g5-abc", "project": "fleet", "parent": "p" * 40, "runner": "cargo", "hidden_files": [], "targets": [], "focused": [],
+                 "fast": False}
+            with mock.patch.dict(os.environ, {"PATH": d + "/bin:" + os.environ["PATH"], "FAKE_FAB_DIR": d, "FAKE_FAB_MODE": "hang"}), \
+                    mock.patch.object(r, "RUNNER", "fab"), mock.patch.object(r, "FAB_CHECK_TIMEOUT_S", 1), \
+                    mock.patch.object(r, "diff", lambda *a, **k: ""), mock.patch.object(r, "repo_of", lambda p: d), \
+                    mock.patch.object(r, "keep_candidate", lambda c, s: "x.patch"):
+                row = r.score_one(t, "cand", "arm")
+            argv = Path(d + "/argv").read_text().split("\n")
+            self.assertEqual(argv[argv.index("--wall-min") + 1], "1")
+            self.assertIn("--cancel-on-exit", argv)
+            self.assertLess(argv.index("--cancel-on-exit"), argv.index("--"))
+            self.assertEqual(Path(d + "/signals").read_text().strip(), "TERM")     # one attempt, cancelled; never resubmitted
+            self.assertEqual((row["verdict"], row["resolved"]), ("timeout", False))
+            self.assertTrue(row["why"].startswith("TIMEOUT"), row["why"])
 
 
 class ScreenProtocol(unittest.TestCase):
