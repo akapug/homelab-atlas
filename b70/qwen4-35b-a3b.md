@@ -104,7 +104,7 @@ Two things follow for this card:
 
 ### With the fix on, a live agent pool (2026-12-11)
 
-We measured the same fork, fix on, serving 24 coding-agent lanes on real porting tasks. It ran with asynchronous host-cache
+We measured the same fork, fix on, serving 24 coding-agent lanes on real porting tasks, with thinking off (see the next section). It ran with asynchronous host-cache
 restores on a restore thread, which is bounded by a memory accountant, inside a 34 GiB container cap:
 
 | | warm hour (four 15-min segments, after a 15-min warm-up) |
@@ -118,6 +118,35 @@ restores on a restore thread, which is bounded by a memory accountant, inside a 
   middle of a whole-file write. At 28,672 tokens (a quarter of the 114,688-token window), none were. Valid drafts per card-hour
   went from 2.05 to 18.25, and none of those drafts passed the full port test yet.
 
+### The server's default reasoning effort: thinking on is 1.38x faster here (2026-12-11)
+
+**Every live-pool run above ran with thinking off, and we had not set that on purpose.** Our launch scripts passed `--reasoning-effort off`, a setting carried over from an earlier thinking-off test. The agent harness sends no effort of its own, so every request inherited it. The model's chat template defaults to high, and so does xe-serve.
+
+**The fix.** We changed the launch flag to `high` and added a patch to xe-serve's request renderer (ours, not yet upstream):
+
+- JSON object members keep the order the client wrote them in. Before, tool schemas reached the prompt with their members sorted.
+- Floats print the way Python writes them (2.0, 1e-07).
+- A named `tool_choice` drops calls to any other tool.
+
+With both, the server's prompt equals the token ids of the model's own encoder on 14 of 17 test chat requests; before, 1 of 17 did. Of the other three, one differs only in how two content parts are split into tokens, and two are forced-tool requests, which differ by design.
+
+**The A/B.** Same card, same fork, the same 24-lane agent pool on the same tasks, 65 min an arm, each arm on a fresh pool and a cold cache:
+
+| | thinking off (before) | thinking high + render patch |
+|---|---:|---:|
+| server decode, warm 52 min | 214.8 tok/s | **295.6 tok/s** (1.38x) |
+| output delivered to the agents | 200.2 tok/s | **276.6 tok/s** |
+| output tokens a turn (mean) | 154 | 297 |
+| scenario-writing tasks: drafts / passed the full test | 5 / 1 | **13 / 3** |
+| porting tasks: lanes that wrote a change in their 40-min limit | 10 of 20 | **0 of 18** |
+| out-of-memory kills | none | none |
+
+- **Why faster.** Thinking turns are about twice as long, so the card spends more of its time decoding and less re-reading prompts.
+- **Not a clean win.** On the scenario tasks thinking passed more. On the porting tasks the thinking lanes spent the whole 40 minutes reading code, and wrote no change. No porting draft from either arm passed its test.
+- **The pass counts are small** (3 against 1).
+
+**Recipe.** Launch with `--reasoning-effort high` (or leave the flag out; high is xe-serve's default) and the render patch. Give long tasks a longer time limit than a thinking-off agent needs.
+
 ## Reproduce
 
 Build llama.cpp `59b716523f` with SYCL (oneAPI 2026.1) after `git apply sycl-small-k-batched-mul-mat.patch`. One server
@@ -127,6 +156,7 @@ BF16 n-gram GGUF beside it as shard 2, as the model card says. Request body: `te
 
 ## Not measured yet
 
+- Porting-task lanes with thinking on and a time limit longer than 40 minutes.
 - The 9-16-row exactness fix on the 24-lane agent pool: its throughput cost there, and batches of 17 rows or more.
 - A higher-precision checkpoint of the model on vLLM (the B70 path's next test of the int4 checkpoint).
 - The B70 SYCL build at the card's full output room (262,144 tokens); the 17/40 above is at 65,536.
