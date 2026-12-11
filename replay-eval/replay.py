@@ -567,7 +567,8 @@ def cmd_metrics(a):
 # ---------- the check inside a fab job ----------
 
 CARGO_RUNNING = re.compile(r"^\s+Running (?:tests/(\w+)\.rs|unittests src/(lib|main)\.rs|(\S+)) ")
-CARGO_BUILD_FAIL = re.compile(r"^error\[E\d{4}\]: |^error: could not compile ", re.M)   # the compiler refused, nothing else
+CARGO_BUILD_FAIL = re.compile(r"^error\[E\d{4}\]: |^error: could not compile ", re.M)   # the compiler refused...
+CARGO_KILLED = re.compile(r"\(signal: \d+|SIGKILL|SIGSEGV|out of memory|No space left", re.I)    # ...unless it was killed
 CARGO_RESULT = re.compile(r"^test result: (ok|FAILED)\. (\d+) passed; (\d+) failed")
 CARGO_TEST = re.compile(r"^test (\S+) \.\.\. (ok|FAILED|ignored)")
 
@@ -603,7 +604,7 @@ def parse_cargo(out, wanted, rc=None):
         r = res.setdefault(w, {"status": "error", "failed": [], "passed": 0, "tests": {}})
         if timed_out and r["status"] != "fail":
             r["status"] = "timeout"
-        elif r["status"] == "error" and CARGO_BUILD_FAIL.search(out):
+        elif r["status"] == "error" and CARGO_BUILD_FAIL.search(out) and not CARGO_KILLED.search(out):
             r["status"] = "build-fail"
         elif r["status"] == "pass" and rc not in (None, 0):
             r["status"] = "error"           # libtest said ok but cargo did not: never a pass

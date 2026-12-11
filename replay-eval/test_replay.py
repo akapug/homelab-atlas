@@ -218,6 +218,9 @@ test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out
         self.assertEqual(r.parse_cargo("error: No space left on device (os error 28)\n", ["t"])["t"]["status"], "error")
         out = "error[E0432]: unresolved import `x`\nerror: could not compile `c` (test \"t\") due to 1 previous error\n"
         self.assertEqual(r.parse_cargo(out, ["t"])["t"]["status"], "build-fail")
+        killed = ("error: could not compile `c` (lib)\n\nCaused by:\n  process didn't exit successfully: `rustc ...` "
+                  "(signal: 9, SIGKILL: kill)\n")
+        self.assertEqual(r.parse_cargo(killed, ["t"])["t"]["status"], "error")
 
     def test_a_new_failure_inside_an_already_red_target_is_new_red(self):
         base = {"c::lib": {"status": "fail", "tests": {"a": "FAILED", "b": "ok", "c": "ok"}}}
