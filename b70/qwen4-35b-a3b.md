@@ -78,11 +78,11 @@ turns in 180 s = 4,840), it is not an hour-long run.
 
 ## Batched greedy decode is exact only with the 9-16-row fix (2026-12-10)
 
-In xe-serve, one decode step for 9 to 16 concurrent requests runs batched kernels. Their rounding depends on each request's row
+In xe-serve, one decode step for 9 to 16 concurrent requests runs batched kernels. Their outputs depend on each request's row
 in the batch. We measured it on our fork of xe-serve, which forked at f884c57 (v0.11.x) and adds scheduler patches:
 
-- **The test.** N identical greedy requests at once (a 700-word prompt, 600 tokens, temperature 0, logprobs), each compared
-  with the same request run alone.
+- **The test.** N identical greedy requests at once (a 58-word prompt asking for a ~700-word explanation, 600 tokens out,
+  thinking off, temperature 0, logprobs), each compared with the same request run alone.
 - **Control.** Two runs alone matched exactly: same tokens, log-probability difference 0.0.
 - **Without the fix** (N = 10, 12 and 14): every copy left the serial output somewhere from token 38 to token 117. Before
   that point, the chosen token's log-probability had already drifted by up to 0.75. The divergence points repeated exactly
@@ -90,15 +90,33 @@ in the batch. We measured it on our fork of xe-serve, which forked at f884c57 (v
 - **With the fix:** upstream's v0.13.0 fix runs 9-16-row steps on the exact 16-row kernels that speculative verify already
   uses. We ported it to the batched decode path. Every copy then matched serial over all 600 tokens (difference 0.0) at
   N = 10, 12 and 14.
-- **Cost:** 5.3 % a decode step at 12 rows (49.5 to 52.1 ms). Upstream reports 5.3 % at 16.
+- **Cost:** at 12 rows, decode throughput fell 4.5 % (242 to 231 tok/s); step time rose 5.3 % (49.5 to 52.1 ms). Upstream
+  reports 5.3 % less throughput at 16 rows (611.8 to 579.6 tok/s).
 
 Two things follow for this card:
 
-- **Releases before v0.13.0:** batched greedy outputs are not reproducible request by request at 9-16 concurrent rows.
+- **Releases before v0.13.0:** batched greedy outputs do not match serial greedy at 9-16 concurrent rows (outputs depend
+  on batch row).
   That is our measurement on the fork, and it agrees with upstream's v0.13.0 note. It likely includes the stock v0.11.0
   24-lane run above, which we did not re-test.
 - **v0.13.0 and later:** the fix is on by default and also slices 17-32 rows into passes of 16 or fewer. Our port does not
   cover 17 rows or more.
+
+### With the fix on, a live agent pool (2026-12-11)
+
+We measured the same fork, fix on, serving 24 coding-agent lanes on real porting tasks. It ran with asynchronous host-cache
+restores on a restore thread, which is bounded by a memory accountant, inside a 34 GiB container cap:
+
+| | warm hour (four 15-min segments, after a 15-min warm-up) |
+|---|---|
+| server decode | 224.5 tok/s |
+| output delivered to the agents | 212.6 tok/s |
+| out-of-memory kills | none in 75 min |
+
+- **Without the accountant** (same cap, malloc arenas capped at 1), the server was OOM-killed 7.7 min in.
+- **The agent harness's reply cap changes results.** Capped at 6,144 tokens, 4 of the 5 lanes that finished were cut off in the
+  middle of a whole-file write. At 28,672 tokens (a quarter of the 114,688-token window), none were. Valid drafts per card-hour
+  went from 2.05 to 18.25, and none of those drafts passed the full port test yet.
 
 ## Reproduce
 

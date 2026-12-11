@@ -6,6 +6,11 @@ day). Results that change a headline number say so.
 
 ## [Unreleased]
 
+### Added
+- `b70/qwen4-35b-a3b.md`: batched greedy decode is exact only with the 9-16-row fix. Without it, copies diverge from serial
+  at token 38-117; with it, they match over 600 tokens, at 4.5 % less decode throughput at 12 rows. Also the fix-on live
+  24-lane pool: 224.5 tok/s server decode over a warm hour, and the agent reply cap.
+
 ### Fixed
 - README best-result table, Qwen4-35B-A3B row: the 2026-12-09 figures (321.0 / 260.9, 64K int8 KV) and the earlier
   2026-12-04/05 ones (284.8 / 258.1, 262,144-token int8 KV, the 3,484 prefill, the agent and LiveCodeBench results) are
