@@ -7,6 +7,8 @@ day). Results that change a headline number say so.
 ## [Unreleased]
 
 ### Added
+- `3090-ti/README.md`: six long-context coding-agent replays with HyperQwen on one RTX 3090 Ti: 324.2 tok/s
+  over cached turns, 1.70x the Strata control, and 17 and 18 of 20 on LiveCodeBench. The serving check is reported separately.
 - `replay-eval/` (new): replay your repository's landed changes as a private eval set. A miner turns each landed change
   with tests into a task (parent commit, brief, its tests hidden as the judge), a check proves each task red at the parent
   and green landed, and a scorer judges any agent's patch by those tests, by the related tests it must not break and by
