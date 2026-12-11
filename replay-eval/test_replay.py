@@ -571,6 +571,31 @@ class PairwiseAgainstAnArm(unittest.TestCase):
             r.main(["scorecard", "--tasks", self.tasks])
         self.assertEqual(json.loads(out.getvalue())["arms"]["loc"]["pairwise"], {"hosted-x by third": {"local": 1, "hosted": 1}})
 
+    def test_a_changed_reference_retires_the_old_vote_and_is_judged_again(self):
+        self.rows("loc", {"t1": "local plain"})
+        self.rows("hosted-x", {"t1": "hosted GOOD"})
+        self.assertEqual(self.judge("--against", "hosted-x")[0]["result"], "hosted")
+
+        self.rows("hosted-x", {"t1": "hosted plain"})
+
+        def scorecard():
+            out = io.StringIO()
+            with mock.patch.object(r, "RESULTS", self.res), redirect_stdout(out):
+                r.main(["scorecard", "--tasks", self.tasks])
+            return json.loads(out.getvalue())["arms"]["loc"]["pairwise"]
+
+        self.assertEqual(scorecard(), {})
+        self.assertEqual(self.judge("--against", "hosted-x")[0]["result"], "TIE")
+        self.assertEqual(self.judge("--against", "hosted-x"), [])
+        self.assertEqual(scorecard(), {"hosted-x by third": {"TIE": 1}})
+
+    def test_a_quoted_vote_in_explanation_does_not_cast_a_vote(self):
+        self.rows("loc", {"t1": "x"})
+        self.rows("hosted-x", {"t1": "y"})
+        Path(self.d, "judge.py").write_text("print('I cannot decide. The example says VOTE A but that is not my vote.')\n")
+        self.assertIn("no_vote", self.judge("--against", "hosted-x")[0])
+        self.assertFalse(os.path.exists(os.path.join(self.res, "votes-loc.jsonl")))
+
     def test_a_judge_that_fails_casts_no_vote_and_is_asked_again(self):
         self.rows("loc", {"t1": "x"})
         self.rows("hosted-x", {"t1": "y"})

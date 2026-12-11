@@ -80,22 +80,26 @@ comes on top.
 
 Qwen4-35B-A3B served locally on one RTX 6000 (two concurrent requests) against a hosted GPT-6.2 (a subscription, reasoning
 effort high), each in the same pi agent harness with the same v2 briefs, a 114,688-token window, a 28,672-token reply
-budget, the same tool-result caps and a 30-minute lane wall. Process numbers are medians per task over each run's lane
-sessions; the pairwise judge is Nemotron 3 Ultra (a third family), both orders per task, a flip counted as a tie.
+budget, the same tool-result caps and a 30-minute lane wall. The pairwise judge is Nemotron 3 Ultra (a third family), with
+both orders judged per task and an order-dependent preference counted as a tie.
 
-| arm | tasks scored | resolved | hidden fail-to-pass tests passed | turns | tokens (cache reads incl.) | output tokens | wall s | tool loops |
-|---|---|---|---|---|---|---|---|---|
-| local, run 1 | 11 | 3 | 10 of 27 | 49 | 1,937,676 | 19,859 | 309 | 0 |
-| local, run 2 | 12 | 3 | 13 of 32 | 41.5 | 1,171,578 | 16,421 | 221 | 0 |
-| hosted | 11 | 3 | 18 of 30 | 36 | 1,200,663 | 24,358 | 657 | 0 |
+| arm | tasks scored | resolved | hidden fail-to-pass tests passed |
+|---|---|---|---|
+| local, run 1 | 11 | 3 | 10 of 27 |
+| local, run 2 | 12 | 3 | 13 of 32 |
+| hosted | 11 | 3 | 18 of 30 |
 
-Both models resolve the same three tasks; the hosted one passes more of the hidden tests on the tasks neither resolves.
-Pairwise, local against hosted on the same task: run 1 local 3, hosted 1, tie 6 (10 tasks); run 2 local 3, hosted 2, tie 6
-(11 tasks). Most ties are the judge choosing the same position in both orders, so its position bias, not the changes,
-decides most pairs; the decided pairs are too few to rank the two models.
+Both models resolve the same three tasks. On shared tasks neither model resolved, hosted passes 10 of 20 fail-to-pass
+tests versus local's 5 of 20 in run 1, and 13 of 25 versus 8 of 25 in run 2. Pairwise: run 1 local 3, hosted 1,
+tie 6 (10 tasks); run 2 local 3, hosted 2, tie 6 (11 tasks). In 9 of the 12 ties the judge chose the same position in
+both orders. These few decided pairs do not establish a ranking. If you pass `--rows` to `scorecard`, include both
+arms' score files: a vote on an older reference patch does not count for the current comparison.
 
-A pool's lane trees are reused by its next run, so run `lane-metrics` on the pool's node as each run finishes and append
-its records (`>>`): the scorecard keeps the record whose patch it scored.
+The hosted scorecard matches session records to all 11 scored patches: median 36 turns, 1,200,663 tokens including cache
+reads, 24,358 output tokens, and 657 seconds, with no repeated-tool loops. The retained local session records could not
+be matched to the patches scored for these two runs, so we do not report local process numbers or a speed comparison.
+A pool's lane trees are reused by its next run: run `lane-metrics` on the pool's node as each run finishes and append
+its records (`>>`) before the next run. The scorecard only joins a record whose patch it scored.
 
 ## Briefs: v1 and v2
 

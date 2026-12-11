@@ -1445,11 +1445,17 @@ def cmd_scorecard(a):
     for r in rows:
         if r.get("task") in by and r.get("verdict") not in (None, "harness"):
             last[(r["arm"], r["task"])] = r
-    scored = {(r["arm"], r["task"], r["candidate_sha256"]) for r in last.values()}
-    lastvote = {}                       # one vote per scored candidate, judge family and reference: the latest
+    lastvote = {}                       # one vote per current patch pair and judge family: the latest
     for v in read_rows(a.votes or sorted(glob.glob(os.path.join(RESULTS, "votes-*.jsonl")))):
-        if (v.get("arm"), v.get("task"), v.get("candidate_sha256")) in scored:     # a vote on the scored candidate only
-            lastvote[(v["arm"], v["task"], v["candidate_sha256"], v.get("family"), v.get("against", "landed"))] = v
+        task, against = v.get("task"), v.get("against", "landed")
+        candidate = last.get((v.get("arm"), task))
+        if not candidate or v.get("candidate_sha256") != candidate["candidate_sha256"]:
+            continue
+        if against != "landed":
+            reference = last.get((against, task))
+            if not reference or not v.get("reference_sha256") or v["reference_sha256"] != reference["candidate_sha256"]:
+                continue
+        lastvote[vote_key(v)] = v
     votes = collections.defaultdict(lambda: collections.defaultdict(collections.Counter))
     for v in lastvote.values():
         votes[v["arm"]]["%s by %s" % (v.get("against", "landed"), v.get("family"))][v["result"]] += 1
@@ -1510,13 +1516,20 @@ def fold_votes(choices):
     return "UNKNOWN" if "ABSTAIN" in mapped else mapped[0] if mapped[0] == mapped[1] else "TIE"
 
 
+def vote_key(v):
+    """Deduplicate a judge's votes by both patch identities, not just the named arms."""
+    against = v.get("against", "landed")
+    return (v.get("arm"), v.get("task"), v.get("candidate_sha256"), v.get("family"), against,
+            None if against == "landed" else v.get("reference_sha256"))
+
+
 def last_scored(arm, by):
-    """ARM's row the scorecard counts per task: the last scored one with its candidate kept."""
+    """ARM's last scored row per task, if that row kept a candidate to judge."""
     last = {}
     for r in read_rows([os.path.join(RESULTS, arm + ".jsonl")]):
-        if r.get("task") in by and r.get("candidate_path") and r.get("verdict") not in (None, "harness"):
+        if r.get("task") in by and r.get("verdict") not in (None, "harness"):
             last[r["task"]] = r
-    return last
+    return {task: row for task, row in last.items() if row.get("candidate_path")}
 
 
 def cmd_judge(a):
@@ -1529,26 +1542,32 @@ def cmd_judge(a):
     last = last_scored(a.arm, by)
     ref = last_scored(a.against, by) if a.against != "landed" else None
     vp = os.path.join(RESULTS, "votes-%s.jsonl" % a.arm)
-    done = {(v.get("task"), v.get("candidate_sha256"), v.get("family"), v.get("against", "landed"))
-            for v in read_rows([vp] if os.path.exists(vp) else [])}
+    done = {vote_key(v) for v in read_rows([vp] if os.path.exists(vp) else [])}
     skipped = []
     for r in last.values():
-        if (r["task"], r["candidate_sha256"], a.family, a.against) in done:
-            continue                    # one vote per candidate, judge family and reference
-        if ref is not None and r["task"] not in ref:
-            skipped.append(r["task"])
+        task = r["task"]
+        reference = None if ref is None else ref.get(task)
+        if ref is not None and reference is None:
+            skipped.append(task)
             continue
-        t = by[r["task"]]
+        v = {"task": task, "arm": a.arm, "against": a.against, "family": a.family,
+             "candidate_sha256": r["candidate_sha256"]}
+        if reference is not None:
+            v["reference_sha256"] = reference["candidate_sha256"]
+        if vote_key(v) in done:
+            continue
+        t = by[task]
         read = lambda row: pathlib.Path(RESULTS, row["candidate_path"]).read_text()
         brief = t.get("brief_" + r["brief"]) if r.get("brief", "v1") != "v1" else None
         choices, failed = {}, None
-        for order, text in judge_views(t, read(r), None if ref is None else read(ref[r["task"]]), brief).items():
+        for order, text in judge_views(t, read(r), None if reference is None else read(reference), brief).items():
             try:
                 p = subprocess.run(shlex.split(a.judge_cmd), input=text, capture_output=True, text=True, timeout=a.timeout)
             except subprocess.TimeoutExpired:
                 failed = "%s: judge command timed out after %d s" % (order, a.timeout)
                 break
-            m = re.search(r"VOTE (ABSTAIN|TIE|A|B)\b", p.stdout)
+            lines = p.stdout.strip().splitlines()
+            m = re.fullmatch(r"VOTE (ABSTAIN|TIE|A|B)", lines[0].strip()) if lines else None
             if p.returncode or not m:
                 # a judge that failed or answered without a VOTE line cast no vote: nothing is recorded, so the
                 # next run asks again (an ABSTAIN is only the judge's own answer)
@@ -1558,10 +1577,7 @@ def cmd_judge(a):
         if failed:
             print(json.dumps({"task": t["id"], "arm": a.arm, "against": a.against, "no_vote": failed}), flush=True)
             continue
-        v = {"task": t["id"], "arm": a.arm, "against": a.against, "family": a.family, "judge_cmd": a.judge_cmd,
-             "orders": choices, "result": fold_votes(choices), "candidate_sha256": r["candidate_sha256"], "at": int(time.time())}
-        if ref is not None:
-            v["reference_sha256"] = ref[r["task"]]["candidate_sha256"]
+        v.update(judge_cmd=a.judge_cmd, orders=choices, result=fold_votes(choices), at=int(time.time()))
         append_row(v, vp)
         print(json.dumps(v), flush=True)
     if skipped:
