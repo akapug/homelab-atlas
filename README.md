@@ -295,6 +295,7 @@ harnesses and memory tools), each with what we ran it on, our verdict and the ev
 | [`epyc-cpu/`](epyc-cpu/) | 2x EPYC 7601 with no GPU: placing bytes across 8 NUMA nodes |
 | [`moe-offload/`](moe-offload/) | the cross-box story of big MoE models: 23 measured lessons, the quality reference problem, every engine change |
 | [`recipe-maker/`](recipe-maker/) | the planner: probe a box, place a model's experts, predict speed and quality, refuse bad launches |
+| [`replay-eval/`](replay-eval/) | your own history as your private eval set: landed changes become tasks judged by the tests they landed, to score a local agent on the work you actually do |
 | [`PATCHES.md`](PATCHES.md) | every patch and tool, by hardware |
 | [`GLOSSARY.md`](GLOSSARY.md) | the words: MTP, n4, KL, route trim, row split, PMem and the rest |
 | [`AGENTS.md`](AGENTS.md), [`atlas.json`](atlas.json) | for coding agents: a dense map, naming crosswalk, and every headline result as data |

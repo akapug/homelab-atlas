@@ -7,6 +7,11 @@ day). Results that change a headline number say so.
 ## [Unreleased]
 
 ### Added
+- `replay-eval/` (new): replay your repository's landed changes as a private eval set. A miner turns each landed change
+  with tests into a task (parent commit, brief, its tests hidden as the judge), a check proves each task red at the parent
+  and green landed, and a scorer judges any agent's patch by those tests, by the related tests it must not break and by
+  closeness to the landed diff. On our Rust workspace: 324 tasks mined from 1,184 commits, 42 of 50 checked verified, a
+  12-task tuning set with green checks of 4 to 39 s.
 - `b70/qwen4-35b-a3b.md`: batched greedy decode is exact only with the 9-16-row fix. Without it, copies diverge from serial
   at token 38-117; with it, they match over 600 tokens, at 4.5 % less decode throughput at 12 rows. Also the fix-on live
   24-lane pool: 224.5 tok/s server decode over a warm hour, and the agent reply cap.

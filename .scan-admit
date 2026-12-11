@@ -25,3 +25,6 @@ internal id | watch/model-watch.json | "id": "openai/gpt-5.1-codex | public Open
 internal id | watch/model-watch.json | "id": "openai/gpt-5.2-codex" | public OpenRouter model id in the published model watch
 internal id | watch/model-watch.json | "id": "openai/gpt-5.3-codex" | public OpenRouter model id in the published model watch
 internal id | TOOLS.md | (PATCHES.md#claude-code-on-a-local-model-settings-not-patches) | anchor of a public heading in PATCHES.md
+internal id | replay-eval/replay.py | CC_HARNESS = "claude" | the session catalog's name for Claude Code transcripts (a public agent harness)
+internal id | replay-eval/replay.py | kind = kind or "claude-code" | the session-format label for a Claude Code transcript
+internal id | replay-eval/test_replay.py | ("claude-code", 1, 1, 1) | the same session-format label in its test
