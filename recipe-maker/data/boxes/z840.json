@@ -1,0 +1,267 @@
+{
+ "name": "z840",
+ "cpu": {
+  "model": {
+   "v": "Intel(R) Xeon(R) CPU E5-2687W v4 @ 3.00GHz",
+   "tag": "MEASURED",
+   "src": "probe z840 2026-12-10T22:20:12Z /proc/cpuinfo"
+  },
+  "sockets": {
+   "v": 2,
+   "tag": "MEASURED",
+   "src": "probe z840 2026-12-10T22:20:12Z /proc/cpuinfo physical id"
+  },
+  "phys": {
+   "v": 24,
+   "tag": "MEASURED",
+   "src": "probe z840 2026-12-10T22:20:12Z /proc/cpuinfo (physical id, core id) pairs"
+  },
+  "threads": {
+   "v": 48,
+   "tag": "MEASURED",
+   "src": "probe z840 2026-12-10T22:20:12Z online CPUs"
+  },
+  "threads_online": {
+   "v": 48,
+   "tag": "MEASURED",
+   "src": "probe z840 2026-12-10T22:20:12Z /sys/devices/system/cpu/online"
+  },
+  "isa": {
+   "v": {
+    "avx": true,
+    "avx2": true,
+    "fma": true,
+    "f16c": true,
+    "avx512f": false,
+    "avx512bw": false,
+    "avx512vl": false,
+    "avx512_vnni": false,
+    "avx512_bf16": false,
+    "avx512_fp16": false,
+    "avx_vnni": false,
+    "amx_tile": false,
+    "amx_int8": false,
+    "amx_bf16": false
+   },
+   "tag": "MEASURED",
+   "src": "probe z840 2026-12-10T22:20:12Z /proc/cpuinfo flags"
+  },
+  "smt": {
+   "v": true,
+   "tag": "MEASURED",
+   "src": "probe z840 2026-12-10T22:20:12Z online CPUs vs physical cores"
+  }
+ },
+ "dram": {
+  "total_gib": {
+   "v": 53.9,
+   "tag": "MEASURED",
+   "src": "probe z840 2026-12-10T22:20:12Z /sys/devices/system/node/node*/meminfo (MemTotal of nodes with CPUs)"
+  },
+  "free_gib": {
+   "v": 20.99,
+   "tag": "MEASURED",
+   "src": "probe z840 2026-12-10T22:20:12Z /sys/devices/system/node/node*/meminfo (MemFree now, not a plan figure)"
+  },
+  "nodes": [
+   {
+    "node": 0,
+    "name": "node 0",
+    "cpus": "0-11,24-35",
+    "gib": 30.29,
+    "free_gib": 11.93,
+    "tag": "MEASURED",
+    "src": "probe z840 2026-12-10T22:20:12Z /sys/devices/system/node/node*/meminfo"
+   },
+   {
+    "node": 1,
+    "name": "node 1",
+    "cpus": "12-23,36-47",
+    "gib": 23.61,
+    "free_gib": 9.06,
+    "tag": "MEASURED",
+    "src": "probe z840 2026-12-10T22:20:12Z /sys/devices/system/node/node*/meminfo"
+   }
+  ],
+  "available_gib": {
+   "v": 46.08,
+   "tag": "MEASURED",
+   "src": "probe z840 2026-12-10T22:20:12Z /proc/meminfo MemAvailable (whole box, incl. memory-only nodes)"
+  },
+  "dimms": {
+   "v": {
+    "populated": 7,
+    "slots": 16,
+    "gib_each": [
+     8
+    ],
+    "type": "DDR4"
+   },
+   "tag": "MEASURED",
+   "src": "probe z840 2026-12-10T22:20:12Z sudo -n dmidecode -t memory (slots = memory devices listed, PMem modules excluded)"
+  },
+  "speed_mts": {
+   "v": 2400,
+   "tag": "MEASURED",
+   "src": "probe z840 2026-12-10T22:20:12Z sudo -n dmidecode -t memory Configured Memory Speed"
+  },
+  "channels": {
+   "v": null,
+   "tag": "UNKNOWN",
+   "src": "dmidecode bank locators name no channels (CPU0, CPU1); populated DIMMs per socket {\"CPU0\": 4, \"CPU1\": 3}"
+  }
+ },
+ "pmem": null,
+ "gpus": [
+  {
+   "pci": "0000:04:00.0",
+   "name": "nvidia 0x1b06",
+   "model": {
+    "v": "nvidia 0x1b06",
+    "tag": "MEASURED",
+    "src": "probe z840 2026-12-10T22:20:12Z no VRAM reading: nvidia-smi gave none"
+   },
+   "vendor": "nvidia",
+   "driver": "nouveau",
+   "vram_gib": {
+    "v": null,
+    "tag": "UNKNOWN",
+    "src": "no VRAM reading: nvidia-smi gave none"
+   },
+   "vram_free_gib": {
+    "v": null,
+    "tag": "UNKNOWN",
+    "src": "no VRAM reading: nvidia-smi gave none"
+   },
+   "discrete": null,
+   "pcie": {
+    "v": {
+     "gen": 1,
+     "width": 16,
+     "max_gen": 3,
+     "max_width": 16
+    },
+    "tag": "MEASURED",
+    "src": "probe z840 2026-12-10T22:20:12Z sysfs current/max link (current gen can idle down)"
+   }
+  }
+ ],
+ "disks": [
+  {
+   "mount": "/",
+   "kind": "sata-ssd",
+   "fstype": "ext4",
+   "source": "/dev/sda2",
+   "size_gib": 936.79,
+   "free_gib": 539.16,
+   "rotational": false,
+   "members": [
+    "sda"
+   ],
+   "tag": "MEASURED",
+   "src": "probe z840 2026-12-10T22:20:12Z findmnt + lsblk ROTA/TRAN: sda non-rotational sas \"Lufasnd\""
+  },
+  {
+   "mount": "/dev/shm",
+   "kind": "memory",
+   "fstype": "tmpfs",
+   "source": "tmpfs",
+   "size_gib": 26.95,
+   "free_gib": 26.95,
+   "rotational": null,
+   "members": [],
+   "tag": "MEASURED",
+   "src": "probe z840 2026-12-10T22:20:12Z findmnt + lsblk ROTA/TRAN: tmpfs (RAM)"
+  },
+  {
+   "mount": "/tmp",
+   "kind": "memory",
+   "fstype": "tmpfs",
+   "source": "tmpfs",
+   "size_gib": 26.95,
+   "free_gib": 25.92,
+   "rotational": null,
+   "members": [],
+   "tag": "MEASURED",
+   "src": "probe z840 2026-12-10T22:20:12Z findmnt + lsblk ROTA/TRAN: tmpfs (RAM)"
+  }
+ ],
+ "home_mount": {
+  "v": "/",
+  "tag": "MEASURED",
+  "src": "probe z840 2026-12-10T22:20:12Z findmnt -T $HOME (the mount \"~/\" recipe paths resolve to)"
+ },
+ "system": {
+  "numa_balancing": {
+   "v": 1,
+   "tag": "MEASURED",
+   "src": "probe z840 2026-12-10T22:20:12Z /proc/sys/kernel/numa_balancing"
+  },
+  "demotion": {
+   "v": false,
+   "tag": "MEASURED",
+   "src": "probe z840 2026-12-10T22:20:12Z /sys/kernel/mm/numa/demotion_enabled"
+  },
+  "thp": {
+   "v": "madvise",
+   "tag": "MEASURED",
+   "src": "probe z840 2026-12-10T22:20:12Z /sys/kernel/mm/transparent_hugepage/enabled"
+  },
+  "thp_defrag": {
+   "v": "madvise",
+   "tag": "MEASURED",
+   "src": "probe z840 2026-12-10T22:20:12Z /sys/kernel/mm/transparent_hugepage/defrag"
+  },
+  "swappiness": {
+   "v": 60,
+   "tag": "MEASURED",
+   "src": "probe z840 2026-12-10T22:20:12Z /proc/sys/vm/swappiness"
+  },
+  "swap": {
+   "v": "on",
+   "tag": "MEASURED",
+   "src": "probe z840 2026-12-10T22:20:12Z /proc/swaps"
+  },
+  "swap_devices": {
+   "v": [
+    {
+     "device": "/swap.img",
+     "type": "file",
+     "size_gib": 8.0,
+     "used_gib": 0.82,
+     "priority": -1
+    }
+   ],
+   "tag": "MEASURED",
+   "src": "probe z840 2026-12-10T22:20:12Z /proc/swaps"
+  }
+ },
+ "probe": {
+  "host": "z840",
+  "time": "2026-12-10T22:20:12Z",
+  "kernel": "7.0.0-44-generic",
+  "sudo": true,
+  "src": "probe z840 2026-12-10T22:20:12Z",
+  "unknown": [
+   {
+    "field": "dram.channels",
+    "reason": "dmidecode bank locators name no channels (CPU0, CPU1); populated DIMMs per socket {\"CPU0\": 4, \"CPU1\": 3}"
+   },
+   {
+    "field": "gpus[0000:04:00.0].vram_gib",
+    "reason": "no VRAM reading: nvidia-smi gave none"
+   }
+  ],
+  "unreadable_sections": {
+   "xpu": "xpu-smi not installed"
+  },
+  "vitals": {
+   "source": "vitals 2026-12-10T22:19:49Z (23 s old)",
+   "agree": [
+    "/"
+   ],
+   "disagree": [],
+   "note": "vitals classifies by the top disk only; the probe also resolves btrfs members and loop-image backing files"
+  }
+ }
+}
