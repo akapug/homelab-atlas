@@ -38,6 +38,7 @@ import os
 import re
 import shlex
 import shutil
+import statistics
 import subprocess
 import sys
 import tarfile
@@ -489,7 +490,8 @@ def session_events(path):
             if role == "assistant":
                 u = m.get("usage") or {}
                 if "input" in u or "output" in u:           # pi
-                    tok = {"input": u.get("input") or 0, "output": u.get("output") or 0, "cache_read": u.get("cacheRead") or 0}
+                    tok = {"input": u.get("input") or 0, "output": u.get("output") or 0, "cache_read": u.get("cacheRead") or 0,
+                           "cache_write": u.get("cacheWrite") or 0}
                 else:                                       # Claude Code
                     kind = kind or "claude-code"
                     tok = {"input": u.get("input_tokens") or 0, "output": u.get("output_tokens") or 0,
@@ -515,8 +517,8 @@ def summarize(kind, evs, start=None, end=None):
     usage, models, seen_calls = {}, collections.Counter(), set()
     times, calls = [], []
     for t, what, data in evs:
-        if t is not None and ((start and t < start) or (end and t > end)):
-            continue
+        if (start or end) and (t is None or (start and t < start) or (end and t > end)):
+            continue                    # a bounded window counts only what it can date
         if t is not None:
             times.append(t)
         if what == "compaction":
@@ -564,20 +566,27 @@ def cmd_metrics(a):
 
 # ---------- the check inside a fab job ----------
 
-CARGO_RUNNING = re.compile(r"^\s+Running (?:tests/(\w+)\.rs|unittests src/(lib|main)\.rs) ")
+CARGO_RUNNING = re.compile(r"^\s+Running (?:tests/(\w+)\.rs|unittests src/(lib|main)\.rs|(\S+)) ")
+CARGO_BUILD_FAIL = re.compile(r"^error(\[E\d+\])?: |^error: could not compile", re.M)
 CARGO_RESULT = re.compile(r"^test result: (ok|FAILED)\. (\d+) passed; (\d+) failed")
 CARGO_TEST = re.compile(r"^test (\S+) \.\.\. (ok|FAILED|ignored)")
 
 
-def parse_cargo(out, wanted):
-    """{target: {"status": pass|fail|error, "failed": [test names], "passed": n}} for the targets WANTED (names; "lib"
-    for the crate's unit tests). A target with no result line did not build or run: error."""
+def parse_cargo(out, wanted, rc=None):
+    """{target: {"status": ..., "failed": [test names], "passed": n, "tests": {name: ok|FAILED|ignored}}} for the targets
+    WANTED (names; "lib" for the crate's unit tests). Status: pass, fail (a test FAILED), build-fail (the compiler
+    refused: the target cannot exist at this tree, which is red), timeout, or error (no result for another reason: a
+    harness fault, never evidence about the code). With one wanted target every Running block is that target's (a named
+    [[test]] may live at any path)."""
     res, cur = {}, None
     for line in out.splitlines():
         m = CARGO_RUNNING.match(line)
         if m:
-            cur = m.group(1) or "lib"
-            res[cur] = {"status": "error", "failed": [], "passed": 0, "tests": {}}
+            if "Doc-tests" in line:
+                cur = None
+                continue
+            cur = wanted[0] if len(wanted) == 1 else (m.group(1) or ("lib" if m.group(2) else m.group(3)))
+            res.setdefault(cur, {"status": "error", "failed": [], "passed": 0, "tests": {}})
             continue
         m = CARGO_TEST.match(line)
         if m and cur:
@@ -589,7 +598,16 @@ def parse_cargo(out, wanted):
         if m and cur:
             res[cur].update(status="pass" if m.group(1) == "ok" else "fail", passed=int(m.group(2)))
             cur = None
-    return {w: res.get(w, {"status": "error", "failed": [], "passed": 0, "tests": {}}) for w in wanted}
+    timed_out = "REPLAY: timed out" in out
+    for w in wanted:
+        r = res.setdefault(w, {"status": "error", "failed": [], "passed": 0, "tests": {}})
+        if timed_out and r["status"] != "fail":
+            r["status"] = "timeout"
+        elif r["status"] == "error" and CARGO_BUILD_FAIL.search(out):
+            r["status"] = "build-fail"
+        elif r["status"] == "pass" and rc not in (None, 0):
+            r["status"] = "error"           # libtest said ok but cargo did not: never a pass
+    return {w: res[w] for w in wanted}
 
 
 UNITTEST_TEST = re.compile(r"^(\w+) \(([\w.]+)\)(?:\n.*?)?\s\.\.\.\s(ok|FAIL|ERROR|skipped.*|expected failure|unexpected success)$", re.M)
@@ -598,14 +616,24 @@ UNITTEST_TEST = re.compile(r"^(\w+) \(([\w.]+)\)(?:\n.*?)?\s\.\.\.\s(ok|FAIL|ERR
 def parse_unittest(out):
     """unittest -v output: per test "name (module.Class) ... ok|FAIL|ERROR"; a module that does not import is an error."""
     tests = {}
+    key = lambda name, where: "%s.%s" % (where, name) if not where.endswith("." + name) else where
     for name, where, st in UNITTEST_TEST.findall(out):
-        tests["%s.%s" % (where, name) if not where.endswith("." + name) else where] = "ok" if st == "ok" else \
-            "ignored" if st.startswith("skipped") else "FAILED"
+        tests[key(name, where)] = "ok" if st in ("ok", "expected failure") else "ignored" if st.startswith("skipped") else "FAILED"
     fails = sorted(set(re.findall(r"^(?:FAIL|ERROR): (\S+ \([^)]*\))", out, re.M)))
+    for f in fails:                     # a failed subtest shows only here: its test is FAILED whatever its line said
+        m = re.match(r"(\w+) \(([\w.]+)\)", f)
+        if m and not m.group(2).startswith("unittest.loader"):
+            tests[key(m.group(1), m.group(2))] = "FAILED"
     ran = re.findall(r"^Ran (\d+) tests?", out, re.M)
     ok = re.search(r"^OK", out, re.M) is not None
-    return {"status": "pass" if ok and ran and int(ran[-1]) else "fail" if ran else "error", "failed": fails,
-            "passed": sum(1 for s in tests.values() if s == "ok"), "tests": tests}
+    if "REPLAY: timed out" in out:
+        status = "timeout"
+    elif re.search(r"unittest\.loader\._FailedTest|^ImportError|^ModuleNotFoundError", out, re.M) and \
+            not any(s == "ok" for s in tests.values()):
+        status = "build-fail"           # the test module does not import at this tree: red, like a compile error
+    else:
+        status = "pass" if ok and ran and int(ran[-1]) else "fail" if ran else "error"
+    return {"status": status, "failed": fails, "passed": sum(1 for s in tests.values() if s == "ok"), "tests": tests}
 
 
 def run_targets(spec, group, root):
@@ -627,7 +655,7 @@ def run_targets(spec, group, root):
                 out = (e.stdout or b"").decode("utf-8", "replace") if isinstance(e.stdout, bytes) else (e.stdout or "")
                 out += "\nREPLAY: timed out"
             logs.append(" ".join(args) + "\n" + out)
-            r = parse_cargo(out, [target])[target]
+            r = parse_cargo(out, [target], rc=None if "REPLAY: timed out" in out else p.returncode)[target]
             if r["status"] == "pass" and r["passed"] == 0:
                 r["status"] = "empty"           # a filter that matched no test proves nothing
             res[entry_key(x)] = r
@@ -717,11 +745,18 @@ def fab_check(t, phases, patch_files, key, cores=4):
                "--cores", str(cores), "--key", key]
         cmd += ["--compiler-use", "rust"] if t["runner"] == "cargo" else ["--isolated-home"]
         cmd += ["--", "sh", "-c", inner]
-        t0 = time.time()
-        p = subprocess.run(cmd, capture_output=True, text=True, errors="replace", timeout=4 * 3600)
-        text = p.stdout + p.stderr
-        job = (re.findall(r"job_[0-9a-f]{24}", text) or [None])[0]
-        m = re.findall(r"^REPLAY-RESULT (.*)$", text, re.M)
+        t0, text = time.time(), ""
+        for attempt in range(2):
+            p = subprocess.run(cmd, capture_output=True, text=True, errors="replace", timeout=4 * 3600)
+            text += p.stdout + p.stderr
+            m = re.findall(r"^REPLAY-RESULT (.*)$", text, re.M)
+            # Two faults that say nothing about the code get one more try, and the log keeps both attempts: fabd
+            # refusing an upload whose blob a parallel job finished first ("invalid offset N ... (size N)"), and a
+            # job the node cancelled under it.
+            if m or not re.search(r"fabd reported invalid offset (\d+) for file \S+ \(size \1\)|: CANCELLED ", text):
+                break
+            text += "\nREPLAY: retrying once after a fab fault\n"
+        job = (re.findall(r"job_[0-9a-f]{24}", text) or [None])[-1]
         res = json.loads(m[-1]) if m else None
         return res, job, round(time.time() - t0, 1), text
     finally:
@@ -754,18 +789,25 @@ def landed_prod_patch(t):
 
 
 def test_split(red, green):
-    """(F2P, P2P) test ids "entry::test": the tests green on the landed change that fail (or did not build or run) at the
-    parent, and those green at both. A target with no per-test lines (unittest) counts as one test named "*"."""
+    """(F2P, P2P) test ids "entry::test" among the tests green on the landed change: F2P failed at the parent by
+    observation (its own FAILED line, or its target did not compile there: build-fail), P2P passed at both. A test the
+    parent skipped, or whose parent run timed out or broke for another reason, is in neither: that is no evidence."""
     f2p, p2p = [], []
     for k, g in green.items():
-        names = g.get("tests") or ({"*": "ok"} if g.get("status") == "pass" else {})
         r = red.get(k, {})
-        for n, s in names.items():
+        for n, s in (g.get("tests") or {}).items():
             if s != "ok":
                 continue
-            before = (r.get("tests") or {}).get(n) if r.get("tests") else ("ok" if r.get("status") == "pass" else None)
-            (p2p if before == "ok" else f2p).append("%s::%s" % (k, n))
+            before = (r.get("tests") or {}).get(n)
+            if before == "ok":
+                p2p.append("%s::%s" % (k, n))
+            elif before == "FAILED" or (before is None and r.get("status") == "build-fail"):
+                f2p.append("%s::%s" % (k, n))
     return sorted(f2p), sorted(p2p)
+
+
+def green_tests(res):
+    return {"%s::%s" % (k, n) for k, r in res.items() for n, s in (r.get("tests") or {}).items() if s == "ok"}
 
 
 def verify_one(t):
@@ -791,11 +833,15 @@ def verify_one(t):
     v["applied"] = ph.get("apply_landed", {}).get("applied")
     f2p, p2p = test_split(red, green)
     v["F2P"], v["P2P"] = f2p, p2p
-    v["ok"] = bool(v["applied"]) and bool(f2p) and bool(green) and all(r["status"] == "pass" for r in green.values())
+    all_green = bool(green) and all(r["status"] == "pass" for r in green.values())
+    parent_done = all(r["status"] not in ("timeout", "error") for r in red.values())
+    v["ok"] = bool(v["applied"]) and all_green and parent_done and bool(f2p)
     if not v["ok"]:
         v["log_tail"] = text[-3000:]
         v["why"] = ("landed change did not apply: " + ph.get("apply_landed", {}).get("why", "") if not v["applied"] else
-                    "no hidden target red at the parent" if not f2p else "a hidden target is not green on the landed change")
+                    "a hidden target is not green on the landed change" if not all_green else
+                    "the parent's hidden run did not complete (timeout or harness error)" if not parent_done else
+                    "no hidden test failed at the parent")
     return v
 
 
@@ -819,7 +865,7 @@ def cmd_fast_set(a):
     el.sort(key=lambda t: (t["prompt_source"] != "row", t["prod_lines"] < 8, -t["prod_lines"], t["id"]))
     picked, crates, units = [], collections.Counter(), set()
     for t in el:
-        us = {u for x in t["targets"] for u in x["units"]}
+        us = {u for x in t["targets"] for u in (x.get("units") or [x["path"]])}
         if crates[t["crates"][0]] >= 2 or us & units:
             continue
         picked.append(t["id"])
@@ -858,12 +904,32 @@ def cmd_verify(a):
 
 # ---------- score ----------
 
-def parse_diff(text, comments=("#", "//")):
-    """{path: Counter((sign, line))} over changed lines; blank and comment-only lines (COMMENTS prefixes) dropped."""
+def patch_paths(apply_args=()):
+    """path -> repository path for a patch git apply reads with APPLY_ARGS (-pN strips N components, --directory=D
+    prefixes D), so a diff -ruN made under rust/ compares with the landed diff file by file."""
+    strip, prefix = 1, ""
+    for x in apply_args:
+        if re.fullmatch(r"-p\d+", x):
+            strip = int(x[2:])
+        elif x.startswith("--directory="):
+            prefix = x.split("=", 1)[1].rstrip("/") + "/"
+    return lambda p: prefix + "/".join(p.split("/")[strip:])
+
+
+def parse_diff(text, comments=("#", "//"), path=None):
+    """{path: Counter((sign, line))} over changed lines; blank and comment-only lines (COMMENTS prefixes) dropped. A git
+    diff names its file on the diff --git line; any other unified diff on its +++ line, mapped by PATH (patch_paths)."""
     files, cur = {}, None
+    path = path or patch_paths()
+    is_git = text.lstrip().startswith("diff --git ")
     for ln in text.splitlines():
         if ln.startswith("diff --git "):
             cur = ln.split(" b/", 1)[1] if " b/" in ln else None
+            if cur is not None:
+                files.setdefault(cur, collections.Counter())
+        elif not is_git and ln.startswith("+++ "):
+            name = ln[4:].split("\t")[0].strip()
+            cur = None if name == "/dev/null" else path(name)
             if cur is not None:
                 files.setdefault(cur, collections.Counter())
         elif ln.startswith(("+++", "---")) or cur is None:
@@ -875,11 +941,11 @@ def parse_diff(text, comments=("#", "//")):
     return files
 
 
-def closeness(agent_diff, landed_diff, keep=lambda path: True, comments=("#", "//")):
+def closeness(agent_diff, landed_diff, keep=lambda path: True, comments=("#", "//"), agent_paths=None):
     """How near a candidate's change is to the landed one, over the files KEEP accepts: files in common, and the
     changed-line overlap (Jaccard and recall of the multisets of +/- lines, whitespace-stripped, blank and comment-only
     lines dropped). builder.py's harness scores with this too."""
-    A = {f: c for f, c in parse_diff(agent_diff, comments).items() if keep(f)}
+    A = {f: c for f, c in parse_diff(agent_diff, comments, agent_paths).items() if keep(f)}
     L = {f: c for f, c in parse_diff(landed_diff, comments).items() if keep(f)}
     common = sorted(set(A) & set(L))
     a, b = collections.Counter(), collections.Counter()
@@ -934,22 +1000,30 @@ def score_one(t, candidate, arm, apply_args=(), session=None, extra=None):
         row.update(verdict="no-apply", why=ap.get("why", ""))
     got = ph.get("candidate_hidden", {}).get("targets", {})
     v = t.get("verify") or {}
-    passed = set(test_split({}, got)[0])          # every test green on the candidate
+    passed = green_tests(got)
     f2p, p2p = v.get("F2P") or [], v.get("P2P") or []
-    row["hidden"] = {k: got.get(k, {}).get("status", "absent") for k in sorted(got)}
+    expected = [entry_key(x) if "crate" in x else "%s/%s" % (x["dir"], x["target"]) for x in hidden_group(t)]
+    row["hidden"] = {k: got.get(k, {}).get("status", "absent") for k in sorted(set(got) | set(expected))}
     row["f2p_pass"] = sum(1 for k in f2p if k in passed)
     row["f2p_total"] = len(f2p)
     row["p2p_broken"] = sorted(k for k in p2p if k not in passed)
     base = v.get("parent_focused") or {}
     foc = ph.get("candidate_focused", {}).get("targets", {})
-    row["new_red"] = sorted(k for k, r in foc.items() if r["status"] != "pass" and base.get(k, {}).get("status") == "pass")
+    # new red by test id (a new failure inside a target that already had one counts), and by target for a target that
+    # passed at the parent and no longer finishes
+    row["new_red"] = sorted((green_tests(base) - green_tests(foc)) |
+                            {k for k, r in foc.items() if r["status"] != "pass" and base.get(k, {}).get("status") == "pass"})
     row["focused_ran"] = len(foc)
-    resolved = row["applied"] and row["f2p_total"] > 0 and row["f2p_pass"] == row["f2p_total"] and not row["p2p_broken"]
+    hidden_green = all(row["hidden"][k] == "pass" for k in expected)
+    resolved = bool(v.get("ok")) and row["applied"] and hidden_green and row["f2p_total"] > 0 and \
+        row["f2p_pass"] == row["f2p_total"] and not row["p2p_broken"]
     row["resolved"] = bool(resolved and not row["new_red"])
+    if not v.get("ok"):
+        row.setdefault("verdict", "unverified-task")
     row.setdefault("verdict", "pass" if row["resolved"] else "broke-tests" if resolved else "wrong-change")
     prod = lambda p: p in t["prod_files"] or (p not in hidden and not re.search(r"(^|/)tests?/|(^|/)test_[^/]*\.py$", p))
     landed = landed_prod_patch(t)
-    row["closeness"] = closeness(only_files(candidate, prod) if not apply_args else candidate, landed)
+    row["closeness"] = closeness(candidate, landed, keep=prod, agent_paths=patch_paths(apply_args))
     row["check_s"] = {k: ph.get(k, {}).get("secs") for k in ("candidate_hidden", "candidate_focused")}
     if session:
         row["process"] = session_metrics(session)
@@ -1055,8 +1129,8 @@ def private_history():
 
 
 def med(xs):
-    xs = sorted(x for x in xs if x is not None)
-    return xs[len(xs) // 2] if xs else None
+    xs = [x for x in xs if x is not None]
+    return statistics.median(xs) if xs else None
 
 
 def read_rows(paths):
@@ -1072,14 +1146,17 @@ def cmd_scorecard(a):
     same tasks (its transcript window, Claude Code seats only) and the pairwise judge's wins when votes exist."""
     doc = load_json(a.tasks)
     by = {t["id"]: t for t in doc["tasks"]}
-    rows = read_rows(a.rows or sorted(glob.glob(os.path.join(RESULTS, "*.jsonl"))))
+    rows = read_rows(a.rows or sorted(p for p in glob.glob(os.path.join(RESULTS, "*.jsonl"))
+                                      if not os.path.basename(p).startswith("votes-")))
     last = {}
     for r in rows:
-        if r.get("task") in by and r.get("verdict") != "harness":
+        if r.get("task") in by and r.get("verdict") not in (None, "harness"):
             last[(r["arm"], r["task"])] = r
+    scored = {(r["arm"], r["task"], r["candidate_sha256"]) for r in last.values()}
     votes = collections.defaultdict(collections.Counter)
-    for v in read_rows(a.votes or []):
-        votes[v["arm"]][v["result"]] += 1
+    for v in read_rows(a.votes or sorted(glob.glob(os.path.join(RESULTS, "votes-*.jsonl")))):
+        if (v.get("arm"), v.get("task"), v.get("candidate_sha256")) in scored:     # a vote on the scored candidate only
+            votes[v["arm"]][v["result"]] += 1
     card = {}
     for arm in sorted({k[0] for k in last}):
         rs = [r for (ar, _), r in last.items() if ar == arm]
@@ -1133,7 +1210,7 @@ def cmd_judge(a):
         choices = {}
         for order, text in judge_views(t, cand).items():
             p = subprocess.run(shlex.split(a.judge_cmd), input=text, capture_output=True, text=True, timeout=900)
-            m = re.search(r"VOTE (A|B|TIE|ABSTAIN)", p.stdout)
+            m = re.search(r"VOTE (ABSTAIN|TIE|A|B)\b", p.stdout)
             choices[order] = m.group(1) if m else "ABSTAIN"
         # in order AB, B is the candidate; in BA, A is
         mapped = [{"A": "hosted", "B": "local"}.get(choices["AB"], choices["AB"]),

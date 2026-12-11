@@ -4,6 +4,7 @@ protocol. No fab, no network: a throwaway git repo stands in for gen5."""
 import importlib.util
 import io
 import json
+import re
 import os
 import subprocess
 import sys
@@ -183,7 +184,38 @@ test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out
 
     def test_a_compile_error_is_red(self):
         out = "error[E0425]: cannot find function knock\nerror: could not compile fleetd-x (test \"suite\")\n"
-        self.assertEqual(r.parse_cargo(out, ["suite"])["suite"]["status"], "error")
+        self.assertEqual(r.parse_cargo(out, ["suite"])["suite"]["status"], "build-fail")
+
+    def test_a_named_target_at_any_path_is_the_invoked_one_and_a_timeout_is_no_verdict(self):
+        out = "     Running tests/suite_c/main.rs (target/debug/deps/suite_c-1)\ntest a::b ... ok\n\ntest result: ok. 1 passed; 0 failed\n"
+        self.assertEqual(r.parse_cargo(out, ["suite_c"], rc=0)["suite_c"]["status"], "pass")
+        self.assertEqual(r.parse_cargo(out, ["suite_c"], rc=101)["suite_c"]["status"], "error")
+        self.assertEqual(r.parse_cargo("   Compiling x\nREPLAY: timed out", ["t"])["t"]["status"], "timeout")
+
+    def test_only_observed_failures_are_fail_to_pass(self):
+        green = {"c::t": {"status": "pass", "tests": {"a": "ok", "b": "ok", "c": "ok", "d": "ok"}}}
+        red = {"c::t": {"status": "fail", "tests": {"a": "FAILED", "b": "ok", "c": "ignored"}}}
+        self.assertEqual(r.test_split(red, green), (["c::t::a"], ["c::t::b"]))
+        self.assertEqual(r.test_split({"c::t": {"status": "build-fail", "tests": {}}}, green)[0],
+                         ["c::t::a", "c::t::b", "c::t::c", "c::t::d"])
+        self.assertEqual(r.test_split({"c::t": {"status": "timeout", "tests": {}}}, green), ([], []))
+
+    def test_unittest_subtest_failure_and_expected_failure(self):
+        out = ("test_a (m.T.test_a) ... ok\ntest_b (m.T.test_b) ... expected failure\n\n"
+               "======================================================================\n"
+               "FAIL: test_a (m.T.test_a) (i=2)\n----\nRan 2 tests in 0.0s\n\nFAILED (failures=1)\n")
+        got = r.parse_unittest(out)
+        self.assertEqual(got["tests"], {"m.T.test_a": "FAILED", "m.T.test_b": "ok"})
+
+    def test_a_ruN_pool_patch_compares_in_repository_paths(self):
+        landed = "diff --git a/rust/crates/x/src/a.rs b/rust/crates/x/src/a.rs\n--- a/rust/crates/x/src/a.rs\n+++ b/rust/crates/x/src/a.rs\n@@ -1 +1 @@\n-old\n+new\n"
+        pool = ("diff -ruN base/crates/x/src/a.rs w/crates/x/src/a.rs\n--- base/crates/x/src/a.rs\t2026\n+++ w/crates/x/src/a.rs\t2026\n"
+                "@@ -1 +1 @@\n-old\n+new\n")
+        got = r.closeness(pool, landed, agent_paths=r.patch_paths(["-p1", "--directory=rust"]))
+        self.assertEqual((got["files_common"], got["line_jaccard"]), (1, 1.0))
+
+    def test_an_abstain_is_not_a_vote_for_a(self):
+        self.assertEqual(re.search(r"VOTE (ABSTAIN|TIE|A|B)\b", "VOTE ABSTAIN").group(1), "ABSTAIN")
 
     def test_only_files_keeps_the_kept_sections(self):
         patch = ("diff --git a/src/a.rs b/src/a.rs\n--- a/src/a.rs\n+++ b/src/a.rs\n@@ -1 +1 @@\n-x\n+y\n"
@@ -213,7 +245,7 @@ class Sessions(unittest.TestCase):
         lines.append({"type": "compaction", "timestamp": "2026-12-09T13:35:00.000Z"})
         m = r.session_metrics(self.file(lines))
         self.assertEqual((m["kind"], m["turns"], m["tool_calls"], m["tool_errors"], m["compactions"]), ("pi", 4, 4, 1, 1))
-        self.assertEqual(m["tokens"], {"input": 40, "output": 20, "cache_read": 400})
+        self.assertEqual(m["tokens"], {"input": 40, "output": 20, "cache_read": 400, "cache_write": 0})
         self.assertEqual((m["tool_loops"], m["longest_repeat"]), (1, 4))
         self.assertEqual(m["wall_s"], 240.0)
 

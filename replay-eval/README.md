@@ -7,7 +7,8 @@ comes to what landed.
 
 Public benchmarks measure someone else's tasks. A model that tops them can still fail at the changes your repository
 needs, and the reverse. Your trunk already holds hundreds of solved tasks with their own tests, so it is the eval set
-you want, and it never leaks into anyone's training data because it never leaves your machine.
+you want, and it stays private as long as you keep it on machines you control: the checks run locally or on your own
+build nodes, and the optional judge sees briefs and diffs only if you point it at a hosted model.
 
 ## How it works
 
@@ -20,8 +21,10 @@ you want, and it never leaks into anyone's training data because it never leaves
    (a `tests/suite.rs` that `mod`s it in runs filtered to that module). Python: `test_*.py` beside the code, run with
    `unittest discover`.
 2. **Brief.** The task row the commit names (`task/N`), else the subjects of the commits that made up the change.
-3. **Verify.** Each task is checked once: the hidden tests must fail at the parent and pass with the landed change
-   applied, per test (fail-to-pass and pass-to-pass lists, as SWE-bench defines them). Unverified tasks are not used.
+3. **Verify.** Each task is checked once: every hidden test target must finish green with the landed change applied,
+   and at least one hidden test must have failed at the parent, by its own failure or because its target did not
+   compile there (fail-to-pass and pass-to-pass lists, as SWE-bench defines them). A test the parent skipped or whose
+   parent run timed out counts as neither. Unverified tasks are not used.
 4. **Score.** A candidate patch is applied to the parent with the hidden tests laid over it. One JSON row per run:
    fail-to-pass tests fixed, pass-to-pass tests broken, new reds among the crate's tests most tied to the changed
    files, changed-line Jaccard and recall against the landed diff, and turns, tokens, wall time and tool loops read
@@ -30,9 +33,10 @@ you want, and it never leaks into anyone's training data because it never leaves
    both orders; a vote that flips with the order counts as a tie.
 
 ```
-REPLAY_DIR=~/replay-data REPLAY_REPO_MYREPO=~/src/myrepo REPLAY_RUNNER=local \
-  python3 replay.py mine-git --repo ~/src/myrepo --ref main --project myrepo --since 2026-10-01 > mined.json
-python3 replay.py enrich --mined mined.json
+export REPLAY_DIR=~/replay-data REPLAY_REPO_MYREPO=~/src/myrepo REPLAY_RUNNER=local
+mkdir -p "$REPLAY_DIR"
+python3 replay.py mine-git --repo ~/src/myrepo --ref main --project myrepo --since 2026-10-01 > "$REPLAY_DIR/mined.json"
+python3 replay.py enrich --mined "$REPLAY_DIR/mined.json"
 python3 replay.py verify --fast-shape --limit 30
 python3 replay.py fast-set --n 12
 python3 replay.py score --task <id> --candidate change.patch --arm my-model --session session.jsonl
@@ -51,19 +55,19 @@ Our fleet tool's Rust workspace (about 15 crates), trunk read on 2026-12-11:
 | first-parent commits read | 1,184 | whole trunk |
 | replayable tasks mined | 324 | skipped: 471 touched files outside crate src/tests, 139 had no source change, 129 no test target, 55 over 600 changed lines, 22 changed dependencies, 42 batch or sync merges, 2 other |
 | tasks checked | 50 | the small single-crate ones first, then up to two per crate set |
-| red at the parent, green landed | 42 of 50 | 5 had no hidden test failing at the parent; 3 had a hidden test that did not pass on the landed change in our check (it needs something the check does not provide); all 8 are left out |
-| green check time | 4 to 144 s | build plus hidden tests, one job each on a build node with a warm cargo target |
-| tuning set | 12 | 8 crates, at most two per crate and one per test file, 2 to 124 changed source lines, green check 4 to 39 s |
+| red at the parent, green landed | 42 of 50 | 140 fail-to-pass tests among them; of the 8 left out, 7 had a hidden target that did not finish green on the landed change and 1 had no hidden test failing at the parent |
+| green check time, verified tasks | 3 to 72 s | build plus hidden tests, one job each on a build node with a warm cargo target (3 to 296 s across all 50) |
+| tuning set | 12 | 8 crates, at most two per crate and one per test file, 2 to 124 changed source lines, green check 5 to 41 s |
 
 Our infrastructure repository (Python tools with `test_*.py` beside them, since 2026-10-01): 567 replayable tasks
-mined; of 15 checked, 8 were red at the parent and green landed. The other 7: 4 had no test failing at the parent, and
-in 3 a hidden test did not pass on the landed change in a clean checkout (it reads a file or a service the check does
-not have).
+mined; of 15 checked, 8 were red at the parent and green landed. Of the other 7, 5 had a hidden test file that did not
+finish green on the landed change in a clean checkout, and 2 had no hidden test failing at the parent.
 
 Scorer self-check on one task (housekeeping crate, 48-line change): the landed change scored pass with closeness 1.0,
-an empty patch scored refused, and a comment-only patch that applies scored wrong-change. The pairwise judge (a third
-model family) on the wrong patch picked the landed change in both orders. Per scoring run the hidden tests took 27 to
-74 s and the crate's lib plus its related test modules 23 to 28 s, builds included; one run took 152 s end to end.
+an empty patch scored refused, and a comment-only patch that applies scored wrong-change. The pairwise judge on the
+wrong patch preferred the landed change in both orders. Per scoring run the hidden tests took 37 to
+58 s and the crate's lib plus its related test modules 24 to 38 s, builds included; time queued for a build node
+comes on top.
 
 Not measured yet: local model runs on the set. The first ones come from a pi agent on an RTX 3090 Ti.
 
