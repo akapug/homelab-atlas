@@ -118,7 +118,7 @@ restores on a restore thread, which is bounded by a memory accountant, inside a 
   middle of a whole-file write. At 28,672 tokens (a quarter of the 114,688-token window), none were. Valid drafts per card-hour
   went from 2.05 to 18.25, and none of those drafts passed the full port test yet.
 
-### The server's default reasoning effort: thinking on is 1.38x faster here (2026-12-11)
+### The server's default reasoning effort: thinking high plus a render patch reached 1.38x warm decode here (2026-12-11)
 
 **Every live-pool run above ran with thinking off, and we had not set that on purpose.** Our launch scripts passed `--reasoning-effort off`, a setting carried over from an earlier thinking-off test. The agent harness sends no effort of its own, so every request inherited it. The model's chat template defaults to high, and so does xe-serve.
 
@@ -130,7 +130,7 @@ restores on a restore thread, which is bounded by a memory accountant, inside a 
 
 With both, the server's prompt equals the token ids of the model's own encoder on 14 of 17 test chat requests; before, 1 of 17 did. Of the other three, one differs only in how two content parts are split into tokens, and two are forced-tool requests, which differ by design.
 
-**The A/B.** Same card, same fork, the same 24-lane agent pool on the same tasks, 65 min an arm, each arm on a fresh pool and a cold cache:
+**The A/B.** Same card, same fork, a 24-lane agent pool on the same task routes, 65 min an arm, each arm on a fresh pool and a cold cache:
 
 | | thinking off (before) | thinking high + render patch |
 |---|---:|---:|
@@ -141,11 +141,11 @@ With both, the server's prompt equals the token ids of the model's own encoder o
 | porting tasks: lanes that wrote a change in their 40-min limit | 10 of 20 | **0 of 18** |
 | out-of-memory kills | none | none |
 
-- **Why faster.** Thinking turns are about twice as long, so the card spends more of its time decoding and less re-reading prompts.
+- **Why faster, likely.** Thinking turns are about twice as long, so the card spends more of its time decoding and less re-reading prompts. That is a likely explanation, not an isolated cause: the effort setting and the server build changed together in this A/B.
 - **Not a clean win.** On the scenario tasks thinking passed more. On the porting tasks the thinking lanes spent the whole 40 minutes reading code, and wrote no change. No porting draft from either arm passed its test.
 - **The pass counts are small** (3 against 1).
 
-**Recipe.** Launch with `--reasoning-effort high` (or leave the flag out; high is xe-serve's default) and the render patch. Give long tasks a longer time limit than a thinking-off agent needs.
+**Recipe.** Launch with `--reasoning-effort high` (or leave the flag out; high is xe-serve's default) and the render patch. A longer time limit for porting tasks, or a lower effort on them, is the follow-up to test; neither is measured yet.
 
 ## Reproduce
 
