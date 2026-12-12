@@ -594,7 +594,7 @@
    "verdict": "cured",
    "note": "the harness A/B: pi-local with token visibility and memory.",
    "src": "b70-rig/bench/results/harness-ab-pi-vs-cc-2026-11-15/README.md",
-   "quote": "Run the same tasks with the thin pi harness (harness/pi-local, landed c2b11c7ec6). Its ledger records what was sent and how many tokens were used per request."
+   "quote": "Run the same tasks with the thin pi harness (harness/pi-local, landed unpublished). Its ledger records what was sent and how many tokens were used per request."
   },
   {
    "box": "snoopy",

@@ -520,7 +520,7 @@
   },
   "reading": "Two misses. (1) Prefill rate: the band assumed P 1400-2400; measured P about 1170 (+35 % over off ~860). Thin merging (1.42 parts a chunk, 1314 merged rows/s) is a CANDIDATE explanation, not established. (2) Turn model: the committed what-if curve at P 1170 gives ~1.17 raw; carrying the control's low read (1.019 raw vs 1.1375 measured) gives 1.29 additive or 1.30-1.31 multiplicative against 1.234 measured, so the model OVER-predicts by ~4-6 % at the P reached. That residual is unexplained (candidates: per-chunk work outside the prompt run, the decode share between chunks, stall 43.8 % vs prefill busy 36.5 %).",
   "hang": "0 stall reports and 0 restarts in both on arms (20 min merged load each); hang fixed in b084e69, see lab notes",
-  "source": "lab notes (df62d8c2c); raw logs lab notes with sha256s there",
+  "source": "lab notes (unpublished); raw logs lab notes with sha256s there",
   "counts": {
    "agent_min_per_arm": 160,
    "turns": {
@@ -539,7 +539,7 @@
    },
    "src": "MEASURED: turns completed in the 600 s window x 16 agents; s_per_turn = 9600 agent-s / mean turns"
   },
-  "corrected_utc": "2026-10-28T05:xxZ after the an agent read of df62d8c2c (counts headline, turn-model residual)"
+  "corrected_utc": "2026-10-28T05:xxZ after the an agent read of unpublished (counts headline, turn-model residual)"
  },
  "turn_prediction_next_rung_1028": {
   "label": "PREDICTION, before any run; EXPLORATORY, quality UNKNOWN (Q held). RELABELLED 2026-10-28 after the an agent counter check: the stall attribution is withdrawn, every net-time gain and ranking below is CONDITIONAL until aligned phase evidence exists (see discriminator_1028)",

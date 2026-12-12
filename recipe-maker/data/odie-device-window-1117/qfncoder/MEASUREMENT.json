@@ -62,7 +62,7 @@
   "path": "data/odie-device-window-1117/qfncoder/ADAPTER.json"
  },
  "capture_sha256": "bdca1f56a305399d2fb9daba758e16c271b5ce74f88c1585f85bb950ea48ed7e",
- "src": "homelab lane/odie-device-window 70e3c9674d b70-rig/bench/results/odie-device-window-2026-11-17/out/analysis.json sha256:bdca1f56a305399d2fb9daba758e16c271b5ce74f88c1585f85bb950ea48ed7e",
+ "src": "lab notes b70-rig/bench/results/odie-device-window-2026-11-17/out/analysis.json sha256:bdca1f56a305399d2fb9daba758e16c271b5ce74f88c1585f85bb950ea48ed7e",
  "outcome": "ok",
  "outcome_known_at_prediction": false,
  "metrics": [
@@ -72,7 +72,7 @@
    "scope": "whole-request-engine",
    "definition": "ENGINE prompt_ms whole request; median of all five 112-token unread appends; warm 40k slot, one request at a time, STRATA_TRACE=1 STRATA_TRACE_READ_PART=1 STRATA_TRACE_SETUP_HOST=1",
    "value": 1367,
-   "src": "homelab lane/odie-device-window 70e3c9674d b70-rig/bench/results/odie-device-window-2026-11-17/out/analysis.json sha256:bdca1f56a305399d2fb9daba758e16c271b5ce74f88c1585f85bb950ea48ed7e",
+   "src": "lab notes b70-rig/bench/results/odie-device-window-2026-11-17/out/analysis.json sha256:bdca1f56a305399d2fb9daba758e16c271b5ce74f88c1585f85bb950ea48ed7e",
    "observations": [
     {
      "tokens_read": 112,
@@ -102,7 +102,7 @@
    "scope": "whole-request-engine",
    "definition": "ENGINE prompt_ms whole request; median of all five 373-token unread appends; warm 40k slot, one request at a time, STRATA_TRACE=1 STRATA_TRACE_READ_PART=1 STRATA_TRACE_SETUP_HOST=1",
    "value": 1686,
-   "src": "homelab lane/odie-device-window 70e3c9674d b70-rig/bench/results/odie-device-window-2026-11-17/out/analysis.json sha256:bdca1f56a305399d2fb9daba758e16c271b5ce74f88c1585f85bb950ea48ed7e",
+   "src": "lab notes b70-rig/bench/results/odie-device-window-2026-11-17/out/analysis.json sha256:bdca1f56a305399d2fb9daba758e16c271b5ce74f88c1585f85bb950ea48ed7e",
    "observations": [
     {
      "tokens_read": 373,
@@ -132,7 +132,7 @@
    "scope": "whole-request-engine",
    "definition": "ENGINE prompt_ms whole request; median of all five 1372-token unread appends; warm 40k slot, one request at a time, STRATA_TRACE=1 STRATA_TRACE_READ_PART=1 STRATA_TRACE_SETUP_HOST=1",
    "value": 2670,
-   "src": "homelab lane/odie-device-window 70e3c9674d b70-rig/bench/results/odie-device-window-2026-11-17/out/analysis.json sha256:bdca1f56a305399d2fb9daba758e16c271b5ce74f88c1585f85bb950ea48ed7e",
+   "src": "lab notes b70-rig/bench/results/odie-device-window-2026-11-17/out/analysis.json sha256:bdca1f56a305399d2fb9daba758e16c271b5ce74f88c1585f85bb950ea48ed7e",
    "observations": [
     {
      "tokens_read": 1372,
@@ -162,7 +162,7 @@
    "scope": "aggregate-common-wall",
    "definition": "turns-client.py: 32 streams x 20 turns x 150 max_tokens on ~40k contexts held in their slots, MAX_CONTEXT 49152 = --kv-resident 49152; all completion tokens over the wall from the first send to the last end; image e96e3f0de7ae (9fbf1567)",
    "value": 181.6,
-   "src": "homelab lane/odie-device-window 70e3c9674d b70-rig/bench/results/odie-device-window-2026-11-17/out/analysis.json sha256:bdca1f56a305399d2fb9daba758e16c271b5ce74f88c1585f85bb950ea48ed7e"
+   "src": "lab notes b70-rig/bench/results/odie-device-window-2026-11-17/out/analysis.json sha256:bdca1f56a305399d2fb9daba758e16c271b5ce74f88c1585f85bb950ea48ed7e"
   },
   {
    "id": "turns32x20_new_tok_s",
@@ -170,7 +170,7 @@
    "scope": "aggregate-common-wall",
    "definition": "turns-client.py: 32 streams x 20 turns x 150 max_tokens on ~40k contexts held in their slots, MAX_CONTEXT 49152 = --kv-resident 49152; all completion tokens over the wall from the first send to the last end; image 5760748ae291 (6474d5fe)",
    "value": 195.15,
-   "src": "homelab lane/odie-device-window 70e3c9674d b70-rig/bench/results/odie-device-window-2026-11-17/out/analysis.json sha256:bdca1f56a305399d2fb9daba758e16c271b5ce74f88c1585f85bb950ea48ed7e"
+   "src": "lab notes b70-rig/bench/results/odie-device-window-2026-11-17/out/analysis.json sha256:bdca1f56a305399d2fb9daba758e16c271b5ce74f88c1585f85bb950ea48ed7e"
   }
  ],
  "controls": {

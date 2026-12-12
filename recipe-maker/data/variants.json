@@ -2581,6 +2581,27 @@
      "note": "vLLM 0.32.0+b70.7 (Lumnus kit) unmodified, config alias onto qwen4exp; lab notes + bf16_patch.py (a private patch, not published yet)"
     },
     {
+     "id": "qwen4-35b-xebit36m",
+     "label": "xe-serve XeBit3.6m: routed gate_up 3-bit / down 4-bit, dense 4-bit, Hadamard-128 g16",
+     "kind": "quant",
+     "source": {
+      "repo": "SergiioB/Qwen4-35B-A3B-XeBit3.6m",
+      "author": "SergiioB",
+      "url": "https://huggingface.co/SergiioB/Qwen4-35B-A3B-XeBit3.6m"
+     },
+     "quant": {"type": "XeBit3.6m", "bpw": 4.126},
+     "prune": null,
+     "total_bytes": null,
+     "bytes_src": "xe-serve inspect: 17.4872 GiB of tensors (rounded, not an exact file size); lab notes",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": null,
+     "speed": null,
+     "note": "Checkpoint verified without a device; no measured quality or speed on the B70 yet."
+    },
+    {
      "id": "qwen4-35b-xebit49",
      "label": "xe-serve XeBit4.9: routed experts 4-bit g16 Hadamard-rotated (hf_int4_g16), GDN/QSA/shared int8 per-row, HC bf16; int8 row128 n-gram (PLE) table on the host",
      "kind": "quant",

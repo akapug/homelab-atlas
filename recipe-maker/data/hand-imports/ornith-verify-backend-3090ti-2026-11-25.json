@@ -3,7 +3,7 @@
  "run_id": "ornith-verify-backend-3090ti-1125",
  "results_dir": "ornith-verify-backend-3090ti-2026-11-25",
  "prediction": "PREDICTION.json",
- "_doc": "An import map for `predict.py import RESULTS_DIR --map THIS`. PREDICTION.json was committed in lab notes before any device run (README.md:6, unchanged at 13e6509c4d); the score is retrospective by the tool's rule. Measured values are analysis.json cells (fa = fa1+fa2, fi = fi1+fi2+fi3 merged; median over prompts of per-prompt medians) and pairs (paired per-prompt ratios, bootstrap over prompts).",
+ "_doc": "An import map for `predict.py import RESULTS_DIR --map THIS`. PREDICTION.json was committed in lab notes before any device run (README.md:6, unchanged at unpublished); the score is retrospective by the tool's rule. Measured values are analysis.json cells (fa = fa1+fa2, fi = fi1+fi2+fi3 merged; median over prompts of per-prompt medians) and pairs (paired per-prompt ratios, bootstrap over prompts).",
  "metrics": [
   {
    "id": "ctrl_fa_slope_ms_per_1k",

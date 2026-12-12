@@ -28,7 +28,7 @@
   "slots": {
    "v": 32,
    "tag": "READ",
-   "src": "READ: the the served build engine admits at most 32 requests (--batch 32), homelab lane r8-batch-sweep PREDICTION.json pre_registered_expectations (626024a8055)"
+   "src": "READ: the the served build engine admits at most 32 requests (--batch 32), homelab lane r8-batch-sweep PREDICTION.json pre_registered_expectations (unpublished)"
   },
   "decode_curve": {
    "v": [
@@ -553,6 +553,6 @@
     "verdict": null
    }
   },
-  "correction": "2026-11-11: value recounted to the turns that ended inside the window (MEASURED from the run's replay.json; lab notes, master a87b3f98738). The replay had counted turns that ended after the window: R8 answers Connection: close, so the cut could not shut a running stream and the joins let it finish (TRACED, agent-replay.py fix f3701cabc59). The predicted block is unchanged; scored = this value against it; as_reported keeps the old value and score, never used. The run text's B_eff/F are server-side and not recounted."
+  "correction": "2026-11-11: value recounted to the turns that ended inside the window (MEASURED from the run's replay.json; lab notes, master unpublished). The replay had counted turns that ended after the window: R8 answers Connection: close, so the cut could not shut a running stream and the joins let it finish (TRACED, agent-replay.py fix unpublished). The predicted block is unchanged; scored = this value against it; as_reported keeps the old value and score, never used. The run text's B_eff/F are server-side and not recounted."
  }
 }

@@ -28,7 +28,7 @@
   "slots": {
    "v": 32,
    "tag": "READ",
-   "src": "READ: the the served build engine admits at most 32 requests (--batch 32), homelab lane r8-batch-sweep PREDICTION.json pre_registered_expectations (626024a8055)"
+   "src": "READ: the the served build engine admits at most 32 requests (--batch 32), homelab lane r8-batch-sweep PREDICTION.json pre_registered_expectations (unpublished)"
   },
   "decode_curve": {
    "v": [

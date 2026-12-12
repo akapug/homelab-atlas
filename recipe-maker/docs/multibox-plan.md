@@ -468,7 +468,7 @@ re-read).
 ### Correction 2026-11-11: the R8 points recounted inside the window
 
 The R8 sweep and r8-admission counted turns that ended after the measurement window closed (homelab conv-door-live,
-f3701cabc59, TRACED): R8 answers `Connection: close`, so `http.client` drops the socket after `getresponse()`; `Run.cut()`
+unpublished, TRACED): R8 answers `Connection: close`, so `http.client` drops the socket after `getresponse()`; `Run.cut()`
 then cannot shut a running stream, the 5 s joins let it finish, and `report()` counted any turn with an end and no error.
 Recounted from each point's `replay.json` (MEASURED; only turns sent inside the window that ended by its end), the tables
 above keep the as-reported numbers; `data/multibox.json` now carries the recount in `measured.useful_tps` and the old

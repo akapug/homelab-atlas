@@ -58,7 +58,7 @@
   "path": "data/odie-device-window-1117/orn35/ADAPTER.json"
  },
  "capture_sha256": "10b127570dd1d9550eb7440c5473d1053d83571ccd057eff3d999dfda6276d8b",
- "src": "homelab lane/odie-device-window 70e3c9674d b70-rig/bench/results/odie-device-window-2026-11-17/run.log sha256:10b127570dd1d9550eb7440c5473d1053d83571ccd057eff3d999dfda6276d8b (the driver's log: every TIME line of the Ornith arms; the same numbers parsed in out/analysis.json)",
+ "src": "lab notes b70-rig/bench/results/odie-device-window-2026-11-17/run.log sha256:10b127570dd1d9550eb7440c5473d1053d83571ccd057eff3d999dfda6276d8b (the driver's log: every TIME line of the Ornith arms; the same numbers parsed in out/analysis.json)",
  "outcome": "ok",
  "outcome_known_at_prediction": false,
  "metrics": [
@@ -68,7 +68,7 @@
    "scope": "aggregate-common-wall",
    "definition": "plain_batch_parity --time-only --clone-depth, 40,000-token contexts, fp16 K/V, 13 slots, R=4: rows over the median window ms, knob off",
    "value": 133.7,
-   "src": "homelab lane/odie-device-window 70e3c9674d b70-rig/bench/results/odie-device-window-2026-11-17/run.log sha256:10b127570dd1d9550eb7440c5473d1053d83571ccd057eff3d999dfda6276d8b (the driver's log: every TIME line of the Ornith arms; the same numbers parsed in out/analysis.json)"
+   "src": "lab notes b70-rig/bench/results/odie-device-window-2026-11-17/run.log sha256:10b127570dd1d9550eb7440c5473d1053d83571ccd057eff3d999dfda6276d8b (the driver's log: every TIME line of the Ornith arms; the same numbers parsed in out/analysis.json)"
   },
   {
    "id": "orn_fp16_40k_r4_on_tok_s",
@@ -76,7 +76,7 @@
    "scope": "aggregate-common-wall",
    "definition": "the same windows at R=4 with STRATA_PLAIN_DENSE_XMX=4",
    "value": 133.2,
-   "src": "homelab lane/odie-device-window 70e3c9674d b70-rig/bench/results/odie-device-window-2026-11-17/run.log sha256:10b127570dd1d9550eb7440c5473d1053d83571ccd057eff3d999dfda6276d8b (the driver's log: every TIME line of the Ornith arms; the same numbers parsed in out/analysis.json)"
+   "src": "lab notes b70-rig/bench/results/odie-device-window-2026-11-17/run.log sha256:10b127570dd1d9550eb7440c5473d1053d83571ccd057eff3d999dfda6276d8b (the driver's log: every TIME line of the Ornith arms; the same numbers parsed in out/analysis.json)"
   },
   {
    "id": "orn_fp16_40k_r13_off_tok_s",
@@ -84,7 +84,7 @@
    "scope": "aggregate-common-wall",
    "definition": "the same windows at R=13, knob off",
    "value": 182.4,
-   "src": "homelab lane/odie-device-window 70e3c9674d b70-rig/bench/results/odie-device-window-2026-11-17/run.log sha256:10b127570dd1d9550eb7440c5473d1053d83571ccd057eff3d999dfda6276d8b (the driver's log: every TIME line of the Ornith arms; the same numbers parsed in out/analysis.json)"
+   "src": "lab notes b70-rig/bench/results/odie-device-window-2026-11-17/run.log sha256:10b127570dd1d9550eb7440c5473d1053d83571ccd057eff3d999dfda6276d8b (the driver's log: every TIME line of the Ornith arms; the same numbers parsed in out/analysis.json)"
   },
   {
    "id": "orn_fp16_40k_r13_on_tok_s",
@@ -92,7 +92,7 @@
    "scope": "aggregate-common-wall",
    "definition": "the same windows at R=13 with STRATA_PLAIN_DENSE_XMX=4",
    "value": 193.2,
-   "src": "homelab lane/odie-device-window 70e3c9674d b70-rig/bench/results/odie-device-window-2026-11-17/run.log sha256:10b127570dd1d9550eb7440c5473d1053d83571ccd057eff3d999dfda6276d8b (the driver's log: every TIME line of the Ornith arms; the same numbers parsed in out/analysis.json)"
+   "src": "lab notes b70-rig/bench/results/odie-device-window-2026-11-17/run.log sha256:10b127570dd1d9550eb7440c5473d1053d83571ccd057eff3d999dfda6276d8b (the driver's log: every TIME line of the Ornith arms; the same numbers parsed in out/analysis.json)"
   },
   {
    "id": "orn_k8v4_40k_r24_off_tok_s",
@@ -100,7 +100,7 @@
    "scope": "aggregate-common-wall",
    "definition": "plain_batch_parity --time-only --clone-depth, 40,000-token contexts, k8v4 K/V, 24 slots, R=24: rows over the median window ms, knob off",
    "value": 193.1,
-   "src": "homelab lane/odie-device-window 70e3c9674d b70-rig/bench/results/odie-device-window-2026-11-17/run.log sha256:10b127570dd1d9550eb7440c5473d1053d83571ccd057eff3d999dfda6276d8b (the driver's log: every TIME line of the Ornith arms; the same numbers parsed in out/analysis.json)"
+   "src": "lab notes b70-rig/bench/results/odie-device-window-2026-11-17/run.log sha256:10b127570dd1d9550eb7440c5473d1053d83571ccd057eff3d999dfda6276d8b (the driver's log: every TIME line of the Ornith arms; the same numbers parsed in out/analysis.json)"
   },
   {
    "id": "orn_k8v4_40k_r24_on_tok_s",
@@ -108,7 +108,7 @@
    "scope": "aggregate-common-wall",
    "definition": "the same windows at R=24 with STRATA_PLAIN_DENSE_XMX=4",
    "value": 213.9,
-   "src": "homelab lane/odie-device-window 70e3c9674d b70-rig/bench/results/odie-device-window-2026-11-17/run.log sha256:10b127570dd1d9550eb7440c5473d1053d83571ccd057eff3d999dfda6276d8b (the driver's log: every TIME line of the Ornith arms; the same numbers parsed in out/analysis.json)"
+   "src": "lab notes b70-rig/bench/results/odie-device-window-2026-11-17/run.log sha256:10b127570dd1d9550eb7440c5473d1053d83571ccd057eff3d999dfda6276d8b (the driver's log: every TIME line of the Ornith arms; the same numbers parsed in out/analysis.json)"
   },
   {
    "id": "orn_short_r24_off_tok_s",
@@ -116,7 +116,7 @@
    "scope": "aggregate-common-wall",
    "definition": "plain_batch_parity --time-only, 64-token contexts, fp16, 24 slots, R=24: rows over the median window ms, knob off",
    "value": 369.2,
-   "src": "homelab lane/odie-device-window 70e3c9674d b70-rig/bench/results/odie-device-window-2026-11-17/run.log sha256:10b127570dd1d9550eb7440c5473d1053d83571ccd057eff3d999dfda6276d8b (the driver's log: every TIME line of the Ornith arms; the same numbers parsed in out/analysis.json)"
+   "src": "lab notes b70-rig/bench/results/odie-device-window-2026-11-17/run.log sha256:10b127570dd1d9550eb7440c5473d1053d83571ccd057eff3d999dfda6276d8b (the driver's log: every TIME line of the Ornith arms; the same numbers parsed in out/analysis.json)"
   },
   {
    "id": "orn_short_r24_on_tok_s",
@@ -124,7 +124,7 @@
    "scope": "aggregate-common-wall",
    "definition": "the same windows at R=24 with STRATA_PLAIN_DENSE_XMX=4",
    "value": 427.4,
-   "src": "homelab lane/odie-device-window 70e3c9674d b70-rig/bench/results/odie-device-window-2026-11-17/run.log sha256:10b127570dd1d9550eb7440c5473d1053d83571ccd057eff3d999dfda6276d8b (the driver's log: every TIME line of the Ornith arms; the same numbers parsed in out/analysis.json)"
+   "src": "lab notes b70-rig/bench/results/odie-device-window-2026-11-17/run.log sha256:10b127570dd1d9550eb7440c5473d1053d83571ccd057eff3d999dfda6276d8b (the driver's log: every TIME line of the Ornith arms; the same numbers parsed in out/analysis.json)"
   }
  ],
  "controls": {

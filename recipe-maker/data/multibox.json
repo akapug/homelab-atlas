@@ -456,7 +456,7 @@
      "trunk_bytes": {
       "v": 17600000000.0,
       "tag": "READ",
-      "src": "lab notes README (lane multibox-serving, tip 24b63959ce1, an agent 2026-11-11): Qwen3.8-27B UD-Q4_K_XL 17.6 GB"
+      "src": "lab notes README (lane multibox-serving, tip unpublished, an agent 2026-11-11): Qwen3.8-27B UD-Q4_K_XL 17.6 GB"
      },
      "head_bytes": {
       "v": 0,
@@ -1433,7 +1433,7 @@
       "constant": "cuda/gtx1080ti.mmq"
      }
     ],
-    "src": "MEASURED lab notes README (lane multibox-serving, tip 24b63959ce1, an agent 2026-11-11) S1 table, lassie alone; llama-batched-bench pp 512, tg 128, -fa on -b 2048 -ub 512, aggregate tok/s over B sequences"
+    "src": "MEASURED lab notes README (lane multibox-serving, tip unpublished, an agent 2026-11-11) S1 table, lassie alone; llama-batched-bench pp 512, tg 128, -fa on -b 2048 -ub 512, aggregate tok/s over B sequences"
    },
    {
     "id": "s1-droopy-alone",
@@ -1477,7 +1477,7 @@
       "constant": "cuda/rtx6000.mmq"
      }
     ],
-    "src": "MEASURED lab notes README (lane multibox-serving, tip 24b63959ce1, an agent 2026-11-11) S1 table, droopy alone; llama-batched-bench pp 512, tg 128, -fa on -b 2048 -ub 512, aggregate tok/s over B sequences"
+    "src": "MEASURED lab notes README (lane multibox-serving, tip unpublished, an agent 2026-11-11) S1 table, droopy alone; llama-batched-bench pp 512, tg 128, -fa on -b 2048 -ub 512, aggregate tok/s over B sequences"
    },
    {
     "id": "s2-b70-alone",
@@ -1521,7 +1521,7 @@
       "note": "SYCL past 8 columns: the dequantize-to-f16 + GEMM path, DERIVED with no constant (the test of the derivation)"
      }
     ],
-    "src": "MEASURED lab notes README (lane multibox-serving, tip 24b63959ce1, an agent 2026-11-11) S2 table, one B70 alone (warm B = 1 row: the first is SYCL JIT); llama-batched-bench pp 512, tg 128, -fa on -b 2048 -ub 512, aggregate tok/s over B sequences"
+    "src": "MEASURED lab notes README (lane multibox-serving, tip unpublished, an agent 2026-11-11) S2 table, one B70 alone (warm B = 1 row: the first is SYCL JIT); llama-batched-bench pp 512, tg 128, -fa on -b 2048 -ub 512, aggregate tok/s over B sequences"
    },
    {
     "id": "s2a-lassie-local",
@@ -1563,7 +1563,7 @@
       "constant": "vulkan-radv/mi25.col"
      }
     ],
-    "src": "MEASURED lab notes README (lane multibox-serving, tip 24b63959ce1, an agent 2026-11-11) S2a table, lassie alone one process (split 9 / 8.6 GB -> 33 / 32 of 65 layers); llama-batched-bench pp 512, tg 128, -fa on -b 2048 -ub 512, aggregate tok/s over B sequences"
+    "src": "MEASURED lab notes README (lane multibox-serving, tip unpublished, an agent 2026-11-11) S2a table, lassie alone one process (split 9 / 8.6 GB -> 33 / 32 of 65 layers); llama-batched-bench pp 512, tg 128, -fa on -b 2048 -ub 512, aggregate tok/s over B sequences"
    },
    {
     "id": "s4b-server",
@@ -1620,7 +1620,7 @@
       "use": "holdout"
      }
     ],
-    "src": "MEASURED lab notes README (lane multibox-serving, tip 24b63959ce1, an agent 2026-11-11) S4 table, server smoke layout B (multibox-smoke.sh, llama-server -np 16, decode-streams.py, B fresh per point); depth ASSUMED ~576 like the bench"
+    "src": "MEASURED lab notes README (lane multibox-serving, tip unpublished, an agent 2026-11-11) S4 table, server smoke layout B (multibox-smoke.sh, llama-server -np 16, decode-streams.py, B fresh per point); depth ASSUMED ~576 like the bench"
    },
    {
     "id": "s4b-bench",
@@ -1678,7 +1678,7 @@
       "use": "holdout"
      }
     ],
-    "src": "MEASURED lab notes README (lane multibox-serving, tip 24b63959ce1, an agent 2026-11-11) S4 table, layout B, second pass after a warm-up; llama-batched-bench pp 512, tg 128, -fa on -b 2048 -ub 512, aggregate tok/s over B sequences"
+    "src": "MEASURED lab notes README (lane multibox-serving, tip unpublished, an agent 2026-11-11) S4 table, layout B, second pass after a warm-up; llama-batched-bench pp 512, tg 128, -fa on -b 2048 -ub 512, aggregate tok/s over B sequences"
    },
    {
     "id": "s4a-bench",
@@ -1746,7 +1746,7 @@
      "B8": 198.7,
      "note": "RM's bandwidth-line prediction at ~4k depth, frozen 09:14:19Z"
     },
-    "src": "MEASURED lab notes README (lane multibox-serving, tip 24b63959ce1, an agent 2026-11-11) S4 table, layout A; llama-batched-bench pp 512, tg 128, -fa on -b 2048 -ub 512, aggregate tok/s over B sequences"
+    "src": "MEASURED lab notes README (lane multibox-serving, tip unpublished, an agent 2026-11-11) S4 table, layout A; llama-batched-bench pp 512, tg 128, -fa on -b 2048 -ub 512, aggregate tok/s over B sequences"
    },
    {
     "id": "s3-bench",
@@ -1802,7 +1802,7 @@
       "use": "holdout"
      }
     ],
-    "src": "MEASURED lab notes README (lane multibox-serving, tip 24b63959ce1, an agent 2026-11-11) S3 table, depth 512 row, -ub 512, MI25 on Vulkan; llama-batched-bench pp 512, tg 128, -fa on -b 2048 -ub 512, aggregate tok/s over B sequences"
+    "src": "MEASURED lab notes README (lane multibox-serving, tip unpublished, an agent 2026-11-11) S3 table, depth 512 row, -ub 512, MI25 on Vulkan; llama-batched-bench pp 512, tg 128, -fa on -b 2048 -ub 512, aggregate tok/s over B sequences"
    },
    {
     "id": "s3-bench-4k",
@@ -1853,7 +1853,7 @@
       "use": "holdout"
      }
     ],
-    "src": "MEASURED lab notes README (lane multibox-serving, tip 24b63959ce1, an agent 2026-11-11) S3 table, ~4k row; llama-batched-bench pp 512, tg 128, -fa on -b 2048 -ub 512, aggregate tok/s over B sequences"
+    "src": "MEASURED lab notes README (lane multibox-serving, tip unpublished, an agent 2026-11-11) S3 table, ~4k row; llama-batched-bench pp 512, tg 128, -fa on -b 2048 -ub 512, aggregate tok/s over B sequences"
    },
    {
     "id": "s2-2xb70",
@@ -1899,7 +1899,7 @@
       "use": "holdout"
      }
     ],
-    "src": "MEASURED lab notes README (lane multibox-serving, tip 24b63959ce1, an agent 2026-11-11) S2 table, two B70s one process; layers ASSUMED split 33 / 32 (llama.cpp -ts by free memory on twin cards); llama-batched-bench pp 512, tg 128, -fa on -b 2048 -ub 512, aggregate tok/s over B sequences"
+    "src": "MEASURED lab notes README (lane multibox-serving, tip unpublished, an agent 2026-11-11) S2 table, two B70s one process; layers ASSUMED split 33 / 32 (llama.cpp -ts by free memory on twin cards); llama-batched-bench pp 512, tg 128, -fa on -b 2048 -ub 512, aggregate tok/s over B sequences"
    },
    {
     "id": "s2-split",
@@ -1945,7 +1945,7 @@
       "use": "holdout"
      }
     ],
-    "src": "MEASURED lab notes README (lane multibox-serving, tip 24b63959ce1, an agent 2026-11-11) S2 table, B70 + 1080 Ti over RPC (split 4.0 / 12.5 GB -> 16 / 49 of 65 layers); llama-batched-bench pp 512, tg 128, -fa on -b 2048 -ub 512, aggregate tok/s over B sequences"
+    "src": "MEASURED lab notes README (lane multibox-serving, tip unpublished, an agent 2026-11-11) S2 table, B70 + 1080 Ti over RPC (split 4.0 / 12.5 GB -> 16 / 49 of 65 layers); llama-batched-bench pp 512, tg 128, -fa on -b 2048 -ub 512, aggregate tok/s over B sequences"
    },
    {
     "id": "s1-split",
@@ -1991,7 +1991,7 @@
       "use": "holdout"
      }
     ],
-    "src": "MEASURED lab notes README (lane multibox-serving, tip 24b63959ce1, an agent 2026-11-11) S1 table, split head local TCP (half the layers each); llama-batched-bench pp 512, tg 128, -fa on -b 2048 -ub 512, aggregate tok/s over B sequences"
+    "src": "MEASURED lab notes README (lane multibox-serving, tip unpublished, an agent 2026-11-11) S1 table, split head local TCP (half the layers each); llama-batched-bench pp 512, tg 128, -fa on -b 2048 -ub 512, aggregate tok/s over B sequences"
    },
    {
     "id": "s2a-3card",
@@ -2037,7 +2037,7 @@
       "use": "holdout"
      }
     ],
-    "src": "MEASURED lab notes README (lane multibox-serving, tip 24b63959ce1, an agent 2026-11-11) S2a table, three cards two boxes TCP, split 7.4 / 5.4 / 2.9 GB -> 31 / 22 / 12 of 65 layers (one rpc-server for both lassie cards: priced as two round trips, conservative); llama-batched-bench pp 512, tg 128, -fa on -b 2048 -ub 512, aggregate tok/s over B sequences"
+    "src": "MEASURED lab notes README (lane multibox-serving, tip unpublished, an agent 2026-11-11) S2a table, three cards two boxes TCP, split 7.4 / 5.4 / 2.9 GB -> 31 / 22 / 12 of 65 layers (one rpc-server for both lassie cards: priced as two round trips, conservative); llama-batched-bench pp 512, tg 128, -fa on -b 2048 -ub 512, aggregate tok/s over B sequences"
    }
   ],
   "agent_points": {
@@ -2060,7 +2060,7 @@
        "note": "kept for the record; never a calibration or a score (Correction 2026-11-11 in card_curves.agent_points.correction)"
       },
       "turn_counted_if": "ended_by_window_end",
-      "recount_src": "MEASURED: recounted from the point's replay.json (turns sent inside the window that ended by its end, out tokens / 600 s); lab notes recount table (master a87b3f98738)"
+      "recount_src": "MEASURED: recounted from the point's replay.json (turns sent inside the window that ended by its end, out tokens / 600 s); lab notes recount table (master unpublished)"
      },
      "evict_branch_useful": 34.2,
      "opts_from": "r8-agents-b8-1111",
@@ -2083,7 +2083,7 @@
        "src": "READ: R8 serves --batch 32 --batch-groups 2 (the door records' slot_groups)"
       }
      },
-     "src": "MEASURED lab notes (lane r8-batch-sweep, merged to homelab master 8cdad7cca10) b1"
+     "src": "MEASURED lab notes (lane r8-batch-sweep, merged to lab notes) b1"
     },
     {
      "B": 8,
@@ -2102,7 +2102,7 @@
        "note": "kept for the record; never a calibration or a score (Correction 2026-11-11 in card_curves.agent_points.correction)"
       },
       "turn_counted_if": "ended_by_window_end",
-      "recount_src": "MEASURED: recounted from the point's replay.json (turns sent inside the window that ended by its end, out tokens / 600 s); lab notes recount table (master a87b3f98738)"
+      "recount_src": "MEASURED: recounted from the point's replay.json (turns sent inside the window that ended by its end, out tokens / 600 s); lab notes recount table (master unpublished)"
      },
      "evict_branch_useful": 91.4,
      "opts_from": "r8-agents-b8-1111",
@@ -2125,7 +2125,7 @@
        "src": "READ: R8 serves --batch 32 --batch-groups 2 (the door records' slot_groups)"
       }
      },
-     "src": "MEASURED lab notes (lane r8-batch-sweep, merged to homelab master 8cdad7cca10) b8"
+     "src": "MEASURED lab notes (lane r8-batch-sweep, merged to lab notes) b8"
     },
     {
      "B": 16,
@@ -2144,7 +2144,7 @@
        "note": "kept for the record; never a calibration or a score (Correction 2026-11-11 in card_curves.agent_points.correction)"
       },
       "turn_counted_if": "ended_by_window_end",
-      "recount_src": "MEASURED: recounted from the point's replay.json (turns sent inside the window that ended by its end, out tokens / 600 s); lab notes recount table (master a87b3f98738)"
+      "recount_src": "MEASURED: recounted from the point's replay.json (turns sent inside the window that ended by its end, out tokens / 600 s); lab notes recount table (master unpublished)"
      },
      "evict_branch_useful": 95.8,
      "opts_from": "r8-agents-b8-1111",
@@ -2167,7 +2167,7 @@
        "src": "READ: R8 serves --batch 32 --batch-groups 2 (the door records' slot_groups)"
       }
      },
-     "src": "MEASURED lab notes (lane r8-batch-sweep, merged to homelab master 8cdad7cca10) b16"
+     "src": "MEASURED lab notes (lane r8-batch-sweep, merged to lab notes) b16"
     },
     {
      "B": 24,
@@ -2186,7 +2186,7 @@
        "note": "kept for the record; never a calibration or a score (Correction 2026-11-11 in card_curves.agent_points.correction)"
       },
       "turn_counted_if": "ended_by_window_end",
-      "recount_src": "MEASURED: recounted from the point's replay.json (turns sent inside the window that ended by its end, out tokens / 600 s); lab notes recount table (master a87b3f98738)"
+      "recount_src": "MEASURED: recounted from the point's replay.json (turns sent inside the window that ended by its end, out tokens / 600 s); lab notes recount table (master unpublished)"
      },
      "evict_branch_useful": 73.6,
      "opts_from": "r8-agents-b8-1111",
@@ -2209,7 +2209,7 @@
        "src": "READ: R8 serves --batch 32 --batch-groups 2 (the door records' slot_groups)"
       }
      },
-     "src": "MEASURED lab notes (lane r8-batch-sweep, merged to homelab master 8cdad7cca10) b24"
+     "src": "MEASURED lab notes (lane r8-batch-sweep, merged to lab notes) b24"
     },
     {
      "B": 33,
@@ -2228,7 +2228,7 @@
        "note": "kept for the record; never a calibration or a score (Correction 2026-11-11 in card_curves.agent_points.correction)"
       },
       "turn_counted_if": "ended_by_window_end",
-      "recount_src": "MEASURED: recounted from the point's replay.json (turns sent inside the window that ended by its end, out tokens / 600 s); lab notes recount table (master a87b3f98738)"
+      "recount_src": "MEASURED: recounted from the point's replay.json (turns sent inside the window that ended by its end, out tokens / 600 s); lab notes recount table (master unpublished)"
      },
      "evict_branch_useful": 1.0,
      "opts_from": "r8-agents-b8-1111",
@@ -2251,7 +2251,7 @@
        "src": "READ: R8 serves --batch 32 --batch-groups 2 (the door records' slot_groups)"
       }
      },
-     "src": "MEASURED lab notes (lane r8-batch-sweep, merged to homelab master 8cdad7cca10) b33"
+     "src": "MEASURED lab notes (lane r8-batch-sweep, merged to lab notes) b33"
     },
     {
      "B": 40,
@@ -2270,7 +2270,7 @@
        "note": "kept for the record; never a calibration or a score (Correction 2026-11-11 in card_curves.agent_points.correction)"
       },
       "turn_counted_if": "ended_by_window_end",
-      "recount_src": "MEASURED: recounted from the point's replay.json (turns sent inside the window that ended by its end, out tokens / 600 s); lab notes recount table (master a87b3f98738)"
+      "recount_src": "MEASURED: recounted from the point's replay.json (turns sent inside the window that ended by its end, out tokens / 600 s); lab notes recount table (master unpublished)"
      },
      "evict_branch_useful": 0.5,
      "opts_from": "r8-agents-b8-1111",
@@ -2293,7 +2293,7 @@
        "src": "READ: R8 serves --batch 32 --batch-groups 2 (the door records' slot_groups)"
       }
      },
-     "src": "MEASURED lab notes (lane r8-batch-sweep, merged to homelab master 8cdad7cca10) b40"
+     "src": "MEASURED lab notes (lane r8-batch-sweep, merged to lab notes) b40"
     },
     {
      "B": 33,
@@ -2312,12 +2312,12 @@
        "note": "kept for the record; never a calibration or a score (Correction 2026-11-11 in card_curves.agent_points.correction)"
       },
       "turn_counted_if": "ended_by_window_end",
-      "recount_src": "MEASURED: recounted from the point's replay.json (turns sent inside the window that ended by its end, out tokens / 600 s); lab notes recount table (master a87b3f98738)"
+      "recount_src": "MEASURED: recounted from the point's replay.json (turns sent inside the window that ended by its end, out tokens / 600 s); lab notes recount table (master unpublished)"
      },
      "evict_branch_useful": 30.2,
      "opts_from": "r8-door32-b40-1111",
      "override": {},
-     "src": "MEASURED lab notes (lane r8-admission 7ddf8ae9f54) b33 (door 32 conversations)"
+     "src": "MEASURED lab notes (lane r8-admission unpublished) b33 (door 32 conversations)"
     },
     {
      "B": 40,
@@ -2336,12 +2336,12 @@
        "note": "kept for the record; never a calibration or a score (Correction 2026-11-11 in card_curves.agent_points.correction)"
       },
       "turn_counted_if": "ended_by_window_end",
-      "recount_src": "MEASURED: recounted from the point's replay.json (turns sent inside the window that ended by its end, out tokens / 600 s); lab notes recount table (master a87b3f98738)"
+      "recount_src": "MEASURED: recounted from the point's replay.json (turns sent inside the window that ended by its end, out tokens / 600 s); lab notes recount table (master unpublished)"
      },
      "evict_branch_useful": 37.8,
      "opts_from": "r8-door32-b40-1111",
      "override": {},
-     "src": "MEASURED lab notes (lane r8-admission 7ddf8ae9f54) b40 (door 32 conversations)"
+     "src": "MEASURED lab notes (lane r8-admission unpublished) b40 (door 32 conversations)"
     },
     {
      "B": 40,
@@ -2366,10 +2366,10 @@
         "idle_release_s": 60
        },
        "tag": "READ",
-       "src": "READ: reqlog ConversationDoor on the hub seat lane: cap = R8 /props total_slots (32), FIFO, REQLOG_DOOR_IDLE_S default 60 (b70-rig/agent-eval/reqlog.py DOOR_IDLE_S, homelab 738e0132d9f)"
+       "src": "READ: reqlog ConversationDoor on the hub seat lane: cap = R8 /props total_slots (32), FIFO, REQLOG_DOOR_IDLE_S default 60 (b70-rig/agent-eval/reqlog.py DOOR_IDLE_S, lab notes)"
       }
      },
-     "src": "MEASURED lab notes (lane conv-door-live f3701cabc59, merged to homelab master a87b3f98738) b40 (the served door on the hub seat lane :8088, lane thinking default 4,096)"
+     "src": "MEASURED lab notes (lane conv-door-live unpublished, merged to homelab master unpublished) b40 (the served door on the hub seat lane :8088, lane thinking default 4,096)"
     },
     {
      "B": 40,
@@ -2394,10 +2394,10 @@
         "idle_release_s": 60
        },
        "tag": "READ",
-       "src": "READ: reqlog ConversationDoor on the hub seat lane: cap = R8 /props total_slots (32), FIFO, REQLOG_DOOR_IDLE_S default 60 (b70-rig/agent-eval/reqlog.py DOOR_IDLE_S, homelab 738e0132d9f)"
+       "src": "READ: reqlog ConversationDoor on the hub seat lane: cap = R8 /props total_slots (32), FIFO, REQLOG_DOOR_IDLE_S default 60 (b70-rig/agent-eval/reqlog.py DOOR_IDLE_S, lab notes)"
       }
      },
-     "src": "MEASURED lab notes (lane conv-door-live f3701cabc59, merged to homelab master a87b3f98738) b40 (the served door, requests set reasoning_budget_tokens 0; RM has no thinking-cap term, so its prediction equals the lane arm's)"
+     "src": "MEASURED lab notes (lane conv-door-live unpublished, merged to homelab master unpublished) b40 (the served door, requests set reasoning_budget_tokens 0; RM has no thinking-cap term, so its prediction equals the lane arm's)"
     },
     {
      "B": 40,
@@ -2415,7 +2415,7 @@
      "evict_branch_useful": 37.8,
      "opts_from": "r8-door32-b40-1111",
      "override": {},
-     "src": "MEASURED lab notes (lane conv-door-live f3701cabc59, merged to homelab master a87b3f98738) b40 (the client door straight to :8089, same hour as the lane arms; evict_branch_useful = the frozen r8-door32-b40-1111 record)"
+     "src": "MEASURED lab notes (lane conv-door-live unpublished, merged to homelab master unpublished) b40 (the client door straight to :8089, same hour as the lane arms; evict_branch_useful = the frozen r8-door32-b40-1111 record)"
     },
     {
      "B": 1,
@@ -2573,7 +2573,7 @@
    "correction": {
     "date": "2026-11-11",
     "what": "Every R8 point's measured useful_tps was recounted to the turns that ended inside the window; the as-reported number stays in measured.as_reported and is never used. lambda was re-solved on the recounted no-door B 8 (57.54, was 61.03) and every hold-out rescored. The conv-door-live points (two through the served lane door, one client-door repeat) are new hold-outs.",
-    "cause": "the replay counted turns that ended after the window closed: R8 answers Connection: close, so http.client drops the socket after getresponse(), Run.cut() cannot shut a running stream, the 5 s joins per thread let it finish, and report() counted any turn with an end and no error (TRACED, homelab conv-door-live f3701cabc59, agent-replay.py per_turn/report)",
+    "cause": "the replay counted turns that ended after the window closed: R8 answers Connection: close, so http.client drops the socket after getresponse(), Run.cut() cannot shut a running stream, the 5 s joins per thread let it finish, and report() counted any turn with an end and no error (TRACED, homelab conv-door-live unpublished, agent-replay.py per_turn/report)",
     "guard": "agentPointRescore marks a point whose measured block lacks turn_counted_if: ended_by_window_end as UNVERIFIED-COUNT, and a lambda solved on such a point carries count UNVERIFIED-COUNT (report.js --cardcurve prints it)",
     "not_recounted": "b_eff, F_server, stall_pct and prefill_busy_pct come from server /metrics deltas and client stalls, not the turn count; the after-snapshot was read after the joins, so the no-door and r8-admission server deltas include up to the late turns' post-window work (INFERRED, not recounted)"
    },

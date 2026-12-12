@@ -3,7 +3,7 @@
  "arm": "odie-device-window-14-2026-11-18",
  "frozen_at": "2026-11-18T23:00:42Z",
  "frozen_at_base_commit": "a7ce403",
- "frozen_before": "any window 14 record was opened - THIS IS AN ATTESTATION, NOT A FACT THE COMMIT ORDER SHOWS. Window 14's results commit 5744e7af43 is stamped 2026-11-18T14:50:20-08:00 = 22:50:20Z, ten minutes BEFORE this file's 23:00:42Z freeze stamp. I did not read, list or grep the results directory before writing this file, but a reader checking the commit order would reasonably conclude the freeze came after, and that is the honest reading of the evidence. The grade below should be discounted as a pre-registered result for that reason.",
+ "frozen_before": "any window 14 record was opened - THIS IS AN ATTESTATION, NOT A FACT THE COMMIT ORDER SHOWS. Window 14's results commit unpublished is stamped 2026-11-18T14:50:20-08:00 = 22:50:20Z, ten minutes BEFORE this file's 23:00:42Z freeze stamp. I did not read, list or grep the results directory before writing this file, but a reader checking the commit order would reasonably conclude the freeze came after, and that is the honest reading of the evidence. The grade below should be discounted as a pre-registered result for that reason.",
  "why_this_is_the_unfitted_check": "The row-budget form (1.65 x slots / groups) is now fitted on six arms including k16, so k16 is no longer unfitted. Window 14 is the next arm whose records do not exist yet, so it is the only honest unfitted check available.",
  "scope": {
   "what_the_model_covers": "rows a window, steady decode rows a second, and stage idle for a 32-slot 2-group pool, from the measured arrival process and the window 11-13 stage fits.",

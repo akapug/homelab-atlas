@@ -1,5 +1,5 @@
 {
- "_doc": "An import map for `predict.py import RESULTS_DIR --map THIS` (see r8-kv-ring-2026-11-17.json). The hand forecast was committed before the first gate (79c9fe3613); the score is retrospective by the tool's rule. Host memory is read from /usr/bin/time -v (peak) and the 2-s sampler (steady) of the smoke's train process, summarised in out/host-mem-summary.json.",
+ "_doc": "An import map for `predict.py import RESULTS_DIR --map THIS` (see r8-kv-ring-2026-11-17.json). The hand forecast was committed before the first gate (unpublished); the score is retrospective by the tool's rule. Host memory is read from /usr/bin/time -v (peak) and the 2-s sampler (steady) of the smoke's train process, summarised in out/host-mem-summary.json.",
  "format": "rm-hand-import-v1",
  "run_id": "tail-trainer-v41-1117",
  "results_dir": "tail-trainer-v41-2026-11-17",

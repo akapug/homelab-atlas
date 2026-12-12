@@ -1708,7 +1708,7 @@
      "evidence": [
       {
        "src": "data/path-families.json#ink-droopy-replica-rtx6000-1125",
-       "note": "falsifier tripped: c24 48.8 cold, 68.3 warm fresh (94.0 pre-warmed), under 150; 227 decode-only; screen 5/5; the card stays the household assistant-only. homelab a24ae6b400 (merged 3343e44556). Scored hw-ink-multik-droopy-replica-1125@ink-multik-droopy-replica."
+       "note": "falsifier tripped: c24 48.8 cold, 68.3 warm fresh (94.0 pre-warmed), under 150; 227 decode-only; screen 5/5; the card stays the household assistant-only. lab notes. Scored hw-ink-multik-droopy-replica-1125@ink-multik-droopy-replica."
       }
      ]
     },
@@ -1727,7 +1727,7 @@
      "evidence": [
       {
        "src": "data/path-families.json#ink-lassie-mi25-replica-1126",
-       "note": "MI25 half 11-26: 11.41 tok/s at np 8 cold, 15.38 warm, 26.5 decode-only, thermally bound (HBM 93 C guard, paused 20-30 %); mi25_np8_tok_s MISS low; screen gate closed. The GTX 1080 Ti half was not run, so the both-cards falsifier is not judged (the 1080 Ti would need ~69 at np 8). homelab aeef86c2c3 (merged a95d477f7e). Scored hw-ink-multik-lassie-replicas-1125@ink-multik-lassie-replicas."
+       "note": "MI25 half 11-26: 11.41 tok/s at np 8 cold, 15.38 warm, 26.5 decode-only, thermally bound (HBM 93 C guard, paused 20-30 %); mi25_np8_tok_s MISS low; screen gate closed. The GTX 1080 Ti half was not run, so the both-cards falsifier is not judged (the 1080 Ti would need ~69 at np 8). lab notes. Scored hw-ink-multik-lassie-replicas-1125@ink-multik-lassie-replicas."
       },
       {
        "src": "data/path-families.json#ink-betelgeuse-oracle-derive-1130",
@@ -1802,7 +1802,7 @@
        "note": "bounded at 1.57x on the N16 byte floor (experts are 27.52 of 37.8 GB = 73 %); FOLD at 700 rows is 1.955 ms against a ~1.05 ms floor, so the GEMM is NOT at its byte floor and the 1.57x is an upper bound, not a measurement."
       },
       {
-       "src": "lab notes moe-gemm-gap-1202 (36d00ddf59)",
+       "src": "lab notes moe-gemm-gap-1202 (unpublished)",
        "note": "3-bit gate_up experts forecast -5 to -7.5 ms/step at N=32 (gate_up is 2/3 of expert bytes; prior AD-IQ3_XXS KLD 0.0098 on code). Falsifier: a byte-emulation replay saves <4 ms."
       },
       {
@@ -1933,7 +1933,7 @@
        "note": "Run 10 survivor 2 (Arm A). NEW: no prior under this name; lab notes has expert-budgeting rows but not over verify positions."
       },
       {
-       "src": "lab notes moe-gemm-gap-1202 (36d00ddf59)",
+       "src": "lab notes moe-gemm-gap-1202 (unpublished)",
        "note": "Lead 1 (lossy): drop routes to experts that get <=2 rows in a visit: 1.1 % of routes carry 6.14 ms/step of weight bytes. Forecast -4 to -6 ms/step. Falsifier: top-1 agreement <99 %, emitted/verify down >2 %, or <3 ms saved. Smoke: INK2_MOE_DROP_LE=0 vs 2 at N=32 K=7 on 32 distinct ~10K agent contexts, b70-1, ~35 card min; also dumps real-traffic router counts."
       }
      ],
@@ -2001,7 +2001,7 @@
        "note": "Bandwidth constant settled: 608 GB/s nameplate, 531.5 copy / 537.4 triad GB/s measured on odie B70 (456 retired). MoE term 13.76 GB/step -> floor 25.7 ms at 535; run 15 measures MoE expert GEMMs at 1.133 ms/row x 32 rows = 36.3 ms/step, so ~10.6 ms/step is a kernel-efficiency gap, not a byte floor. This is the gap this lead attacks; forecast against it."
       },
       {
-       "src": "lab notes moe-gemm-gap-1202 (36d00ddf59)",
+       "src": "lab notes moe-gemm-gap-1202 (unpublished)",
        "note": "Mostly shipped already: fx4 fetches work dynamically through an atomic counter (fx4.cpp:265,326) and fx6 orders hottest experts first. What remains is the ~1.7 ms wave tail; forecast -0.3 to -1.0 ms/step. The 10.6 ms 'gap' was the per-row slope x32 against a once-per-layer byte count; the real MoE bucket at N=32 is 66.91 ms (run 15, fx4) with a 39.5 ms weight floor."
       },
       {
@@ -2284,7 +2284,7 @@
     {
      "id": "clause3-1000tps-stacked-plan-1201",
      "state": "failed",
-     "do": "Reach 1,000+ tok/s on ONE B70 at pool width (Clause 3) on Inkling-2-Mini NVFP4 + DFlash 2 K=7 via stacked levers atop site-fx6 (master f75a0af166): (1) Width N=32/48/56 @ 10K (MAX_SEQS=64); (2) DFlash 2 5-layer ESIMD attention port (reusing fx5 Q=8 1-barrier DB SLM kernel, GQA=4, M_TILES=4, W=2048, non-causal); (3) Fused lm_head top-k/sampling (replacing 2.38ms SbtopkGatherFunctor + 1.6ms post-proc); (4) FP8 dense + lm_head (halving 6.4ms BF16 byte floor, gated on DFlash accept rate); (5) emitted/verify multiplier (3.0 -> 3.8 via tree verify / Run 10 drafter levers).",
+     "do": "Reach 1,000+ tok/s on ONE B70 at pool width (Clause 3) on Inkling-2-Mini NVFP4 + DFlash 2 K=7 via stacked levers atop site-fx6 (master unpublished): (1) Width N=32/48/56 @ 10K (MAX_SEQS=64); (2) DFlash 2 5-layer ESIMD attention port (reusing fx5 Q=8 1-barrier DB SLM kernel, GQA=4, M_TILES=4, W=2048, non-causal); (3) Fused lm_head top-k/sampling (replacing 2.38ms SbtopkGatherFunctor + 1.6ms post-proc); (4) FP8 dense + lm_head (halving 6.4ms BF16 byte floor, gated on DFlash accept rate); (5) emitted/verify multiplier (3.0 -> 3.8 via tree verify / Run 10 drafter levers).",
      "gate": "1,000+ tok/s steady on 1xB70 @ 10K with 0 preemptions, 0 new xe faults, and quality/acceptance parity.",
      "falsifier": "Any lever misses its step-ms or tok/s band below on paired 1xB70 smoke, or FP8 lm_head drops emitted/verify > 2%.",
      "leads": [],
@@ -2298,7 +2298,7 @@
      },
      "evidence": [
       {
-       "src": "baseline site-fx6 (f75a0af166)",
+       "src": "baseline site-fx6 (unpublished)",
        "note": "10K floor 51.5-54.0ms, slope 2.48-2.65 ms/row, emitted/v ~3.01; N=32 forecast 134-141ms (680-720 tok/s), N=48 forecast 173.5-184.5ms (780-840 tok/s), N=56 forecast 193-206ms (820-875 tok/s)."
       },
       {
@@ -2362,7 +2362,7 @@
        "note": "Drafter ceiling on real traffic: at N=32 real pool traffic (256 tok/s a card at emit/v ~2.6), even a perfect drafter accepting all 7 (8 emitted per step) reaches only ~500 tok/s a card, so the 1,000 bar on real work is step-time bound, not acceptance bound. Pass 3 (KL to target top-64 at T=0.7) forecasts emit/v ~4.25 (4.05-4.40), ~+3 % at N=32. Priority moves to the step: MoE GEMM 10.6 ms/step gap and the long-context attention share on real 20K-token sessions."
       },
       {
-       "src": "lab notes moe-gemm-gap-1202 (36d00ddf59)",
+       "src": "lab notes moe-gemm-gap-1202 (unpublished)",
        "note": "Step budget at N=32: MoE bucket 66.91 ms (GEMM 63.22, SwiGLU 1.31, route/gather/combine 2.38), weight floor 39.5 ms (24 layers, 6-17 looped 3x = 48 visits, 98.2/128 experts touched a visit, L2 24 MiB). Leads ranked: rare-route drop -4..-6, 3-bit gate_up -5..-7.5, fx6 reloads -1.5..-3, epilogue fusion -1.5..-3, worksteal -0.3..-1."
       },
       {
@@ -2489,7 +2489,7 @@
       },
       {
        "src": "lab notes int4-kv-group32-1202 README.md",
-       "note": "The result record (12-09) for the three chat rows above; live on both pool cards since 12-02 (INK2_INT4_KV=1 in both units, read 12-09). INT4-in-place ESIMD prefill (+7.4 % turns/hr, 12-05) has been live since 12-06 inside site-d1 (homelab a5f569dba8, pool-stack-e2e-1207)."
+       "note": "The result record (12-09) for the three chat rows above; live on both pool cards since 12-02 (INK2_INT4_KV=1 in both units, read 12-09). INT4-in-place ESIMD prefill (+7.4 % turns/hr, 12-05) has been live since 12-06 inside site-d1 (lab notes, pool-stack-e2e-1207)."
       }
      ]
     },
@@ -2503,7 +2503,7 @@
      "leads": [],
      "needs": [],
      "updated": "2026-12-02",
-     "lineage": "Owner 12-01 caught both B70s idle (hand-launched runs, memory-floor sensor). homelab master efea1d0f78 (sensor), b921e70463 (feeder), c975b417aa (supply), ad8d18d536 (gates).",
+     "lineage": "Owner 12-01 caught both B70s idle (hand-launched runs, memory-floor sensor). lab notes (sensor), unpublished (feeder), unpublished (supply), unpublished (gates).",
      "evidence": [
       {
        "src": "odie journal 19:37:24Z",
@@ -2515,7 +2515,7 @@
       },
       {
        "src": "lab notes c379fae6 (another agent daily pool line, 2026-12-02)",
-       "note": "46 pool lands on fleet-rebuild main in one day (45 non-cutover + first cutover read verb run-next 72cdb68b883b); draft pass rate 216/293 = 73.7 % green over 25 auto runs; 0.24 reviewer fixes per land; 0 reverts. Swarm reruns with the canon recipe (Arm B): 9 runs, ~240 clusters; morph refuter KEEP 22 of 39 checked (1202j, 1202l). Both leads (meta, front-expert) report no cost and ask for more swallowed-failure finds."
+       "note": "46 pool lands on lab-project main in one day (45 non-cutover + first cutover read verb run-next 72cdb68b883b); draft pass rate 216/293 = 73.7 % green over 25 auto runs; 0.24 reviewer fixes per land; 0 reverts. Swarm reruns with the canon recipe (Arm B): 9 runs, ~240 clusters; morph refuter KEEP 22 of 39 checked (1202j, 1202l). Both leads (meta, front-expert) report no cost and ask for more swallowed-failure finds."
       }
      ]
     },
@@ -2579,7 +2579,7 @@
       },
       {
        "src": "an agent 12-02 1:55am PT real-code sweep (fab job on odie, c0)",
-       "note": "Clause-3 width sweep on unique 11.4K-token prompts built from real fleet-rebuild Python (agent-style 'find a bug, write the diff' task), T=0.7, 1,024 tokens per stream, each stream warmed: N=12 338.6 tok/s, N=24 483.5, N=36 579.4; emit/v 3.01-3.13 (vs 1.9-2.6 on random words and ~4 on essay text). N=48 crashed c0 again (third eviction window after another agent's bacd71239f; auto-restart recovered it, trace lost to log truncation). On this workload one B70 is at 579 tok/s at width 36; 1,000+ needs higher acceptance (draft tuned on agent code) or a cheaper per-row step (~5.4 ms/row)."
+       "note": "Clause-3 width sweep on unique 11.4K-token prompts built from real lab-project Python (agent-style 'find a bug, write the diff' task), T=0.7, 1,024 tokens per stream, each stream warmed: N=12 338.6 tok/s, N=24 483.5, N=36 579.4; emit/v 3.01-3.13 (vs 1.9-2.6 on random words and ~4 on essay text). N=48 crashed c0 again (third eviction window after another agent's bacd71239f; auto-restart recovered it, trace lost to log truncation). On this workload one B70 is at 579 tok/s at width 36; 1,000+ needs higher acceptance (draft tuned on agent code) or a cheaper per-row step (~5.4 ms/row)."
       },
       {
        "src": "an agent 12-02 2:24am PT",
@@ -2587,7 +2587,7 @@
       },
       {
        "src": "lab notes rdma-kv-tier-1202 README.md",
-       "note": "The result record (12-09). Both cards live 12-02 06:10Z (lab notes); persistent installer and auto-reconnect 12-03 (70ff944e3a), load-burst queue (5f02e0b6ea), persistent units (08bc31d249). TRACED 12-09 21:40Z: c1 ESTAB to <ib-peer>:18516 and c0 to :18515. Hard dependency: with lassie down the pool engines fail init (\"Failed to connect RDMA KV client\", b70-igc-pin-1209 12-09 02:14Z); runbook in lab notes."
+       "note": "The result record (12-09). Both cards live 12-02 06:10Z (lab notes); persistent installer and auto-reconnect 12-03 (unpublished), load-burst queue (unpublished), persistent units (unpublished). TRACED 12-09 21:40Z: c1 ESTAB to <ib-peer>:18516 and c0 to :18515. Hard dependency: with lassie down the pool engines fail init (\"Failed to connect RDMA KV client\", b70-igc-pin-1209 12-09 02:14Z); runbook in lab notes."
       }
      ]
     },
@@ -2661,7 +2661,7 @@
        "note": "Forecast emit/v ~4.25 (4.05-4.40) -> 265-268 tok/s a card at N=32 real traffic (+3 %). Pass 2 dipped pos[0] from 1-hot CE without target KL (T=0.7 3.950 vs pass 1 4.108)."
       },
       {
-       "src": "lab notes dflash2-pass3-1202 (9e9fcd13ba)",
+       "src": "lab notes dflash2-pass3-1202 (unpublished)",
        "note": "Live held-out (40 turns, odie B70 card 0, same window): T=0.7 emit/v pass 3 3.774 vs pass 1 3.821 (falsifier met, dropped; pass 1 stays live); T=0 4.328 vs 3.895 (+11.1 %, not gated). Forecast 4.25 at T=0.7 missed. KL at T=0.7 sharpened argmax agreement without helping sampled acceptance."
       }
      ],
@@ -2683,7 +2683,7 @@
      "updated": "2026-12-03",
      "evidence": [
       {
-       "src": "lab notes moe-gemm-gap-1202 (36d00ddf59)",
+       "src": "lab notes moe-gemm-gap-1202 (unpublished)",
        "note": "Forecast -1.5 to -3 ms/step. Router counts behind it come from a correlated batch (10 prompts, T=0, one shared prefix), likely overstating hot experts in real traffic."
       },
       {
@@ -2721,8 +2721,8 @@
        "note": "DS4.1-Flash core layers 24-35 looped T=2 with a 35.4M-param adapter, base frozen; LCB v6 25->28 of 33 (one sample, inside noise), hard 13: 8->11; T=3 no better than T=2. Trained 300 steps, CE + top-128 KL anchor (0.2) to T=1, ~$44."
       },
       {
-       "src": "lab notes inkling-loop-adapter-1202 + inkling-loop-adapter-g4-1202 (de5395cba6)",
-       "note": "Held-out KL(T3||T2+adapter), same windows: run1 47.7M params on odie B70 (27.5 s/step): 1.13 -> 0.128 @100, 0.099 @150, 0.084 @450 (stopped). run2 102.9M (rank 64) on a Colab G4 RTX PRO 6000 (8.1 s/step, 3.4x the B70): 0.099 @150, 0.081 @600, top-1 90.9 %. Both plateau ~0.08: adapter capacity is not the limit; falsifier (>0.10 or top-1 <90 %) passed, target 0.03 not reached. llama.cpp port matches torch at the quant floor (b64a0f6e9e). Next: arm C, unfreeze core attention for passes >=1."
+       "src": "lab notes inkling-loop-adapter-1202 + inkling-loop-adapter-g4-1202 (unpublished)",
+       "note": "Held-out KL(T3||T2+adapter), same windows: run1 47.7M params on odie B70 (27.5 s/step): 1.13 -> 0.128 @100, 0.099 @150, 0.084 @450 (stopped). run2 102.9M (rank 64) on a Colab G4 RTX PRO 6000 (8.1 s/step, 3.4x the B70): 0.099 @150, 0.081 @600, top-1 90.9 %. Both plateau ~0.08: adapter capacity is not the limit; falsifier (>0.10 or top-1 <90 %) passed, target 0.03 not reached. llama.cpp port matches torch at the quant floor (unpublished). Next: arm C, unfreeze core attention for passes >=1."
       },
       {
        "src": "lab notes inkling-loop-adapter-1202 (12-03 llama.cpp re-score of run2 step 600)",
@@ -2737,7 +2737,7 @@
        "note": "Arm C (core attention unfrozen for passes >= 1, --full-attn, lr-full 3e-5; 406.0M trainable incl. 322.7M attention) on a Colab A100-40GB, 20.7 s/step, peak 35.0 GiB: held-out KL 0.162 @50, 0.181 @100, 0.118 @150 (top-1 88.5 / 88.7 / 89.4 %) vs run2's 0.099 @150. Pre-registered stop rule (<= 0.079 at step 150) failed; killed at step 150, about 59 min of card; Colab cost in units not logged. Unfreezing attention does not beat the frozen-base adapter at this budget."
       },
       {
-       "src": "lab notes b70-loop2-adapter-1203 (homelab 4c51d5e5ed, snoopy_hard40_gate.sh)",
+       "src": "lab notes b70-loop2-adapter-1203 (lab notes, snoopy_hard40_gate.sh)",
        "note": "FAILED ON QUALITY. Paired LiveCodeBench hard 40 on snoopy 3090 Ti, same llama-server 07c049a9b and LuceLoop IQ4_NL GGUF, effort low, temperature 1.0, max_tokens 12,291, graded together: T=3 control 17/40 (42.5 %; 10/30 on answers over 4,096 tokens; reproduces the 11-28 base-low count exactly), t2mq (run2 step 600, merged) 4/40 (10.0 %; 2/33 over 4,096), 6 length cuts vs 2, mean 9,009 tokens vs 6,826. Paired: both 3, T3 only 14, t2mq only 1, neither 22; exact McNemar p 0.000977. Speed results stand (1.358x / 1.311x decode on the 3090 Ti; 92.3 vs 72.8 tok/s decode median here). Lesson: KL 0.049 teacher-forced on 4,096-token texts did not predict long-reasoning task quality; a loop-depth adapter must pass a task-level gate (hard 40 or pool drafts) at its first checkpoint, before any speed work."
       }
      ],
@@ -2877,7 +2877,7 @@
      "evidence": [
       {
        "src": "lab notes rdma-kv-tier-1202 README.md; batched-agent-pool record 2026-12-03 9:15pm PT fx10 entry; lab notes pool-steptime-width-1205 README.md",
-       "note": "Scored 12-09 (records-recovery-1209). The lassie RDMA tier was already under both pool cards when this step was written (live 12-02 ~06:10Z = 12-01 10:10pm PT; persistent units 12-03, homelab 08bc31d249), so the 12-03 width runs had it. MEASURED 12-03 9:15pm PT: 36w / 48w cold 408.9 / 408.0 tok/s beat the 358.0 bar, but KV sat at 97-100 % and 48w had 2 preemptions, so the KV half of the gate is not met; 12-05: the card is 99.2-99.4 % busy at 36, 44 and 48 (width past 36 is dead, node ink-b70-width-past-36-1205). The servers run MAX_SEQS 36; the pool sends 24."
+       "note": "Scored 12-09 (records-recovery-1209). The lassie RDMA tier was already under both pool cards when this step was written (live 12-02 ~06:10Z = 12-01 10:10pm PT; persistent units 12-03, homelab unpublished), so the 12-03 width runs had it. MEASURED 12-03 9:15pm PT: 36w / 48w cold 408.9 / 408.0 tok/s beat the 358.0 bar, but KV sat at 97-100 % and 48w had 2 preemptions, so the KV half of the gate is not met; 12-05: the card is 99.2-99.4 % busy at 36, 44 and 48 (width past 36 is dead, node ink-b70-width-past-36-1205). The servers run MAX_SEQS 36; the pool sends 24."
       }
      ]
     },
@@ -3274,7 +3274,7 @@
      "id": "tournament-vs-flat-fan-1204",
      "state": "failed",
      "do": "On the 20 pool-card cold-read cards (10 incidents, plain and with LAST GOOD): round 0 of 16 Inkling agents (8 framing lenses x 2 seeds) shared by A flat fan + pick-best, B tournament (pool judge, loser notes, 16->8->4 kept separate), C B + Sonnet coach hints per team each round; D one Sonnet read as reference. Blind scoring by the frozen per-case rules, finalists among 4.",
-     "gate": "Frozen 12-04 (homelab 412a2764aa, ledger hw-tournament-swarm-1204): A 6/9, B 5/8, C 7/9, D 7/9 HIT@4 (no LG / LG). The coach earns its cost if C beats both B and D on HIT@4 without LAST GOOD.",
+     "gate": "Frozen 12-04 (lab notes, ledger hw-tournament-swarm-1204): A 6/9, B 5/8, C 7/9, D 7/9 HIT@4 (no LG / LG). The coach earns its cost if C beats both B and D on HIT@4 without LAST GOOD.",
      "falsifier": "C does not beat B on HIT@4 without LAST GOOD.",
      "needs": [],
      "leads": [
@@ -3351,8 +3351,8 @@
     {
      "id": "local-judge-coach-qwen4-1204",
      "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
-     "claim": "Owner 12-04 9:17pm PT: Qwen4-35B-A3B may be qualified to judge and coach in place of Sonnet (it scored 50/72 on pool tasks against Inkling's 42-49, homelab 09be1c8e6a; 16/40 LCB hard at xhigh).",
-     "cost": "One B70 serving Qwen4 at low width (fair-cache config, homelab b0bc86cca6) for the length of a run; 0 USD SOTA.",
+     "claim": "Owner 12-04 9:17pm PT: Qwen4-35B-A3B may be qualified to judge and coach in place of Sonnet (it scored 50/72 on pool tasks against Inkling's 42-49, lab notes; 16/40 LCB hard at xhigh).",
+     "cost": "One B70 serving Qwen4 at low width (fair-cache config, lab notes) for the length of a run; 0 USD SOTA.",
      "read_level": "abstract",
      "fit": "Arm E of experiment 2 when a card frees; else the head of experiment 3; recipe (c).",
      "origin": {
@@ -3417,7 +3417,7 @@
      "id": "lcb-hard40-sonnet-judge-team-work-1204",
      "state": "passed",
      "do": "Experiment 2: LiveCodeBench hard 40 (sha256 9df8a776...), 16 Inkling style agents run their programs on the public examples; A flat 16 + one self-review step each + Sonnet pick 4; B tournament with a Sonnet judge, losers do work steps on the winner's program (16 pool calls after r0, as A); C B + a Sonnet coach hint per team per round; D Sonnet alone. SOLVED@4 and SOLVED@1 on the hidden tests; pool tokens, SOTA tokens, USD, wall per arm.",
-     "gate": "Frozen (homelab 27cd53b2ba, ledger hw-tournament-swarm-2-1204, fit-viz 845c8f8): A 21, B 20, C 23, D 26 SOLVED@4 of 40; C - A +2 [-3, +6].",
+     "gate": "Frozen (lab notes, ledger hw-tournament-swarm-2-1204, fit-viz 845c8f8): A 21, B 20, C 23, D 26 SOLVED@4 of 40; C - A +2 [-3, +6].",
      "falsifier": "C does not beat A on SOLVED@4 by at least 2 problems (structure + coach add nothing at equal pool budget); or C does not beat D on SOLVED@4.",
      "needs": [],
      "leads": [

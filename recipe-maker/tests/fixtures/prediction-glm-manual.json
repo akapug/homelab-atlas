@@ -1,6 +1,6 @@
 {
   "fixture_kind": "synthetic-schema-only; no holdout measurements or forecasts",
-  "source_schema": "317425be1daf208c19dadedd305466237a4d51ef:b70-rig/bench/results/glm-cpu-tier-batch-2026-11-16/PREDICTION.json",
+  "source_schema": "unpublished:b70-rig/bench/results/glm-cpu-tier-batch-2026-11-16/PREDICTION.json",
   "written_utc": "2026-11-16T00:00Z, before a synthetic run",
   "question": "Synthetic manual-envelope compatibility check",
   "inputs": {

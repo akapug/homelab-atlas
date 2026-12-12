@@ -1552,7 +1552,7 @@
    },
    "decision_rule": "merged-fresh garbles and nomerged-fresh does not (Fisher p < 0.05 needs about >= 5 vs 0): the merged path is implicated; nockpt clean while merged-fresh garbles: the checkpoint save is implicated; repeat garbling after batch 0: restore is implicated. A clean merged-fresh cell leaves the garble unreproduced (rate < ~8 % a batch at 95 %), not resolved"
   },
-  "dense_extra_abba": "scored against measured_1028c.next_prediction_dense_extra_alone (frozen 863edce): 8k decode +3.0 % (1.5-4.0), stage-0 GPU +0.06 ms (-0.1-0.2); the 32-40k figure stays unbooked",
+  "dense_extra_abba": "scored against measured_1028c.next_prediction_dense_extra_alone (frozen): 8k decode +3.0 % (1.5-4.0), stage-0 GPU +0.06 ms (-0.1-0.2); the 32-40k figure stays unbooked",
   "sizing": "expected ~2.3 h, worst ~6.2 h, booked 7 whole hours (end early)",
   "superseded_by": "plan_1028d_v2_garble_bisect (an agent harness review, before any run)"
  },
