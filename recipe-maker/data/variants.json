@@ -2693,6 +2693,30 @@
      "screen": null,
      "speed": null,
      "note": "Arm 2 gate vs UD-IQ4_XS on llama.cpp: LCB 43 vs 44 of 54 paired (p 1), PPL ratio 1.0089, strict 3/6 vs 3/6; lab notes"
+    },
+    {
+     "id": "qwen4-35b-hyperqwen-nvfp4",
+     "label": "HyperQwen (syvai/Qwen4-35B-A3B-HyperQwen: NVFP4 routed experts, int8 dense + LM head, NVFP4 embedding, quantized 12-07 MTP layer, int4 GPTQ GDN sidecar)",
+     "kind": "quant",
+     "source": {
+      "repo": "syvai/Qwen4-35B-A3B-HyperQwen",
+      "author": "syvai",
+      "url": "https://huggingface.co/syvai/Qwen4-35B-A3B-HyperQwen"
+     },
+     "quant": {
+      "type": "NVFP4 routed experts + int8 dense (vLLM, HyperQwen image)",
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": null,
+     "bytes_src": "about 43 GB (homelab hyperqwen-q4-3090ti-1211 README, Derived section); exact bytes not read",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": null,
+     "speed": null,
+     "note": "LCB-20 35/40 against GSQ-RCO IQ3_S on Strata 18/20 at the card settings (lab notes, adoption)"
     }
    ]
   }

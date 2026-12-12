@@ -11,7 +11,7 @@ Run from the repo: python3 tools/path_tree.py [--out path-tree.html] [--strict] 
 Plan cross-check: python3 -I tools/path_tree.py --frontier --results-root <results dir> [--strict] reads each results
 README's Plan: line once and lists cited ids that do not exist (a flag), cited steps still todo or running (candidates to
 flip) and passed/failed steps whose evidence names no path node."""
-import argparse, json, os, sys, traceback
+import argparse, json, os, re, sys, traceback
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 # the node states the page draws (src/path-tree.html STATES gives each its glyph; tests/test_path_tree.py holds the two equal):
@@ -28,6 +28,7 @@ def config_suspect_missing(n):
     if n.get('state') != 'config-suspect':
         return []
     return [k for k in CONFIG_SUSPECT_FIELDS if not (isinstance(n.get(k), str) and n[k].strip())]
+import standing_best as SB   # the standing best per card and role (data/path-families.json "standing")
 import variants as V   # the variants registry (data/variants.json): every node names the copy of the model it ran
 import plans as P     # one research plan catalog; a frontier read never runs a model
 
@@ -155,12 +156,35 @@ def plan_frontier(fam_file, rm_dir, plans_file=None, today=None, results_root=No
     return result
 
 
-def build(fam_file, rm_dir, variants_file=None, predict=True, plans_file=None, today=None):
+def standing_table(fam_file, live_file=None):
+    """Read only a known state and UTC timestamp from an explicit cache. Even a plausible old 'serving' label
+    can contain a process argument. Derive page labels afresh from the published catalog."""
+    entries, nodes = SB.load(fam_file)
+    live, read_at = {}, None
+    if live_file and os.path.exists(live_file):
+        with open(live_file) as f:
+            doc = json.load(f)
+        stamp = doc.get('read_at')
+        if isinstance(stamp, str) and re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z', stamp):
+            read_at = stamp
+        live = {r['id']: r.get('state') if r.get('state') in SB.STATES else 'UNREAD'
+                for r in doc.get('rows', []) if r.get('id')}
+    rows = []
+    for e in entries:
+        state = live.get(e['id'], 'UNREAD')
+        rows.append({'id': e['id'], 'card': e['card'], 'role': e['role'], 'metric': e['metric'], 'best': e['best'],
+                     'state': state, 'serving': SB.serving_label(e, state), 'read_at': read_at if e['id'] in live else None})
+    return rows, ['standing %s' % p for p in SB.problems(entries, nodes)]
+
+
+def build(fam_file, rm_dir, variants_file=None, predict=True, plans_file=None, today=None, live_file=None):
     data = json.load(open(fam_file))
     reg = V.load(variants_file or os.path.join(rm_dir, 'data', 'variants.json'))
     idx, owners = V.index(reg), V.lever_owners(reg)
     pred = V.predictions(rm_dir) if predict else None
     out = {'about': data['about'], 'families': [], 'flags': V.validate(reg)}
+    out['standing'], sflags = standing_table(fam_file, live_file)
+    out['flags'] += sflags
     used = {}
     by_id = {m['id']: m for f in data['families'] for m in f['models']}
     for f in data['families']:
@@ -229,6 +253,7 @@ if __name__ == '__main__':
     ap.add_argument('--frontier', action='store_true', help='print owed research steps only; no page, predictions or execution')
     ap.add_argument('--json', action='store_true', help='machine-readable frontier')
     ap.add_argument('--results-root', help='with --frontier: results dirs whose README Plan: lines are checked against the plans')
+    ap.add_argument('--standing-live', help='a tools/standing_best.py --cache file: the standing table shows its state and serving (never read unless named)')
     ap.add_argument('--as-of', type=P.date.fromisoformat, help='explicit UTC date for reproducible plan age checks')
     a = ap.parse_args()
     try:
@@ -238,7 +263,7 @@ if __name__ == '__main__':
             sys.exit(1 if a.strict and result['flags'] else 0)
         if a.json or a.results_root:
             ap.error('--json and --results-root require --frontier')
-        built = build(a.families, a.rm, predict=not a.no_predict, plans_file=a.plans, today=a.as_of)
+        built = build(a.families, a.rm, predict=not a.no_predict, plans_file=a.plans, today=a.as_of, live_file=a.standing_live)
     except (OSError, ValueError, KeyError) as exc:   # name the key and where it was read: a bare 'verdict' hid a variants record for days
         at = traceback.extract_tb(exc.__traceback__)[-1]
         ap.exit(2, f'path_tree: {type(exc).__name__} {exc} at {os.path.relpath(at.filename, root)}:{at.lineno} in {at.name}\n')

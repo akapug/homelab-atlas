@@ -5105,9 +5105,14 @@
       "of": 5,
       "rank": 2
      },
-     "updated": "2026-12-09",
+     "updated": "2026-12-12",
      "status": "untested",
-     "evidence": []
+     "evidence": [
+      {
+       "src": "lab notes hyperqwen-q4-3090ti-1211 README.md (adoption section)",
+       "note": "12-11: HyperQwen's whole serving stack (not this lead's draft step alone) became qwen4svc's engine at 22:01Z: 6 real sessions at ~128K 1.70x Strata, LCB-20 35/40 vs 18/20 (path node q4-35b-hyperqwen-3090ti-1211). The dflash2-draft-fast step itself is still untested on that shape."
+      }
+     ]
     },
     {
      "id": "ik-dflash2-grammar-topk-3116",

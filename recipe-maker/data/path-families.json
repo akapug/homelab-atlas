@@ -1821,19 +1821,38 @@
               "cite": "runs/runs.jsonl#droopy-qwen4-35b-a3b-udiq4xs-cpu-ik-2s-1209, runs/runs.jsonl#droopy-qwen4-35b-a3b-udiq4xs-cpu-ik-rep2x1s-1209, runs/runs.jsonl#droopy-qwen4-35b-a3b-udiq4xs-cpu-ik-pmem-1209"
             },
             {
+              "id": "q4-35b-cpu-lassie-1210",
+              "parents": [
+                "q4-35b-cpu-droopy-1209"
+              ],
+              "short": "Qwen4-35B-A3B CPU-only on lassie socket 1 (EPYC 7601, DDR4, AVX2) on ik_llama.cpp b8ca6dab, three Q4-class GGUFs, plus the MI25 hybrid (non-expert tensors + KV on the card, experts in RAM)",
+              "best": "MEASURED 12-10: LM Studio Q4_K_M 25.4 tok/s tg128 / 145 pp512 (bartowski 8-bit-trunk Q4_K_M 18.2, UD-IQ4_XS 22.5; one NUMA node 11.9 / 9.0); llama-server 4 / 8 agents at 16K 19.9 / 13.8 aggregate; MI25 hybrid pp16384 528 at ub16384, tg 7.2-8.8",
+              "limit": "one socket of a shared fab node (jobs not cpuset-pinned; busy share recorded per arm); no served CPU lane",
+              "state": "kept",
+              "untried": [
+                "a served CPU lane (the household assistant failover or pool overflow) at 4 agents"
+              ],
+              "next": "the CPU failover for the household assistant when the RTX 6000 is booked; not wired",
+              "date": "2026-12-10",
+              "box": "lassie",
+              "variant": "qwen4-35b-ud-iq4xs",
+              "src": "b70-rig/bench/results/qwen4-cpu-lane-1210/README.md",
+              "recipe": "lane qwen4-cpu-lane-1210; Recipe Maker ledger rows lassie-qwen4-35b-a3b-*-cpu-ik-*-1210 (16 rows) and the hyb rows"
+            },
+            {
               "id": "q4-35b-mi25-vulkan-1209",
               "parents": [],
               "short": "Qwen4-35B-A3B GSQ-RCO IQ2_S whole on lassie's MI25 (Vega10 gfx900, 16 GB HBM2, 180 W soft PowerPlay table from mi25-power-sweep-1209), upstream llama.cpp 3a4d304 Vulkan (RADV): 42/42 layers on the card, the 39 GiB n-gram table read lazily from host RAM, 2 graph splits (input lookups only)",
               "best": "MEASURED 12-09 (clean runs): decode 44.4 tok/s near depth 0, 42.4 at 16K, 35.3 at 32K, 34.6 at 64K; prefill 580 / 550 / 492 / 411 / 316 at 4K / 8K / 16K / 32K / 64K; 4 / 8 agents at 16K 75.2 / 50.7 aggregate; through llama-server (4 x 48K) 44.2 single, 15.7 a stream at 4 agents (2K prompts), the same at fab load 98-195",
               "limit": "An intermittent stall (GPU idle and process asleep for seconds, 3-6x slower) hit 5 of 17 runs at 22:47-23:10Z, cause UNKNOWN; not recurred in 30 runs and probes since, and host CPU starvation MEASURED absent at load up to 195 (run-queue wait 0.1-2 % of CPU time; CPUWeight 1000 changed nothing measurable); 2.16 GB a token at 44 tok/s = 95 GB/s, so dispatch-bound (a B=4 step is 50 ms GPU vs 76 ms wall)",
-              "state": "live",
+              "state": "kept",
               "untried": [
                 "the stall, if the 15-minute canary (qwen4-mi25-canary.timer) catches it again: its line carries wchan, run-queue wait, GPU idle and interrupts",
                 "4 x 64K at q8_0 KV",
                 "GSQ-RCO IQ3_XXS (14.03 GB trunk) for quality at the same speed class",
                 "long-context overflow routing (34.6 tok/s single stream at 64K)"
               ],
-              "next": "serving as qwen4-mi25 :8211 (lassie fab user unit, 4 x 48K, q4serve.slice); gen5 pool backend m0 (width 4), IDLE with an hourly recheck until gen5 ports an unclaimed route",
+              "next": "READ 12-12 03:47Z: qwen4-mi25.service (lassie fab user unit, :8211) inactive and disabled since 12-10 00:27Z, when the CPU-lane lane took the MI25 for its hybrid arms; nothing serves the card. Was: serving as qwen4-mi25 :8211 (4 x 48K, q4serve.slice); gen5 pool backend m0 (width 4)",
               "date": "2026-12-09",
               "box": "lassie",
               "recipe": "Recipe Maker ledger rows lassie-qwen4-35b-a3b-gsqrco-iq2s-mi25-vk-3a4d304-{d4k-c1,d16k-c1,d16k-c4,d16k-c8,srv-c4,d32k-c1,d64k-c1,srv48k-c4-hiload}-1209 (engine llamacpp); frozen forecast PREDICTION.json 6 of 7 in band",
@@ -2163,6 +2182,44 @@
               "cite": "runs/runs.jsonl#droopy-qwen4-35b-a3b-gsqrco-iq3s-rtx6000-ninferall-b38f-mtp2-2x64k-vision-1209, runs/runs.jsonl#droopy-qwen4-35b-a3b-udiq4xs-rtx6000-strata-v0227-assistant-trial-ctl-1209"
             },
             {
+              "id": "q4-35b-batched-rtx6000-1210",
+              "parents": [
+                "q4-35b-assistant-ninfer-rtx6000-1209"
+              ],
+              "short": "droopy's Quadro RTX 6000 as a batched, high-context Qwen4 agent card that keeps the household assistant answering: NInfer-all b38f0019 (sm_75), GSQ-RCO IQ3_S every expert on the card, widths 2-5 x 131,072 with photos at 4,096 merged tokens; then our patches 0001 (batch decode graphs) and 0003 (MTP rounds inside the GGUF kernels' 8 columns)",
+              "best": "MEASURED 12-10/11: 5 x 131,072 + photos fits (987 MiB free), but no width beats 2 slots on lanes (0.65-0.71x; best 1.00x at 2 x 128K); the household assistant switched to 2 x 131,072 (same lanes, twice the context a lane); 0003 removes a 4-5x per-round MTP cliff at 3+ rows (78-106 -> 21-23 ms a round), still 0.98x at best",
+              "limit": "the card decodes ~250-265 tok/s at any width: the cap that removes the cliff also takes the drafts from the extra rows",
+              "state": "kept",
+              "untried": [
+                "0003's cap on snoopy, if its real traffic runs 3+ MTP rows at once"
+              ],
+              "next": "the household assistant stays on 2 x 131,072 MTP 2; 0003 (a) is an upstream PR candidate for ninfer-all",
+              "date": "2026-12-11",
+              "box": "droopy",
+              "variant": "qwen4-35b-gsqrco-iq3s",
+              "src": "b70-rig/bench/results/q4-batched-rtx6000-1210/README.md:80",
+              "recipe": "lane q4-batched-rtx6000-1210; frozen PREDICTION.json (74ee7096c4) and PREDICTION-w8.json; MEASURED.json"
+            },
+            {
+              "id": "q4-35b-fast-v2-replay-1211",
+              "parents": [
+                "q4-35b-assistant-ninfer-rtx6000-1209"
+              ],
+              "short": "Qwen4-35B-A3B served on one RTX 6000 (two concurrent requests) against a hosted reasoning model in the same pi harness on the FAST v2 tuning set (v2 briefs, 114,688-token window, 28,672-token replies, 30-min lane wall), process numbers per lane and a third-family pairwise judge; then the read-first seed (b70-rig/serving/pool-driver/read_first.py, Q4_READ_FIRST) made the pool's default",
+              "best": "MEASURED 12-11: local runs 1 / 2 resolve 3 of 11 / 3 of 12, hidden tests 10 of 27 / 13 of 32, against hosted 3 of 11, 18 of 30; local walls 309 / 221 s vs 657; pairwise local 3 / hosted 1-2, ties 6. Read-first on FAST v2 d0: tests read a lane 1 -> 3.5, never-edited lanes 5/23 -> 1/24, resolved 2 and 4 vs 2-3 over 4 baseline runs",
+              "limit": "the judge decides by position on most pairs; too few decided pairs to rank the two models; read-first resolved counts within baseline spread",
+              "state": "kept",
+              "untried": [
+                "a judge without position bias (order-randomized, decided pairs only) on a larger v2 set"
+              ],
+              "next": "read-first stays the pool default (Q4_READ_FIRST=off turns it off); score it on the q4 pool on the 3090 Ti (HyperQwen) lanes",
+              "date": "2026-12-11",
+              "box": "droopy",
+              "variant": "qwen4-35b-gsqrco-iq3s",
+              "src": "b70-rig/agent-eval/replay task set README, line 79",
+              "recipe": "the agent-eval task replay (brief v2, fast-set, lane-metrics); lane q4-read-first-1211 (b70-rig/serving/pool-driver/read_first.py, run_q4.py)"
+            },
+            {
               "id": "q4-35b-pool-fair-b70-1204",
               "parents": [
                 "q4-35b-vllm-b70-alias-1204"
@@ -2324,18 +2381,59 @@
               "short": "the QSA host tier live in Strata (KV streaming, --kv-resident 32768) on qwen4svc's fork binary: batched long-context Qwen4 agents, 6 x 256K / 2 x 512K on snoopy's 3090 Ti, 2 x 256K / 4 x 128K on droopy's RTX 6000 (the household assistant engine)",
               "best": "MEASURED 12-10: 6 x 262,144 q4_0 KV-streamed + the fork's direct slot hand-off keeps all 10,240 experts (live 6 x 128K q4_0: 9,889), 6 real sessions at ~128K cached 204.1 tok/s (12-09 without the hand-off settings: 112.4), conc 0.989x and set12 1.025x the live default, greedy cold vs through a hand-off equal at 132,704 tokens; 12-09: 2 x ~499K single decode 167-197 tok/s",
               "limit": "pooled conc with an unexplained 501 ctl round 0.969x; one launch per row for attention under streaming (~1 %); droopy (sm_75) did not start with the hand-off settings",
-              "state": "live",
+              "state": "kept",
               "untried": [
                 "batched attention rows under streaming (fork disables STRATA_BATCH_ATTN_ROWS)",
                 "STRATA_SLOT_READ with piped MTP slots",
                 "the direct hand-off on sm_75 (droopy d2h did not start)"
               ],
-              "next": "live since 12-10 08:31:44Z as qwen4svc's default (serving/qwen4svc/serve-q4svc-main.json); q4 pool pi lanes compact at ~200K (a lane reached 170,046 tokens, 0 compactions); next: measure real pool lanes that use the depth",
+              "next": "superseded 12-11 22:01Z: qwen4svc serves HyperQwen (q4-35b-hyperqwen-3090ti-1211; 324.2 vs this 178.7 / 203.0 at 6 x ~128K real sessions). Kept by name for rollback: serving/qwen4svc/serve-q4svc-strata.json (live 12-10 08:31Z to 12-11 22:01Z)",
               "date": "2026-12-10",
               "box": "snoopy",
               "variant": "qwen4-35b-gsqrco-iq3s",
               "src": "b70-rig/bench/results/qsa-tier-live-1209/README.md",
               "cite": "runs/runs.jsonl#snoopy-qwen4-35b-a3b-gsqrco-iq3s-3090ti-strata-fork-blk-kvstream-6x256k-1209, runs/runs.jsonl#snoopy-qwen4-35b-a3b-gsqrco-iq3s-3090ti-strata-fork-blk-kvstream-6x256k-q40-handoff-1210"
+            },
+            {
+              "id": "q4-35b-hyperqwen-3090ti-1211",
+              "parents": [
+                "q4-35b-qsa-kvstream-batched-3090ti-1209"
+              ],
+              "short": "HyperQwen (syv-ai vLLM image hyperqwen-qwen4:e67f689b + its Qwen4 patch series; syvai/Qwen4-35B-A3B-HyperQwen, NVFP4 experts, quantized MTP layer) on snoopy's RTX 3090 Ti at the q4 pool's lane shape: MODE=mtp, nvfp4 KV on the card with the LM-head screen's 0.5 GB given to KV, vLLM native CPU offload 16 GiB, prefix caching, 6 x 216,064",
+              "best": "MEASURED 12-11: single stream 357.6 code / 291.1 prose (best on this card); conc 6 lanes 782.8 (1.86x), 3,524.9 at 96 x 2K (published 2,860); 6-lane real replay 127.0 at 169,524 KV tokens (0.49x) -> 559.0 at 211,988 (2.23x) once the LM screen went to KV; adoption: 6 real q4-lane sessions at ~128K 324.2 vs Strata qwen4svc 178.7 / 203.0 (1.70x), LCB-20 35/40 vs 18/20, host RAM 54 GiB serving (freed in 11 s on the yield); live check through serve.sh 323.8 / set12 557.7",
+              "limit": "HyperQwen's own HOST_KV + HOST_CHATS tier stalled at 6 x 128K (one lane never admitted), so the long-context room is the card's nvfp4 KV plus vLLM's native offload; greedy parity against a no-draft run UNMEASURED; 43 GB checkpoint + 32 GiB PLE table pinned in host RAM (~54 GiB while serving)",
+              "state": "live",
+              "untried": [
+                "greedy parity against a no-draft run (single-user endpoint use)",
+                "HyperQwen's dflash2-draft-fast candidates (lead hyperqwen-qwen4-dflash2-draft-fast-1209) on the live shape",
+                "the B70 analogue: NVFP4 experts + nvfp4 KV on xe-serve"
+              ],
+              "next": "live since 12-11 22:01Z as qwen4svc :8200 (serving/qwen4svc/serve-q4svc-main.json, engine hyperqwen); rollback serve-q4svc-strata.json. Standing clients: the q4 pool, the pi seat fleet-rebuild-qwen and the Claude Code seat fleet-rebuild-qwen-2 (q4-35b-seats-3090ti-1212)",
+              "date": "2026-12-11",
+              "box": "snoopy",
+              "variant": "qwen4-35b-hyperqwen-nvfp4",
+              "src": "b70-rig/bench/results/hyperqwen-q4-3090ti-1211/README.md:94",
+              "recipe": "lanes hyperqwen-q4-3090ti-1211, hyperqwen-long-3090ti-1211, hyperqwen-adopt-3090ti-1211; frozen PREDICTION.json / PREDICTION-long.json / PREDICTION-adopt.json",
+              "cite": "runs/runs.jsonl#snoopy-qwen4-35b-a3b-hyperqwen-nvfp4-3090ti-vllm-mtp-a6-6x64k-1211, runs/runs.jsonl#snoopy-qwen4-35b-a3b-hyperqwen-nvfp4-3090ti-vllm-mtp-a6h-lmscreen0-6x64k-1211, runs/runs.jsonl#snoopy-qwen4-35b-a3b-hyperqwen-nvfp4-3090ti-vllm-mtp-l1-6x196k-offload16-1211, runs/runs.jsonl#snoopy-qwen4-35b-a3b-hyperqwen-nvfp4-3090ti-vllm-mtp-qwen4svc-6x216k-offload16-1211, runs/runs.jsonl#snoopy-qwen4-35b-a3b-gsqrco-iq3s-3090ti-strata-fork-qwen4svc-ctl-deep128-hqadopt-1211"
+            },
+            {
+              "id": "q4-35b-seats-3090ti-1212",
+              "parents": [
+                "q4-35b-hyperqwen-3090ti-1211"
+              ],
+              "short": "the standing Qwen4 coding seats on snoopy's qwen4svc (HyperQwen): fleet-rebuild-qwen, a pi seat (harness/pi-local recipes/qwen4svc-seat.json: the q4 pool's camped lane settings, lane guard, read-first seed, endpoint_gate that pauses each request while :8200/health is not 200), and fleet-rebuild-qwen-2, a Claude Code seat through the same gate (harness/pi-local cc_gate); box-booking idle_cards.autostart starts qwen4svc once the card has read idle 15 min",
+              "best": "MEASURED 12-12 (fleet-rebuild-qwen, one owed-census case): first token 1.30 s cold / 0.20 s median, decode 414 tok/s median a reply, 59 replies, 0 errors at 23-82K prompts; a 195 s qwen4svc stop paused the seat and it resumed",
+              "limit": "one case measured; task quality against the Opus seats UNMEASURED; the card yields to gaming and research windows, so the seats pause",
+              "state": "live",
+              "untried": [
+                "seat task outcomes (land rate, reviewer patches) against a hosted seat on the same rows"
+              ],
+              "next": "score the seats on their landed work (tps vitals model scores) once they have rows",
+              "date": "2026-12-12",
+              "box": "snoopy",
+              "variant": "qwen4-35b-hyperqwen-nvfp4",
+              "src": "harness/pi-local/README.md:302",
+              "recipe": "lane qwen4-seat-1211 (homelab f24306a0d8, 14b2f52179); seats fleet-rebuild-qwen (pi) and fleet-rebuild-qwen-2 (Claude Code); lab notes snoopy row"
             },
             {
               "id": "q4-35b-mtp-1207-head-lead",
@@ -2677,6 +2775,26 @@
                 },
                 "src": "b70-rig/bench/results/q4-blk-077-iq3s-1209/README.md",
                 "note": "qwen4svc weights since 12-09 07:07Z (all 10,240 experts resident at 6 x 64K)"
+              },
+              {
+                "id": "q4-hyperqwen-nvfp4",
+                "kind": "quant",
+                "name": "syv-ai HyperQwen checkpoint (NVFP4 routed experts, int8 dense + LM head, quantized 12-07 MTP layer; served by the HyperQwen vLLM image)",
+                "parents": [
+                  "q4-base"
+                ],
+                "variant": "qwen4-35b-hyperqwen-nvfp4",
+                "refs": [
+                  "hf:syvai/Qwen4-35B-A3B-HyperQwen",
+                  "gh:syv-ai/HyperQwen"
+                ],
+                "version": "945a4c20 (image pin; fetched e47f8a1d)",
+                "state": "measured",
+                "match": {
+                  "quant": "HyperQwen"
+                },
+                "src": "b70-rig/bench/results/hyperqwen-q4-3090ti-1211/README.md",
+                "note": "qwen4svc weights since 12-11 22:01Z (snoopy RTX 3090 Ti, 6 x 216,064)"
               },
               {
                 "id": "q4-gsqrco-iq2s",
@@ -6466,5 +6584,150 @@
         }
       ]
     }
-  ]
+  ],
+  "standing": {
+    "_doc": "The standing best per card and role: the recipe we would run there today by the metric that matters for the role (pools: accepted work per card-hour; seats and the household assistant: tok/s plus the quality gates), its path node and evidence, and how to recognize it running. tools/standing_best.py reads each box once (ps + docker) and says per card MATCH, DIFFERS (red: the card serves something other than its standing best), IDLE or UNREAD; homelab-doctor section 19 posts a DIFFERS line. live.running: a regex over the box's process and container lines that the standing best's server matches; live.card: a regex any server on that card matches. Change an entry in the same commit that moves its node to live.",
+    "cards": [
+      {
+        "id": "odie-b70-c0",
+        "card": "odie Arc Pro B70 #1 (pool c0, :8196)",
+        "box": "odie",
+        "role": "batched agent pool (gen5 port lanes)",
+        "metric": "strict passes per card-hour on the pool loop",
+        "best": {
+          "model": "inkling2mini",
+          "node": "ink-pi-adapter-gen5-b70-1208",
+          "recipe": "Inkling 2 Mini B1 weights (pi adapter merged, LuceLoop graft, NVFP4) on our vLLM B70 site, DFlash2 ckpt-best K=7, INT4 KV, MAX_SEQS 36, lassie RDMA KV tier",
+          "value": "1.28x strict per card-hour (59 vs 46 over 2.94 card-h each), 1.53x drafts; Qwen4 on one B70 (xe-serve x0) 4.05 strict per card-h at best (12-11)",
+          "date": "2026-12-08",
+          "evidence": [
+            "fit-viz hw-inkling-b1-pool-ab-1208",
+            "runs/runs.jsonl#odie-qwen4-35b-a3b-xebit49-b70-xeserve-f9-port-effort-high-cap6600-pilive24-c0wf94-1211"
+          ],
+          "src": "b70-rig/bench/results/inkling-b1-pool-ab-1208/README.md:15"
+        },
+        "live": {
+          "host": "odie",
+          "running": "vllm serve \\S*Inkling-2-Mini-tm-ed40e7da-l2023nvfp4-luceloop-piad-1208 .*--port 8196\\b",
+          "card": "--port 8196\\b"
+        }
+      },
+      {
+        "id": "odie-b70-c1",
+        "card": "odie Arc Pro B70 #2 (pool c1, :8197)",
+        "box": "odie",
+        "role": "batched agent pool (gen5 port lanes)",
+        "metric": "strict passes per card-hour on the pool loop",
+        "best": {
+          "model": "inkling2mini",
+          "node": "ink-pi-adapter-gen5-b70-1208",
+          "recipe": "as c0",
+          "value": "as c0",
+          "date": "2026-12-08",
+          "evidence": [
+            "fit-viz hw-inkling-b1-pool-ab-1208"
+          ],
+          "src": "b70-rig/bench/results/inkling-b1-pool-ab-1208/README.md:15"
+        },
+        "live": {
+          "host": "odie",
+          "running": "vllm serve \\S*Inkling-2-Mini-tm-ed40e7da-l2023nvfp4-luceloop-piad-1208 .*--port 8197\\b",
+          "card": "--port 8197\\b"
+        }
+      },
+      {
+        "id": "snoopy-3090ti",
+        "card": "snoopy RTX 3090 Ti (qwen4svc :8200)",
+        "box": "snoopy",
+        "role": "seat and q4 pool engine (6 long lanes)",
+        "metric": "tok/s at 6 real sessions ~128K, LCB-20 gate",
+        "best": {
+          "model": "q4-35b",
+          "node": "q4-35b-hyperqwen-3090ti-1211",
+          "recipe": "HyperQwen MODE=mtp nvfp4 KV, LM screen off, native CPU offload 16 GiB, 6 x 216,064",
+          "value": "324.2 vs 190.9 tok/s (1.70x), LCB-20 35/40 vs 18/20",
+          "date": "2026-12-11",
+          "evidence": [
+            "runs/runs.jsonl#snoopy-qwen4-35b-a3b-hyperqwen-nvfp4-3090ti-vllm-mtp-qwen4svc-6x216k-offload16-1211",
+            "runs/runs.jsonl#snoopy-qwen4-35b-a3b-hyperqwen-nvfp4-3090ti-vllm-mtp-l1-6x196k-offload16-1211"
+          ],
+          "src": "b70-rig/bench/results/hyperqwen-q4-3090ti-1211/README.md:94"
+        },
+        "live": {
+          "host": "snoopy",
+          "running": "vllm serve /models/Qwen4-35B-A3B-HyperQwen\\b",
+          "card": "vllm serve|strata|ninfer-serve|exllama|sglang|llama-server(?!.*--embedding)"
+        }
+      },
+      {
+        "id": "droopy-rtx6000",
+        "card": "droopy Quadro RTX 6000 (the household assistant :8082)",
+        "box": "droopy",
+        "role": "household assistant (the household assistant) + d0 pool lanes",
+        "metric": "decode and lanes turns/hr, tool-answer latency, photos",
+        "best": {
+          "model": "q4-35b",
+          "node": "q4-35b-assistant-ninfer-rtx6000-1209",
+          "recipe": "NInfer-all b38f0019 sm_75, GSQ-RCO IQ3_S every expert on the card, 2 x 131,072 + photos at 4,096 merged tokens, MTP 2",
+          "value": "decode 165.8 / 145.4 vs Strata 136.4 / 128.3, tool answer 2.6 vs 4.0 s; wider than 2 slots loses (best 1.00x)",
+          "date": "2026-12-10",
+          "evidence": [
+            "fit-viz path node q4-35b-batched-rtx6000-1210"
+          ],
+          "src": "b70-rig/bench/results/q4-batched-rtx6000-1210/README.md:80"
+        },
+        "live": {
+          "host": "droopy",
+          "running": "ninfer-serve \\S*Qwen4-35B-A3B-GSQ-RCO-IQ3_S",
+          "card": "ninfer-serve|strata|vllm serve|llama-server(?!.*--embedding)"
+        }
+      },
+      {
+        "id": "lassie-mi25",
+        "card": "lassie AMD MI25 (qwen4-mi25 :8211)",
+        "box": "lassie",
+        "role": "research card + long-context overflow",
+        "metric": "tok/s single stream and 4 agents at 16K",
+        "best": {
+          "model": "q4-35b",
+          "node": "q4-35b-mi25-vulkan-1209",
+          "recipe": "GSQ-RCO IQ2_S whole on the card, llama.cpp 3a4d304 Vulkan, 4 x 48K",
+          "value": "44.4 tok/s near depth 0, 34.6 at 64K, 75.2 aggregate for 4 agents at 16K",
+          "date": "2026-12-09",
+          "evidence": [
+            "runs/runs.jsonl#lassie-qwen4-35b-a3b-gsqrco-iq2s-mi25-vk-3a4d304-srv-c4-1209"
+          ],
+          "src": "b70-rig/bench/results/q4-mi25-1209/README.md"
+        },
+        "live": {
+          "host": "lassie",
+          "running": "llama-server -m \\S*Qwen4-35B-A3B-GSQ-RCO-IQ2_S\\S* -dev Vulkan0",
+          "card": "-dev Vulkan0|--device Vulkan0"
+        }
+      },
+      {
+        "id": "lassie-cpu",
+        "card": "lassie CPUs, socket 1 (CPU lane)",
+        "box": "lassie",
+        "role": "CPU lane (the household assistant failover / overflow)",
+        "metric": "tg tok/s and 4 agents at 16K",
+        "best": {
+          "model": "q4-35b",
+          "node": "q4-35b-cpu-lassie-1210",
+          "recipe": "ik_llama.cpp b8ca6dab, LM Studio Q4_K_M, 32 threads on socket 1",
+          "value": "25.4 tok/s tg128, 4 agents at 16K 19.9 aggregate",
+          "date": "2026-12-10",
+          "evidence": [
+            "runs/runs.jsonl#lassie-qwen4-35b-a3b-lms-q4km-cpu-ik-lms-t32-mmap-1210"
+          ],
+          "src": "b70-rig/bench/results/qwen4-cpu-lane-1210/README.md"
+        },
+        "live": {
+          "host": "lassie",
+          "running": "llama-server -m \\S*Qwen4-35B-A3B-Q4_K_M\\S*(?!.*-dev Vulkan)",
+          "card": "(ik_)?llama-server -m \\S*(Qwen4|qwen4)(?!.*-dev Vulkan)"
+        }
+      }
+    ]
+  }
 }

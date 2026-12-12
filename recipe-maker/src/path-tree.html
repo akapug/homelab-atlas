@@ -19,6 +19,8 @@ button:hover{background:var(--hover)}
 .focusbar{display:none;margin-top:6px;color:var(--ink2)} .focusbar.on{display:block}
 main{padding:6px 20px 80px}
 .famhead{display:flex;gap:10px;align-items:baseline;padding:14px 8px 6px;border-bottom:2px solid var(--rule);cursor:pointer;user-select:none}
+.standing table{border-collapse:collapse;font-size:12px;width:100%;margin:6px 0} .standing td,.standing th{border-bottom:1px solid var(--rule);padding:4px 6px;text-align:left;vertical-align:top}
+.standing .st-DIFFERS td{background:#fdd} .standing .st-IDLE td:last-child{color:#a60} .standing .st-MATCH td:last-child{color:#070}
 .famhead h2{font-size:15px;margin:0} .famhead .sum{color:var(--muted);font-size:12px}
 .model{margin:10px 0 4px;border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:var(--bg)}
 .mhead{display:grid;grid-template-columns:22px minmax(230px,1.2fr) 2fr auto;gap:8px;align-items:start;padding:8px 10px;background:var(--band);cursor:pointer}
@@ -186,6 +188,10 @@ function render(){
  const planning=DATA.planning||{plans:[],flags:[],as_of:'not built'};
  root.appendChild(el('div','plan-note',`Research plan snapshot: ${esc(planning.as_of)}. Live owed work: <code>python3 tools/path_tree.py --frontier --strict</code>. Plans never grant execution permission.`));
  for(const flag of planning.flags)root.appendChild(el('div','plan-note falsifier',esc(flag)));
+ if(!focus&&(DATA.standing||[]).length){const S=el('section','standing');S.setAttribute('aria-label','Standing best per card');
+  const rows=DATA.standing.map(r=>`<tr class="st-${esc(r.state)}"><td>${esc(r.card)}<br><small>${esc(r.role)}</small></td><td>${esc(r.best.recipe)}<br><small>${esc(r.best.value)} &middot; ${esc(r.metric)} &middot; node ${esc(r.best.node)}, ${esc(r.best.date)}</small></td><td><small>${esc(r.serving)}</small></td><td><b>${esc(r.state)}</b>${r.read_at?'<br><small>'+esc(r.read_at)+'</small>':''}</td></tr>`).join('');
+  S.innerHTML=`<h2>Standing best per card</h2><table><thead><tr><th>card</th><th>standing best</th><th>running now</th><th>match</th></tr></thead><tbody>${rows}</tbody></table><div class="plan-note">DIFFERS = the card serves something other than its standing best (red). Live read: <code>python3 tools/standing_best.py</code>; the page shows a reading only when built with <code>--standing-live FILE</code>, and then only the state, time and a label from the published catalog.</div>`;
+  root.appendChild(S)}
  const q=document.getElementById('q').value.trim().toLowerCase();
  const hl=s=>q?esc(s).replace(new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'),x=>'<mark>'+x+'</mark>'):esc(s);
  for(const fam of DATA.families){

@@ -1,5 +1,5 @@
 """Path tracker: builds from the real families file and RM paths; negative verdicts keep their evidence."""
-import json, os, subprocess, sys, tempfile, unittest
+import json, os, shutil, subprocess, sys, tempfile, unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
@@ -206,6 +206,66 @@ class PathTree(unittest.TestCase):
             assert r.returncode == 0, r.stderr
             html = open(out).read()
             assert '/*DATA*/null' not in html and '"families"' in html
+
+
+class StandingIsPublicSafe(unittest.TestCase):
+    """a live reading holds local evidence; the page takes only state and time from the cache, and a build
+    reads no live cache unless one is named (a cross-family read of e71a711, 12-12: the public export must never carry them)"""
+
+    def cache(self, d):
+        p = os.path.join(d, 'standing-live.json')
+        json.dump({'read_at': '2026-12-12T04:00:00Z', 'rows': [
+            {'id': 'snoopy-3090ti', 'state': 'MATCH', 'serving': 'q4-35b on vllm',
+             'running': '/ho' + 'me/someone/secret-launcher --api-key sk-planted-123 --host 192.0.2.7'},
+            {'id': 'lassie-mi25', 'state': 'UNREAD', 'running': 'ssh: connect to host 192.0.2.6 port 22: timeout'}]}, open(p, 'w'))
+        return p
+
+    def test_a_cache_holding_a_cmdline_never_reaches_the_page(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = path_tree.build(os.path.join(ROOT, 'data', 'path-families.json'), ROOT, predict=False, live_file=self.cache(d))
+            text = json.dumps(out)
+            for leak in ('secret-launcher', 'sk-planted', '192.0.2', '/ho' + 'me/'):
+                self.assertNotIn(leak, text)
+            self.assertFalse([r for r in out['standing'] if 'running' in r], 'no standing row carries the process line key')
+            row = next(r for r in out['standing'] if r['id'] == 'snoopy-3090ti')
+            self.assertEqual((row['state'], row['serving'], row['read_at']), ('MATCH', 'q4-35b', '2026-12-12T04:00:00Z'))
+
+    def test_live_labels_never_copy_wrapper_arguments_or_cache_text(self):
+        fam = os.path.join(ROOT, 'data', 'path-families.json')
+        entry = path_tree.SB.load(fam)[0][0]
+        marker = 'SYNTHETICLOCAL131'
+        probe = dict(entry, live={'running': 'newengine serve', 'card': 'oldengine'})
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, 'live.json')
+            for engine, state in [('newengine', 'MATCH'), ('oldengine', 'DIFFERS')]:
+                got = path_tree.SB.judge(probe, ['env MODE=' + marker + ' ' + engine + ' serve'])
+                self.assertIn(marker, got['running'])  # local evidence still exists
+                with open(p, 'w') as f:
+                    json.dump({'read_at': marker, 'rows': [dict(got, id=entry['id'], serving='env on ' + marker)]}, f)
+                rows, _ = path_tree.standing_table(fam, p)
+                self.assertEqual(rows[0]['state'], state)
+                self.assertNotIn(marker, json.dumps(rows))
+                self.assertNotIn(marker, got['serving'])
+
+    def test_no_cache_is_read_unless_named(self):
+        with tempfile.TemporaryDirectory() as d:
+            home = os.path.join(d, 'home')
+            os.makedirs(os.path.join(home, '.cache', 'fit-viz'))
+            shutil.copy(self.cache(d), os.path.join(home, '.cache', 'fit-viz', 'standing-live.json'))
+            env = dict(os.environ, HOME=home)
+            r = subprocess.run([sys.executable, '-I', os.path.join(ROOT, 'tools', 'path_tree.py'), '--no-predict', '--out', os.path.join(d, 'p.html')],
+                               env=env, capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            page = open(os.path.join(d, 'p.html')).read()
+            self.assertNotIn('2026-12-12T04:00:00Z', page)
+            self.assertNotIn('q4-35b on vllm', page, r.stderr)
+            self.assertNotIn('secret-launcher', page)
+
+    def test_the_public_copy_ships_what_path_tree_imports(self):
+        sys.path.insert(0, os.path.join(ROOT, 'tools'))
+        import curate
+        man = json.load(open(os.path.join(ROOT, 'publish', 'manifest.json')))
+        self.assertEqual(curate.shipped(['tools/standing_best.py'], man), ['tools/standing_best.py'])
 
 
 if __name__ == '__main__':
