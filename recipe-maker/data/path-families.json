@@ -1898,6 +1898,30 @@
               "variant": "qwen4-35b-ud-iq4xs"
             },
             {
+              "id": "q4-35b-lead-betelgeuse-v010-1213",
+              "parents": [],
+              "short": "Betelgeuse v0.10.0 (Strata-lineage llama.cpp fork, RTX 3060 12 GB): Qwen4 with a VRAM expert cache over pinned host experts, BasinKV host NVFP4 KV, layer-streamed prefill, Sagittarius-A DFlash2 drafter with a per-round adaptive verify width; read at source, derive only",
+              "best": "none of ours: forecast 3090 Ti adaptive DFlash2 code 314 [245, 383] vs HyperQwen 357.6; -np 6 0.45x; B70 0 (CUDA-only); NLHR 16 GB cards UD-IQ4_XS via upstream --moe-cache-mib 0.76-0.78x of IQ2_S tg, GSQ IQ3_XXS 0.88x",
+              "state": "untested",
+              "limit": "single-slot engine (-np 1 in every validated profile); accelerations CUDA 13 SM86 only (no sm_52/60/70); its 2.4-3.0x drafting gain is miss amortisation on a card that cannot hold the model",
+              "next": "L1: qwen4-card-suite quality arms (UD-IQ4_XS / GSQ IQ3_XXS with --moe-cache-mib) on the P100's first window; snoopy window_bel_snoopy.sh after the hub move",
+              "date": "2026-12-13",
+              "src": "b70-rig/bench/results/harvest-betelgeuse-xpuserve-1213/README.md",
+              "variant": "qwen4-35b-ud-iq4xs"
+            },
+            {
+              "id": "q4-35b-lead-xpuserve-1213",
+              "parents": [],
+              "short": "xpu-serve (v1k22, SYCL + Xenithium-derived kernels, Arc Pro B60): Qwen4 q4 pack 119 plain / 190.9 MTP k=2 at 512t on a B60 ('69 to 191' compares two packs); read at source, derive only",
+              "best": "none of ours: forecast one B70 plain 121 [98, 159] vs xe-serve 125.3, MTP k=2 165 vs 193.3; pool shape refused (24 x 131K int8 = 42.8 GB billed at load)",
+              "state": "untested",
+              "limit": "KV billed per sequence at load, prefill one request at a time, no shared prefix cache; no B70 (bmg_g31) build tested; oneAPI 2026.2 not on odie",
+              "next": "L3: container build + one 30 min c0 window (window_xps_c0.sh); port a kernel class only if plain > 1.1x xe-serve",
+              "date": "2026-12-13",
+              "src": "b70-rig/bench/results/harvest-betelgeuse-xpuserve-1213/README.md",
+              "variant": "qwen4-35b-ud-iq4xs"
+            },
+            {
               "id": "q4-35b-lead-ornith-on-qwen4",
               "parents": [],
               "short": "watch: an Ornith fine-tune on Qwen4 by ornith-ai (active 12-01; ships every Qwen3.5 size with GGUF and a DFlash drafter; no Qwen4 repo on 12-04)",
@@ -2329,7 +2353,7 @@
               "next": "the no-MTP KV lever's ABBA reading (abread.py), then a per-kernel decode profile at a boundary for gap 1; int4 K/V for rows needs a quality gate",
               "date": "2026-12-12",
               "box": "odie",
-              "recipe": "xeserve-q4b:f9, XeBit4.9 + int8 PLE, --kv-quant int8 --max-concurrent 24 --max-seq 131072 --mtp-k 0 --prefill-chunk 4096, ctl cap=2048 dspp=6 prio=1 merge=4 arst=1 arbp=2; lever arm: NOMTP=1 (--no-mtp)",
+              "recipe": "xeserve-q4b:f9, XeBit4.9 + int8 PLE, --kv-quant int8 --max-concurrent 24 --max-seq 131072 --mtp-k 0 --prefill-chunk 4096, ctl cap=2048 dspp=6 prio=1 merge=4 arst=1 arbp=2; lever arm: NOMTP=1 (--no-mtp) Live units: xeserve-q4-c0/c1 (odie B70 c0 :8193, c1 :8198, Qwen4 on our xe-serve fork since 12-12; c0 int4 KV, MAXSEQ 262144, lab notes).",
               "src": "b70-rig/bench/results/b70-q4-roofline-1212/README.md",
               "variant": "qwen4-35b-xebit49"
             },
@@ -2351,6 +2375,119 @@
               "box": "odie",
               "recipe": "lane b70-q4-roofline-1212; xeserve-q4b:f9 TIER=XeBit3.6m, else x1's f9 settings",
               "src": "b70-rig/bench/results/b70-q4-xebit3-1212/README.md",
+              "variant": "qwen4-35b-xebit36m"
+            },
+            {
+              "id": "q4-35b-kvfmt-b70-1212",
+              "parents": [
+                "q4-35b-roofline-b70-1212"
+              ],
+              "short": "the Qwen4 pool's KV cache format on one odie B70 (xe-serve --kv-quant int4 / manifold_4b / manifold_3b vs int8): bytes a token from the engine source, lanes the KV chunk gate holds at the pool's real depth mix, a teacher-forced KL gate on 200 real pool turns against int8, then live on c0",
+              "best": "MEASURED 12-12/13: KL gate vs int8 (bar 2x int8's own distance from bf16 KV: KL 0.0049, tool top-1 0.9949): manifold_4b PASS (KL 0.0083, tool 0.9939), int4 PASS (0.0090, 0.9926), manifold_3b FAIL (0.0166, 0.9898). Live c0 vs its int8 16:30-18:10Z (316.3 tok/s, rows 12.66, gate share 0.88): manifold_4b 262.9 tok/s (0.83x), rows 15.54, gate 0; int4 321.4 (1.02x), rows 15.64, gate 0.08. Decode step at 14-16 rows: int8 31-32 ms, int4 43, manifold_4b 51-54. Boot pooled tokens 663K -> 1,145K (int4) / 1,237K (m4b), same 3,936 pages.",
+              "state": "caveat",
+              "limit": "one before/after on one card, not an ABBA (c0's driver has no batch boundary); after windows start from re-run lanes; c0's 18:14-22:54Z windows excluded (dead RDMA spill tier)",
+              "next": "the 4-bit QSA decode kernel's per-row cost (int4 +~0.7 ms, ManifoldKV +~1.4 ms a row over int8 at 2,048 picked cells); or 32 lanes a card where the KV room binds (manifold_4b + NOMTP 27 lanes vs int8 16)",
+              "date": "2026-12-13",
+              "box": "odie",
+              "recipe": "xeserve-q4b:f9, XeBit4.9 + int8 PLE, --kv-quant int4 (drop-in zz-kvq.conf) --max-seq 262144 --max-concurrent 24 --mtp-k 0, else x0's f9 settings (lab notes)",
+              "src": "b70-rig/bench/results/b70-q4-kvfmt-1212/README.md",
+              "variant": "qwen4-35b-xebit49"
+            },
+            {
+              "id": "q4-35b-kvi4ms-b70-1213",
+              "parents": [
+                "q4-35b-kvfmt-b70-1212"
+              ],
+              "short": "int4 KV joins xe-serve's batched multi-slot decode on one odie B70 (image f10 = f9 + 3 multi-slot int4 kernels): the int4 step penalty was ~120 extra launches a row, not dequant",
+              "best": "MEASURED 12-13 c0 09:10-10:19Z (replay load, 15 lanes, ~2.8 rows decoding): f10 int4 bit-exact vs f9 (exact.py tokens batched == serial; f9 vs f10 decided text 4/4 serial and CONC=1, same.py with a same control and a TEMP=1 different control); matched-rows decode step 12.54 -> 11.13 ms (0.888x), tok/s 208.3 -> 225.4 (1.082x), spill failures 0 | 0.",
+              "state": "caveat",
+              "limit": "one f9 -> f10 pair on one card under a round-based replay load (rows ~2.8): the frozen 15-row forecast (31.5 ms [29,35], 392 tok/s) is not scored at its operating point; measured 0.50 ms a row saving (63 % of the forecast's) carries to ~35.1 ms at 15.64 rows (inferred); no TS-profile launch count",
+              "next": "score the step at 15 rows with load.py's closed loop (c0_f10_window.sh CLOSED=1) plus a TS-profile arm; then the upstream xe-serve PR",
+              "date": "2026-12-13",
+              "box": "odie",
+              "recipe": "xeserve-q4b:f10 (serve.sh IMG default), XeBit4.9 + int8 PLE, --kv-quant int4 (zz-kvq.conf) --max-seq 262144 --max-concurrent 24 --mtp-k 0, lassie RDMA tier (lab notes)",
+              "src": "b70-rig/bench/results/b70-q4-kvi4ms-1213/README.md",
+              "variant": "qwen4-35b-xebit49"
+            },
+            {
+              "id": "q4-35b-c1-36m-b70-1213",
+              "parents": [
+                "q4-35b-xebit36m-b70-1212",
+                "q4-35b-kvi4ms-b70-1213"
+              ],
+              "short": "odie c1 on XeBit3.6m + int4 KV + f10 + NOMTP=1 + MAXSEQ 262144, two hours beside c0 (XeBit4.9 int4 f10) under the pool's own load; the tier's earlier ABAB r2 (b70-rig/bench/results/b70-q4-hubmove-1213, replay load: matched step 3.6m/4.9 0.743 at rows 0-8) is its parent reading",
+              "best": "MEASURED 12-13 15:54-17:54Z (live pool, both cards): matched-rows decode step c1/c0 0.860 / 0.899 / 0.943 at rows 12-15 / 16-19 / 20-23, pooled 0.901; KV pool 1,882K tokens (c0 1,145K), KV gate share 0 vs c0 0.921 (upload 0 vs 7.2 % of wall); tool-call parse failures 0 in 2,219 c1 calls; spill failures 0 | 0. Forecast (frozen): step 0.817 [0.779, 0.90] missed by 0.001; pool 1,880K confirmed; c0 gate 0.05 falsified (0.921)",
+              "state": "live",
+              "limit": "loads not comparable: c1's pool ran one 24-lane round then idled on port screens (mean rows 3.78 vs 19.34), and c1's turns ran 1.56x the context (p50 57.6K vs 37.0K), so rows and tok/s are not scored and the step ratio is read against c1's longer contexts; c0 carries the MTP layer (MTPK 0)",
+              "next": "c0: its queued NOMTP=1 flip, then a XeBit3.6m arm at a boundary if the KV gate still binds; the step at like contexts needs a per-step context column in q4b-trace",
+              "date": "2026-12-13",
+              "box": "odie",
+              "recipe": "xeserve-q4b:f10, XeBit3.6m + int8 PLE, --kv-quant int4 --no-mtp --max-seq 262144 --max-concurrent 24 --mtp-k 0, lassie RDMA tier; unit xeserve-q4-c1 Environment TIER=XeBit3.6m KVQ=int4 NOMTP=1 MAXSEQ=262144 (lab notes)",
+              "src": "b70-rig/bench/results/b70-q4-c1-36m-1213/README.md",
+              "variant": "qwen4-35b-xebit36m"
+            },
+            {
+              "id": "b70-q4-kv-tier-hosts-1214",
+              "parents": [
+                "q4-35b-c1-36m-b70-1213"
+              ],
+              "short": "the B70 cards' RDMA KV spill tier routed like fab build nodes: serve.sh RDMA_HOSTS (default 'lassie droopy') takes the first host whose RoCE GID is on odie and whose rdma_kv_server answers, RDMA_TIER=auto|on|off; rest.sh hands a resting lassie's cards to droopy's tier (REST_TIER=droopy) or none, at a hold that cuts no lane (owner 12-14: 'cna't it just get memory from droopy over infinidband?')",
+              "best": "MEASURED 12-14: serve.sh fallback 31 tests (8 red on the old source); dry run on odie still picks lassie (port 2, gid 1); droopy staged: c0 40 GiB + c1 12 GiB DRAM on NUMA node 1 (the NIC's), LimitMEMLOCK=infinity, units enabled but held by an MTT ExecCondition until a reboot; under droopy's live log_mtts_per_seg=0 a 12 GiB pool registered in 125 s and 40+12 GiB did not register in 180 s",
+              "state": "open",
+              "limit": "droopy's DRAM after 64 GB fab headroom gives ~56 GB for both cards while c0 fills ~85 of its 96 GiB on lassie; droopy's tier waits for a supervised reboot (mlx4 log_mtts_per_seg=3 in modprobe.d + both initramfs; the rota's first boot into kernel 7.0 was held); the 12-14 no-tier rest restart was aborted, so both cards still spill to lassie",
+              "next": "after a supervised droopy reboot: c0 KV pool on droopy PMem (node 2, PMEM_CARDS) vs droopy DRAM vs lassie, scored by KV gate share and sp_ms_in at matched rows",
+              "date": "2026-12-14",
+              "box": "odie",
+              "recipe": "lab notes (RDMA_HOSTS + install_rdma_kv.sh droopy profile), 4737e42b98 (RDMA_TIER + rest.sh), fb486c710b (REST_TIER=droopy); b70-rig/bench/results/b70-q4-lassie-rest-1214, b70-rig/rdma-kv-tier/README.md",
+              "src": "b70-rig/bench/results/b70-q4-lassie-rest-1214/README.md",
+              "variant": "qwen4-35b-xebit49"
+            },
+            {
+              "id": "q4-pool-drain-handoff-1213",
+              "parents": [
+                "q4-35b-c1-36m-b70-1213"
+              ],
+              "short": "ops record, not a recipe: the Qwen4/Inkling pool's drain for the 12-13 hub move (meta 801389f0), with the owner's reset that GPUs go to batched local-agent hillclimbing and fleet drafting is a baseline; the handoff that pool lanes come back as seat-mode lanes landing their own rows",
+              "best": "TRACED from pool state files 12-13 05:50Z: Qwen4 seats landed 0.49 rows per card-hour end to end vs the pool's 0.44 landed with 78 posted rows unlanded and 143 lander-minutes per landed row (meta b46b77b3)",
+              "state": "kept",
+              "limit": "q4 (snoopy) and d0 (droopy) drivers were left SIGSTOPped from 12-13 02:21Z until clean unit stops on 12-14 14:17Z (state on disk, restart lines in the intent log)",
+              "next": "pool rows go to the Qwen seats' own lanes; the same-job triage and the shape-named divergence posts (f884d4f54a) keep setting rows honest",
+              "date": "2026-12-13",
+              "box": "odie",
+              "recipe": "lab notes (drain.py, handoff.py, post_hold.py; 8bb019d616)",
+              "src": "b70-rig/bench/results/pool-drain-1213/README.md",
+              "variant": "qwen4-35b-xebit49"
+            },
+            {
+              "id": "q4-35b-c0-36m-b70-1213",
+              "parents": [
+                "q4-35b-c1-36m-b70-1213"
+              ],
+              "short": "odie c0 moved to c1's config (XeBit3.6m + NOMTP=1, int4 KV, f10, MAXSEQ 262144) under its own 32-lane pool (pool24/pool-x0), 60 min before vs 60 min after",
+              "best": "MEASURED 12-13 (before 17:02-18:02Z on XeBit4.9 + MTP layer, after 19:32-20:32Z): decode tok/s 377.7 -> 412.5 (1.092x), rows 19.5 -> 23.15, KV gate 0.952 -> 0.171, upload 6.8 -> 5.3 %, matched-rows step 1.022x, spill and parse failures 0. Forecast (frozen): tok/s 1.15 [1.0, 1.32] in band, rows in band, step 0.90 [0.85, 0.96] falsified, gate 0.02 missed",
+              "state": "caveat",
+              "limit": "the frozen quality rule fired: strict 1 of 21 drafts made after vs 47 of 139 before; the after drafts were all pool25's hard routes (same routes before: 2 of 13), so the read is route mix as much as tier and too small to call; the after window ran 23-24 rows at 1.18x the context, so the step compares more rows and longer contexts",
+              "next": "c0 back to XeBit4.9 (NOMTP=1 kept) at pool-x0's boundary via ab_arm tier:XeBit4.9; a route-matched quality read of 3.6m (c1 runs it); the port screens (~40 min per 6 drafts) are the next pool lever",
+              "date": "2026-12-13",
+              "box": "odie",
+              "recipe": "xeserve-q4b:f10, XeBit3.6m + int8 PLE, --kv-quant int4 --no-mtp --max-seq 262144 --max-concurrent 24 --mtp-k 0, lassie RDMA tier; drop-ins zz-xebit-tier.conf + zz-roofline-nomtp.conf on xeserve-q4-c0 (lab notes)",
+              "src": "b70-rig/bench/results/b70-q4-c0-36m-1213/README.md",
+              "variant": "qwen4-35b-xebit36m"
+            },
+            {
+              "id": "q4-35b-c0-36m-b70-1214",
+              "parents": [
+                "q4-35b-c0-36m-b70-1213"
+              ],
+              "short": "the route-matched quality read of odie c0 on XeBit3.6m + NOMTP=1: FAST replay (12 landed gen5 changes judged by their own tests), width-2 pools beside pool25's 32 lanes, against d0's run-to-run band, with a frozen rule (3.6m worse only if the 4.9 arm's mean beats it by more than the band)",
+              "best": "MEASURED 12-14 03:21-11:10Z: c0 3.6m 1 / 2 / 2 of 12 (mean 0.139, sd 0.048); d0 (droopy RTX 6000, NInfer) frozen band r1-r6 mean 0.153, band 0.083 (one task), r7-r10 2/3/2/1; every pass in every arm on the same 2-3 tasks; of scored drafts 3.6m 5 of 14 vs d0 19 of 92",
+              "state": "caveat",
+              "limit": "the 4.9 arm did not run (c0 not reverted within 3 h of the 3.6m arm), so the rule is UNDECIDED; at d0's 1920 s lane cap on a loaded c0, 17 of 36 lanes hit the wall (d0 0 of 120), so the set reads c0's per-lane tok/s as much as the tier; 1 lane died on 'KV pool full: this request was preempted' (11 of 237 x0 lanes after the 19:17Z switch, 0 of 143 before)",
+              "next": "the armed 4.9 arm (chain49-1214 on odie, 3 runs once c0's boot line reads XeBit4.9; c0 reverts through pool-x0's own batch-boundary hook with the lassie tier kept, so both arms share the tier, lab notes); then a fair re-run at x0's own 7200 s cap",
+              "date": "2026-12-14",
+              "box": "odie",
+              "recipe": "xeserve-q4b:f10, XeBit3.6m + int8 PLE, --kv-quant int4 --no-mtp --max-seq 262144 --max-concurrent 24 --mtp-k 0, lassie RDMA tier; pool: d0-fast-r6.json with backend x0, width 2, effort high, Q4_LANE_CAP_S=1920 (lab notes)",
+              "src": "b70-rig/bench/results/b70-q4-xebit-quality-1214/README.md",
               "variant": "qwen4-35b-xebit36m"
             },
             {
@@ -2941,6 +3078,23 @@
                   }
                 ],
                 "note": "weights ship with SergiioB/xe-serve"
+              },
+              {
+                "id": "q4-xebit36m",
+                "kind": "quant",
+                "name": "xe-serve XeBit3.6m (routed gate_up 3-bit / down 4-bit, dense 4-bit, + int8 PLE table)",
+                "parents": [
+                  "q4-base"
+                ],
+                "refs": [
+                  "hf:SergiioB/Qwen4-35B-A3B-XeBit3.6m"
+                ],
+                "variant": "qwen4-35b-xebit36m",
+                "state": "measured",
+                "match": {
+                  "quant": "XeBit3\\.6m"
+                },
+                "note": "odie c1 since 12-13 15:08Z, c0 12-13 19:17Z until its revert; quality read b70-q4-xebit-quality-1214 (FAST 1/2/2 of 12, 4.9 arm pending)"
               },
               {
                 "id": "q4-ora",
@@ -3948,6 +4102,22 @@
               "src": "b70-rig/bench/results/bonsai-25-27b-b70-2026-11-25/README.md",
               "variant": "bonsai25-ptq1_0-mtp",
               "cite": "scored in data/predictions-ledger.jsonl hw-bonsai-25-27b-b70-1125@bonsai-25-27b-b70-2026-11-25; run rows odie-bonsai25-ptq10mtp-1xb70-*-1125"
+            },
+            {
+              "id": "bonsai-2-2b-algebraic-distill-1213",
+              "parents": [
+                "bonsai25-b70-mtp2-1125"
+              ],
+              "short": "Ember's Bonsai algebraic self-distill (dregg-winter-workshop hfhss/distill-bonsai-algebraic @13d1a69e) on our cards: teacher Ternary-Bonsai-2-2B PTQ1_0 (2.5-2B intended, no public file), the multi-turn agentic trajectory mixture, recipe read at source before any run",
+              "best": "MEASURED 12-13 02:55Z droopy CPU: synthetic parity PASS (max_abs_diff 2.8e-6); real 2-2B GGUF hidden diff 3.05e-5 = one fp32 ulp at |h| in [256,512) against an absolute 1e-5 tol, logits agree to 3.8e-6; six recipe mismatches read at source (teacher name/size, tokenizer default, --skip-rust argparse, bf16 on Turing/XPU, eval qat flag)",
+              "state": "open",
+              "limit": "no GPU step time yet (no card free that night); bf16 is emulated on the RTX 6000 and a no-op on XPU as shipped; the full-precision AdamW state the recipe uses is what Ember and the owner asked us to drop; the variant names the 27B PTQ1_0 target the distill is for (Ember: 2B first, then 27B); the measured teacher is Ternary-Bonsai-2-2B PTQ1_0, which the registry does not list",
+              "next": "fork the trainer: Stage 1 trains only the group-128 scales + norm gains with ternary codes fixed; codes that must move use a flip optimizer or bf16 + stochastic rounding + AdamW8bit; first arm = scales-only vs full-QAT at equal tokens on the KLD gate, then 27B; changes go upstream to Ember as PRs",
+              "date": "2026-12-13",
+              "box": "droopy",
+              "recipe": "droopy:/work/bonsai-alg-1213 (venv torch 2.14.1+cu126), CPU parity only; lab notes (80945bc235)",
+              "src": "b70-rig/bench/results/bonsai-algebraic-distill-1213/README.md",
+              "variant": "bonsai-ptq1_0"
             },
             {
               "id": "bonsai25-lcb-hard40-3090ti-1130",
@@ -6659,49 +6829,49 @@
     "cards": [
       {
         "id": "odie-b70-c0",
-        "card": "odie Arc Pro B70 #1 (pool c0, :8196)",
+        "card": "odie Arc Pro B70 #1 (pool c0, xeserve-q4-c0 :8193)",
         "box": "odie",
-        "role": "batched agent pool (gen5 port lanes)",
+        "role": "batched agent pool (gen5 port lanes) + the Qwen4 coding seats' 216K failover",
         "metric": "strict passes per card-hour on the pool loop",
         "best": {
-          "model": "inkling2mini",
-          "node": "ink-pi-adapter-gen5-b70-1208",
-          "recipe": "Inkling 2 Mini B1 weights (pi adapter merged, LuceLoop graft, NVFP4) on our vLLM B70 site, DFlash2 ckpt-best K=7, INT4 KV, MAX_SEQS 36, lassie RDMA KV tier",
-          "value": "1.28x strict per card-hour (59 vs 46 over 2.94 card-h each), 1.53x drafts; Qwen4 on one B70 (xe-serve x0) 4.05 strict per card-h at best (12-11)",
-          "date": "2026-12-08",
+          "model": "q4-35b",
+          "node": "q4-35b-kvi4ms-b70-1213",
+          "recipe": "Qwen4-35B-A3B XeBit4.9 on our xe-serve fork (xeserve-q4b:f10), int4 KV, MAXSEQ 262144, 24 lanes, lassie RDMA KV tier; NOMTP=1 from pool-x0's boundary (room only at MTPK 0)",
+          "value": "f10 int4: matched-rows step 0.888x, tok/s 1.082x of f9 (12-13); XeBit3.6m tried 12-13 19:17Z (q4-35b-c0-36m-b70-1213): tok/s 1.092x, step 1.022x, quality rule red, so 4.9 stays (c0 runs 3.6m until pool25's boundary: DIFFERS until then)",
+          "date": "2026-12-13",
           "evidence": [
-            "fit-viz hw-inkling-b1-pool-ab-1208",
-            "runs/runs.jsonl#odie-qwen4-35b-a3b-xebit49-b70-xeserve-f9-port-effort-high-cap6600-pilive24-c0wf94-1211"
+            "fit-viz q4-35b-kvi4ms-b70-1213",
+            "fit-viz q4-35b-c0-36m-b70-1213"
           ],
-          "src": "b70-rig/bench/results/inkling-b1-pool-ab-1208/README.md:15"
+          "src": "b70-rig/bench/results/b70-q4-c0-36m-1213/README.md"
         },
         "live": {
           "host": "odie",
-          "running": "vllm serve \\S*Inkling-2-Mini-tm-ed40e7da-l2023nvfp4-luceloop-piad-1208 .*--port 8196\\b",
-          "card": "--port 8196\\b"
+          "running": "xe-serve --model /m/Qwen4-35B-A3B-XeBit4\\.9 .*--kv-quant int4 .*--port 8193\\b",
+          "card": "--port 8193\\b"
         }
       },
       {
         "id": "odie-b70-c1",
-        "card": "odie Arc Pro B70 #2 (pool c1, :8197)",
+        "card": "odie Arc Pro B70 #2 (pool c1, xeserve-q4-c1 :8198)",
         "box": "odie",
         "role": "batched agent pool (gen5 port lanes)",
         "metric": "strict passes per card-hour on the pool loop",
         "best": {
-          "model": "inkling2mini",
-          "node": "ink-pi-adapter-gen5-b70-1208",
-          "recipe": "as c0",
-          "value": "as c0",
-          "date": "2026-12-08",
+          "model": "q4-35b",
+          "node": "q4-35b-c1-36m-b70-1213",
+          "recipe": "Qwen4-35B-A3B XeBit3.6m on our xe-serve fork (xeserve-q4b:f10), int4 KV, --no-mtp, MAXSEQ 262144, 24 lanes, lassie RDMA KV tier",
+          "value": "matched-rows decode step 0.901x of c0's XeBit4.9 int4 under pool load, KV gate 0 vs 0.92 (12-13); Qwen4 on xe-serve 3.75 vs Inkling 2.68 accepted a card-hour (b70-pool-model-ab-1212)",
+          "date": "2026-12-13",
           "evidence": [
-            "fit-viz hw-inkling-b1-pool-ab-1208"
+            "fit-viz q4-35b-c1-36m-b70-1213"
           ],
-          "src": "b70-rig/bench/results/inkling-b1-pool-ab-1208/README.md:15"
+          "src": "b70-rig/bench/results/b70-q4-c1-36m-1213/README.md"
         },
         "live": {
           "host": "odie",
-          "running": "vllm serve \\S*Inkling-2-Mini-tm-ed40e7da-l2023nvfp4-luceloop-piad-1208 .*--port 8197\\b",
-          "card": "--port 8197\\b"
+          "running": "xe-serve --model /m/Qwen4-35B-A3B-XeBit3\\.6m .*--kv-quant int4 .*--port 8198\\b.*--no-mtp",
+          "card": "--port 8198\\b"
         }
       },
       {

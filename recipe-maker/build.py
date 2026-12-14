@@ -1261,7 +1261,7 @@ checks = {
         'capacity_accounting': ['kv', 'staging', 'services', 'safety', 'cma', 'gtt', 'planned_fills'],
         'placement_controls': {
             'ik': {'cold_experts': ['mmap', '-ot tensor placement'], 'kv': ['KV offload'],
-                   'src': 'retained cde5fc20 V4.1 launcher uses --no-mmap and per-NUMA LLAMA_EXPERT_PLACEMENT; generic -ot/mmap/KV defaults require exact tensor/build proof, never imported dsv41 switches'},
+                   'src': 'retained 945fa93b V4.1 launcher uses --no-mmap and per-NUMA LLAMA_EXPERT_PLACEMENT; generic -ot/mmap/KV defaults require exact tensor/build proof, never imported dsv41 switches'},
             'strata': {'hot_experts': ['per-slot MAX_CONTEXT sessions', 'expert cache auto', 'prefill read loans'],
                        'kv': ['resident KV ring versus host copy'], 'batch_mtp': ['batch-groups auto'],
                        'src': 'XeStrata67fcb0a generate.cpp4552-4589 and per-slot sizing before expert-cache auto; canonical servingOf/kvHostPlan'},
@@ -1286,9 +1286,9 @@ checks = {
         'default_live_verified': False,
         'controls': {
             'strata': {'model': 'v41', 'engine_build': '8183c6b6', 'resident': ['--ssd-cache 0', '--mmap-experts off'], 'src': 'lab notes Strata strata-dsv41 8183c6b6 RAM-copy arm; model/build scope must match, not universal XeStrata flags'},
-            'ik': {'model': 'v41', 'engine_build': 'cde5fc20', 'resident': ['--no-mmap'],
+            'ik': {'model': 'v41', 'engine_build': '945fa93b', 'resident': ['--no-mmap'],
                    'placement': ['LLAMA_EXPERT_PLACEMENT=<per-NUMA placement TSV>', 'LLAMA_HOT_EXPERTS=<hot bank TSV>', 'LLAMA_NO_HOST_WEIGHTS=1'],
-                   'src': 'lab notes: NOMMAP=--no-mmap; expert/hot placement TSVs; NOHOST uses plain CPU weights, not pinned weights. Maintained v41-serve recipe selects droopy-tiersplit-cde5fc20. Do not add --mlock: DRAM and PMem budgets/NUMA placement are separate; engram remains on-file on NVMe'},
+                   'src': 'lab notes: NOMMAP=--no-mmap; expert/hot placement TSVs; NOHOST uses plain CPU weights, not pinned weights. Maintained v41-serve recipe selects droopy-tiersplit-945fa93b. Do not add --mlock: DRAM and PMem budgets/NUMA placement are separate; engram remains on-file on NVMe'},
             'glmlite': {'resident': [], 'ram_tier_setting': 'GLM53_NV_RAM_GB', 'exclusive_setting': 'GLM53_NV_EXCL', 'warm_setting': 'GLM53_NV_WARM',
                         'src': 'lab notes lines 14, 26-32: 107 GiB RAM tier, EXCL=0, PREFETCH=1, WARM=1, container memory=130g with equal memory-swap. mmap-backed store; tier size/warm flags alone do not prove all mapped pages resident; no dsv41 flags apply'},
         },

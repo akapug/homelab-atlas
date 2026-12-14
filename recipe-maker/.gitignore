@@ -9,3 +9,5 @@ fitviz.local.json
 /page/
 /path-tree.html
 /data/predictions-ledger.jsonl.lock
+homelab-map.json
+.homelab-map-state.json
