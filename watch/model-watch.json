@@ -1,6 +1,6 @@
 {
   "doc": "One record per current OpenRouter model with tools and >= 128K context (free and stealth first, then by id): id, family, free, stealth, tools, context, max_output, open_weights (Hugging Face id or null), listed, screen (status try = a public score at its board's bar or open weights that fit a local tier, skip = no reliable tool endpoint, watch = neither, unscreened = a source unreadable or out of scope; reason; each part with its source and fetch time). Refreshed daily by the homelab lead-scout; fetch https://raw.githubusercontent.com/akapug/homelab-atlas/main/watch/model-watch.json",
-  "generated": "2026-12-14T15:02:51+00:00",
+  "generated": "2026-12-15T15:05:08+00:00",
   "models": [
     {
       "context": 262144,
@@ -13,7 +13,7 @@
       "screen": {
         "evals": [
           {
-            "fetched": "2026-12-14T15:02:48+00:00",
+            "fetched": "2026-12-15T15:05:06+00:00",
             "match": null,
             "name": null,
             "of": 76,
@@ -27,7 +27,7 @@
             "url": "https://datasets-server.huggingface.co/rows?dataset=lmarena-ai/leaderboard-dataset&config=agent&split=latest"
           },
           {
-            "fetched": "2026-12-14T15:02:48+00:00",
+            "fetched": "2026-12-15T15:05:06+00:00",
             "match": "exact",
             "name": "Gemma 4 26B A4B",
             "of": 169,
@@ -41,7 +41,7 @@
             "url": "https://datasets-server.huggingface.co/rows?dataset=lmarena-ai/leaderboard-dataset&config=webdev&split=latest"
           },
           {
-            "fetched": "2026-12-14T15:02:48+00:00",
+            "fetched": "2026-12-15T15:05:06+00:00",
             "match": "exact",
             "name": "Gemma 4 26B A4B",
             "of": 269,
@@ -56,7 +56,7 @@
           }
         ],
         "reason": "open weights ~15 GB at 4.5 bits/weight: fits 24 GB VRAM; LMArena webdev 1357.9 < 1600 (rank 135/169, exact 'Gemma 4 26B A4B'); Epoch ECI 141.8 < 152 (rank 126/269, exact 'Gemma 4 26B A4B')",
-        "screened": "2026-12-14T15:02:48+00:00",
+        "screened": "2026-12-15T15:05:06+00:00",
         "serving": {
           "endpoints": [
             {
@@ -67,15 +67,16 @@
               "structured_outputs": false,
               "throughput_30m": null,
               "tools": true,
-              "uptime_1d": 99.82817869415808,
-              "uptime_30m": 100
+              "uptime_1d": 100,
+              "uptime_30m": null
             }
           ],
-          "fetched": "2026-12-14T15:02:48+00:00",
+          "fetched": "2026-12-15T15:05:06+00:00",
           "latency_30m_best": null,
           "nulls": {
             "latency_30m_best": "null on every tool-capable endpoint in the keyless API",
-            "throughput_30m_best": "null on every tool-capable endpoint in the keyless API"
+            "throughput_30m_best": "null on every tool-capable endpoint in the keyless API",
+            "uptime_30m_best": "null on every tool-capable endpoint in the keyless API"
           },
           "providers": 1,
           "quantizations": [
@@ -85,13 +86,13 @@
           "structured_output_providers": 0,
           "throughput_30m_best": null,
           "tool_providers": 1,
-          "uptime_1d_best": 99.82817869415808,
-          "uptime_30m_best": 100,
+          "uptime_1d_best": 100,
+          "uptime_30m_best": null,
           "url": "https://openrouter.ai/api/v1/models/google/gemma-4-26b-a4b-it:free/endpoints"
         },
         "status": "try",
         "weights": {
-          "fetched": "2026-12-14T15:02:49+00:00",
+          "fetched": "2026-12-15T15:05:06+00:00",
           "fits": "24 GB VRAM",
           "fits_try": true,
           "gb_4bit": 14.5,
@@ -123,7 +124,7 @@
       "screen": {
         "evals": [
           {
-            "fetched": "2026-12-14T15:02:48+00:00",
+            "fetched": "2026-12-15T15:05:06+00:00",
             "match": null,
             "name": null,
             "of": 76,
@@ -137,7 +138,7 @@
             "url": "https://datasets-server.huggingface.co/rows?dataset=lmarena-ai/leaderboard-dataset&config=agent&split=latest"
           },
           {
-            "fetched": "2026-12-14T15:02:48+00:00",
+            "fetched": "2026-12-15T15:05:06+00:00",
             "match": "exact",
             "name": "Gemma 4 31B",
             "of": 169,
@@ -151,7 +152,7 @@
             "url": "https://datasets-server.huggingface.co/rows?dataset=lmarena-ai/leaderboard-dataset&config=webdev&split=latest"
           },
           {
-            "fetched": "2026-12-14T15:02:48+00:00",
+            "fetched": "2026-12-15T15:05:06+00:00",
             "match": "exact",
             "name": "Gemma 4 31B IT",
             "of": 269,
@@ -166,7 +167,7 @@
           }
         ],
         "reason": "open weights ~18 GB at 4.5 bits/weight: fits 24 GB VRAM; LMArena webdev 1371.2 < 1600 (rank 129/169, exact 'Gemma 4 31B'); Epoch ECI 145.5 < 152 (rank 107/269, exact 'Gemma 4 31B IT')",
-        "screened": "2026-12-14T15:02:49+00:00",
+        "screened": "2026-12-15T15:05:06+00:00",
         "serving": {
           "endpoints": [
             {
@@ -177,15 +178,16 @@
               "structured_outputs": false,
               "throughput_30m": null,
               "tools": true,
-              "uptime_1d": 99.41348973607037,
-              "uptime_30m": 100
+              "uptime_1d": 100,
+              "uptime_30m": null
             }
           ],
-          "fetched": "2026-12-14T15:02:49+00:00",
+          "fetched": "2026-12-15T15:05:06+00:00",
           "latency_30m_best": null,
           "nulls": {
             "latency_30m_best": "null on every tool-capable endpoint in the keyless API",
-            "throughput_30m_best": "null on every tool-capable endpoint in the keyless API"
+            "throughput_30m_best": "null on every tool-capable endpoint in the keyless API",
+            "uptime_30m_best": "null on every tool-capable endpoint in the keyless API"
           },
           "providers": 1,
           "quantizations": [
@@ -195,13 +197,13 @@
           "structured_output_providers": 0,
           "throughput_30m_best": null,
           "tool_providers": 1,
-          "uptime_1d_best": 99.41348973607037,
-          "uptime_30m_best": 100,
+          "uptime_1d_best": 100,
+          "uptime_30m_best": null,
           "url": "https://openrouter.ai/api/v1/models/google/gemma-4-31b-it:free/endpoints"
         },
         "status": "try",
         "weights": {
-          "fetched": "2026-12-14T15:02:49+00:00",
+          "fetched": "2026-12-15T15:05:07+00:00",
           "fits": "24 GB VRAM",
           "fits_try": true,
           "gb_4bit": 17.6,
@@ -235,7 +237,7 @@
       "screen": {
         "evals": [
           {
-            "fetched": "2026-12-14T15:02:48+00:00",
+            "fetched": "2026-12-15T15:05:06+00:00",
             "match": null,
             "name": null,
             "of": 76,
@@ -249,7 +251,7 @@
             "url": "https://datasets-server.huggingface.co/rows?dataset=lmarena-ai/leaderboard-dataset&config=agent&split=latest"
           },
           {
-            "fetched": "2026-12-14T15:02:48+00:00",
+            "fetched": "2026-12-15T15:05:06+00:00",
             "match": null,
             "name": null,
             "of": 169,
@@ -263,7 +265,7 @@
             "url": "https://datasets-server.huggingface.co/rows?dataset=lmarena-ai/leaderboard-dataset&config=webdev&split=latest"
           },
           {
-            "fetched": "2026-12-14T15:02:48+00:00",
+            "fetched": "2026-12-15T15:05:06+00:00",
             "match": null,
             "name": null,
             "of": 269,
@@ -278,7 +280,7 @@
           }
         ],
         "reason": "open weights ~1 GB at 4.5 bits/weight: fits 24 GB VRAM; no public score",
-        "screened": "2026-12-14T15:02:49+00:00",
+        "screened": "2026-12-15T15:05:07+00:00",
         "serving": {
           "endpoints": [
             {
@@ -293,7 +295,7 @@
               "uptime_30m": 100
             }
           ],
-          "fetched": "2026-12-14T15:02:49+00:00",
+          "fetched": "2026-12-15T15:05:07+00:00",
           "latency_30m_best": null,
           "nulls": {
             "latency_30m_best": "null on every tool-capable endpoint in the keyless API",
@@ -313,7 +315,7 @@
         },
         "status": "try",
         "weights": {
-          "fetched": "2026-12-14T15:02:49+00:00",
+          "fetched": "2026-12-15T15:05:07+00:00",
           "fits": "24 GB VRAM",
           "fits_try": true,
           "gb_4bit": 1.0,
@@ -347,7 +349,7 @@
       "screen": {
         "evals": [
           {
-            "fetched": "2026-12-14T15:02:48+00:00",
+            "fetched": "2026-12-15T15:05:06+00:00",
             "match": "variant",
             "name": "Muse Ember 1.1 (Max)",
             "of": 76,
@@ -361,7 +363,7 @@
             "url": "https://datasets-server.huggingface.co/rows?dataset=lmarena-ai/leaderboard-dataset&config=agent&split=latest"
           },
           {
-            "fetched": "2026-12-14T15:02:48+00:00",
+            "fetched": "2026-12-15T15:05:06+00:00",
             "match": "variant",
             "name": "Muse Ember 1.1 (Max)",
             "of": 169,
@@ -375,7 +377,7 @@
             "url": "https://datasets-server.huggingface.co/rows?dataset=lmarena-ai/leaderboard-dataset&config=webdev&split=latest"
           },
           {
-            "fetched": "2026-12-14T15:02:48+00:00",
+            "fetched": "2026-12-15T15:05:06+00:00",
             "match": "exact",
             "name": "Muse Ember 1.1",
             "of": 269,
@@ -390,19 +392,19 @@
           }
         ],
         "reason": "LMArena agent 0.017 >= 0 (rank 30/76, variant 'Muse Ember 1.1 (Max)'); LMArena webdev 1646.2 >= 1600 (rank 31/169, variant 'Muse Ember 1.1 (Max)'); Epoch ECI 160.3 >= 152 (rank 22/269, exact 'Muse Ember 1.1'); closed weights",
-        "screened": "2026-12-14T15:02:49+00:00",
+        "screened": "2026-12-15T15:05:07+00:00",
         "serving": {
           "endpoints": [
             {
               "latency_30m": null,
               "provider": "Google",
               "quantization": "unknown",
-              "status": 0,
+              "status": -2,
               "structured_outputs": true,
               "throughput_30m": null,
               "tools": true,
-              "uptime_1d": 100,
-              "uptime_30m": 100
+              "uptime_1d": 99.79166666666667,
+              "uptime_30m": 93.33333333333333
             },
             {
               "latency_30m": null,
@@ -412,11 +414,11 @@
               "structured_outputs": true,
               "throughput_30m": null,
               "tools": true,
-              "uptime_1d": 90.55555555555556,
+              "uptime_1d": 98.26388888888889,
               "uptime_30m": 100
             }
           ],
-          "fetched": "2026-12-14T15:02:49+00:00",
+          "fetched": "2026-12-15T15:05:07+00:00",
           "latency_30m_best": null,
           "nulls": {
             "latency_30m_best": "null on every tool-capable endpoint in the keyless API",
@@ -430,7 +432,7 @@
           "structured_output_providers": 2,
           "throughput_30m_best": null,
           "tool_providers": 2,
-          "uptime_1d_best": 100,
+          "uptime_1d_best": 99.79166666666667,
           "uptime_30m_best": 100,
           "url": "https://openrouter.ai/api/v1/models/meta/muse-ember-1.1:free/endpoints"
         },
@@ -449,67 +451,24 @@
       "max_output": 65536,
       "open_weights": "nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16",
       "screen": {
-        "evals": [
-          {
-            "fetched": "2026-12-14T15:02:48+00:00",
-            "match": null,
-            "name": null,
-            "of": 76,
-            "possible": [],
-            "published": null,
-            "rank": null,
-            "reason": "not on the board",
-            "score": null,
-            "source": "LMArena agent",
-            "try_min": 0.0,
-            "url": "https://datasets-server.huggingface.co/rows?dataset=lmarena-ai/leaderboard-dataset&config=agent&split=latest"
-          },
-          {
-            "fetched": "2026-12-14T15:02:48+00:00",
-            "match": null,
-            "name": null,
-            "of": 169,
-            "possible": [],
-            "published": null,
-            "rank": null,
-            "reason": "not on the board",
-            "score": null,
-            "source": "LMArena webdev",
-            "try_min": 1600.0,
-            "url": "https://datasets-server.huggingface.co/rows?dataset=lmarena-ai/leaderboard-dataset&config=webdev&split=latest"
-          },
-          {
-            "fetched": "2026-12-14T15:02:48+00:00",
-            "match": null,
-            "name": null,
-            "of": 269,
-            "possible": [],
-            "published": null,
-            "rank": null,
-            "reason": "not on the board",
-            "score": null,
-            "source": "Epoch ECI",
-            "try_min": 152.0,
-            "url": "https://epoch.ai/data/benchmark_data.zip"
-          }
-        ],
-        "reason": "open weights ~19 GB at 4.5 bits/weight: fits 24 GB VRAM; no public score",
-        "screened": "2026-12-14T15:02:49+00:00",
+        "evals": [],
+        "reason": "best tool endpoint uptime 83.2% < 90%",
+        "screened": "2026-12-15T15:05:07+00:00",
         "serving": {
           "endpoints": [
             {
               "latency_30m": null,
               "provider": "Nvidia",
               "quantization": "unknown",
-              "status": 0,
+              "status": -5,
               "structured_outputs": false,
               "throughput_30m": null,
               "tools": true,
-              "uptime_1d": 100,
-              "uptime_30m": 100
+              "uptime_1d": 83.19444444444444,
+              "uptime_30m": 3.3333333333333335
             }
           ],
-          "fetched": "2026-12-14T15:02:49+00:00",
+          "fetched": "2026-12-15T15:05:07+00:00",
           "latency_30m_best": null,
           "nulls": {
             "latency_30m_best": "null on every tool-capable endpoint in the keyless API",
@@ -523,29 +482,12 @@
           "structured_output_providers": 0,
           "throughput_30m_best": null,
           "tool_providers": 1,
-          "uptime_1d_best": 100,
-          "uptime_30m_best": 100,
+          "uptime_1d_best": 83.19444444444444,
+          "uptime_30m_best": 3.3333333333333335,
           "url": "https://openrouter.ai/api/v1/models/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free/endpoints"
         },
-        "status": "try",
-        "weights": {
-          "fetched": "2026-12-14T15:02:49+00:00",
-          "fits": "24 GB VRAM",
-          "fits_try": true,
-          "gb_4bit": 18.6,
-          "hf": "nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16",
-          "hint": "~19 GB at 4.5 bits/weight: fits 24 GB VRAM",
-          "license": "other",
-          "nulls": {},
-          "params_active": 3000000000,
-          "params_active_source": "model name (A<n>B)",
-          "params_total": 33015632214,
-          "public": true,
-          "quantized_derivatives": 55,
-          "quantized_derivatives_capped": false,
-          "source": "Hugging Face model API (keyless)",
-          "url": "https://huggingface.co/api/models/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16"
-        }
+        "status": "skip",
+        "weights": null
       },
       "stealth": false,
       "tools": true
@@ -561,7 +503,7 @@
       "screen": {
         "evals": [
           {
-            "fetched": "2026-12-14T15:02:48+00:00",
+            "fetched": "2026-12-15T15:05:06+00:00",
             "match": "exact",
             "name": "Nemotron 3 Ultra",
             "of": 76,
@@ -575,7 +517,7 @@
             "url": "https://datasets-server.huggingface.co/rows?dataset=lmarena-ai/leaderboard-dataset&config=agent&split=latest"
           },
           {
-            "fetched": "2026-12-14T15:02:48+00:00",
+            "fetched": "2026-12-15T15:05:06+00:00",
             "match": null,
             "name": null,
             "of": 169,
@@ -589,7 +531,7 @@
             "url": "https://datasets-server.huggingface.co/rows?dataset=lmarena-ai/leaderboard-dataset&config=webdev&split=latest"
           },
           {
-            "fetched": "2026-12-14T15:02:48+00:00",
+            "fetched": "2026-12-15T15:05:06+00:00",
             "match": "exact",
             "name": "Nemotron 3 Ultra",
             "of": 269,
@@ -604,22 +546,22 @@
           }
         ],
         "reason": "LMArena agent -0.232 < 0 (rank 73/76, exact 'Nemotron 3 Ultra'); Epoch ECI 147.3 < 152 (rank 94/269, exact 'Nemotron 3 Ultra'); open weights ~315 GB at 4.5 bits/weight: fits no tier (largest 256 GB RAM)",
-        "screened": "2026-12-14T15:02:50+00:00",
+        "screened": "2026-12-15T15:05:07+00:00",
         "serving": {
           "endpoints": [
             {
               "latency_30m": null,
               "provider": "Nvidia",
               "quantization": "unknown",
-              "status": 0,
+              "status": -5,
               "structured_outputs": false,
               "throughput_30m": null,
               "tools": true,
-              "uptime_1d": 99.79166666666667,
-              "uptime_30m": 100
+              "uptime_1d": 94.93055555555556,
+              "uptime_30m": 0
             }
           ],
-          "fetched": "2026-12-14T15:02:50+00:00",
+          "fetched": "2026-12-15T15:05:07+00:00",
           "latency_30m_best": null,
           "nulls": {
             "latency_30m_best": "null on every tool-capable endpoint in the keyless API",
@@ -633,13 +575,13 @@
           "structured_output_providers": 0,
           "throughput_30m_best": null,
           "tool_providers": 1,
-          "uptime_1d_best": 99.79166666666667,
-          "uptime_30m_best": 100,
+          "uptime_1d_best": 94.93055555555556,
+          "uptime_30m_best": 0,
           "url": "https://openrouter.ai/api/v1/models/nvidia/nemotron-3-ultra-550b-a55b:free/endpoints"
         },
         "status": "watch",
         "weights": {
-          "fetched": "2026-12-14T15:02:50+00:00",
+          "fetched": "2026-12-15T15:05:07+00:00",
           "fits": null,
           "fits_try": false,
           "gb_4bit": 315.3,
@@ -671,7 +613,7 @@
       "screen": {
         "evals": [
           {
-            "fetched": "2026-12-14T15:02:48+00:00",
+            "fetched": "2026-12-15T15:05:06+00:00",
             "match": null,
             "name": null,
             "of": 76,
@@ -685,7 +627,7 @@
             "url": "https://datasets-server.huggingface.co/rows?dataset=lmarena-ai/leaderboard-dataset&config=agent&split=latest"
           },
           {
-            "fetched": "2026-12-14T15:02:48+00:00",
+            "fetched": "2026-12-15T15:05:06+00:00",
             "match": null,
             "name": null,
             "of": 169,
@@ -699,7 +641,7 @@
             "url": "https://datasets-server.huggingface.co/rows?dataset=lmarena-ai/leaderboard-dataset&config=webdev&split=latest"
           },
           {
-            "fetched": "2026-12-14T15:02:48+00:00",
+            "fetched": "2026-12-15T15:05:06+00:00",
             "match": null,
             "name": null,
             "of": 269,
@@ -714,7 +656,7 @@
           }
         ],
         "reason": "open weights ~18 GB at 4.5 bits/weight: fits 24 GB VRAM; no public score",
-        "screened": "2026-12-14T15:02:50+00:00",
+        "screened": "2026-12-15T15:05:07+00:00",
         "serving": {
           "endpoints": [
             {
@@ -725,11 +667,11 @@
               "structured_outputs": false,
               "throughput_30m": null,
               "tools": true,
-              "uptime_1d": 100,
+              "uptime_1d": 99.375,
               "uptime_30m": 100
             }
           ],
-          "fetched": "2026-12-14T15:02:50+00:00",
+          "fetched": "2026-12-15T15:05:07+00:00",
           "latency_30m_best": null,
           "nulls": {
             "latency_30m_best": "null on every tool-capable endpoint in the keyless API",
@@ -743,13 +685,13 @@
           "structured_output_providers": 0,
           "throughput_30m_best": null,
           "tool_providers": 1,
-          "uptime_1d_best": 100,
+          "uptime_1d_best": 99.375,
           "uptime_30m_best": 100,
           "url": "https://openrouter.ai/api/v1/models/nvidia/nemotron-3.5-lightning:free/endpoints"
         },
         "status": "try",
         "weights": {
-          "fetched": "2026-12-14T15:02:50+00:00",
+          "fetched": "2026-12-15T15:05:07+00:00",
           "fits": "24 GB VRAM",
           "fits_try": true,
           "gb_4bit": 17.8,
@@ -781,7 +723,7 @@
       "screen": {
         "evals": [
           {
-            "fetched": "2026-12-14T15:02:48+00:00",
+            "fetched": "2026-12-15T15:05:06+00:00",
             "match": null,
             "name": null,
             "of": 76,
@@ -797,7 +739,7 @@
             "url": "https://datasets-server.huggingface.co/rows?dataset=lmarena-ai/leaderboard-dataset&config=agent&split=latest"
           },
           {
-            "fetched": "2026-12-14T15:02:48+00:00",
+            "fetched": "2026-12-15T15:05:06+00:00",
             "match": null,
             "name": null,
             "of": 169,
@@ -813,7 +755,7 @@
             "url": "https://datasets-server.huggingface.co/rows?dataset=lmarena-ai/leaderboard-dataset&config=webdev&split=latest"
           },
           {
-            "fetched": "2026-12-14T15:02:48+00:00",
+            "fetched": "2026-12-15T15:05:06+00:00",
             "match": null,
             "name": null,
             "of": 269,
@@ -828,7 +770,7 @@
           }
         ],
         "reason": "open weights ~70 GB at 4.5 bits/weight: fits 96 GB VRAM; no public score; possible LMArena agent match NVIDIA-Nemotron-3.5-Super-VL-120B-A12B (NVFP4) (no score taken)",
-        "screened": "2026-12-14T15:02:50+00:00",
+        "screened": "2026-12-15T15:05:08+00:00",
         "serving": {
           "endpoints": [
             {
@@ -839,11 +781,11 @@
               "structured_outputs": true,
               "throughput_30m": null,
               "tools": true,
-              "uptime_1d": 100,
+              "uptime_1d": 99.79166666666667,
               "uptime_30m": 100
             }
           ],
-          "fetched": "2026-12-14T15:02:50+00:00",
+          "fetched": "2026-12-15T15:05:08+00:00",
           "latency_30m_best": null,
           "nulls": {
             "latency_30m_best": "null on every tool-capable endpoint in the keyless API",
@@ -857,13 +799,13 @@
           "structured_output_providers": 1,
           "throughput_30m_best": null,
           "tool_providers": 1,
-          "uptime_1d_best": 100,
+          "uptime_1d_best": 99.79166666666667,
           "uptime_30m_best": 100,
           "url": "https://openrouter.ai/api/v1/models/nvidia/nemotron-3.5-super-vl:free/endpoints"
         },
         "status": "try",
         "weights": {
-          "fetched": "2026-12-14T15:02:50+00:00",
+          "fetched": "2026-12-15T15:05:08+00:00",
           "fits": "96 GB VRAM",
           "fits_try": true,
           "gb_4bit": 70.0,
@@ -895,7 +837,7 @@
       "screen": {
         "evals": [
           {
-            "fetched": "2026-12-14T15:02:48+00:00",
+            "fetched": "2026-12-15T15:05:06+00:00",
             "match": null,
             "name": null,
             "of": 76,
@@ -909,7 +851,7 @@
             "url": "https://datasets-server.huggingface.co/rows?dataset=lmarena-ai/leaderboard-dataset&config=agent&split=latest"
           },
           {
-            "fetched": "2026-12-14T15:02:48+00:00",
+            "fetched": "2026-12-15T15:05:06+00:00",
             "match": null,
             "name": null,
             "of": 169,
@@ -923,7 +865,7 @@
             "url": "https://datasets-server.huggingface.co/rows?dataset=lmarena-ai/leaderboard-dataset&config=webdev&split=latest"
           },
           {
-            "fetched": "2026-12-14T15:02:48+00:00",
+            "fetched": "2026-12-15T15:05:06+00:00",
             "match": null,
             "name": null,
             "of": 269,
@@ -938,7 +880,7 @@
           }
         ],
         "reason": "open weights ~22 GB at 4.5 bits/weight: fits 32 GB VRAM; no public score",
-        "screened": "2026-12-14T15:02:50+00:00",
+        "screened": "2026-12-15T15:05:08+00:00",
         "serving": {
           "endpoints": [
             {
@@ -949,11 +891,11 @@
               "structured_outputs": false,
               "throughput_30m": null,
               "tools": true,
-              "uptime_1d": 100,
+              "uptime_1d": 99.93055555555556,
               "uptime_30m": 100
             }
           ],
-          "fetched": "2026-12-14T15:02:50+00:00",
+          "fetched": "2026-12-15T15:05:08+00:00",
           "latency_30m_best": null,
           "nulls": {
             "latency_30m_best": "null on every tool-capable endpoint in the keyless API",
@@ -967,13 +909,13 @@
           "structured_output_providers": 0,
           "throughput_30m_best": null,
           "tool_providers": 1,
-          "uptime_1d_best": 100,
+          "uptime_1d_best": 99.93055555555556,
           "uptime_30m_best": 100,
           "url": "https://openrouter.ai/api/v1/models/recursive/flint-v1.1:free/endpoints"
         },
         "status": "try",
         "weights": {
-          "fetched": "2026-12-14T15:02:51+00:00",
+          "fetched": "2026-12-15T15:05:08+00:00",
           "fits": "32 GB VRAM",
           "fits_try": true,
           "gb_4bit": 22.4,
@@ -987,7 +929,7 @@
           "params_active_source": null,
           "params_total": 39785287456,
           "public": true,
-          "quantized_derivatives": 46,
+          "quantized_derivatives": 45,
           "quantized_derivatives_capped": false,
           "source": "Hugging Face model API (keyless)",
           "url": "https://huggingface.co/api/models/RecursiveSI/flint-v1.1"
@@ -1007,7 +949,7 @@
       "screen": {
         "evals": [
           {
-            "fetched": "2026-12-14T15:02:48+00:00",
+            "fetched": "2026-12-15T15:05:06+00:00",
             "match": null,
             "name": null,
             "of": 76,
@@ -1021,7 +963,7 @@
             "url": "https://datasets-server.huggingface.co/rows?dataset=lmarena-ai/leaderboard-dataset&config=agent&split=latest"
           },
           {
-            "fetched": "2026-12-14T15:02:48+00:00",
+            "fetched": "2026-12-15T15:05:06+00:00",
             "match": null,
             "name": null,
             "of": 169,
@@ -1035,7 +977,7 @@
             "url": "https://datasets-server.huggingface.co/rows?dataset=lmarena-ai/leaderboard-dataset&config=webdev&split=latest"
           },
           {
-            "fetched": "2026-12-14T15:02:48+00:00",
+            "fetched": "2026-12-15T15:05:06+00:00",
             "match": null,
             "name": null,
             "of": 269,
@@ -1050,7 +992,7 @@
           }
         ],
         "reason": "no public score; closed weights",
-        "screened": "2026-12-14T15:02:51+00:00",
+        "screened": "2026-12-15T15:05:08+00:00",
         "serving": {
           "endpoints": [
             {
@@ -1061,11 +1003,11 @@
               "structured_outputs": false,
               "throughput_30m": null,
               "tools": true,
-              "uptime_1d": 99.30555555555556,
-              "uptime_30m": 100
+              "uptime_1d": 98.40277777777777,
+              "uptime_30m": 96.66666666666667
             }
           ],
-          "fetched": "2026-12-14T15:02:51+00:00",
+          "fetched": "2026-12-15T15:05:08+00:00",
           "latency_30m_best": null,
           "nulls": {
             "latency_30m_best": "null on every tool-capable endpoint in the keyless API",
@@ -1079,8 +1021,8 @@
           "structured_output_providers": 0,
           "throughput_30m_best": null,
           "tool_providers": 1,
-          "uptime_1d_best": 99.30555555555556,
-          "uptime_30m_best": 100,
+          "uptime_1d_best": 98.40277777777777,
+          "uptime_30m_best": 96.66666666666667,
           "url": "https://openrouter.ai/api/v1/models/scaledown/toolcall:free/endpoints"
         },
         "status": "watch",
@@ -1099,23 +1041,23 @@
       "open_weights": "zai-org/GLM-5.3",
       "screen": {
         "evals": [],
-        "reason": "best tool endpoint uptime 36.1% < 90%",
-        "screened": "2026-12-14T15:02:51+00:00",
+        "reason": "best tool endpoint uptime 36.7% < 90%",
+        "screened": "2026-12-15T15:05:08+00:00",
         "serving": {
           "endpoints": [
             {
               "latency_30m": null,
               "provider": "Decart",
               "quantization": "fp4",
-              "status": -5,
+              "status": 0,
               "structured_outputs": true,
               "throughput_30m": null,
               "tools": true,
-              "uptime_1d": 36.0655737704918,
-              "uptime_30m": 10
+              "uptime_1d": 36.666666666666664,
+              "uptime_30m": 100
             }
           ],
-          "fetched": "2026-12-14T15:02:51+00:00",
+          "fetched": "2026-12-15T15:05:08+00:00",
           "latency_30m_best": null,
           "nulls": {
             "latency_30m_best": "null on every tool-capable endpoint in the keyless API",
@@ -1129,8 +1071,8 @@
           "structured_output_providers": 1,
           "throughput_30m_best": null,
           "tool_providers": 1,
-          "uptime_1d_best": 36.0655737704918,
-          "uptime_30m_best": 10,
+          "uptime_1d_best": 36.666666666666664,
+          "uptime_30m_best": 100,
           "url": "https://openrouter.ai/api/v1/models/z-ai/glm-5.3:free/endpoints"
         },
         "status": "skip",
@@ -2045,7 +1987,7 @@
       "free": false,
       "id": "deepseek/deepseek-v3.2",
       "listed": "2025-12-01",
-      "max_output": 65536,
+      "max_output": 147456,
       "open_weights": "deepseek-ai/DeepSeek-V3.2",
       "screen": {
         "reason": "outside the screen scope (openrouter.screen.scope free_or_stealth)",
@@ -2180,7 +2122,7 @@
       "free": false,
       "id": "deepseek/deepseek-v4.1-flash-1017",
       "listed": "2026-10-17",
-      "max_output": 384000,
+      "max_output": 943718,
       "open_weights": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
       "screen": {
         "reason": "outside the screen scope (openrouter.screen.scope free_or_stealth)",
@@ -2842,21 +2784,6 @@
       "listed": "2026-07-23",
       "max_output": 32768,
       "open_weights": "inclusionAI/Ling-3.0-flash",
-      "screen": {
-        "reason": "outside the screen scope (openrouter.screen.scope free_or_stealth)",
-        "status": "unscreened"
-      },
-      "stealth": false,
-      "tools": true
-    },
-    {
-      "context": 131072,
-      "family": "inclusionai",
-      "free": false,
-      "id": "inclusionai/ling-3.0-flash-vl",
-      "listed": "2026-09-10",
-      "max_output": 32768,
-      "open_weights": "inclusionAI/Ling-3.0-flash-VL",
       "screen": {
         "reason": "outside the screen scope (openrouter.screen.scope free_or_stealth)",
         "status": "unscreened"
@@ -3665,7 +3592,7 @@
       "free": false,
       "id": "nvidia/nemotron-3-ultra-550b-a55b",
       "listed": "2026-06-04",
-      "max_output": 235929,
+      "max_output": 16384,
       "open_weights": "nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16",
       "screen": {
         "reason": "outside the screen scope (openrouter.screen.scope free_or_stealth)",
@@ -5585,7 +5512,7 @@
       "free": false,
       "id": "qwen/qwen3.8-27b",
       "listed": "2026-08-14",
-      "max_output": 900000,
+      "max_output": 131072,
       "open_weights": "Qwen/Qwen3.8-27B",
       "screen": {
         "reason": "outside the screen scope (openrouter.screen.scope free_or_stealth)",
@@ -5765,7 +5692,7 @@
       "free": false,
       "id": "reflection/beam-1.0-501b-a23b",
       "listed": "2026-10-16",
-      "max_output": 131072,
+      "max_output": 943718,
       "open_weights": "reflection/Beam-1.0-501B-A23B",
       "screen": {
         "reason": "outside the screen scope (openrouter.screen.scope free_or_stealth)",
@@ -6410,7 +6337,7 @@
       "free": false,
       "id": "z-ai/glm-5.3-flash",
       "listed": "2026-08-26",
-      "max_output": 131072,
+      "max_output": 943718,
       "open_weights": "zai-org/GLM-5.3-Flash",
       "screen": {
         "reason": "outside the screen scope (openrouter.screen.scope free_or_stealth)",
