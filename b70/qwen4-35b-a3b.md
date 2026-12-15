@@ -154,28 +154,30 @@ decode** with 23.1 requests decoding at once, while it also read 1,395 prompt to
 page decoded 295.6 tok/s. The two runs used different weights, KV format and tasks, so the difference is not one lever's gain.
 
 **The setup.** Our fork of xe-serve (v0.11.x, scheduler and kernel patches, not published), SergiioB's
-[XeBit3.6m](https://huggingface.co/SergiioB/Qwen4-35B-A3B-XeBit3.6m) weights (17.49 GiB), int4 KV, the MTP layer not loaded, a
+[XeBit3.6m](https://huggingface.co/SergiioB/Qwen4-35B-A3B-XeBit3.6m) weights (17.49 GiB checkpoint, 15.16 GiB in VRAM with MTP off), int4 KV, a
 262,144-token limit a request and about 1.88M tokens of pooled KV on the card. Conversations that leave the card go to
 another box's RAM over 56 Gb/s InfiniBand.
 
-Each change below was measured by itself. "Step" is the time of one batched decode step at the same number of rows; lower is better.
+Each row compares two configurations. The weight switch also disabled MTP loading and the live workload changed.
+"Step" compares batched decode times in similar row-count bands; lower is better.
 
 | change | step | decode tok/s | output |
 |---|---:|---:|---|
 | int4 KV in the batched decode path (upstream, as of v0.14.1, batches only bf16 and int8 KV) | 0.888x, at about 3 rows | 1.082x | same tokens |
-| XeBit3.6m instead of XeBit4.9, on one card under its own pool | 1.022x | 1.092x (more room for KV, so more requests at once) | differs, see below |
+| XeBit4.9 with MTP loaded to XeBit3.6m without it, live pool | 1.022x | 1.092x (more room for KV, so more requests at once) | differs, see below |
 | the LM head reads its weights once a step, not once per 8 rows | 0.957x at 22-24 rows | 1.033x at 24 lanes | same tokens |
 | 3-bit expert kernel grouped by expert, plus hyper-connections and shared expert in one pass | 0.908x at 15-17 rows | 1.071x at 16 lanes, level at 8 and 24 | same tokens |
 | hyper-connections' second half in one pass | 0.990x at 15-17 rows | 1.008x at 16 lanes | same tokens |
 
 - **The 409 tok/s does not include the last three.** It ran the int4 and XeBit3.6m rows only; this card got the others later. With the LM head and grouped-kernel rows added,
   a closed loop of 24 recorded agent turns (6K to 19K-token prompts, mostly cached, replies of about 100 tokens) ran at
-  572 to 574 tok/s on the second card. That load is lighter than the live pool, so do not compare the two.
+  572 to 574 tok/s on the second card, versus 568 to 577 before the grouped-kernel changes. This lighter replay is not
+  comparable to the 409 tok/s live pool.
 - **Where the time went.** A per-kernel profile of the step showed the big expert kernels near the card's 531.5 GB/s copy rate. The loss sat in many
   small kernels, and in two that read their weights again for every 8 rows. After the fixes, a 16-row step takes
   1.50x its byte floor, from 1.67x.
-- **Quality of the 3.6-bit weights.** Over 200 recorded agent turns, scored against XeBit6.1, the largest tier that fits the card, the top choice on tool-call
-  tokens differed 1.35 % of the time, against 0.73 % for XeBit4.9. Over all tokens its mean KL is 0.0284, inside our 0.03 bar, but its
+- **Quality of the 3.6-bit weights.** Over 200 recorded agent turns, scored against XeBit6.1, the largest tier that fits the card, using a separate scoring build, the top choice on tool-call
+  tokens differed 1.35 % of the time, against 0.73 % for XeBit4.9. Over all tokens its mean KL (reference top 64 plus a tail bucket) is 0.0284, inside our 0.03 bar, but its
   top-1 agreement is 0.944, **below our usual 0.97 bar** (XeBit4.9: 0.0075 and 0.971). On 12 replayed repository tasks it solved
   1, 2 and 2 in three runs (mean 0.139), and the same model on our RTX 6000 averaged 0.153 over six. That is too few tasks to separate
   them. 17 of its 36 task runs hit the 32-minute limit, and none of the RTX 6000's did.
@@ -185,11 +187,11 @@ Each change below was measured by itself. "Step" is the time of one batched deco
 **What did not work:**
 
 - **Remote KV memory that is too small.** About 24 growing conversations need about 90 GB. On a box offering 20 GiB a card, decode fell from
-  405-417 to 242-382 tok/s, because evicted prompts were read again. Back on 96 GiB it read 438.
+  405-417 to 242-382 tok/s, because evicted prompts were read again. Back on 96 GiB it read 438, also on a newer build.
 - **Upstream's faster MoE kernels.** A misspelt kernel name keeps them off. With the name fixed they failed our check: mean KL 0.0068
   against a bar of 0.0049. We did not time them.
 - **Upstream's 16-row router and a 16-token sparse-attention batch.** The router gained nothing; the attention kernel was 1.14x slower.
-- **Copying prefix snapshots faster, by itself.** 51.6 to 5.5 ms a snapshot, but the gain in finished work was not resolved
+- **Moving prefix snapshots off the scheduler thread.** Scheduler time fell from 51.6 to 5.5 ms a snapshot, but the gain in finished work was not resolved
   (1.039x, 95 % interval 0.969 to 1.113).
 
 ## Reproduce

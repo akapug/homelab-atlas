@@ -47,8 +47,9 @@ the n-gram table in host RAM, 262,144-token int8 KV and the model's MTP head dra
 prompt and 258.1 on prose (1,024 tokens, greedy), 197.1 with MTP off, prefill 3,484 at 2,048 tokens, 23,982 MiB. Upstream
 llama.cpp `b12992` on the same file: tg128 124.2, and its MTP gains 4 % on code and loses 9 % on prose.
 
-**Single stream, every engine in one harness (2026-12-09): 321.0 tok/s on code.** Same file (unsloth UD-IQ4_XS), every
-expert in VRAM, the n-gram table in host RAM, int8 KV, 64K context, one request; greedy, 1,024 tokens, a 1,807-token
+**Single stream: 321.0 tok/s on code with Strata, 357.6 with HyperQwen in a separate window.**
+The first four rows (2026-12-09) used the same file (unsloth UD-IQ4_XS), every
+expert in VRAM, the n-gram table in host RAM, int8 KV, 64K context. All rows: one request, greedy, 1,024 tokens, a 1,807-token
 code-review prompt and a 51-token prose prompt, one untimed warm-up; decode timed from the streamed tokens (first to
 last), median of 2-4 runs. This timing differs from the figures above.
 
@@ -58,7 +59,7 @@ last), median of 2-4 runs. This timing differs from the figures above.
 | [ninfer-all](https://github.com/iamwavecut/ninfer-all) `051c2646fb`, MTP 3, floor 0.5, lookup 8 | 317.0 | 252.1 | **identical** on both prompts |
 | [seppia](https://github.com/sfumato-ai/seppia) `d42194aed7`, DFlash2 | 301.2 | 273.0 | differs |
 | Strata main, 6 slots x 64K, no drafting (our agent server) | 172.0 | 176.4 | reference |
-| [HyperQwen](https://github.com/syv-ai/HyperQwen) `055c7de4`, its own NVFP4 checkpoint and MTP layer, nvfp4 KV, 6 x 64K server (2026-12-11, another window) | **357.6** | **291.1** | not checked |
+| [HyperQwen](https://github.com/syv-ai/HyperQwen) `055c7de4`, its own NVFP4 checkpoint and MTP layer, nvfp4 KV, 6 slots, 64K limit per request, 169,524 tokens shared (2026-12-11) | **357.6** | **291.1** | not checked |
 
 The 12-07 MTP head was the largest single lever: seppia gained 1.10x on code and 1.13x on prose from it over the 12-04 head,
 in the same window.
@@ -413,11 +414,12 @@ hang and a power cut) were resumed from the last answered question, discarding t
 
 Banked with their conditions, because a loser on this box can be the right answer on another.
 
-- **Betelgeuse v0.10.0 on Qwen4-35B-A3B** (2026-12-14; UD-IQ4_XS, every expert on the card, 32K int8 KV, greedy): 127.4 tok/s on code
-  without a drafter, 135.8 with the Sagittarius-A DFlash2 drafter at an adaptive width, where the live HyperQwen server read 199.0 in the
-  same window. The batched verify changes greedy text; the sequential one keeps it and is slower than no drafter (117.7). Six agents got
-  74.4 tok/s in total without the drafter and 40.2 with it, against HyperQwen's 559.0 on the same six conversations. It is built for one
-  stream on a 12 GB card, and we did not test that.
+- **Betelgeuse v0.10.0 on Qwen4-35B-A3B** (2026-12-14; UD-IQ4_XS; single stream: every expert on the card, 32K int8 KV, greedy): 127.4 tok/s on code
+  without a drafter, 135.8 with the Sagittarius-A DFlash2 drafter at an adaptive width, where the live HyperQwen server in concurrency mode read 199.0 in the
+  same window. The batched verify changes greedy text; the sequential one keeps it and is slower than no drafter (117.7). For six agents,
+  18 layers' experts were on the host. Cached throughput was 74.4 tok/s without drafting or streamed prefill and 40.2 with both,
+  so this does not isolate drafting. HyperQwen got 559.0 on the same conversations in a separate run. We did not test
+  Betelgeuse on its target of one stream on a 12 GB card.
 - **HyperQwen with too little prefix cache**: the same six conversations (10K to 55K tokens) ran at 127.0 tok/s with 169,524 tokens of
   KV, half our Strata server's rate, because one or two were read again every round. With the LM head's screen off and 211,988 tokens,
   559.0.

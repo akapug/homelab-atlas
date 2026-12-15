@@ -8,7 +8,7 @@ day). Results that change a headline number say so.
 
 ### Added
 - `b70/qwen4-35b-a3b.md` (headline): Qwen4-35B-A3B for a live coding-agent pool on one B70, 409 tok/s of decode over ten hours on
-  3.6-bit weights and int4 KV, each kernel and memory change measured by itself, the weights' top-1 of 0.944 against our 0.97
+  3.6-bit weights and int4 KV, kernel comparisons and live before/after measurements, the weights' top-1 of 0.944 against our 0.97
   bar, and what did not work.
 - `3090-ti/README.md` (headline): HyperQwen's single stream, 357.6 tok/s on code and 291.1 on prose; Betelgeuse v0.10.0 and a
   too-small prefix cache under "What did not work".

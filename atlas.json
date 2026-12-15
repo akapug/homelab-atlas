@@ -756,7 +756,8 @@
       "engine": "HyperQwen 055c7de4 (vLLM), MODE=mtp",
       "decode_tps": 357.6,
       "streams": 1,
-      "conditions": "greedy, 1,024 tokens, 1,807-token code-review prompt (291.1 on a 51-token prose prompt), nvfp4 KV, a 6 x 64K server with one request, decode timed from streamed tokens",
+      "conditions": "greedy, 1,024 tokens, 1,807-token code-review prompt (291.1 on a 51-token prose prompt), nvfp4 KV, one request on a 6-slot server (64K per-request limit, 169,524 KV tokens shared), decode timed from streamed tokens",
+      "quality_on_this_build": false,
       "quality": "20 of the LiveCodeBench hard 40 at effort high and a 16,384-token cap, on the long-context serving settings: 17 and 18 of 20 (Strata 18); greedy text not compared with a no-draft run",
       "date": "2026-12-11",
       "status": "measured",
@@ -771,9 +772,10 @@
       "decode_tps": 409,
       "streams": 23,
       "conditions": "a live coding-agent pool for ten hours (2026-12-14 20:00 to 12-15 06:07 UTC), mean of the server trace: 23.1 requests decoding, 1,395 prompt tok/s read beside it; 262,144-token limit, about 1.88M tokens of KV on the card, more in another box over 56 Gb/s InfiniBand",
-      "quality": "against XeBit6.1 over 200 recorded agent turns: mean KL 0.0284 (bar 0.03), top-1 0.944 (below the 0.97 bar), tool-call top-1 0.9865; 1, 2 and 2 of 12 replayed repository tasks",
+      "quality_on_this_build": false,
+      "quality": "separate scoring build against XeBit6.1 over 200 recorded agent turns: mean KL 0.0284 (bar 0.03), top-1 0.944 (below the 0.97 bar), tool-call top-1 0.9865; 1, 2 and 2 of 12 replayed repository tasks",
       "date": "2026-12-15",
-      "status": "measured",
+      "status": "unpublished-code",
       "source": "b70/qwen4-35b-a3b.md#faster-batched-decode-on-one-card-409-toks-for-a-live-agent-pool-2026-12-12-to-12-15",
       "workload": "agent-pool"
     }
