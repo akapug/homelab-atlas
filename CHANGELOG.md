@@ -7,6 +7,12 @@ day). Results that change a headline number say so.
 ## [Unreleased]
 
 ### Added
+- `b70/qwen4-35b-a3b.md` (headline): Qwen4-35B-A3B for a live coding-agent pool on one B70, 409 tok/s of decode over ten hours on
+  3.6-bit weights and int4 KV, each kernel and memory change measured by itself, the weights' top-1 of 0.944 against our 0.97
+  bar, and what did not work.
+- `3090-ti/README.md` (headline): HyperQwen's single stream, 357.6 tok/s on code and 291.1 on prose; Betelgeuse v0.10.0 and a
+  too-small prefix cache under "What did not work".
+- README "Where it stands" (2026-12-15) and the best-result row for Qwen4-35B-A3B; two new results in `atlas.json`.
 - `3090-ti/README.md`: six long-context coding-agent replays with HyperQwen on one RTX 3090 Ti: 324.2 tok/s
   over cached turns, 1.70x the Strata control, and 17 and 18 of 20 on LiveCodeBench. The serving check is reported separately.
 - `replay-eval/` (new): replay your repository's landed changes as a private eval set. A miner turns each landed change

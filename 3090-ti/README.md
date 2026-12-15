@@ -58,6 +58,7 @@ last), median of 2-4 runs. This timing differs from the figures above.
 | [ninfer-all](https://github.com/iamwavecut/ninfer-all) `051c2646fb`, MTP 3, floor 0.5, lookup 8 | 317.0 | 252.1 | **identical** on both prompts |
 | [seppia](https://github.com/sfumato-ai/seppia) `d42194aed7`, DFlash2 | 301.2 | 273.0 | differs |
 | Strata main, 6 slots x 64K, no drafting (our agent server) | 172.0 | 176.4 | reference |
+| [HyperQwen](https://github.com/syv-ai/HyperQwen) `055c7de4`, its own NVFP4 checkpoint and MTP layer, nvfp4 KV, 6 x 64K server (2026-12-11, another window) | **357.6** | **291.1** | not checked |
 
 The 12-07 MTP head was the largest single lever: seppia gained 1.10x on code and 1.13x on prose from it over the 12-04 head,
 in the same window.
@@ -412,6 +413,14 @@ hang and a power cut) were resumed from the last answered question, discarding t
 
 Banked with their conditions, because a loser on this box can be the right answer on another.
 
+- **Betelgeuse v0.10.0 on Qwen4-35B-A3B** (2026-12-14; UD-IQ4_XS, every expert on the card, 32K int8 KV, greedy): 127.4 tok/s on code
+  without a drafter, 135.8 with the Sagittarius-A DFlash2 drafter at an adaptive width, where the live HyperQwen server read 199.0 in the
+  same window. The batched verify changes greedy text; the sequential one keeps it and is slower than no drafter (117.7). Six agents got
+  74.4 tok/s in total without the drafter and 40.2 with it, against HyperQwen's 559.0 on the same six conversations. It is built for one
+  stream on a 12 GB card, and we did not test that.
+- **HyperQwen with too little prefix cache**: the same six conversations (10K to 55K tokens) ran at 127.0 tok/s with 169,524 tokens of
+  KV, half our Strata server's rate, because one or two were read again every round. With the LM head's screen off and 211,988 tokens,
+  559.0.
 - **GLM's MTP draft loses here**: 17.22 tok/s at 3 drafted tokens, 20.25 at 2, against 22.20 without it: the figure before layer-ahead
   warm-up (the 23.08 base adds it; [moe-offload](../moe-offload/#best-measured-result-per-model) has both). The draft took 512 of the 1,600 VRAM expert slots ([moe-offload point 2](../moe-offload/#what-we-learned-measured)).
 - **Fewer bits in GLM's middle layers fail quality**: 25.13 tok/s with the middle 30 layers at 2.05 bpw, but KL

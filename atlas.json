@@ -1,6 +1,6 @@
 {
   "schema": "homelab-atlas/1",
-  "updated": "2026-12-09",
+  "updated": "2026-12-15",
   "notes": "Mirrors the card pages; if they disagree the card page wins. decode_tps/prefill_tps are tokens per second for one request unless streams>1 (then summed). status: measured | unpublished-code (the build includes changes not in public branches). quality_on_this_build: false marks a result whose quality check ran on another build, card or configuration than the speed figure (its conditions and quality text say which); absent means the check ran on the configuration the result names. A result that needs several cards lists them all in cards; card is the one whose page it cites. workload: bench (fixed prompts, one request at a time), agent-served (per-request decode measured while serving a coding agent; the agent's wall time also holds prompt reading and tool time), synthetic-many-agents (every agent reads one prompt once, then writes: decode capacity, not what agents doing real work get), agent-pool (live coding agents, each its own session, working a task set with a grader; decode_tps is the server's generated tokens summed over agents over the window, prompt reading and tool time included in the window), agent-replay (recorded coding-agent sessions replayed with their own prompts, outputs and tool time; agent_useful_tps is output tokens over the measured window, summed over agents). agent_useful_tps: what agents got, prompt reading and tool time included.",
   "boxes": [
     {
@@ -748,6 +748,34 @@
       "status": "measured",
       "source": "b70/qwen4-35b-a3b.md#many-agents-on-one-card-1649-toks-at-24-real-session-lanes-2026-12-09",
       "workload": "agent-replay"
+    },
+    {
+      "card": "rtx-3090-ti",
+      "model": "Qwen4-35B-A3B",
+      "weights": "syvai/Qwen4-35B-A3B-HyperQwen (NVFP4 experts, int8 dense layers)",
+      "engine": "HyperQwen 055c7de4 (vLLM), MODE=mtp",
+      "decode_tps": 357.6,
+      "streams": 1,
+      "conditions": "greedy, 1,024 tokens, 1,807-token code-review prompt (291.1 on a 51-token prose prompt), nvfp4 KV, a 6 x 64K server with one request, decode timed from streamed tokens",
+      "quality": "20 of the LiveCodeBench hard 40 at effort high and a 16,384-token cap, on the long-context serving settings: 17 and 18 of 20 (Strata 18); greedy text not compared with a no-draft run",
+      "date": "2026-12-11",
+      "status": "measured",
+      "source": "3090-ti/#qwen4-35b-a3b-give-it-the-output-room-its-card-asks-for",
+      "workload": "bench"
+    },
+    {
+      "card": "arc-pro-b70-1",
+      "model": "Qwen4-35B-A3B",
+      "weights": "SergiioB XeBit3.6m, int8 n-gram table in host RAM",
+      "engine": "our xe-serve fork (v0.11.x plus scheduler and kernel patches, not published), int4 KV, no MTP",
+      "decode_tps": 409,
+      "streams": 23,
+      "conditions": "a live coding-agent pool for ten hours (2026-12-14 20:00 to 12-15 06:07 UTC), mean of the server trace: 23.1 requests decoding, 1,395 prompt tok/s read beside it; 262,144-token limit, about 1.88M tokens of KV on the card, more in another box over 56 Gb/s InfiniBand",
+      "quality": "against XeBit6.1 over 200 recorded agent turns: mean KL 0.0284 (bar 0.03), top-1 0.944 (below the 0.97 bar), tool-call top-1 0.9865; 1, 2 and 2 of 12 replayed repository tasks",
+      "date": "2026-12-15",
+      "status": "measured",
+      "source": "b70/qwen4-35b-a3b.md#faster-batched-decode-on-one-card-409-toks-for-a-live-agent-pool-2026-12-12-to-12-15",
+      "workload": "agent-pool"
     }
   ]
 }
