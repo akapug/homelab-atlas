@@ -23,8 +23,8 @@ The target since 11-10: many coding agents at once from the boxes that run aroun
 - **Qwen4-35B-A3B on one B70: 409 tok/s of decode for a live coding-agent pool, over ten hours.** About 23 requests decoded at
   once, on 3.6-bit weights and int4 KV with our patched xe-serve (not published). Those weights pick the same token as a larger tier 94.4 % of the
   time, under our usual 97 % bar. In a separate replay, kernel changes cut step time to 0.908x at 15-17 rows. Taking two memory copies off the scheduler thread then ran one fixed schedule 1.12x and 1.14x faster
-  on our two cards. Reserving host-cache room for returning conversations ended their 15 s waits on that schedule (first-token p99 60.4 to 15.9 s, the median turn
-  1.5 s longer, speed up under 2 %). The live pool has been measured with neither. Greedy output matched in checks up to 14 rows. [B70 entry](b70/qwen4-35b-a3b.md#faster-batched-decode-on-one-card-409-toks-for-a-live-agent-pool-2026-12-12-to-12-15)
+  on our two cards. With the revised host-cache policy, that replay had no 15 s restore timeouts. First-token p99 fell from 60.4 to 15.9 s,
+  but the median turn took 1.5 s longer. Estimated speed gains were under 2 %; one card's interval includes no gain. Neither change is in the live result. Greedy output matched in checks up to 14 rows. [B70 entry](b70/qwen4-35b-a3b.md#faster-batched-decode-on-one-card-409-toks-for-a-live-agent-pool-2026-12-12-to-12-15)
 - **Six long agent sessions on the RTX 3090 Ti: 324.2 tok/s at ~128K tokens each,** 1.70x our Strata server, on HyperQwen. The
   same engine is also this model's fastest single stream on that card: 357.6 tok/s on code and 291.1 on prose.
   In a separate replay of six shorter sessions, disabling LM head screening freed 0.5 GB. Raising the KV pool from

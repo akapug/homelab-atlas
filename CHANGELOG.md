@@ -8,7 +8,8 @@ day). Results that change a headline number say so.
 
 ### Added
 - `b70/qwen4-35b-a3b.md`: room reserved in the host cache for a returning conversation. On the same fixed schedule the 15 s timeouts went from
-  9.1 a round to none and first-token p99 from 60.4 to 15.9 s; the median turn got 1.5 s longer, and speed rose only 1.5 to 1.9 %.
+  9.1 a round to none and first-token p99 from 60.4 to 15.9 s. The median turn took 1.5 s longer. Estimated speed gains were
+  1.5 to 1.9 %; one card's interval includes no gain.
 - `b70/qwen4-35b-a3b.md`: two host memory copies off the scheduler thread, 1.117x and 1.136x on one fixed schedule of the pool's own
   requests, same tokens; and xe-serve v0.14.1's public image measured beside our fork on the same card.
 - `b70/qwen4-35b-a3b.md` (headline): Qwen4-35B-A3B for a live coding-agent pool on one B70, 409 tok/s of decode over ten hours on

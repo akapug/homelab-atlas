@@ -169,7 +169,7 @@ Each row compares two configurations. The weight switch also disabled MTP loadin
 | 3-bit expert kernel grouped by expert, plus hyper-connections and shared expert in one pass | 0.908x at 15-17 rows | 1.071x at 16 lanes, level at 8 and 24 | same tokens |
 | hyper-connections' second half in one pass | 0.990x at 15-17 rows | 1.008x at 16 lanes | same tokens |
 | the two copies of a conversation's cached state, host to card and card to host, off the scheduler thread | not a step change | 1.116x and 1.126x on a fixed 24-slot schedule, next section | same tokens |
-| room reserved in the host cache for a conversation that comes back | not a step change | 1.011x on each card, on the same schedule, over the row above | same tokens |
+| reserve host-cache room and keep evicting during restores | not a step change | 1.011x on each card, on the same schedule, with both copy changes in both arms | same tokens in the four-conversation check |
 
 - **The 409 tok/s does not include the last five.** It ran the int4 and XeBit3.6m rows only; this card got the others later. With the LM head and grouped-kernel rows added,
   a closed loop of 24 recorded agent turns (6K to 19K-token prompts, mostly cached, replies of about 100 tokens) ran at
@@ -218,44 +218,48 @@ on one server build (int4 KV, remote spill enabled):
 - We had forecast 1.065x. Our trace skipped every save that finished in a step without prompt work, so it undercounted them.
 - The load never runs dry here. A pool with empty slots should gain less; we have not measured the live pool with it yet.
 
-### A returning conversation no longer waits 15 seconds for cache room (2026-12-15)
+### No 15-second cache timeouts in the replay with room reserved (2026-12-15)
 
-A conversation that left the host cache for the other box's RAM is read back into that cache (9.86 GB here) by one thread. That thread
-evicted once to make room, then only waited, up to 15 s. New saves meanwhile refilled the cache, so the room never came, and every other
-returning conversation queued behind it. The 10-hour run above hit that 15 s limit 1,286 times. Now the room a load needs is reserved:
-saves evict down to the limit less that room until the load is in.
+One thread brings conversations back from the other box's RAM into the host cache (9,860 MiB here). It used to evict entries once,
+then wait up to 15 s for room. New saves could refill that space while other restores queued behind it. The 10-hour live run above
+hit the limit 1,286 times. Now saves leave room for the incoming snapshot and the restore thread can evict more entries as the spill
+queue drains. The 15 s limit still applies. We tested both changes together.
 
-Same fixed schedule, weights, int4 KV and remote spill as the section above, with both copy changes on in both arms and one server build.
-Eight pairs of rounds a card. The first four pairs passed every rule we had set but one: the speed intervals' lower ends were 0.987 and 0.988,
-under our 0.99. So we fixed four more pairs and a 97.5 % interval before running them, and the table reads all eight:
+We used the same fixed schedule, weights, int4 KV and remote spill as above, with both copy changes enabled in both arms on one build.
+After four pairs per card, the lower bounds of the 95 % speed intervals were 0.988 on the first card and 0.987 on the second,
+below our 0.99 threshold. Before the second run we specified four more pairs per card and a 97.5 % interval for the combined result.
+The table gives geometric means of all eight paired ratios per card, with a paired t interval on log speed ratios.
 
-| room reserved, against not | first B70 | second B70 |
+| room reserved vs. original policy | first B70 | second B70 |
 |---|---:|---:|
-| speed to the 60 % mark (97.5 % interval) | 1.019x (0.999 to 1.041) | 1.015x (1.002 to 1.029) |
+| speed to the 60 % mark (97.5 % interval) | 1.019x (0.999 to 1.040) | 1.015x (1.002 to 1.029) |
 | decode tok/s | 1.011x | 1.011x |
 | prompt tok/s | 1.044x | 1.031x |
 
-The speed gain is small, and on the first card the interval includes no gain. What changed is the long waits. Both cards together, 16 rounds an arm:
+Prompt throughput counts recorded uncached prompt tokens for requests that reached their first token, divided by elapsed time.
+The speed gain is small, and the first card's interval includes no gain. The big difference was in long waits. Both cards together, 16 rounds per arm:
 
 | | before | room reserved |
 |---|---:|---:|
 | 15 s timeouts a round | 9.1 | **0** |
 | the restore thread waiting, a round | 142 s | 15.5 s |
 | one wait, mean | 4,510 ms | 659 ms |
-| requests decoding in a step, mean | 21.8 | 22.8 |
+| requests decoding per step, time-weighted within each round, then averaged | 21.9 | 22.8 |
 | first token, p50 / p99 | 2.0 / 60.4 s | 5.8 / **15.9** s |
 | whole turn, request to last token: mean | 25.4 s | 24.5 s |
 | whole turn: p50 / p90 / p99 | 17.0 / 55.6 / 95.6 s | 18.5 / 47.4 / 90.5 s |
 
-- **The median got worse.** 32 clients share 24 slots. A slot that stood idle behind a stuck load used to go at once to another request; now all
-  slots work, so a typical request waits longer for one.
-- Of 145 timeouts in the 16 rounds without the reserve, 144 ended with the cache still too full for the load, which confirms the cause.
+- **The median got worse.** With 32 clients sharing 24 slots, more requests decoded together. That could mean a longer wait for a free slot;
+  we did not isolate slot wait time.
+- All 145 timeouts without the reserve ended with too little cache room. In 144, saves had also occurred during the wait and the spill
+  queue held less than 600 MiB, meeting our test for refilling. We count waits that ended during the timed part of a round.
 - We had forecast a mean wait of 150 ms (30 to 500). It came to 659.
-- Two of 4,433 requests failed because the card's KV pool was full, against none of 4,472 before. That is an older fault that fuller slots meet
-  more often; it is not fixed here.
-- Greedy replies were the same token for token on four growing conversations, one at a time and at once, on both cards.
-- A whole turn covers the same 120 turns in every round, 1,920 an arm; 5 turns before and 2 after were still open at the 60 % mark and count with the
-  time they had run. The live pool has not been measured with this change.
+- First-token times cover only requests with a recorded first token: 4,472 before and 4,431 after. Of 4,651 and 4,545 requests started,
+  respectively, none before and two after reported a full GPU KV pool by the cutoff. That failure also occurred in the earlier live run.
+- Whole-turn times use the same 120 requests started in every round by halfway through the shortest round (1,920 per arm).
+  Five before and two after had no recorded end at the cutoff; their elapsed times are lower bounds.
+- In a separate greedy check, replies matched token for token on four growing conversations, serially and concurrently, on both cards.
+  We have not measured the live pool with this change.
 
 ### The public release on the same card (2026-12-15)
 
