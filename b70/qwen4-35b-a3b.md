@@ -156,7 +156,7 @@ page decoded 295.6 tok/s. The two runs used different weights, KV format and tas
 **The setup.** Our fork of xe-serve (v0.11.x, scheduler and kernel patches, not published), SergiioB's
 [XeBit3.6m](https://huggingface.co/SergiioB/Qwen4-35B-A3B-XeBit3.6m) weights (17.49 GiB checkpoint, 15.16 GiB in VRAM with MTP off), int4 KV, a
 262,144-token limit a request and about 1.88M tokens of pooled KV on the card. Conversations that leave the card go to
-another box's RAM over 56 Gb/s InfiniBand.
+another box's RAM over 56GbE, using RoCE.
 
 Each row compares two configurations. The weight switch also disabled MTP loading and the live workload changed.
 "Step" compares batched decode times in similar row-count bands; lower is better.
@@ -168,8 +168,9 @@ Each row compares two configurations. The weight switch also disabled MTP loadin
 | the LM head reads its weights once a step, not once per 8 rows | 0.957x at 22-24 rows | 1.033x at 24 lanes | same tokens |
 | 3-bit expert kernel grouped by expert, plus hyper-connections and shared expert in one pass | 0.908x at 15-17 rows | 1.071x at 16 lanes, level at 8 and 24 | same tokens |
 | hyper-connections' second half in one pass | 0.990x at 15-17 rows | 1.008x at 16 lanes | same tokens |
+| the two copies of a conversation's cached state, host to card and card to host, off the scheduler thread | not a step change | 1.127x on a fixed 24-slot schedule, next section | same tokens |
 
-- **The 409 tok/s does not include the last three.** It ran the int4 and XeBit3.6m rows only; this card got the others later. With the LM head and grouped-kernel rows added,
+- **The 409 tok/s does not include the last four.** It ran the int4 and XeBit3.6m rows only; this card got the others later. With the LM head and grouped-kernel rows added,
   a closed loop of 24 recorded agent turns (6K to 19K-token prompts, mostly cached, replies of about 100 tokens) ran at
   572 to 574 tok/s on the second card, versus 568 to 577 before the grouped-kernel changes. This lighter replay is not
   comparable to the 409 tok/s live pool.
@@ -191,8 +192,41 @@ Each row compares two configurations. The weight switch also disabled MTP loadin
 - **Upstream's faster MoE kernels.** A misspelt kernel name keeps them off. With the name fixed they failed our check: mean KL 0.0068
   against a bar of 0.0049. We did not time them.
 - **Upstream's 16-row router and a 16-token sparse-attention batch.** The router gained nothing; the attention kernel was 1.14x slower.
-- **Moving prefix snapshots off the scheduler thread.** Scheduler time fell from 51.6 to 5.5 ms a snapshot, but the gain in finished work was not resolved
-  (1.039x, 95 % interval 0.969 to 1.113).
+- **Measuring a 5 % change under random load.** Our first test of moving prefix snapshots off the scheduler thread read 1.039x, with a 95 % interval of
+  0.969 to 1.113: unresolved. On a fixed schedule the same change read 1.063x (1.040 to 1.087). See below.
+
+### Two memory copies held the scheduler: 1.12x to 1.14x (2026-12-15)
+
+Between steps, the server saves the state of a growing conversation to host memory, and loads it back when the conversation returns. Both
+copies ran on the thread that starts GPU steps, so the card waited. Now a worker thread does each one. A save copies only the
+blocks that no earlier save holds. A load goes through pinned memory and the card's copy engine while the other requests keep decoding.
+
+We recorded 6 minutes of the pool's own requests (35 sessions, 408 requests, mean prompt 37,061 tokens) and replayed them as a fixed schedule, with 32
+clients on 24 slots. Each round starts from empty caches and stops at 60 % of the work; reply lengths are fixed. Four balanced blocks on each
+card, all arms on one server build:
+
+| against neither change | first B70 | 95 % interval | second B70 | 95 % interval |
+|---|---:|---|---:|---|
+| saves off the thread | 1.073x | 1.055 to 1.091 | 1.063x | 1.040 to 1.087 |
+| loads off the thread | 1.046x | 1.015 to 1.077 | 1.058x | 1.031 to 1.085 |
+| **both** | **1.117x** | 1.065 to 1.171 | **1.136x** | 1.126 to 1.145 |
+
+- The numbers are the speed of the whole schedule, prompts and replies together. With both changes decode alone rose 1.116x and 1.127x.
+- Greedy replies were the same token for token on four growing conversations (2,083 tokens), and 151 loads under a 24-row load read back from the card byte for byte.
+- We had forecast 1.065x. Our trace skipped every save that finished in a step without prompt work, so it undercounted them.
+- The load never runs dry here. A pool with empty slots should gain less; we have not measured the live pool with it yet.
+
+**The public release on the same card.** xe-serve v0.14.1's own image against our fork: same XeBit3.6m weights, no drafter, int8 KV, 32 slots of 65,536 tokens,
+53-token prompts and 512-token replies at temperature 1.0. Decode tok/s in total, one run a cell:
+
+| | 16 streams | 24 | 32 |
+|---|---:|---:|---:|
+| xe-serve v0.14.1 | 638 | 609 | 670 |
+| the same with `XE_GDN_SSTATE=bf16` | 692 | 655 | 723 |
+| our fork | 717 | 861 | 998 |
+
+Part of the gap at 24 and 32 is a choice, not speed: above 16 rows the release splits a step into exact passes of at most 16, and our fork runs one pass whose tokens
+can differ from a request run alone. If you run the release, `XE_GDN_SSTATE=bf16` was worth 1.08x here; we did not check its output quality.
 
 ## Reproduce
 

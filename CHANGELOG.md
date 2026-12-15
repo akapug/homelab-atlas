@@ -7,6 +7,8 @@ day). Results that change a headline number say so.
 ## [Unreleased]
 
 ### Added
+- `b70/qwen4-35b-a3b.md`: two host memory copies off the scheduler thread, 1.117x and 1.136x on one fixed schedule of the pool's own
+  requests, same tokens; and xe-serve v0.14.1's public image measured beside our fork on the same card.
 - `b70/qwen4-35b-a3b.md` (headline): Qwen4-35B-A3B for a live coding-agent pool on one B70, 409 tok/s of decode over ten hours on
   3.6-bit weights and int4 KV, kernel comparisons and live before/after measurements, the weights' top-1 of 0.944 against our 0.97
   bar, and what did not work.
@@ -29,6 +31,7 @@ day). Results that change a headline number say so.
   lanes wrote no change in their 40-min limit.
 
 ### Fixed
+- `b70/qwen4-35b-a3b.md`, `atlas.json`: the link to the box that holds the pool's extra KV is 56GbE with RoCE, not InfiniBand.
 - README best-result table, Qwen4-35B-A3B row: the 2026-12-09 figures (321.0 / 260.9, 64K int8 KV) and the earlier
   2026-12-04/05 ones (284.8 / 258.1, 262,144-token int8 KV, the 3,484 prefill, the agent and LiveCodeBench results) are
   now labelled separately; the row had mixed them under one setup and one date.

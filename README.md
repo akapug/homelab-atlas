@@ -22,7 +22,8 @@ The target since 11-10: many coding agents at once from the boxes that run aroun
 
 - **Qwen4-35B-A3B on one B70: 409 tok/s of decode for a live coding-agent pool, over ten hours.** About 23 requests decoded at
   once, on 3.6-bit weights and int4 KV with our patched xe-serve (not published). Those weights pick the same token as a larger tier 94.4 % of the
-  time, under our usual 97 % bar. In a separate replay, kernel changes cut step time to 0.908x at 15-17 rows. Greedy output matched in checks up to 14 rows. [B70 entry](b70/qwen4-35b-a3b.md#faster-batched-decode-on-one-card-409-toks-for-a-live-agent-pool-2026-12-12-to-12-15)
+  time, under our usual 97 % bar. In a separate replay, kernel changes cut step time to 0.908x at 15-17 rows. Taking two memory copies off the scheduler thread then ran one fixed schedule 1.12x and 1.14x faster
+  on our two cards; the live pool has not been measured with it. Greedy output matched in checks up to 14 rows. [B70 entry](b70/qwen4-35b-a3b.md#faster-batched-decode-on-one-card-409-toks-for-a-live-agent-pool-2026-12-12-to-12-15)
 - **Six long agent sessions on the RTX 3090 Ti: 324.2 tok/s at ~128K tokens each,** 1.70x our Strata server, on HyperQwen. The
   same engine is also this model's fastest single stream on that card: 357.6 tok/s on code and 291.1 on prose.
   In a separate replay of six shorter sessions, disabling LM head screening freed 0.5 GB. Raising the KV pool from

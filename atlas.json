@@ -771,7 +771,7 @@
       "engine": "our xe-serve fork (v0.11.x plus scheduler and kernel patches, not published), int4 KV, no MTP",
       "decode_tps": 409,
       "streams": 23,
-      "conditions": "a live coding-agent pool for ten hours (2026-12-14 20:00 to 12-15 06:07 UTC), mean of the server trace: 23.1 requests decoding, 1,395 prompt tok/s read beside it; 262,144-token limit, about 1.88M tokens of KV on the card, more in another box over 56 Gb/s InfiniBand",
+      "conditions": "a live coding-agent pool for ten hours (2026-12-14 20:00 to 12-15 06:07 UTC), mean of the server trace: 23.1 requests decoding, 1,395 prompt tok/s read beside it; 262,144-token limit, about 1.88M tokens of KV on the card, more in another box over 56GbE (RoCE)",
       "quality_on_this_build": false,
       "quality": "separate scoring build against XeBit6.1 over 200 recorded agent turns: mean KL 0.0284 (bar 0.03), top-1 0.944 (below the 0.97 bar), tool-call top-1 0.9865; 1, 2 and 2 of 12 replayed repository tasks",
       "date": "2026-12-15",
