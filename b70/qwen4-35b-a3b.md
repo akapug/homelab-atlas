@@ -168,7 +168,7 @@ Each row compares two configurations. The weight switch also disabled MTP loadin
 | the LM head reads its weights once a step, not once per 8 rows | 0.957x at 22-24 rows | 1.033x at 24 lanes | same tokens |
 | 3-bit expert kernel grouped by expert, plus hyper-connections and shared expert in one pass | 0.908x at 15-17 rows | 1.071x at 16 lanes, level at 8 and 24 | same tokens |
 | hyper-connections' second half in one pass | 0.990x at 15-17 rows | 1.008x at 16 lanes | same tokens |
-| the two copies of a conversation's cached state, host to card and card to host, off the scheduler thread | not a step change | 1.127x on a fixed 24-slot schedule, next section | same tokens |
+| the two copies of a conversation's cached state, host to card and card to host, off the scheduler thread | not a step change | 1.116x and 1.126x on a fixed 24-slot schedule, next section | same tokens |
 
 - **The 409 tok/s does not include the last four.** It ran the int4 and XeBit3.6m rows only; this card got the others later. With the LM head and grouped-kernel rows added,
   a closed loop of 24 recorded agent turns (6K to 19K-token prompts, mostly cached, replies of about 100 tokens) ran at
@@ -202,8 +202,9 @@ copies ran on the thread that starts GPU steps, so the card waited. Now a worker
 blocks that no earlier save holds. A load goes through pinned memory and the card's copy engine while the other requests keep decoding.
 
 We recorded 6 minutes of the pool's own requests (35 sessions, 408 requests, mean prompt 37,061 tokens) and replayed them as a fixed schedule, with 32
-clients on 24 slots. Each round starts from empty caches and stops at 60 % of the work; reply lengths are fixed. Four balanced blocks on each
-card, all arms on one server build:
+clients on 24 slots. Replay prompts were 806 tokens shorter than recorded (the system block). Each round clears the caches, warms
+29 prompts, then times the first 60 % of the scheduled work with fixed reply lengths. Four balanced blocks on each card, all arms
+on one server build (int4 KV, remote spill enabled):
 
 | against neither change | first B70 | 95 % interval | second B70 | 95 % interval |
 |---|---:|---|---:|---|
@@ -211,13 +212,16 @@ card, all arms on one server build:
 | loads off the thread | 1.046x | 1.015 to 1.077 | 1.058x | 1.031 to 1.085 |
 | **both** | **1.117x** | 1.065 to 1.171 | **1.136x** | 1.126 to 1.145 |
 
-- The numbers are the speed of the whole schedule, prompts and replies together. With both changes decode alone rose 1.116x and 1.127x.
+- These are paired speed ratios to the 60 % mark, prompts and replies together. Decode throughput rose 1.116x and 1.126x.
 - Greedy replies were the same token for token on four growing conversations (2,083 tokens), and 151 loads under a 24-row load read back from the card byte for byte.
 - We had forecast 1.065x. Our trace skipped every save that finished in a step without prompt work, so it undercounted them.
 - The load never runs dry here. A pool with empty slots should gain less; we have not measured the live pool with it yet.
 
 **The public release on the same card.** xe-serve v0.14.1's own image against our fork: same XeBit3.6m weights, no drafter, int8 KV, 32 slots of 65,536 tokens,
-53-token prompts and 512-token replies at temperature 1.0. Decode tok/s in total, one run a cell:
+mean prompt 53 tokens and 512-token replies at temperature 1.0 (top-p 0.95, top-k 20, seed by stream). Both used 1.75 CPU cores,
+34 GiB host memory limit, a 2,048 MiB prefix cache setting, 4,096-token prefill chunks and no remote spill. The fork used its own
+runtime controls, including both copy changes and a tail-token override. This is a comparison of builds, not a test of those changes.
+Aggregate decode tok/s only while all streams were decoding, one run per cell:
 
 | | 16 streams | 24 | 32 |
 |---|---:|---:|---:|
