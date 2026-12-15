@@ -169,8 +169,9 @@ Each row compares two configurations. The weight switch also disabled MTP loadin
 | 3-bit expert kernel grouped by expert, plus hyper-connections and shared expert in one pass | 0.908x at 15-17 rows | 1.071x at 16 lanes, level at 8 and 24 | same tokens |
 | hyper-connections' second half in one pass | 0.990x at 15-17 rows | 1.008x at 16 lanes | same tokens |
 | the two copies of a conversation's cached state, host to card and card to host, off the scheduler thread | not a step change | 1.116x and 1.126x on a fixed 24-slot schedule, next section | same tokens |
+| room reserved in the host cache for a conversation that comes back | not a step change | 1.011x on each card, on the same schedule, over the row above | same tokens |
 
-- **The 409 tok/s does not include the last four.** It ran the int4 and XeBit3.6m rows only; this card got the others later. With the LM head and grouped-kernel rows added,
+- **The 409 tok/s does not include the last five.** It ran the int4 and XeBit3.6m rows only; this card got the others later. With the LM head and grouped-kernel rows added,
   a closed loop of 24 recorded agent turns (6K to 19K-token prompts, mostly cached, replies of about 100 tokens) ran at
   572 to 574 tok/s on the second card, versus 568 to 577 before the grouped-kernel changes. This lighter replay is not
   comparable to the 409 tok/s live pool.
@@ -217,7 +218,48 @@ on one server build (int4 KV, remote spill enabled):
 - We had forecast 1.065x. Our trace skipped every save that finished in a step without prompt work, so it undercounted them.
 - The load never runs dry here. A pool with empty slots should gain less; we have not measured the live pool with it yet.
 
-**The public release on the same card.** xe-serve v0.14.1's own image against our fork: same XeBit3.6m weights, no drafter, int8 KV, 32 slots of 65,536 tokens,
+### A returning conversation no longer waits 15 seconds for cache room (2026-12-15)
+
+A conversation that left the host cache for the other box's RAM is read back into that cache (9.86 GB here) by one thread. That thread
+evicted once to make room, then only waited, up to 15 s. New saves meanwhile refilled the cache, so the room never came, and every other
+returning conversation queued behind it. The 10-hour run above hit that 15 s limit 1,286 times. Now the room a load needs is reserved:
+saves evict down to the limit less that room until the load is in.
+
+Same fixed schedule, weights, int4 KV and remote spill as the section above, with both copy changes on in both arms and one server build.
+Eight pairs of rounds a card. The first four pairs passed every rule we had set but one: the speed intervals' lower ends were 0.987 and 0.988,
+under our 0.99. So we fixed four more pairs and a 97.5 % interval before running them, and the table reads all eight:
+
+| room reserved, against not | first B70 | second B70 |
+|---|---:|---:|
+| speed to the 60 % mark (97.5 % interval) | 1.019x (0.999 to 1.041) | 1.015x (1.002 to 1.029) |
+| decode tok/s | 1.011x | 1.011x |
+| prompt tok/s | 1.044x | 1.031x |
+
+The speed gain is small, and on the first card the interval includes no gain. What changed is the long waits. Both cards together, 16 rounds an arm:
+
+| | before | room reserved |
+|---|---:|---:|
+| 15 s timeouts a round | 9.1 | **0** |
+| the restore thread waiting, a round | 142 s | 15.5 s |
+| one wait, mean | 4,510 ms | 659 ms |
+| requests decoding in a step, mean | 21.8 | 22.8 |
+| first token, p50 / p99 | 2.0 / 60.4 s | 5.8 / **15.9** s |
+| whole turn, request to last token: mean | 25.4 s | 24.5 s |
+| whole turn: p50 / p90 / p99 | 17.0 / 55.6 / 95.6 s | 18.5 / 47.4 / 90.5 s |
+
+- **The median got worse.** 32 clients share 24 slots. A slot that stood idle behind a stuck load used to go at once to another request; now all
+  slots work, so a typical request waits longer for one.
+- Of 145 timeouts in the 16 rounds without the reserve, 144 ended with the cache still too full for the load, which confirms the cause.
+- We had forecast a mean wait of 150 ms (30 to 500). It came to 659.
+- Two of 4,433 requests failed because the card's KV pool was full, against none of 4,472 before. That is an older fault that fuller slots meet
+  more often; it is not fixed here.
+- Greedy replies were the same token for token on four growing conversations, one at a time and at once, on both cards.
+- A whole turn covers the same 120 turns in every round, 1,920 an arm; 5 turns before and 2 after were still open at the 60 % mark and count with the
+  time they had run. The live pool has not been measured with this change.
+
+### The public release on the same card (2026-12-15)
+
+xe-serve v0.14.1's own image against our fork: same XeBit3.6m weights, no drafter, int8 KV, 32 slots of 65,536 tokens,
 mean prompt 53 tokens and 512-token replies at temperature 1.0 (top-p 0.95, top-k 20, seed by stream). Both used 1.75 CPU cores,
 34 GiB host memory limit, a 2,048 MiB prefix cache setting, 4,096-token prefill chunks and no remote spill. The fork used its own
 runtime controls, including both copy changes and a tail-token override. This is a comparison of builds, not a test of those changes.
