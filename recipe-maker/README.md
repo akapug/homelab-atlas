@@ -145,6 +145,39 @@ node report.js --task                # serving setups ranked by time per task (t
 Open `index.html` after the build. It shows our boxes, models and runs. The same page, built from this folder, is at
 https://akapug.github.io/homelab-atlas/ (nothing to install).
 
+### Decode: charge the whole checking step
+
+After building, run from Node at the project root:
+
+```js
+const FM = require('./src/model.js'), data = require('./data.json');
+FM.applyCal(data);
+const query = id => data.roofline.checks.find(c => c.id === id).query;
+const eight = query('xe-serve-mtp-b8');
+console.log(FM.decodeRoof(data, eight).speedup); // 0.951, not the free-draft multiplier
+console.log(FM.decodeRoof(data, query('hyperqwen-conc-b96')).capacity_streams);
+console.log(FM.decodeFit(data, 'vllm_cuda')); // six clients, not fitted to the 96-client result
+```
+
+`verify` replaces `draft` for a timed GPU batch. Use plain `base_ms` and **total** proposal + check `step_ms` at the
+same width, mean `draft_rows` across the batch, and `kept` as a fraction of those rows. With 8 lanes the measured
+24.56 and 46.24 ms, 7.94 draft rows and 11,556/14,505 kept give 38.7 tok/s per lane. The fraction pools all widths;
+this reconstructs the clock, not a forecast. For a target speedup `s`, the step budget in ms is `base_ms * draft_mult / s`.
+`step_s` uses the supplied clock without a second efficiency fit. Terms, binding and `roof_step_s` describe the separate
+byte/compute bound. Do not transfer a clock across widths. Decode fits use per-stream rates, not aggregate throughput.
+
+`xe_serve` (XeBit3.6m), `vllm_cuda` (HyperQwen) and `qwengine` (NVFP4 proxy) are Qwen4-35B-A3B;
+`ingine_batch` is **Inkling 2 Mini**. The last two fits use reported 3090 and 5090 results, not local runs:
+`reference_gbs` substitutes only memory bandwidth, not compute or VRAM. The Inkling fit includes adaptive drafts.
+The engine entries in `data/roofline.json` give the shape assumptions; none is a prefill calibration.
+
+HyperQwen's 3,524.9 tok/s was **96 short clients**, not 96 full 2,048-token contexts. The claim boot logged FP8 KV,
+bf16 SSM and a 1,097,728-byte page per GDN layer, exactly `(32 × 128 × 128 + 8192 × 3) × 2`. This contradicts
+the int8 description in the run summary. The server reported 107,349 cache tokens (52.42 full contexts). The test uses
+256 as an illustrative depth, not observed occupancy. `capacity_streams` is a byte bound before allocator effects,
+not the server's slot count. `state_format: 'int8'` is a hypothetical one-byte recurrence with a bf16 convolution tail,
+excluding scales. The default for other engines without a format remains the model's geometry.
+
 ### Frozen operating-point predictions (CPU-only)
 
 `tools/predict.py` reuses the former `opmodel` branch's analytic model; `tools/opmodel.py` is a compatibility

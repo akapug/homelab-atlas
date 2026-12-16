@@ -5430,6 +5430,104 @@
      "evidence": []
     }
    ]
+  },
+  {
+   "id": "ninfer-onepass-1216",
+   "state": "open",
+   "goal": "Three leads from the NInfer-all release of 12-16, which serves Qwen4-35B-A3B on our RTX 6000 since that day: sealed K/V pages, the same release on the 3090 Ti, and the BF16 n-gram table.",
+   "binds": {
+    "models": [
+     "q4-35b"
+    ]
+   },
+   "leads": [
+    {
+     "id": "sealed-kv-pages-1216",
+     "url": "https://github.com/iamwavecut/ninfer-all/pull/924",
+     "claim": "K/V pages of 64 rows lose their block means and go into a trellis code of 4 or 2 bits a value; the first page and the last 64 to 127 rows stay INT8. Bytes a token and K/V head at width 256: 278 (sk4v4), 214 (sk4v2), 150 (sk2v2). Perplexity on a Qwen3.8-27B: 6.8767 in BF16 and in sk4v4, 6.8836 and 6.9071 in the smaller two. With Qwen4-35B-A3B at IQ1_S the 2-bit forms declined in 8 of 80 sampled answers, INT8 and sk4v4 in none.",
+     "cost": "Desk first: read the maintainers' design note and the paper (arXiv 2612.02036), count bytes beside the B70 engine's format. Then one kernel and one B70 window.",
+     "read_level": "abstract",
+     "fit": "The pull request's text was read, the kernels and the paper were not. The question is whether the B70 Qwen4 engine could hold more conversations on the card. Sealing runs when a page is full, so decode reads coded pages every step: the cost of decoding them on the B70 is the open part. Upstream timed an RTX 3090 only.",
+     "status": "untested"
+    },
+    {
+     "id": "ninfer-1216-3090ti",
+     "url": "https://github.com/iamwavecut/ninfer-all/releases/tag/2026-12-16.7",
+     "claim": "One pass decodes all requests in up to 64 columns when every GGUF expert is on one GPU. The maker's RTX 3090, UD-IQ4_XS: 8 requests 550 to 612 tok/s together, 32 requests 821.",
+     "cost": "The prebuilt package holds sm_86. One 30 minute window on the 3090 Ti against the live server, with the scripts of the RTX 6000 test.",
+     "read_level": "full",
+     "fit": "On our RTX 6000 the same release gave 1.35x the agent turns at 4 slots, from faster prompts; its wide pass gave no more tokens a second there. The 3090 Ti is the maker's own class of card, so the wide pass may pay there. An older release did 0.89x of the live engine's agent turns on that card.",
+     "status": "untested"
+    },
+    {
+     "id": "gsq-rco-bf16-ngram-table-1216",
+     "url": "https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/discussions/14",
+     "claim": "The makers quantized the GSQ-RCO weights against the BF16 n-gram table. As NInfer-all's Qwen4 page reports their words, Q8_0 may degrade the output and they do not recommend 4-bit tables under any circumstances. Upstream's own test of IQ3_S found no difference: perplexity 5.044166 with BF16, 5.044284 with Q8_0, +0.002 % with an interval of 0.042 % over 1,044,551 tokens.",
+     "cost": "A 38.15 GiB table in host memory instead of 20.27, or read from its file. No GPU memory.",
+     "read_level": "abstract",
+     "fit": "Our RTX 6000 server reads the Q8_0 table with the IQ3_S weights. Perplexity on plain text says little about long agent runs, so only an agent or coding test can settle it. The makers' discussion itself was not opened, only upstream's report of it.",
+     "status": "untested"
+    }
+   ],
+   "steps": [
+    {
+     "id": "sealed-kv-bytes",
+     "state": "todo",
+     "do": "Read the design note, the paper and the decode kernel. Count the bytes a token of the B70 engine's present K/V format beside sk4v4 and sk4v2 for Qwen4-35B-A3B, and the extra operations a decode step needs.",
+     "gate": "Frozen 12-16: sk4v4 holds at least 1.25x the conversations of the present format in the same card memory, and the counted decode cost is under 5 % of a step at 8 lanes.",
+     "falsifier": "The present format is already as small, or the code must be undone by a serial loop the B70 runs badly.",
+     "needs": [],
+     "leads": [
+      "sealed-kv-pages-1216"
+     ],
+     "updated": "2026-12-16",
+     "origin": {
+      "run": "NInfer one-pass test 12-16",
+      "unit": "local-ai",
+      "proposer": "local-ai lead",
+      "refuter": "none yet"
+     },
+     "evidence": []
+    },
+    {
+     "id": "ninfer-1216-on-3090ti",
+     "state": "todo",
+     "do": "Run the release on the 3090 Ti against the live server in one window: 4, 6 and 8 slots at 128K, the same agent lanes and helper rounds, text checked alone against together.",
+     "gate": "Frozen 12-16: 1.10x or more of the live server's agent turns an hour, first token within 1.10x, no request error, the same greedy text.",
+     "falsifier": "Below 1.10x, or prompts take the time that the wide decode pass saves.",
+     "needs": [],
+     "leads": [
+      "ninfer-1216-3090ti"
+     ],
+     "updated": "2026-12-16",
+     "origin": {
+      "run": "NInfer one-pass test 12-16",
+      "unit": "local-ai",
+      "proposer": "local-ai lead",
+      "refuter": "none yet"
+     },
+     "evidence": []
+    },
+    {
+     "id": "bf16-table-agent-check",
+     "state": "todo",
+     "do": "Serve the IQ3_S weights once with each table and grade the same agent or coding tasks blind, settings equal.",
+     "gate": "Frozen 12-16: switch to BF16 if it solves more tasks by a margin outside the paired noise, or at equal quality if the first token and the turns an hour stay within 2 %.",
+     "falsifier": "At equal solve rates, if time to first token rises by more than 2 % or turns per hour fall by more than 2 %, Q8_0 stays.",
+     "needs": [],
+     "leads": [
+      "gsq-rco-bf16-ngram-table-1216"
+     ],
+     "updated": "2026-12-16",
+     "origin": {
+      "run": "NInfer one-pass test 12-16",
+      "unit": "local-ai",
+      "proposer": "local-ai lead",
+      "refuter": "none yet"
+     },
+     "evidence": []
+    }
+   ]
   }
  ]
 }

@@ -505,4 +505,72 @@ test('QFN state: the per-stream recurrent state is derived from the traced engin
   assert.strictEqual(d.kv_state_bytes_per_step, 3 * 2 * 117669888);
 });
 
+test('eight lanes: whole verification clock and actual draft rows reproduce 0.95x, not free MTP', () => {
+  const q = { box: 'odie', gpu: 0, engine: 'xe_serve', model: 'qwen4_35b', store: 'xebit36m', batch: 8, ctx: 44000,
+    verify: { base_ms: 24.56, step_ms: 46.24, draft_rows: 7.94, kept: 11556 / 14505 } };
+  const d = FM.decodeRoof(data, q);
+  assert.strictEqual(Number(d.speedup).toFixed(2), '0.95', d.why || d.speedup);
+  assert.strictEqual(d.tps_per_stream.toFixed(1), '38.7');
+  assert.strictEqual(d.tokens_per_step, 8 + 7.94);
+  assert.strictEqual(d.step_s, 0.04624);
+  assert.strictEqual(d.state_bytes_per_stream, 65863680);
+  const run = change => FM.decodeRoof(data, { ...q, verify: { ...q.verify, ...change } });
+  assert(run({ step_ms: 39 }).speedup > 1.10);
+  assert(run({ kept: 0 }).speedup < d.speedup);
+  for (const bad of [{ kept: 1.01 }, { step_ms: 0 }, { draft_rows: -1 }, { base_ms: NaN }])
+    assert.strictEqual(run(bad).status, 'UNMODELLED');
+});
+
+test('HyperQwen: 96 short clients fit the byte bound; 96 full contexts do not', () => {
+  const c = R.checks.find(x => x.id === 'hyperqwen-conc-b96');
+  const run = change => FM.decodeRoof(data, { ...c.query, ...change });
+  const d = run({});
+  assert.strictEqual(c.measured.decode_total_tps, 3524.9);
+  assert.strictEqual(d.state_format, 'bf16');
+  assert.strictEqual(d.state_bytes_per_stream, 30 * 1097728); // logged Mamba page, including convolution
+  assert.strictEqual(d.kv_state_bytes_per_step, 96 * (256 * 10240 + 2 * 30 * 1097728));
+  assert(d.capacity_streams >= 96 && !d.terms.some(t => t.id === 'read.kv_spill'), d.capacity_streams);
+  assert(run({ ctx: 2048 }).capacity_streams < 96);
+  assert(run({ state_format: 'fp32' }).terms.some(t => t.id === 'read.kv_spill'));
+  const i8 = run({ state_format: 'int8' });
+  assert.strictEqual(i8.state_bytes_per_stream, 30 * (32 * 128 * 128 + 8192 * 3 * 2));
+  assert(i8.capacity_streams > d.capacity_streams && i8.unmodelled.some(x => x.includes('scenario')));
+  assert.strictEqual(run({ state_format: 'bogus' }).status, 'UNMODELLED');
+});
+
+test('engine fits use per-stream rates and reject mismatched checkpoints', () => {
+  for (const [engine, total] of Object.entries({ qwengine: 177, ingine_batch: 4176, xe_serve: 325.6, vllm_cuda: 652.5 })) {
+    const fit = FM.decodeFit(data, engine);
+    assert.strictEqual(fit.status, 'FIT', engine + ': ' + fit.why);
+    const q = R.checks.find(c => c.id === fit.cells[0]).query;
+    assert.strictEqual(q.model, engine === 'ingine_batch' ? 'inkling2mini' : 'qwen4_35b');
+    assert(Math.abs(FM.decodeRoof(data, q).tps_total * fit.eta - total) < 1e-6);
+    assert.strictEqual(FM.decodeRoof(data, { ...q, model: 'fnx' }).status, 'UNMODELLED');
+    assert.strictEqual(FM.decodeRoof(data, { ...q, store: 'ud_iq4_xs' }).status, 'UNMODELLED');
+  }
+  const q = R.checks.find(c => c.id === 'xe-serve-mtp-b8').query;
+  const rows = FM.batchLandscape(data, q, { batches: [4, 8] }).rows;
+  assert.strictEqual(rows[0].status, 'UNMODELLED');
+  assert.strictEqual(rows[1].per_stream_tps.toFixed(1), '38.7');
+  const check = FM.rooflineChecks(data).find(c => c.id === 'xe-serve-mtp-b8');
+  assert.strictEqual(check.speedup.toFixed(2), '0.95');
+  assert.notStrictEqual(check.bound_tps, check.roof.tps_per_stream);
+});
+
+test('phase and search queries never transplant one verification clock across batch sizes', () => {
+  const q = R.checks.find(c => c.id === 'xe-serve-mtp-b8').query;
+  const phase = FM.phaseBound(data, q, { batch_n: 8 }).decode;
+  assert.strictEqual(phase.b1.status, 'UNMODELLED', JSON.stringify([phase.b1.batch, phase.b1.tps_per_stream]));
+  assert.strictEqual(phase.bN.tps_per_stream.toFixed(1), '38.7');
+  assert.strictEqual(FM.phaseBound(data, q).decode.bN.status, 'UNMODELLED');
+  const x = R.landscapes.find(l => l.id === 'r8-odie');
+  const prefill_query = { ...x.query, ...x.prefill_query };
+  const search = agents => FM.rooflineRearrange(data, q, { agents, prefill_query });
+  assert.strictEqual(search(4).status, 'UNMODELLED');
+  const matched = search(8);
+  assert.strictEqual(matched.status, 'OK', matched.why);
+  assert.strictEqual((matched.base.decode_agg / 8).toFixed(1), '38.7');
+  assert(!matched.rows.some(row => row.id === 'agents_x2'));
+});
+
 console.log(passed + ' passed');

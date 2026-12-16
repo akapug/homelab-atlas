@@ -4877,12 +4877,14 @@
   }
   // a stream's persistent recurrent state: derived from the engine's state geometry when the model states one (recurrence
   // layers x value heads x key dim x value dim + convolution layers x channels x tail, x bytes an element), else the stated value
-  function rlStateBytes(R) {
+  function rlStateBytes(R, format) {
     const G = R.state_geometry;
     if (!G) return R.state_bytes_per_stream || null;
-    const g = v(G), rec = g.gdn_layers * g.value_heads * g.key_dim * g.value_dim * g.bytes, conv = g.gdn_layers * (g.conv_channels || 0) * (g.conv_tail || 0) * g.bytes;
+    const g = v(G), width = format ? { fp32: 4, bf16: 2, fp16: 2, int8: 1 }[format] : g.bytes;
+    const tailWidth = format === 'int8' ? 2 : width;
+    const rec = g.gdn_layers * g.value_heads * g.key_dim * g.value_dim * width, conv = g.gdn_layers * (g.conv_channels || 0) * (g.conv_tail || 0) * tailWidth;
     return { v: rec + conv, tag: G.tag, evidence: G.evidence, recurrence: rec, convolution: conv,
-      src: G.tag + ': recurrence ' + g.gdn_layers + ' x ' + g.value_heads + ' x ' + g.key_dim + ' x ' + g.value_dim + ' x ' + g.bytes + ' = ' + rec + ' B + convolution ' + g.gdn_layers + ' x ' + g.conv_channels + ' x ' + g.conv_tail + ' x ' + g.bytes + ' = ' + conv + ' B (' + G.src + ')' };
+      src: G.tag + ': recurrence ' + g.gdn_layers + ' x ' + g.value_heads + ' x ' + g.key_dim + ' x ' + g.value_dim + ' x ' + width + ' = ' + rec + ' B + convolution ' + g.gdn_layers + ' x ' + g.conv_channels + ' x ' + g.conv_tail + ' x ' + tailWidth + ' = ' + conv + ' B (' + G.src + ')' };
   }
   // the stages of a query: card + layer share + resident / not-resident expert bytes. An engine with pass 'prefill_pass'
   // (strata) takes the stages of passTerms (layer split, CPU share, cache bytes); otherwise one stage on q.gpu (index, default
@@ -4934,6 +4936,9 @@
     const R = data.roofline, box = data.boxes[q.box], eng = R && R.engines[q.engine];
     const why = !R ? 'no data.roofline' : !box ? 'box ' + q.box + ' unknown' : !eng ? 'engine ' + q.engine + ' has no roofline kernel metadata (data.roofline.engines)' : null;
     if (why) return { why };
+    const D = eng.decode || {};
+    if (D.model && (D.model !== q.model || D.store !== q.store))
+      return { why: q.engine + ' requires ' + D.model + '/' + D.store };
     const shape = rlShape(data, q.model, q.store);
     if (shape.why) return { why: shape.why };
     const pl = rlPlacement(data, q);
@@ -5114,25 +5119,37 @@
   function decodeRoof(data, q) {
     const I = rlInputs(data, q);
     if (I.why) return { status: 'UNMODELLED', why: I.why };
-    if (I.pl.name !== 'gpu') return decodeRoofCpu(data, q, I);
+    if (I.pl.name !== 'gpu') return q.verify || q.state_format ? { status: 'UNMODELLED', why: 'verification and state overrides require GPU decode' } : decodeRoofCpu(data, q, I);
     const { box, eng, shape, st } = I, D = eng.decode || {}, N = Number(q.batch) || 1, ctx = Number(q.ctx) || 0;
-    const per = v(shape.expert_bytes) / (shape.L * shape.E), distinct = shape.E * (1 - Math.pow(1 - shape.k / shape.E, N));
+    const clock = q.verify, format = q.state_format || D.state_format, M = (data.roofline.models || {})[q.model];
+    if (format && (!(M && M.state_geometry) || !['fp32', 'fp16', 'bf16', 'int8'].includes(format)))
+      return { status: 'UNMODELLED', why: 'unknown state format or missing state geometry' };
+    if (D.model && q.draft && !clock) return { status: 'UNMODELLED', why: 'supply verify instead of borrowing another engine’s draft yield' };
+    if (q.reference_gbs !== undefined && (!Number.isFinite(q.reference_gbs) || q.reference_gbs <= 0))
+      return { status: 'UNMODELLED', why: 'reference_gbs must be a positive bandwidth' };
+    if (clock !== undefined && (!clock || !Number.isInteger(N) || N < 1 || (q.batch !== undefined && !Number(q.batch)) ||
+        ![clock.base_ms, clock.step_ms, clock.kept, clock.draft_rows].every(Number.isFinite) ||
+        clock.base_ms <= 0 || clock.step_ms <= 0 || clock.kept < 0 || clock.kept > 1 || clock.draft_rows < 0))
+      return { status: 'UNMODELLED', why: 'verify requires positive base_ms and step_ms, kept in [0,1], nonnegative draft_rows across the batch' };
+    // A rejected draft still costs a row. The clock includes proposal and verification, not just the increment.
+    const dm = clock ? 1 + clock.kept * clock.draft_rows / N : q.draft && shape.draft_mult ? v(shape.draft_mult) : 1;
+    const tokens = clock ? N + clock.draft_rows : N * dm, distT = batchDistinct(shape.E, shape.k, tokens);
+    const per = v(shape.expert_bytes) / (shape.L * shape.E), distinct = clock ? distT : batchDistinct(shape.E, shape.k, N);
     const terms = [], add = (id, resource, s) => terms.push({ id, resource, s });
     const unmodelled = [];
-    // q.kv_format (fp16 | int8 | q4_0 | k8v4) reads the model's kv_host bytes per cell and layer (the engine's KV layout)
     const KH = data.models[q.model].kv_host, kvFmt = q.kv_format && KH && KH.bytes_per_cell_layer[q.kv_format] ? v(KH.bytes_per_cell_layer[q.kv_format]) * v(KH.layers) : null;
-    const kvTok = kvFmt || (shape.kv_per_token ? v(shape.kv_per_token) : null), state = shape.state_bytes ? v(shape.state_bytes) : 0;
+    const layout = D.kv_bytes && D.kv_bytes[q.kv_format || D.kv_format];
+    if (D.kv_bytes && !Number.isFinite(layout)) return { status: 'UNMODELLED', why: 'unknown KV format for ' + q.engine };
+    const kvTok = layout || kvFmt || v(shape.kv_per_token), state = v(format ? rlStateBytes(M, format) : shape.state_bytes) || 0;
+    if (D.caveat) unmodelled.push(D.caveat);
+    if (format === 'int8') unmodelled.push('scenario: int8 recurrence, bf16 convolution; scales excluded');
     let compT = 0, compE = 0, vram = 0, miss = 0, kv = 0, spill = 0, cap = Infinity, weightB = 0, kvB = 0;
-    // the GEMMs of a step see tokens = B x the draft multiplier rows; the experts see tokens x k / the distinct experts they
-    // touch rows each (1-4 at B 1-128 on 512 experts top-10: far below the shortest measured shape, where the bench kernel is
-    // weight-read-bound, so the excess compose prices only what the read terms above do not)
-    const dm = q.draft && shape.draft_mult ? v(shape.draft_mult) : 1, tokens = N * dm, distT = batchDistinct(shape.E, shape.k, tokens);
     const sctx = { model: q.model, store: q.store, compose: q.shape_compose }, shapes = [];
     st.stages.forEach((s, i) => {
       const layers = s.frac * shape.L, bytes = distinct * layers * per, all = s.resident + s.host;
       const x = q.resident_frac !== undefined ? q.resident_frac : all > 0 ? s.resident / all : 1;
       const hit = x >= 1 ? 1 : x <= 0 ? 0 : Math.pow(x, RL_SHAPE_A);
-      const vbw = v(s.g.ceil.values.vram_gbs) * 1e9, dense = s.frac * (shape.dense_read ? v(shape.dense_read) : 0);
+      const vbw = (q.reference_gbs || v(s.g.ceil.values.vram_gbs)) * 1e9, dense = s.frac * (shape.dense_read ? v(shape.dense_read) : 0);
       vram += (dense + hit * bytes) / vbw; weightB += dense + bytes;
       const missB = (1 - hit) * bytes, L = rlLink(data, s.g, eng);
       if (missB > 0) {
@@ -5144,7 +5161,8 @@
       const perStream = s.frac * ((kvTok && ctx ? kvTok * readCtx : 0) + 2 * state);
       kvB += N * perStream;
       const other = q.other_gib !== undefined ? q.other_gib : (s.g.other || []).filter(o => !o.household && !o.test_card).reduce((a, o) => a + (v(o.gib) || 0), 0);
-      const free = v(s.g.vram_gib) * GiB - x * all - dense - other * GiB - (Number(q.headroom_gib) || 1) * GiB;
+      const resident = D.loaded_gib && x === 1 ? D.loaded_gib * GiB : x * all + dense;
+      const free = v(s.g.vram_gib) * GiB - resident - other * GiB - (Number(q.headroom_gib) || 1) * GiB;
       const holds = s.frac * ((kvTok && ctx ? kvTok * ctx : 0) + state);
       if (holds > 0) cap = Math.min(cap, Math.max(0, Math.floor(free / holds)));
       const over = holds > 0 ? Math.max(0, N * holds - Math.max(0, free)) : 0, inV = N * perStream * (over > 0 ? 1 - over / (N * holds) : 1);
@@ -5160,12 +5178,14 @@
     add('read.resident', 'VRAM', vram); if (miss) add('read.misses', D.miss_path === 'cpu' ? 'DRAM (CPU computes misses)' : 'PCIe', miss);
     if (kv) add('read.kv_state', 'VRAM', kv); if (spill) add('read.kv_spill', 'PCIe (KV past the VRAM capacity)', spill);
     add('compute.trunk', 'tensor ' + eng.prefill.trunk, compT); add('compute.experts', 'tensor ' + (eng.prefill.experts || eng.prefill.trunk), compE);
-    const step = terms.reduce((a, t) => a + t.s, 0);
-    terms.forEach(t => { t.share = t.s / step; });
+    const roof = terms.reduce((a, t) => a + t.s, 0), step = clock ? clock.step_ms / 1000 : roof;
+    terms.forEach(t => { t.share = t.s / roof; });
     const top = terms.slice().sort((a, b) => b.s - a.s)[0];
     return { status: 'OK', phase: 'decode', batch: N, ctx, step_s: step, tps_per_stream: dm / step, tps_total: N * dm / step, draft_mult: dm,
+      roof_step_s: roof, speedup: clock ? dm * clock.base_ms / clock.step_ms : null,
+      state_format: format || null, state_bytes_per_stream: state, kv_bytes_per_token: kvTok,
       binding: { term: top.id, resource: top.resource }, terms, unmodelled, distinct_experts_per_layer: distinct, weight_bytes_per_step: weightB, kv_state_bytes_per_step: kvB,
-      capacity_streams: cap === Infinity ? null : cap, compute_s: comp, bandwidth_s: step - comp, tokens_per_step: tokens, rows_per_expert: tokens * shape.k / distT, shapes };
+      capacity_streams: cap === Infinity ? null : cap, compute_s: comp, bandwidth_s: roof - comp, tokens_per_step: tokens, rows_per_expert: tokens * shape.k / distT, shapes };
   }
   // decode of a CPU placement: every step reads the dense weights, the distinct experts of the batch and each stream's KV and state
   // from DRAM, and runs the GEMMs at the box CPU ceilings x the core share; terms add (layer order). No VRAM capacity applies
@@ -5191,13 +5211,22 @@
       binding: { term: top.id, resource: top.resource }, terms, unmodelled, distinct_experts_per_layer: distinct, weight_bytes_per_step: dense + bytes, kv_state_bytes_per_step: kvB,
       capacity_streams: null, compute_s: comp, bandwidth_s: step - comp, tokens_per_step: tokens, rows_per_expert: tokens * shape.k / distT, shapes: [] };
   }
+  // Check width before a sweep overwrites the query's measured batch.
+  function decodeAt(data, q, batch) {
+    if (q.verify && batch !== Number(q.batch ?? 1))
+      return { status: 'UNMODELLED', why: 'verification clock belongs to another batch' };
+    return decodeRoof(data, Object.assign({}, q, { batch }));
+  }
+  // A whole-step clock already includes engine efficiency. Never apply the fitted factor again.
+  const decodeEta = (data, q) => q.verify ? { status: 'CLOCK', why: 'whole verification step supplied' } : decodeFit(data, q.engine);
+  const decodeRate = c => c.measured.decode_total_tps !== undefined ? c.measured.decode_total_tps / c.query.batch : c.measured.decode_tps;
   // decode efficiency of an engine: measured / bound on its fit cells (every decode term is a byte or FLOP time, so one factor)
   function decodeFit(data, engine) {
     const F = ((data.roofline || {}).decode_fits || {})[engine];
     if (!F) return { status: 'UNMODELLED', why: 'no decode fit cell for ' + engine + ' (data.roofline.decode_fits)' };
     const cells = F.cells.map(id => data.roofline.checks.find(c => c.id === id));
     if (cells.some(c => !c)) return { status: 'UNMODELLED', why: 'decode fit cell missing: ' + F.cells.join(', ') };
-    const r = cells.map(c => { const d = decodeRoof(data, c.query); return d.status === 'OK' ? c.measured.decode_tps / d.tps_per_stream : NaN; });
+    const r = cells.map(c => { const d = decodeRoof(data, c.query); return d.status === 'OK' ? decodeRate(c) / d.tps_per_stream : NaN; });
     if (r.some(x => !isFinite(x))) return { status: 'UNMODELLED', why: 'a decode fit cell has no bound' };
     return { status: 'FIT', eta: r.reduce((a, x) => a + x, 0) / r.length, cells: F.cells, tag: 'FIT', src: F.src };
   }
@@ -5208,20 +5237,20 @@
     const o = opts || {}, Bs = o.batches || [1, 2, 4, 8, 16, 32, 64, 128];
     const W = data.workload, prof = W && W.profiles[v(W.settings.default_profile)];
     const F = o.fresh !== undefined ? o.fresh : prof ? v(prof.fresh_per_output) : null;
-    const df = decodeFit(data, q.engine), pf = rlEta(data, q.engine);
+    const df = decodeEta(data, q), pf = rlEta(data, q.engine);
     const pq = Object.assign({}, q, o.prefill_query || {}, { tokens: (o.prefill_query || {}).tokens || q.read_tokens || 2048 });
     const pre = prefillRoof(data, pq, rlEtaFor(data, pq));
     const P = pre.status === 'OK' ? pre.tps : null;
     let crossover = null;
     const rows = Bs.map(B => {
-      const d = decodeRoof(data, Object.assign({}, q, { batch: B }));
+      const d = decodeAt(data, q, B);
       if (d.status !== 'OK') return { B, status: d.status, why: d.why };
       const step = df.status === 'FIT' ? d.step_s / df.eta : d.step_s, per = d.draft_mult / step, agg = B * per;
       if (crossover === null && d.compute_s >= d.bandwidth_s) crossover = B;
       const decS = 1 / agg, preS = F !== null && P ? F / P : null, useful = preS !== null ? 1 / (decS + preS) : null;
       return { B, status: 'OK', per_stream_tps: per, aggregate_tps: agg, binding: d.binding.term + ' (' + d.binding.resource + ')', distinct_experts_per_layer: d.distinct_experts_per_layer,
         weight_gb_per_output_token: d.weight_bytes_per_step / 1e9 / (B * d.draft_mult), kv_state_gb_per_step: d.kv_state_bytes_per_step / 1e9, fits_vram: d.capacity_streams === null || B <= d.capacity_streams,
-        compute_share: d.compute_s / d.step_s, useful_tps: useful, useful_per_agent: useful !== null ? useful / B : null,
+        compute_share: d.compute_s / (d.roof_step_s || d.step_s), useful_tps: useful, useful_per_agent: useful !== null ? useful / B : null,
         rows_per_expert: d.rows_per_expert, experts_shape: (d.shapes.find(x => x.cls === 'experts') || {}).line || null,
         mix_binding: preS === null ? null : preS > decS ? 'prefill (F / P = ' + (preS * 1e3).toFixed(1) + ' ms an output token)' : 'decode (' + d.binding.term + ')' };
     });
@@ -5230,7 +5259,7 @@
     for (let i = 1; i < ok.length; i++) if (ok[i].binding !== ok[i - 1].binding) changes.push({ B: ok[i].B, from: ok[i - 1].binding, to: ok[i].binding });
     const best = xs => xs.filter(r => r.useful_tps !== null).sort((a, b) => b.useful_tps - a.useful_tps)[0] || null;
     const bi = best(ok.filter(r => r.fits_vram)), ba = best(ok);
-    const d1 = decodeRoof(data, Object.assign({}, q, { batch: 1 }));
+    const d1 = decodeRoof(data, q.verify ? q : Object.assign({}, q, { batch: 1 }));
     return { query: q, F, F_src: o.fresh !== undefined ? 'a setting' : prof ? prof.fresh_per_output.src : null, prefill_tps: P, prefill_eta: pf.gpu, prefill_eta_cpu: (q.placement || 'gpu') !== 'gpu' ? pf.cpu : null, prefill_why: pre.why || null,
       decode_eta: df.status === 'FIT' ? df.eta : null, decode_why: df.why || null, capacity_streams: d1.status === 'OK' ? d1.capacity_streams : null, compute_overtakes_bandwidth_at: crossover,
       binding_changes: changes, best_useful: bi ? { B: bi.B, useful_tps: bi.useful_tps } : null, best_useful_any: ba ? { B: ba.B, useful_tps: ba.useful_tps, fits_vram: ba.fits_vram } : null,
@@ -6099,7 +6128,7 @@
     const L = R ? { prefill_tps: v(R.prefill_tps), rows: Bs.map(B => ({ B, status: 'OK', useful_tps: null, per_stream_tps: null })) } : batchLandscape(data, q, Object.assign({}, o, { batches: Bs }));
     if (!L.prefill_tps) return un('no prefill rate: ' + (L.prefill_why || 'unmodelled'));
     if (R) o = Object.assign({}, o, { decode_curve: R.decode_curve });
-    const df = R ? { status: 'NONE' } : decodeFit(data, q.engine), eta = df.status === 'FIT' ? df.eta : 1;
+    const df = R ? { status: 'NONE' } : decodeEta(data, q), eta = df.status === 'FIT' ? df.eta : 1;
     // opts.decode_curve {v: [[n, aggregate tok/s], ...], tag, src}: a measured synthetic decode curve of the served build replaces the
     // roofline decode (log-log between neighbouring points, held flat past the last): the roofline's one decode eta is fitted at B 1
     const curve = o.decode_curve ? v(o.decode_curve).slice().sort((a, b) => a[0] - b[0]) : null;
@@ -6112,7 +6141,7 @@
     const lam = o.decode_step_increment ? v(o.decode_step_increment) : 1;
     const inc = agg => n => { if (lam === 1 || n <= 1) return agg(n); const s1 = 1 / agg(1); return n / (s1 + lam * (n / agg(n) - s1)); };
     const curveAgg = inc(curveAt);
-    const decRaw = n => { if (R) { const agg = curveAgg(n); return { per: agg / n, agg, fits: !v(R.capacity_streams) || n <= v(R.capacity_streams) }; } const d = decodeRoof(data, Object.assign({}, q, { batch: n })); if (d.status !== 'OK') return null; const step = d.step_s / eta, fits = d.capacity_streams === null || n <= d.capacity_streams;
+    const decRaw = n => { if (R) { const agg = curveAgg(n); return { per: agg / n, agg, fits: !v(R.capacity_streams) || n <= v(R.capacity_streams) }; } const d = decodeAt(data, q, n); if (d.status !== 'OK') return null; const step = d.step_s / eta, fits = d.capacity_streams === null || n <= d.capacity_streams;
       if (curve) { const agg = curveAgg(n); return { per: agg / n, agg, fits }; } return { per: d.draft_mult / step, agg: n * d.draft_mult / step, fits }; };
     // the serving mode's step term (batchModeStep): served in a batch mode, every forward step pays the mode's fixed extra
     // (m - 1) x the one-row step, so a lone stream steps m times slower and a step of n rows takes n / agg(n) + (m - 1) / agg(1)
@@ -6236,16 +6265,17 @@
     // the prediction applies the eta of the side that runs: a CPU placement needs the CPU fit, a GPU one the GPU fit
     const onCpu = (q.placement || 'gpu') !== 'gpu', has = onCpu ? et.cpu !== null : et.gpu !== null;
     const pp = q.tokens && has ? prefillRoof(data, q, rlEtaFor(data, q)) : null;
-    const d1 = decodeRoof(data, Object.assign({}, q, { batch: 1 })), dn = decodeRoof(data, Object.assign({}, q, { batch: nb }));
+    const d1 = decodeAt(data, q, 1), dn = decodeAt(data, q, nb);
     return { query: q, fit: f, cpu_fit: et.cpu_fit, eta: { gpu: et.gpu, cpu: et.cpu }, prefill: { bound: pb, predicted: pp }, decode: { b1: d1, bN: dn, n: nb } };
   }
   // the worked checks of data.roofline.checks: predicted vs measured and the binding term at the bound and at the fitted eta
   function rooflineChecks(data) {
     return ((data.roofline || {}).checks || []).map(c => {
       if (c.phase === 'decode') {
-        const d = decodeRoof(data, c.query), m = c.measured.decode_tps;
-        return { id: c.id, role: c.role, phase: 'decode', status: d.status, why: d.why || null, measured: m, bound_tps: d.status === 'OK' ? d.tps_per_stream : null,
-          bound_over_measured: d.status === 'OK' ? d.tps_per_stream / m : null, binding: d.binding || null, roof: d, tag: c.tag, src: c.src };
+        const d = decodeRoof(data, c.query), m = decodeRate(c);
+        const bound = d.status === 'OK' ? d.draft_mult / (d.roof_step_s || d.step_s) : null;
+        return { id: c.id, role: c.role, phase: 'decode', status: d.status, why: d.why || null, measured: m, bound_tps: bound,
+          speedup: d.speedup, bound_over_measured: bound === null ? null : bound / m, binding: d.binding || null, roof: d, tag: c.tag, src: c.src };
       }
       // the fit that prices the check: the CPU fit for a CPU placement, or for GPU-dense CPU-expert cells when the GPU side has none
       // (its GPU terms then run at eta 1)
@@ -6333,9 +6363,9 @@
   // score one query for the search: prefill at the read size (fitted eta), decode at B agents (fitted decode efficiency), and the
   // agent mix useful = 1 / (1 / decode aggregate + F / P)
   function rlScore(data, q, o) {
-    const pf = rlEta(data, q.engine), df = decodeFit(data, q.engine), B = o.agents || 1;
+    const pf = rlEta(data, q.engine), df = decodeEta(data, q), B = o.agents || 1;
     const pq = Object.assign({}, q, o.prefill_query || {}, { tokens: (o.prefill_query || {}).tokens || q.read_tokens || q.tokens || 2048 });
-    const p = prefillRoof(data, pq, rlEtaFor(data, pq)), d = decodeRoof(data, Object.assign({}, q, { batch: B }));
+    const p = prefillRoof(data, pq, rlEtaFor(data, pq)), d = decodeAt(data, q, B);
     if (p.status !== 'OK' || d.status !== 'OK') return { status: 'UNMODELLED', why: p.why || d.why };
     const step = df.status === 'FIT' ? d.step_s / df.eta : d.step_s, agg = B * d.draft_mult / step, F = o.fresh;
     const useful = F !== null && F !== undefined ? 1 / (1 / agg + F / p.tps) : null;
@@ -6356,7 +6386,7 @@
         gain: key(x) / key(base) - 1, prefill_binding: x.prefill.binding.term, decode_binding: x.decode.binding.term, arithmetic: rlArith(x) });
     });
     // batch: twice the agents on the same placement (aggregate useful; each agent's share falls), held to the VRAM capacity
-    const B = o.agents || 1, d1 = decodeRoof(data, Object.assign({}, q, { batch: 1 })), cap = d1.status === 'OK' ? d1.capacity_streams : null;
+    const B = o.agents || 1, cap = base.decode.capacity_streams;
     const x2 = rlScore(data, q, Object.assign({}, o, { agents: 2 * B }));
     if (x2.status === 'OK') rows.push({ id: 'agents_x2', change: 'agents ' + B + ' -> ' + 2 * B + ' on this placement', targets: 'read.resident (weights amortised over more streams)', status: cap !== null && cap < 2 * B ? 'PAST_CAPACITY' : 'OK',
       why: cap !== null && cap < 2 * B ? 'VRAM holds ' + cap + ' streams at ctx ' + q.ctx : undefined, needs_code: null, condition: 'the server runs ' + 2 * B + ' streams at once (tqserve --np, vLLM max-num-seqs, strata agents); each agent gets 1 / ' + 2 * B + ' of the useful rate', prefill_tps: x2.prefill_tps, decode_agg: x2.decode_agg, useful_tps: x2.useful_tps,
@@ -6446,7 +6476,7 @@
     if (phase === 'decode') {
       const bq = Number(spec.query.batch) || 1;
       if (bq > 1 && !batchCurveOf(data, spec.query)) return { status: 'REFUSED', why: 'UNCALIBRATED at batch ' + bq + ': ' + spec.query.box + ' ' + spec.query.model + ' ' + spec.query.engine + ' has no measured batch curve (data.curves); a phase_bound claim at B > 1 needs one' };
-      const d = decodeRoof(data, spec.query), df = decodeFit(data, spec.query.engine);
+      const d = decodeRoof(data, spec.query), df = decodeEta(data, spec.query);
       if (d.status !== 'OK') return { status: 'REFUSED', why: 'no decode bound: ' + d.why };
       const t = df.status === 'FIT' ? d.tps_per_stream * df.eta : d.tps_per_stream;
       if (!d.terms.some(x => x.id === spec.tests_term)) return { status: 'REFUSED', why: 'tests_term ' + spec.tests_term + ' is not a decode term (' + d.terms.map(x => x.id).join(', ') + ')' };

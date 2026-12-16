@@ -759,7 +759,7 @@ class Scan(unittest.TestCase):
 
 
 class Page(unittest.TestCase):
-    """build.py writes index.html (no data inside) + page/*.js, each under the page file limit; the scripts rebuild data.json"""
+    """build.py writes index.html (no data inside) + page/*.js, each at most 1,000,000 bytes; the scripts rebuild data.json"""
     def test_oversized_containers_split_without_losing_values_or_order(self):
         # Read the pure builder functions without running build.py's input loading and build side effects.
         tree = ast.parse(Path(ROOT, 'build.py').read_text())
@@ -799,7 +799,8 @@ class Page(unittest.TestCase):
         self.assertEqual(srcs[-3:], ['src/model.js', 'src/paths.js', 'src/app.js'])
         for s in srcs:
             self.assertTrue(os.path.exists(os.path.join(ROOT, s)), s)
-            self.assertLessEqual(os.path.getsize(os.path.join(ROOT, s)), L.GIT_FILE_LIMIT, s)
+            size = os.path.getsize(os.path.join(ROOT, s))
+            self.assertLessEqual(size, 1_000_000, '%s: %d bytes, too close to the 1 MiB the Atlas export refuses; split it (build.py PAGE_FILE_LIMIT)' % (s, size))
         js = ("const vm = require('vm'), fs = require('fs'); const ctx = { window: {} };"   # node -e: argv[1:] are the files
               "process.argv.slice(1).forEach(f => vm.runInNewContext(fs.readFileSync(f, 'utf8'), ctx));"
               "process.stdout.write(JSON.stringify(ctx.window.FIT_DATA));")

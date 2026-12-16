@@ -2865,7 +2865,8 @@ def calibration_identity(data, split):
 data['meta']['calibration'] = calibration_identity(data, _po.get('calibration_split'))
 json.dump(data, open(os.path.join(HERE, 'data.json'), 'w'), separators=(',', ':'))
 PAGE_DIR = os.path.join(HERE, 'page')   # the page's data scripts (generated, never in git); index.html loads them
-PAGE_FILE_LIMIT = 1 << 20                # no page file is larger: a part over it is a build error, so split it further
+PAGE_FILE_LIMIT = 1_000_000              # page_parts starts a new file here; a part it cannot split is a build error. Under the 1 MiB
+                                         # that git and the Atlas export refuse (src/ledger.py GIT_FILE_LIMIT), so a row more never meets it
 PAGE_CODE = ('src/model.js', 'src/paths.js', 'src/app.js')
 
 
