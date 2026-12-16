@@ -46,6 +46,18 @@
    "what": "the Strata engine for DeepSeek V4.1 Flash on an NVIDIA card"
   },
   {
+   "id": "engine-xeserve",
+   "kind": "engine",
+   "label": "xe-serve (Intel, upstream)",
+   "what": "SergiioB/xe-serve on Arc Pro B70: standard EXL3 files, experts in VRAM, then RAM, then NVMe, layers split over the cards"
+  },
+  {
+   "id": "quant-exl3-225",
+   "kind": "quant",
+   "label": "EXL3 2.25 bpw",
+   "what": "EXL3 (mul1) experts at 2.0 to 2.5 bits, dense weights at 6"
+  },
+  {
    "id": "quant-ud-q3kxl",
    "kind": "quant",
    "label": "UD-Q3_K_XL",

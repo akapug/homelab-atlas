@@ -524,6 +524,100 @@
     "state": "open",
     "why": "the forecast clears the 25 tok/s bar (28.5-37.7) if MTP keeps 2.34 tokens a step"
    }
+  },
+  {
+   "id": "snoopy-maya-1214",
+   "label": "snoopy: the same layout with the 1214 release (maya-ds4 1.2.19, Maya-XS, no drafter)",
+   "parents": [
+    "snoopy-maya"
+   ],
+   "box": "snoopy",
+   "levers": [
+    "cpu-lane-hybrid"
+   ],
+   "recipe": "none: prepared kit in the results dir",
+   "results": "lab notes",
+   "points": [
+    {
+     "agents": 1,
+     "per_agent": {
+      "v": [
+       27,
+       35
+      ],
+      "tag": "PREDICTED",
+      "src": "lab notes"
+     },
+     "aggregate": {
+      "v": [
+       27,
+       35
+      ],
+      "tag": "PREDICTED",
+      "src": "lab notes"
+     },
+     "ttft_s": {
+      "v": null,
+      "tag": "UNKNOWN",
+      "src": "not measured"
+     }
+    }
+   ],
+   "verdict": {
+    "state": "open",
+    "why": "forecast 31 tok/s, frozen 12-16 before any run; the pack is on the box since 12-16 15:48Z (263 GiB, all five model and table shards and the drafter binary differ from 1017, hashes checked); waits for a window on the 3090 Ti"
+   },
+   "notes": [
+    "Reported by the Basalt v0.8.0 authors (PR 2694), not measured here: on an RTX 5090 + 5060 Ti with DeepSeek's native 511 GB pack: decode 7 tok/s in conversation, 31 on structured text, 9 on prose, prefill 215 at 16K. It does not move this forecast: there 176 GiB of 4-bit experts come from the SSD, here every expert is in RAM or on the card, at 1.61 bits, and no drafter runs."
+   ]
+  },
+  {
+   "id": "odie-xeserve-exl3-1214",
+   "label": "odie: two B70s, xe-serve v0.15.0 as released, EXL3 2.25 bpw of 1214, drafter on",
+   "parents": [],
+   "box": "odie",
+   "levers": [
+    "engine-xeserve",
+    "quant-exl3-225",
+    "experts-host-ram",
+    "layer-split-2card",
+    "dspark"
+   ],
+   "recipe": "none: not run",
+   "results": "lab notes",
+   "points": [
+    {
+     "agents": 1,
+     "per_agent": {
+      "v": [
+       20,
+       37
+      ],
+      "tag": "PREDICTED",
+      "src": "lab notes"
+     },
+     "aggregate": {
+      "v": [
+       20,
+       37
+      ],
+      "tag": "PREDICTED",
+      "src": "lab notes"
+     },
+     "ttft_s": {
+      "v": null,
+      "tag": "UNKNOWN",
+      "src": "not measured"
+     }
+    }
+   ],
+   "verdict": {
+    "state": "open",
+    "why": "forecast 26 tok/s: the maker reports 20.5 tok/s on two B70s with 60 GiB of RAM. Our forecast assumes the experts read from NVMe there fit in RAM here. No port needed, one request at a time. Needs 370 GB of NVMe, which odie has not free"
+   },
+   "notes": [
+    "Two other layouts were rejected on forecasts alone (tok/s): LookAtMyQuant half-bit base + corrections 19 [8, 27], Maya-XS with a CPU lane on two cards 15 [8, 24], against the bar of 25."
+   ]
   }
  ]
 }

@@ -1062,6 +1062,56 @@
      "note": null
     },
     {
+     "id": "ds41-1214-exl3-225",
+     "label": "1214 EXL3 2.25 bpw",
+     "kind": "requant",
+     "source": {
+      "repo": "joaosump/DeepSeek-V4.1-Flash-1214-EXL3-2.25bpw",
+      "author": "joaosump",
+      "url": "https://huggingface.co/joaosump/DeepSeek-V4.1-Flash-1214-EXL3-2.25bpw"
+     },
+     "quant": {
+      "type": "EXL3 mul1",
+      "bpw": 2.25
+     },
+     "prune": null,
+     "total_bytes": 158925553443,
+     "bytes_src": "HF tree listing, 2026-12-16; DeepSeek's two Engram shards are another 203.1 GB and its drafter shards 7.9 GB",
+     "levers": [
+      "quant-exl3-225"
+     ],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": null,
+     "speed": null,
+     "note": "not run by us; the maker reports KL 0.115 (top 256) and 88.9 % top-1 on 16 agent and code texts"
+    },
+    {
+     "id": "ds41-1214-maya-xs",
+     "label": "1214 Maya-XS",
+     "kind": "requant",
+     "source": {
+      "repo": "peasantsmith/DeepSeek-V4.1-Flash-1214-Maya-GGUF",
+      "author": "peasantsmith",
+      "url": "https://huggingface.co/peasantsmith/DeepSeek-V4.1-Flash-1214-Maya-GGUF"
+     },
+     "quant": {
+      "type": "GGUF IQ1_S / IQ2_XXS",
+      "bpw": 1.61
+     },
+     "prune": null,
+     "total_bytes": 116838698336,
+     "bytes_src": "HF tree listing, 2026-12-16, shards 1-3; its Engram tables are another 161.3 GB and the drafter 4.3 GB",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": null,
+     "speed": null,
+     "note": "not run by us yet; the maker reports KL 0.201 on 50 texts; bpw is the routed experts, from the same tensor mix as ds41-maya-xs-v2"
+    },
+    {
      "id": "ds41-gsq-iq2xxs",
      "label": "GSQ-RCO IQ2_XXS",
      "kind": "requant",
@@ -1865,6 +1915,30 @@
       "note": "MTP 2, short prompt, rep 2 (rep 1 68.88; 76.85 after 28k)"
      },
      "note": "Ternary Bonsai 2.5: a newer release of the same ternary Qwen3.8-27B line"
+    },
+    {
+     "id": "loyal-6gb-tq1_0",
+     "label": "loyal-6gb TQ1_0 ternary",
+     "kind": "finetune",
+     "source": {
+      "repo": "LoyalAI/loyal-6gb",
+      "author": "LoyalAI",
+      "url": "https://huggingface.co/LoyalAI/loyal-6gb"
+     },
+     "quant": {
+      "type": "TQ1_0",
+      "bpw": 1.6875
+     },
+     "prune": null,
+     "total_bytes": 6163839520,
+     "bytes_src": "HF tree listing, 2026-12-16",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": null,
+     "speed": null,
+     "note": "not run by us. Another ternary Qwen3.8-27B, not made from Bonsai: 400 ternary tensors (24.33 G weights, 5.13 GB), output head Q3_K, embeddings Q2_K, no draft layer in the file (read from its header)"
     }
    ]
   },

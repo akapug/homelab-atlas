@@ -50,6 +50,36 @@ class Judge(unittest.TestCase):
                 SB.read_box = saved
 
 
+class Chosen(unittest.TestCase):
+    """odie c0 served XeBit3.6m on purpose from 12-13 and read DIFFERS until 12-15: a recorded choice is not drift. Nothing else is."""
+    CHOICE = {'node': 'n-fast', 'recipe': 'the fast tier', 'running': r'newengine serve /models/Fast\b', 'why': '409 tok/s', 'gives_up': 'top-1 0.944',
+              'date': '2026-12-15', 'evidence': ['fit-viz n-fast'], 'src': 'x/README.md'}
+    FAST = 'newengine serve /models/Fast --port 1'
+
+    def test_only_the_recorded_server_is_a_choice(self):
+        e = dict(ENTRY, chosen=self.CHOICE)
+        self.assertEqual(SB.judge(ENTRY, [self.FAST])['state'], 'DIFFERS')          # no recorded reason: drift, as before
+        self.assertEqual(SB.judge(e, [self.FAST])['state'], 'CHOSEN')
+        self.assertEqual(SB.judge(e, ['oldengine x'])['state'], 'DIFFERS')           # a third server is still drift
+        self.assertEqual(SB.judge(e, ['newengine serve /models/New'])['state'], 'MATCH')
+        self.assertEqual(SB.judge(e, ['sshd'])['state'], 'IDLE')
+        self.assertEqual(SB.judge(e, None, 'x')['state'], 'UNREAD')
+        self.assertEqual(SB.judge(e, ['another thing /models/Fast', 'oldengine x'])['state'], 'DIFFERS')
+        text = SB.table(SB.standing([e], reader=lambda h: ([self.FAST], None)))
+        self.assertIn('CHOSEN box card: the fast tier, not standing best n-new (2026-12-15): 409 tok/s; gives up: top-1 0.944', text)
+        self.assertNotIn('RED', text)
+
+    def test_a_choice_short_of_a_field_is_drift_and_a_problem(self):
+        nodes = dict(NODES, **{'n-fast': ('m', {'id': 'n-fast', 'state': 'caveat'})})
+        self.assertEqual(SB.problems([dict(ENTRY, chosen=self.CHOICE)], nodes, {'r1'}, set()), [])
+        for k in SB.CHOSEN:
+            e = dict(ENTRY, chosen={x: v for x, v in self.CHOICE.items() if x != k})
+            self.assertEqual(SB.judge(e, [self.FAST])['state'], 'DIFFERS', k)
+            self.assertIn('box-card: chosen.%s missing' % k, SB.problems([e], nodes, {'r1'}, set()))
+        bad = SB.problems([dict(ENTRY, chosen=dict(self.CHOICE, node='n-dead', running='('))], nodes, {'r1'}, set())
+        self.assertTrue(any('chosen.node n-dead is dead' in p for p in bad) and any('chosen.running does not compile' in p for p in bad), bad)
+
+
 class Private(unittest.TestCase):
     """Local process lines never become public labels. An unreadable box is red to --check, never healthy."""
 

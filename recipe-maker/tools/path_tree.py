@@ -172,8 +172,10 @@ def standing_table(fam_file, live_file=None):
     rows = []
     for e in entries:
         state = live.get(e['id'], 'UNREAD')
+        if state == 'CHOSEN' and 'chosen' not in e:   # the cache is older than the record's removal
+            state = 'UNREAD'
         rows.append({'id': e['id'], 'card': e['card'], 'role': e['role'], 'metric': e['metric'], 'best': e['best'],
-                     'state': state, 'serving': SB.serving_label(e, state), 'read_at': read_at if e['id'] in live else None})
+                     **({'chosen': e['chosen']} if state == 'CHOSEN' else {}), 'state': state, 'serving': SB.serving_label(e, state), 'read_at': read_at if e['id'] in live else None})
     return rows, ['standing %s' % p for p in SB.problems(entries, nodes)]
 
 

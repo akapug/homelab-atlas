@@ -9,6 +9,8 @@ ONCE (one ssh: ps + docker ps), then says per card:
   MATCH    the standing best's server is running (live.running matches a line)
   DIFFERS  red: another server holds the card (live.card matches, live.running does not), so the card runs something
            older or other than its standing best
+  CHOSEN   the entry records a deliberate other choice (chosen) and its server runs: not red, and the line says why and what
+           it gives up. A server with no such record, or with one short of a field, stays DIFFERS
   IDLE     nothing serves the card
   UNREAD   the box did not answer (red to --check too: an unread card is no healthy card)
 
@@ -33,7 +35,9 @@ FAMILIES = os.path.join(ROOT, 'data', 'path-families.json')
 LEDGERS = ('runs/runs.jsonl', 'runs/screen.jsonl', 'runs/agent-smoke.jsonl')
 PREDICTIONS = 'data/predictions-ledger.jsonl'
 PROBE = "ps -eo args= 2>/dev/null | cut -c1-600; docker ps --format 'docker {{.Names}} {{.Image}} {{.Command}}' 2>/dev/null; true"
-STATES = ('MATCH', 'DIFFERS', 'IDLE', 'UNREAD')
+STATES = ('MATCH', 'CHOSEN', 'DIFFERS', 'IDLE', 'UNREAD')
+# a deliberate choice of another server than the standing best: what runs and how to recognize it, why, and what it gives up
+CHOSEN = ('node', 'recipe', 'running', 'why', 'gives_up', 'date', 'evidence', 'src')
 
 
 def load(path=FAMILIES):
@@ -53,35 +57,45 @@ def problems(entries, nodes, run_ids=None, forecast_ids=None):
     """the ways an entry does not hold: a missing field, a node the path tracker lacks (or a node not live), a regex that does
     not compile, a cited run row or forecast that does not exist (run_ids / forecast_ids None: not checked)"""
     out = []
-    for e in entries:
-        who = e.get('id', '?')
-        for k in ('id', 'card', 'box', 'role', 'metric', 'best', 'live'):
-            if not e.get(k):
-                out.append('%s: no %s' % (who, k))
-        b, lv = e.get('best') or {}, e.get('live') or {}
-        for k in ('node', 'recipe', 'value', 'date', 'evidence', 'src'):
-            if not b.get(k):
-                out.append('%s: best.%s missing' % (who, k))
-        n = nodes.get(b.get('node'))
-        if b.get('node') and not n:
-            out.append('%s: best.node %s is not a path tracker node' % (who, b['node']))
+
+    def record(who, key, rec, fields, role):
+        for k in fields:
+            if not rec.get(k):
+                out.append('%s: %s.%s missing' % (who, key, k))
+        n = nodes.get(rec.get('node'))
+        if rec.get('node') and not n:
+            out.append('%s: %s.node %s is not a path tracker node' % (who, key, rec['node']))
         elif n and n[1].get('state') in ('dead', 'parked', 'blocked'):
-            out.append('%s: best.node %s is %s, not a standing best' % (who, b['node'], n[1]['state']))
-        for k in ('host', 'running', 'card'):
-            if not lv.get(k):
-                out.append('%s: live.%s missing' % (who, k))
-            elif k != 'host':
-                try:
-                    re.compile(lv[k])
-                except re.error as x:
-                    out.append('%s: live.%s does not compile: %s' % (who, k, x))
-        for ev in b.get('evidence') or []:
+            out.append('%s: %s.node %s is %s, not a %s' % (who, key, rec['node'], n[1]['state'], role))
+        for ev in rec.get('evidence') or []:
             if ev.startswith('runs/') and run_ids is not None and ev.split('#', 1)[-1] not in run_ids:
                 out.append('%s: evidence %s is not a ledger row' % (who, ev))
             if ev.startswith('fit-viz ') and forecast_ids is not None:
                 ref = ev.split()[-1]
                 if ref not in forecast_ids and ref not in nodes:
                     out.append('%s: evidence %s names no forecast or path node' % (who, ev))
+
+    def regex(who, key, value):
+        try:
+            re.compile(value)
+        except re.error as x:
+            out.append('%s: %s does not compile: %s' % (who, key, x))
+    for e in entries:
+        who = e.get('id', '?')
+        for k in ('id', 'card', 'box', 'role', 'metric', 'best', 'live'):
+            if not e.get(k):
+                out.append('%s: no %s' % (who, k))
+        lv = e.get('live') or {}
+        record(who, 'best', e.get('best') or {}, ('node', 'recipe', 'value', 'date', 'evidence', 'src'), 'standing best')
+        for k in ('host', 'running', 'card'):
+            if not lv.get(k):
+                out.append('%s: live.%s missing' % (who, k))
+            elif k != 'host':
+                regex(who, 'live.' + k, lv[k])
+        if 'chosen' in e:
+            c = e['chosen'] or {}
+            record(who, 'chosen', c, CHOSEN, 'server to choose')
+            regex(who, 'chosen.running', c.get('running') or '')
     return out
 
 
@@ -121,6 +135,8 @@ def serving_label(entry, state):
     """Use only the published catalog and the reading's state. Wrapper arguments are not engine names."""
     if state == 'MATCH':
         return (entry.get('best') or {}).get('model') or 'its standing best'
+    if state == 'CHOSEN':
+        return entry['chosen']['recipe']
     return {'DIFFERS': 'another server', 'IDLE': 'nothing'}.get(state, 'not read')
 
 
@@ -139,6 +155,9 @@ def judge(entry, lines, error=None):
         return reading('MATCH', hit.strip()[:200])
     other = next((l for l in lines if re.search(lv['card'], l)), None)
     if other:
+        c = entry.get('chosen') or {}
+        if all(c.get(k) for k in CHOSEN) and re.search(c['running'], other):
+            return reading('CHOSEN', other.strip()[:200])
         return reading('DIFFERS', other.strip()[:200])
     return reading('IDLE', 'nothing serves the card')
 
@@ -153,7 +172,8 @@ def standing(entries, live=True, reader=None):
         if live and h not in seen:
             seen[h] = reader(h)
         got = judge(e, *seen[h]) if live else {'state': 'UNREAD', 'running': 'not read (--no-live)', 'serving': 'not read'}
-        rows.append({'id': e['id'], 'card': e['card'], 'role': e['role'], 'metric': e['metric'], 'best': e['best'], **got})
+        rows.append({'id': e['id'], 'card': e['card'], 'role': e['role'], 'metric': e['metric'], 'best': e['best'],
+                     **({'chosen': e['chosen']} if got['state'] == 'CHOSEN' else {}), **got})
     return rows
 
 
@@ -164,6 +184,9 @@ def table(rows):
         out.append('%s | %s (%s; %s, %s) | %s | %s' % (r['card'], b['recipe'], b['value'], b['node'], b['date'], r['running'], r['state']))
     red = [r for r in rows if r['state'] == 'DIFFERS']
     out.append('standing best: %d cards, %s' % (len(rows), ', '.join('%d %s' % (sum(r['state'] == s for r in rows), s) for s in STATES)))
+    out += ['CHOSEN %s: %s, not standing best %s (%s): %s; gives up: %s' % (
+        r['card'], r['chosen']['recipe'], r['best']['node'], r['chosen']['date'], r['chosen']['why'], r['chosen']['gives_up'])
+        for r in rows if r['state'] == 'CHOSEN']
     return '\n'.join(out + ['RED %s: runs "%s", standing best %s (%s)' % (r['card'], r['running'][:120], r['best']['node'], r['best']['date']) for r in red]
                      + ['UNREAD %s: %s' % (r['card'], r['running'][:120]) for r in rows if r['state'] == 'UNREAD'])
 

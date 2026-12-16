@@ -1284,7 +1284,10 @@ t('capture rejects observed alternatives, stale splits, replicas and missing ide
         assert(/measured.validation/.test(refused.stderr), refused.stderr);
       }
     });
-    const raw = fs.readFileSync(ledger, 'utf8').trim().split('\n').map(JSON.parse);
+    // read it as every reader does: record_run seals the older rows once the open file would pass 1 MiB, and a decision row
+    // carries the calibration's list of observed runs several times over (564 KB a row at 1,309 runs): two rows no longer fit
+    const raw = require(path.join(ROOT, 'src', 'ledger.js')).rows(ledger, true);
+    assert.deepStrictEqual(raw.map(r => r.id), c.candidates.map(x => x.run_id));
     assert.deepStrictEqual(raw[0].prediction, captures[0].check.prediction, 'record_run does not replace frozen predictions');
     const out = path.join(dir, 'accuracy.json'), p = cp.spawnSync(process.execPath, [path.join(ROOT, 'report.js'), '--accuracy', ledger, '--json', out], { encoding: 'utf8', maxBuffer: 8 << 20 });
     assert.strictEqual(p.status, 0, p.stderr);

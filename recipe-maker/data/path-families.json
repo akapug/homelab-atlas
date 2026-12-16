@@ -320,6 +320,10 @@
             "droopy-maya": {
               "variant": "ds41-maya-xs-v2"
             },
+            "snoopy-maya-1214": {
+              "short": "+ the 1214 release",
+              "variant": "ds41-1214-maya-xs"
+            },
             "b70-cpulane": {
               "variant": "ds41-maya-xs-v2"
             },
@@ -365,6 +369,18 @@
               "date": "2026-11-17",
               "box": "droopy",
               "variant": "ds41-release"
+            },
+            {
+              "id": "ds41-lead-1214-weight-swap",
+              "parents": [],
+              "short": "Proposed swap to DeepSeek V4.1 Flash 1214. DeepSeek reports less waiting with parallel tool calls at similar output length in its coding-agent evaluation. Not measured here on 1214. Our 1017 baselines: snoopy Maya-XS v2 on maya-ds4 1.1.70 (RM node snoopy-maya, 31.2 tok/s agent median, 4/4) and ISTA-DASLab GSQ-RCO IQ2_XS on Strata (snoopy-iq2xs, 27.4 tok/s, 13 of 15 agent tasks)",
+              "best": "none yet: the 1214 Maya-XS pack is out and the run is prepared (RM node snoopy-maya-1214, forecast 31 tok/s)",
+              "state": "planned",
+              "limit": "the 1214 pack has the same tensor mix as 1017; fewer turns could shorten tasks, but only an agent replay can test that. Compare turns and elapsed time per task",
+              "next": "the 4 tasks of 11-20 on snoopy-maya-1214 (homelab ds41-1214-1216 window.sh), KL against our V4.1 store, then the same pi agent tasks (the 13/15 set) on snoopy-maya and snoopy-iq2xs with turns/task and wall/task beside tok/s; calls per tool turn read with q4-parallel-tools-1215's turns.py",
+              "date": "2026-12-15",
+              "src": "lab notes",
+              "variant_open": "this lead names the variant (DS4.1F 1214 2-bit)"
             }
           ]
         },
@@ -1901,13 +1917,25 @@
               "id": "q4-35b-lead-betelgeuse-v010-1213",
               "parents": [],
               "short": "Betelgeuse v0.10.0 (Strata-lineage llama.cpp fork, RTX 3060 12 GB): Qwen4 with a VRAM expert cache over pinned host experts, BasinKV host NVFP4 KV, layer-streamed prefill, Sagittarius-A DFlash2 drafter with a per-round adaptive verify width; read at source, derive only",
-              "best": "none of ours: forecast 3090 Ti adaptive DFlash2 code 314 [245, 383] vs HyperQwen 357.6; -np 6 0.45x; B70 0 (CUDA-only); NLHR 16 GB cards UD-IQ4_XS via upstream --moe-cache-mib 0.76-0.78x of IQ2_S tg, GSQ IQ3_XXS 0.88x",
-              "state": "untested",
-              "limit": "single-slot engine (-np 1 in every validated profile); accelerations CUDA 13 SM86 only (no sm_52/60/70); its 2.4-3.0x drafting gain is miss amortisation on a card that cannot hold the model",
-              "next": "L1: qwen4-card-suite quality arms (UD-IQ4_XS / GSQ IQ3_XXS with --moe-cache-mib) on the P100's first window; snoopy window_bel_snoopy.sh after the hub move",
-              "date": "2026-12-13",
-              "src": "b70-rig/bench/results/harvest-betelgeuse-xpuserve-1213/README.md",
-              "variant": "qwen4-35b-ud-iq4xs"
+              "best": "DEAD on the 3090 Ti (MEASURED 12-14, homelab q4-3090ti-betelgeuse-1214, c1s greedy 1,024 / set12 replay): bel-server plain 127.4 code / 131.2 prose; Sagittarius-A adaptive batched 135.8 / 108.8 (greedy text changes, not reproducible run to run); sequential n_max 7 117.7 / 117.1 (lossless, 0.92x of plain); qwen4svc live c131 199.0 / 201.3 (MTP main 357.6). -np 6 x set12 (9.7-54.9K): 74.4 tok/s plain, 40.2 drafted (0.13x / 0.07x of hq-a6h 559.0). 16 GB shape (UD-IQ4_XS, 14 host layers behind a 1 GiB cache, PCIe 4): 0.743x of whole-on-card, 3.08 ms a token of misses. frozen B1-B4 and 80419cb40f N1/C1/C2 all missed low (C2 high)",
+              "state": "dead",
+              "limit": "single-slot engine: at 6 slots the adaptive policy falls back to width 0 in most rounds; its plain decode on SM86 3090 Ti is 0.70x of Strata on the same bytes (cause UNKNOWN); the harvest's 6-agent shape (n-cpu-moe 10, 2 GiB cache) does not fit beside the desktop margin: the expert cache is allocated at the first request and the layer-streamed prefill sizes itself to free VRAM",
+              "next": "L1 on the P100's first window (qwen4-card-suite): GSQ IQ3_XXS first; the measured 3.08 ms/token miss cost x2.5 for PCIe 3 re-derives UD-IQ4_XS to ~0.63x of IQ2_S (B6 forecast 0.78); nothing ports to qwen4svc",
+              "date": "2026-12-14",
+              "src": "b70-rig/bench/results/q4-3090ti-betelgeuse-1214/README.md",
+              "variant": "qwen4-35b-ud-iq4xs",
+              "mechanism": "on a card that holds every expert there are no misses for a verify to amortise: Sagittarius-A accepts 0.46-0.49 at widths 1-3 (mean length 1.84-1.91), worth 1.07x code and 0.83x prose over bel-server's own plain decode, which itself runs at 127 against HyperQwen's 199-358; batched verify is not bitwise-exact",
+              "ruled_out": [
+                "CPU threadpool vs quota: -t 8 under the 600 % quota swung plain 95-126; -t 4 gave 126-129 with cpu.stat nr_throttled 0, and the verdict holds either way",
+                "VRAM-starved 6-agent shape: with the streamed prefill off (peak 21,832 MiB) np6 served 74.4, still 0.13x"
+              ],
+              "untried": [
+                "why bel-server decodes 30 % below Strata on the same UD-IQ4_XS bytes on SM86 (no profile taken)",
+                "L1 on a real NLHR card: GSQ-RCO IQ3_XXS (<= 1.4 GiB spilled) and UD-IQ4_XS through upstream --moe-cache-mib on the P100"
+              ],
+              "box": "snoopy",
+              "recipe": "Recipe Maker rows snoopy-qwen4-35b-a3b-udiq4xs-3090ti-betelgeuse-{plain,saga-adaptive,saga-seq7}-c1s-1214, -np6-ncmoe18{,-saga-adaptive}-replay-1214, -16g-ncmoe14-cache1g-c1s-1214",
+              "cite": "runs/runs.jsonl#snoopy-qwen4-35b-a3b-udiq4xs-3090ti-betelgeuse-saga-adaptive-c1s-1214"
             },
             {
               "id": "q4-35b-lead-xpuserve-1213",
@@ -2358,6 +2386,238 @@
               "variant": "qwen4-35b-xebit49"
             },
             {
+              "id": "q4-35b-decode-kernels-b70-1214",
+              "parents": [
+                "q4-35b-roofline-b70-1212"
+              ],
+              "short": "where the B70 Qwen4 batched decode step loses its bandwidth, per kernel (odie c1, XeBit3.6m + int4 KV; image f11's ctl tsprof profiles one step in N with no restart), and the first fix: the batched LM head read once for all rows instead of once per 8 rows (image f12, ctl lmh1p=1)",
+              "best": "MEASURED 12-14 (c1, load.py closed loop, replay-set-24): profile at ~8/16/24 rows reconciled with ms_dec within 5 % (GPU-active 0.955-0.973); ~24 rows 32.3 ms GPU-active. DERIVED from modeled bytes / 531.5 GB/s: 20.3 ms floor; gaps HC +2.3, QSA sparse +2.1, dense 4-bit +1.8, LM head +1.8, bf16 +1.3, no-byte kernels 2.2 ms; 9-16 rows 3-bit gate_up two passes +3.1. MEASURED: fix bit-exact (same.py, exact.py); LM head 2.72 -> 1.02 ms; ABAB step 0.957x [0.955, 0.959] at 22-24 rows, 0.970x at 15-17, tok/s 1.033x at N=24; frozen forecast in band on every scored line; ADOPTED on c1",
+              "state": "kept",
+              "limit": "one card, closed-loop replay load (12.4K-token prompts), not live pool lanes (38-58K contexts); one row (single-slot path) not profiled; GDN recurrence reads above the copy roof (byte model over-counts, UNKNOWN which part); c0 still f10",
+              "next": "a one-pass 3-bit m16 expert gate_up kernel for 9-16 rows (forecast ~0.91x step there); then a fused HC per layer side, QSA sparse gather batching, GEMV routing for dense/bf16 at M <= 32",
+              "date": "2026-12-14",
+              "box": "odie",
+              "recipe": "xeserve-q4b:f12 (f10 + q4p.patch + q4l.patch), TIER=XeBit3.6m, --kv-quant int4 --max-concurrent 24 --max-seq 262144 --no-mtp, ctl BASE + lmh1p=1 (serve.sh), c1 unit IMG=xeserve-q4b:f12",
+              "src": "b70-rig/bench/results/b70-q4-decode-kernels-1214/README.md",
+              "variant": "qwen4-35b-xebit36m"
+            },
+            {
+              "id": "q4-35b-decode-kernels-2-b70-1214",
+              "parents": [
+                "q4-35b-decode-kernels-b70-1214"
+              ],
+              "short": "the gap levers after the one-pass LM head on odie c1 (XeBit3.6m + int4 KV): the exact 9..16-row step's XeBit3 routed gate_up grouped by unique expert, shared expert and hyper-connection down/reduce in one pass (image f17, ctl x3g=5 hc16=2), each bit-exact and ABAB'd on one boot",
+              "best": "MEASURED 12-14/15 (c1, load.py closed loop, replay-set-24, warm-up first): x3g=1 rows 15-17 step 0.928x [0.926, 0.930], then hc16=2 0.981x, x3g=5 0.986x; net on the production image vs f12's path 0.908x [0.904, 0.911] at 15-17 rows, 0.941x at 9-10 rows with 34K-token contexts, tok/s 1.071x at 16 lanes, 1.00x at 8 and 24; GPU-active at ~16 rows 26.5 -> 23.9 ms (1.67x -> 1.50x its byte floor); every probe token-identical to f12; ADOPTED on c1 (serve.sh BASE, unit IMG f17)",
+              "state": "kept",
+              "limit": "one card, closed-loop replay load; the levers act only on the exact 9..16-row step (above 16 rows the step takes non-exact kernels: N=24 unchanged); live-pool share of 9..16-row steps not measured; frozen forecasts missed on 4 of the kernel-time lines (grp16 v1/v2 gate_up, upstream m16 HC up, fused m16 router, 16-token QSA)",
+              "next": "gate_up 3-bit (+2.1 ms over floor, ALU bound on the unpack); an m16 HC up that reduces once per work-group; above 16 rows the HC/QSA/dense/bf16 kernels behind a quality gate (not bit-exact-checkable); moe_dec_fast_ is off on every image by a kernel-name mismatch (numerics-changing lever). Tried 12-15 (lab notes): the m16 HC up in one launch (ctl hc16=3, image f20) ADOPTED on c1, rows 15-17 step 0.990x [0.982, 0.998], bit-exact, tok/s 1.008x at 16 lanes; the MoE fast-kernel name fix (ctl mdf) FAILED its quality gate, mean KL 0.00679 [0.00579, 0.00782] against 0.00492, and stays off",
+              "date": "2026-12-15",
+              "box": "odie",
+              "recipe": "xeserve-q4b:f17 (f12 + x3g.patch + x3g2.patch + hc16.patch + x3g4.patch + hc16b.patch), TIER=XeBit3.6m, --kv-quant int4 --max-concurrent 24 --max-seq 262144 --no-mtp, ctl BASE + lmh1p=1 x3g=5 hc16=2 (serve.sh), c1 unit IMG=xeserve-q4b:f17",
+              "src": "b70-rig/bench/results/b70-q4-decode-kernels-2-1214/README.md",
+              "variant": "qwen4-35b-xebit36m"
+            },
+            {
+              "id": "q4-35b-hostcopy-b70-1215",
+              "parents": [
+                "q4-35b-decode-kernels-2-b70-1214"
+              ],
+              "short": "the Qwen4 pool's two host copies off the scheduler thread on both odie B70s (XeBit3.6m, int4 KV): prefix snapshots copy only new blocks on a worker thread (ctl snapinc=2), restored snapshots go up through pinned memory and the copy engine while the other rows step (ctl upbg=1); image f24",
+              "best": "MEASURED 12-15 (one fixed schedule of c0's own traffic: 408 requests, mean prompt 37,061 tokens, 32 clients on 24 slots, every round from emptied caches; four balanced blocks a card): both over neither 1.136x [1.126, 1.145] on c1 and 1.117x [1.065, 1.171] on c0, 95 % paired-t; c1 alone: snapinc=2 1.063x [1.040, 1.087], upbg=1 1.058x [1.031, 1.085]; decode 1.126x and prompt 1.163x on c1, 1.116x and 1.119x on c0; token-exact (4 growing conversations, 2,083 tokens, serial and at once) and 151 uploads at 24 rows read back with 0 pieces differing; ADOPTED on both cards 16:19Z",
+              "state": "kept",
+              "limit": "one 6-minute piece of c0's traffic with 32 clients always waiting: a pool with empty slots gains less, and the live pool was not measured; the forecast of 1.065x [1.035, 1.09] was too low because the prefill trace never counted a snapshot that finished in a decode-only step; the CPU-limited container is throttled in part of its periods in every arm",
+              "next": "taken up since: the restore's 15 s wait for host-cache room (q4-35b-cachewait-b70-1215, adopted) and the bf16-stored recurrent state (q4-35b-gdn-bf16-b70-1215, dead); still open: upstream's bit-exact prefill kernels since v0.13.0, forecast 1.017x [1.007, 1.03] (derived)",
+              "date": "2026-12-15",
+              "box": "odie",
+              "recipe": "xeserve-q4b:f24 (f20 + q4s.patch + q4s-snapinc.patch + q4u-ignore-eos.patch + q4u-upbg.patch), TIER=XeBit3.6m, --kv-quant int4 --max-concurrent 24 --no-mtp, ctl BASE (serve.sh) with snapinc=2 upbg=1, KV spill to lassie. First try of snapinc=2 alone under random load: lab notes (51.6 -> 5.5 ms a snapshot, work rate 1.039x [0.969, 1.113]: not resolved, not adopted there)",
+              "src": "b70-rig/bench/results/b70-q4-hostcopy-1215/README.md",
+              "variant": "qwen4-35b-xebit36m",
+              "cite": "runs/runs.jsonl#odie-qwen4-35b-a3b-xebit36m-b70-xeserve-f24-int4-32slots-c1-1215"
+            },
+            {
+              "id": "q4-35b-cachewait-b70-1215",
+              "parents": [
+                "q4-35b-hostcopy-b70-1215"
+              ],
+              "short": "a spilled prefix snapshot coming back reserves its room in the host cache (ctl arbp=3, image f25): at arbp=2 the one restore thread evicted once, then only waited up to 15 s while new snapshots refilled the room",
+              "best": "MEASURED 12-15 (hostcopy's fixed schedule, image f25 in both arms, eight pairs a card, 97.5 % intervals: four pairs, then four more frozen before they ran): timeouts a round 9.1 -> 0; restore thread waiting 142 -> 15.5 s a round; rows a step 21.8 -> 22.8; first token p99 60.4 -> 15.9 s but p50 2.0 -> 5.8 s; whole turn mean 25.4 -> 24.5 s, p90 55.6 -> 47.4, p99 95.6 -> 90.5, p50 17.0 -> 18.5; speed 1.015x [1.002, 1.029] on c1 and 1.019x [0.999, 1.041] on c0; token-exact; ADOPTED on both cards 21:09Z",
+              "state": "kept",
+              "limit": "the median turn is 1.5 s longer because all slots now work; c0's speed interval holds 1; ms a wait 659 against a forecast of 150 [30, 500]: missed; two of 4,433 requests at arbp=3 failed with 'KV pool full: this request was preempted' and none of 4,472 at arbp=2 (an older fault of the card's KV pool that fuller slots meet more often); images f24 and older know no arbp=3 and would run without the memory accountant",
+              "next": "the slot count: q4-35b-slottable-b70-1216; the KV pool preemption: homelab b70-q4-kvpark-1216, in work",
+              "date": "2026-12-15",
+              "box": "odie",
+              "recipe": "xeserve-q4b:f25 (f24 + q4v-arbp3.patch), else q4-35b-hostcopy-b70-1215's recipe with ctl arbp=3; rollback ctl arbp=2",
+              "src": "b70-rig/bench/results/b70-q4-cachewait-1215/README.md",
+              "variant": "qwen4-35b-xebit36m"
+            },
+            {
+              "id": "q4-35b-slottable-b70-1216",
+              "parents": [
+                "q4-35b-cachewait-b70-1215"
+              ],
+              "short": "the Qwen4 pool's batched decode kernels lost for good on a server whose KV pool was full when it first batched two rows (their slot table was allocated late, after the pool had taken all the memory): allocated with the pool's reserve now, image f28, plus a watch that pages when a card steps too slowly",
+              "best": "MEASURED 12-16 on c0 (24 slots, each image on a fresh server whose pool was filled first): f25 0 lines of batched slot kernels and 554 tok/s at 16 short streams, f28 168 lines and 723 tok/s; same pool (5,884 pages of 2 MiB), same tokens (2,083 serial, 2,084 at once); f28 INSTALLED on both cards 03:40Z. In pool work the fault read 52 ms a step at 23 rows instead of 38",
+              "state": "kept",
+              "limit": "the fault struck the 32-slot rounds of 12-15 (inferred from their step times) and c0 from 12-15 23:03Z to 12-16 00:43Z, no other recorded run; ctl kvtrim=1 (a slot gives back the pages above a restored context) tested beside it reads 0.98x and fails its gate",
+              "next": "answered 12-16 on c1, four pairs: 32 slots a card run the same work 1.047x [1.036, 1.058] as fast as 24 on f28, but whole-turn p99 is 1.19x against a 1.1x limit: not adopted. The KV pool that failed running requests: q4-35b-kvpark-b70-1216",
+              "recipe": "xeserve-q4b:f28 (f25 + q4w-kvtrim.patch + q4x-slot-registry.patch), else q4-35b-cachewait-b70-1215's recipe; rollback IMG=xeserve-q4b:f25",
+              "src": "b70-rig/bench/results/b70-q4-slots32-1215/README.md",
+              "date": "2026-12-16",
+              "box": "odie",
+              "variant": "qwen4-35b-xebit36m"
+            },
+            {
+              "id": "q4-35b-kvpark-b70-1216",
+              "parents": [
+                "q4-35b-slottable-b70-1216"
+              ],
+              "short": "the Qwen4 pool's KV memory running short no longer fails running requests: rows give back the pages they do not need, and if that is not enough one row is parked and goes on later (ctl kvpark)",
+              "best": "MEASURED 12-16 on c0: a step that finds the pool full for all its rows, forced: 13 and 15 of 16 requests failed with the old rule, 0 and 0 with the cure; 24 conversations that need 6,000 of 5,884 pages: 1 failed against 0. Speed on the recorded schedule 0.996x [0.993, 1.000], four pairs. Tokens the same where no row is parked. INSTALLED on both cards 12-16 08:53Z",
+              "state": "kept",
+              "limit": "a parked row's later tokens are not bit for bit the same (13 and 14 of 16 replies were); the natural failure (21 requests at once on 12-16 02:05Z) came in 2 of 12 rounds and did not come back, so the proof is the forced cases",
+              "next": "done: image f32 (b70-q4-workers-1216: the copy workers end cleanly when a thread or a copy fails; same tokens) on both cards since 12-16 12:48Z",
+              "recipe": "xeserve-q4b:f31 (f28 + q4y-kvpark.patch); rollback ctl kvpark=0 or IMG=xeserve-q4b:f28",
+              "src": "b70-rig/bench/results/b70-q4-kvpark-1216/README.md",
+              "date": "2026-12-16",
+              "box": "odie",
+              "variant": "qwen4-35b-xebit36m"
+            },
+            {
+              "id": "q4-35b-upstream-v15-b70-1215",
+              "parents": [
+                "q4-35b-hostcopy-b70-1215"
+              ],
+              "short": "our two host-copy changes (prefix snapshots and the upload of restored prefixes off the scheduler thread) ported to stock xe-serve v0.15.0, as two small patches for upstream",
+              "best": "MEASURED 12-16 on c1: fixed agent replay 1.177x [1.137, 1.218] as fast as stock (first version, four pairs, T=0, 24 slots, 4 CPUs, no spill, ignore_eos in both arms). Token identity checked separately on four growing conversations starting from fresh servers. The version with an agent's error handling: same tokens, 135 of 135 of upstream's suites, sampled random-word conversations (T=1, median of three), decode tok/s stock / patched: 268 / 324 at 8K-15K and 191 / 229 at 32K-38K (24 agents on 16 slots), 103 / 218 at 128K-145K (9 agents on 6 slots)",
+              "state": "open",
+              "limit": "one GPU, text prompts, no MTP layer loaded; not installed, our cards run our own fork",
+              "next": "open upstream since 12-16 as SergiioB/xe-serve PR 179 (snapshots) and PR 180 (upload); no answer from the maintainer yet (read 12-16 17:41Z)",
+              "recipe": "xe-serve v0.15.0 (97d89f0) + xe/1-snapshot.patch + xe/2-upload.patch, XeBit3.6m, int4 KV",
+              "src": "b70-rig/bench/results/xeserve-v15-ports-1215/README.md",
+              "date": "2026-12-16",
+              "box": "odie",
+              "variant": "qwen4-35b-xebit36m"
+            },
+            {
+              "id": "q4-35b-cpu4-b70-1215",
+              "parents": [
+                "q4-35b-cachewait-b70-1215"
+              ],
+              "short": "4 CPUs instead of 1.75 for a Qwen4 pool card's server process (docker --cpus), the tokens and the kernels untouched",
+              "best": "MEASURED 12-15 on c1 (four pairs of the fixed schedule): speed 1.016x [1.006, 1.025], throttled CPU periods 15.3 -> 0.3 %, first-token p99 1.10x against a limit of 1.05: not adopted on this look. Second look 12-16: eight pairs on c1 1.014x [1.0075, 1.0207], first-token p99 pooled 0.998x; c0 got two of its eight pairs (1.036, 1.000) before its rounds were stopped for live helpers, so the frozen rule is not decided and 1.75 CPUs stay",
+              "state": "open",
+              "limit": "the p99 clause was widened to pooled rounds after the first look: 33 % of the ways to split its eight rounds read 1.104x or worse, so four rounds could not tell a loss from noise",
+              "next": "c0's other six pairs only if it still matters: the gain is 1 to 2 %",
+              "recipe": "q4-35b-cachewait-b70-1215's recipe with docker update --cpus 4",
+              "src": "b70-rig/bench/results/b70-q4-cpu-1215/README.md",
+              "date": "2026-12-16",
+              "box": "odie",
+              "variant": "qwen4-35b-xebit36m"
+            },
+            {
+              "id": "q4-35b-team-b70-1216",
+              "parents": [
+                "q4-35b-kvpark-b70-1216"
+              ],
+              "short": "one B70 as one agent team: a lead at 80K to 102K tokens of context and its helpers on the same card, as many as keep every lane near 40 tok/s",
+              "best": "Load test, MEASURED 12-16 on c1 (recorded turns, image f31, two rounds of 240 s each, tok/s of the lead and of the slowest helper over whole turns): lead + 6 helpers 49.8 and 51.5, + 7 47.1 and 48.7, + 8 40.8 and 41.2; no request failed, first-token p90 at most 5.5 s. Set to 7 beside a lead on c0. MEASURED in real work on c1, 12-16 14:06Z to 14:35Z (one coding seat, its lead up to 190K tokens, one batch of 7 helpers, tok/s a helper over whole turns): 53.5 with 4 open, 41.6 with 5, 23.2 with 6, 31.1 with 7; first-token p90 11 to 22 s",
+              "state": "kept",
+              "limit": "live on c0 with 96 GiB of droopy's Optane as the tier (12-16 12:49Z to 16:41Z, 871 requests, 119 minutes with work): 17 requests (2.0 %) lost their cached prompt, against 118 of 3,296 (3.6 %) that morning with at most 20 GiB of fast memory, under another load. The write queue holds 8 snapshots and drops the rest; since 16:00Z a write to Optane took 0.4 to 1.1 s and a returning prompt waited up to 15 s for room",
+              "next": "do not write a snapshot that a newer one of the same conversation covers (573 of 951 evicted ones were such), then read c0 again; a 300 MB cap on the write queue was tried live and taken back (waits about 1 s, but 14 of 66 requests lost their prompt)",
+              "recipe": "harness/pi-local/recipes/qwen4svc-seat.json helper_engines odie-c0: helpers 8, beside_main 7, lanes 9",
+              "src": "b70-rig/bench/results/qwen4-helper-width-1215/README.md; b70-rig/bench/results/qwen-team-a-card-1216/README.md",
+              "date": "2026-12-16",
+              "box": "odie",
+              "variant": "qwen4-35b-xebit36m"
+            },
+            {
+              "id": "q4-35b-team-step-b70-1216",
+              "parents": [
+                "q4-35b-team-b70-1216"
+              ],
+              "short": "where a step's time goes for a lead and its helpers on one B70 (image f31), and which lever is next",
+              "best": "MEASURED from the server's own trace lines (always-busy c1 load, lead + 6 to 8 helpers, 72 lines of 20 s, 7.6 rows): decode-only steps 84.9 % of the time, steps that also read a prompt 13.8 %, admission 1.3 %; the live c0 seat spent 54.8 % on decode-only steps (10:20-11:20Z). FIT on c1, 2-8 rows: 6.7 ms + 1.45 ms a row (R² 0.90). DERIVED: 10.5 ms byte floor vs 15.2 ms GPU-active at 8 rows in a 10K-context profile, not the 38K-102K team load; the prefill attention kernel could give at most 1.02x",
+              "state": "kept",
+              "limit": "no card time: the candidates are forecasts; 2.1 ms of the team's step (long contexts) are not split by kernel",
+              "next": "15 minutes of one B70, no new code: upstream xe-serve v0.15.0 (image on odie), XeBit3.6m, int4 KV, 8 slots, --mtp-k 1 against 0, the same sampled load of 8 streams at 32K (xeserve-v15-ports-1215/agent_load.py): kills drafts from the MTP layer under 1.08x decode speed, and looked-up drafts if a draft row costs over 1.2 ms",
+              "recipe": "split.py and lookup.py in the record",
+              "date": "2026-12-16",
+              "box": "odie",
+              "src": "b70-rig/bench/results/b70-q4-team-step-1216/README.md",
+              "variant": "qwen4-35b-xebit36m"
+            },
+            {
+              "id": "q4-35b-team-mtp-b70-1216",
+              "parents": [
+                "q4-35b-team-step-b70-1216"
+              ],
+              "short": "drafts from Qwen4's own MTP layer, all lanes of a team in one draft pass, at most 16 rows a step",
+              "best": "none yet: FORECAST frozen 12-16: the same work 1.18x [1.00, 1.32], decode steps 1.22x [1.00, 1.40]",
+              "state": "planned",
+              "limit": "0.7 GiB and 10 % more KV a token; acceptance on sampled seat text not measured (0.90 on recorded greedy turns); shelved 12-10 for a 24-lane pool, where decode-only steps were about 30 % of the time",
+              "next": "15 minutes of one B70, no new code: upstream xe-serve v0.15.0 (image on odie), XeBit3.6m, int4 KV, 8 slots, --mtp-k 1 against 0, the same sampled load of 8 streams at 32K (xeserve-v15-ports-1215/agent_load.py)",
+              "untried": [
+                "a DFlash2 drafter in the same batched step (upstream: 1.17x at 16 slots)",
+                "drafts from the MTP layer only where the conversation has no match"
+              ],
+              "date": "2026-12-16",
+              "box": "odie",
+              "src": "b70-rig/bench/results/b70-q4-team-step-1216/README.md",
+              "variant": "qwen4-35b-xebit36m"
+            },
+            {
+              "id": "q4-35b-team-lookup-b70-1216",
+              "parents": [
+                "q4-35b-team-step-b70-1216"
+              ],
+              "short": "drafts looked up in the conversation itself (the longest earlier occurrence of the last 3 to 8 tokens), no drafter model",
+              "best": "none yet: FORECAST frozen 12-16: the same work 1.16x [1.05, 1.26], decode steps 1.20x [1.06, 1.32]; MEASURED on 794K tokens the seat really wrote: the next token right for 67 % of tokens in tool calls, 46 % in text, 30 % in reasoning",
+              "state": "planned",
+              "limit": "our own code: upstream refuses it with more than one slot; the gain hangs on the cost of a draft row (0.58 to 1.44 ms)",
+              "next": "the MTP experiment reads that cost; build if it is 1.2 ms or less",
+              "date": "2026-12-16",
+              "box": "odie",
+              "src": "b70-rig/bench/results/b70-q4-team-step-1216/README.md",
+              "variant": "qwen4-35b-xebit36m"
+            },
+            {
+              "id": "q4-35b-team-smallkernels-b70-1216",
+              "parents": [
+                "q4-35b-team-step-b70-1216"
+              ],
+              "short": "the small decode kernels at 8 rows or fewer in one pass each (hyper-connections, dense 4-bit, sparse attention)",
+              "best": "none yet: FORECAST frozen 12-16: the same work 1.06x [1.02, 1.10]",
+              "state": "planned",
+              "limit": "4.7 ms above the byte floor, spread over kernels of about 1 ms each",
+              "next": "only after the drafts are decided: they change the rows a step has",
+              "date": "2026-12-16",
+              "box": "odie",
+              "src": "b70-rig/bench/results/b70-q4-team-step-1216/README.md",
+              "variant": "qwen4-35b-xebit36m"
+            },
+            {
+              "id": "q4-35b-gdn-bf16-b70-1215",
+              "parents": [
+                "q4-35b-hostcopy-b70-1215"
+              ],
+              "short": "the Qwen4 pool's recurrent state stored as bf16 and accumulated in fp32 (upstream XE_GDN_SSTATE ported as image f26): 30 MiB a slot instead of 60, read and written at every decode step",
+              "best": "DEAD at the quality gate, no speed run: over 200 recorded pool turns (50,615 scored tokens, int4 KV, same image with the fp32 state as reference) mean KL 0.00946 [0.00826, 0.01074] against a bar of 0.00492, tool-call top-1 0.99221 [0.99081, 0.99357] against 0.99492",
+              "state": "dead",
+              "limit": "both intervals lie wholly on the failing side, on both cards alike; agreement with the recorded text is level (0.81855 against 0.81693), so the gate shows the logits move more than we allow, not that answers get worse",
+              "mechanism": "upstream's kernels round the state to bf16 after every token; the shift is 1.9 times what int8 KV does to the logits (mean KL 0.00946 over 50,615 tokens)",
+              "ruled_out": [
+                "the port: our copies of the fp32 twins are byte for byte upstream's, and f26's fp32 reference rows are byte for byte f19's",
+                "one card's fault: c0 and c1 wrote the same row files byte for byte, for fp32 and for bf16",
+                "the 8-tokens-a-pass gate rounding less often than the pool: a one-token-a-step walk gave the same rows byte for byte"
+              ],
+              "next": "closes this storage format at this bar, not every smaller state. Upstream's own image gains 1.08x from it on c1 (q4-35b-hostcopy-b70-1215's table)",
+              "date": "2026-12-15",
+              "box": "odie",
+              "recipe": "xeserve-q4b:f26 (f25 + gdn-bf16s.patch), XE_GDN_SSTATE=bf16, XeBit3.6m, int4 KV; lab notes",
+              "src": "b70-rig/bench/results/b70-q4-gdn-bf16-1215/README.md",
+              "variant": "qwen4-35b-xebit36m"
+            },
+            {
               "id": "q4-35b-xebit36m-b70-1212",
               "parents": [
                 "q4-35b-roofline-b70-1212"
@@ -2467,7 +2727,7 @@
               "best": "MEASURED 12-13 (before 17:02-18:02Z on XeBit4.9 + MTP layer, after 19:32-20:32Z): decode tok/s 377.7 -> 412.5 (1.092x), rows 19.5 -> 23.15, KV gate 0.952 -> 0.171, upload 6.8 -> 5.3 %, matched-rows step 1.022x, spill and parse failures 0. Forecast (frozen): tok/s 1.15 [1.0, 1.32] in band, rows in band, step 0.90 [0.85, 0.96] falsified, gate 0.02 missed",
               "state": "caveat",
               "limit": "the frozen quality rule fired: strict 1 of 21 drafts made after vs 47 of 139 before; the after drafts were all pool25's hard routes (same routes before: 2 of 13), so the read is route mix as much as tier and too small to call; the after window ran 23-24 rows at 1.18x the context, so the step compares more rows and longer contexts",
-              "next": "c0 back to XeBit4.9 (NOMTP=1 kept) at pool-x0's boundary via ab_arm tier:XeBit4.9; a route-matched quality read of 3.6m (c1 runs it); the port screens (~40 min per 6 drafts) are the next pool lever",
+              "next": "the card stays on XeBit3.6m by choice, for the pool's speed (recorded 12-15 in standing odie-b70-c0's chosen); still open: a route-matched quality read against XeBit4.9",
               "date": "2026-12-13",
               "box": "odie",
               "recipe": "xeserve-q4b:f10, XeBit3.6m + int8 PLE, --kv-quant int4 --no-mtp --max-seq 262144 --max-concurrent 24 --mtp-k 0, lassie RDMA tier; drop-ins zz-xebit-tier.conf + zz-roofline-nomtp.conf on xeserve-q4-c0 (lab notes)",
@@ -2885,22 +3145,226 @@
                 "q4-35b-assistant-ninfer-rtx6000-1209"
               ],
               "short": "droopy's RTX 6000, Qwen4 on NInfer-all b38f0019 + our router-steer patch: deny the top-N planning-associated (layer, expert) pairs (Routes of Reasoning, risk difference from a 300-turn pool route dump) to cut agent-turn thinking, against a same-shaped random mask and the template's reasoning_effort low",
-              "best": "CONFIG-SUSPECT (three unaudited suspects: regex behaviour labels where the paper used a judge model, greedy turns that barely think, a weak signal). MEASURED 12-10 (replay, greedy, width 2): planning masks RAISE reasoning: P-240 1.31x / 1.57x, P-480 5.40x (one 6,144-token runaway) / 2.49x of base on 30 random / 23 hi-think held-out turns; RAND-480 0.63x / 0.66x; reasoning_effort low 0.28x / 0.52x reasoning, 0.81x / 0.73x completion tokens, 0 invalid calls in every arm; F0 passed (empty mask = release text 6 of 6)",
+              "best": "SETTLED 12-14 by its control (child q4-35b-router-steer-judge-rtx6000-1214, dead end). MEASURED 12-10 (replay, one seed of QWEN4_SAMPLING, width 2): planning masks RAISE reasoning: P-240 1.31x / 1.57x, P-480 5.40x (one 6,144-token runaway) / 2.49x of base on 30 random / 23 hi-think held-out turns; RAND-480 0.63x / 0.66x; reasoning_effort low 0.28x / 0.52x reasoning, 0.81x / 0.73x completion tokens, 0 invalid calls in every arm; F0 passed (empty mask = release text 6 of 6); \"greedy\" was a mislabel: NInfer's default sampling is the pool's (QWEN4_SAMPLING), so this run was one seed of it",
               "limit": "single turns, not closed-loop lanes (stage 2 gated off by F1 + F2); lexical behaviour labels (the paper used an LLM judge); risk differences small (max 0.049, split-half overlap 0.45 at 480); IQ3_S quant",
-              "state": "config-suspect",
-              "suspect": "three unaudited config suspects: regex behaviour labels where the paper used a judge model, greedy turns that barely think, and a weak signal (max risk difference 0.049)",
-              "control": "label the planning experts with a judge model and measure at the pool's real sampling temperature instead of greedy",
+              "state": "caveat",
               "untried": [
-                "the settling control: experts labelled by a judge model, measured at the pool's real sampling temperature instead of greedy",
-                "activating (not denying) experts negatively associated with planning"
+                "activating (not denying) experts negatively associated with planning: to matter it must beat reasoning_effort low (0.441x on hi-think turns, free)"
               ],
-              "next": "the settling control (judge-model labels, pool sampling temperature); no card time until it is built. reasoning_effort low's closed-loop A/B rides the qwen4svc thinking-budget test",
+              "next": "none: settled 12-14 by q4-35b-router-steer-judge-rtx6000-1214 (judge labels, pool sampling x3 seeds): dead end; reasoning_effort low's closed-loop pool A/B is the follow-on",
               "date": "2026-12-10",
               "box": "droopy",
               "src": "b70-rig/bench/results/q4-router-steer-1210/README.md",
               "variant": "qwen4-35b-gsqrco-iq3s",
               "recipe": "Recipe Maker rows droopy-qwen4-35b-a3b-gsqrco-iq3s-rtx6000-ninfer-steer-{w2,w3}-{base,p-240,p-480,rand-480,low}-1210; frozen PREDICTION.json (5 of 8 stage-1 metrics in band; F1, F2 fired) + amendment_1 (3 of 4)",
               "cite": "runs/runs.jsonl#droopy-qwen4-35b-a3b-gsqrco-iq3s-rtx6000-ninfer-steer-w3-p-240-1210"
+            },
+            {
+              "id": "q4-35b-router-steer-judge-rtx6000-1214",
+              "parents": [
+                "q4-35b-router-steer-rtx6000-1210"
+              ],
+              "short": "the 12-10 router-steer run's settling control: planning experts re-fit from LLM-judge labels (the paper's codebook, Qwen4 judge, kappa4 0.613 vs a blind frontier labeller) on the regenerated route dump, replayed on droopy's RTX 6000 at the pool's sampling with 3 seeds a turn",
+              "best": "DEAD END by the frozen rule, direction reversed. MEASURED 12-14 (replay, QWEN4_SAMPLING, 3 seeds, width 2): judge P-240 0.427x reasoning on 23 hi-think turns (95 % CI 0.028-1.316; seeds 0.719 / 0.09 / 0.349), below RAND-480 1.101x; P-480 1.984x (2 length stops); reasoning_effort low 0.441x (CI 0.243-0.782, the only interval below 1.0); w2 turns think 31.8 tokens and every ratio there is noise; 0 invalid calls in every arm; F0 6 of 6, F0b 9 of 9",
+              "limit": "single turns, not closed-loop lanes; 23 x 3 hi-think pairs cannot tell P-240's cut from 1.0; a 3.6-bit Qwen4 judge at low effort (paper: GPT-5.5, medium), kappa just over the 0.6 gate; IQ3_S quant; agent turns, not maths",
+              "state": "dead",
+              "mechanism": "denying the 240 judge-labelled planning pairs cuts w3 reasoning to 0.427x of base (69 turn-seed pairs) but the turn-resampled interval reaches 1.316, and the cut equals what the template's reasoning_effort low gives for free (0.441x, interval 0.243-0.782); denying 480 pairs lengthens traces (1.984x); the labels, not the sampling, flipped the 12-10 direction (both runs used the pool's sampling)",
+              "ruled_out": [
+                "regex behaviour labels: judge labels, kappa4 0.613 vs a blind frontier labeller (regex 0.399)",
+                "greedy decoding: NInfer's default sampling equals QWEN4_SAMPLING (r1 base = 12-10 base byte for byte; the household assistant probe), and QWEN4_SAMPLING was sent with 3 seeds a turn",
+                "engine switch: F0 empty mask = release text 6 of 6, random mask changes 6; F0b the regenerated dump rebuilds w2's 9 masks byte for byte",
+                "weak or unstable sets: judge P-480 split-half 0.633 (regex 0.454)"
+              ],
+              "untried": [],
+              "next": "none: reasoning_effort low's closed-loop pool A/B is the follow-on (not a steering step)",
+              "date": "2026-12-14",
+              "box": "droopy",
+              "src": "b70-rig/bench/results/q4-router-steer-judge-1214/README.md",
+              "variant": "qwen4-35b-gsqrco-iq3s",
+              "recipe": "Recipe Maker rows droopy-qwen4-35b-a3b-gsqrco-iq3s-rtx6000-ninfer-steer-judge-{w2,w3}-{base,p-240,p-480,rand-480,low}-1214; frozen PREDICTION.json (13 of 14 in band)",
+              "cite": "runs/runs.jsonl#droopy-qwen4-35b-a3b-gsqrco-iq3s-rtx6000-ninfer-steer-judge-w3-p-240-1214"
+            },
+            {
+              "id": "q4-35b-lead-tandem-vram-expert-cache",
+              "parents": [
+                "q4-35b-lead-betelgeuse-v010-1213"
+              ],
+              "short": "tandem.cpp (llama.cpp patch: hot experts cached in VRAM, the CPU computes some misses while others upload) for Qwen4-35B-A3B on a 16 GB card: 13-14 tok/s against 7.4 without the cache (harvested 12-15, UNVERIFIED); an entrant for the open lab notes engine bake-off and the NLHR 16 GB cards (P100 arriving)",
+              "best": "none yet: the claim is read, not measured",
+              "state": "untested",
+              "limit": "a VRAM expert cache pays only where experts spill: Betelgeuse's was dead on the 3090 Ti (every expert fits) while its 16 GB shape measured 0.743x of whole-on-card at 3.08 ms a token of misses; lab notes's plan lists tandem.cpp's cache dispatch and quant support as UNKNOWN",
+              "next": "derive first: read tandem.cpp's cache policy and the 7.4 baseline's config (quant, offload split, PCIe gen) against lab notes's frozen forecasts; then the P100's first window beside Betelgeuse L1 and upstream --moe-cache-mib, one GSQ-RCO IQ3_XXS file for all three",
+              "date": "2026-12-15",
+              "src": "lab notes (lab notes) + docs/lead-triage-2026-11-10-scry-inference-engines.md:20 (tandem.cpp) + lab notes",
+              "variant_open": "this lead names the variant: a 16 GB card's Qwen4 GGUF (GSQ-RCO IQ3_XXS first, as Betelgeuse's L1)"
+            },
+            {
+              "id": "q4-35b-parallel-tools-rtx6000-1215",
+              "parents": [
+                "q4-35b-fast-v2-replay-1211"
+              ],
+              "short": "DeepSeek V4.1 Flash 1214's lever on our Qwen4 pi lanes: ask for several tool calls a reply (run_q4 parallel_hint, pi --append-system-prompt) so a task takes fewer model round trips; FAST ABAB on droopy's RTX 6000 (NInfer, width 2), graded by tests passed and turns/wall a task",
+              "best": "MEASURED 12-15 (d0 ABAB, 24 lanes an arm): calls a tool turn 1.150 off, 1.153 on (+0.003 against a bar of +0.092); turns a lane 68.3 -> 63.0 (-7.7 % against -10 %); the same two tasks of 12 resolved in every run. NOT ADOPTED, the setting stays default off. Before it (491 Qwen4 lanes): 1.10-1.19 calls a tool turn, against the hosted control's 1.49 in the same harness",
+              "state": "dead",
+              "limit": "d0 lanes are decode-bound, so the wall there undercounts a round-trip-bound B70 lane; the lower pooled turns and wall are run-to-run spread, since the calls a turn did not move; the snoopy arm did not run",
+              "next": "one call that carries several targets (q4-35b-multipath-read-rtx6000-1215, dead too); then the model side: post-train on multi-call traces",
+              "date": "2026-12-15",
+              "box": "droopy",
+              "recipe": "d0-fast-r6.json via mkcfg.py, parallel_hint off/on, odie lab notes driver",
+              "src": "lab notes",
+              "variant": "qwen4-35b-ud-iq4xs",
+              "mechanism": "the model read the note and kept its habit: one call a reply, two at most (one 3-call reply in 48 lanes)",
+              "ruled_out": [
+                "the lever not reaching the model: every B lane's pi process carried the note and it stands in the session files' system prompt",
+                "the harness or an engine holding calls back: pi runs a reply's calls in parallel, and NInfer returned up to 7 in one reply"
+              ]
+            },
+            {
+              "id": "q4-35b-multipath-read-rtx6000-1215",
+              "parents": [
+                "q4-35b-parallel-tools-rtx6000-1215"
+              ],
+              "short": "one read or grep call over several targets on our Qwen4 pi lanes: pi's read takes files: [...] and grep takes searches: [...] (pool setting many_read), so a lane can save turns without asking for several calls a reply; FAST ABAB on droopy's RTX 6000 (NInfer, width 2)",
+              "best": "MEASURED 12-15 (d0 ABAB, 2 runs of 12 tasks an arm): 0 of 576 read and grep calls carried a second target, against 6.6 extra targets a lane asked for by the frozen rule; wall a lane 365 -> 594 s (clause 4 failed; mostly draft-check and other bash, not the tool); the same two tasks solved in every run. NOT ADOPTED; the code is kept as a patch, not in the pool driver",
+              "state": "dead",
+              "limit": "2 runs an arm, where a 10 % turn cut is one standard error: the verdict rests on the zero, not on the paired turns ratio (0.864, noise). The share of turns a list could save was 12.2 % (derived, 7-18 %), about half of what the parallel-tools lane had counted",
+              "mechanism": "the model names one thing at a time in a lane whatever the tool offers; asked plainly for three named files it wrote three read calls in one reply, 6 of 6",
+              "ruled_out": [
+                "the schema not reaching the model or the engine not parsing it: told to use the list, the same server wrote a correct one 6 of 6 times",
+                "a list written under another argument shape: both raw shapes were counted in 290 calls of b1, none present"
+              ],
+              "next": "model side: post-train the batched coder on multi-call traces; the wall: draft-check was 12-42 % of a lane's wall over the eight runs of 12-15",
+              "date": "2026-12-15",
+              "box": "droopy",
+              "recipe": "FAST through NInfer :8082, pool many_read \"read,grep\" against off, many_read_cap 30,720; code in lab notes",
+              "src": "lab notes",
+              "variant": "qwen4-35b-ud-iq4xs"
+            },
+            {
+              "id": "q4-35b-lane-caps-rtx6000-1215",
+              "parents": [
+                "q4-35b-fast-v2-replay-1211"
+              ],
+              "short": "tool results as long as the file ranges the brief asks for, on our Qwen4 pi lanes: caps 12288:12288 and 200-line ranges against 2000:10240 and 80-line ranges, which cut 81 % of shell file reads; FAST ABAB on droopy's RTX 6000 (NInfer, width 2)",
+              "best": "MEASURED 12-15 (four runs an arm, 48 lanes each, rule frozen before any run): tool results cut 31.6 -> 6.6 %, turns that go back for cut text 11.5 -> 2.1 %; turns paired by task 0.889x of its own A runs and 0.878x with the 12 controls (one-sided 90 % bound 0.967); prompt tokens 0.958x; solved 2, 2, 2, 3 of 12 against 2, 2, 2, 2. ADOPTED for lanes with a window of 114,688 tokens or more",
+              "state": "kept",
+              "limit": "no time saved: wall 1.013x to 1.084x against a forecast of 0.90x, and output tokens did not move; no quality gain shown (about 3 of the 12 tasks are ever solved); every lane held 114,688 tokens, so smaller windows keep the old caps and 216,064 is inferred",
+              "next": "for wall, tokens written or decode speed, not turns; replay runs from before this setting are its A arm, so compare new ones with lc-b1 to lc-b4",
+              "date": "2026-12-15",
+              "box": "droopy",
+              "recipe": "run_q4.py WIDE_CTX / WIDE_CAPS / read_range(); rollback \"lane_caps\": \"2000:10240\" in the pool's config",
+              "src": "lab notes",
+              "variant": "qwen4-35b-ud-iq4xs"
+            },
+            {
+              "id": "q4-35b-draftcheck-rtx6000-1216",
+              "parents": [
+                "q4-35b-lane-caps-rtx6000-1215"
+              ],
+              "short": "the compile check a Qwen4 pi lane runs on its own draft, without the wait: its build target is made while the model still reads, an unedited tree is answered without a build, the next check asks fab for the node of the last",
+              "best": "MEASURED 12-16 (FAST r12 on droopy's RTX 6000, width 2, forecast frozen before): check time 46.3 -> 24.3 s a lane, 12.4 -> 6.2 % of lane wall, first check 48.6 -> 1.7 s at the median; solved 2 of 12 against 1 to 3 in r8 to r11; no passed draft failed to compile at the screen",
+              "state": "kept",
+              "limit": "one run, and only the first cure was in it: the lane's wall (395 s against 315 to 438) is not decided by it; the two fab cures were proven by one probe, their saving (about 3 % of wall each) is derived",
+              "next": "read the draft-check share of the next fab-checked pool runs against 12.4 % (lc and le); then one compile instead of two for lanes with a test",
+              "date": "2026-12-16",
+              "box": "droopy",
+              "recipe": "draft_check.py --warm, run_q4.py warm_check; rollback \"draft_check\": {\"warm\": false} in the pool's config",
+              "src": "lab notes",
+              "variant": "qwen4-35b-ud-iq4xs"
+            },
+            {
+              "id": "q4-35b-wide-effort-rtx6000-1215",
+              "parents": [
+                "q4-35b-lane-caps-rtx6000-1215"
+              ],
+              "short": "low reasoning effort against high on our Qwen4 pi lanes at the adopted lane limits; FAST BABA on droopy's RTX 6000 (NInfer, width 2)",
+              "best": "MEASURED 12-16 (two runs an arm, 24 lanes each, plus four high controls; rule frozen before any run): low / high paired by task, wall 1.22x its own runs and 1.09x with the controls, turns 1.22x and 1.12x, output tokens 1.15x and 1.06x; solved 3, 3 against 2, 2 of 12. Stop rule fired: NOT ADOPTED, high stays at 45,000 lane tokens or more",
+              "state": "dead",
+              "limit": "cannot decide a gain in solved tasks (the extra one is one task) nor a wall difference of 10 % (80 % interval 0.94 to 1.26 with the controls); says nothing about longer port lanes or other engines",
+              "next": "for fewer tokens a lane, levers other than the effort line: low did reach the model (12-16 wire check: 50 of 50 requests of a lane carried it and NInfer renders it), it thinks 0.64x on 8 fresh questions and no less on lane requests of 14 to 96 messages",
+              "date": "2026-12-16",
+              "box": "droopy",
+              "src": "lab notes",
+              "variant": "qwen4-35b-ud-iq4xs"
+            },
+            {
+              "id": "q4-35b-loop-adapter-rtx6000-1216",
+              "parents": [
+                "q4-35b-strata-loop2-lcb-subset-3090ti-1205"
+              ],
+              "short": "rapid-mlx's 24 MB Adaptive-Looped-Qwen4 adapter (layers 12-27 three times): solved problems per card hour, droopy's RTX 6000, NInfer, two requests",
+              "best": "MEASURED 12-16 (ABBA, 17 same turns of 38K-54K tokens): depth 3 costs 1.74x the card time a token (1.73-1.75), 1.72x at one request; DERIVED, not a measured solve rate: applying that two-request cost and the overall 1.054x thinking-token ratio to the maker's hard LiveCodeBench v6 results (9 to 12 of 20) projects 0.73x as many solves per card hour",
+              "state": "dead",
+              "limit": "quality not measured by us: under the frozen rule the claimed gain, confirmed in full, could not pay for the cost. Measured with the same-shaped overlay of sliderforthewin's adapter; NInfer does not take this file as it is",
+              "next": "reopens if an engine skips the passes a token does not need (the vLLM plugin runs all three and picks), or if single hard problems matter more than card time",
+              "date": "2026-12-16",
+              "box": "droopy",
+              "src": "lab notes",
+              "variant": "qwen4-35b-gsqrco-iq3s"
+            },
+            {
+              "id": "q4-35b-helpers-b70-1215",
+              "parents": [
+                "q4-35b-kvpark-b70-1216"
+              ],
+              "short": "one B70 that carries only a Claude Code seat's helpers (no pool, the main conversation on another card), and the same card as the fallback for the main conversation",
+              "best": "MEASURED 12-16 on c0 (recorded helper turns of 38K to 73K tokens, every stream always with a request, three rounds of 240 s): mean tok/s per helper over whole turns, waits included: 4 helpers 78.7, 8 helpers 51.2 (slowest 50.4, first token p90 4.9 s), 12 helpers 37.4; no failure in 1,451 requests. With the main conversation on the card too: on streamed turns it keeps 0.804 of its solo 132 tok/s beside 1 helper, 0.675 beside 2. With the parent elsewhere and 32 pool clients on 24 slots, 1, 2 and 4 helpers averaged 18.6, 20.1 and 15.4 tok/s per helper; pool time rose about 3 % per helper",
+              "state": "kept",
+              "limit": "9 to 11 helpers not run; real helpers also run tools, so more of them fit at the same speed (a guess). With the pool and the main conversation on one card, 4 helpers ran the server out of KV pages twice",
+              "next": "superseded for planning by q4-35b-team-b70-1216: one card for a lead and its helpers. In its load test 7 helpers kept 47 tok/s or more a lane; in real work 7 read 31.1 and 5 read 41.6, so plan with 5 until the larger prompt cache is measured",
+              "recipe": "harness/pi-local/recipes/qwen4svc-seat.json cc_gate.helper_engines",
+              "src": "b70-rig/bench/results/qwen4-helper-width-1215/README.md",
+              "box": "odie",
+              "variant": "qwen4-35b-xebit36m",
+              "date": "2026-12-16"
+            },
+            {
+              "id": "q4-35b-helpers-rtx6000-1216",
+              "parents": [
+                "q4-35b-loop-adapter-rtx6000-1216"
+              ],
+              "short": "helpers of a Claude Code seat on droopy's RTX 6000, on the shared server (two requests at a time, MTP with two drafts)",
+              "best": "MEASURED 12-16 (recorded helper turns of 37K to 63K tokens, two rounds of 240 s): 1 helper 166 tok/s over whole turns, 2 helpers 108 for the slowest, first token p90 1.7 s at the server but 18.7 s at the client (tool calls arrive in one piece); 4 helpers 26 to 71, server p90 17.9 s. The card does no more past two: 211, 203 and 194 tok/s at 2, 4 and 6",
+              "state": "kept",
+              "limit": "DERIVED: 93 tok/s for the slower of two at typical draft acceptance. MEASURED: a short query waits a median 0.25 s beside 1 helper and 3.1 s (p90 16.2) beside 2. 3 helpers not run",
+              "next": "off by default in the gate; cap this seat at 2 helpers, or 1 to leave a slot for short queries. The cap is not shared across seats",
+              "recipe": "cc_gate.helper_engines entry with helpers: 2",
+              "src": "b70-rig/bench/results/qwen4-helper-assistant-1216/README.md",
+              "box": "droopy",
+              "variant": "qwen4-35b-gsqrco-iq3s",
+              "date": "2026-12-16"
+            },
+            {
+              "id": "q4-35b-seat-compaction-1216",
+              "parents": [
+                "q4-35b-seats-3090ti-1212"
+              ],
+              "short": "how long the two standing Qwen4 coding seats stop to summarise their own conversation, and the two settings that shorten it",
+              "best": "MEASURED 12-16: the pi seat, six real cuts replayed on the live engine: 24 to 41 s against 85 to 105 s (177 s against 579 s in all, 0.31x), 4,317 to 7,198 output tokens against 14,402 to 17,504, using a bounded request on the conversation (cache reuse inferred in replay). Live on the 3090 Ti: 13 compactions, median 35.5 s and 6,256 output tokens; two summaries cut at 11,000 and kept. The Claude Code seat: 14 compactions, 16 calls, 1,274 s (an estimated 639 s thinking); with 3,000 thinking tokens allowed the first live one took 58.1 s in one call",
+              "state": "kept",
+              "limit": "the pi forecast missed on recall: of 13 older ids the seat used later, the new summary held 5 (they are old paths and finished commits it can look up). For the Claude Code seat the saving over the fourteen (1,274 to about 794 s) is inferred",
+              "next": "check truncation when a restart requires a separate prompt",
+              "recipe": "harness/pi-local/recipes/qwen4svc-seat.json summarizer one_call, cc_gate.compact_thinking_tokens 3000; rollback summarizer pi, remove summary_ keys and reset compact_thinking_tokens to null",
+              "src": "b70-rig/bench/results/pi-compact-1216/README.md; b70-rig/bench/results/cc-compact-think-1216/README.md",
+              "box": "snoopy",
+              "variant": "qwen4-35b-hyperqwen-nvfp4",
+              "date": "2026-12-16"
+            },
+            {
+              "id": "q4-35b-seat-bash-cap-1216",
+              "parents": [
+                "q4-35b-seats-3090ti-1212"
+              ],
+              "short": "the pi seat's command results cut at 12,288 characters instead of 2,000, in a 110K-token context",
+              "best": "MEASURED from its own files: at 2,000, 8.1 % of the seat's tool results and 29.7 % of its helpers' were cut, and 1.9 % and 11.7 % of turns went straight back for the cut text. DERIVED upper bounds at 12,288: 1.8 % and 6.5 % of turns saved for 5 % and 18 % more tokens. MEASURED at 12,288 (688 seat and 1,025 helper turns): tool results cut 2.2 % and 2.4 %, go-backs 0.3 % and 0.9 %; helper compactions unchanged at 1.9 per hour of work",
+              "state": "open",
+              "limit": "the seat is above its 2 % limit so far; 12 of 18 cuts were not bash results. Wall-time savings are unproven",
+              "next": "check the seat at 1,000 turns; 312 more needed at the last reading",
+              "recipe": "harness/pi-local/recipes/qwen4svc-seat.json bash_result_max_chars 12288; rollback 2000",
+              "src": "b70-rig/bench/results/pi-bash-cap-1216/README.md",
+              "box": "snoopy",
+              "variant": "qwen4-35b-hyperqwen-nvfp4",
+              "date": "2026-12-16"
             }
           ],
           "lineage": {
@@ -3371,6 +3835,50 @@
                   }
                 ],
                 "note": "READ: sayomiyori 565 code / 541.2 stock UD-IQ4_XS on one RTX 3090 with DFlash2 (v0.6.3)"
+              },
+              {
+                "id": "q4-fork-betelgeuse",
+                "kind": "fork",
+                "name": "Betelgeuse (Betelgeuse-AI, Strata-lineage llama.cpp fork, CUDA 13; VRAM expert cache, BasinKV, Sagittarius-A adaptive DFlash2)",
+                "parents": [
+                  "q4-eng-strata"
+                ],
+                "refs": [
+                  "gh:Betelgeuse-AI/Betelgeuse"
+                ],
+                "version": "v0.10.0",
+                "state": "measured",
+                "match": {
+                  "engine": "betelgeuse"
+                },
+                "src": "b70-rig/bench/results/q4-3090ti-betelgeuse-1214/README.md",
+                "note": "12-14 snoopy RTX 3090 Ti: plain 127.4 code (0.70x of Strata on the same bytes), single-slot at 6 agents (74.4 tok/s, 0.13x of HyperQwen); not adopted"
+              },
+              {
+                "id": "q4-dflash2-sagittarius-a",
+                "kind": "drafter",
+                "name": "Betelgeuse Sagittarius-A DFlash2 drafter (MXFP4, 212 MB, Apache-2.0)",
+                "parents": [
+                  "q4-base"
+                ],
+                "refs": [
+                  "hf:Betelgeuse-AI/sagittarius-a"
+                ],
+                "state": "measured",
+                "readings": [
+                  {
+                    "card": "snoopy RTX 3090 Ti",
+                    "tok_s": 135.8,
+                    "metric": "single-stream code, adaptive width + batched verify on Betelgeuse v0.10.0 (greedy text changes; plain 127.4)",
+                    "src": "b70-rig/bench/results/q4-3090ti-betelgeuse-1214/README.md"
+                  },
+                  {
+                    "card": "snoopy RTX 3090 Ti",
+                    "tok_s": 117.7,
+                    "metric": "single-stream code, n_max 7 sequential verify on Betelgeuse v0.10.0 (lossless; acceptance 0.27, mean length 2.87)",
+                    "src": "b70-rig/bench/results/q4-3090ti-betelgeuse-1214/README.md"
+                  }
+                ]
               },
               {
                 "id": "q4-eng-xe-serve",
@@ -4139,6 +4647,66 @@
               "recipe": "Recipe Maker ledger row snoopy-bonsai25-ptq10mtp-3090ti-prism-mtp2-lcb40-xhigh-1130",
               "src": "b70-rig/bench/results/lcb-hard40-all-local-2026-11-30/README.md",
               "variant": "bonsai25-ptq1_0-mtp"
+            },
+            {
+              "id": "bonsai25-exact-width-1215",
+              "parents": [
+                "bonsai25-b70-mtp2-1125"
+              ],
+              "short": "how to verify the published 27B without changing its answers: how wide the activations must be, and which computation counts as the original",
+              "best": "MEASURED on droopy 12-15 and 12-16 (CPU and CUDA): 24-bit activations pass the frozen rule over 7,593 positions on the 27B (four prompts, 96 greedy tokens each). DERIVED: up to 26 bits one proof covers every ternary tensor. MEASURED: With fixed summation order, the fp32 reference matched bit for bit across CPU and CUDA on 16 tokens of the 27B and 64 of the 2-2B; the stock engine run at batch 512 and at batch 1 differs from itself on 166 of the 7,593 top tokens",
+              "state": "kept",
+              "limit": "the draft block (8 Q4_0 tensors) and the 96 float gate matrices lie outside the ternary range proof",
+              "next": "done: built into the node as its own mode (bonsai25-exact-node-cpu-1216)",
+              "src": "b70-rig/bench/results/bonsai-exact-verify-1215/README.md",
+              "box": "droopy",
+              "variant": "bonsai25-ptq1_0-mtp",
+              "date": "2026-12-16"
+            },
+            {
+              "id": "bonsai25-exact-node-cpu-1216",
+              "parents": [
+                "bonsai25-exact-width-1215"
+              ],
+              "short": "the verification node computes the published model itself: 24-bit products, fp32 recurrence, f64 sums in index order (mode PublishedFp32), on droopy's CPU",
+              "best": "MEASURED 12-16: two independent programs agree on every bit (27B: 771 projection boundaries over 16 tokens; 2-2B: 291 over 64). On the 2-2B 0 of 16,370 top tokens change against the fp32 reference across eight prompts, versus 50 with 10-bit projections. Across both models, prompt and decode speeds were 0.96 to 1.12 times the 10-bit mode; 27B with group sums, mean of two runs on 20 quiet cores without proof generation: 1.01 tok/s decode and 1.33 prompt (16 prompt tokens, 6 decoded)",
+              "state": "kept",
+              "limit": "about one token a second: for checking, not for use",
+              "next": "done: the same mode on a card (bonsai25-exact-cuda-rtx6000-1216)",
+              "src": "b70-rig/bench/results/bonsai-node-exact-1216/README.md; b70-rig/bench/results/bonsai-node-cuda-1216/README.md",
+              "box": "droopy",
+              "variant": "bonsai25-ptq1_0-mtp",
+              "date": "2026-12-16"
+            },
+            {
+              "id": "bonsai25-exact-cuda-rtx6000-1216",
+              "parents": [
+                "bonsai25-exact-node-cpu-1216"
+              ],
+              "short": "the published 27B on an RTX 6000, testing agreement with the CPU definition: own CUDA kernels, both digests of every pass, greedy, no drafter",
+              "best": "MEASURED 12-16, corrected kernels: decode 41.2 tok/s at 1,024 tokens of context and 35.9 at 4,096; prompt 131 and 109 tok/s. Activation and logit digests equal to the CPU path over 512 tokens + 16 decoded; at 4,096 + 8 no CPU comparison, only agreement with the same kernels with every attention sum taken in index order. The stock engine, without digests and with other arithmetic, did 51 at short context (2026-10-05)",
+              "state": "kept",
+              "limit": "at 32,768 tokens the first version ran 16.3 tok/s and its equality was not compared: UNKNOWN beyond 4,096. At short context the card reads weights at its floor (508 GB/s with ECC on, memory at 6,500 MHz); at long context f64 attention takes over. The first version also gave other bits on rare inputs, and its load check had two faults; cured the same day, and none had touched the digests of this model",
+              "next": "the diff goes to the model node's owner. For any later batched kernel keep the test that T rows give the same bits as T single rows: the node tests compared GPU and CPU transcripts on synthetic models at batch sizes 1, 7 and 64. Basalt v0.8.0 (PR 2694) reports the same rule on tensor cores by a fixed summation order, but against its own single-column calls (tested through 40 columns), with worst relative error of 2e-8 to 9e-8 against exact CPU sums",
+              "recipe": "published-mode.diff + published-cuda.diff in the record; feature cuda, context at most 65,536, one run at a time",
+              "src": "b70-rig/bench/results/bonsai-node-cuda-1216/README.md",
+              "box": "droopy",
+              "variant": "bonsai25-ptq1_0-mtp",
+              "date": "2026-12-16"
+            },
+            {
+              "id": "bonsai-lead-loyal-6gb-1216",
+              "parents": [
+                "bonsai25-b70-mtp2-1125"
+              ],
+              "short": "LoyalAI loyal-6gb: another ternary 27B from Qwen3.8-27B, 6.16 GB; its weights expect a rotated input, like Bonsai, with the signs after the rotation instead of before it",
+              "best": "none of ours. The maker's table against Bonsai 2.5: tau3-bench 84.2 to 73.9, BFCL v4 75.0 to 67.2, tau2-bench 82.4 to 82.0, IFEval 91.8 to 90.8. Its tau2 run used the weights expanded to 16 bits and a presence penalty of 1.5; the card does not say how Bonsai was run",
+              "state": "untested",
+              "limit": "READ from the file header and the patch (text only, not built): same rotation size (blocks of 1,024, three widths); timing untested. DERIVED: the signs can be folded into the ternary columns once, offline, and its TQ1_0 blocks (a scale per 256 weights) rewritten as Bonsai PTQ1_0 (the scale written twice), both without rounding, so the ternary layers could use our kernels with identity signs; estimated reads 5.87 GB a token against 5.60. Left over: a Q3_K output head and Q2_K embeddings, which the exact mode refuses and needs its own product for; no draft layer in the file. For comparison only, Bonsai 2.5 with two drafts on a B70 reached 2.26x plain decode at 28,315 tokens (bonsai-25-27b-b70-2026-11-25). Upstream SYCL refuses TQ1_0 products (ggml-sycl.cpp:7400 at 1f1e6cb2), so as published they would run on the CPU beside a B70",
+              "next": "plan lead-scout-1216:loyal-vs-bonsai-tool-tasks: our own held-out tool tasks beside Bonsai 2.5 on the RTX 6000, with the maker's build as it is; kernels only if it wins",
+              "src": "https://huggingface.co/LoyalAI/loyal-6gb (2026-12-16), card, header and runtime patch read",
+              "variant": "loyal-6gb-tq1_0",
+              "date": "2026-12-16"
             }
           ],
           "links": [
@@ -6825,7 +7393,7 @@
     }
   ],
   "standing": {
-    "_doc": "The standing best per card and role: the recipe we would run there today by the metric that matters for the role (pools: accepted work per card-hour; seats and the household assistant: tok/s plus the quality gates), its path node and evidence, and how to recognize it running. tools/standing_best.py reads each box once (ps + docker) and says per card MATCH, DIFFERS (red: the card serves something other than its standing best), IDLE or UNREAD; homelab-doctor section 19 posts a DIFFERS line. live.running: a regex over the box's process and container lines that the standing best's server matches; live.card: a regex any server on that card matches. Change an entry in the same commit that moves its node to live.",
+    "_doc": "The standing best per card and role: the recipe we would run there today by the metric that matters for the role (pools: accepted work per card-hour; seats and the household assistant: tok/s plus the quality gates), its path node and evidence, and how to recognize it running. tools/standing_best.py reads each box once (ps + docker) and says per card MATCH, DIFFERS (red: the card serves something other than its standing best), CHOSEN, IDLE or UNREAD; homelab-doctor section 19 posts a DIFFERS line. live.running: a regex over the box's process and container lines that the standing best's server matches; live.card: a regex any server on that card matches. chosen: a deliberate choice of another server for the card, with why and what it gives up; only the server chosen.running matches reads CHOSEN, anything else still DIFFERS. Change an entry in the same commit that moves its node to live.",
     "cards": [
       {
         "id": "odie-b70-c0",
@@ -6837,7 +7405,7 @@
           "model": "q4-35b",
           "node": "q4-35b-kvi4ms-b70-1213",
           "recipe": "Qwen4-35B-A3B XeBit4.9 on our xe-serve fork (xeserve-q4b:f10), int4 KV, MAXSEQ 262144, 24 lanes, lassie RDMA KV tier; NOMTP=1 from pool-x0's boundary (room only at MTPK 0)",
-          "value": "f10 int4: matched-rows step 0.888x, tok/s 1.082x of f9 (12-13); XeBit3.6m tried 12-13 19:17Z (q4-35b-c0-36m-b70-1213): tok/s 1.092x, step 1.022x, quality rule red, so 4.9 stays (c0 runs 3.6m until pool25's boundary: DIFFERS until then)",
+          "value": "f10 int4: matched-rows step 0.888x, tok/s 1.082x of f9 (12-13); the quality best of the tiers this card serves: against XeBit6.1, mean KL 0.0075 and top-1 0.9713, XeBit3.6m 0.0284 and 0.9443 (b70-q4-xebit3-1212)",
           "date": "2026-12-13",
           "evidence": [
             "fit-viz q4-35b-kvi4ms-b70-1213",
@@ -6849,6 +7417,19 @@
           "host": "odie",
           "running": "xe-serve --model /m/Qwen4-35B-A3B-XeBit4\\.9 .*--kv-quant int4 .*--port 8193\\b",
           "card": "--port 8193\\b"
+        },
+        "chosen": {
+          "node": "q4-35b-c0-36m-b70-1213",
+          "recipe": "Qwen4-35B-A3B XeBit3.6m on our xe-serve fork, int4 KV, --no-mtp, MAXSEQ 262144, 24 slots",
+          "running": "xe-serve --model /m/Qwen4-35B-A3B-XeBit3\\.6m .*--kv-quant int4 .*--port 8193\\b.*--no-mtp",
+          "why": "the pool's speed: 409 tok/s of decode at 23.1 rows over ten hours of live pool work (image f10, 12-14 20:00 to 12-15 06:07Z), and 1.092x aggregate decode throughput on 12-13 switching from XeBit4.9 with the MTP layer loaded to XeBit3.6m without it (1.187x rows decoding; matched-row step time 1.022x)",
+          "gives_up": "quality: it picks the same token as XeBit6.1 94.4 % of the time, under our 97 % bar (XeBit4.9 97.1 %), and the switch's own frozen quality rule fired across different route mixes (same-route comparison inconclusive); XeBit4.9 stays the quality best",
+          "date": "2026-12-15",
+          "evidence": [
+            "fit-viz q4-35b-c0-36m-b70-1213",
+            "fit-viz q4-35b-cachewait-b70-1215"
+          ],
+          "src": "lab notes (the ten hours) + b70-rig/bench/results/b70-q4-xebit3-1212/README.md (the tiers against XeBit6.1)"
         }
       },
       {
@@ -6860,11 +7441,13 @@
         "best": {
           "model": "q4-35b",
           "node": "q4-35b-c1-36m-b70-1213",
-          "recipe": "Qwen4-35B-A3B XeBit3.6m on our xe-serve fork (xeserve-q4b:f10), int4 KV, --no-mtp, MAXSEQ 262144, 24 lanes, lassie RDMA KV tier",
+          "recipe": "Qwen4-35B-A3B XeBit3.6m on our xe-serve fork, int4 KV, --no-mtp, MAXSEQ 262144, 24 lanes. As read on the card 12-16 17:41Z: image xeserve-q4b:f32 (since 12:40Z), ctl lmh1p=1 x3g=5 hc16=3 snapinc=2 upbg=1 arbp=3, kvpark at its default 1; prompts spill to 96 GiB of droopy's Optane memory over RDMA. Image f33 with a new write path ran on c0 only",
           "value": "matched-rows decode step 0.901x of c0's XeBit4.9 int4 under pool load, KV gate 0 vs 0.92 (12-13); Qwen4 on xe-serve 3.75 vs Inkling 2.68 accepted a card-hour (b70-pool-model-ab-1212)",
           "date": "2026-12-13",
           "evidence": [
-            "fit-viz q4-35b-c1-36m-b70-1213"
+            "fit-viz q4-35b-c1-36m-b70-1213",
+            "fit-viz q4-35b-hostcopy-b70-1215",
+            "fit-viz q4-35b-cachewait-b70-1215"
           ],
           "src": "b70-rig/bench/results/b70-q4-c1-36m-1213/README.md"
         },

@@ -5326,6 +5326,110 @@
      "evidence": []
     }
    ]
+  },
+  {
+   "id": "lead-scout-1216",
+   "state": "open",
+   "goal": "Two leads of lead-scout 12-16, each read at its source for its mechanism and for what it changes here; nothing measured by us yet.",
+   "binds": {
+    "models": [
+     "bonsai",
+     "ds41"
+    ]
+   },
+   "leads": [
+    {
+     "id": "loyal-6gb-ternary-1216",
+     "url": "https://huggingface.co/LoyalAI/loyal-6gb",
+     "claim": "A ternary 27B from Qwen3.8-27B, the base of Ternary Bonsai 2.5, in 6.16 GB; first checkpoint, still training. The maker's numbers, Bonsai 2.5 beside it: tau3-bench 84.2 to 73.9, BFCL v4 75.0 to 67.2, BFCL v3 76.2 to 72.6, tau2-bench 82.4 to 82.0, IFBench 75.9 to 71.0, IFEval 91.8 to 90.8. The card names a presence penalty of 1.5 and 16-bit expanded weights for its tau2 run, and no settings for Bonsai.",
+     "cost": "The gate: a 6.16 GB download, the maker's patch on llama.cpp 1f1e6cb2 built in a container, one RTX 6000 window for both models. Kernels after that: an offline rewrite of the file, no kernel change for the ternary layers.",
+     "read_level": "full",
+     "fit": "Card, file header and the runtime patch read on 12-16 as text. The rotation is Bonsai's: normalized Walsh-Hadamard over blocks of 1,024 in front of each of the 400 ternary matrices, one sign vector per width (5,120, 6,144, 17,408). Bonsai flips signs before the rotation, this file after it, so the rotation has the same operation count; runtime is unmeasured. Derived: a sign after the rotation can be folded into the matrix column it meets (a ternary column times -1 is ternary), and the TQ1_0 blocks (one scale per 256 weights) can be rewritten as PTQ1_0 (one per 128, the scale twice). With identity signs before rotation and the original finite scale copied bit for bit, both preserve the ternary weights applied to the rotated inputs. This does not establish floating-point kernel parity. Estimated traffic: 5.87 GB read a token against Bonsai's 5.60, 5 % more. In the exact mode the sums of absolute weights do not change either, so the 24-bit rule is checked at load as before. The exact mode also needs support for the unrotated Q3_K output head and Q2_K embeddings. The file has no draft layer, though its header names one. The 2.26x decode speedup with two drafts at 28,315 tokens on a B70 was measured on Bonsai 2.5, not LoyalAI. Upstream SYCL refuses TQ1_0 products, so the maker's build does not put them on a B70.",
+     "origin": {
+      "run": "lead-scout 12-16",
+      "proposer": "external (LoyalAI)",
+      "saved_by": "local-ai lead-scout"
+     },
+     "updated": "2026-12-16",
+     "status": "untested"
+    },
+    {
+     "id": "basalt-ds41-1214-native-pack-1216",
+     "url": "https://github.com/jesdga95/basalt/pull/2694",
+     "claim": "The Basalt v0.8.0 authors report running DeepSeek V4.1 Flash 1214 from a pack made of DeepSeek's own release files (511 GB) on an RTX 5090 with an RTX 5060 Ti, 176 GiB of experts streamed from the SSD: prefill 215 tok/s at 16,384 tokens; decode 7 tok/s in conversation (91 % of drafts accepted), 31 on structured text (99 %), 9 on prose (80 %). The authors also report that their MXFP8 and BF16 decode products use a fixed summation order, matching T single-column calls bit for bit (tested through T=40).",
+     "cost": "None for the forecast: desk. To run it ourselves: 511 GB of fast disk and a Blackwell card, which we do not have.",
+     "read_level": "full",
+     "fit": "It does not move our 3090 Ti forecast (31 [27, 35] tok/s, one agent, no drafter). Their decode waits for the SSD: the experts are in 4-bit MXFP4, about 2.6 times the bytes of our 1.61-bit ones, and 176 GiB of them do not fit in memory. Ours are 113 GB, all in RAM and on the card, and the forecast comes from our own run of the same tensor mix at 31.2. That both say 31 is chance: theirs is drafted structured text. It does say that 1214's own drafter guesses well (80 to 99 %), which our run leaves off because it cost more than it gave on 1017. The second idea is the one our exact Bonsai mode rests on: the order of a sum is part of the result.",
+     "origin": {
+      "run": "lead-scout 12-16",
+      "proposer": "external (jesdga95/basalt)",
+      "saved_by": "local-ai lead-scout"
+     },
+     "updated": "2026-12-16",
+     "status": "untested"
+    }
+   ],
+   "steps": [
+    {
+     "id": "loyal-vs-bonsai-tool-tasks",
+     "state": "todo",
+     "do": "Our own held-out tool tasks, never published, one agent, on the RTX 6000: loyal-6gb on the maker's build against Ternary Bonsai 2.5 on its maker's build, the same tasks, harness and time limit, in alternating order. Each model at its maker's sampling, then both at presence penalty 0. Print the differences beside the score: two engine builds, drafts off for both.",
+     "gate": "Proposed 12-16, to be frozen with the task list before the run: go on to the file rewrite only if loyal-6gb solves at least 4 more of 24 tasks than Bonsai 2.5, paired, and no more of its tool calls are malformed.",
+     "falsifier": "Fewer than 4 more tasks, or the lead is gone at presence penalty 0: the proposed advantage did not hold on our tasks under both settings; that does not identify the cause.",
+     "needs": [],
+     "leads": [
+      "loyal-6gb-ternary-1216"
+     ],
+     "updated": "2026-12-16",
+     "origin": {
+      "run": "lead-scout 12-16",
+      "unit": "local-ai",
+      "proposer": "local-ai lead-scout",
+      "refuter": "none yet"
+     },
+     "evidence": []
+    },
+    {
+     "id": "loyal-rewrite-for-our-kernels",
+     "state": "todo",
+     "do": "Rewrite the file once: fold the signs into the ternary columns, TQ1_0 to PTQ1_0 blocks, sign mode identity. Compare 8 logit rows with the maker's build on one prompt, then time it on a B70 and on the RTX 6000 beside Bonsai 2.5.",
+     "gate": "Frozen 12-16: every ternary matrix times 16 test vectors gives the same integers before and after the rewrite, and plain decode is at least 0.90x of Bonsai 2.5 without drafts on the same card (0.95x by bytes read).",
+     "falsifier": "A product differs, or the Q3_K head or the rotation costs more than the 5 % of extra bytes explains.",
+     "needs": [
+      "loyal-vs-bonsai-tool-tasks"
+     ],
+     "leads": [
+      "loyal-6gb-ternary-1216"
+     ],
+     "updated": "2026-12-16",
+     "origin": {
+      "run": "lead-scout 12-16",
+      "unit": "local-ai",
+      "proposer": "local-ai lead-scout",
+      "refuter": "none yet"
+     },
+     "evidence": []
+    },
+    {
+     "id": "same-bits-at-any-width",
+     "state": "todo",
+     "do": "For the next batched kernel of the exact mode: run T rows in one call and T calls with one row, T from 1 to 40, and compare bits, as Basalt's parity test does, and compare with the CPU definition as well.",
+     "gate": "Frozen 12-16: 0 differing bits at every T, against the single rows and against the CPU. One differing bit stops the kernel.",
+     "falsifier": "A width where the two disagree: check summation order and other width-dependent arithmetic before attributing the difference.",
+     "needs": [],
+     "leads": [
+      "basalt-ds41-1214-native-pack-1216"
+     ],
+     "updated": "2026-12-16",
+     "origin": {
+      "run": "lead-scout 12-16",
+      "unit": "local-ai",
+      "proposer": "local-ai lead-scout",
+      "refuter": "none yet"
+     },
+     "evidence": []
+    }
+   ]
   }
  ]
 }

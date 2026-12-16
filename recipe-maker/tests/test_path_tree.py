@@ -133,13 +133,16 @@ class PathTree(unittest.TestCase):
                     self.assertIn('missing: ' + missing, mine[0])
         self.assertEqual(got['c1']['control'], full['control'])
 
-    def test_the_repo_config_suspect_nodes_carry_their_record(self):
-        """the Qwen4 router-steer node is on config-suspect (moved off caveat 12-10) with its suspect and control"""
+    def test_the_router_steer_suspect_settled_by_its_control(self):
+        """the Qwen4 router-steer node was config-suspect 12-10 (regex labels, "greedy" turns); its control ran 12-14 (homelab
+        q4-router-steer-judge-1214): the node is a caveat and its child a dead end that lists what it ruled out, with no lever left"""
         data = path_tree.build(os.path.join(ROOT, 'data', 'path-families.json'), ROOT, predict=False)
-        n = next(n for _, n in nodes(data) if n['id'] == 'q4-35b-router-steer-rtx6000-1210')
-        self.assertEqual(n['state'], 'config-suspect')
-        self.assertIn('judge model', n['control'])
-        self.assertIn('greedy', n['suspect'])
+        by = {n['id']: n for _, n in nodes(data)}
+        n, c = by['q4-35b-router-steer-rtx6000-1210'], by['q4-35b-router-steer-judge-rtx6000-1214']
+        self.assertEqual(n['state'], 'caveat')
+        self.assertEqual(c['state'], 'dead')
+        self.assertIn('q4-35b-router-steer-rtx6000-1210', c['parents'])
+        self.assertTrue(any('judge labels' in r for r in c['ruled_out']) and any('greedy' in r for r in c['ruled_out']), c['ruled_out'])
         self.assertFalse([f for f in data['flags'] if 'config-suspect' in f], data['flags'])
 
     def test_a_dead_end_always_lists_its_evidence(self):
