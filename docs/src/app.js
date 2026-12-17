@@ -665,13 +665,33 @@
 <li>The small tags say how far to trust a number: <b>seen</b> (we measured it), <b>inferred</b> (fitted, or from a spec or a community post) or <b>unknown</b>. Hover a tag for its source.</li>
 <li>The address bar keeps the box and the layout, so a copied link opens the same view.</li></ol></details>`;
   }
+  function demoHTML(box) {
+    const plan = FM.demoBox(data, st.demoBase), filter = st.demoCard || 'all';
+    const band = b => `<span title="${esc(b.src)}">${f2(b.mid)} <small>[${f2(b.low)}, ${f2(b.high)}]</small></span>`;
+    const rows = plan.rows.filter(r => filter === 'all' || r.card === filter || r.layout === 'cpu');
+    const label = r => r.layout === 'cpu' ? 'No card' : `${r.card.toUpperCase()} · ${r.layout}`;
+    const metrics = ['one','four','prompt','watts','usd_one','usd_four'];
+    return `<section class="card" id="demo"><h2>Qwen4-35B on the Dell 3620</h2>
+      <div class="row"><label>One slot <select id="demo-card">${[{id:'all',name:'Compare alternatives'},{id:'none',name:'No card'},...box.slot_options].map(g =>
+        `<option value="${esc(g.id)}" ${filter === g.id ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}</select></label>
+      <label>Base USD <input id="demo-base" type="number" min="0" step="0.01" value="${plan.base}"></label></div>
+      <p>${esc(plan.scope)}</p><p class="small">${esc(box.note)} ${v(box.psu_w)} W supply · PCIe ${v(box.pcie_gen)} ×${v(box.pcie_lanes)} · ${v(box.dram.bw)} GB/s read.</p>
+      <p>Estimates [low, high], not confidence intervals. Decode and prompt in tok/s; four is aggregate. Warm file lookup, no drafting. Whole: IQ2_S, shared 16K for four. Split: Q4_K_M, expert layers on GPU / 40, rest in RAM. CPU: Q4_K_M, short requests.</p>
+      <div class="scroll"><table><thead><tr><th>Layout</th><th>USD</th><th>Solo</th><th>Four</th><th>Prompt</th><th>System W</th><th>$/solo tok/s</th><th>$/four tok/s</th></tr></thead>
+      <tbody>${rows.map(r => `<tr><th scope="row">${esc(label(r))}${r.layout === 'split' && r.one ? ` (${r.gpu_layers}/40)` : ''}</th><td>${f2(r.price)}</td>` +
+        (r.one ? metrics.map(k => `<td>${k === 'one' && r.one_forecast ? `${gradeChip('seen',r.one.src)} ${band(r.one)}<br><small>Forecast ${band(r.one_forecast)} (${r.solo_error_pct}% high). One draft: ${f2(r.draft_tps)}, text changed.</small>` : band(r[k])}${k === 'prompt' ? ` at ${r.prompt_tokens}` : ''}</td>`).join('') : `<td colspan="6">${esc(r.status)}: ${esc(r.why)}</td>`) + '</tr>').join('')}</tbody></table></div>
+      <p>${esc(plan.trial)}</p><details><summary>What the measurements say</summary><ul>${plan.checks.map(c =>
+        `<li>${esc(c.label)} · ${c.heldOut ? 'frozen forecast' : 'replay'} ${band(c.original)} · measured ${c.observed} · ${c.status}${c.status === 'OUT' ? `; widened after the miss: ${band(c.revised)}` : ''}</li>`).join('')}</ul></details>
+      <details><summary>Sources and assumptions</summary>${rows.filter(r => r.one).map(r => `<p><b>${esc(label(r))}</b> ${esc(r.quant)}, ${f2(r.gpu_gib)} GiB including reserve</p><ul>${metrics.map(k => `<li>${esc(k)}: ${esc(r[k].src)}</li>`).join('')}</ul>`).join('')}</details></section>`;
+  }
+
   function render() {
     const sel = R.selected;
     const box = data.boxes[st.box];
     const kn = st.knobs;
     let h = '';
     const sub = `<p class="sub">Plan where each part of a big mixture-of-experts model lives on a box, and see the smartest layout it can run at 20+ or 25+ tok/s. Built ${esc(data.meta.built)} from measured runs and community priors.</p>`;
-    const lead = `<p class="lead">The boxes here are our own four machines (boxes A to D in the Atlas). <b>To start:</b> pick a box below, then click a large marker on the chart; the layout card sums that layout up, and the tabs go one level deeper each: where every byte lives, how far to trust each number.${data.meta.home ? ` <b>For your own box:</b> clone the folder and run the probe, as in <a href="${esc(data.meta.home)}#with-your-own-boxes">With your own boxes</a>.` : ''}</p>`;
+    const lead = `<p class="lead">The Dell 3620 compares single-slot scenarios. Other boxes show the quality and speed frontier. <b>To start:</b> pick a box below, then click a large marker on the chart; the layout card sums that layout up, and the tabs go one level deeper each: where every byte lives, how far to trust each number.${data.meta.home ? ` <b>For your own box:</b> clone the folder and run the probe, as in <a href="${esc(data.meta.home)}#with-your-own-boxes">With your own boxes</a>.` : ''}</p>`;
     const EV = data.meta.evidence;
     const leg = `<div class="legend" style="margin-top:6px">${Object.keys(EV.classes).map(k => `<span>${gradeChip(k, EV.classes[k])} ${esc(EV.classes[k])} (${EV.counts[k] || 0} values)</span>`).join('')}</div>`;
     h += '<header class="top"><h1>Recipe Maker</h1>' + ((app.clientWidth || 720) < NARROW_PX ? introHTML('What this is and how to read it', sub + lead + leg) : sub + lead + leg + introHTML('How to read this page')) + '</header>';
@@ -686,7 +706,12 @@
       const nr = (data.recipes || []).filter(r => r.box === st.box && (r.box_conditions || []).indexOf(c.id) >= 0).length;
       h += `<div class="warnline">Runs from ${esc(condWindow(c))} had ${esc(c.short)}${chip(c)}: ${esc(c.what)}. ${nr} ledger run${nr === 1 ? '' : 's'} on this box ran under it (the chart table and each run's tooltip say so). ${esc(c.affects)}.</div>`;
     });
-    h += `<details id="heatd" ${load('heatd', false) ? 'open' : ''}><summary>Routing data behind each model</summary><div class="small muted">Plan heat = the routing counts a layout is built from; scored on = the counts used to project its speed and quality (a held-out half avoids grading the plan on its own data).</div><div class="heatgrid">`;
+    const demo = st.box === 'dell-3620-1';
+    const fr = demo ? {anc: []} : frontierSVG();
+    if (demo) h += '</section>' + demoHTML(box) + '</div>';
+    else h += frontierHTML(box, kn, sel, fr);
+    function frontierHTML(box, kn, sel, fr) {
+    let h = `<details id="heatd" ${load('heatd', false) ? 'open' : ''}><summary>Routing data behind each model</summary><div class="small muted">Plan heat = the routing counts a layout is built from; scored on = the counts used to project its speed and quality (a held-out half avoids grading the plan on its own data).</div><div class="heatgrid">`;
     MODELS.forEach(mk => {
       const m = data.models[mk], hs = heatFor(mk);
       const opts = n => Object.keys(m.heat.sets).map(k => `<option value="${k}" ${k === n ? 'selected' : ''}>${esc(m.heat.sets[k].label)}</option>`).join('');
@@ -718,7 +743,6 @@
     if (kn.moveB70 !== 'none') h += `<div class="warnline">${esc(data.b70move.gpu.note)}</div>`;
     h += '</details></section>';
     // frontier + selection summary
-    const fr = frontierSVG();
     h += '<div class="grid2"><section class="card" id="chart" aria-labelledby="chart-h"><h2 id="chart-h">Quality vs speed on ' + esc(box.name) + '</h2>';
     h += '<div class="legend">' + R.curves.map(c => `<span>${keySVG(c.color, modelShape(c.mk), c.dash)}${esc(data.models[c.mk].short + ' ' + engShort(c.eng))}</span>`).join('') +
       `<span>${keySVG('var(--text-secondary)', 'diamond')}measured run → model</span>` + (R.owner ? `<span>${keySVG('var(--text-primary)', 'star')}our per-expert plan (needs a split-expert build)</span>` : '') + '</div>';
@@ -727,6 +751,8 @@
     h += `<p class="small muted" id="chart-keys">Each curve sweeps the speed target from slow to fast and keeps the best-quality layout. Large markers = best at 20 and at 25 tok/s; the ring marks the loaded layout. Diamonds are measured runs from the ledger, each with a line to what the model predicts for that run's own settings (dashed: part of the run is outside the model); the fastest per model is labelled with its gap. The curves use the page's default settings, so a run with other threads, page layout or draft can sit off its curve.${chartNotes()} Click a point to load it, or focus the chart: arrow keys move along a curve (up and down switch curves), Enter loads, Escape leaves.</p>`;
     h += `<details id="chart-table" ${st.table ? 'open' : ''}><summary>Chart as a table</summary>${frontierTable()}</details>`;
     h += '</section><section class="card" id="layout" aria-labelledby="layout-h">' + selectionHTML(sel) + '</section></div></div>';
+    return h;
+    }
     h += page('network') + '<section class="card" id="network" aria-labelledby="network-h">' + networkHTML() + '</section></div>';
     h += page('agents') + '<section class="card" id="agents" aria-labelledby="agents-h">' + curveHTML() + '</section></div>';
     h += page('task') + '<section class="card" id="task" aria-labelledby="task-h">' + taskHTML() + '</section></div>';
@@ -1038,6 +1064,12 @@
       render();
     }));
     on('c-box', 'change', e => { st.box = e.target.value; save('box', st.box); st.sel = null; schedule(); });
+    on('demo-card', 'change', e => { st.demoCard = e.target.value; schedule(); });
+    on('demo-base', 'change', e => {
+      const amount = e.target.valueAsNumber;
+      if (Number.isFinite(amount) && amount >= 0) st.demoBase = amount;
+      schedule();
+    });
     app.querySelectorAll('[data-heat]').forEach(x => x.addEventListener('change', e => { const mk = x.dataset.heat; st.heat[mk] = st.heat[mk] || {}; st.heat[mk][x.dataset.w] = e.target.value; save('heat', st.heat); schedule(); }));
     app.querySelectorAll('[data-theme-b]').forEach(x => x.addEventListener('click', () => { st.theme = x.dataset.themeB; save('theme', st.theme); applyTheme(); render(); }));
     app.querySelectorAll('[data-knob]').forEach(x => x.addEventListener('change', () => { st.knobs[x.dataset.knob] = x.checked; save('knobs', st.knobs); schedule(); }));

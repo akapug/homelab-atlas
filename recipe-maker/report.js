@@ -108,6 +108,29 @@ if (ci >= 0) {
 
 FM.applyCal(data);
 
+// node report.js --demo-box [--base-usd 100] [--json]
+if (args.includes('--demo-box')) {
+  const i = args.indexOf('--base-usd');
+  const plan = FM.demoBox(data, i < 0 ? undefined : Number(args[i + 1]));
+  if (args.includes('--json')) fs.writeSync(1, JSON.stringify(plan, null, 1) + '\n');
+  else {
+    const fmt = x => `${x.mid.toFixed(2)} [${x.low.toFixed(2)},${x.high.toFixed(2)}]`;
+    console.log(`Qwen4-35B on Dell 3620 · $${plan.base} base · estimates, not launch checks\n${plan.scope}`);
+    console.log('card / layout | USD | solo tok/s | four total | prompt tok/s (tokens) | W | $/(tok/s) solo | four');
+    for (const r of plan.rows) {
+      const label = `${r.card} / ${r.layout}`;
+      if (!r.one) { console.log(label, r.status, r.why); continue; }
+      const solo = r.one_forecast ? `seen ${fmt(r.one)}; forecast ${fmt(r.one_forecast)} (${r.solo_error_pct}% high)` : fmt(r.one);
+      console.log([label, r.price.toFixed(2), solo, fmt(r.four), `${fmt(r.prompt)} (${r.prompt_tokens})`,
+        fmt(r.watts), fmt(r.usd_one), fmt(r.usd_four)].join(' | '));
+    }
+    for (const c of plan.checks) console.log(c.heldOut ? 'Frozen' : 'Replay', c.label, fmt(c.original), 'saw', c.observed, c.status,
+      c.status === 'OUT' ? 'revised ' + fmt(c.revised) : '');
+    console.log(plan.trial + '\n--json includes per-metric sources, memory and recipe fields.');
+  }
+  process.exit(0);
+}
+
 // ---------- summit paths: node report.js --paths [--json] ----------
 if (args.includes('--paths')) {
   const FP = require('./src/paths.js');

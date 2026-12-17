@@ -1186,6 +1186,9 @@
         rows.map(x => x.name + ' ' + x.post_gib.toFixed(2) + ' of ' + x.total_gib.toFixed(2) + ' (banks ' + x.banks_gib + ')').join('; ') + '; judged on ' + worst.name };
   }
   function checkRecipe(data, r, resolve, opts) {
+    if (r && r.kind === 'demo-box') return {checks:[{id:'paper_only', status:'FAIL',
+      detail:'Comparison only; slot options are not installed GPUs. Check a real launch recipe separately.'}],
+      facts:null, notes:[], bad_input:false, prediction:opts && opts.predict === false ? null : predictRecipe(data,r)};
     if (r && r.kind === 'network') return networkCheck(data, r);
     if (r && r.kind === 'dllm') return dllmCheck(data, r);
     if (r && r.kind === 'behaviour') return behaviourCheck(data, r);
@@ -1758,11 +1761,15 @@
   function checksFor(ctx, lay, ev) { return runChecks(ctx.data, layoutFacts(ctx, lay, ev || evaluate(ctx, lay))); }
   // rows of data.recipes: a run-ledger row ({recipe, observed}) is checked through checkRecipe, then the run's own observations
   // (node MemFree, measured KL) overlay the prediction; legacy fact rows go straight to runChecks
+  const batchFits = Symbol('ledger roofline fits');
   function checkRecipes(data) {
+    // Only within this synchronous ledger pass. Never reuse an engine fit across edits,
+    // or copy it to a what-if variant with different hardware or calibration cells.
+    data = Object.defineProperty({...data}, batchFits, {value: new Map()});
     return (data.recipes || []).map(r => {
       if (!r.recipe) return Object.assign({}, r, { checks: runChecks(data, r) });
       const res = checkRecipe(data, r.recipe, null, { predict: false, measured: r.observed });
-      if (res.bad_input || ['dllm', 'network'].includes(r.recipe.kind)) return Object.assign({}, r, { checks: res.checks });
+      if (res.bad_input || ['dllm', 'network', 'demo-box'].includes(r.recipe.kind)) return Object.assign({}, r, { checks: res.checks });
       const o = r.observed || {};
       const f = Object.assign({}, res.facts, { numa: Object.assign({}, res.facts.numa || {}, o.numa || {}) });
       if (o.decode_kl !== undefined && o.decode_kl !== null) f.decode_kl = o.decode_kl;
@@ -3315,7 +3322,123 @@
   // Maps the recipe onto the planner: per-expert types from the store, per-expert tiers from banks + placement, then evaluate().
   // Returns decode tok/s (with and without the draft), VRAM post-warm-up and peak range, predicted node MemFree, and every
   // assumption made. status 'UNMODELLED' (numbers null, why given) when the planner has no model for the recipe: never a guess.
+  // One physical slot. A planning scenario never adds a device to box.gpus or clears the launch gate.
+  const demoKey = 'dell-3620-1';
+  const hotT4 = 10.02, mtp1 = 12.79181, plainServer = 9.95654; // q4-cpu-3620-1216/out/{hot-t4,srv1}.json
+  const demoBand = (mid, low, high, src) => ({mid, low, high, src});
+  const demoScale = (b, m, lo, hi, why) => demoBand(b.mid * m, b.low * lo, b.high * hi, b.src + '; ' + why);
+
+  function demoChecks() {
+    // Score against the *original* pre-run forecasts. Widen future planning bands, never the score.
+    const cpu = 'q4-cpu-3620-1216/PREDICTION.json', mi = 'q4-mi25-1209/README.md';
+    const check = (label, original, observed, heldOut = true) => {
+      const hit = observed >= original.low && observed <= original.high;
+      return {label, original, observed, heldOut, status: hit ? 'IN' : 'OUT',
+        revised: hit ? original : demoBand(original.mid, Math.min(original.low, observed * .9),
+          Math.max(original.high, observed * 1.1), original.src + '; retrospective widening: 10% beyond miss')};
+    };
+    const hot = cpu + ' vs out/hot-t4.json (avg_ts, three samples)';
+    const plain = demoBand(11, 8, 13, hot);
+    // Separate host: two transfers per layer + submits. Not an independent prospective test.
+    const hybrid = demoBand(8, 5, 12, 'qwen4-cpu-lane-1210: replay, 15.9 CPU tok/s with ~1 extra CPU step of synchronization');
+    return [check('3620 Q4_K_M decode', plain, hotT4), check('3620 pp512', demoBand(40,25,60,hot),55.42),
+      check('3620 one draft / plain (ratio, text changed)', demoBand(1.2,.95,1.5,
+        cpu + ` vs out/srv1.json: mean mtp1 ${mtp1} / plain ${plainServer} tok/s, three requests each`), +(mtp1 / plainServer).toFixed(3)),
+      check('MI25 180 W IQ2_S decode', demoBand(28,12,50,mi),44.4),
+      check('MI25 180 W four at 16K', demoBand(55,25,100,mi),75.2),
+      check('MI25 180 W pp4096', demoBand(250,100,500,mi),580),
+      check('EPYC MI25 RAM experts',hybrid,7.16,false), check('EPYC MI25 RAM experts, no polling',hybrid,8.69,false)];
+  }
+
+  function demoPrediction(data, r) {
+    const box = data.boxes[demoKey];
+    const unknown = why => ({status:'UNMODELLED', why});
+    if (!box || r.box !== demoKey || r.model !== 'qwen4_35b' || !data.models[r.model]) return unknown('Only Dell 3620 / Qwen4-35B-A3B');
+    const card = (box.slot_options || []).find(g => g.id === r.card);
+    const cpu = r.layout === 'cpu', whole = r.layout === 'whole';
+    if (cpu ? r.card !== 'none' : !card || (!whole && r.layout !== 'split')) return unknown('Pick one slot option or CPU only');
+    const bw = v(box.dram.bw), ram = v(box.dram.usable_gib);
+    if (!(bw > 0 && ram > 0)) return unknown('Missing host read rate or RAM budget');
+    const vram = cpu ? 0 : v(card.vram_gib), scale = cpu ? 0 : Math.sqrt(v(card.bw_gbs) / 484);
+    const fail = why => ({status:'INFEASIBLE', why});
+    // Reserve 3 GiB for the shared 16K prefix, state, workspace and allocator. Lookup table is file-backed in all arms.
+    const reserve = 3, trunk = 1.668, experts = 20.03, layer = experts / 40;
+    const layers = cpu ? 0 : whole ? 40 : Math.min(39, Math.floor(((vram - reserve) * GiB / 1e9 - trunk) / layer));
+    const gpu = cpu ? 0 : reserve + (whole ? 11322 / 1024 : (trunk + layers * layer) * 1e9 / GiB);
+    if (gpu > vram || layers < 0 || (!cpu && !layers)) return fail('Insufficient memory on one GPU; separate devices do not pool VRAM');
+    if (!whole && ((cpu ? trunk : 0) + (40 - layers) * layer) * 1e9 / GiB > ram) return fail('Hot weights exceed usable RAM');
+    let one, four, prompt, watts;
+    if (cpu) {
+      one = demoBand(bw * .81 / 2.294, bw * .58 / 2.294, bw * .95 / 2.294,
+        'q4-cpu-3620-1216: 2.294 GB/token × inverse effective bandwidth; 81% from 33.7 GB/s EPYC node, 58–95% sensitivity');
+      four = demoScale(one,1.5,1,2,'short requests: ~3.8 each vs 10 solo on 3620; 1–2× aggregate prior');
+      prompt = demoBand(40,25,60,'q4-cpu-3620-1216 frozen pp512 from EPYC node, four threads');
+      watts = demoBand(85,50,120,'Budget only: i7-6700 65 W class plus board, RAM and storage; not metered');
+    } else {
+      const cap = b => demoScale(b,.85,.6,1,'110 W board cap scenario ×0.85 [0.60,1], q4-mi50-3620-1216; other cards extrapolated');
+      const fromMi25 = (rate, what) => cap(demoBand(rate * scale, rate * scale * .65, rate * scale * 1.4,
+        `q4-mi25-1209 ${what} at 180 W × sqrt(${v(card.bw_gbs)}/484 GB/s); kernel transfer prior 0.65–1.4×`));
+      if (whole) {
+        const mi50 = card.id === 'mi50', src = 'q4-mi50-3620-1216/PREDICTION.json, frozen at shipping cap';
+        one = mi50 ? cap(demoBand(62,40,90,src)) : fromMi25(44.4,'one stream');
+        four = mi50 ? cap(demoBand(110,70,170,src)) : fromMi25(75.2,'four sharing 16K');
+        prompt = mi50 ? cap(demoBand(700,450,1100,src)) : fromMi25(580,'pp4096');
+        watts = demoBand(165,115,210,'Estimated host 55 [35,100] W + busy board 110 [80,110] W, not wall power');
+      } else {
+        // Interpolate in time, not rates. At zero GPU expert layers, calibrate the host wait against the
+        // measured EPYC endpoint, then replace only its CPU read term with the Dell term.
+        const fraction = layers / 40, local = fromMi25(44.4,'IQ2_S reference'), active = experts * 8 / 256;
+        const host = active / (.73 * bw), refHost = active / (15.9 * 2.294);
+        const seconds = fraction / local.mid + (1 - fraction) * (1 / 8 - refHost + host) + .005;
+        one = demoBand(1 / seconds, .5 / seconds, 1.55 / seconds,
+          'Q4_K_M: interpolate seconds by GPU expert layers from EPYC MI25 RAM endpoint 8 tok/s (qwen4-cpu-lane-1210), replace 8/256 expert reads at 73% of Dell bandwidth; IQ2_S GPU proxy + 5 ms boundary; 0.5–1.55× sensitivity');
+        four = demoScale(one,1.6,1,2.3,'unmeasured batching; between CPU and MI25 sharing, 1–2.3× aggregate sensitivity');
+        const pp = 1 / (fraction / (580 * scale * .85) + (1 - fraction) / (103.6 * 55 / 96));
+        prompt = demoBand(pp,pp * .4,pp * 2,'pp512: harmonic blend of EPYC hybrid 103.6 × Dell/EPYC CPU 55/96 and scaled MI25 pp4096 proxy; 0.4–2× prior, not a large ubatch');
+        watts = demoBand(155,85,230,'CPU host 85 [50,120] W + intermittent board 70 [35,110] W; not metered');
+      }
+    }
+    return {status:'PREDICTED', one, four, prompt, watts, decode_tps:one.mid, decode_tps_nodraft:one.mid,
+      prefill_tps:prompt.mid, prefill:{tokens:whole ? 4096 : 512}, prompt_tokens:whole ? 4096 : 512,
+      gpu_layers:layers, gpu_gib:gpu, vram_gib:vram, quant:whole ? 'GSQ-RCO IQ2_S' : 'LM Studio Q4_K_M',
+      assumptions:['Planning only; no draft, warm file-backed lookup, one GPU at most, no cap or fit verified']};
+  }
+
+  function demoBox(data, base = 100) {
+    if (!Number.isFinite(base) || base < 0) throw new Error('base USD must be finite and nonnegative');
+    const box = data.boxes[demoKey];
+    if (!box || !box.slot_options) throw new Error('Missing 3620 slot options');
+    const rows = [];
+    function add(g, layout) {
+      const card = g ? g.id : 'none', recipe = {kind:'demo-box',box:demoKey,model:'qwen4_35b',engine:'paper only',card,layout};
+      const price = base + (g ? v(g.price_usd) : 0), p = predictRecipe(data,recipe);
+      const row = {card,layout,recipe,price,...p};
+      if (p.status === 'PREDICTED') {
+        const cost = b => demoBand(price / b.mid, price / b.high, price / b.low,
+          `Fixed $${base} base scenario + ${g ? g.price_usd.src : 'no card'} divided by decode (reversed endpoints)`);
+        // Price this machine at its measured plain rate, not at the model's best guess.
+        // A what-if bandwidth is no longer the measured setup; keep it forecast-only.
+        if (layout === 'cpu' && v(box.dram.bw) === 31.3) {
+          row.one_forecast = p.one;
+          row.draft_tps = +mtp1.toFixed(2);
+          row.one = {...demoBand(hotT4,Math.floor(plainServer * 100) / 100,10.10,
+            `q4-cpu-3620-1216/out: hot-t4.json tg128 mean; plain range across srv1.json (lower edge truncated) and hot-t8.json. One draft ${row.draft_tps} tok/s changed text; excluded from price.`), evidence:'seen'};
+          row.decode_tps = row.decode_tps_nodraft = row.one.mid;
+          row.solo_error_pct = +((p.one.mid / row.one.mid - 1) * 100).toFixed(1);
+        }
+        row.usd_one = cost(row.one); row.usd_four = cost(row.four);
+      }
+      rows.push(row);
+    }
+    add(null,'cpu');
+    for (const g of box.slot_options) { add(g,'whole'); add(g,'split'); }
+    return {base,rows,checks:demoChecks(),
+      scope:'Base is an editable scenario, not a quote. Include host, storage and cooling in it. P40 uses a $175 estimate. Power is a system budget, not measured wall draw. All cards conditional on fit, firmware, cooling and a verified 110 W board cap.',
+      trial:'MI50 first, then P100, MI25, P40, M60 (split only). Compare four-agent aggregate at a verified 110 W with a shared 16K prefix: move P100 ahead if MI50 misses 70 tok/s. Check quality separately; quantizations differ.'};
+  }
+
   function predictRecipe(data, r) {
+    if (r && r.kind === 'demo-box') return demoPrediction(data,r);
     if (r && r.kind === 'network') return networkCheck(data, r).prediction;
     if (r && r.kind === 'dllm') return predictDllm(data, r);
     const A = [];
@@ -4962,8 +5085,12 @@
     return { gpu: eta || 1, cpu: eta || 1 };
   }
   function rlEta(data, engine) {
+    const cache = data[batchFits];
+    if (cache && cache.has(engine)) return cache.get(engine);
     const f = rooflineFit(data, engine), c = rooflineFit(data, engine, 'cpu');
-    return { gpu: f.status === 'FIT' ? f.eta : null, cpu: c.status === 'FIT' ? c.eta : null, fit: f, cpu_fit: c, any: f.status === 'FIT' || c.status === 'FIT' };
+    const result = { gpu: f.status === 'FIT' ? f.eta : null, cpu: c.status === 'FIT' ? c.eta : null, fit: f, cpu_fit: c, any: f.status === 'FIT' || c.status === 'FIT' };
+    if (cache) cache.set(engine, result);
+    return result;
   }
   // the eta a query's prediction runs at: a CPU placement takes the engine's CPU fit (GPU side at its fit or 1); a GPU placement
   // keeps the one GPU factor (its CPU expert term too), never the CPU-only fit: that fit is 3.6x slower than the CPU experts of
@@ -6675,6 +6802,6 @@
     return { status: 'OK', workload: w, label: W.label, agentic: !!W.agentic, about: T.about, pass: T.settings.pass, fallback_label: FB, samples };
   }
 
-  const api = { taskEntry, taskSubject, taskSpeed, taskEdit, taskTime, taskRank, rlEta, rlPlacement, shapeRate, shapeTime, rooflinePredict, rooflineScore, rooflineAttribute, rooflineAttributeFrozen, rlInstant, rlAfterRecord, rooflineRearrange, rooflineExplain, decodeFit, batchLandscape, agentLandscape, batchModeStep, pipelinePlan, pipelineRoof, variantFind, variantReadings, variantStore, variantPredict, variantReport, pipelinePrefill, pipelineLandscape, xePlan, xePlans, xeAt, xeRescore, xeEfficiency, xeFrontier, xeRowTable, xeRowPick, replicaRecipes, replicaBaseline, replicaGate, replicaMeasured, replicaRank, cardStage, cardConsts, cardCurveFit, cardCurveRescore, agentPointRescore, batchCurveOf, ceilingOf, unlockState, prefillRoof, decodeRoof, rooflineFit, phaseBound, rooflineChecks, recipeRoofQuery, phaseBoundCheck, RL_SHAPE_A, RESIDENT_LEVERS, residentTerms, residentAgentPlan, agentTurns, agentReplaySim, agentEngineSim, agentTurnPredict, agentTurnRescore, prefillPass, prefillFit, prefillPassChecks, chunksPerRead, predictionFirstCheck, priorFacts, priorsFor, priorValue, fmtPrior, freshReference, replayArtifactCheck, steadyStateCheck, replayChecks, agentThroughput, agentReference, agentEvidence, agentProfile, agentPlan, agentPlans, agentWorkloadCheck, cpuPoolCheck, buildKey, fallbackCheck, expertResidencyCheck, networkAssumptions, networkCanonical, networkCheck, networkTransfer, networkPower, networkResources, winComparison, winNetwork, hostPinnedBudget, curveFit, curveHost, curveWatts, curveReport, curveReports, winInterp, winClassMs, winFloorMs, winLayerMs, winStageMs, winPointSplit, winLaw, winStep, winRebalance, winFit, winAnchor, winLevers, winProfCompile, winProfFit, winProfLevers, winEvidence, winFrontier, winProposals, winProposalTemplate, winReport, batchDistinct, batchWeights, batchRowGiB, batchStep, batchFit, batchTable, verdictReady, screenChecks, layerMap, layerWeights, layerDamage, recipeDamage, trimKl, trimKeeps, trimSupport, mapQuality, lsq, dllmTerms, dllmValidation, predictDllm, dllmCheck, dllmCover, dllmLine, evidenceOf, term, rollup, fmtRollup, predictionEvidence, predictExternal, predictDense, predictDenseAll, addModels, denseCards, denseCal, denseCalReport, densePointMs, numaGain, externalSummary, externalDerived, fmtExternal, quantType, hostSrc, draftSrc, splitSrc, kappaSrc, checkRecipe, cpuReserveCheck, leverChecks, leverLabel, behaviourCheck, servingOf, kvHostPlan, kvHostCheck, hostPinnedPlan, hostPinnedCheck, placeCheck, predictRecipe, prefillModel, heatCite, storeTypes, recipeLowShare, recipeQuality, mountKind, vramGiB, kappaOf, marginOf, lowShare, gateOf, gateRepair, layoutFacts, runChecks, checksFor, checkRecipes, GiB, v, qualityOf, heatSet, typeBytes, typeKld, context, prepare, solveLambda, expand, evaluate, fill, frontier, bestAt, layoutAt, calibrate, applyCal, anchorBytes, anchorTime, ownerLayout, routingSkew, exportMap, LAMS };
+  const api = { demoBox, taskEntry, taskSubject, taskSpeed, taskEdit, taskTime, taskRank, rlEta, rlPlacement, shapeRate, shapeTime, rooflinePredict, rooflineScore, rooflineAttribute, rooflineAttributeFrozen, rlInstant, rlAfterRecord, rooflineRearrange, rooflineExplain, decodeFit, batchLandscape, agentLandscape, batchModeStep, pipelinePlan, pipelineRoof, variantFind, variantReadings, variantStore, variantPredict, variantReport, pipelinePrefill, pipelineLandscape, xePlan, xePlans, xeAt, xeRescore, xeEfficiency, xeFrontier, xeRowTable, xeRowPick, replicaRecipes, replicaBaseline, replicaGate, replicaMeasured, replicaRank, cardStage, cardConsts, cardCurveFit, cardCurveRescore, agentPointRescore, batchCurveOf, ceilingOf, unlockState, prefillRoof, decodeRoof, rooflineFit, phaseBound, rooflineChecks, recipeRoofQuery, phaseBoundCheck, RL_SHAPE_A, RESIDENT_LEVERS, residentTerms, residentAgentPlan, agentTurns, agentReplaySim, agentEngineSim, agentTurnPredict, agentTurnRescore, prefillPass, prefillFit, prefillPassChecks, chunksPerRead, predictionFirstCheck, priorFacts, priorsFor, priorValue, fmtPrior, freshReference, replayArtifactCheck, steadyStateCheck, replayChecks, agentThroughput, agentReference, agentEvidence, agentProfile, agentPlan, agentPlans, agentWorkloadCheck, cpuPoolCheck, buildKey, fallbackCheck, expertResidencyCheck, networkAssumptions, networkCanonical, networkCheck, networkTransfer, networkPower, networkResources, winComparison, winNetwork, hostPinnedBudget, curveFit, curveHost, curveWatts, curveReport, curveReports, winInterp, winClassMs, winFloorMs, winLayerMs, winStageMs, winPointSplit, winLaw, winStep, winRebalance, winFit, winAnchor, winLevers, winProfCompile, winProfFit, winProfLevers, winEvidence, winFrontier, winProposals, winProposalTemplate, winReport, batchDistinct, batchWeights, batchRowGiB, batchStep, batchFit, batchTable, verdictReady, screenChecks, layerMap, layerWeights, layerDamage, recipeDamage, trimKl, trimKeeps, trimSupport, mapQuality, lsq, dllmTerms, dllmValidation, predictDllm, dllmCheck, dllmCover, dllmLine, evidenceOf, term, rollup, fmtRollup, predictionEvidence, predictExternal, predictDense, predictDenseAll, addModels, denseCards, denseCal, denseCalReport, densePointMs, numaGain, externalSummary, externalDerived, fmtExternal, quantType, hostSrc, draftSrc, splitSrc, kappaSrc, checkRecipe, cpuReserveCheck, leverChecks, leverLabel, behaviourCheck, servingOf, kvHostPlan, kvHostCheck, hostPinnedPlan, hostPinnedCheck, placeCheck, predictRecipe, prefillModel, heatCite, storeTypes, recipeLowShare, recipeQuality, mountKind, vramGiB, kappaOf, marginOf, lowShare, gateOf, gateRepair, layoutFacts, runChecks, checksFor, checkRecipes, GiB, v, qualityOf, heatSet, typeBytes, typeKld, context, prepare, solveLambda, expand, evaluate, fill, frontier, bestAt, layoutAt, calibrate, applyCal, anchorBytes, anchorTime, ownerLayout, routingSkew, exportMap, LAMS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.FitModel = api;
 })(this);

@@ -1095,6 +1095,47 @@ boxes['z840']['disks'] = [{'mount': '/', 'kind': 'sata-ssd', 'src': 'lsblk 2026-
 for bk, kind in (('droopy', 'nvme'), ('snoopy', 'nvme'), ('odie', 'nvme'), ('lassie', 'sata-ssd'), ('z840', 'sata-ssd')):
     boxes[bk]['nvme']['kind'] = kind
 
+# One SLOT1, five alternatives. Only gpus participates in probe matching and installed-card planning.
+_DELL = 'data/boxes/dell-3620-1.json 2026-12-16'
+_SLOT1 = 'Dell Precision 3620 Technical Guidebook p.17, SLOT1 (slot capability, not a negotiated link)'
+_PAID = 'used price seen 2026-12, rounded to $5; excludes host, power and cooling upgrades'
+
+
+def _slot_option(key, name, gib, bw, watts, price):
+    spec = 'Qwen4 card suite recipes.json: ' + key + ' nameplate (not measured in this box)'
+    if key == 'p40':
+        spec = 'ESTIMATE: Tesla P40 nominal 24 GiB, 384-bit GDDR5 at 7 Gbit/s, 250 W board; not in the card suite'
+    tag = E if key == 'p40' else R
+    return {'id': key, 'name': name, 'vram_gib': n(gib, tag, spec), 'bw_gbs': n(bw, tag, spec),
+            'tdp_w': n(watts, tag, spec), 'price_usd': price}
+
+
+boxes['dell-3620-1'] = {
+    'name': 'Dell Precision 3620 (i7-6700)', 'role': 'CPU baseline; one hypothetical accelerator at a time',
+    'cpu': {'desc': 'Core i7-6700 (4 cores, AVX2)', 'threads': n(8, M, _DELL), 'phys': n(4, M, _DELL),
+            'used': n(4, E, 'ESTIMATE: one thread per physical core'), 'smt_mult': n(1.0, E, 'SMT gain unmeasured'),
+            'f_default': n(0.2, E, 'prior before fit, as for the other AVX2 CPU-only host')},
+    'dram': {'total_gib': n(31.23, M, _DELL), 'usable_gib': n(27.23, E, 'ESTIMATE: reserve 4 GiB for OS and buffers'),
+             'bw': n(31.3, M, 'q4-cpu-3620-1216/PREDICTION.json: measured read, performance governor (21.2 GB/s on powersave)'),
+             'nodes': [{'name': 'node 0', 'gib': 31.23}]},
+    'pmem': None, 'disks': [],
+    'nvme': {'kind': 'unknown', 'gib': n(None, 'UNKNOWN', _DELL + ': no mount identified'),
+             'bw': n(None, 'UNKNOWN', _DELL + ': no local disk rate')},
+    'host_default': {}, 'threads_note': 'CPU baseline uses four physical cores.',
+    'psu_w': n(365, R, '3620 duct plan, 2026-12-16 photo: D365EM-00 label; not the GPU budget'),
+    'pcie_gen': n(3, R, _SLOT1), 'pcie_lanes': n(16, R, _SLOT1),
+    'note': 'Every option exceeds the stock 150 W graphics limit. Check power, clearance, cooling and firmware before assuming fit.',
+    'gpus': [],
+    'slot_options': [
+        _slot_option('mi50', 'AMD Instinct MI50', 16, 1024, 300, n(275, R, _PAID)),
+        _slot_option('mi25', 'AMD Instinct MI25', 16, 484, 300, n(140, R, _PAID)),
+        _slot_option('p100', 'NVIDIA Tesla P100 PCIe', 16, 732, 250, n(205, R, _PAID)),
+        _slot_option('m60', 'NVIDIA Tesla M60 (2 separate 8 GiB GPUs, not pooled)', 8, 160, 300, n(45, R, _PAID)),
+        _slot_option('p40', 'NVIDIA Tesla P40', 24, 336, 250,
+                     n(175, E, 'ESTIMATE: midpoint of $150-200 in lab notes (2026-05-18); no purchase or current quote')),
+    ],
+}
+
 # ---------------- intake overlays: data/boxes/*.json (probe/probe_box.py), data/models/*.json (probe/model_intake.py) ----------------
 # Probed / header-read values override hand values of the same key (rules in probe/overlay.py); hand-only fields (fitted
 # bandwidths, usable budgets, notes, heat) stay. A file with no hand entry is skipped: the planner needs fields a probe

@@ -9,6 +9,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 class ModelJs(unittest.TestCase):
+    @unittest.skipUnless(shutil.which('node') and os.path.exists(os.path.join(ROOT, 'tests', 'test_demo_box.js')), 'node or demo fixture unavailable')
+    def test_demo_box_js(self):
+        subprocess.run(['node', 'tests/test_demo_box.js'], cwd=ROOT, check=True)
+
     @unittest.skipUnless(shutil.which('node') and os.path.exists(os.path.join(ROOT, 'tests', 'test_research_memory.js')) and os.path.exists(os.path.join(ROOT, 'recipes', 'snoopy-v41-gsq-iq2xs-strata-ramcopy.json')), 'node or private maintained research fixtures not present')
     def test_research_memory_js(self):
         for script in ('test_expert_residency.js', 'test_research_memory.js'):

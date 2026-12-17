@@ -12,7 +12,9 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tests'))
 import builddata  # noqa: E402
-DEFAULT_CHROMIUM = Path.home() / '.cache/ms-playwright/chromium-1228/chrome-linux64/chrome'
+# Fab's isolated HOME has no browser cache. Use its declared Playwright location.
+CACHE = Path(os.environ.get('PLAYWRIGHT_BROWSERS_PATH') or Path.home() / '.cache/ms-playwright')
+DEFAULT_CHROMIUM = CACHE / 'chromium-1228/chrome-linux64/chrome'
 CHROMIUM = Path(os.environ.get('FITVIZ_CHROMIUM') or os.environ.get('FAB_BROWSER_EXECUTABLE') or DEFAULT_CHROMIUM)
 DEFAULT_TIMEOUT_S = 120
 TIMEOUT_S = float(os.environ.get('FITVIZ_BROWSER_TIMEOUT_S', str(DEFAULT_TIMEOUT_S)))
@@ -48,7 +50,9 @@ class StaticBrowser(unittest.TestCase):
                         self.assertGreater(remaining, 0, 'browser CDP deadline expired')
                         self.assertTrue(selector.select(remaining), 'browser CDP response timed out')
                         block = os.read(reader, 65536)
-                        self.assertTrue(block, 'browser CDP pipe closed unexpectedly')
+                        if not block:
+                            log.seek(0)
+                            self.fail('browser CDP pipe closed unexpectedly: ' + log.read(1500).decode(errors='replace'))
                         messages.extend(block)
                     stop = messages.index(0)
                     result = json.loads(messages[:stop])
@@ -165,6 +169,32 @@ result.restored=window.FIT_NETWORK_REPORT.plan.total>0;return result;
                         self.assertEqual(unknown_rendered['status'], 'UNKNOWN')
                         self.assertIn('No throughput rank is available', unknown_rendered['text'])
                         self.assertTrue(unknown_rendered['restored'])
+                    demo = call('Runtime.evaluate', {
+                        'expression': """(async () => {
+const choose=async (id,value)=>{
+  const input=document.getElementById(id);
+  const changed=new Promise(resolve=>{
+    const ob=new MutationObserver(()=>{if (!input.isConnected) {ob.disconnect();resolve();}});
+    ob.observe(document.getElementById('app'),{childList:true});
+  });
+  input.value=value;input.dispatchEvent(new Event('change'));await changed;
+};
+await choose('c-box','dell-3620-1');
+const count=()=>document.querySelectorAll('#demo tbody tr').length;
+const all=count();await choose('demo-card','m60');await choose('demo-base','200');
+const result={all,filtered:count(),text:document.querySelector('#demo tbody').textContent};
+await choose('c-box','droopy');result.restored=!!document.getElementById('plot');return result;
+})()""", 'awaitPromise': True, 'returnByValue': True,
+                    }, session)
+                    self.assertNotIn('exceptionDetails', demo)
+                    comparison = demo['result']['value']
+                    self.assertEqual((comparison['all'], comparison['filtered']), (11, 3))
+                    self.assertIn('INFEASIBLE', comparison['text'])
+                    self.assertIn('243.45', comparison['text'])
+                    self.assertIn('seen', comparison['text'])
+                    self.assertIn('10.02', comparison['text'])
+                    self.assertIn('10.3% high', comparison['text'])
+                    self.assertTrue(comparison['restored'])
                     self.assertFalse(any(e.get('method') == 'Runtime.exceptionThrown' for e in events), 'actual browser script threw an exception')
                     call('Browser.close')
                     browser.wait(timeout=max(1, deadline - time.monotonic()))

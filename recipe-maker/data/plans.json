@@ -1258,7 +1258,12 @@
   },
   {
    "id": "inkling-multik",
-   "state": "open",
+   "state": "closed",
+   "closed": {
+    "when": "2026-12-17",
+    "why": "stale: no step moved since 12-09, 23 steps open; both B70s serve Qwen4 now (one works, one climbs), so the open steps, levers for an Inkling pool on them, have no card; what carried over is in the plans of the Qwen4 team",
+    "reopen": "a paired test puts Inkling ahead of Qwen4 on agent work at width on a B70: set this plan open and the step back to todo with that day's date"
+   },
    "goal": "Multi-thousand tok/s from Inkling 2 Mini on our cards, honestly split: (a) 32 real agents at ~30k on two B70s (derived ceiling 564 plain / ~1,120 with DSpark, realistic 200-450); (b) short-context many streams on two B70s (roof ~2,080 plain, realistic 1,200-2,200); (c) every card as a replica behind the pool adapter (realistic 1,700-3,900 short, 400-900 at 30k). Inkling replaces QFN-Coder as the pool model only at pool-decision's gate (w35 273.11 + 3 % on the same two B70s, tasks and quality held).",
    "binds": {
     "models": [
@@ -1557,9 +1562,9 @@
      "gate": "Passes when failing-first unit tests for sticky least-loaded routing go green, gateway cost at N=64 is at most 3 % and the two-replica prefix hit is at least 0.9 of one replica; scored against hw-ink-multik-gateway-pool-adapter-1125.",
      "falsifier": "gateway cost above 3 % at N=64, or cross-replica prefix hit under 0.9 of a single replica",
      "needs": [],
-     "state": "todo",
+     "state": "dropped",
      "leads": [],
-     "updated": "2026-11-25"
+     "updated": "2026-12-17"
     },
     {
      "id": "short-ladder-b70",
@@ -1587,14 +1592,14 @@
      "gate": "Passes when snoopy's best Inkling engine serves at least 450 tok/s at c32 short; scored against hw-ink-multik-snoopy-replica-1125.",
      "falsifier": "best engine under 450 tok/s at c32 short: snoopy adds under 15 % to the multi-k sum and drops to an Ornith replica",
      "needs": [],
-     "state": "todo",
+     "state": "dropped",
      "leads": [
       "atlas-ingine-cb",
       "satellitedown-ingine",
       "maya-ik2-parallel-1129",
       "flyx-engine-1129"
      ],
-     "updated": "2026-11-25",
+     "updated": "2026-12-17",
      "note": "superseded in practice: snoopy 3090 Ti is the gaming box by owner rule; the Bonsai LCB-104 result (lab notes lcb104-bonsai25-1130, 73/104, hard 23/47) is the current 3090 Ti coder evidence."
     },
     {
@@ -1626,11 +1631,11 @@
      "needs": [
       "vllm-xpu-levers"
      ],
-     "state": "todo",
+     "state": "dropped",
      "leads": [
       "atlas-ingine-cb"
      ],
-     "updated": "2026-11-29",
+     "updated": "2026-12-17",
      "evidence": [
       {
        "src": "data/path-families.json#ink-b70-prefill-isolation-1126",
@@ -1648,11 +1653,11 @@
      "gate": "Passes when the NVFP4 checkpoint finds at least 4 of 5 planted defects with at most 2 false flags at the model sampling; each old-card checkpoint is gated the same way before the adapter routes coding work to it.",
      "falsifier": "NVFP4 under 4/5 or over 2 false flags: the B70 pool rungs serve IQ4_NL instead",
      "needs": [],
-     "state": "todo",
+     "state": "dropped",
      "leads": [
       "ccore-3d-coder-lora-1129"
      ],
-     "updated": "2026-11-25"
+     "updated": "2026-12-17"
     },
     {
      "id": "pool-decision",
@@ -1688,9 +1693,9 @@
       "snoopy-replica",
       "gateway-pool-adapter"
      ],
-     "state": "todo",
+     "state": "dropped",
      "leads": [],
-     "updated": "2026-11-25"
+     "updated": "2026-12-17"
     },
     {
      "id": "droopy-replica",
@@ -1721,9 +1726,9 @@
       "gateway-pool-adapter",
       "quality-gate"
      ],
-     "state": "todo",
+     "state": "dropped",
      "leads": [],
-     "updated": "2026-11-30",
+     "updated": "2026-12-17",
      "evidence": [
       {
        "src": "data/path-families.json#ink-lassie-mi25-replica-1126",
@@ -1741,9 +1746,9 @@
      "gate": "Runs only if vllm-xpu-levers fails; passes when 16 real agents on one B70 reach 75 tok/s or more; scored against hw-ink-multik-llamacpp-bucket-fallback-1125.",
      "falsifier": "under 75 tok/s on one card: the llama.cpp route closes for the pool",
      "needs": [],
-     "state": "todo",
+     "state": "dropped",
      "leads": [],
-     "updated": "2026-11-25"
+     "updated": "2026-12-17"
     },
     {
      "id": "xestrata-port",
@@ -1753,11 +1758,11 @@
      "needs": [
       "pool-decision"
      ],
-     "state": "todo",
+     "state": "dropped",
      "leads": [
       "satellitedown-ingine"
      ],
-     "updated": "2026-11-25"
+     "updated": "2026-12-17"
     },
     {
      "id": "loopcd-quality",
@@ -1817,7 +1822,7 @@
     },
     {
      "id": "second-token-per-agent-step",
-     "state": "todo",
+     "state": "dropped",
      "do": "A second accepted token per agent per verify step, beyond DFlash 2 k=7.",
      "gate": "Retained per-context active-verifies, emitted, uncached tokens and step timings at N32 (the reviewer asked for these; no new device probe).",
      "falsifier": "Emitted/verify rises with step time rising proportionally, i.e. no tok/s gain.",
@@ -1825,7 +1830,7 @@
      "needs": [
       "below-four-bit-experts"
      ],
-     "updated": "2026-12-01",
+     "updated": "2026-12-17",
      "evidence": [
       {
        "src": "lab notes (the reviewer, run 9)",
@@ -1887,13 +1892,13 @@
     },
     {
      "id": "tree-speculative-verification",
-     "state": "todo",
+     "state": "dropped",
      "do": "A 12-18 node verification tree instead of linear k=7: no extra expert weight bytes at 9.3+ active rows, lifts emitted/verify 3.83 -> ~5.0-5.5.",
      "gate": "Forecast before any card time; cite the run-10 survivor and its lineage row.",
      "falsifier": "not yet defined - a lead, not a result.",
      "leads": [],
      "needs": [],
-     "updated": "2026-12-01",
+     "updated": "2026-12-17",
      "lineage": "Run 10 survivor 1 (Arm A+B). NEW: no prior in LOCAL-AI-INDEX or lab notes (grep tree-spec = 0/0). Research status at the lead's request: prior-try grep over docs/ returned 0 hits for tree-spec and 0 under this name for moe-spec.",
      "evidence": [
       {
@@ -1915,13 +1920,13 @@
     },
     {
      "id": "moe-spec-expert-budgeting",
-     "state": "todo",
+     "state": "dropped",
      "do": "Restrict tail draft positions (4..6, 22-30 % acc) to the active-expert union of positions 0..2, cutting expert bytes per step.",
      "gate": "Forecast before any card time; cite the run-10 survivor and its lineage row.",
      "falsifier": "not yet defined - a lead, not a result.",
      "leads": [],
      "needs": [],
-     "updated": "2026-12-02",
+     "updated": "2026-12-17",
      "lineage": "Run 10 survivor 2 (Arm A). NEW: no prior under this name; lab notes has expert-budgeting rows but not over verify positions. Research status at the lead's request: prior-try grep over docs/ returned 0 hits for tree-spec and 0 under this name for moe-spec.",
      "evidence": [
       {
@@ -1979,13 +1984,13 @@
     },
     {
      "id": "x2-moe-gemm-worksteal",
-     "state": "todo",
+     "state": "dropped",
      "do": "Persistent fused Xe2/SYCL MoE grouped-GEMM with dynamic work-stealing across Xe-cores, attacking inter-expert tail imbalance and L2 thrash.",
      "gate": "Forecast before any card time; cite the run-10 survivor and its lineage row.",
      "falsifier": "Against the fx6 kernel live at N=32 (replay 50.75 ms/step MoE GEMM): a work-stealing change that saves under 0.3 ms/step misses. The old 'above 30 ms misses' bar was impossible: the touched-weight floor is 39.5 ms/step (48 loop visits a step).",
      "leads": [],
      "needs": [],
-     "updated": "2026-12-03",
+     "updated": "2026-12-17",
      "lineage": "Run 10 survivor 4 (Arm A+B). PRIOR: distinct from the refuted fx5 eager-launch fusion (0.9916x); work-stealing is a different mechanism, so fx5 is not a prior verdict on it.",
      "evidence": [
       {
@@ -2051,13 +2056,13 @@
     },
     {
      "id": "int4-nvfp4-drafter-head",
-     "state": "todo",
+     "state": "dropped",
      "do": "Quantise the DFlash 2 drafter head to INT4/NVFP4 while keeping the NVFP4 target: frees ~1-1.2 GiB VRAM for GPU KV and halves drafter weight bytes.",
      "gate": "Forecast before any card time; cite the run-10 survivor and its lineage row.",
      "falsifier": "not yet defined - a lead, not a result.",
      "leads": [],
      "needs": [],
-     "updated": "2026-12-01",
+     "updated": "2026-12-17",
      "lineage": "Run 10 survivor 6 (Arm B). PRIOR: quantised drafters exist in our records; the VRAM-for-KV trade at N32 is the new part.",
      "evidence": [
       {
@@ -2132,13 +2137,13 @@
     },
     {
      "id": "hybrid-kv-padding",
-     "state": "todo",
+     "state": "dropped",
      "do": "DFlash 2 sliding-window group vs the hybrid KV cache manager: may waste at most 60 % KV. The --disable-hybrid-kv-cache-manager arm is queued.",
      "gate": "Paired A/B with --disable-hybrid-kv-cache-manager on one card; report KV occupancy and emitted/verify.",
      "falsifier": "KV waste stays under the window bound with the hybrid manager on, i.e. the arm changes nothing.",
      "leads": [],
      "needs": [],
-     "updated": "2026-12-01",
+     "updated": "2026-12-17",
      "lineage": "Lead from dfe2b169; unnamed in LOCAL-AI-INDEX. Overlaps dfash-hma-blocksize (same manager, different symptom: that one is acceptance clipping, this one is KV waste).",
      "evidence": [
       {
@@ -2233,13 +2238,13 @@
     },
     {
      "id": "remainder-floor-run13",
-     "state": "todo",
+     "state": "dropped",
      "do": "Bound run 13's context-independent 2.755 ms/row from below: the FLOPs of a verify row against Intel's PUBLISHED B70 XMX peak, and the expert bytes once the union saturates (which belong to the fixed step floor, not the slope). Run 15's profile then says which kernel owns the row.",
      "gate": "Both floors computed from the model config and a sourced bandwidth, with the gap to 2.755 ms stated as headroom.",
      "falsifier": "The measured 2.755 ms falls below the sourced FLOP floor, which would mean the config-derived FLOP count is wrong rather than that there is no headroom.",
      "leads": [],
      "needs": [],
-     "updated": "2026-12-02",
+     "updated": "2026-12-17",
      "origin": {
       "run": "derive, no card; consumes research-swarm-r13 (another agent da443802)",
       "unit": "homelab-morph-ultra-ds41f",
@@ -2429,7 +2434,7 @@
     },
     {
      "id": "b70-vulkan-and-laguna-screen",
-     "state": "todo",
+     "state": "dropped",
      "do": "Desk-derive (no card): (1) llama.cpp Vulkan vs SYCL on one B70 for the Inkling GGUF (our SYCL 11-21: 20-23 tok/s single-stream); (2) Laguna-S-2.1 118B/8B-active MoE arch, engine support and fit per box (2 B70 + odie RAM expert offload; 16:16:8 3-card pool). Smoke only if a forecast beats a recorded path.",
      "gate": "Forecast before any card time; one booked b70-1 smoke per lead that beats a recorded path.",
      "falsifier": "not yet defined - a lead, not a result.",
@@ -2437,7 +2442,7 @@
       "x-twentyonemore-3xb70-laguna-vulkan"
      ],
      "needs": [],
-     "updated": "2026-12-01",
+     "updated": "2026-12-17",
      "origin": {
       "run": "owner-forwarded X post 2026-12-01 17:23Z",
       "unit": "routed to homelab-morph-ultra-ds41f",
@@ -2447,7 +2452,7 @@
     },
     {
      "id": "ernie55-flash-watch",
-     "state": "todo",
+     "state": "dropped",
      "title": "ERNIE 5.5 Flash: screen only once llama.cpp (#33092) or vLLM XPU runs ernie5_5_moe",
      "leads": [
       "x-baidu-ernie55-flash-preview"
@@ -2461,7 +2466,7 @@
      "do": "Once llama.cpp (#33092) or vLLM XPU runs ernie5_5_moe, forecast lassie (1 TB DRAM) and odie 2x B70 + DRAM splits, then a short decode + DeepSWE-style smoke on the best fit.",
      "gate": "An engine on one of our stacks loads ernie5_5_moe and the forecast clears 25 tok/s single stream or beats DS-V4.1-Flash quality per watt.",
      "falsifier": "Forecast under 25 tok/s on every box, or a measured smoke under 15 tok/s, closes it.",
-     "updated": "2026-12-01"
+     "updated": "2026-12-17"
     },
     {
      "id": "int4-kv-group32-esimd",
@@ -2674,13 +2679,13 @@
     },
     {
      "id": "fx6-hot-expert-reload-1202",
-     "state": "todo",
+     "state": "dropped",
      "do": "Cut the remaining hot-expert weight reloads in the fx6 MoE GEMM (8.82 extra tile loads a visit at N=32) so each hot expert's weights stream once per visit; bit-identical output.",
      "gate": "Replay in the run-15 capture harness (capture_and_replay_moe_c1.log) before live.",
      "falsifier": "Replay saves <1.5 ms/step against fx6's 50.75, or output not bit-identical.",
      "leads": [],
      "needs": [],
-     "updated": "2026-12-03",
+     "updated": "2026-12-17",
      "evidence": [
       {
        "src": "lab notes moe-gemm-gap-1202 (unpublished)",
@@ -2750,13 +2755,13 @@
     },
     {
      "id": "inkling-loop2-longctx-adapter-task-gate-1203",
-     "state": "todo",
+     "state": "dropped",
      "do": "Train a T=2 loop adapter on 12-16K-token windows (the context agent reasoning reaches) and score its FIRST checkpoint on a task-level gate before any speed work.",
      "gate": "Paired LiveCodeBench hard 40 against the T=3 control on the same binary and settings (or a pool-draft batch), at the first checkpoint; teacher-forced KL is a screen only.",
      "falsifier": "Pass rate more than 2 points under the T=3 control, or answers longer than the control's, at the first checkpoint.",
      "leads": [],
      "needs": [],
-     "updated": "2026-12-03",
+     "updated": "2026-12-17",
      "evidence": [
       {
        "src": "lab notes b70-loop2-adapter-1203",
@@ -2772,7 +2777,7 @@
     },
     {
      "id": "inkling-loop2-adapter-b70-port-1203",
-     "state": "todo",
+     "state": "dropped",
      "do": "Port the merged 2-pass loop adapter (t2mq: Q8_0 attention replacements, Q8_0 side MLP + mixers) into the B70 vLLM XPU pool as a T=2 site build (site-fx11-loop2), then measure decode and quality on a B70; first in the agreed B70 order: loop adapter, then 3-bit gate_up experts, then epilogue fusion.",
      "gate": "CPU parity of the port against the reference first; then a B70 smoke: teacher-forced KL(T3||T2+adapter) within 0.01 of the 3090 Ti's 0.049 and same top-1 >= 93 %, before any pool traffic.",
      "falsifier": "B70 served decode gain at T=2 + adapter under 15 % over T=3 (the parent step's falsifier), or KL above 0.06 on the B70.",
@@ -2780,7 +2785,7 @@
      "needs": [
       "inkling-loop2-longctx-adapter-task-gate-1203"
      ],
-     "updated": "2026-12-03",
+     "updated": "2026-12-17",
      "evidence": [
       {
        "src": "B70 port lane b70-loop2-adapter-1203 (8c5bc3efb)",
@@ -2935,7 +2940,7 @@
     },
     {
      "id": "const-type-mutant-reach-1204",
-     "state": "todo",
+     "state": "dropped",
      "do": "Reach the const and type mutants: find_refs on the mutated const or type, call_hierarchy from each referencing fn to its tests, then the same reach run; regenerate the 18 mutants whose text no longer matches the tree.",
      "gate": "A reach verdict (KILLED, SURVIVED or TIMEOUT) for at least 50 of the 61 const/type rows, with the kill share reported beside the fn rows' 56 of 91.",
      "falsifier": "find_refs gives no reaching test for most const/type rows (then those constants are read only by settings or tests, and the class needs a settings-read probe instead).",
@@ -2945,7 +2950,7 @@
      "needs": [
       "teeth-sweep-survivor-reach-1204"
      ],
-     "updated": "2026-12-04",
+     "updated": "2026-12-17",
      "origin": {
       "run": "gen5 teeth sweep 12-04",
       "unit": "local-ai",
@@ -3006,7 +3011,7 @@
     },
     {
      "id": "b70-bashcap-rows-hr-1204",
-     "state": "todo",
+     "state": "dropped",
      "do": "Find where cap 1,000's extra turns come from (+1.6 a 2-row task; saved-cut-file reads explain at most 39 of the 125 extra turns) by reading the paired sessions of bashcap1000-paired-abba-1204, then test one variant that keeps the per-turn prefill saving without the extra turns (e.g. a cap between 1,000 and 2,000, or a hint that names the cut lines' content), paired ABBA on both B70s.",
      "gate": "Agent seconds a row, paired by chunk, at least 5 % lower than cap 2,000 with paired pass not lower by 5 or more rows of 144; turns/hr/card is reported, never the gate.",
      "falsifier": "Agent seconds a row within 5 % of cap 2,000, or paired pass 5 or more rows lower.",
@@ -3016,7 +3021,7 @@
      "needs": [
       "b70-bashcap1000-paired-96-1204"
      ],
-     "updated": "2026-12-04",
+     "updated": "2026-12-17",
      "origin": {
       "run": "bash cap paired ABBA 12-04",
       "unit": "local-ai",
@@ -3027,7 +3032,7 @@
     },
     {
      "id": "b70-44w-after-bashcap-1204",
-     "state": "todo",
+     "state": "dropped",
      "do": "After the bash-cap arm passes, one cold 44w arm on one B70 with the cap at 1,000; read turns/hr/card, peak KV and preemptions.",
      "gate": "Scored against frozen forecast hw-b70-44w-after-bashcap-1204: no preemption and at least +2 % turns/hr/card over the bash-cap 36w arm.",
      "falsifier": "any preemption, or less than +2 % over the bash-cap 36w arm.",
@@ -3037,7 +3042,7 @@
      "needs": [
       "b70-bashcap1000-36w-1204"
      ],
-     "updated": "2026-12-04",
+     "updated": "2026-12-17",
      "origin": {
       "run": "step time at width derivation 12-04",
       "unit": "pool builder seat",
@@ -3103,7 +3108,12 @@
   },
   {
    "id": "system-one-shadows",
-   "state": "open",
+   "state": "closed",
+   "closed": {
+    "when": "2026-12-17",
+    "why": "stale: no step moved since 12-04, 3 steps open; no card or seat has taken a step since 12-04, and the route it would shadow (Inkling pool or a large model) is gone with the pool",
+    "reopen": "a router in front of the Qwen4 helpers is wanted and 18 labelled rows exist: set this plan open and the step back to todo with that day's date"
+   },
    "goal": "Bring Cloudflare System One's two mechanisms (Clef: a typed decision read in one prefill-only pass with calibrated probabilities; Clairic: typed fields extracted as input spans with per-field confidence and p_null, no generated tokens) onto models we already serve, for three of our own call sites: fleet row routing (pool or SOTA seat), gen3-to-gen5 port specs for pool cards, and the household assistant's per-turn tool and effort choice. Each is a shadow beside real work that changes nothing live; frozen expectations are in each step's gate.",
    "binds": {
     "models": [
@@ -3164,7 +3174,7 @@
    "steps": [
     {
      "id": "pool-or-sota-prefill-route-shadow-1204",
-     "state": "todo",
+     "state": "dropped",
      "do": "When a B70 frees from the gen5 pool (or on the live pool server as one more client, max_tokens 1): for each labelled row/card (13 triage-pilot rows, 5 port-pilot ops, inkling-fix-drafts pass 1 and pass 2 cards, each with the same grounding the original run gave), send the triage system prompt plus row and read top logprobs of the first answer token over the five verdict words, plus a companion noul 'a pool agent would land this green with its named test'. Compare with the decoded verdict (triage_pilot.py) and with the recorded outcome (kept / accepted vs not). Then score all open fleet rows once and hand the top 10 by P to the checker.",
      "gate": "Frozen 12-04 before any run: AUC of P(lands) against kept/accepted 0.70 [0.55, 0.85]; verdict agreement with the decoded JSON 0.80 [0.65, 0.95]; prefill-only time a row 0.25 s [0.15, 0.45] vs decoded 5.4 s. Pass: AUC at least 0.70 and agreement at least 0.75 opens a live shadow beside every new row for 7 days (the checker still decides).",
      "falsifier": "AUC below 0.60, or agreement below 0.65, or the top 10 by P hold no row the checker admits as draftable while a decoded scan finds one.",
@@ -3172,7 +3182,7 @@
      "leads": [
       "clef-prefill-route-pool-or-sota-1204"
      ],
-     "updated": "2026-12-04",
+     "updated": "2026-12-17",
      "origin": {
       "run": "System One harvest card 1",
       "unit": "local-ai",
@@ -3183,7 +3193,7 @@
     },
     {
      "id": "port-spec-span-extract-shadow-1204",
-     "state": "todo",
+     "state": "dropped",
      "do": "Write the reference first: a SOTA reader fills gen3 path, line, gen5 target module, finding ID and parity test selector for the 18 open port-rule rows and the 13 triage-pilot rows (null allowed), committed before any run. Then enumerate candidate spans per field from the row text and its grounding list, and score each field as a choice over candidates plus 'none' in one prefill-only pass on the Inkling pool server; baseline arm: the same fields as decoded JSON (triage_pilot.py prompt shape). Fill pool-card start-here fields only from fields at confidence 0.9 or more.",
      "gate": "Frozen 12-04 before any run: invented values 0 by construction (decoded arm: at least 1 expected); field accuracy at confidence 0.9 or more 0.85 [0.70, 0.95]; share of fields filled at that confidence 0.55 [0.35, 0.75]. Pass: accuracy at least the decoded arm's on gen5 target, files and test selector, with 0 invented values, puts the span fill into pool-card as an opt-in.",
      "falsifier": "Accuracy at confidence 0.9 below 0.75, or below the decoded arm by more than 5 points, or fewer than 30 % of fields filled at that confidence (the decoded arm stays).",
@@ -3191,7 +3201,7 @@
      "leads": [
       "clairic-span-port-spec-1204"
      ],
-     "updated": "2026-12-04",
+     "updated": "2026-12-17",
      "origin": {
       "run": "System One harvest card 2",
       "unit": "local-ai",
@@ -3202,7 +3212,7 @@
     },
     {
      "id": "assistant-prefill-turn-route-shadow-1204",
-     "state": "todo",
+     "state": "dropped",
      "do": "In a household-quiet window on droopy's RTX 6000 (the household assistant's own card; first confirm the serving engine returns top logprobs, else run on assistant-standin llama.cpp): for every household replay question (40) and assistant-sysadmin replay question, one prefill of the user turn with three typed questions (needs web search, needs house or calendar tools, effort off or budget), max_tokens 1, read P. Reference: the tools the baseline full turn actually called and whether thinking changed the judged answer. Then replay the routed arm (only the tool groups and thinking the route picked) against the baseline arm.",
      "gate": "Frozen 12-04 before any run: recall of tool groups the baseline turn called 0.95 [0.85, 1.00] at the chosen threshold; prompt tokens a routed turn -10 % [-5, -30] at the median, -40 % [-20, -60] on turns at or above the p90 tools_bytes; judged score not lower than baseline (at most -1 of 40). Pass opens a 7-day live shadow recorded in reqlog (route decision beside the real turn, nothing switched).",
      "falsifier": "Recall below 0.90 (a needed tool dropped turns a right answer wrong), or the judged score drops by 2 or more of 40, or the extra prefill adds more first-text time than the shorter prompt saves.",
@@ -3210,7 +3220,7 @@
      "leads": [
       "clef-assistant-turn-route-1204"
      ],
-     "updated": "2026-12-04",
+     "updated": "2026-12-17",
      "origin": {
       "run": "System One harvest card 3",
       "unit": "local-ai",
@@ -3223,7 +3233,12 @@
   },
   {
    "id": "swarm-consolidation",
-   "state": "open",
+   "state": "closed",
+   "closed": {
+    "when": "2026-12-17",
+    "why": "stale: no step moved since 12-04, 1 step open; the flat fan did not win and the pool that drafted the cards no longer runs; many agents on one question is measured now by the character test",
+    "reopen": "the character test shows a gain for several agents on one question: set this plan open and the step back to todo with that day's date"
+   },
    "goal": "Find how a swarm of cheap local agents should consolidate its frames so the true reframe of a problem survives: flat fan + pick-best, a greatest-fan tournament (losers join winners), a SOTA coach between rounds, an independence (plinko) signal from agreement across different framings. Scored on the pool-card cold-read incidents whose reframe is on record.",
    "binds": {
     "models": [
@@ -3296,7 +3311,7 @@
     },
     {
      "id": "pool-fan-plus-sota-read-fresh-cards",
-     "state": "todo",
+     "state": "dropped",
      "do": "Freeze, then score on fresh incident cards (not the 10 above): pool-card --fan 8 frames beside one Sonnet read from a clean cwd, against Sonnet alone and the fan alone, HIT among the union.",
      "gate": "Write before the run: union beats Sonnet alone by at least 1 card in 10 with LAST GOOD.",
      "falsifier": "Union equals Sonnet alone on fresh cards.",
@@ -3306,7 +3321,7 @@
      "leads": [
       "pool-fan-plus-one-sota-read-1204"
      ],
-     "updated": "2026-12-04",
+     "updated": "2026-12-17",
      "origin": {
       "run": "tournament-swarm-1204 scoring",
       "unit": "local-ai",
@@ -3319,7 +3334,12 @@
   },
   {
    "id": "tournament-swarm",
-   "state": "open",
+   "state": "closed",
+   "closed": {
+    "when": "2026-12-17",
+    "why": "stale: no step moved since 12-06, 5 steps open; the local judge and coach passed; the open steps need an Inkling pool on the B70s, which serve Qwen4 now",
+    "reopen": "the Qwen4 team has idle lanes for a bracket on real rows and the character test shows a gain: set this plan open and the step back to todo with that day's date"
+   },
    "goal": "The owner's greatest-fan hypothesis (12-04 5:41pm / 6:15pm PT, 9:07pm: iterate, do not call it dead from one bad result): cheap local agents compete pairwise, losers join and help the winners, smart judges and coaches steer between rounds, and the swarm ends with several programs or ideas above a bar. Find the recipe (task, judge, coach, pool mix) where the tournament beats a flat fan of the same pool budget, and price it against one SOTA call.",
    "binds": {
     "models": [
@@ -3525,7 +3545,7 @@
     },
     {
      "id": "recipe-a-one-model-per-card",
-     "state": "todo",
+     "state": "dropped",
      "do": "Experiment 3c (owner 12-05: \"batches of one model per each. or a batch of q4's on the 3090 and a bunch of inklings across both b70s\"): Recipe (a): Inkling pool on b70-0 and Qwen4 pool on b70-1, 8 agents each per problem, competing in one bracket (matches pair across families where possible) and merging as losers join winners; judge and ranker Qwen4 per its card (3a: Sonnet-level picks at 0 USD), coach as 3b decides.",
      "gate": "Hypothesis: two families give programs that fail differently, so the 16-program oracle and SOLVED@4 rise over a one-family 16 at equal pool tokens, and cross-family agreement on public verdicts predicts a hidden pass better than within-family agreement.",
      "falsifier": "Mixed SOLVED@4 within 1 of one-family SOLVED@4 at equal tokens, and cross-family agreement no better than within-family as a pass predictor.",
@@ -3536,7 +3556,7 @@
      "leads": [
       "cross-family-pool-diversity-1204"
      ],
-     "updated": "2026-12-05",
+     "updated": "2026-12-17",
      "origin": {
       "run": "owner 12-04 9:17pm PT via the coordinator",
       "unit": "local-ai",
@@ -3547,7 +3567,7 @@
     },
     {
      "id": "recipe-b-qwen4-3090ti-plus-inkling-2xb70",
-     "state": "todo",
+     "state": "dropped",
      "do": "Experiment 3c (owner 12-05: \"batches of one model per each. or a batch of q4's on the 3090 and a bunch of inklings across both b70s\"): Recipe (b): Qwen4-35B-A3B on snoopy's RTX 3090 Ti (Strata, 4 streams, only outside game mode) plus Inkling across both B70s, in one tournament.",
      "gate": "Hypothesis: a few fast Qwen4 agents (285 tok/s a stream on the 3090 Ti) add the family diversity of (a) without giving up a B70 of Inkling width; SOLVED@4 at least (a)'s at more pool tokens an hour.",
      "falsifier": "(b) SOLVED@4 below (a)'s, or Qwen4's 4 streams never reach a finalist.",
@@ -3557,7 +3577,7 @@
      "leads": [
       "cross-family-pool-diversity-1204"
      ],
-     "updated": "2026-12-05",
+     "updated": "2026-12-17",
      "origin": {
       "run": "owner 12-04 9:17pm PT via the coordinator",
       "unit": "local-ai",
@@ -3568,7 +3588,7 @@
     },
     {
      "id": "judge-coach-ablation-haiku-vs-sonnet",
-     "state": "todo",
+     "state": "dropped",
      "do": "Judge and coach ablations on experiment 2's task: Haiku vs Sonnet as judge, as coach, and both; judge-only vs coach-only; priced per problem.",
      "gate": "Hypothesis: the judge can be cheap (picking from public verdicts + code is easy) while the coach needs the stronger model; Haiku judge + Sonnet coach keeps C's SOLVED@4 within 1 at under half its USD.",
      "falsifier": "Haiku as judge loses 2 or more problems against Sonnet as judge.",
@@ -3576,7 +3596,7 @@
       "lcb-hard40-sonnet-judge-team-work-1204"
      ],
      "leads": [],
-     "updated": "2026-12-04",
+     "updated": "2026-12-17",
      "origin": {
       "run": "lab notes 12-04 ~9:10pm PT",
       "unit": "local-ai",
@@ -3587,7 +3607,7 @@
     },
     {
      "id": "incident-set-40",
-     "state": "todo",
+     "state": "dropped",
      "do": "A bigger incident set: 40+ fresh cold-read cards harvested from journals and the lab notes failure classes, each with its cure on record; rerun experiment 1's arms with experiment 2's fixes (SOTA judge, teams that work on the winner's proposal, equal budget, 4 finalists everywhere).",
      "gate": "Hypothesis: with a SOTA judge and real team work, the tournament + coach beats the flat fan on reframe recall without LAST GOOD by 3+ of 40.",
      "falsifier": "C within 2 of A on HIT@4 without LAST GOOD over 40 cards.",
@@ -3595,7 +3615,7 @@
       "lcb-hard40-sonnet-judge-team-work-1204"
      ],
      "leads": [],
-     "updated": "2026-12-04",
+     "updated": "2026-12-17",
      "origin": {
       "run": "lab notes 12-04 ~9:10pm PT",
       "unit": "local-ai",
@@ -3606,7 +3626,7 @@
     },
     {
      "id": "gen5-rows-red-tests",
-     "state": "todo",
+     "state": "dropped",
      "do": "Real gen5 rows as the task: the pool drafts tests that must go red for the right reason on the row's base; the bracket judges on the red reason; finalists checked by fab.",
      "gate": "Hypothesis: the best experiment-2 recipe raises the share of rows with a right-reason red over the flat pool drafting the same rows at equal tokens.",
      "falsifier": "Right-reason reds within 5 points of the flat pool's at equal tokens.",
@@ -3614,7 +3634,7 @@
       "lcb-hard40-sonnet-judge-team-work-1204"
      ],
      "leads": [],
-     "updated": "2026-12-04",
+     "updated": "2026-12-17",
      "origin": {
       "run": "lab notes 12-04 ~9:10pm PT",
       "unit": "local-ai",
@@ -3627,7 +3647,12 @@
   },
   {
    "id": "pi-local-memory",
-   "state": "open",
+   "state": "closed",
+   "closed": {
+    "when": "2026-12-17",
+    "why": "stale: no step moved since 12-05, 1 step open; stubs lost to parity on 12-05, and the Pi seat is down since 12-17; the working seat runs Claude Code",
+    "reopen": "a Pi seat does standing work again: set this plan open and the step back to todo with that day's date"
+   },
    "goal": "Keep the facts a long pi-local conversation needs after pi's own compaction summarizes them away, on local models, without a second model call: what the user said word for word (pins) and what a tool showed (stubs, then a way back into the compacted output). Scored on the tasks-hard synthetic set (seed 11, --side adds six tool-output side facts by tool and line).",
    "binds": {
     "models": [
@@ -3699,7 +3724,7 @@
     },
     {
      "id": "zoom-back-pointer",
-     "state": "todo",
+     "state": "dropped",
      "do": "Give each stub an id and add a zoom tool that returns the compacted tool output whole from pi's active branch; rerun the three pairs against parity.",
      "gate": "Freeze before card time: middle-of-output facts above parity by at least 2 of 8 a pair on the mean, with each gained answer traced to a zoom call.",
      "falsifier": "Middle gain under 1 a pair, or the model never calls zoom for a fact its stub points at.",
@@ -3707,7 +3732,7 @@
      "leads": [
       "zoom-back-pointer-1205"
      ],
-     "updated": "2026-12-05",
+     "updated": "2026-12-17",
      "origin": {
       "run": "pi club meld 12-05",
       "unit": "local-ai",
@@ -3720,7 +3745,12 @@
   },
   {
    "id": "sparse-kv-tier",
-   "state": "open",
+   "state": "closed",
+   "closed": {
+    "when": "2026-12-17",
+    "why": "stale: no step moved since 12-09, 2 steps open; the cold K/V of parked Qwen4 agents goes to the Optane memory of the second server by another road, whole snapshots over InfiniBand, live on both B70s (lab notes b70-q4-tierwrite-1216)",
+    "reopen": "snapshots no longer fit the pool, or a context far over 128K is wanted: set this plan open and the step back to todo with that day's date"
+   },
    "goal": "Hold long-context sessions of sparse-attention models on our cards by keeping only the KV blocks the model picks in VRAM and the rest in a slower, larger tier (host DRAM, droopy's Optane PMem, or memory across the 56 Gb/s IB loop). MFlashKV (MiniMax, 12-06) does this on SSDs with a trained 2-layer lookahead; Qwen4-35B-A3B already picks its KV sparsely (QSA: 10 of 40 layers attend to the top 512 blocks of 4 cells plus the tail), so the tier needs no retraining if its picks repeat from step to step. First Qwen4; DeepSeek-V4.1-Flash (CSA) and GLM-5.3 (DSA) pick sparsely too.",
    "binds": {
     "models": [
@@ -3926,7 +3956,7 @@
     },
     {
      "id": "qsa-pmem-ib-tier",
-     "state": "todo",
+     "state": "dropped",
      "do": "Put the cold KV of parked Qwen4 sessions on droopy's Optane PMem node (and on odie's B70 pool through the IB loop, the 11-29 fs-tier path) instead of host DRAM; measure resume time and decode against the DRAM tier.",
      "gate": "Set from qsa-host-tier-cuda's measured miss bytes: PMem pays when sessions x context outgrow DRAM and the miss bytes a token fit 0.3x of DRAM's random-read rate (droopy 12-07: 2.4-2.7 GB/s a thread PMem vs 7.8-8.8 DRAM).",
      "falsifier": "PMem decode below 0.7x of the DRAM tier at the same sessions, or DRAM never runs out at the pool's real session mix.",
@@ -3936,7 +3966,7 @@
      "leads": [
       "mflashkv-sparse-kv-ssd-tier-1207"
      ],
-     "updated": "2026-12-07",
+     "updated": "2026-12-17",
      "origin": {
       "run": "an agent leads brief 12-07 (droopy PMem/SSD tier)",
       "unit": "local-ai",
@@ -3947,7 +3977,7 @@
     },
     {
      "id": "junie-kvq-inkling-500k",
-     "state": "todo",
+     "state": "dropped",
      "do": "No card first: unpack Junie Local 0.4.0 linux-x64 (its llama.cpp fork erokhins-inkling b12794 c728874, CUDA 13) on droopy, read llama-server --help for the kvq flags (--kvq, --kvq-prefill-free-codes, --kvq-resident-cap) and llama-kvq-bench/-eval usage, find the Inkling GGUF its model table names, ldd against driver 595.71.05. Then one booked droopy RTX 6000 window (fab book droopy --purpose \"cards=rtx6000 ...\"): Inkling 2 Mini at ctx 500K with --kvq vs the same binary at q4_0 KV; VRAM after load, decode at 8K / 128K / 400K depth, prefill tok/s, and a 5-key needle at 500K.",
      "gate": "Frozen before card time (INFERRED; desk-reads-1207 FORECAST.json): VRAM over weights at 500K 2.0 GiB [0.8, 3.0]; decode at 400K over 8K 0.85x [0.6, 1.0]; kvq over q4_0 at 400K 1.05x [0.8, 1.3]; needle 4 of 5 [3, 5]. If VRAM over weights stays <= 3 GiB, price the same tier for Inkling on a 16 GB card (MI25 needs a Vulkan port; none exists).",
      "falsifier": "The binary does not run on sm_75 / driver 595; VRAM over weights above 3 GiB at 500K; needle below 3 of 5.",
@@ -3955,7 +3985,7 @@
      "leads": [
       "kv-sketch-prefetch-inkling-500k-1207"
      ],
-     "updated": "2026-12-08",
+     "updated": "2026-12-17",
      "origin": {
       "run": "desk-reads-1207 (leads-sweep-1207 rank 8)",
       "unit": "local-ai",
@@ -3973,7 +4003,12 @@
   },
   {
    "id": "qwen4-b70-checkpoint",
-   "state": "open",
+   "state": "closed",
+   "closed": {
+    "when": "2026-12-17",
+    "why": "stale: no step moved since 12-08, 2 steps open; the GSQ checkpoint serves on both B70s with its own engine fork; the vLLM arm has no card and no seat",
+    "reopen": "the GSQ checkpoint fails a quality check the NVFP4 one could pass: set this plan open and the step back to todo with that day's date"
+   },
    "goal": "Find the Qwen4-35B-A3B checkpoint and engine that thinks as long as the parent and runs fastest on a B70: the int4 AutoRound build thinks longer (12-05), GSQ-RCO IQ2_S on llama.cpp does not (12-06); our NVFP4 MoE kernels are tuned for Inkling's NVFP4 experts.",
    "binds": {
     "models": [
@@ -4039,7 +4074,7 @@
    "steps": [
     {
      "id": "radixark-nvfp4-b70-length-lcb",
-     "state": "todo",
+     "state": "dropped",
      "do": "When a B70 frees and an agent grants it: serve RadixArk Qwen4-35B-A3B-NVFP4 on vLLM-XPU with the pool's NVFP4 MoE path (QSA attention, BF16 indexer), DFlash2 drafter k=7; run the 12-05 length probe and LCB hard 40 at the control's settings, paired with the GSQ/Strata control and the int4 AutoRound build.",
      "gate": "Forecast to freeze before card time: reply length within 1.1x of the parent on the both-finished set (P 0.6); LCB hard 40 at least 14/40; decode at least 0.9x of the int4 build a card.",
      "falsifier": "Thinks as long as the int4 build (cut-only 10 vs 3 at 64K or worse), or the NVFP4 path does not load without new kernels.",
@@ -4047,7 +4082,7 @@
      "leads": [
       "radixark-qwen4-nvfp4-dflash2-1207"
      ],
-     "updated": "2026-12-07",
+     "updated": "2026-12-17",
      "origin": {
       "run": "an agent leads brief 12-07",
       "unit": "local-ai",
@@ -4058,7 +4093,7 @@
     },
     {
      "id": "ple-table-by-rows-from-pmem",
-     "state": "todo",
+     "state": "dropped",
      "do": "Serve Qwen4's n-gram table by rows from droopy PMem or NVMe instead of a 41 GB host memory map, BF16 rows first (the GSQ-RCO authors' 12-06 statement: quants assume a BF16 table, never Q4); measure the rows a token and decode on one lane; Q8_0 and IQ4_NL tables only as extra arms beside a paired LCB hard 40.",
      "gate": "Decode within 0.97x of the mmap lane with the BF16 table read by rows, host RAM held by the table under 2 GB; a low-bit table arm counts only with a paired LCB hard 40 within 1 of BF16.",
      "falsifier": "Row reads a token cost more than 0.3 ms at decode, or a low-bit table moves the paired LCB result.",
@@ -4067,7 +4102,7 @@
       "basalt-sm120-moe-engine-1207",
       "gsqrco-ngram-bf16-psa-1207"
      ],
-     "updated": "2026-12-08",
+     "updated": "2026-12-17",
      "origin": {
       "run": "an agent leads brief 12-07 (Basalt --ple-io direct mechanism)",
       "unit": "local-ai",
@@ -4080,7 +4115,12 @@
   },
   {
    "id": "ling-32-fit",
-   "state": "open",
+   "state": "closed",
+   "closed": {
+    "when": "2026-12-17",
+    "why": "stale: no step moved since 12-07, 1 step open; one arm dropped, the other never got a 24 GB card: that card goes to the Qwen4 engine fork",
+    "reopen": "a score on agent work over Qwen4 at a size that fits one card: set this plan open and the step back to todo with that day's date"
+   },
    "goal": "Place inclusionAI's Ling-3.2 models (hybrid linear KDA + gated MLA, 512 experts top-8) on the box that fits each, and screen the one that clears the 25 tok/s coder bar.",
    "binds": {
     "models": []
@@ -4106,7 +4146,7 @@
    "steps": [
     {
      "id": "ling-32-air-strata-screen",
-     "state": "todo",
+     "state": "dropped",
      "do": "When a 24 GB card is granted: Ling-3.2-air on Strata strata-ling32 (snoopy 3090 Ti, experts that do not fit in host RAM), single-stream decode at 2K/32K and LCB hard 40 at its card's settings beside Qwen4's 16/40.",
      "gate": "Forecast to freeze before card time: decode 45 [30, 60] tok/s at 2K; LCB hard 40 at least Qwen4's 16/40 to earn a lane.",
      "falsifier": "Decode under 25 tok/s on the 3090 Ti, or LCB hard 40 below 12/40.",
@@ -4114,7 +4154,7 @@
      "leads": [
       "ling-32-flash-weights-1207"
      ],
-     "updated": "2026-12-07",
+     "updated": "2026-12-17",
      "origin": {
       "run": "an agent leads brief 12-07 (Ling-3.2-flash mapped; Air is the sibling that fits)",
       "unit": "local-ai",
@@ -4146,7 +4186,12 @@
   },
   {
    "id": "public-leads-1207",
-   "state": "open",
+   "state": "closed",
+   "closed": {
+    "when": "2026-12-17",
+    "why": "stale: no step moved since 12-09, 4 steps open; the leads that were read or run are settled; the rest lost their card to the Qwen4 engine fork, which covers fast single stream on the 3090 Ti",
+    "reopen": "an MI25 or a second 24 GB card gets a window of its own for the Vulkan step: set this plan open and the step back to todo with that day's date"
+   },
    "goal": "Turn the public local-AI posts of 12-07 18:00Z to 12-08 00:15Z (the day the Qwen4 release made them explode) into builds on our boxes: each speed or capability lead read for its mechanism, its published conditions and our nearest analogue, ranked by what one build would move today against its cost (rank field, 1 = build first). Ranks 4 and 8/10 live in qwen4-b70-checkpoint and sparse-kv-tier. Build next: rank 1 (Qwen 1207 MTP head on our Qwen4 lanes) and rank 2 (Strata Vulkan Inkling on lassie MI25).",
    "binds": {
     "models": [
@@ -4810,7 +4855,7 @@
     },
     {
      "id": "strata-vulkan-batched-path",
-     "state": "todo",
+     "state": "dropped",
      "do": "Find the M > 1 kernel (or batched logits copy) that leaves Inkling-2's logits uniform on the MI25 with the wave64 port: first the same --kld-eval with INK_KLD_CHUNK=16 on a wave32 device (a B70 pinned to subgroup 32, or a 3090 Ti) to tell a wave64 remnant from a bug in the PR itself; then INK_VK_STEPDUMP per-step diffs against the CPU backend on the MI25 (one booked smoke under 5 min).",
      "gate": "--kld-eval with the whole prompt in one batch: KLD <= 0.01 and top-1 >= 90 % vs ref32-cpu.bin on the MI25; then the frozen speed run after the cooling fix (~12-10).",
      "falsifier": "The wave32 control is uniform too: a PR bug, not ours; report it upstream through the owner (public post) instead of porting further.",
@@ -4818,7 +4863,7 @@
      "leads": [
       "strata-vulkan-inkling-pr8630"
      ],
-     "updated": "2026-12-08",
+     "updated": "2026-12-17",
      "origin": {
       "run": "leads-sweep-1207 rank 2, wave64 port smoke",
       "unit": "local-ai",
@@ -4880,7 +4925,7 @@
     },
     {
      "id": "qwen4-fast-single-stream-snoopy",
-     "state": "todo",
+     "state": "dropped",
      "do": "Build chenwainuo/qwen4_fast_iq (sm_86) on snoopy's CPU; in a single-stream window run its GSQ-RCO IQ3_XXS + DFlash2 + hybrid speculation against Strata main DFlash2 + UBTREE on the 12-07 c1 prompts (desktop state recorded).",
      "gate": "Forecast before card time: 1.1-1.3x Strata main single-stream code tok/s (INFERRED); greedy output identical across its spec modes.",
      "falsifier": "Below 1.05x, or it does not load our GSQ-RCO files.",
@@ -4888,7 +4933,7 @@
      "leads": [
       "qwen4-fast-sm86-all-resident"
      ],
-     "updated": "2026-12-08",
+     "updated": "2026-12-17",
      "origin": {
       "run": "leads-sweep-1207",
       "unit": "local-ai",
@@ -4899,7 +4944,7 @@
     },
     {
      "id": "moe-cache-hit-rate-derive",
-     "state": "todo",
+     "state": "dropped",
      "do": "From a routing profile (our Qwen4 40x256 profile; Ling-3.2-flash / GLM-5.3-Flash expert skew from public profiles or a CPU trace) derive the VRAM expert-cache hit rate llama.cpp moe-cache would get on droopy's RTX 6000 (24 GB) with DRAM + PMem behind it, and the decode it implies at droopy's measured DRAM/PMem read rates.",
      "gate": "Derivation only; a droopy build only if Ling-3.2-flash clears 10 tok/s derived.",
      "falsifier": "Derived decode under 10 tok/s for every model that does not fit one box.",
@@ -4907,7 +4952,7 @@
      "leads": [
       "llama-cpp-moe-cache-streaming"
      ],
-     "updated": "2026-12-08",
+     "updated": "2026-12-17",
      "origin": {
       "run": "leads-sweep-1207",
       "unit": "local-ai",
@@ -4977,7 +5022,7 @@
     },
     {
      "id": "glm53-mia-exl3-233-snoopy",
-     "state": "todo",
+     "state": "dropped",
      "do": "CPU/disk first (no card): fetch Mia-AiLab/GLM-5.3-Flash-EXL3-2.33bpw config.json + quantization_config and one shard header, check that the glmlite e1160e7 overlay (v4.6.1-nvme image) loads glm5_next EXL3 at 2.33 bpw, check snoopy disk and RAM tier for 100.8 GiB, then download. In the next snoopy GLM window (presence-yield seat, cards=rtx3090ti): decode/prefill A/B against the 3.05 bpw seat (same build, same route trim, same prompts), then the 11-15 planted-defect screen (p2, p5, c1, c2) at the card sampler.",
      "gate": "Frozen before any download or card time (INFERRED; desk-reads-1207 FORECAST.json): decode 1.15x [0.95, 1.40] of the 3.05 arm, prefill 1.0x [0.85, 1.2]; screen p2 and p5 answered (band 1-2 of 2), invented defects on c1/c2 <= 1 [0, 2]. Keep it as the GLM seat file only if decode >= 1.05x and the screen matches the 3.05 arm.",
      "falsifier": "glmlite cannot load the shards; decode below 0.95x the 3.05 arm; or the screen fails like UD-IQ2_XXS (p2 and p5 both unanswered).",
@@ -4985,7 +5030,7 @@
      "leads": [
       "glm53-flash-4bpw-rare-expert-calib"
      ],
-     "updated": "2026-12-08",
+     "updated": "2026-12-17",
      "origin": {
       "run": "desk-reads-1207",
       "unit": "local-ai",
@@ -5027,7 +5072,12 @@
   },
   {
    "id": "z840-1080ti-work",
-   "state": "open",
+   "state": "closed",
+   "closed": {
+    "when": "2026-12-17",
+    "why": "stale: no step moved since 12-08, 2 steps open; no step moved since 12-08: the driver waits for a restart that is the owner's to call, and that box is to get an M60 or P100 first",
+    "reopen": "the box is restarted on the new driver with the 1080 Ti in it: set this plan open and the step back to todo with that day's date"
+   },
    "goal": "Give the GTX 1080 Ti real work where it now sits (z840, the Z840's only video card, on nouveau since the owner moved it back from lassie 12-02) without touching its POST role: z840's own seat model for agent-host trials, so they stop borrowing snoopy's 3090 Ti.",
    "binds": {
     "models": [
@@ -5038,13 +5088,13 @@
    "steps": [
     {
      "id": "nvidia-580-driver",
-     "state": "todo",
+     "state": "dropped",
      "do": "On z840 install nvidia-headless-580-server, nvidia-utils-580-server and linux-modules-nvidia-580-server for the running kernel (7.0.0-44), blacklist nouveau (done 12-08); reboot when the owner sets the time; read nvidia-smi and the console.",
      "gate": "Frozen 12-08 (TRACED from z840's apt archive, SecureBoot off): the prebuilt module loads p 0.9; the console survives on nvidia-drm p 0.9.",
      "falsifier": "The module does not load on 7.0.0-44, or z840 loses its console.",
      "needs": [],
      "leads": [],
-     "updated": "2026-12-08",
+     "updated": "2026-12-17",
      "origin": {
       "run": "gtx1080ti-placement-1207",
       "unit": "local-ai",
@@ -5056,7 +5106,7 @@
     },
     {
      "id": "ink-gsq-seat-z840",
-     "state": "todo",
+     "state": "dropped",
      "do": "Serve GSQ-RCO Inkling 2 Mini IQ3_XXS (the 11-27 file) on z840's 1080 Ti, llama.cpp sm_61, one 49K slot, q8_0 K/V; llama-bench tg128/pp512; rerun the 12-07 fleet-host trial piece set with the seat pointed at z840.",
      "gate": "Frozen 12-08 before card time (INFERRED from the same card in lassie 11-27): tg128 34 [31, 38], pp512 700 [620, 760], one 49,152 slot fits p 0.7 (else 40,960), seat turns 1.6x [1.3, 2.2] snoopy's Qwen4, idle draw 60 W [15, 80]. Keep it as z840's seat model if tg128 >= 30, a 40K+ slot fits and the trial pieces pass as on snoopy:8200.",
      "falsifier": "tg128 below 30 or no 32K slot.",
@@ -5064,7 +5114,7 @@
       "nvidia-580-driver"
      ],
      "leads": [],
-     "updated": "2026-12-08",
+     "updated": "2026-12-17",
      "origin": {
       "run": "gtx1080ti-placement-1207",
       "unit": "local-ai",
@@ -5078,7 +5128,12 @@
   },
   {
    "id": "lead-scout-1209",
-   "state": "open",
+   "state": "closed",
+   "closed": {
+    "when": "2026-12-17",
+    "why": "stale: no step moved since 12-09, 5 steps open; the forced-tool question is settled; the other leads had no taker in 8 days and no card was asked for",
+    "reopen": "a seat takes one of them: the residual precision read and the loop check need no card: set this plan open and the step back to todo with that day's date"
+   },
    "goal": "Turn lead-scout 12-09's leads into builds on our boxes: each read for its mechanism and our analogue. DROPPED at triage (no plan step): Qwen3.8-27B (open weights since 08-05, measured 10-07; only an OpenRouter TEE listing is new), Basalt v0.7.2 (Blackwell-only; noted on basalt-sm120-moe-engine-1207), HyperQwen PR #511 as such (README film; its mechanism is the lead above).",
    "binds": {
     "models": [
@@ -5206,7 +5261,7 @@
    "steps": [
     {
      "id": "ik-dflash2-forced-tool-cpu-ab",
-     "state": "todo",
+     "state": "dropped",
      "do": "Build ik_llama.cpp at 6b7f59784e and at its parent (CPU-only, fab job on an old box); serve Qwen4-35B-A3B UD-IQ4_XS + a DFlash2 Q8_0 drafter, -np 1, thinking off, the model's default sampling; run the PR's matrix (tool_choice required, auto with a call, json_schema, no tools, no draft), fresh server a row, 2 requests each, outputs diffed.",
      "gate": "Frozen 12-09 (INFERRED from the PR's 4070 -ot exps=CPU rows): forced tool call >= 5x faster on the fix, no-tools within 3 %, outputs identical. Pin ik >= 6b7f59784e for any ik DFlash2 serve with tools if it holds.",
      "falsifier": "The parent shows no slowdown on CPU (sampling time hidden under CPU matmuls), or outputs differ.",
@@ -5214,7 +5269,7 @@
      "leads": [
       "ik-dflash2-grammar-topk-3116"
      ],
-     "updated": "2026-12-09",
+     "updated": "2026-12-17",
      "origin": {
       "run": "lead-scout 12-09",
       "unit": "local-ai",
@@ -5250,7 +5305,7 @@
     },
     {
      "id": "dflash2-draft-from-target-screen-strata",
-     "state": "todo",
+     "state": "dropped",
      "do": "Read Strata's DFlash2 draft step on sm_86: where its per-position candidates come from and the drafter projection precision; if it runs drafted rows through the full head, patch candidates from the target head's top-k screen and int8 drafter projections (HyperQwen 9ab2085dd6 as reference); one single-stream ABBA in a snoopy card window, code + prose, greedy.",
      "gate": "Frozen 12-09 (INFERRED from HyperQwen's 3090 rows): code +2-5 % [0, +8] at unchanged tokens per step; prose +2-4 %; greedy output identical.",
      "falsifier": "Strata already screens candidates from the target head, or code below +1 %.",
@@ -5258,7 +5313,7 @@
      "leads": [
       "hyperqwen-qwen4-dflash2-draft-fast-1209"
      ],
-     "updated": "2026-12-09",
+     "updated": "2026-12-17",
      "origin": {
       "run": "lead-scout 12-09",
       "unit": "local-ai",
@@ -5270,7 +5325,7 @@
     },
     {
      "id": "nanbeige43-3b-loop-check",
-     "state": "todo",
+     "state": "dropped",
      "do": "Read nanbeige.num_loops from the official Q4_K_M GGUF header; one CPU llama-bench (tg128, pp512) on an old box with a llama.cpp build >= d7a2074112; compare with the planner's 22-layer CPU line to set a loop term; then decide whether a z840 1080 Ti seat screen beats the Inkling plan.",
      "gate": "Frozen 12-09 (DERIVED: 2 loops read the body twice): measured tg is 0.5-0.6x the planner's 22-layer line on the same box.",
      "falsifier": "tg within 15 % of the 22-layer line (the engine does not re-read the body per loop).",
@@ -5278,7 +5333,7 @@
      "leads": [
       "nanbeige43-3b-looped-1209"
      ],
-     "updated": "2026-12-09",
+     "updated": "2026-12-17",
      "origin": {
       "run": "lead-scout 12-09",
       "unit": "local-ai",
@@ -5289,7 +5344,7 @@
     },
     {
      "id": "rfs-ste-swap-when-code",
-     "state": "todo",
+     "state": "dropped",
      "do": "When RFS code is public, swap it for STE in the next rounding optimization we run ourselves (an AutoRound-style requant or QAT LoRA) and compare KLD / top-1 against the STE run at the same bits.",
      "gate": "Frozen 12-09 (INFERRED from the paper's W4A4 rows): KLD -3 to -10 % at equal bits.",
      "falsifier": "No KLD gain beyond run-to-run spread.",
@@ -5297,7 +5352,7 @@
      "leads": [
       "rfs-rotated-fourier-surrogate-2612-00568"
      ],
-     "updated": "2026-12-09",
+     "updated": "2026-12-17",
      "origin": {
       "run": "lead-scout 12-09",
       "unit": "local-ai",
@@ -5308,7 +5363,7 @@
     },
     {
      "id": "hc-residual-precision-read",
-     "state": "todo",
+     "state": "dropped",
      "do": "Desk read: the precision of Qwen4's hyper-connection residual and the converts around each block in xe-serve and Strata SYCL; price the convert time from the 12-08 B70 decode profile.",
      "gate": "Frozen 12-09: worth a kernel lane only if converts are >= 2 % of B70 prefill time.",
      "falsifier": "The residual is already BF16 or the converts are under 1 %.",
@@ -5316,7 +5371,7 @@
      "leads": [
       "llama-cpp-bf16-hc-ops-34062"
      ],
-     "updated": "2026-12-09",
+     "updated": "2026-12-17",
      "origin": {
       "run": "lead-scout 12-09",
       "unit": "local-ai",
@@ -5373,7 +5428,7 @@
     {
      "id": "loyal-vs-bonsai-tool-tasks",
      "state": "todo",
-     "do": "Our own held-out tool tasks, never published, one agent, on the RTX 6000: loyal-6gb on the maker's build against Ternary Bonsai 2.5 on its maker's build, the same tasks, harness and time limit, in alternating order. Each model at its maker's sampling, then both at presence penalty 0. Print the differences beside the score: two engine builds, drafts off for both.",
+     "do": "Our own held-out tool tasks, never published, one agent, on the RTX 6000: loyal-6gb on the maker's build against Ternary Bonsai 2.5 on its maker's build, the same tasks, harness and time limit, in alternating order. Each model at its maker's sampling, then both at presence penalty 0. Print the differences beside the score: two engine builds, drafts off for both. Started 12-16, speeds measured and 1 of 24 tasks done (lab notes loyal-vs-bonsai-1216).",
      "gate": "Proposed 12-16, to be frozen with the task list before the run: go on to the file rewrite only if loyal-6gb solves at least 4 more of 24 tasks than Bonsai 2.5, paired, and no more of its tool calls are malformed.",
      "falsifier": "Fewer than 4 more tasks, or the lead is gone at presence penalty 0: the proposed advantage did not hold on our tasks under both settings; that does not identify the cause.",
      "needs": [],

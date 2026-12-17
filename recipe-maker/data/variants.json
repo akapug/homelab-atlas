@@ -2546,6 +2546,34 @@
      "note": "LiveCodeBench hard 40: 11/40 at effort high with Strata's 24,576 thinking budget, 16/40 at xhigh with no budget and a 65,536 cap (16 cut); llama.cpp b12992 tg128 124.2 on the same file"
     },
     {
+     "id": "qwen4-35b-lms-q4km",
+     "label": "LM Studio Q4_K_M (experts 4-bit, one GGUF with the lookup table inside)",
+     "kind": "quant",
+     "source": {
+      "repo": "lmstudio-community/Qwen4-35B-A3B-GGUF",
+      "author": "lmstudio-community",
+      "url": "https://huggingface.co/lmstudio-community/Qwen4-35B-A3B-GGUF"
+     },
+     "quant": {
+      "type": "Q4_K_M",
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": 36078191840,
+     "bytes_src": "stat of our copy, sha256 f471cd09 = the LFS oid; always read 1.668 GB, experts 20.03 GB, lookup table 14.37 GB",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": null,
+     "speed": {
+      "tok_s": 10.02,
+      "metric": "decode tok/s, ik_llama.cpp 7b101f5d on the CPU alone, 128 tokens, 4 threads, no drafts",
+      "box": "Dell Precision 3620 (i7-6700)",
+      "path": "b70-rig/bench/results/q4-cpu-3620-1216/README.md"
+     }
+    },
+    {
      "id": "qwen4-35b-omp-v3-lora",
      "label": "omp-v3 LoRA (rank 16) merged into qwen4svc's UD-IQ4_XS, requantized per tensor (no imatrix)",
      "kind": "finetune",

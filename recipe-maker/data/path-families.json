@@ -2522,11 +2522,11 @@
               "short": "one B70 as one agent team: a lead at 80K to 102K tokens of context and its helpers on the same card, as many as keep every lane near 40 tok/s",
               "best": "Load test, MEASURED 12-16 on c1 (recorded turns, image f31, two rounds of 240 s each, tok/s of the lead and of the slowest helper over whole turns): lead + 6 helpers 49.8 and 51.5, + 7 47.1 and 48.7, + 8 40.8 and 41.2; no request failed, first-token p90 at most 5.5 s. Set to 7 beside a lead on c0. MEASURED in real work on c1, 12-16 14:06Z to 14:35Z (one coding seat, its lead up to 190K tokens, one batch of 7 helpers, tok/s a helper over whole turns): 53.5 with 4 open, 41.6 with 5, 23.2 with 6, 31.1 with 7; first-token p90 11 to 22 s",
               "state": "kept",
-              "limit": "MEASURED on c0, 12-16 18:41Z to 20:41Z, 2,680 requests of 10 helpers, image f33 and writes staged in droopy's fast memory: 31 requests (1.2 %) lost their cached prompt and a returning prompt waited up to 9.3 s for room (6.7 s excluding the minutes when the c1 pool server registered memory; 72 of 292 waits over 2 s across the full window), so the gate (under 1 %, no wait over 2 s) FAILS; before it, 12:49Z to 16:41Z, 2.0 % and 15 s. A write takes 0.27 s instead of 0.4 to 1.1; nothing is pushed out of the write queue any more, the full pool of 96 GiB gave up 1,943 of 2,662 snapshots written (b70-q4-tierwrite-1216). f33's rule not to write a resume point that a longer snapshot covers is off: with it 20 of 66 requests lost their prompt, because the seats send back only their newest thinking and resume at just such a point",
-              "next": "on paper, forecast frozen: (1) ctl arhead_mb 1024 to 256, no restart, the mean wait for room 0.55x [0.4, 0.8]; (2) one snapshot where a prompt's newest reply begins, the only resume point such a client needs: lost prompts 0.4 % [0, 1], a helper's whole turn 1.08x [1.02, 1.16] with 3 to 9 agents on the card; 73 % of the prompt tokens c0 computed in those two hours had been computed before. Then only the new blocks of a snapshot. A 300 MB cap on the write queue was tried live and taken back (waits about 1 s, but 14 of 66 requests lost their prompt)",
+              "limit": "MEASURED on c0, 12-16 18:41Z to 20:41Z, 2,680 requests of 10 helpers, image f33 and writes staged in droopy's fast memory: 31 requests (1.2 %) lost their cached prompt and a returning prompt waited up to 9.3 s for room (6.7 s excluding the minutes when the c1 pool server registered memory; 72 of 292 waits over 2 s across the full window), so the gate (under 1 %, no wait over 2 s) FAILS; before it, 12:49Z to 16:41Z, 2.0 % and 15 s. A write takes 0.27 s instead of 0.4 to 1.1; nothing is pushed out of the write queue any more, the full pool of 96 GiB gave up 1,943 of 2,662 snapshots written (b70-q4-tierwrite-1216). CURED since 12-17 by image f37 (q4-35b-turnsnap-b70-1217). f33's rule not to write a resume point that a longer snapshot covers is off: with it 20 of 66 requests lost their prompt, because the seats send back only their newest thinking and resume at just such a point",
+              "next": "(1) DONE: ctl arhead_mb 1024 to 256 on c0 since 12-16 20:54Z, 760 ms a restore instead of 1,194. (2) DONE: image f37 live on c0 since 12-17 03:39Z (its own node). (3) next: five to seven helpers kept busy all the time, then count lost prompts and waits at 5 or more open requests; then only the new blocks of a snapshot",
               "recipe": "harness/pi-local/recipes/qwen4svc-seat.json helper_engines odie-c0: helpers 8, beside_main 7, lanes 9",
-              "src": "b70-rig/bench/results/qwen4-helper-width-1215/README.md; b70-rig/bench/results/qwen-team-a-card-1216/README.md",
-              "date": "2026-12-16",
+              "src": "b70-rig/bench/results/qwen4-helper-width-1215/README.md; b70-rig/bench/results/qwen-team-a-card-1216/README.md; b70-rig/bench/results/b70-q4-tierwrite-1216/README.md",
+              "date": "2026-12-17",
               "box": "odie",
               "variant": "qwen4-35b-xebit36m"
             },
@@ -2539,7 +2539,7 @@
               "best": "MEASURED from the server's own trace lines (always-busy c1 load, lead + 6 to 8 helpers, 72 lines of 20 s, 7.6 rows): decode-only steps 84.9 % of the time, steps that also read a prompt 13.8 %, admission 1.3 %; the live c0 seat spent 54.8 % on decode-only steps (10:20-11:20Z). FIT on c1, 2-8 rows: 6.7 ms + 1.45 ms a row (R² 0.90). DERIVED: 10.5 ms byte floor vs 15.2 ms GPU-active at 8 rows in a 10K-context profile, not the 38K-102K team load; the prefill attention kernel could give at most 1.02x",
               "state": "kept",
               "limit": "no card time: the candidates are forecasts; 2.1 ms of the team's step (long contexts) are not split by kernel. A paper follow-up on 12-16 (b70-q4-step64-1216) found no exact kernel change with a supported central forecast of 1.08x: the best is 1.073x [1.029, 1.128]. One loose observation on c1, not a controlled test: 40.6 tok/s a lane with five of seven open requests past position 65,536, 41.5 with none, so the kernels stay as they are",
-              "next": "the drafts were run on 12-16 and are dead at 8 lanes (b70-q4-drafts-1216); prefill attention stays closed at 1.02x; left: the small kernels, forecast 1.06x",
+              "next": "the drafts were run on 12-16 and are dead at 8 lanes (b70-q4-drafts-1216); prefill attention stays closed at 1.02x; left: the small kernels, forecast 1.06x; and a kernel profile at 8 rows with the team's real depths to name the 2.1 ms (at most 1.13x, derived), one of two leads from q4-climb-reads-1217",
               "recipe": "split.py and lookup.py in the record",
               "date": "2026-12-16",
               "box": "odie",
@@ -3365,6 +3365,205 @@
               "box": "snoopy",
               "variant": "qwen4-35b-hyperqwen-nvfp4",
               "date": "2026-12-16"
+            },
+            {
+              "id": "q4-35b-cpu-3620-1216",
+              "parents": [
+                "q4-35b-cpu-lassie-1210"
+              ],
+              "short": "Qwen4-35B-A3B with no card on the first Dell Precision 3620 (i7-6700, 4 cores, 4 x 8 GB DDR4-2133, 31.3 GB/s read measured), LM Studio Q4_K_M on ik_llama.cpp 7b101f5d, the hot half in RAM and the 14 GB lookup table on a network file: the floor the demo box starts from",
+              "best": "MEASURED 12-16: 10.0 tok/s tg128 and 55 pp512 at 4 threads (58.8 with 8 threads for the prompt); drafting one token ahead with the MTP head 12.79 tok/s, 1.28x, 256 of 316 drafts kept; two ahead 12.13, three 11.85; four requests at once about 3.8 tok/s each. Forecast frozen before: 11 [8, 13] and 40 [25, 60], drafting 1.2x [0.95, 1.5]",
+              "state": "kept",
+              "limit": "memory speed: 2.29 GB read a token is 23 of the 31.3 GB/s (INFERRED); 2 MB pages gave nothing; greedy text with drafting differs from plain (0 of 3 equal); short prompts only, depth not run; powersave not run",
+              "next": "parked by the owner until a card is in the box; then this is the CPU half of a split",
+              "date": "2026-12-16",
+              "box": "dell-3620-1",
+              "variant": "qwen4-35b-lms-q4km",
+              "src": "b70-rig/bench/results/q4-cpu-3620-1216/README.md"
+            },
+            {
+              "id": "q4-35b-mi50-3620-1216",
+              "parents": [
+                "q4-35b-mi25-vulkan-1209",
+                "q4-35b-cpu-3620-1216"
+              ],
+              "short": "Instinct MI50 16 GB (never run by us) in the Dell 3620, the model whole on the card (GSQ-RCO IQ2_S), upstream llama.cpp 3a4d304 Vulkan, the monitors on the board's own graphics; top speed at the power the supply allows first, then the cap down to the sweet spot",
+              "best": "none yet. Forecast frozen 12-17 00:23Z: 62 tok/s [40, 90] for one stream, 700 [450, 1100] on a 4K prompt, 110 [70, 170] for 4 agents, 0.85 [0.6, 1.0] of that speed at 110 W",
+              "state": "planned",
+              "limit": "the box's 365 W supply: no arm past 110 W until an ATX supply is in; 16 GB holds only the 2.75-bit file",
+              "gates": [
+                "the card reads in Vulkan and keeps under 100 C at the junction with the blower",
+                "one stream at 110 W at or above 40 tok/s",
+                "4 agents at 16K of context at or above 70 tok/s in all",
+                "the power sweep names the cap with the most tokens a joule within 10 % of the top speed"
+              ],
+              "next": "paused by the owner 12-16 until an extra ATX supply is here to feed the card beside the box's own supply; then first.sh",
+              "date": "2026-12-16",
+              "box": "dell-3620-1",
+              "variant": "qwen4-35b-gsqrco-iq2s",
+              "src": "b70-rig/bench/results/q4-mi50-3620-1216/PREDICTION.json"
+            },
+            {
+              "id": "q4-35b-demo-box-1216",
+              "parents": [
+                "q4-35b-mi50-3620-1216"
+              ],
+              "short": "A whole agent on one cheap office box: a Dell 3620 with one old server card, the model spread over card, CPU and RAM by an engine written for exactly these parts",
+              "best": "none yet: the parts are measured one by one",
+              "state": "planned",
+              "limit": "which card: MI50 first (in hand), then P100, M60, MI25 by the same arms; the engine fork (lab notes) is NVIDIA first, so the AMD box needs its own kernels",
+              "gates": [
+                "a card picked by tokens a second, tokens a joule and price on the same arms",
+                "one agent at 40 tok/s and a first word under 2 s at 16K of context, on the supply the box ships with",
+                "quality: the served file within 2 of 20 of the 4-bit file on our coding screen",
+                "24 h of use with no stop"
+              ],
+              "next": "an extra ATX supply and the drive cage out, then the MI50's first evening",
+              "date": "2026-12-16",
+              "box": "dell-3620-1",
+              "variant_open": "follows the card: the 2.75-bit file on 16 GB, a 4-bit one when experts sit in RAM",
+              "src": "b70-rig/bench/results/q4-mi50-3620-1216/PREDICTION.json"
+            },
+            {
+              "id": "q4-35b-turnsnap-b70-1217",
+              "parents": [
+                "q4-35b-team-b70-1216"
+              ],
+              "short": "a snapshot where the newest turn begins, so a seat that sends back only its newest thinking resumes there instead of computing its prompt again (image f37, ctl turn=1 spskip=1)",
+              "best": "MEASURED on c0 in real work, words off and on in turn. 12-17 02:32Z to 03:32Z: 1.196x [1.130, 1.264] the work in the same time, lost prompts 0.41 -> 0.10 %, waits over 2 s 7 -> 0, tokens computed again a request 649 -> 189, wrong snapshots 0. 00:20Z to 02:32Z: 1.376x [1.135, 1.567], lost 1.18 -> 0.07 %",
+              "state": "live",
+              "limit": "At 5 or more open, 1 of 89 eligible requests lost its prompt in the test, then 0 of 81 through 04:06Z live. No waits over 2 s with it on in either sample. One seat's work; the clock comparison is of different work in alternating 6-minute blocks",
+              "next": "keep checking under load; try the same settings on c1 before the first challenger of the climb loop",
+              "recipe": "image xeserve-q4b:f33 + xe/q4z-turn.patch = f37, ctl turn=1 spskip=1; guard unit f37-turn-guard turns both off at the first wrong snapshot",
+              "src": "b70-rig/bench/results/b70-q4-tierwrite-1216/README.md",
+              "date": "2026-12-17",
+              "box": "odie",
+              "variant": "qwen4-35b-xebit36m"
+            },
+            {
+              "id": "q4-35b-tier-droopy-b70-1216",
+              "parents": [
+                "q4-35b-team-b70-1216"
+              ],
+              "short": "the KV cache of both B70 cards spilled to 96 GiB each of droopy's Optane memory over InfiniBand",
+              "best": "MEASURED 12-16: 40 growing conversations on c1 decode 330 tok/s with the tier against 337 without; on c0 requests that lost their cached prompt fell from 3.6 to 2.0 %",
+              "state": "kept",
+              "limit": "a spilled piece took 318 ms against about 70 in fast memory; a returning prompt waited up to 15 s (both cured later by staged writes and q4-35b-turnsnap-b70-1217). The Optane must be online as normal memory, not movable, or the network card cannot register it",
+              "next": "done; its follow-ups are the staged writes and the turn snapshots",
+              "recipe": "rdma-kv-tier/install_rdma_kv.sh droopy; RDMA_HOSTS=droopy",
+              "src": "b70-rig/bench/results/b70-q4-tier-droopy-1216/README.md",
+              "date": "2026-12-16",
+              "box": "odie",
+              "variant": "qwen4-35b-xebit36m"
+            },
+            {
+              "id": "q4-35b-think-limit-b70-1216",
+              "parents": [
+                "q4-35b-team-b70-1216"
+              ],
+              "short": "three ways a Qwen4 seat loops, each prevented: thinking held to 4,096 tokens, copies of one call folded, waits on an ended job ended",
+              "best": "MEASURED 12-17, 12 recorded turns that had thought for more than 16,000 characters, 72 replies: every one makes a call with the limit and without; a blind reader of another model family prefers the limited step 16 to 11, 9 equal",
+              "state": "kept",
+              "limit": "12 turns of one seat; a limit on useful long thoughts elsewhere is not tested",
+              "next": "24 hours of the working card without a loop a person had to stop",
+              "recipe": "cc_gate.mjs (max_tokens_to_think 4096, foldRepeats)",
+              "src": "b70-rig/bench/results/q4-think-limit-1216/README.md",
+              "date": "2026-12-17",
+              "box": "odie",
+              "variant": "qwen4-35b-xebit36m"
+            },
+            {
+              "id": "q4-35b-turn-cost-1216",
+              "parents": [
+                "q4-35b-think-limit-b70-1216"
+              ],
+              "short": "where Qwen4 helpers spend their time, from their own transcripts",
+              "best": "MEASURED 12-16, 17 helpers, 4,463 turns, 52,692 lane-seconds: search 45.2 %, reading 14.9 % (derived across three read categories), tests and builds 13.9 %, waiting for jobs 6.2 %, editing 6.2 %",
+              "state": "open",
+              "limit": "no saving is measured. A reminder after 20 search turns in a row ended open on 12-17: 9 of 40 helpers ran, none had such a streak, nobody was reminded",
+              "next": "better briefs (files and the deciding test named up front) before any training",
+              "src": "b70-rig/bench/results/q4-turn-cost-1216/README.md",
+              "date": "2026-12-17",
+              "box": "odie",
+              "variant": "qwen4-35b-xebit36m"
+            },
+            {
+              "id": "q4-35b-characters-1216",
+              "parents": [
+                "q4-35b-team-b70-1216"
+              ],
+              "short": "do characters, different reading or an ambitious voice make 16 Qwen4 agents find more true causes?",
+              "best": "MEASURED 12-16, 12 solved cases, blind scoring, 2,254 calls: a plain card solves 2 of 12 whatever the character; one piece of the record each 11 of 12; all the evidence for everybody 12 of 12, 140 of 192 agents right",
+              "state": "open",
+              "limit": "evidence decides, not character: a second look spreads a right answer but never found a cause that none of the first 16 had",
+              "next": "stage 3 is running (600 calls, blind scored)",
+              "src": "b70-rig/bench/results/agent-character-1216/README.md",
+              "date": "2026-12-16",
+              "box": "odie",
+              "variant": "qwen4-35b-xebit36m"
+            },
+            {
+              "id": "q4-35b-qwengine-batch-3090ti-1217",
+              "parents": [
+                "q4-35b-hyperqwen-3090ti-1211"
+              ],
+              "short": "our batching fork of qwengine: two conversations in one decode step, each with its own state",
+              "best": "MEASURED 12-17 on the RTX 3090 Ti: both rows give the same greedy token as each alone, 48 of 48, 13 of 13 and 13 of 13 after the slot was reused; largest score difference 4.8e-6; two runs alike. In a separate recorded run the pair took 6.341 ms per step against 4.935 and 4.934 for one (medians; 1.285x): 315 tokens a second in all against 203 (derived), no drafts, 0 to 48 tokens of context",
+              "state": "open",
+              "limit": "Almost no context in both tests; agents live at 30K to 150K. Three rows matched only 139 of 144 tokens. At 8K and 32K the single-row reference produced nonfinite scores. No speed result for these runs. Needs CUDA_MODULE_LOADING=EAGER, without it the unrecorded step hangs (2 of 2); the CUDA 13.4 image needs NVIDIA_DISABLE_REQUIRE=1 on driver 595",
+              "next": "resolve both failures before timing widths 1 to 6 at 0, 8K and 32K (gate: 350 tokens a second in all for six at 32K), then real turns: at least 1.10x the live server's finished turns an hour",
+              "recipe": "qwengine 40c0f48 + serving/qwengine-batch/0001-batch2.patch",
+              "src": "b70-rig/bench/results/q4-qwengine-batch2-1217/README.md",
+              "date": "2026-12-17",
+              "box": "snoopy",
+              "variant": "qwen4-35b-hyperqwen-nvfp4"
+            },
+            {
+              "id": "q4-35b-ninfer-onepass-rtx6000-1216",
+              "parents": [
+                "q4-35b-batched-rtx6000-1210",
+                "q4-35b-helpers-rtx6000-1216"
+              ],
+              "short": "the household assistant's server on NInfer-all 2026-12-16.7 with four slots of 128K",
+              "best": "MEASURED 12-16: four slots: 2,760 agent turns an hour against 2,040 (1.35x), first token 0.213 s idle; at two slots: 1.49x the turns and 1.26x the prompt rate; 3 helpers beside the household assistant instead of 1",
+              "state": "live",
+              "limit": "across the tested configurations, 207 to 261 decode tok/s in all; 575 MiB free at four slots",
+              "next": "prompt speed: the wide pass did not raise decode",
+              "recipe": "NInfer-all 8d710e2db0, GSQ-RCO IQ3_S, 4 x 131,072, int8 KV, own drafting",
+              "src": "b70-rig/bench/results/ninfer-onepass-rtx6000-1216/README.md",
+              "date": "2026-12-16",
+              "box": "droopy",
+              "variant": "qwen4-35b-gsqrco-iq3s"
+            },
+            {
+              "id": "q4-35b-see-click-rtx6000-1217",
+              "parents": [
+                "q4-35b-ninfer-onepass-rtx6000-1216"
+              ],
+              "short": "the household assistant's Qwen4 finds where to click in a picture of a desktop",
+              "best": "MEASURED 12-17: 11 of 11 targets at 960x540 in 0.89 s; 10 of 11 at 1920x1080 in 4.75 s; crowded real pages 36 of 48 at 960x540 (0.90 s), 40 of 48 at 1280x720 (1.53 s)",
+              "state": "kept",
+              "limit": "positions must be asked as 0 to 1000 (pixels: 2 of 11); links 10 to 15 px high are the misses, and a second look at a crop does not help",
+              "next": "a faster card: forecast 0.4 s [0.25, 0.7], not run",
+              "src": "b70-rig/bench/results/q4-see-click-1217/README.md",
+              "date": "2026-12-17",
+              "box": "droopy",
+              "variant": "qwen4-35b-gsqrco-iq3s"
+            },
+            {
+              "id": "q4-35b-say-do-rtx6000-1217",
+              "parents": [
+                "q4-35b-ninfer-onepass-rtx6000-1216"
+              ],
+              "short": "one spoken sentence to one of 15 desktop actions",
+              "best": "MEASURED 12-17: 19 of 20 right, the whole action in 0.134 and 0.093 s (one median per pass), the action list from the cache",
+              "state": "kept",
+              "limit": "20 sentences written by the author of the action list",
+              "next": "with the ear: assistant-ear-1217",
+              "src": "b70-rig/bench/results/q4-say-do-1217/README.md",
+              "date": "2026-12-17",
+              "box": "droopy",
+              "variant": "qwen4-35b-gsqrco-iq3s"
             }
           ],
           "lineage": {
@@ -7386,6 +7585,18 @@
               "next": "a Nano server with the Parakeet API beside :8881 and a real household-speech check before the household assistant switches (lead call)",
               "date": "2026-12-08",
               "src": "b70-rig/bench/results/desk-steps-1208/README.md"
+            },
+            {
+              "id": "assistant-ear-1217",
+              "parents": [],
+              "short": "speech to words and an action started on a bet after 0.12 s of silence, thrown away when the person goes on",
+              "best": "MEASURED 12-17, 20 sentences in three made voices played in real time: last sound to released action 0.80 s median, nine of ten within 1.14 s, 54 of 60 right (Parakeet on 2 CPUs 0.48 s, Qwen4 on the RTX 6000 0.14 s)",
+              "state": "open",
+              "variant_open": "no variants-registry family for ASR models; Parakeet TDT 0.6B v3 int8 (onnx-asr) as the household assistant serves it",
+              "limit": "made voices only; a 0.6 s pause inside a sentence made it act too early 2 of 6 times. More CPUs do not help much: 0.38 s on 2 and 0.33 on 4 (odie), 0.49 on 16 (droopy)",
+              "next": "MEASURED with GPU speech recognition and a busy decision server: speech took 0.05 s, but 21 of 60 timed out; 0.91 s median for the 39 released, 34 right. Test a separate decision lane, then real voices. About 0.5 s total if both stages stay fast (inferred, not run)",
+              "date": "2026-12-17",
+              "src": "b70-rig/bench/results/q4-ear-1217/README.md"
             }
           ]
         }

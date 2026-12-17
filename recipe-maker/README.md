@@ -140,7 +140,25 @@ node report.js --workload --n 1,16 --warmup-s 300 --window-s 600 # explicit agen
 node report.js --roofline            # per-phase bounds, the binding term, rearrangements and the B = 1..128 landscape
 node report.js --paths               # summit paths: each target's lineage of layouts, levers composed, pairs never tried
 node report.js --task                # serving setups ranked by time per task (turns x a turn), not tok/s alone
+node report.js --demo-box --base-usd 100  # Dell 3620 alternatives; add --json for each interval's source
 ```
+
+### One-slot Qwen4-35B comparison
+
+Select **Dell Precision 3620** in the box picker or open `index.html?box=dell-3620-1`.
+Enter your complete non-card cost (host, storage, cooling and adapters); the default $100 is a scenario, not a purchase price.
+Each cost column divides that fixed base plus any selected card by solo or aggregate throughput. The low cost uses the high rate.
+For CPU-only solo, **seen** is the measured plain rate (10.02 tok/s); the 11.05 forecast is shown for comparison only.
+One-token drafting reached 12.79 tok/s but changed the text, so it is not used for pricing.
+Power is an estimated system budget, not a meter reading. A 365 W supply does not guarantee that a card can run or
+hold the assumed 110 W board limit. The two 8 GiB GPUs on an M60 cannot hold one 11,322 MiB buffer together.
+
+Whole means the IQ2_S compute weights on one GPU; the lookup table stays file-backed. The split puts the Q4_K_M trunk and
+as many complete expert layers as will fit on the card, charging 3 GiB for state and workspace. The CPU reference also
+uses Q4_K_M. Prompt lengths and quantizations differ: this is not a quality comparison or a first-word latency test.
+Ranges are engineering scenarios, not statistical confidence bounds. The scorecard keeps original, pre-run predictions
+separate from retrospective calibration (including the missed MI25 prompt interval). It does not qualify the Dell GPU arms.
+Only `kind: demo-box` queries get this specialized estimate; `--check` always refuses those as launch recipes.
 
 Open `index.html` after the build. It shows our boxes, models and runs. The same page, built from this folder, is at
 https://akapug.github.io/homelab-atlas/ (nothing to install).

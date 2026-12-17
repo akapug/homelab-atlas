@@ -1,0 +1,175 @@
+{
+ "name": "dell-3620-1",
+ "cpu": {
+  "model": {
+   "v": "Intel(R) Core(TM) i7-6700 CPU @ 3.40GHz",
+   "tag": "MEASURED",
+   "src": "probe bench 2026-12-16T16:52:48Z /proc/cpuinfo"
+  },
+  "sockets": {
+   "v": 1,
+   "tag": "MEASURED",
+   "src": "probe bench 2026-12-16T16:52:48Z /proc/cpuinfo physical id"
+  },
+  "phys": {
+   "v": 4,
+   "tag": "MEASURED",
+   "src": "probe bench 2026-12-16T16:52:48Z /proc/cpuinfo (physical id, core id) pairs"
+  },
+  "threads": {
+   "v": 8,
+   "tag": "MEASURED",
+   "src": "probe bench 2026-12-16T16:52:48Z online CPUs"
+  },
+  "threads_online": {
+   "v": 8,
+   "tag": "MEASURED",
+   "src": "probe bench 2026-12-16T16:52:48Z /sys/devices/system/cpu/online"
+  },
+  "isa": {
+   "v": {
+    "avx": true,
+    "avx2": true,
+    "fma": true,
+    "f16c": true,
+    "avx512f": false,
+    "avx512bw": false,
+    "avx512vl": false,
+    "avx512_vnni": false,
+    "avx512_bf16": false,
+    "avx512_fp16": false,
+    "avx_vnni": false,
+    "amx_tile": false,
+    "amx_int8": false,
+    "amx_bf16": false
+   },
+   "tag": "MEASURED",
+   "src": "probe bench 2026-12-16T16:52:48Z /proc/cpuinfo flags"
+  },
+  "smt": {
+   "v": true,
+   "tag": "MEASURED",
+   "src": "probe bench 2026-12-16T16:52:48Z online CPUs vs physical cores"
+  }
+ },
+ "dram": {
+  "total_gib": {
+   "v": 31.23,
+   "tag": "MEASURED",
+   "src": "probe bench 2026-12-16T16:52:48Z /sys/devices/system/node/node*/meminfo (MemTotal of nodes with CPUs)"
+  },
+  "free_gib": {
+   "v": 2.3,
+   "tag": "MEASURED",
+   "src": "probe bench 2026-12-16T16:52:48Z /sys/devices/system/node/node*/meminfo (MemFree now, not a plan figure)"
+  },
+  "nodes": [
+   {
+    "node": 0,
+    "name": "node 0",
+    "cpus": "0-7",
+    "gib": 31.23,
+    "free_gib": 2.3,
+    "tag": "MEASURED",
+    "src": "probe bench 2026-12-16T16:52:48Z /sys/devices/system/node/node*/meminfo"
+   }
+  ],
+  "available_gib": {
+   "v": 9.04,
+   "tag": "MEASURED",
+   "src": "probe bench 2026-12-16T16:52:48Z /proc/meminfo MemAvailable (whole box, incl. memory-only nodes)"
+  },
+  "dimms": {
+   "v": null,
+   "tag": "UNKNOWN",
+   "src": "dmidecode not installed"
+  },
+  "speed_mts": {
+   "v": null,
+   "tag": "UNKNOWN",
+   "src": "dmidecode not installed"
+  },
+  "channels": {
+   "v": null,
+   "tag": "UNKNOWN",
+   "src": "dmidecode not installed"
+  }
+ },
+ "pmem": null,
+ "gpus": [],
+ "disks": [],
+ "system": {
+  "numa_balancing": {
+   "v": 0,
+   "tag": "MEASURED",
+   "src": "probe bench 2026-12-16T16:52:48Z /proc/sys/kernel/numa_balancing"
+  },
+  "demotion": {
+   "v": false,
+   "tag": "MEASURED",
+   "src": "probe bench 2026-12-16T16:52:48Z /sys/kernel/mm/numa/demotion_enabled"
+  },
+  "thp": {
+   "v": "madvise",
+   "tag": "MEASURED",
+   "src": "probe bench 2026-12-16T16:52:48Z /sys/kernel/mm/transparent_hugepage/enabled"
+  },
+  "thp_defrag": {
+   "v": "madvise",
+   "tag": "MEASURED",
+   "src": "probe bench 2026-12-16T16:52:48Z /sys/kernel/mm/transparent_hugepage/defrag"
+  },
+  "swappiness": {
+   "v": 60,
+   "tag": "MEASURED",
+   "src": "probe bench 2026-12-16T16:52:48Z /proc/sys/vm/swappiness"
+  },
+  "swap": {
+   "v": "off",
+   "tag": "MEASURED",
+   "src": "probe bench 2026-12-16T16:52:48Z /proc/swaps"
+  },
+  "swap_devices": {
+   "v": [],
+   "tag": "MEASURED",
+   "src": "probe bench 2026-12-16T16:52:48Z /proc/swaps"
+  }
+ },
+ "probe": {
+  "host": "bench",
+  "time": "2026-12-16T16:52:48Z",
+  "kernel": "7.0.0-48-generic",
+  "sudo": true,
+  "src": "probe bench 2026-12-16T16:52:48Z",
+  "unknown": [
+   {
+    "field": "dram.dimms",
+    "reason": "dmidecode not installed"
+   },
+   {
+    "field": "dram.speed_mts",
+    "reason": "dmidecode not installed"
+   },
+   {
+    "field": "dram.channels",
+    "reason": "dmidecode not installed"
+   },
+   {
+    "field": "gpus",
+    "reason": "no display-class PCI device under /sys/class/drm (xpu: xpu-smi not installed)"
+   },
+   {
+    "field": "home_mount",
+    "reason": "findmnt -T $HOME printed nothing"
+   }
+  ],
+  "unreadable_sections": {
+   "dmidecode": "dmidecode not installed",
+   "xpu": "xpu-smi not installed"
+  },
+  "vitals": {
+   "source": "vitals 2026-12-17T00:39:14Z (48 s old)",
+   "note": "host bench not in the vitals file"
+  }
+ }
+}
