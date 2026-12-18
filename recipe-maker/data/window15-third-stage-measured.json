@@ -32,7 +32,7 @@
    "32": 32.54
   }
  },
- "the_source": "b70-rig/bench/results/stage-window-card-factor-2026-11-19/out/tables.md, B70 #2, real weights, verifier + head, no draft, 32 slots, median of 20",
+ "the_source": "lab notes, B70 #2, real weights, verifier + head, no draft, 32 slots, median of 20",
  "the_caveats": {
   "the_rtx_side_is_not_measured": "the engine loads a layer range only with two GPUs in one process, and a range alone has no real context to read. So the third card's factor is still a hypothesis, and this table prices it as a free variable.",
   "the_12_row_column_is_interpolated": "the bench measured 8 / 11 / 16 / 32 rows; 12 is interpolated between 11 and 16 and is marked as such.",

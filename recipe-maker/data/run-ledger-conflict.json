@@ -4,7 +4,7 @@
  "what": "A conflict between the lead's instruction to record two run-ledger rows and the README's existing stated reason for recording none. Flagged, not resolved.",
  "the_instruction": "an agent at 02:52Z: record the base and merged arms as run-ledger rows; the two per-request LoRA arms (pi and opencode, both 22.5) are NOT APPLICABLE to the gate (no runtime-adapter term).",
  "the_existing_record": {
-  "where": "b70-rig/bench/results/qwen27-harness-adapters-rerun-2026-11-19/README.md line 5",
+  "where": "lab notes line 5",
   "what_it_says": "No tools/record_run.py row, for the reason the 11-18 README gives: the run ledger has no recipe for this dense model",
   "the_11_18_reason": "the run ledger holds no recipe for this dense model (the planner prices it through tools/harvest.py, not report.js), so a ledger row would carry a post-hoc UNMODELLED prediction and add nothing"
  },

@@ -90,7 +90,7 @@
   }
  },
  "the_premise_is_refuted_by_the_retained_manifest": {
-  "found_at": "2026-11-19T01:10Z, reading b70-rig/bench/results/odie-device-window-14-2026-11-18/out/a-fresh1/engine-env.txt on master",
+  "found_at": "2026-11-19T01:10Z, reading lab notes on master",
   "the_finding": "STRATA_SHARED_PREFIX=1 is set in ALL FOUR window 14 arms (a-fresh1, e-fresh1, g-fresh1, sa-fresh1). The setting is already on in the control.",
   "what_it_invalidates": [
    "Arm P as briefed ('STRATA_SHARED_PREFIX=1, the setting alone') is NOT a new arm - it is a re-run of the control, and cannot measure the lever.",

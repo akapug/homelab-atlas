@@ -88,13 +88,13 @@
    "vLLM upstream": "PR 75326 open",
    "llama.cpp": "PR 35028 merged 12-17 22:02Z (text, vision, DSA, MTP export); 35025 (GDP replay) and 35052 (built-in MTP) open",
    "NInfer-all": "2026-12-17.4: Nano on one CUDA GPU, no tool calls",
-   "Maya": "in progress (peasantsmith files)",
+   "Maya": "v1.2.28 (63f431a866, 12-18) serves Nano as Maya-S (IQ2_M), Maya-M (IQ3_S) and Maya-L (MXFP4) with MTP drafting, f16 KV by default, and SYCL Xe2 kernels (XMX prefill, SG=16 decode). Its README, maintainer-measured: Arc B580 12 GB + 64 GB RAM Maya-M 27.3 tok/s with MTP (22.9 plain), prompt 365 at 2K and 311 at 8K; one V100 32 GB with offload Maya-S 66.8 (52.0 plain); RX 7900 XTX Maya-M 96.7 (57.5 plain).",
    "SGLang": "no PR found",
    "ik_llama.cpp": "no PR found",
    "xe-serve": "issues 196, 197 open (requests)",
    "exllamav3": "Henk0o EXL3 2.045 bpw: loader unverified (its card)"
   },
   "tag": "READ",
-  "src": "lab notes (engine sweep, 12-18 00:12-00:17Z)"
+  "src": "lab notes (engine sweep, 12-18 00:12-00:17Z); Maya row from https://github.com/mw00/project-maya/blob/63f431a8664a8fedef13a0ab019d4e4aaea67c7f/CHANGELOG.md (v1.2.28, read 12-18)"
  }
 }

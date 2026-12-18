@@ -3260,7 +3260,7 @@
      ]
     },
     "tag": "CALCULATED",
-    "src2": "CALCULATED from the engine's own size formulas (include/strata/plan/plan.hpp kv_bytes_per_token and state_bytes, include/strata/kernels/kv_q8.hpp kv_q8_bytes_per_cell) by b70-rig/bench/results/xstack-nvidia-kernels-2026-11-18/stage_vram.py: routed experts from the spec's tensor types and dims, K/V + indexer keys a cell a layer, GDN state a slot a layer. Dense weights, the shared expert and the compute workspace are NOT in the spec's dims and are an ESTIMATE band. CALCULATED, not measured: no stage has been loaded at these sizes."
+    "src2": "CALCULATED from the engine's own size formulas (include/strata/plan/plan.hpp kv_bytes_per_token and state_bytes, include/strata/kernels/kv_q8.hpp kv_q8_bytes_per_cell) by lab notes: routed experts from the spec's tensor types and dims, K/V + indexer keys a cell a layer, GDN state a slot a layer. Dense weights, the shared expert and the compute workspace are NOT in the spec's dims and are an ESTIMATE band. CALCULATED, not measured: no stage has been loaded at these sizes."
    },
    "tag": "CALCULATED",
    "src": "the third card's memory terms, replacing a scaled law that assumed the card's K/V scales as the B70s' does. That assumption was wrong: at 12 layers and 32 slots x 65,536 the engine's formulas give 12.52 GiB derived (13.3-14.6 with the estimate band) against 17.08 GiB free, where the scaled law said the card could hold only 32,768 cells."

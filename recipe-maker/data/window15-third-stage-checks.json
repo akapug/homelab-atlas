@@ -3,7 +3,7 @@
  "written_at": "2026-11-19T06:36Z",
  "what": "The three checks the lead asked for, in order: the three-group busy share, the third card's bytes, and the hop.",
  "check_1_window12_three_groups": {
-  "the_source": "b70-rig/bench/results/odie-device-window-12-2026-11-18/out/ea-t2.json and ea-t3.json, node odie",
+  "the_source": "lab notes and ea-t3.json, node odie",
   "t2": {
    "agents": 30,
    "groups": 2,

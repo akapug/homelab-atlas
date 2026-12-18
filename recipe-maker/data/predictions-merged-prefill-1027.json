@@ -2184,7 +2184,7 @@
   }
  },
  "measured_1028b": {
-  "label": "MEASURED on odie (booking 09:39-13:39Z, used to 11:50Z), image cand-merged-d41880b (da95bba3), EXPLORATORY, performance only, quality UNKNOWN (Q held). Raw logs outside git (sha256 in the homelab results README b70-rig/bench/results/measure-1028b). R8 0de528f7 restored and verified after each run (health loaded, docker inspect same-as-ref, canary answer+tool OK, the 3 units active; last 11:50:13Z)",
+  "label": "MEASURED on odie (booking 09:39-13:39Z, used to 11:50Z), image cand-merged-d41880b (da95bba3), EXPLORATORY, performance only, quality UNKNOWN (Q held). Raw logs outside git (sha256 in the homelab results README lab notes). R8 0de528f7 restored and verified after each run (health loaded, docker inspect same-as-ref, canary answer+tool OK, the 3 units active; last 11:50:13Z)",
   "arms": "run 1: sy-off-c32-40k, sy-prof-c32-40k, sy-prof-c8k, rp-on, rp-on-ov, rp-on-ov2, rp-on2 (REPLAY_SEED 1028, STRATA_MERGED_TRACE=1 in all). run 2: sy-prof-vr4g-c32-40k (killed by the odie memguard, GPUActive 56.3 > 56.0 GiB, before the test). run 3: sy-prof-vr3g-c32-40k, sy-pin-c8k (profile off, STRATA_BATCH_CKPT_PINNED=1)",
   "score": {
    "stall_rerun": {

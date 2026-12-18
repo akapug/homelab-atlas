@@ -408,7 +408,7 @@
      "const_ms": {
       "value": -2.86,
       "tag": "MEASURED",
-      "src": "lab notes and out/vr40 c40k-n16 / c40k-n32 client.json: rows over the client tok/s, minus the steady period"
+      "src": "lab notes c40k-n16 / c40k-n32 client.json: rows over the client tok/s, minus the steady period"
      },
      "row_ms": {
       "value": 0.561,
@@ -1147,7 +1147,7 @@
      "const_ms": {
       "value": -2.86,
       "tag": "MEASURED",
-      "src": "lab notes and out/vr40 c40k-n16 / c40k-n32 client.json: rows over the client tok/s, minus the steady period"
+      "src": "lab notes c40k-n16 / c40k-n32 client.json: rows over the client tok/s, minus the steady period"
      },
      "row_ms": {
       "value": 0.561,

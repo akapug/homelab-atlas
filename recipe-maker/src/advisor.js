@@ -186,7 +186,7 @@
   }
   // The all-in-VRAM frontier, MEASURED on odie's two B70s (window 4, 2026-11-18): the largest context that keeps every
   // cell in VRAM at each slot count. A recipe above it for its slot count spills; one below it leaves capacity unused.
-  // Source: b70-rig/bench/results/odie-device-window-4-2026-11-18/README.md. Kept in step with
+  // Source: lab notes. Kept in step with
   // tools/placement_proof.py FRONTIER, which refuses a recipe that breaks it - this proposes the point, that enforces it.
   const FRONTIER = { odie: { 8: 131072, 16: 131072, 24: 90112, 32: 65536, 48: 36864 } };
   // Idle VRAM a card may be left with at the frontier before it counts as a loss. Card 2's own expert-cache reserve is

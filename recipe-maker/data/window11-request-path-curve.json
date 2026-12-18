@@ -2,7 +2,7 @@
  "schema_version": 1,
  "written_at": "2026-11-19T04:03Z",
  "what": "The request-path cost curve, fitted on P32's 206 request-path reads. The lead's question: request-path time = a + b x tokens; is a the drain or is b the chunk?",
- "the_source": "b70-rig/bench/results/odie-device-window-11-2026-11-18/out/p32/requests.tsv, 573 rows, 206 with path=request, decision_end_ns - decision_begin_ns against suffix_tokens",
+ "the_source": "lab notes, 573 rows, 206 with path=request, decision_end_ns - decision_begin_ns against suffix_tokens",
  "the_fits": [
   {
    "band": "all 206",

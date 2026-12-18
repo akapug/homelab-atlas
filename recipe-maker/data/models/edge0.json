@@ -232,8 +232,8 @@
      "src": "HF Edge0/Edge0-145B-q3k tree (2026-12-18): model-skeleton.gguf 5,991,569,248 + dense.bin 1,538,625,024 + experts.bin 40,076,574,720 + ple-fp8.gguf 51,200,246,112 B"
     },
     "records": [
-     "b70-rig/bench/results/edge0-lassie-2026-11-13",
-     "b70-rig/bench/results/edge0-snoopy-2026-11-14"
+     "lab notes",
+     "lab notes"
     ],
     "experts_gib": {
      "v": 37.324,

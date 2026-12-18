@@ -1214,7 +1214,7 @@
   "sizing": "see the arms file; expected ~3.0 h, worst case ~6.6 h, booked 7 whole hours (end early when done)"
  },
  "measured_1028c": {
-  "label": "lab notes booking 1028c (odie 12:18-15:07Z, d41880b, env only): MEASURED readouts and scores against plan_1028c_dense_extra_native_q8_1 (d7a9cff). EXPLORATORY, performance only; quality UNKNOWN; README b70-rig/bench/results/booking-1028c",
+  "label": "lab notes booking 1028c (odie 12:18-15:07Z, d41880b, env only): MEASURED readouts and scores against plan_1028c_dense_extra_native_q8_1 (d7a9cff). EXPLORATORY, performance only; quality UNKNOWN; README lab notes",
   "validity": "17 arms rc=0, every speed arm 0 errors, full windows, fresh containers; R8 0de528f7 restored + verified",
   "measured": {
    "sy_8k": {

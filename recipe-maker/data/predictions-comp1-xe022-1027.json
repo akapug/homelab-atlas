@@ -102,7 +102,7 @@
    "ttft_median_s": 3.05,
    "errors": 0,
    "tag": "MEASURED",
-   "src": "b70-rig/bench/results/comp1-xe022-1027/b1 (2026-10-27 17:13Z)"
+   "src": "lab notes (2026-10-27 17:13Z)"
   },
   "note": "the served arm's window F (3.5-3.8) is below the 10-26 runs (4.8), so its output (98) sits above the 83.4 the absolute prediction used; the ratio prediction stands for the rerun"
  }

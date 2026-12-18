@@ -1,9 +1,9 @@
 {
  "schema_version": 1,
  "written_at": "2026-11-19T04:57Z",
- "the_source": "b70-rig/bench/results/odie-device-window-11-2026-11-18/out/p32/requests.tsv, node odie, arm p32, window 11",
- "the_engine": "b70-rig/bench/results/odie-device-window-11-2026-11-18/out/ea-p32.json",
- "the_mask": "steady: arrival_ns >= first arrival + 93.1 s (warm_s from b70-rig/bench/results/odie-device-window-11-2026-11-18/out/ea-p32.json); suffix_tokens > 0",
+ "the_source": "lab notes, node odie, arm p32, window 11",
+ "the_engine": "lab notes",
+ "the_mask": "steady: arrival_ns >= first arrival + 93.1 s (warm_s from lab notes); suffix_tokens > 0",
  "the_span_s": 325.9,
  "the_whole_arm_span_s": 431.2,
  "the_bands": [

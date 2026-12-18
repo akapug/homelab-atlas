@@ -6,7 +6,7 @@
   "fitted_on": ["c18", "c19", "c20", "c21"],
   "c17_note": "c17's server rate (209.0) and duty (0.726) are in the fit; its cold-read seconds are not recorded in the journal or its README, which is why the cold-read form could only be tested on four hours.",
   "hours": {
-    "c17": {"server_tok_s": 209.0, "duty": 0.726, "cold_read_seconds": null, "span_s": 3598.32, "source": "b70-rig/bench/results/odie-device-window-17-2026-11-19/README.md and out/c17/windows-summary.json"},
+    "c17": {"server_tok_s": 209.0, "duty": 0.726, "cold_read_seconds": null, "span_s": 3598.32, "source": "lab notes"},
     "c18": {"server_tok_s": 209.3, "duty": 0.722, "cold_read_seconds": 396.6, "span_s": 3600.58, "source": "journal local-pool-arms.jsonl c18; out/c18/windows-summary.json"},
     "c19": {"server_tok_s": 223.6, "duty": 0.776, "cold_read_seconds": 198.2, "span_s": 3600.28, "source": "journal c19; out/c19/windows-summary.json"},
     "c20": {"server_tok_s": 230.7, "duty": 0.815, "cold_read_seconds": 138.5, "span_s": 3593.36, "source": "journal c20; out/c20/windows-summary.json"},

@@ -90,7 +90,7 @@
       "kl_generated": 0.0,
       "arg_values_earf": 1.0,
       "top1_generated": 1.0,
-      "path": "b70-rig/bench/results/fidelity-panel-2026-11-11-kxl/README.md",
+      "path": "lab notes",
       "note": "the reference; two engines on Q8_0 differ by about 0.013 KL (panel 3)"
      },
      "screen": null,
@@ -121,7 +121,7 @@
       "kl_generated": 0.0085,
       "arg_values_earf": 0.968,
       "top1_generated": 0.974,
-      "path": "b70-rig/bench/results/fidelity-panel-2026-11-11-kxl/README.md"
+      "path": "lab notes"
      },
      "screen": null,
      "speed": null,
@@ -151,7 +151,7 @@
       "kl_generated": 0.0087,
       "arg_values_earf": 0.966,
       "top1_generated": 0.974,
-      "path": "b70-rig/bench/results/fidelity-panel-2026-11-11-kxl/README.md"
+      "path": "lab notes"
      },
      "screen": null,
      "speed": null,
@@ -181,7 +181,7 @@
       "kl_generated": 0.0155,
       "arg_values_earf": 0.955,
       "top1_generated": 0.965,
-      "path": "b70-rig/bench/results/fidelity-panel-2026-11-11-kxl/README.md"
+      "path": "lab notes"
      },
      "screen": null,
      "speed": null,
@@ -237,7 +237,7 @@
       "kl_generated": 0.041,
       "arg_values_earf": 0.925,
       "top1_generated": 0.944,
-      "path": "b70-rig/bench/results/fidelity-panel-2026-11-11-iq3s/README.md"
+      "path": "lab notes"
      },
      "screen": null,
      "speed": null,
@@ -269,11 +269,11 @@
       "kl_generated": 0.085,
       "arg_values_earf": 0.894,
       "top1_generated": 0.923,
-      "path": "b70-rig/bench/results/fidelity-panel-2026-11-11-iq3s/README.md"
+      "path": "lab notes"
      },
      "screen": {
       "verdict": "PASS (code-review screen, 2 cards)",
-      "path": "b70-rig/bench/results/fnc-screen-2026-11-11/QUALITY.md"
+      "path": "lab notes"
      },
      "speed": {
       "tok_s": 94.6,
@@ -309,7 +309,7 @@
       "kl_generated": 0.049,
       "arg_values_earf": 0.919,
       "top1_generated": 0.943,
-      "path": "b70-rig/bench/results/fidelity-panel-2026-11-11-iq3s/README.md"
+      "path": "lab notes"
      },
      "screen": null,
      "speed": {
@@ -392,13 +392,13 @@
      "fidelity": null,
      "screen": {
       "verdict": "PASS (5 of 5 planted defects, reliability round)",
-      "path": "b70-rig/bench/results/fnc-screen-2026-11-11/QUALITY.md"
+      "path": "lab notes"
      },
      "speed": {
       "tok_s": 69.0,
       "metric": "decode tok/s, one request",
       "box": "odie 1x B70",
-      "path": "b70-rig/bench/results/fnc-screen-2026-11-11/README.md",
+      "path": "lab notes",
       "note": "one copy per card, no --batch; 37.1 useful tok/s for one agent"
      },
      "note": null
@@ -529,7 +529,7 @@
       "method": "ISTA-DASLab Coder expert mask (the GSQ-RCO Coder card's per-expert allocation)"
      },
      "total_bytes": null,
-     "bytes_src": "78.8 GB without its PLE shard before the mask; the masked experts are 31.1 GB (b70-rig/bench/results/qfn-engine-currency-2026-11-22/README.md:62,67)",
+     "bytes_src": "78.8 GB without its PLE shard before the mask; the masked experts are 31.1 GB (lab notes:62,67)",
      "levers": [],
      "rm_store": null,
      "price_from": null,
@@ -539,7 +539,7 @@
       "tok_s": 102.4,
       "metric": "output tok/s at c1, vllm bench serve random 2,048 in / 512 out, DFlash2 w8a8 drafter, TP2",
       "box": "odie 2x B70 (Lumnus vLLM 0.32 b70.7)",
-      "path": "b70-rig/bench/results/qfn-engine-currency-2026-11-22/README.md",
+      "path": "lab notes",
       "note": "186.4 / 190.1 / 187.0 at c8 / c16 / c32; GPU KV 130,135 tokens"
      },
      "note": "quality UNKNOWN: the masked int4 copy has no screen"
@@ -581,7 +581,7 @@
       "kl_generated": 0.0,
       "arg_values_earf": null,
       "top1_generated": 1.0,
-      "path": "b70-rig/bench/results/xestrata-glm5-bringup-2026-11-15/README.md"
+      "path": "lab notes"
      },
      "screen": null,
      "speed": null,
@@ -668,7 +668,7 @@
       "kl_generated": 0.224,
       "arg_values_earf": null,
       "top1_generated": 0.902,
-      "path": "b70-rig/bench/results/xestrata-glm5-bringup-2026-11-15/README.md",
+      "path": "lab notes",
       "note": "KL on 64 chunks of 512 code/prose tokens (not generated tokens); p99 3.14, 1 % of tokens above KL 3"
      },
      "screen": null,
@@ -699,12 +699,12 @@
       "kl_generated": 0.269,
       "arg_values_earf": null,
       "top1_generated": 0.888,
-      "path": "b70-rig/bench/results/xestrata-glm5-bringup-2026-11-15/README.md",
+      "path": "lab notes",
       "note": "KL on 64 chunks of 512 code/prose tokens (not generated tokens); p99 3.67"
      },
      "screen": {
       "verdict": "FAIL (3 of 5 planted; the misses ran out of a 32k budget)",
-      "path": "b70-rig/bench/results/glm-2bit-screen-2026-11-15/README.md"
+      "path": "lab notes"
      },
      "speed": null,
      "note": null
@@ -735,12 +735,12 @@
       "kl_generated": 0.0154,
       "arg_values_earf": null,
       "top1_generated": 0.975,
-      "path": "b70-rig/bench/results/xestrata-glm5-bringup-2026-11-15/README.md",
+      "path": "lab notes",
       "note": "with the route trim (keep 4, layers 29-44) the seat served; the variant without the trim is not measured"
      },
      "screen": {
       "verdict": "PARTIAL (answered the two items 2-bit ran out on; full screen not run)",
-      "path": "b70-rig/bench/results/glm-2bit-screen-2026-11-15/README.md"
+      "path": "lab notes"
      },
      "speed": {
       "tok_s": 26.69,
@@ -804,12 +804,12 @@
       "kl_generated": 0.3755,
       "arg_values_earf": null,
       "top1_generated": 0.865,
-      "path": "b70-rig/bench/results/glm-reap50-screen-2026-11-16/README.md",
+      "path": "lab notes",
       "note": "KL on the reference corpus tokens (not generated tokens); p99 4.92, PPL 1.31x Q8"
      },
      "screen": {
       "verdict": "FAIL (p2, p5, c1 all ran out of budget with no answer; partial screen of 3 items)",
-      "path": "b70-rig/bench/results/glm-reap50-screen-2026-11-16/README.md"
+      "path": "lab notes"
      },
      "speed": null,
      "note": null
@@ -858,7 +858,7 @@
      },
      "prune": null,
      "total_bytes": null,
-     "bytes_src": "73.4 GB in 2 shards (b70-rig/bench/results/glm53-snoopy-dedicated-box-2026-11-24/README.md:110, approximate: no tree listing summed)",
+     "bytes_src": "73.4 GB in 2 shards (lab notes:110, approximate: no tree listing summed)",
      "levers": [],
      "rm_store": null,
      "price_from": null,
@@ -868,7 +868,7 @@
       "tok_s": 29.91,
       "metric": "decode tok/s, one pi agent, Maya 1.1.70 GLM engine",
       "box": "snoopy RTX 3090 Ti + 16-thread CPU lane",
-      "path": "b70-rig/bench/results/glm53-snoopy-dedicated-box-2026-11-24/README.md",
+      "path": "lab notes",
       "note": "4 agents 8.76 each (35.05 total) with --parallel 4"
      },
      "note": "served by Project Maya (engine maya) only: its pack sizes the VRAM expert pool itself"
@@ -1227,7 +1227,7 @@
      },
      "prune": null,
      "total_bytes": null,
-     "bytes_src": "116.8 GB of model shards + 161.3 GB of Engram tables (Q6_K) + 4.25 GB drafter (b70-rig/bench/results/ds41-maya-snoopy-2026-11-20/README.md:219)",
+     "bytes_src": "116.8 GB of model shards + 161.3 GB of Engram tables (Q6_K) + 4.25 GB drafter (lab notes:219)",
      "levers": [],
      "rm_store": null,
      "price_from": null,
@@ -1237,7 +1237,7 @@
       "tok_s": 31.23,
       "metric": "decode tok/s, median over one pi agent's 33 requests, maya-ds4 1.1.70, no drafter",
       "box": "snoopy RTX 3090 Ti + 16-thread CPU lane",
-      "path": "b70-rig/bench/results/ds41-maya-snoopy-2026-11-20/README.md",
+      "path": "lab notes",
       "note": "droopy RTX 6000 + both sockets 13.51; the B70 + odie CPU lane port (DESIGN-CPULANE) is a forecast"
      },
      "note": "served by Project Maya (maya-ds4); the B70 CPU-lane nodes plan Maya's method on this pack in XeStrata"
@@ -1466,7 +1466,7 @@
      "fidelity": null,
      "screen": {
       "verdict": "chat role eval 8.72 thinking on (exact 12/12, honesty fails 0/11)",
-      "path": "b70-rig/bench/results/ornith-mi25-assistant-2026-11-26/README.md"
+      "path": "lab notes"
      },
      "speed": {
       "tok_s": 58.27,
@@ -1491,14 +1491,14 @@
      },
      "prune": null,
      "total_bytes": 13875799744,
-     "bytes_src": "odie bulk master, 2026-11-26 (sha256 7de31b7fc21c2678dfadd2d1cb64a665d3e64e5c29cf11a2bc7cef59ac58f5c2); recipe b70-rig/bench/results/ornith-mi25-mixed3bit-2026-11-26/tensor-types.txt",
+     "bytes_src": "odie bulk master, 2026-11-26 (sha256 7de31b7fc21c2678dfadd2d1cb64a665d3e64e5c29cf11a2bc7cef59ac58f5c2); recipe lab notes",
      "levers": [],
      "rm_store": null,
      "price_from": null,
      "fidelity": null,
      "screen": {
       "verdict": "chat role eval 9.13 thinking on (repeat pass 9.10; exact 12/12, honesty fails 0/11)",
-      "path": "b70-rig/bench/results/ornith-mi25-mixed3bit-2026-11-26/README.md"
+      "path": "lab notes"
      },
      "speed": {
       "tok_s": 53.13,
@@ -1523,14 +1523,14 @@
      },
      "prune": null,
      "total_bytes": 14312007360,
-     "bytes_src": "odie bulk master, 2026-11-26 (sha256 744495440db95ad20aa0dc146ce46cdd8630f0b3fc6998d623685dfe4eaa7463); recipe b70-rig/bench/results/ornith-mi25-mix3b-2026-11-26/tensor-types.txt",
+     "bytes_src": "odie bulk master, 2026-11-26 (sha256 744495440db95ad20aa0dc146ce46cdd8630f0b3fc6998d623685dfe4eaa7463); recipe lab notes",
      "levers": [],
      "rm_store": null,
      "price_from": null,
      "fidelity": null,
      "screen": {
       "verdict": "chat role eval 8.98 thinking on (paired fresh pass 9.05 vs mix3 9.12; exact 12/12, honesty fails 0/11): no gain over mix3",
-      "path": "b70-rig/bench/results/ornith-mi25-mix3b-2026-11-26/README.md"
+      "path": "lab notes"
      },
      "speed": {
       "tok_s": 52.97,
@@ -1610,7 +1610,7 @@
       "tok_s": 46.1,
       "metric": "decode tok/s, one request",
       "box": "odie 2x B70",
-      "path": "b70-rig/bench/results/sycl-launch-bound-2026-11-15/README.md",
+      "path": "lab notes",
       "note": "directional: the box was not quiet; quality against Q4_K_M unmeasured"
      },
      "note": null
@@ -1743,14 +1743,14 @@
      },
      "prune": null,
      "total_bytes": null,
-     "bytes_src": "not summed; 13.18 GB read a verify step (b70-rig/bench/results/trellis-serve-b70-screen-2026-11-24/README.md:7)",
+     "bytes_src": "not summed; 13.18 GB read a verify step (lab notes:7)",
      "levers": [],
      "rm_store": null,
      "price_from": null,
      "fidelity": null,
      "screen": {
       "verdict": "pi-style tool calls 3/3 (no planted-defect screen)",
-      "path": "b70-rig/bench/results/trellis-serve-b70-screen-2026-11-24/README.md"
+      "path": "lab notes"
      },
      "speed": {
       "tok_s": 44.43,
@@ -1776,20 +1776,20 @@
      },
      "prune": null,
      "total_bytes": null,
-     "bytes_src": "adapter sizes not recorded (b70-rig/bench/results/qwen27-harness-adapters-2026-11-18/fetch.sh: harness-hub/Qwen3.8-27B-{pi,opencode}-adapted-GGUF)",
+     "bytes_src": "adapter sizes not recorded (lab notes: harness-hub/Qwen3.8-27B-{pi,opencode}-adapted-GGUF)",
      "levers": [],
      "rm_store": null,
      "price_from": null,
      "fidelity": null,
      "screen": {
       "verdict": "one question an arm: base FAIL, pi adapter PASS, opencode adapter FAIL; pi harness 8 / 8 / 8 of 10 (base, pi, opencode)",
-      "path": "b70-rig/bench/results/qwen27-harness-adapters-2026-11-18/README.md"
+      "path": "lab notes"
      },
      "speed": {
       "tok_s": 20.9,
       "metric": "decode tok/s per stream, 8 pi agents at once, per-request LoRA",
       "box": "3090 Ti",
-      "path": "b70-rig/bench/results/qwen27-harness-adapters-2026-11-18/README.md",
+      "path": "lab notes",
       "note": "per-request LoRA costs 11-13 % decode against the base arm"
      },
      "note": "two adapters on one base: the opencode adapter is harness-hub/Qwen3.8-27B-opencode-adapted-GGUF"
@@ -1975,13 +1975,13 @@
      "fidelity": null,
      "screen": {
       "verdict": "0 of 40 questions on the lab's own documents (top-5 retrieval 34 of 40); FactKG 84.0 % on 200 rows (paper 84.33 %)",
-      "path": "b70-rig/bench/results/memorilla-screen-2026-11-17/README.md"
+      "path": "lab notes"
      },
      "speed": {
       "tok_s": 27.8,
       "metric": "decode tok/s, one request",
       "box": "Quadro RTX 6000",
-      "path": "b70-rig/bench/results/memorilla-screen-2026-11-17/README.md",
+      "path": "lab notes",
       "note": "vLLM 0.9.1 older engine, float16; a 76-token prompt answers in 1.23 s against 8.30 s for a 17.5k-token re-read"
      },
      "note": "a memory module, not a quant: 16 soft tokens written into the frozen base model's input embeddings"
@@ -2014,14 +2014,14 @@
      },
      "prune": null,
      "total_bytes": null,
-     "bytes_src": "13.52 GiB file (b70-rig/bench/results/lfm25-harness-adapters-2026-11-19/README.md:47)",
+     "bytes_src": "13.52 GiB file (lab notes:47)",
      "levers": [],
      "rm_store": null,
      "price_from": null,
      "fidelity": null,
      "screen": {
       "verdict": "FAIL: planted-defect screen 0 of 4 PASS (1 FAIL at temperature 0.8; FAIL, PARTIAL, PARTIAL at the card sampler)",
-      "path": "b70-rig/bench/results/lfm25-harness-adapters-2026-11-19/README.md"
+      "path": "lab notes"
      },
      "speed": {
       "tok_s": 141.7,
@@ -2059,7 +2059,7 @@
      },
      "prune": null,
      "total_bytes": null,
-     "bytes_src": "not summed from the tree listing; about 19.5 GB on a card (b70-rig/bench/results/inkling-droopy-replica-2026-11-25/README.md:48)",
+     "bytes_src": "not summed from the tree listing; about 19.5 GB on a card (lab notes:48)",
      "levers": [],
      "rm_store": null,
      "price_from": null,
@@ -2088,7 +2088,7 @@
      },
      "prune": null,
      "total_bytes": 17614995536,
-     "bytes_src": "b70-rig/bench/results/inkling2mini-n16-requant-3090ti-2026-11-27/out/requant.json (bytes_dst; the original 19,526,019,168 B; the other 1,228 tensors byte-identical, out/verify_copy.json)",
+     "bytes_src": "lab notes (bytes_dst; the original 19,526,019,168 B; the other 1,228 tensors byte-identical, out/verify_copy.json)",
      "levers": [],
      "rm_store": null,
      "price_from": null,
@@ -2097,7 +2097,7 @@
       "kl_generated": null,
       "arg_values_earf": null,
       "top1_generated": 0.9834,
-      "path": "b70-rig/bench/results/inkling2mini-n16-requant-3090ti-2026-11-27/README.md",
+      "path": "lab notes",
       "note": "the original against itself 0.9844 (decode vs prefill numerics); the reference token in the top-5 at 100 %; mean |logprob difference| 0.009 nats"
      },
      "screen": null,
@@ -2125,7 +2125,7 @@
      },
      "prune": null,
      "total_bytes": 27736934144,
-     "bytes_src": "b70-rig/bench/results/inkling2mini-loopcd-q8-b70-2026-11-26/README.md (Weights: odie /mnt/bulk/models/Inkling-2-Mini-GGUF/Inkling-2-Mini-Q8_0.gguf; the 23,973,056,512 B in its PREDICTION.json was read mid-download)",
+     "bytes_src": "lab notes (Weights: odie /mnt/bulk/models/Inkling-2-Mini-GGUF/Inkling-2-Mini-Q8_0.gguf; the 23,973,056,512 B in its PREDICTION.json was read mid-download)",
      "levers": [],
      "rm_store": null,
      "price_from": null,
@@ -2135,7 +2135,7 @@
       "tok_s": 23.65,
       "metric": "decode tok/s, one slot, default effort, 3 hard LiveCodeBench problems x 4,096 tokens, unpatched llama.cpp SYCL e58e0c7f7",
       "box": "Arc Pro B70",
-      "path": "b70-rig/bench/results/inkling2mini-loopcd-q8-b70-2026-11-26/README.md",
+      "path": "lab notes",
       "note": "LoopCD-patched 19.46 (17.7 % cost); between-pass drift x1.12 on the unpatched build"
      },
      "note": "the LoopCD fair-retest weights; its quality arms were interrupted by the 11-26 odie lockup (AA-Omniscience 43 of 200, LiveCodeBench hard 0 of 47), so no screen"
@@ -2155,14 +2155,14 @@
      },
      "prune": null,
      "total_bytes": 17627940768,
-     "bytes_src": "b70-rig/bench/results/inkling2mini-3090ti-calibration-2026-11-22/README.md:104 (the file on snoopy, copied to odie)",
+     "bytes_src": "lab notes:104 (the file on snoopy, copied to odie)",
      "levers": [],
      "rm_store": null,
      "price_from": null,
      "fidelity": null,
      "screen": {
       "verdict": "planted-defect 5/5 (B70 SYCL one at a time; RTX 6000 CUDA all five at once)",
-      "path": "b70-rig/bench/results/inkling-droopy-replica-2026-11-25/README.md"
+      "path": "lab notes"
      },
      "speed": {
       "tok_s": 62.86,
@@ -2187,14 +2187,14 @@
      },
      "prune": null,
      "total_bytes": 17629759456,
-     "bytes_src": "b70-rig/bench/results/inkling2mini-maya-3090ti-2026-11-26/README.md (Old_Support/Inkling-2-Mini-UD-Q4_K_XL.gguf_file, sha256 e62d463c...; the top-level file is the mainline layout, 17,629,760,736 B)",
+     "bytes_src": "lab notes (Old_Support/Inkling-2-Mini-UD-Q4_K_XL.gguf_file, sha256 e62d463c...; the top-level file is the mainline layout, 17,629,760,736 B)",
      "levers": [],
      "rm_store": null,
      "price_from": null,
      "fidelity": null,
      "screen": {
       "verdict": "r1-screen-repeat PASS (maya-ik2, FP8 KV, temperature 1.0)",
-      "path": "b70-rig/bench/results/inkling2mini-maya-3090ti-2026-11-26/README.md"
+      "path": "lab notes"
      },
      "speed": {
       "tok_s": 140.32,
@@ -2219,7 +2219,7 @@
      },
      "prune": null,
      "total_bytes": 19346685952,
-     "bytes_src": "b70-rig/bench/results/strata-inkling-b70-2026-11-22/README.md:81 (sha256 checked against the HF SHA256SUMS.txt)",
+     "bytes_src": "lab notes:81 (sha256 checked against the HF SHA256SUMS.txt)",
      "levers": [],
      "rm_store": null,
      "price_from": null,
@@ -2229,7 +2229,7 @@
       "tok_s": 90.5,
       "metric": "decode tok/s, one stream, 2k prompt, DSpark on, strata-inkling 0.1.65",
       "box": "3090 Ti",
-      "path": "b70-rig/bench/results/strata-inkling-b70-2026-11-22/README.md",
+      "path": "lab notes",
       "note": "73.0 plain; one B70 26.5 with DSpark on or off"
      },
      "note": "the maker's \"bit-exact lossless\" repack of the NVFP4 original; served by Strata only"
@@ -2260,7 +2260,7 @@
       "metric": "decode tok/s, llama-bench tg128, Atomic Engine e110381 CUDA, plain",
       "box": "GTX 1080 Ti",
       "path": "runs/runs.jsonl#lassie-inkling2mini-ad-iq1m-1080ti-atomic-engine-1124",
-      "note": "not screened: slower than AD-IQ2_M on every card (b70-rig/bench/results/inkling2mini-atomic-engine-2026-11-24/README.md:87)"
+      "note": "not screened: slower than AD-IQ2_M on every card (lab notes:87)"
      },
      "note": null
     },
@@ -2286,7 +2286,7 @@
      "fidelity": null,
      "screen": {
       "verdict": "p3 planted defect: greedy NO-ANSWER (loops); the GGUF sampling finds the key, no final answer at the 24k cap",
-      "path": "b70-rig/bench/results/inkling2mini-atomic-engine-2026-11-24/README.md"
+      "path": "lab notes"
      },
      "speed": {
       "tok_s": 27.26,
@@ -2349,7 +2349,7 @@
      "fidelity": null,
      "screen": {
       "verdict": "chat role eval 9.17 reasoning high (paired pass 9.03 vs mix3 8.97; crypto 9.1 vs mix3 7.8; exact 12/12, honesty fails 0/11)",
-      "path": "b70-rig/bench/results/inkling2mini-mi25-role-eval-2026-11-26/README.md"
+      "path": "lab notes"
      },
      "speed": {
       "tok_s": 21.83,
@@ -2382,13 +2382,13 @@
      "fidelity": null,
      "screen": {
       "verdict": "r1-screen-repeat PASS (names a file in our private repo:754, the missing left[host] update, the fix and a test; 15,229 tokens)",
-      "path": "b70-rig/bench/results/inkling2mini-leads-1127/README.md"
+      "path": "lab notes"
      },
      "speed": {
       "tok_s": 93.08,
       "metric": "decode tok/s, llama-bench tg128 -fa 1, llama.cpp 4c7344447 CUDA",
       "box": "snoopy RTX 3090 Ti",
-      "path": "b70-rig/bench/results/inkling2mini-leads-1127/README.md"
+      "path": "lab notes"
      },
      "note": "llama-perplexity KLD vs the #33062 NVFP4 pass-through of the official checkpoint: code text 0.0147 (Same top p 97.98 %), prose 0.0403 (90.41 %); AD-IQ3_XXS 0.0098 / 0.0296 on the same texts; 10.49 GB on the GPU vs AD 12.07"
     },
@@ -2417,7 +2417,7 @@
       "tok_s": 96.04,
       "metric": "decode tok/s, llama-bench tg128 -fa 1, llama.cpp 4c7344447 CUDA",
       "box": "snoopy RTX 3090 Ti",
-      "path": "b70-rig/bench/results/inkling2mini-leads-1127/README.md"
+      "path": "lab notes"
      },
      "note": "llama-perplexity KLD vs the #33062 NVFP4 pass-through of the official checkpoint: code text 0.0204 (Same top p 97.32 %), prose 0.0535 (88.84 %); AD-IQ3_XXS 0.0098 / 0.0296 on the same texts"
     },
@@ -2446,7 +2446,7 @@
       "tok_s": 99.71,
       "metric": "decode tok/s, llama-bench tg128 -fa 1, llama.cpp 4c7344447 CUDA",
       "box": "snoopy RTX 3090 Ti",
-      "path": "b70-rig/bench/results/inkling2mini-leads-1127/README.md"
+      "path": "lab notes"
      },
      "note": "llama-perplexity KLD vs the #33062 NVFP4 pass-through of the official checkpoint: code text 0.0363 (Same top p 96.58 %), prose 0.1003 (85.75 %); AD-IQ3_XXS 0.0098 / 0.0296 on the same texts; 8.04 GB on the GPU (fits an 11 GB 1080 Ti)"
     },
@@ -2475,7 +2475,7 @@
       "tok_s": 34.24,
       "metric": "decode tok/s, llama-bench tg128 -fa 1, llama.cpp 4c7344447 CUDA",
       "box": "lassie GTX 1080 Ti",
-      "path": "b70-rig/bench/results/inkling2mini-gsq-1080ti-1127/README.md"
+      "path": "lab notes"
      },
      "note": "llama-perplexity KLD vs the #33062 NVFP4 pass-through of the official checkpoint (reference logits on lassie): code 0.0258 (Same top p 96.96 %), prose 0.0730 (87.65 %), between IQ2_S and IQ3_XXS; 8.85 GB on the GPU; planted-defect screen PASS; LiveCodeBench first 40 at effort low 23 (IQ4_NL 28)"
     },
@@ -2501,7 +2501,7 @@
      "fidelity": null,
      "screen": null,
      "speed": null,
-     "note": "byte diff vs ggml-org IQ4_NL over HTTP range: only the 24 blk.N.attn_output.weight tensors differ (654 compared whole, 50 sampled); a concise-reasoning edit, unmeasured (b70-rig/bench/results/inkling2mini-leads-1127/README.md)"
+     "note": "byte diff vs ggml-org IQ4_NL over HTTP range: only the 24 blk.N.attn_output.weight tensors differ (654 compared whole, 50 sampled); a concise-reasoning edit, unmeasured (lab notes)"
     }
    ]
   },
@@ -2570,7 +2570,7 @@
       "tok_s": 10.02,
       "metric": "decode tok/s, ik_llama.cpp 7b101f5d on the CPU alone, 128 tokens, 4 threads, no drafts",
       "box": "Dell Precision 3620 (i7-6700)",
-      "path": "b70-rig/bench/results/q4-cpu-3620-1216/README.md"
+      "path": "lab notes"
      }
     },
     {
@@ -2588,7 +2588,7 @@
      },
      "prune": null,
      "total_bytes": null,
-     "bytes_src": "merged GGUF size not recorded (sha256 1e87a481...; b70-rig/bench/results/ninfer-omplora-1208/README.md)",
+     "bytes_src": "merged GGUF size not recorded (sha256 1e87a481...; lab notes)",
      "edit_of": "qwen4-35b-ud-iq4xs",
      "edit": {
       "kind": "lora",
@@ -2600,7 +2600,7 @@
       "apply": "merged",
       "quant": "merged into qwen4svc's UD-IQ4_XS and requantized per tensor to its own type (250 tensors: Q8_0 attention, shared expert, ssm_out; Q5_K attn_qkv, attn_gate), no imatrix; experts untouched",
       "spec": "PEFT rank 16, alpha 32, on attention q/k/v/o, Gated DeltaNet in_proj_qkv / in_proj_z / out_proj and the shared expert; W' = deq(W) + s(BA) requantized to each tensor's own type",
-      "path": "b70-rig/bench/results/ninfer-omplora-1208/README.md"
+      "path": "lab notes"
      },
      "levers": [],
      "rm_store": null,
@@ -2608,7 +2608,7 @@
      "fidelity": null,
      "screen": {
       "verdict": "LCB-40 31 vs the base's 30; pool lanes in pi (2 windows, 36 lanes an arm) strict 8 vs 5, valid drafts per card-hour 24.0 vs 36.9; in omp's own harness 4 valid / 1 strict of 18 (14 at the cap); omp core suite 20/20 vs 19/20 at 0.82x output tokens (reasoning 0.61x)",
-      "path": "b70-rig/bench/results/omp-harness-1209/README.md"
+      "path": "lab notes"
      },
      "speed": null,
      "note": "its time per task on gen5 pool drafts is ranked by node report.js --task (data/task-profiles.json, sample omp-ab-1209): the speed is inherited from qwen4svc, the turns are its own"
@@ -2628,7 +2628,7 @@
      },
      "prune": null,
      "total_bytes": null,
-     "bytes_src": "adapter.gguf (F16, 4 tensors) sha256 135fa675...; base = unsloth UD-IQ4_XS (b70-rig/bench/results/omp-harness-1209/README.md)",
+     "bytes_src": "adapter.gguf (F16, 4 tensors) sha256 135fa675...; base = unsloth UD-IQ4_XS (lab notes)",
      "edit_of": "qwen4-35b-ud-iq4xs",
      "edit": {
       "kind": "lora",
@@ -2640,7 +2640,7 @@
       "apply": "runtime",
       "quant": "runtime F16 adapter over UD-IQ4_XS on llama.cpp 59b7165; merged into Q8_0 it vanishes (|q(W+d)-W-d|/|d| = 1.05 / 1.02)",
       "spec": "PEFT rank 8, alpha 16, q_proj + v_proj of text layer 39; |d|/|W| 9e-4 / 5e-4; trained thinking off",
-      "path": "b70-rig/bench/results/omp-harness-1209/README.md"
+      "path": "lab notes"
      },
      "levers": [],
      "rm_store": null,
@@ -2648,7 +2648,7 @@
      "fidelity": null,
      "screen": {
       "verdict": "CONFIG-SUSPECT: 6 real q4c pool lanes an arm, paired on one llama.cpp server (scale 0 / 1 per request, part of the experts on the CPU): valid 4 vs 4, strict 0 vs 1, turns 1.86x, lane-seconds per valid draft 1.30x; settle on our serving path: the adapter on our serving path (Strata runtime LoRA, or the layer-39 q/v kept in F16 in qwen4svc's trunk) with all experts on the card, 18+ lanes an arm",
-      "path": "b70-rig/bench/results/omp-harness-1209/README.md"
+      "path": "lab notes"
      },
      "speed": null,
      "note": "cannot ride qwen4svc (Strata has no runtime LoRA, and the Q8_0 merge erases it)"
@@ -2678,7 +2678,7 @@
       "tok_s": 90.53,
       "metric": "decode tok/s at 1 stream, AR, 256 tokens T 0.6 (Ornith bench_cell); 949 tok/s at 32 streams",
       "box": "Arc Pro B70 (odie)",
-      "path": "b70-rig/bench/results/qwen4-35b-a3b-b70-1204/out/vllm/cell-ar.json"
+      "path": "lab notes"
      },
      "note": "vLLM 0.32.0+b70.7 (Lumnus kit) unmodified, config alias onto qwen4exp; lab notes + bf16_patch.py (a private patch, not published yet)"
     },
@@ -2728,7 +2728,7 @@
       "tok_s": 125.3,
       "metric": "decode tok/s at 1 stream, plain, 1,024 greedy (xe-serve v0.11.0); 222.7 with DFlash-K7; 164.9 aggregate at 24 real lanes",
       "box": "Arc Pro B70 (odie)",
-      "path": "b70-rig/bench/results/b70-q4-kernel-climb-1209/README.md"
+      "path": "lab notes"
      },
      "note": "served by xe-serve v0.11.0 (ghcr.io/sergiiob/xe-serve); batched rows in homelab b70-q4-batch-1209"
     },
@@ -2869,7 +2869,7 @@
      },
      "prune": null,
      "total_bytes": 63283851710,
-     "bytes_src": "sum of the safetensors header tensor bytes at 734979ee (b70-rig/bench/results/nemochonk-nano-triage-1218/tensors.json)",
+     "bytes_src": "sum of the safetensors header tensor bytes at 734979ee (lab notes)",
      "levers": [],
      "rm_store": null,
      "price_from": null,
@@ -2892,7 +2892,7 @@
      },
      "prune": null,
      "total_bytes": 53382818912,
-     "bytes_src": "stat on droopy /mnt/nvme-p4/nemochonk-1218/gguf, sha256 07c005318d80f022 (b70-rig/bench/results/nemochonk-nano-triage-1218/out/cpu-smoke-droopy/SHA256SUMS)",
+     "bytes_src": "stat on droopy /mnt/nvme-p4/nemochonk-1218/gguf, sha256 07c005318d80f022 (lab notes)",
      "levers": [],
      "rm_store": null,
      "price_from": null,
@@ -2902,7 +2902,7 @@
       "tok_s": 4.51,
       "metric": "decode tok/s, llama-bench tg32 on the CPU alone, 20 threads, llama.cpp 858a5fe92c",
       "box": "droopy (2 x Xeon Gold 5215, DRAM nodes 0-1)",
-      "path": "b70-rig/bench/results/nemochonk-nano-triage-1218/MEASURED.json"
+      "path": "lab notes"
      }
     }
    ]
@@ -2933,7 +2933,7 @@
      },
      "prune": null,
      "total_bytes": 258257436246,
-     "bytes_src": "sum of the safetensors header tensor bytes at 418b84aa (b70-rig/bench/results/nemochonk-nano-triage-1218/tensors.json)",
+     "bytes_src": "sum of the safetensors header tensor bytes at 418b84aa (lab notes)",
      "levers": [],
      "rm_store": null,
      "price_from": null,

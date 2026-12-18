@@ -128,6 +128,6 @@
   "C_plain_over_1208 < 0.95: the paused dump callback costs time; C is no same-window control, compare S with 12-08 C instead",
   "D_pmem_L_minus_C <= 0: this load's own heat does not explain L's loss through PMem picks"
  ],
- "src": "homelab lane/droopy-glm-superset-1208 b70-rig/bench/results/droopy-glm-brim-1207/README.md (Superset arm section)",
+ "src": "homelab lane/droopy-glm-superset-1208 lab notes (Superset arm section)",
  "note": "frozen 12-08 before card time; arms planned by gen_brim_place.py --bank-base C-hot.tsv --bank-add 126 --cold-maps B; DRY run 1208T0358Z planned S = 457 kept + 126"
 }

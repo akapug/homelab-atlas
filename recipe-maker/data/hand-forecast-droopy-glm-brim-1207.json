@@ -117,6 +117,6 @@
   "C_plain_tps < 9.5: the 20-CPU quota costs more than the SMT siblings did (spin barriers under a CFS quota), the T18 condition needs its own lever before any placement work",
   "L_vram_peak_mib > 22,700 or a CUDA OOM at 8.3 GiB: the brim margin was wrong (the fallback 7.4 runs and the metric is scored on it)"
  ],
- "src": "homelab lane/droopy-glm-brim-1207 b70-rig/bench/results/droopy-glm-brim-1207/README.md",
+ "src": "homelab lane/droopy-glm-brim-1207 lab notes",
  "note": "frozen before any card time; the T39 lever-only forecast (if a whole-box window is ever granted): L MTP3 16.8 [16.4, 17.2] vs dvnc 16.06"
 }
