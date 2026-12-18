@@ -1,0 +1,509 @@
+{
+ "name": "mistral consolidated (params.json)",
+ "L": 36,
+ "layer_ids": [
+  5,
+  7,
+  9,
+  12,
+  14,
+  16,
+  19,
+  21,
+  23,
+  26,
+  28,
+  30,
+  33,
+  35,
+  37,
+  40,
+  42,
+  44,
+  47,
+  49,
+  51,
+  53,
+  56,
+  58,
+  60,
+  63,
+  65,
+  67,
+  70,
+  72,
+  74,
+  77,
+  79,
+  81,
+  84,
+  86
+ ],
+ "E": 512,
+ "k": 10,
+ "P": 22020096,
+ "P_src": "HF mistralai/NemoChonk-Flash-422B-A24B-Preview@418b84aa0a1f4c912fe220f544f515a44b259389 params.json + 13 safetensors headers: 2 x expert latent 1536 x expert width 7168 (header expert_ff)",
+ "arch": {
+  "v": "mistral5",
+  "tag": "READ",
+  "src": "HF mistralai/NemoChonk-Flash-422B-A24B-Preview@418b84aa0a1f4c912fe220f544f515a44b259389 params.json + 13 safetensors headers"
+ },
+ "hidden": {
+  "v": 1536,
+  "tag": "READ",
+  "src": "HF mistralai/NemoChonk-Flash-422B-A24B-Preview@418b84aa0a1f4c912fe220f544f515a44b259389 params.json + 13 safetensors headers"
+ },
+ "expert_ff": {
+  "v": 7168,
+  "tag": "READ",
+  "src": "HF mistralai/NemoChonk-Flash-422B-A24B-Preview@418b84aa0a1f4c912fe220f544f515a44b259389 params.json + 13 safetensors headers"
+ },
+ "n_shared": {
+  "v": 1,
+  "tag": "READ",
+  "src": "HF mistralai/NemoChonk-Flash-422B-A24B-Preview@418b84aa0a1f4c912fe220f544f515a44b259389 params.json + 13 safetensors headers"
+ },
+ "layers": {
+  "v": {
+   "main": 92,
+   "moe": 36,
+   "dense": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    6,
+    8,
+    10,
+    11,
+    13,
+    15,
+    17,
+    18,
+    20,
+    22,
+    24,
+    25,
+    27,
+    29,
+    31,
+    32,
+    34,
+    36,
+    38,
+    39,
+    41,
+    43,
+    45,
+    46,
+    48,
+    50,
+    52,
+    54,
+    55,
+    57,
+    59,
+    61,
+    62,
+    64,
+    66,
+    68,
+    69,
+    71,
+    73,
+    75,
+    76,
+    78,
+    80,
+    82,
+    83,
+    85,
+    87,
+    88,
+    89,
+    90,
+    91
+   ],
+   "linear_attention": [
+    0,
+    2,
+    4,
+    7,
+    9,
+    11,
+    14,
+    16,
+    18,
+    21,
+    23,
+    25,
+    28,
+    30,
+    32,
+    35,
+    37,
+    39,
+    42,
+    44,
+    46,
+    49,
+    51,
+    53,
+    55,
+    58,
+    60,
+    62,
+    65,
+    67,
+    69,
+    72,
+    74,
+    76,
+    79,
+    81,
+    83,
+    86,
+    88,
+    90
+   ]
+  },
+  "tag": "READ",
+  "src": "HF mistralai/NemoChonk-Flash-422B-A24B-Preview@418b84aa0a1f4c912fe220f544f515a44b259389 params.json + 13 safetensors headers"
+ },
+ "kv_bytes_per_token": {
+  "v": 12288,
+  "tag": "ESTIMATE",
+  "src": "12 attention layers x 1 KV heads x (K 256 + V 256) x 2 B (f16); NOT applied: sparse attention (DSA) top_k 2048 with an indexer key of 128 a token a layer; fp8 KV cache in params.json (half these bytes) (the engine may store less)",
+  "fixed": 0,
+  "global_layers": 12,
+  "sliding_layers": 0
+ },
+ "mtp": {
+  "v": {
+   "layers_config": 1,
+   "in_this_source": true,
+   "gib": 6.074
+  },
+  "tag": "READ",
+  "src": "HF mistralai/NemoChonk-Flash-422B-A24B-Preview@418b84aa0a1f4c912fe220f544f515a44b259389 params.json + 13 safetensors headers"
+ },
+ "intake": {
+  "source": "HF mistralai/NemoChonk-Flash-422B-A24B-Preview@418b84aa0a1f4c912fe220f544f515a44b259389 params.json + 13 safetensors headers",
+  "tag": "READ",
+  "files": 13,
+  "total_gib": 240.521,
+  "gib_by_class": {
+   "attention": 2.273,
+   "embedding": 2.75,
+   "expert_down": 100.406,
+   "expert_gate": 100.406,
+   "linear_attention": 14.041,
+   "mtp": 6.074,
+   "norm": 0.001,
+   "other": 3.051,
+   "output": 2.75,
+   "router": 0.193,
+   "shared_expert": 5.414,
+   "vision": 3.161
+  },
+  "bytes_by_class": {
+   "attention": {
+    "BF16": 2441005272
+   },
+   "embedding": {
+    "BF16": 2952790016
+   },
+   "expert_down": {
+    "U8": 107810390016
+   },
+   "expert_gate": {
+    "U8": 107810390016
+   },
+   "linear_attention": {
+    "BF16": 15076400080
+   },
+   "mtp": {
+    "BF16": 532193792,
+    "F32": 2048,
+    "U8": 5989466112
+   },
+   "norm": {
+    "BF16": 977920
+   },
+   "other": {
+    "BF16": 3275752366
+   },
+   "output": {
+    "BF16": 2952790016
+   },
+   "router": {
+    "BF16": 207618048,
+    "F32": 73728
+   },
+   "shared_expert": {
+    "BF16": 5813305344
+   },
+   "vision": {
+    "BF16": 3394281472
+   }
+  },
+  "experts_gib": 200.812,
+  "dense_gib": 27.724,
+  "lookup_gib": {
+   "embedding": 2.75
+  },
+  "expert_types": {
+   "expert_down": {
+    "U8": 100.406
+   },
+   "expert_gate": {
+    "U8": 100.406
+   }
+  },
+  "unclassified": [
+   "layers.1.ffn.ffn.w1.weight",
+   "layers.1.ffn.ffn.w2.weight",
+   "layers.1.ffn_connection.reader.read_logit",
+   "layers.1.ffn_connection.writer.discount.retention_logit",
+   "layers.1.ffn_connection.writer.write_logit",
+   "layers.12.ffn_connection.reader.read_logit",
+   "layers.12.ffn_connection.writer.discount.retention_logit",
+   "layers.12.ffn_connection.writer.write_logit",
+   "layers.12.routed_expert_down_proj.weight",
+   "layers.12.routed_expert_up_proj.weight",
+   "layers.12.shortcut_moe_reader.read_logit",
+   "layers.14.ffn_connection.reader.read_logit",
+   "layers.14.ffn_connection.writer.discount.retention_logit",
+   "layers.14.ffn_connection.writer.write_logit",
+   "layers.14.routed_expert_down_proj.weight",
+   "layers.14.routed_expert_up_proj.weight",
+   "layers.14.shortcut_moe_reader.read_logit",
+   "layers.16.ffn_connection.reader.read_logit",
+   "layers.16.ffn_connection.writer.discount.retention_logit",
+   "layers.16.ffn_connection.writer.write_logit"
+  ],
+  "expert_bpw": 4.25
+ },
+ "experts_gib": {
+  "v": 200.812,
+  "tag": "READ",
+  "src": "HF mistralai/NemoChonk-Flash-422B-A24B-Preview@418b84aa0a1f4c912fe220f544f515a44b259389 params.json + 13 safetensors headers: routed expert tensors"
+ },
+ "dense_gib": {
+  "v": 27.724,
+  "tag": "READ",
+  "src": "HF mistralai/NemoChonk-Flash-422B-A24B-Preview@418b84aa0a1f4c912fe220f544f515a44b259389 params.json + 13 safetensors headers: all tensors except routed experts, lookup tables, MTP and vision"
+ },
+ "fit_options": [
+  {
+   "id": "lassie-cpu-q4dense",
+   "box": "lassie",
+   "engine": "llama.cpp CPU",
+   "dense": "q4_k",
+   "experts": "mxfp4",
+   "placement": "cpu",
+   "fits_today": true,
+   "condition": "the release fits 1 TB of RAM; only lassie holds the MXFP4 file whole",
+   "bytes_per_token_gb": {
+    "v": 13.322,
+    "tag": "DERIVED",
+    "src": "lab notes: dense 7.54 + head 1.57 + routed 4.211 GB"
+   },
+   "note": "1 TB RAM holds the release",
+   "decode_b1": {
+    "v": [
+     3.3,
+     4.8
+    ],
+    "centre": 4.3,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   }
+  },
+  {
+   "id": "droopy-llamacpp-q4dense-mxfp4",
+   "box": "droopy",
+   "engine": "llama.cpp 858a5fe92c (PR #35028, merged 12-17 22:02Z as 80ca635e1)",
+   "dense": "q4_k",
+   "experts": "mxfp4",
+   "placement": "hybrid-cpu",
+   "fits_today": true,
+   "condition": "MXFP4 experts (216 GB) pass 85 % of DRAM, the rest on Optane PMem",
+   "bytes_per_token_gb": {
+    "v": 13.322,
+    "tag": "DERIVED",
+    "src": "lab notes: dense 7.54 + head 1.57 + routed 4.211 GB"
+   },
+   "note": "RTX 6000 + DRAM, PMem past 85 % of DRAM",
+   "decode_b1": {
+    "v": [
+     4.2,
+     5.0
+    ],
+    "centre": 4.6,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   }
+  },
+  {
+   "id": "droopy-llamacpp-iq2",
+   "box": "droopy",
+   "engine": "llama.cpp 858a5fe92c (PR #35028, merged 12-17 22:02Z as 80ca635e1)",
+   "dense": "q4_k",
+   "experts": "iq2_xxs",
+   "placement": "hybrid-cpu",
+   "fits_today": true,
+   "condition": "an IQ2 expert build (105 GB) fits DRAM",
+   "bytes_per_token_gb": {
+    "v": 11.154,
+    "tag": "DERIVED",
+    "src": "lab notes: dense 7.54 + head 1.57 + routed 2.044 GB"
+   },
+   "note": "IQ2 experts fit DRAM",
+   "decode_b1": {
+    "v": [
+     9.5,
+     12.4
+    ],
+    "centre": 11.1,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   }
+  },
+  {
+   "id": "snoopy-llamacpp-iq2",
+   "box": "snoopy",
+   "engine": "llama.cpp 858a5fe92c (PR #35028, merged 12-17 22:02Z as 80ca635e1)",
+   "dense": "q4_k",
+   "experts": "iq2_xxs",
+   "placement": "hybrid-cpu",
+   "fits_today": true,
+   "condition": "a 2-3 bit build like RTorney's Strata-Q148 (149.65 GiB text; aimed at 2 x 3090 + 128 GB)",
+   "bytes_per_token_gb": {
+    "v": 11.154,
+    "tag": "DERIVED",
+    "src": "lab notes: dense 7.54 + head 1.57 + routed 2.044 GB"
+   },
+   "note": "Strata-Q148-like 2-3 bit experts",
+   "decode_b1": {
+    "v": [
+     10.3,
+     16.5
+    ],
+    "centre": 13.4,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   }
+  },
+  {
+   "id": "odie-2xb70-iq2",
+   "box": "odie",
+   "engine": "llama.cpp 858a5fe92c (PR #35028, merged 12-17 22:02Z as 80ca635e1)",
+   "dense": "q4_k",
+   "experts": "iq2_xxs",
+   "placement": "hybrid-cpu",
+   "fits_today": true,
+   "condition": "an IQ2 build over 64 GB of VRAM + 121 GiB of RAM; the cards are the pool cards",
+   "bytes_per_token_gb": {
+    "v": 11.154,
+    "tag": "DERIVED",
+    "src": "lab notes: dense 7.54 + head 1.57 + routed 2.044 GB"
+   },
+   "note": "fit only",
+   "decode_b1": {
+    "v": [
+     12.4,
+     19.6
+    ],
+    "centre": 15.9,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   }
+  },
+  {
+   "id": "z840-any",
+   "box": "z840",
+   "engine": "llama.cpp 858a5fe92c (PR #35028, merged 12-17 22:02Z as 80ca635e1)",
+   "dense": "q4_k",
+   "experts": "iq2_xxs",
+   "placement": "hybrid-cpu",
+   "fits_today": false,
+   "condition": "does not fit: dense + head alone pass the 1080 Ti and the build passes 53.9 GiB of RAM",
+   "bytes_per_token_gb": {
+    "v": 11.154,
+    "tag": "DERIVED",
+    "src": "lab notes: dense 7.54 + head 1.57 + routed 2.044 GB"
+   },
+   "note": "fit only",
+   "why_none": "dense + head 9.1 GB > usable VRAM 7.8 GB"
+  }
+ ],
+ "fit_options_src": "lab notes: forecast.py over tensors.json; rates per box in PREDICTION.json inputs",
+ "graph": {
+  "about": "the fit graph (tools/fit_matrix.py): the releases and our GGUF are registry variants, the builds we would make are options; fit_options above is the triage's own frozen forecast with agents and conditions",
+  "name": "NemoChonk Flash (Mistral 5 Flash Preview)",
+  "kind": "moe",
+  "ids": {
+   "ledger": [
+    "nemochonk_flash"
+   ],
+   "path_family": "nemochonk-flash",
+   "variants_family": "nemochonk_flash",
+   "maker_card": "nemochonk-flash"
+  },
+  "variants": [
+   "nemochonk-flash-release"
+  ],
+  "options": [
+   {
+    "id": "ncf-mxfp4-q8",
+    "label": "MXFP4 experts as released, dense Q8_0 (our Nano recipe)",
+    "kind": "build",
+    "total_gib": {
+     "v": 217.0,
+     "tag": "ESTIMATE",
+     "src": "lab notes bytes: experts 215.62 GB + dense q8_0 + head and embedding Q8_0 (ESTIMATE; no vision, no MTP)"
+    },
+    "experts_gib": {
+     "v": 200.81,
+     "tag": "ESTIMATE",
+     "src": "lab notes bytes: experts 215.62 GB + dense q8_0 + head and embedding Q8_0 (ESTIMATE; no vision, no MTP)"
+    },
+    "records": []
+   },
+   {
+    "id": "ncf-mxfp4-q4kdense",
+    "label": "MXFP4 experts as released, dense Q4_K",
+    "kind": "build",
+    "total_gib": {
+     "v": 210.76,
+     "tag": "ESTIMATE",
+     "src": "lab notes bytes: experts 215.62 GB + dense q4_k + head and embedding Q8_0 (ESTIMATE; no vision, no MTP)"
+    },
+    "experts_gib": {
+     "v": 200.81,
+     "tag": "ESTIMATE",
+     "src": "lab notes bytes: experts 215.62 GB + dense q4_k + head and embedding Q8_0 (ESTIMATE; no vision, no MTP)"
+    },
+    "records": []
+   },
+   {
+    "id": "ncf-iq2xxs-q4kdense",
+    "label": "IQ2_XXS experts (imatrix), dense Q4_K",
+    "kind": "build",
+    "total_gib": {
+     "v": 107.4,
+     "tag": "ESTIMATE",
+     "src": "lab notes bytes: experts 104.64 GB + dense q4_k + head and embedding Q8_0 (ESTIMATE; no vision, no MTP)"
+    },
+    "experts_gib": {
+     "v": 97.45,
+     "tag": "ESTIMATE",
+     "src": "lab notes bytes: experts 104.64 GB + dense q4_k + head and embedding Q8_0 (ESTIMATE; no vision, no MTP)"
+    },
+    "records": []
+   }
+  ]
+ }
+}

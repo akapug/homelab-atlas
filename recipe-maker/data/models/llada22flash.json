@@ -177,5 +177,17 @@
   "v": 1.51,
   "tag": "READ",
   "src": "GGUF headers odie:/mnt/models-cache/dllm/LLaDA2.2-flash-Q4_0.gguf: all tensors except routed experts, lookup tables, MTP and vision"
+ },
+ "graph": {
+  "about": "the fit graph (tools/fit_matrix.py): ids in the other registries, the copies of this model we know (data/variants.json ids + builds the registry lacks), and measurements with no run-ledger row; the matrix computes fits and bounds from these, never stored here",
+  "name": "LLaDA 2.2 flash (block diffusion)",
+  "kind": "diffusion",
+  "ids": {
+   "ledger": [
+    "llada22flash"
+   ],
+   "path_family": "dlm",
+   "run_coverage": "llada"
+  }
  }
 }

@@ -3,8 +3,8 @@
 
     model_intake.py PATH.gguf                      local GGUF (first shard of a split file is enough)
     model_intake.py --ssh HOST /path/x.gguf        GGUF on another box (probe/gguf.py runs there on stdin; reads headers)
-    model_intake.py --hf ORG/REPO                  Hugging Face repo: config.json + safetensors headers (HTTP range
-                                                   requests of a few hundred KB per shard)
+    model_intake.py --hf ORG/REPO                  Hugging Face repo: config.json (or Mistral's params.json) + safetensors
+                                                   headers (HTTP range requests of a few hundred KB per shard)
     model_intake.py --hf ORG/REPO --hf-file X.gguf a GGUF inside a Hugging Face repo (header bytes by range request)
   options: --name KEY (model key), --write data/models/KEY.json, --reference (this file IS the model's reference quant:
            also emit experts_gib / dense_gib under the planner's keys), --diff data.json, --header-out FILE
@@ -45,10 +45,11 @@ def n(v, tag, src):
 # (class, regex) in order; the first match wins. Names are matched after stripping "model." / "language_model." prefixes,
 # so GGUF (blk.N.ffn_up_exps) and Hugging Face (layers.N.mlp.experts.M.up_proj) names land in the same classes.
 CLASSES = [
-    ('vision', r'^(visual|vision|vision_tower|vision_model|aligner|image_|mm\.|v\.|multi_modal_projector)'),
+    ('vision', r'^(visual|vision|vision_tower|vision_model|aligner|image_|mm\.|v\.|multi_modal_projector|patch_merger|pre_mm_projector)'),
     ('mtp', r'^mtp\.|nextn|(^|\.)mtp_'),
     ('shared_expert', r'shared_expert(?!_gate)|shexp(?!.*gate_inp)'),
-    ('router', r'shared_expert_gate|ffn_gate_inp|gate_inp_shexp|exp_probs_b|ffn_exps_part|(mlp|ffn)\.gate\.(weight|bias|e_score)|(mlp|ffn)\.gate\.bias'),
+    ('router', r'shared_expert_gate|ffn_gate_inp|gate_inp_shexp|exp_probs_b|ffn_exps_part|(mlp|ffn)\.gate\.(weight|bias|e_score)|(mlp|ffn)\.gate\.bias|'
+               r'^layers\.\d+\.gate\.weight$|^layers\.\d+\.router_biases$'),   # Mistral consolidated (NemoChonk)
     ('expert_gate_up', r'experts\.gate_up_proj|ffn_gate_up_exps'),
     ('expert_gate', r'ffn_gate_exps|experts\.(\d+\.)?(w1|gate_proj)'),
     ('expert_up', r'ffn_up_exps|experts\.(\d+\.)?(w3|up_proj)'),
@@ -242,9 +243,10 @@ def summarise(rows, shape, src):
         out['E'] = shape['E']
     if shape.get('k'):
         out['k'] = shape['k']
+    mats = shape.get('expert_mats', 3)   # gate, up, down; a squared-ReLU expert (NemoChonk) has only up and down
     if H and F_expert:
-        out['P'] = 3 * H * F_expert
-        out['P_src'] = '%s: 3 x hidden %d x expert width %d (%s)' % (src, H, F_expert, F_src)
+        out['P'] = mats * H * F_expert
+        out['P_src'] = '%s: %d x %s %d x expert width %d (%s)' % (src, mats, shape.get('hidden_name', 'hidden'), H, F_expert, F_src)
     if shape.get('gguf'):
         names = sorted({re.sub(r'^blk\.\d+\.', 'blk.{L}.', r[0]) for r in rows if classify(r[0], layer_of(r[0]), mtp_from, linear) in EXPERT})
         out['tensor_names'] = names
@@ -284,7 +286,7 @@ def summarise(rows, shape, src):
     }
     if moe and out.get('E') and H and F:
         eb = out['intake']['experts_gib'] * GiB
-        out['intake']['expert_bpw'] = round(eb * 8 / (len(moe) * out['E'] * 3 * H * F), 3)
+        out['intake']['expert_bpw'] = round(eb * 8 / (len(moe) * out['E'] * mats * H * F), 3)
     return out
 
 
@@ -406,6 +408,31 @@ def from_hf(cfg, rows, src, nshards):
     return rows, shape
 
 
+def from_mistral(cfg, rows, src, nshards):
+    """Mistral's consolidated format: params.json instead of config.json (NemoChonk Nano and Flash, 12-16). The layers
+    are sublayers of hybrid_layer_pattern (M a GDP linear-attention mixer, * a sparse-attention mixer, E an expert
+    sublayer, - a dense MLP), numbered as the tensors are; routed experts are squared-ReLU pairs w1 (up) / w2 (down) that
+    read the expert latent (expert_latent_dim), not the model width."""
+    moe, pat = cfg.get('moe') or {}, cfg.get('hybrid_layer_pattern') or ''
+    sq = cfg.get('ffn_type') == 'squared_relu'
+    latent = moe.get('expert_latent_dim')
+    shape = {'name': 'mistral consolidated (params.json)', 'arch': 'mistral5' if pat else 'mistral',
+             'block_count': len(pat) or cfg.get('n_layers'), 'E': moe.get('num_experts'), 'k': moe.get('num_experts_per_tok'),
+             'hidden': latent or cfg.get('dim'), 'hidden_name': 'expert latent' if latent else 'hidden',
+             'expert_ff': moe.get('expert_hidden_dim'), 'n_shared': moe.get('num_shared_experts'),
+             'expert_mats': 2 if sq else 3, 'mtp_layers': (cfg.get('mtp') or {}).get('n_layers'),
+             'linear_layers': [i for i, c in enumerate(pat) if c == 'M'], 'files': nshards}
+    nattn = pat.count('*') if pat else cfg.get('n_layers')
+    dsa = cfg.get('dsa') or {}
+    mods = []
+    if dsa:
+        mods.append('sparse attention (DSA) top_k %s with an indexer key of %s a token a layer' % (dsa.get('topk'), dsa.get('head_dim')))
+        if dsa.get('fp8_kv_cache'):
+            mods.append('fp8 KV cache in params.json (half these bytes)')
+    shape['kv'] = kv_estimate(nattn or 0, cfg.get('n_kv_heads'), cfg.get('head_dim'), None, None, None, '; '.join(mods), src)
+    return rows, shape
+
+
 # ---------------------------------------------------------------- diff against the hand table
 def diff_model(hand, m):
     rows = []
@@ -430,6 +457,11 @@ def diff_model(hand, m):
     return rows
 
 
+def src_path(p):
+    """a GGUF path as a card's src names it: a home directory becomes ~/ (any account: the cards ship in the public copy)"""
+    return re.sub(r'^/(?:home|Users)/[^/]+/', '~/', p or '')
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('path', nargs='?', help='GGUF path (local, or on --ssh HOST)')
@@ -445,21 +477,22 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.hf and not a.hf_file:
         files = hf_files(a.hf, a.rev)
-        cfg = json.loads(http(hf_url(a.hf, 'config.json', a.rev)))
+        cname = 'config.json' if 'config.json' in files or 'params.json' not in files else 'params.json'
+        cfg = json.loads(http(hf_url(a.hf, cname, a.rev)))
         rows, nsh = hf_safetensors(a.hf, files, a.rev)
-        src = 'HF %s@%s config.json + %d safetensors headers' % (a.hf, a.rev, nsh)
+        src = 'HF %s@%s %s + %d safetensors headers' % (a.hf, a.rev, cname, nsh)
         raw = {'config': cfg, 'rows': rows}
-        rows, shape = from_hf(cfg, rows, src, nsh)
+        rows, shape = (from_hf if cname == 'config.json' else from_mistral)(cfg, rows, src, nsh)
     else:
         if a.hf:
             hdr = hf_gguf(a.hf, a.hf_file, hf_files(a.hf, a.rev), a.rev)
             src = 'HF %s@%s %s (GGUF headers, range requests)' % (a.hf, a.rev, a.hf_file)
         elif a.ssh:
             hdr = gguf_ssh(a.ssh, a.path)
-            src = 'GGUF headers %s:%s' % (a.ssh, a.path)
+            src = 'GGUF headers %s:%s' % (a.ssh, src_path(a.path))
         elif a.path:
             hdr = gguf_local(a.path)
-            src = 'GGUF headers ' + a.path
+            src = 'GGUF headers ' + src_path(a.path)
         else:
             ap.error('give a GGUF path, --ssh HOST PATH, or --hf REPO')
         raw = hdr

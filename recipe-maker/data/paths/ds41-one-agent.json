@@ -616,7 +616,8 @@
     "why": "forecast 26 tok/s: the maker reports 20.5 tok/s on two B70s with 60 GiB of RAM. Our forecast assumes the experts read from NVMe there fit in RAM here. No port needed, one request at a time. Needs 370 GB of NVMe, which odie has not free"
    },
    "notes": [
-    "Two other layouts were rejected on forecasts alone (tok/s): LookAtMyQuant half-bit base + corrections 19 [8, 27], Maya-XS with a CPU lane on two cards 15 [8, 24], against the bar of 25."
+    "Two other layouts were rejected on forecasts alone (tok/s): LookAtMyQuant half-bit base + corrections 19 [8, 27], Maya-XS with a CPU lane on two cards 15 [8, 24], against the bar of 25.",
+    "Superseded 12-17 (lab notes PREDICTION-3.json, 8cdfd0ee83; path node ds41-1214-b70-lamq-forecast-1217): the LookAtMyQuant half-bit base + corrections layout re-forecast from the build's own tensor table at 16.6 [10.1, 31.6] tok/s (every rate measured on odie), under the 25 tok/s waypoint; limits and ranked levers in ds41-limits-1217: card time binds, the lead lever is released xe-serve with a 1.5 bpw EXL3 pack and DSpark."
    ]
   }
  ]

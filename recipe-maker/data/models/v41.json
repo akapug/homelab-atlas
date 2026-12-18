@@ -198,5 +198,30 @@
   },
   "unclassified": [],
   "expert_bpw": 4.25
+ },
+ "graph": {
+  "about": "the fit graph (tools/fit_matrix.py): ids in the other registries, the copies of this model we know (data/variants.json ids + builds the registry lacks), and measurements with no run-ledger row; the matrix computes fits and bounds from these, never stored here",
+  "name": "DeepSeek V4.1 Flash (1017 and 1214 packs)",
+  "kind": "moe",
+  "ids": {
+   "ledger": [
+    "v41"
+   ],
+   "path_family": "ds41",
+   "variants_family": "ds41",
+   "maker_card": "v41",
+   "run_coverage": "v41"
+  },
+  "variants": [
+   "ds41-release",
+   "ds41-gsq-iq2xs",
+   "ds41-1214-exl3-225",
+   "ds41-1214-maya-xs",
+   "ds41-gsq-iq2xxs",
+   "ds41-ud-iq3xxs",
+   "ds41-ud-iq2xxs",
+   "ds41-reap-256e",
+   "ds41-maya-xs-v2"
+  ]
  }
 }

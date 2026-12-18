@@ -214,5 +214,29 @@
   },
   "unclassified": [],
   "expert_bpw": 4.844
+ },
+ "graph": {
+  "about": "the fit graph (tools/fit_matrix.py): ids in the other registries, the copies of this model we know (data/variants.json ids + builds the registry lacks), and measurements with no run-ledger row; the matrix computes fits and bounds from these, never stored here",
+  "name": "Ornith-1.5-35B-A3B",
+  "kind": "moe",
+  "ids": {
+   "ledger": [
+    "orn35"
+   ],
+   "path_family": "orn35",
+   "variants_family": "orn35",
+   "maker_card": "orn35",
+   "run_coverage": "orn35"
+  },
+  "variants": [
+   "orn35-q4km",
+   "orn35-gptq-int4",
+   "orn35-nvfp4",
+   "orn35-reap20",
+   "orn35-reap50-q4km",
+   "orn35-q2kl-bartowski",
+   "orn35-mix3-homelab",
+   "orn35-mix3b-homelab"
+  ]
  }
 }

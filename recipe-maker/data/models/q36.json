@@ -1,0 +1,269 @@
+{
+ "name": "Qwen3.6-35B-A3B",
+ "L": 40,
+ "layer_ids": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27,
+  28,
+  29,
+  30,
+  31,
+  32,
+  33,
+  34,
+  35,
+  36,
+  37,
+  38,
+  39
+ ],
+ "E": 256,
+ "k": 8,
+ "P": 3145728,
+ "P_src": "HF unsloth/Qwen3.6-35B-A3B-GGUF@main Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf (GGUF headers, range requests): 3 x hidden 2048 x expert width 512 (expert tensor dims (120 tensors, modal width 512))",
+ "tensor_names": [
+  "blk.{L}.ffn_down_exps.weight",
+  "blk.{L}.ffn_gate_exps.weight",
+  "blk.{L}.ffn_up_exps.weight"
+ ],
+ "arch": {
+  "v": "qwen35moe",
+  "tag": "READ",
+  "src": "HF unsloth/Qwen3.6-35B-A3B-GGUF@main Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf (GGUF headers, range requests)"
+ },
+ "hidden": {
+  "v": 2048,
+  "tag": "READ",
+  "src": "HF unsloth/Qwen3.6-35B-A3B-GGUF@main Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf (GGUF headers, range requests)"
+ },
+ "expert_ff": {
+  "v": 512,
+  "tag": "READ",
+  "src": "HF unsloth/Qwen3.6-35B-A3B-GGUF@main Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf (GGUF headers, range requests)"
+ },
+ "n_shared": {
+  "v": 1,
+  "tag": "READ",
+  "src": "HF unsloth/Qwen3.6-35B-A3B-GGUF@main Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf (GGUF headers, range requests)"
+ },
+ "layers": {
+  "v": {
+   "main": 40,
+   "moe": 40,
+   "dense": [],
+   "linear_attention": [
+    0,
+    1,
+    2,
+    4,
+    5,
+    6,
+    8,
+    9,
+    10,
+    12,
+    13,
+    14,
+    16,
+    17,
+    18,
+    20,
+    21,
+    22,
+    24,
+    25,
+    26,
+    28,
+    29,
+    30,
+    32,
+    33,
+    34,
+    36,
+    37,
+    38
+   ]
+  },
+  "tag": "READ",
+  "src": "HF unsloth/Qwen3.6-35B-A3B-GGUF@main Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf (GGUF headers, range requests)"
+ },
+ "kv_bytes_per_token": {
+  "v": 20480,
+  "tag": "READ",
+  "src": "10 attention layers x 2 KV heads x (K 256 + V 256) x 2 B (f16) (HF unsloth/Qwen3.6-35B-A3B-GGUF@main Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf (GGUF headers, range requests))",
+  "fixed": 0,
+  "global_layers": 10,
+  "sliding_layers": 0
+ },
+ "mtp": {
+  "v": {
+   "layers_config": null,
+   "in_this_source": false,
+   "gib": 0.0
+  },
+  "tag": "READ",
+  "src": "HF unsloth/Qwen3.6-35B-A3B-GGUF@main Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf (GGUF headers, range requests)"
+ },
+ "intake": {
+  "source": "HF unsloth/Qwen3.6-35B-A3B-GGUF@main Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf (GGUF headers, range requests)",
+  "tag": "READ",
+  "files": [
+   [
+    "Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf",
+    22360456160,
+    733
+   ]
+  ],
+  "total_gib": 20.815,
+  "gib_by_class": {
+   "attention": 0.27,
+   "embedding": 0.503,
+   "expert_down": 7.008,
+   "expert_gate": 5.656,
+   "expert_up": 5.656,
+   "linear_attention": 1.015,
+   "norm": 0.0,
+   "output": 0.503,
+   "router": 0.078,
+   "shared_expert": 0.125
+  },
+  "bytes_by_class": {
+   "attention": {
+    "f32": 184320,
+    "q8_0": 289669120
+   },
+   "embedding": {
+    "q8_0": 540344320
+   },
+   "expert_down": {
+    "q5_K": 6643777536,
+    "q6_K": 880803840
+   },
+   "expert_gate": {
+    "q4_K": 5888802816,
+    "q5_K": 184549376
+   },
+   "expert_up": {
+    "q4_K": 5888802816,
+    "q5_K": 184549376
+   },
+   "linear_attention": {
+    "f32": 20175360,
+    "q8_0": 1069547520
+   },
+   "norm": {
+    "f32": 8192
+   },
+   "output": {
+    "q8_0": 540344320
+   },
+   "router": {
+    "f32": 83886080
+   },
+   "shared_expert": {
+    "f32": 327680,
+    "q8_0": 133693440
+   }
+  },
+  "experts_gib": 18.32,
+  "dense_gib": 1.991,
+  "lookup_gib": {
+   "embedding": 0.503
+  },
+  "expert_types": {
+   "expert_down": {
+    "q5_K": 6.188,
+    "q6_K": 0.82
+   },
+   "expert_gate": {
+    "q4_K": 5.484,
+    "q5_K": 0.172
+   },
+   "expert_up": {
+    "q4_K": 5.484,
+    "q5_K": 0.172
+   }
+  },
+  "unclassified": [],
+  "expert_bpw": 4.885
+ },
+ "graph": {
+  "about": "the fit graph (tools/fit_matrix.py): ids in the other registries, the copies of this model we know (data/variants.json ids + builds the registry lacks), and measurements with no run-ledger row; the matrix computes fits and bounds from these, never stored here",
+  "name": "Qwen3.6-35B-A3B",
+  "kind": "moe",
+  "ids": {
+   "ledger": [],
+   "path_family": "q36",
+   "variants_family": "q36"
+  },
+  "variants": [
+   "q36-as-served"
+  ],
+  "options": [
+   {
+    "id": "bf16",
+    "label": "BF16 safetensors (Qwen/Qwen3.6-35B-A3B)",
+    "kind": "quant",
+    "total_gib": {
+     "v": 66.965,
+     "tag": "READ",
+     "src": "probe/model_intake.py --hf Qwen/Qwen3.6-35B-A3B (config.json + 26 safetensors headers, 2026-12-18): total_gib 66.965"
+    },
+    "records": [],
+    "experts_gib": {
+     "v": 60.0,
+     "tag": "READ",
+     "src": "probe/model_intake.py --hf Qwen/Qwen3.6-35B-A3B (config.json + 26 safetensors headers, 2026-12-18): total_gib 66.965"
+    }
+   },
+   {
+    "id": "ud-iq3xxs",
+    "label": "UD-IQ3_XXS",
+    "kind": "quant",
+    "total_gib": {
+     "v": 12.304,
+     "tag": "READ",
+     "src": "HF unsloth/Qwen3.6-35B-A3B-GGUF tree (2026-12-18)"
+    },
+    "records": []
+   },
+   {
+    "id": "q8_0",
+    "label": "Q8_0",
+    "kind": "quant",
+    "total_gib": {
+     "v": 34.369,
+     "tag": "READ",
+     "src": "HF unsloth/Qwen3.6-35B-A3B-GGUF tree (2026-12-18)"
+    },
+    "records": []
+   }
+  ]
+ }
+}

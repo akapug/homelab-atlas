@@ -160,5 +160,16 @@
    "blk.0.ffn_up.weight"
   ],
   "expert_bpw": 5.668
+ },
+ "graph": {
+  "about": "the fit graph (tools/fit_matrix.py): ids in the other registries, the copies of this model we know (data/variants.json ids + builds the registry lacks), and measurements with no run-ledger row; the matrix computes fits and bounds from these, never stored here",
+  "option_of": "llada21mini",
+  "name": "LLaDA 2.1 mini Q5_K_M",
+  "kind": "diffusion",
+  "ids": {
+   "ledger": [
+    "llada21mini_q5km"
+   ]
+  }
  }
 }

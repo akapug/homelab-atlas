@@ -143,7 +143,9 @@ Every RM output is an ESTIMATE. The RM inputs carry their own tags in `data/mult
   unsloth ships no plain Q4_K_M, Q5_K_M or Q6_K for QFN. The UD-*_K_XL files are the K-quant stores of those sizes. The
   640-row down tensors cannot take K-quants.
 - **Free VRAM per card:** vram_gib - 1.5 GiB reserve (ESTIMATE) - the other services the plan keeps.
-  - odie b70_2 carries qwenlocal (26.35 GiB) today. Every plan displaces it; per homelab lab notes, B70 #2 is a test card.
+  - odie's two B70s each carry a Qwen4-35B-A3B server (about 30 GiB, since 2026-12-12). Both are test cards, so every plan
+    displaces them (dense-cal.json plan.free_test_cards; tools/harvest.py card_room). The always-on service B70 #2 carried
+    before (26.35 GiB) was retired on 2026-11-24.
   - droopy's RTX 6000 also hosts the household assistant and the embedder (lab notes). Every plan that uses the RTX 6000 moves them; the plan
     has to say where they go.
 - **Card decode lines** (`data.bench.gpu`, llama.cpp, MEASURED):

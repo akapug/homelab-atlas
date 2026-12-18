@@ -85,7 +85,7 @@ class Validate(unittest.TestCase):
         writer refuses it.
 
         The ids below are assembled from parts, not written whole: this file SHIPS to the public copy, and a literal
-        id here would trip the very scan it is testing (measured: it did, job_43c91a6b221e1a858f6ca344)."""
+        id here would trip the very scan it is testing (measured: it did; that fab job's id is left out here for the same reason)."""
         T = 'task' + '/'
         H = 'hl' + '/'
         r = good_row()

@@ -228,5 +228,23 @@
   },
   "unclassified": [],
   "expert_bpw": 4.844
+ },
+ "graph": {
+  "about": "the fit graph (tools/fit_matrix.py): ids in the other registries, the copies of this model we know (data/variants.json ids + builds the registry lacks), and measurements with no run-ledger row; the matrix computes fits and bounds from these, never stored here",
+  "name": "Ornith-1.5-122B-A10B",
+  "kind": "moe",
+  "ids": {
+   "ledger": [
+    "orn122"
+   ],
+   "path_family": "orn122",
+   "variants_family": "orn122",
+   "run_coverage": "orn122"
+  },
+  "variants": [
+   "orn122-q4km",
+   "orn122-iq3xxs",
+   "orn122-q8_0"
+  ]
  }
 }

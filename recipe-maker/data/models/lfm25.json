@@ -1,0 +1,181 @@
+{
+ "name": "LFM2.5-24B-A2B (LiquidAI)",
+ "graph": {
+  "about": "the fit graph (tools/fit_matrix.py): ids in the other registries, the copies of this model we know (data/variants.json ids + builds the registry lacks), and measurements with no run-ledger row; the matrix computes fits and bounds from these, never stored here",
+  "name": "LFM2.5-24B-A2B (LiquidAI)",
+  "kind": "moe",
+  "ids": {
+   "ledger": [
+    "lfm25"
+   ],
+   "path_family": "lfm25",
+   "variants_family": "lfm25",
+   "run_coverage": "lfm25"
+  },
+  "variants": [
+   "lfm25-q4km"
+  ],
+  "options": [
+   {
+    "id": "q8_0",
+    "label": "Q8_0",
+    "kind": "quant",
+    "total_gib": {
+     "v": 23.743,
+     "tag": "READ",
+     "src": "HF LiquidAI/LFM2.5-24B-A2B-GGUF tree (2026-12-18)"
+    },
+    "records": []
+   },
+   {
+    "id": "qad-q2kl",
+    "label": "QAD-Q2_K_L",
+    "kind": "quant",
+    "total_gib": {
+     "v": 8.881,
+     "tag": "READ",
+     "src": "HF LiquidAI/LFM2.5-24B-A2B-GGUF tree (2026-12-18)"
+    },
+    "records": []
+   }
+  ],
+  "intake_note": "this model has a hand entry in build.py (ledger only, unpriced), so its header read sits here, off build.py's overlay, until the planner prices it",
+  "intake": {
+   "E": 64,
+   "k": 4,
+   "L": 38,
+   "P": 9437184,
+   "arch": {
+    "v": "lfm2moe",
+    "tag": "READ",
+    "src": "HF LiquidAI/LFM2.5-24B-A2B-GGUF@main LFM2.5-24B-A2B-Q4_K_M.gguf (GGUF headers, range requests)"
+   },
+   "hidden": {
+    "v": 2048,
+    "tag": "READ",
+    "src": "HF LiquidAI/LFM2.5-24B-A2B-GGUF@main LFM2.5-24B-A2B-Q4_K_M.gguf (GGUF headers, range requests)"
+   },
+   "layers": {
+    "v": {
+     "main": 40,
+     "moe": 38,
+     "dense": [
+      0,
+      1
+     ],
+     "linear_attention": []
+    },
+    "tag": "READ",
+    "src": "HF LiquidAI/LFM2.5-24B-A2B-GGUF@main LFM2.5-24B-A2B-Q4_K_M.gguf (GGUF headers, range requests)"
+   },
+   "kv_bytes_per_token": {
+    "v": null,
+    "tag": "UNKNOWN",
+    "src": "no KV head shape in the source"
+   },
+   "mtp": {
+    "v": {
+     "layers_config": null,
+     "in_this_source": false,
+     "gib": 0.0
+    },
+    "tag": "READ",
+    "src": "HF LiquidAI/LFM2.5-24B-A2B-GGUF@main LFM2.5-24B-A2B-Q4_K_M.gguf (GGUF headers, range requests)"
+   },
+   "intake": {
+    "source": "HF LiquidAI/LFM2.5-24B-A2B-GGUF@main LFM2.5-24B-A2B-Q4_K_M.gguf (GGUF headers, range requests)",
+    "tag": "READ",
+    "files": [
+     [
+      "LFM2.5-24B-A2B-Q4_K_M.gguf",
+      14526258464,
+      428
+     ]
+    ],
+    "total_gib": 13.521,
+    "gib_by_class": {
+     "attention": 0.057,
+     "embedding": 0.2,
+     "expert_down": 4.878,
+     "expert_gate": 4.008,
+     "expert_up": 4.008,
+     "norm": 0.0,
+     "other": 0.352,
+     "router": 0.019
+    },
+    "bytes_by_class": {
+     "attention": {
+      "f32": 332800,
+      "q4_K": 56033280,
+      "q6_K": 4300800
+     },
+     "embedding": {
+      "f32": 8192,
+      "q6_K": 215040000
+     },
+     "expert_down": {
+      "q4_K": 2264924160,
+      "q6_K": 2972712960
+     },
+     "expert_gate": {
+      "q4_K": 4303355904
+     },
+     "expert_up": {
+      "q4_K": 4303355904
+     },
+     "norm": {
+      "f32": 327680
+     },
+     "other": {
+      "f32": 737280,
+      "q4_K": 337379328,
+      "q6_K": 39567360
+     },
+     "router": {
+      "f32": 19932672
+     }
+    },
+    "experts_gib": 12.894,
+    "dense_gib": 0.427,
+    "lookup_gib": {
+     "embedding": 0.2
+    },
+    "expert_types": {
+     "expert_down": {
+      "q6_K": 2.769,
+      "q4_K": 2.109
+     },
+     "expert_gate": {
+      "q4_K": 4.008
+     },
+     "expert_up": {
+      "q4_K": 4.008
+     }
+    },
+    "unclassified": [
+     "blk.0.ffn_down.weight",
+     "blk.0.ffn_gate.weight",
+     "blk.0.ffn_up.weight",
+     "blk.0.shortconv.conv.weight",
+     "blk.0.shortconv.in_proj.weight",
+     "blk.0.shortconv.out_proj.weight",
+     "blk.1.ffn_down.weight",
+     "blk.1.ffn_gate.weight",
+     "blk.1.ffn_up.weight",
+     "blk.1.shortconv.conv.weight",
+     "blk.1.shortconv.in_proj.weight",
+     "blk.1.shortconv.out_proj.weight",
+     "blk.3.shortconv.conv.weight",
+     "blk.3.shortconv.in_proj.weight",
+     "blk.3.shortconv.out_proj.weight",
+     "blk.4.shortconv.conv.weight",
+     "blk.4.shortconv.in_proj.weight",
+     "blk.4.shortconv.out_proj.weight",
+     "blk.5.shortconv.conv.weight",
+     "blk.5.shortconv.in_proj.weight"
+    ],
+    "expert_bpw": 4.826
+   }
+  }
+ }
+}

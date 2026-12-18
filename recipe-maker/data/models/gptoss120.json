@@ -167,5 +167,13 @@
   },
   "unclassified": [],
   "expert_bpw": 4.261
+ },
+ "graph": {
+  "about": "the fit graph (tools/fit_matrix.py): ids in the other registries, the copies of this model we know (data/variants.json ids + builds the registry lacks), and measurements with no run-ledger row; the matrix computes fits and bounds from these, never stored here",
+  "name": "gpt-oss-120b",
+  "kind": "moe",
+  "ids": {
+   "ledger": []
+  }
  }
 }

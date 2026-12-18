@@ -209,5 +209,21 @@
   "v": 1.679,
   "tag": "READ",
   "src": "GGUF headers odie:/mnt/bulk/models/flint-bartowski-GGUF/RecursiveSI_flint-Q4_K_M.gguf: all tensors except routed experts, lookup tables, MTP and vision"
+ },
+ "graph": {
+  "about": "the fit graph (tools/fit_matrix.py): ids in the other registries, the copies of this model we know (data/variants.json ids + builds the registry lacks), and measurements with no run-ledger row; the matrix computes fits and bounds from these, never stored here",
+  "name": "Flint v1.0 (RecursiveSI)",
+  "kind": "moe",
+  "ids": {
+   "ledger": [
+    "flint"
+   ],
+   "path_family": "flint",
+   "variants_family": "flint",
+   "run_coverage": "flint"
+  },
+  "variants": [
+   "flint-ud-q3kxl"
+  ]
  }
 }

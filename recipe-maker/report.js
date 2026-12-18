@@ -623,7 +623,7 @@ if (args.includes('--multibox')) {
       [R[0], R[R.length - 1]].forEach((m, i) => console.log('\n  ' + (i ? 'last: ' : 'first: ') + m.id + ' (' + m.cards.join(' + ') + ')\n' + gateLine(m, '    ')));
     }
   }
-  process.exit(0);
+  return; // Let Node drain the whole text report when stdout is a pipe.
 }
 // The per-card batch curves (data/multibox.json card_curves, src/model.js cardCurveRescore / agentPointRescore): node report.js
 // --cardcurve [--json]: the constants and the calibration point each is solved from, then every measured multi-box point

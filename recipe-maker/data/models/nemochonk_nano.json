@@ -1,0 +1,1135 @@
+{
+ "name": "mistral consolidated (params.json)",
+ "L": 28,
+ "layer_ids": [
+  5,
+  7,
+  9,
+  12,
+  14,
+  16,
+  18,
+  21,
+  23,
+  25,
+  27,
+  30,
+  32,
+  34,
+  36,
+  39,
+  41,
+  43,
+  45,
+  48,
+  50,
+  52,
+  54,
+  57,
+  59,
+  61,
+  64,
+  66
+ ],
+ "E": 512,
+ "k": 10,
+ "P": 6291456,
+ "P_src": "HF mistralai/NemoChonk-Nano-95B-A7B-Preview@734979ee6f2e51b194a223139ce58b00f7a6dde2 params.json + 4 safetensors headers: 2 x expert latent 768 x expert width 4096 (header expert_ff)",
+ "arch": {
+  "v": "mistral5",
+  "tag": "READ",
+  "src": "HF mistralai/NemoChonk-Nano-95B-A7B-Preview@734979ee6f2e51b194a223139ce58b00f7a6dde2 params.json + 4 safetensors headers"
+ },
+ "hidden": {
+  "v": 768,
+  "tag": "READ",
+  "src": "HF mistralai/NemoChonk-Nano-95B-A7B-Preview@734979ee6f2e51b194a223139ce58b00f7a6dde2 params.json + 4 safetensors headers"
+ },
+ "expert_ff": {
+  "v": 4096,
+  "tag": "READ",
+  "src": "HF mistralai/NemoChonk-Nano-95B-A7B-Preview@734979ee6f2e51b194a223139ce58b00f7a6dde2 params.json + 4 safetensors headers"
+ },
+ "n_shared": {
+  "v": 1,
+  "tag": "READ",
+  "src": "HF mistralai/NemoChonk-Nano-95B-A7B-Preview@734979ee6f2e51b194a223139ce58b00f7a6dde2 params.json + 4 safetensors headers"
+ },
+ "layers": {
+  "v": {
+   "main": 72,
+   "moe": 28,
+   "dense": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    6,
+    8,
+    10,
+    11,
+    13,
+    15,
+    17,
+    19,
+    20,
+    22,
+    24,
+    26,
+    28,
+    29,
+    31,
+    33,
+    35,
+    37,
+    38,
+    40,
+    42,
+    44,
+    46,
+    47,
+    49,
+    51,
+    53,
+    55,
+    56,
+    58,
+    60,
+    62,
+    63,
+    65,
+    67,
+    68,
+    69,
+    70,
+    71
+   ],
+   "linear_attention": [
+    0,
+    2,
+    4,
+    7,
+    9,
+    11,
+    14,
+    16,
+    18,
+    20,
+    23,
+    25,
+    27,
+    29,
+    32,
+    34,
+    36,
+    38,
+    41,
+    43,
+    45,
+    47,
+    50,
+    52,
+    54,
+    56,
+    59,
+    61,
+    63,
+    66,
+    68,
+    70
+   ]
+  },
+  "tag": "READ",
+  "src": "HF mistralai/NemoChonk-Nano-95B-A7B-Preview@734979ee6f2e51b194a223139ce58b00f7a6dde2 params.json + 4 safetensors headers"
+ },
+ "kv_bytes_per_token": {
+  "v": 8192,
+  "tag": "ESTIMATE",
+  "src": "8 attention layers x 1 KV heads x (K 256 + V 256) x 2 B (f16); NOT applied: sparse attention (DSA) top_k 2048 with an indexer key of 128 a token a layer; fp8 KV cache in params.json (half these bytes) (the engine may store less)",
+  "fixed": 0,
+  "global_layers": 8,
+  "sliding_layers": 0
+ },
+ "mtp": {
+  "v": {
+   "layers_config": 1,
+   "in_this_source": true,
+   "gib": 1.749
+  },
+  "tag": "READ",
+  "src": "HF mistralai/NemoChonk-Nano-95B-A7B-Preview@734979ee6f2e51b194a223139ce58b00f7a6dde2 params.json + 4 safetensors headers"
+ },
+ "intake": {
+  "source": "HF mistralai/NemoChonk-Nano-95B-A7B-Preview@734979ee6f2e51b194a223139ce58b00f7a6dde2 params.json + 4 safetensors headers",
+  "tag": "READ",
+  "files": 4,
+  "total_gib": 58.938,
+  "gib_by_class": {
+   "attention": 0.454,
+   "embedding": 1.5,
+   "expert_down": 22.312,
+   "expert_gate": 22.312,
+   "linear_attention": 3.678,
+   "mtp": 1.749,
+   "norm": 0.0,
+   "other": 0.844,
+   "output": 1.5,
+   "router": 0.082,
+   "shared_expert": 1.395,
+   "vision": 3.11
+  },
+  "bytes_by_class": {
+   "attention": {
+    "BF16": 459624592,
+    "F32": 28311552
+   },
+   "embedding": {
+    "BF16": 1610612736
+   },
+   "expert_down": {
+    "U8": 23957864448
+   },
+   "expert_gate": {
+    "U8": 23957864448
+   },
+   "linear_attention": {
+    "BF16": 3949366848
+   },
+   "mtp": {
+    "BF16": 158148608,
+    "F32": 9046016,
+    "U8": 1711276032
+   },
+   "norm": {
+    "BF16": 417792
+   },
+   "other": {
+    "BF16": 868221678,
+    "F32": 37748736
+   },
+   "output": {
+    "BF16": 1610612736
+   },
+   "router": {
+    "BF16": 88080384,
+    "F32": 57344
+   },
+   "shared_expert": {
+    "BF16": 1409286144,
+    "F32": 88080384
+   },
+   "vision": {
+    "BF16": 3339231232
+   }
+  },
+  "experts_gib": 44.625,
+  "dense_gib": 7.953,
+  "lookup_gib": {
+   "embedding": 1.5
+  },
+  "expert_types": {
+   "expert_down": {
+    "U8": 22.312
+   },
+   "expert_gate": {
+    "U8": 22.312
+   }
+  },
+  "unclassified": [
+   "layers.1.ffn.ffn.w1.qscale_weight",
+   "layers.1.ffn.ffn.w2.qscale_weight",
+   "layers.3.ffn.ffn.w1.qscale_weight",
+   "layers.3.ffn.ffn.w2.qscale_weight",
+   "layers.69.ffn.ffn.w1.qscale_weight",
+   "layers.69.ffn.ffn.w2.qscale_weight",
+   "layers.71.ffn.ffn.w1.qscale_weight",
+   "layers.71.ffn.ffn.w2.qscale_weight",
+   "layers.1.ffn.ffn.w1.weight",
+   "layers.1.ffn.ffn.w2.weight",
+   "layers.1.ffn_connection.reader.read_logit",
+   "layers.1.ffn_connection.writer.discount.retention_logit",
+   "layers.1.ffn_connection.writer.write_logit",
+   "layers.12.ffn_connection.reader.read_logit",
+   "layers.12.ffn_connection.writer.discount.retention_logit",
+   "layers.12.ffn_connection.writer.write_logit",
+   "layers.12.routed_expert_down_proj.weight",
+   "layers.12.routed_expert_up_proj.weight",
+   "layers.12.shortcut_moe_reader.read_logit",
+   "layers.14.ffn_connection.reader.read_logit"
+  ],
+  "expert_bpw": 4.25
+ },
+ "experts_gib": {
+  "v": 44.625,
+  "tag": "READ",
+  "src": "HF mistralai/NemoChonk-Nano-95B-A7B-Preview@734979ee6f2e51b194a223139ce58b00f7a6dde2 params.json + 4 safetensors headers: routed expert tensors"
+ },
+ "dense_gib": {
+  "v": 7.953,
+  "tag": "READ",
+  "src": "HF mistralai/NemoChonk-Nano-95B-A7B-Preview@734979ee6f2e51b194a223139ce58b00f7a6dde2 params.json + 4 safetensors headers: all tensors except routed experts, lookup tables, MTP and vision"
+ },
+ "fit_options": [
+  {
+   "id": "droopy-llamacpp-mxfp4-q8",
+   "box": "droopy",
+   "engine": "llama.cpp 858a5fe92c (PR #35028, merged 12-17 22:02Z as 80ca635e1)",
+   "dense": "q8_0",
+   "experts": "mxfp4",
+   "placement": "hybrid-cpu",
+   "fits_today": true,
+   "condition": "fits today: 4.5 GB dense + head and 9 of 28 expert layers on the RTX 6000, the rest in DRAM nodes 0-1; the household assistant yields the card under a booking. The 12-18 screen waits: droopy drained for the RAM swap at 00:31Z (owner), and returns with 96 GB of DRAM (lab notes), which still holds the 42 GB of DRAM experts",
+   "bytes_per_token_gb": {
+    "v": 5.391,
+    "tag": "DERIVED",
+    "src": "lab notes: dense 3.60 + head 0.86 + routed 0.936 GB"
+   },
+   "note": "THE SCREEN: llama.cpp 858a5fe92c, our MXFP4_MOE GGUF (dense Q8_0), --n-cpu-moe",
+   "decode_b1": {
+    "v": [
+     22.6,
+     31.0
+    ],
+    "centre": 27.3,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "decode_b4": {
+    "v": [
+     32.6,
+     42.1
+    ],
+    "centre": 37.6,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "decode_b8": {
+    "v": [
+     36.3,
+     46.2
+    ],
+    "centre": 41.4,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "decode_b12": {
+    "v": [
+     38.6,
+     49.0
+    ],
+    "centre": 43.9,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   }
+  },
+  {
+   "id": "droopy-llamacpp-mxfp4-q4dense",
+   "box": "droopy",
+   "engine": "llama.cpp 858a5fe92c (PR #35028, merged 12-17 22:02Z as 80ca635e1)",
+   "dense": "q4_k",
+   "experts": "mxfp4",
+   "placement": "hybrid-cpu",
+   "fits_today": true,
+   "condition": "a re-quant of the dense part (Q4_K) from our GGUF with llama-quantize --tensor-type; not built",
+   "bytes_per_token_gb": {
+    "v": 3.697,
+    "tag": "DERIVED",
+    "src": "lab notes: dense 1.91 + head 0.86 + routed 0.936 GB"
+   },
+   "note": "custom quant: dense at Q4_K",
+   "decode_b1": {
+    "v": [
+     25.8,
+     35.8
+    ],
+    "centre": 31.4,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "decode_b4": {
+    "v": [
+     35.3,
+     45.6
+    ],
+    "centre": 40.7,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "decode_b8": {
+    "v": [
+     38.8,
+     49.4
+    ],
+    "centre": 44.3,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "decode_b12": {
+    "v": [
+     41.1,
+     52.0
+    ],
+    "centre": 46.7,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   }
+  },
+  {
+   "id": "droopy-llamacpp-iq2",
+   "box": "droopy",
+   "engine": "llama.cpp 858a5fe92c (PR #35028, merged 12-17 22:02Z as 80ca635e1)",
+   "dense": "q4_k",
+   "experts": "iq2_xxs",
+   "placement": "hybrid-cpu",
+   "fits_today": true,
+   "condition": "an IQ2_XXS expert build (imatrix wanted); community IQ2 files were made at the pre-merge PR commit, so rebuild at master",
+   "bytes_per_token_gb": {
+    "v": 3.215,
+    "tag": "DERIVED",
+    "src": "lab notes: dense 1.91 + head 0.86 + routed 0.454 GB"
+   },
+   "note": "custom quant: IQ2_XXS experts, more of them on the card",
+   "decode_b1": {
+    "v": [
+     54.3,
+     85.5
+    ],
+    "centre": 72.5,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "decode_b4": {
+    "v": [
+     115.9,
+     163.3
+    ],
+    "centre": 142.8,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "decode_b8": {
+    "v": [
+     146.7,
+     198.0
+    ],
+    "centre": 175.0,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "decode_b12": {
+    "v": [
+     164.3,
+     217.7
+    ],
+    "centre": 193.3,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   }
+  },
+  {
+   "id": "snoopy-llamacpp-mxfp4-q8",
+   "box": "snoopy",
+   "engine": "llama.cpp 858a5fe92c (PR #35028, merged 12-17 22:02Z as 80ca635e1)",
+   "dense": "q8_0",
+   "experts": "mxfp4",
+   "placement": "hybrid-cpu",
+   "fits_today": true,
+   "condition": "fits; on 12-18 the 3090 Ti was held by a sibling window (lab notes), then kept unbooked until droopy and z840 return from the RAM swap (intent log 00:34:10Z), and snoopy carried the fab load, so not run",
+   "bytes_per_token_gb": {
+    "v": 5.391,
+    "tag": "DERIVED",
+    "src": "lab notes: dense 3.60 + head 0.86 + routed 0.936 GB"
+   },
+   "note": "the best-fit card, booked tonight by a sibling window",
+   "decode_b1": {
+    "v": [
+     24.8,
+     41.1
+    ],
+    "centre": 33.1,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "decode_b4": {
+    "v": [
+     33.9,
+     55.2
+    ],
+    "centre": 44.2,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "decode_b8": {
+    "v": [
+     37.2,
+     60.5
+    ],
+    "centre": 48.3,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "decode_b12": {
+    "v": [
+     39.4,
+     64.0
+    ],
+    "centre": 51.1,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   }
+  },
+  {
+   "id": "snoopy-llamacpp-iq2",
+   "box": "snoopy",
+   "engine": "llama.cpp 858a5fe92c (PR #35028, merged 12-17 22:02Z as 80ca635e1)",
+   "dense": "q4_k",
+   "experts": "iq2_xxs",
+   "placement": "hybrid-cpu",
+   "fits_today": true,
+   "condition": "a custom IQ2 build; not built",
+   "bytes_per_token_gb": {
+    "v": 3.215,
+    "tag": "DERIVED",
+    "src": "lab notes: dense 1.91 + head 0.86 + routed 0.454 GB"
+   },
+   "note": "custom quant",
+   "decode_b1": {
+    "v": [
+     65.7,
+     118.2
+    ],
+    "centre": 94.7,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "decode_b4": {
+    "v": [
+     139.8,
+     235.7
+    ],
+    "centre": 189.8,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "decode_b8": {
+    "v": [
+     176.7,
+     290.3
+    ],
+    "centre": 234.2,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "decode_b12": {
+    "v": [
+     197.7,
+     321.4
+    ],
+    "centre": 259.5,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   }
+  },
+  {
+   "id": "snoopy-ninfer-mxfp4-c12",
+   "box": "snoopy",
+   "engine": "NInfer-all 2026-12-17.4",
+   "dense": "c12",
+   "experts": "mxfp4",
+   "placement": "hybrid-dma",
+   "fits_today": true,
+   "condition": "NInfer's Nano build has no tool calls (its guide), so a speed row only; the maker's RTX 3090 row is 60.5 tok/s",
+   "bytes_per_token_gb": {
+    "v": 6.873,
+    "tag": "DERIVED",
+    "src": "lab notes: dense 5.08 + head 0.86 + routed 0.936 GB"
+   },
+   "note": "NInfer 2026-12-17.4 RAM experts; maker's RTX 3090 row 60.5 tok/s; no tool calls",
+   "decode_b1": {
+    "v": [
+     35.6,
+     68.3
+    ],
+    "centre": 50.8,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "decode_b4": {
+    "v": [
+     63.0,
+     136.4
+    ],
+    "centre": 91.8,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "decode_b8": {
+    "v": [
+     74.4,
+     168.1
+    ],
+    "centre": 109.2,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "decode_b12": {
+    "v": [
+     81.0,
+     186.1
+    ],
+    "centre": 119.2,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   }
+  },
+  {
+   "id": "odie-2xb70-mxfp4-q8-allvram",
+   "box": "odie",
+   "engine": "llama.cpp SYCL or Vulkan layer split (foobarbif built a B70 Vulkan binary on day 0; READ, not run)",
+   "dense": "q8_0",
+   "experts": "mxfp4",
+   "placement": "gpu-all",
+   "fits_today": true,
+   "condition": "fits 2 x 31.9 GiB with ~12 GB left for context; condition: c0 and c1 are the pool cards (off limits 12-18), and no Xe engine runs this architecture yet",
+   "bytes_per_token_gb": {
+    "v": 5.391,
+    "tag": "DERIVED",
+    "src": "lab notes: dense 3.60 + head 0.86 + routed 0.936 GB"
+   },
+   "note": "fit only (c0/c1 off limits): llama.cpp SYCL/Vulkan layer split, every expert in VRAM",
+   "decode_b1": {
+    "v": [
+     28.6,
+     60.7
+    ],
+    "centre": 43.9,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "decode_b4": {
+    "v": [
+     94.3,
+     179.9
+    ],
+    "centre": 137.0,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "decode_b8": {
+    "v": [
+     154.7,
+     272.3
+    ],
+    "centre": 215.2,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "decode_b12": {
+    "v": [
+     199.0,
+     333.4
+    ],
+    "centre": 269.4,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   }
+  },
+  {
+   "id": "odie-2xb70-xebit36",
+   "box": "odie",
+   "engine": "llama.cpp SYCL or Vulkan layer split (foobarbif built a B70 Vulkan binary on day 0; READ, not run)",
+   "dense": "xebit36",
+   "experts": "xebit36",
+   "placement": "gpu-all",
+   "fits_today": true,
+   "condition": "a custom 3.6-bit XeBit build all in VRAM; condition: xe-serve has no NemoChonk support (issues 196, 197 open) and the cards are the pool cards",
+   "bytes_per_token_gb": {
+    "v": 3.173,
+    "tag": "DERIVED",
+    "src": "lab notes: dense 1.52 + head 0.86 + routed 0.793 GB"
+   },
+   "note": "fit only: a custom 3.6-bit build, all in VRAM",
+   "decode_b1": {
+    "v": [
+     34.7,
+     85.1
+    ],
+    "centre": 57.0,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "decode_b4": {
+    "v": [
+     113.9,
+     240.6
+    ],
+    "centre": 174.3,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "decode_b8": {
+    "v": [
+     186.1,
+     352.6
+    ],
+    "centre": 269.3,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "decode_b12": {
+    "v": [
+     238.7,
+     424.2
+    ],
+    "centre": 333.8,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   }
+  },
+  {
+   "id": "z840-llamacpp-iq2",
+   "box": "z840",
+   "engine": "llama.cpp 858a5fe92c (PR #35028, merged 12-17 22:02Z as 80ca635e1)",
+   "dense": "q4_k",
+   "experts": "iq2_xxs",
+   "placement": "hybrid-cpu",
+   "fits_today": false,
+   "condition": "does not fit today at MXFP4 (53.9 GiB of RAM for a 53 GB file); fits an IQ2 build of 30 GB or less beside the 1080 Ti; z840 is an agent host, so a fit condition only",
+   "bytes_per_token_gb": {
+    "v": 3.215,
+    "tag": "DERIVED",
+    "src": "lab notes: dense 1.91 + head 0.86 + routed 0.454 GB"
+   },
+   "note": "fit condition only: an IQ2 build under 30 GB, socket 0 has 30.3 GiB",
+   "decode_b1": {
+    "v": [
+     25.2,
+     41.9
+    ],
+    "centre": 34.2,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "decode_b4": {
+    "v": [
+     36.6,
+     60.8
+    ],
+    "centre": 49.0,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "decode_b8": {
+    "v": [
+     40.9,
+     67.8
+    ],
+    "centre": 54.6,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "decode_b12": {
+    "v": [
+     43.5,
+     72.2
+    ],
+    "centre": 58.0,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   }
+  },
+  {
+   "id": "odie-cpu-q8",
+   "box": "odie",
+   "engine": "llama.cpp CPU",
+   "dense": "q8_0",
+   "experts": "mxfp4",
+   "placement": "cpu",
+   "fits_today": true,
+   "condition": "fits 121 GiB of RAM beside the pool driver only with the cards idle",
+   "bytes_per_token_gb": {
+    "v": 5.391,
+    "tag": "DERIVED",
+    "src": "lab notes: dense 3.60 + head 0.86 + routed 0.936 GB"
+   },
+   "note": "CPU only",
+   "decode_b1": {
+    "v": [
+     5.4,
+     7.2
+    ],
+    "centre": 6.1,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "decode_b4": {
+    "v": [
+     14.5,
+     19.4
+    ],
+    "centre": 16.4,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "decode_b8": {
+    "v": [
+     20.6,
+     27.5
+    ],
+    "centre": 23.2,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "decode_b12": {
+    "v": [
+     24.4,
+     32.5
+    ],
+    "centre": 27.4,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   }
+  },
+  {
+   "id": "snoopy-cpu-q8",
+   "box": "snoopy",
+   "engine": "llama.cpp CPU",
+   "dense": "q8_0",
+   "experts": "mxfp4",
+   "placement": "cpu",
+   "fits_today": true,
+   "condition": "fits 182 GiB; slow: dense weights dominate a CPU token",
+   "bytes_per_token_gb": {
+    "v": 5.391,
+    "tag": "DERIVED",
+    "src": "lab notes: dense 3.60 + head 0.86 + routed 0.936 GB"
+   },
+   "note": "CPU only",
+   "decode_b1": {
+    "v": [
+     4.3,
+     7.1
+    ],
+    "centre": 5.7,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "decode_b4": {
+    "v": [
+     11.7,
+     19.1
+    ],
+    "centre": 15.2,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "decode_b8": {
+    "v": [
+     16.6,
+     27.1
+    ],
+    "centre": 21.5,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "decode_b12": {
+    "v": [
+     19.6,
+     32.0
+    ],
+    "centre": 25.4,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   }
+  },
+  {
+   "id": "droopy-cpu-q8",
+   "box": "droopy",
+   "engine": "llama.cpp CPU",
+   "dense": "q8_0",
+   "experts": "mxfp4",
+   "placement": "cpu",
+   "fits_today": true,
+   "condition": "fits DRAM",
+   "bytes_per_token_gb": {
+    "v": 5.391,
+    "tag": "DERIVED",
+    "src": "lab notes: dense 3.60 + head 0.86 + routed 0.936 GB"
+   },
+   "note": "CPU only",
+   "decode_b1": {
+    "v": [
+     4.3,
+     5.5
+    ],
+    "centre": 4.9,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "decode_b4": {
+    "v": [
+     11.7,
+     14.7
+    ],
+    "centre": 13.2,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "decode_b8": {
+    "v": [
+     16.6,
+     20.9
+    ],
+    "centre": 18.7,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "decode_b12": {
+    "v": [
+     19.6,
+     24.6
+    ],
+    "centre": 22.1,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "measured_decode_b1": {
+    "v": 4.51,
+    "sd": 0.11,
+    "tag": "MEASURED",
+    "src": "lab notes"
+   },
+   "measured_prefill_512": {
+    "v": 30.34,
+    "sd": 0.19,
+    "tag": "MEASURED",
+    "src": "lab notes"
+   }
+  },
+  {
+   "id": "lassie-cpu-q8",
+   "box": "lassie",
+   "engine": "llama.cpp CPU",
+   "dense": "q8_0",
+   "experts": "mxfp4",
+   "placement": "cpu",
+   "fits_today": true,
+   "condition": "fits one socket (4 NUMA nodes, ~500 GB)",
+   "bytes_per_token_gb": {
+    "v": 5.391,
+    "tag": "DERIVED",
+    "src": "lab notes: dense 3.60 + head 0.86 + routed 0.936 GB"
+   },
+   "note": "CPU only, one socket",
+   "decode_b1": {
+    "v": [
+     7.9,
+     11.8
+    ],
+    "centre": 10.4,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "decode_b4": {
+    "v": [
+     21.5,
+     31.6
+    ],
+    "centre": 28.1,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "decode_b8": {
+    "v": [
+     30.7,
+     44.9
+    ],
+    "centre": 39.9,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "decode_b12": {
+    "v": [
+     36.4,
+     53.1
+    ],
+    "centre": 47.3,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   }
+  },
+  {
+   "id": "lassie-cpu-q4dense",
+   "box": "lassie",
+   "engine": "llama.cpp CPU",
+   "dense": "q4_k",
+   "experts": "mxfp4",
+   "placement": "cpu",
+   "fits_today": true,
+   "condition": "fits; the always-read tensors at Q4_K decide CPU speed (qwen4-cpu-lane-1210)",
+   "bytes_per_token_gb": {
+    "v": 3.697,
+    "tag": "DERIVED",
+    "src": "lab notes: dense 1.91 + head 0.86 + routed 0.936 GB"
+   },
+   "note": "CPU only, dense at Q4_K (the always-read tensors decide CPU speed: qwen4-cpu-lane-1210)",
+   "decode_b1": {
+    "v": [
+     11.3,
+     17.0
+    ],
+    "centre": 15.0,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "decode_b4": {
+    "v": [
+     27.0,
+     39.8
+    ],
+    "centre": 35.3,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "decode_b8": {
+    "v": [
+     35.9,
+     52.6
+    ],
+    "centre": 46.7,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "decode_b12": {
+    "v": [
+     41.1,
+     60.0
+    ],
+    "centre": 53.4,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   }
+  },
+  {
+   "id": "z840-cpu-iq2",
+   "box": "z840",
+   "engine": "llama.cpp CPU",
+   "dense": "q4_k",
+   "experts": "iq2_xxs",
+   "placement": "cpu",
+   "fits_today": false,
+   "condition": "an IQ2 build fits 53.9 GiB; socket 0 has 30.3 GiB, so reads cross QPI",
+   "bytes_per_token_gb": {
+    "v": 3.215,
+    "tag": "DERIVED",
+    "src": "lab notes: dense 1.91 + head 0.86 + routed 0.454 GB"
+   },
+   "note": "CPU only, an IQ2 build",
+   "decode_b1": {
+    "v": [
+     4.5,
+     7.7
+    ],
+    "centre": 6.1,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "decode_b4": {
+    "v": [
+     13.0,
+     21.9
+    ],
+    "centre": 17.4,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "decode_b8": {
+    "v": [
+     19.2,
+     32.2
+    ],
+    "centre": 25.7,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "decode_b12": {
+    "v": [
+     23.2,
+     38.9
+    ],
+    "centre": 31.1,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   }
+  }
+ ],
+ "fit_options_src": "lab notes: forecast.py over tensors.json; rates per box in PREDICTION.json inputs",
+ "graph": {
+  "about": "the fit graph (tools/fit_matrix.py): the releases and our GGUF are registry variants, the builds we would make are options; fit_options above is the triage's own frozen forecast with agents and conditions",
+  "name": "NemoChonk Nano (Mistral 5 Nano Preview)",
+  "kind": "moe",
+  "ids": {
+   "ledger": [
+    "nemochonk_nano"
+   ],
+   "path_family": "nemochonk-nano",
+   "variants_family": "nemochonk_nano",
+   "maker_card": "nemochonk-nano"
+  },
+  "variants": [
+   "nemochonk-nano-release",
+   "nemochonk-nano-mxfp4-q8-homelab"
+  ],
+  "options": [
+   {
+    "id": "nc-mxfp4-q4kdense",
+    "label": "MXFP4 experts as released, dense Q4_K (llama-quantize --tensor-type from our GGUF)",
+    "kind": "build",
+    "total_gib": {
+     "v": 47.99,
+     "tag": "ESTIMATE",
+     "src": "lab notes bytes: experts 47.92 GB + dense q4_k + head and embedding Q8_0 (ESTIMATE; no vision, no MTP)"
+    },
+    "experts_gib": {
+     "v": 44.62,
+     "tag": "ESTIMATE",
+     "src": "lab notes bytes: experts 47.92 GB + dense q4_k + head and embedding Q8_0 (ESTIMATE; no vision, no MTP)"
+    },
+    "records": []
+   },
+   {
+    "id": "nc-iq2xxs-q4kdense",
+    "label": "IQ2_XXS experts (imatrix), dense Q4_K",
+    "kind": "build",
+    "total_gib": {
+     "v": 25.02,
+     "tag": "ESTIMATE",
+     "src": "lab notes bytes: experts 23.25 GB + dense q4_k + head and embedding Q8_0 (ESTIMATE; no vision, no MTP)"
+    },
+    "experts_gib": {
+     "v": 21.66,
+     "tag": "ESTIMATE",
+     "src": "lab notes bytes: experts 23.25 GB + dense q4_k + head and embedding Q8_0 (ESTIMATE; no vision, no MTP)"
+    },
+    "records": []
+   },
+   {
+    "id": "nc-xebit36",
+    "label": "XeBit 3.6 all through (xe-serve has no NemoChonk support yet)",
+    "kind": "build",
+    "total_gib": {
+     "v": 40.81,
+     "tag": "ESTIMATE",
+     "src": "lab notes bytes: experts 40.59 GB + dense xebit36 + head and embedding Q8_0 (ESTIMATE; no vision, no MTP)"
+    },
+    "experts_gib": {
+     "v": 37.8,
+     "tag": "ESTIMATE",
+     "src": "lab notes bytes: experts 40.59 GB + dense xebit36 + head and embedding Q8_0 (ESTIMATE; no vision, no MTP)"
+    },
+    "records": []
+   }
+  ]
+ }
+}

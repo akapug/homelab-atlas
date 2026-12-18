@@ -139,5 +139,68 @@ class LookupTablesCarryTheirReadCost(unittest.TestCase):
         self.assertAlmostEqual(out["lookup_bytes_on_disk"]["v"], 59 * mi.GiB, delta=1)
 
 
+class CardsNameNoHomeDirectory(unittest.TestCase):
+    """Four header intakes (Dream-Coder 7B, Ling-mini-2.0, LLaDA2.1-mini x2) wrote the GGUF's full home path into src; the
+    export rewrote it, but the source cards carried the account name. The intake folds a home directory to ~/ now."""
+
+    HOME = __import__("re").compile(r"/(?:home|Users)/[A-Za-z][A-Za-z0-9._-]*/")
+
+    def test_the_intake_folds_any_home_directory(self):
+        for top in ("home", "Users"):
+            p = os.path.join("/", top, "someone", "dllm", "models", "x.gguf")
+            self.assertEqual(mi.src_path(p), "~/dllm/models/x.gguf")
+        self.assertEqual(mi.src_path("/mnt/bulk/models/x.gguf"), "/mnt/bulk/models/x.gguf")
+
+    def test_no_model_card_carries_a_home_path(self):
+        d = os.path.join(ROOT, "data", "models")
+        hits = [(f, i) for f in sorted(os.listdir(d)) if f.endswith(".json")
+                for i, line in enumerate(open(os.path.join(d, f), encoding="utf-8"), 1) if self.HOME.search(line)]
+        self.assertEqual(hits, [])
+
+
+class MistralConsolidatedFormat(unittest.TestCase):
+    """NemoChonk Nano (12-16) ships params.json, no config.json: --hf read nothing. Its experts are squared-ReLU pairs
+    (w1 up, w2 down) of 768 -> 4096 in a 3072 model: P is 2 x 768 x 4096, where 3 x hidden x width gave 3 x 3072 x 4096."""
+
+    PARAMS = {"dim": 3072, "n_layers": 6, "head_dim": 256, "n_heads": 16, "n_kv_heads": 1, "ffn_type": "squared_relu",
+              "moe": {"num_experts": 512, "num_experts_per_tok": 10, "expert_hidden_dim": 4096, "expert_latent_dim": 768,
+                      "num_shared_experts": 1},
+              "dsa": {"topk": 2048, "head_dim": 128, "fp8_kv_cache": True}, "mtp": {"n_layers": 1},
+              "hybrid_layer_pattern": "M-*EME"}
+
+    def _rows(self):
+        return [["layers.3.experts.0.w1.weight", [4096, 384], "U8", 1572864],
+                ["layers.3.experts.0.w2.weight", [768, 2048], "U8", 1572864],
+                ["layers.5.experts.0.w1.weight", [4096, 384], "U8", 1572864],
+                ["layers.5.experts.0.w2.weight", [768, 2048], "U8", 1572864],
+                ["layers.3.gate.weight", [512, 3072], "BF16", 3145728],
+                ["layers.0.attention.wk.weight", [9216, 3072], "BF16", 56623104],
+                ["layers.2.attention.wk.weight", [256, 3072], "BF16", 1572864],
+                ["mtp_layers.0.experts.0.w1.weight", [4096, 384], "U8", 1572864],
+                ["patch_merger.merging_layer.weight", [2048, 8192], "BF16", 33554432]]
+
+    def test_expert_shape_is_two_matrices_of_the_latent(self):
+        rows, shape = mi.from_mistral(self.PARAMS, self._rows(), "test", 1)
+        out = mi.summarise(rows, shape, "test")
+        self.assertEqual(out["P"], 2 * 768 * 4096)
+        self.assertEqual((out["L"], out["E"], out["k"]), (2, 512, 10))
+        self.assertEqual(out["layers"]["v"]["linear_attention"], [0, 4])
+
+    def test_router_mtp_and_vision_tensors_leave_the_dense_part(self):
+        rows, shape = mi.from_mistral(self.PARAMS, self._rows(), "test", 1)
+        out = mi.summarise(rows, shape, "test")
+        g = out["intake"]["gib_by_class"]
+        self.assertIn("router", g)
+        self.assertIn("mtp", g)
+        self.assertIn("vision", g)
+        self.assertIn("linear_attention", g)       # layer 0 is an M sublayer
+        self.assertNotIn("other", g)
+
+    def test_kv_counts_only_the_sparse_attention_sublayers(self):
+        _, shape = mi.from_mistral(self.PARAMS, self._rows(), "test", 1)
+        self.assertEqual(shape["kv"]["v"], 1 * 1 * (256 + 256) * 2)   # one * sublayer, one KV head, f16
+        self.assertEqual(shape["kv"]["tag"], "ESTIMATE")
+
+
 if __name__ == "__main__":
     unittest.main()

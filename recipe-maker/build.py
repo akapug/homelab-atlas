@@ -909,6 +909,7 @@ assert not _nokind, 'draft.kind (mtp or external) missing for ' + ', '.join(_nok
 # ---------------- boxes ----------------
 D01 = 'lab notes'
 PROBE = 'read-only probe 2026-10-17 ~01:10Z'
+B70_NOW = 'read-only probe 2026-12-18 01:31Z xpu-smi stats GPU memory used'   # both B70s serving Qwen4 (test cards)
 boxes = {
     'droopy': {
         'name': 'droopy (HP Z8 G4)', 'atlas': 'B', 'role': 'research box (Optane tier)',
@@ -953,15 +954,17 @@ boxes = {
         'host_default': {}, 'threads_note': 'ik: 16 threads on 16 cores (SMT measured -12 %); glm-lite: 14 lane + 2 control + 14 readers',
     },
     'odie': {
-        'name': 'odie (TRX40)', 'atlas': 'C', 'role': 'build primary + central storage + resident model service',
+        'name': 'odie (TRX40)', 'atlas': 'C', 'role': 'build primary + central storage; its two B70s are test cards that serve Qwen4 between tests',
         'cpu': {'desc': 'Threadripper 3960X (24 cores, Zen 2, AVX2)', 'threads': n(44, M, PROBE + ' user.slice cpuset 0-21,24-45'), 'phys': n(24, R, D01),
                 'used': n(24, E, 'ESTIMATE'), 'smt_mult': n(1.0, E, 'unmeasured'), 'f_default': n(0.8, E, 'ESTIMATE: the kernel-efficiency table itself was measured on odie (4 threads)'), 'f_fixed': True},
         'gpus': [{'id': 'b70_1', 'name': 'Arc Pro B70 #1 (4c:00.0, PCIe 4 x16)', 'vram_gib': n(29.8, R, D01 + ' 32 GB per card'), 'bw': n(608, R, D01 + ' 608 GB/s'), 'engines': ['sycl', 'strata', 'vllm', 'xe-serve'],
-                  'other': [{'what': 'qwen27 experiment card (not loaded now: 226 MiB used)', 'gib': n(0.0, M, PROBE + ' xpu-smi')}]},
+                  'other': [{'what': 'Qwen4-35B-A3B server (xe-serve, since 2026-12-12)', 'test_card': True, 'service': 'Qwen4-35B-A3B (xe-serve)',
+                             'gib': n(31063 / 1024, M, B70_NOW + ' 31,063 MiB')}]},
                  {'id': 'b70_2', 'name': 'Arc Pro B70 #2 (23:00.0, PCIe 4 x16)', 'vram_gib': n(29.8, R, D01), 'bw': n(608, R, D01), 'engines': ['sycl', 'strata', 'vllm', 'xe-serve'],
-                  'other': [{'what': 'resident always-on model service (keep)', 'household': True, 'gib': n(26984 / 1024, M, PROBE + ' xpu-smi 26,984 MiB'),
-                             'test_card': True, 'service': 'qwenlocal (Ornith-1.5-35B-A3B GPTQ, vLLM XPU, :8081; homelab lab notes B70 #2 row)'}]}],
-        'dram': {'total_gib': n(121, M, PROBE + ' free -g'), 'usable_gib': n(90, E, 'ESTIMATE: odie is the build primary and hosts the resident model service'),
+                  # the always-on service this card carried until 2026-11-24 (26,984 MiB, 2026-10-17) is retired; a Qwen4 server took the card
+                  'other': [{'what': 'Qwen4-35B-A3B server (xe-serve, since 2026-12-12)', 'test_card': True, 'service': 'Qwen4-35B-A3B (xe-serve)',
+                             'gib': n(30804 / 1024, M, B70_NOW + ' 30,804 MiB')}]}],
+        'dram': {'total_gib': n(121, M, PROBE + ' free -g'), 'usable_gib': n(90, E, 'ESTIMATE: odie is the build primary and hosts the B70 servers'),
                  'pinned_margin_gib': n(16, R, 'ruling 2026-10-18 09:0xZ (our lab) after two stalls (b1n2 07:12Z, b1n4 08:57Z): the xe driver allocates the pinned buffer past any floor in one burst and a SIGKILL cannot land while it is inside that allocation (b1n4: killed 08:57:01Z, exited after 09:02:41Z), so the pinned peak keeps 16 GiB beyond the household floor'),
                  'host_floor_gib': n(27, M, 'odie 2026-10-18 07:12:32Z global OOM report (b1n2): CMA free 11.0 GiB (not usable for the pinned SYCL host buffer or user anon) + anon 12.2 GiB (window stop list applied; shmem tmpfs 7.9 GiB inside it) + kernel/page tables ~3 GiB; b1n at 88 GiB pinned loaded, b1n2 at ~94 GiB livelocked the box. The pinned buffer is driver memory (gpu_active), so a docker --memory cap does not hold it: this floor is the containment'),
                  'bw': n(70.1, M, 'lab notes G14: 70.1 GB/s at 16 threads (CONTAMINATED: beside the resident model service)'), 'nodes': [{'name': 'node 0', 'gib': 121}]},
@@ -1083,7 +1086,14 @@ boxes['z840'] = {
     'name': 'z840 (2x E5-2687W v4)', 'atlas': 'E', 'role': 'agent host + fab node',
     'cpu': {'desc': '2x Xeon E5-2687W v4 (24 cores, Broadwell, AVX2, 2 NUMA nodes)', 'threads': n(48, M, z840 + ' online CPUs'), 'phys': n(24, M, z840),
             'used': n(12, E, 'ESTIMATE: one socket (qwen4-cpu-lane-1210 booked 12 cores)'), 'smt_mult': n(1.0, E, 'unmeasured'), 'f_default': n(0.2, E, 'prior before fit')},
-    'gpus': [],
+    # the GTX 1080 Ti that left lassie on 12-02 (lassie keeps it retired for its ledger runs). The 12-10 probe read no VRAM
+    # (nouveau then), so the overlay listed it under gpus_unlisted and z840 read as CPU-only; on the NVIDIA 580 driver since,
+    # it ran the ear's decision model and speech step whole on the card (12-17). Matched by PCI address
+    'gpus': [{'id': '1080ti', 'pci': '0000:04:00.0', 'vendor': 'nvidia', 'name': 'GTX 1080 Ti (sm_61, GP102, PCIe 3)', 'discrete': True,
+              'vram_gib': n(11.0, M, 'nvidia-smi memory.total of this card, probe lassie 2026-10-21T20:41:33Z (before its move to z840)'),
+              'bw': n(484, R, 'GP102 GDDR5X 352-bit at 11 Gbps (484 GB/s nameplate)'), 'engines': ['ik', 'llamacpp'],
+              'driver': 'nvidia 580.196.07', 'other': [],
+              'note': 'driver read 2026-12-17 10:27Z (lspci + nvidia-smi on z840); llama.cpp sm_61 ran a 14B Q4_K_M whole on it (9.2 GB used) the same day'}],
     'dram': {'total_gib': n(53.9, M, z840 + ' MemTotal of nodes 0-1'), 'usable_gib': n(40, E, 'ESTIMATE: agent host + fab jobs'),
              'bw': n(76.8, P, 'PEAK, not measured: socket 0 4 x DDR4-2400 (dmidecode: CPU0 4 DIMMs, CPU1 3 DIMMs, 2400 MT/s configured)'),
              'nodes': [{'name': 'node 0', 'gib': 30.29}, {'name': 'node 1', 'gib': 23.61}]},
@@ -1591,6 +1601,11 @@ assume = {
     'draft_cpu_beta_max': n(4.0, P, 'PRIOR: the top of the search for the draft verify weight on CPU expert time (src/model.js ledgerDrafts; '
                                      'the fit is the minimum inside 0 to this value, so a bound it lands on means the ledger twins ask for more)'),
 }
+
+# tools/fit_matrix.py reads the planner's tables to here (models, boxes, checks, assume: what tools/harvest.py roofline
+# reads) in about a second, without the rest of the build, so tools/check.py --quick can recompute the fit matrix
+if __name__ == 'fitviz_tables':
+    raise SystemExit(0)
 
 knobs = {'freeDesktop': False, 'moveB70': 'none', 'addDRAM': False, 'addOptane': False, 'optaneBwScale': None, 'kernel2x': False,
          'draft': True, 'draftMult': None, 'smt': False, 'densePrec': 'q8_0', 'hostCopy': True, 'allowCodeTypes': False, 'perExpertTypes': False,

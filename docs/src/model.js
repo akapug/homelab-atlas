@@ -113,6 +113,7 @@
         let gib = v(o.gib);
         if (o.desktop && kn.freeDesktop) gib = 0;
         if (o.household && kn.freeHousehold) gib = 0;
+        if (o.test_card && freeTestCards(data, kn)) gib = 0;   // the denseCards rule: a test card's resident is planned stopped
         res.push({ label: o.what, gib, tag: o.gib.tag, src: o.gib.src, kind: 'other' });
       });
       // a card the engine reaches through a second backend (g.drive[eng], catalog row): banks only, read at the backend's bench
@@ -2166,10 +2167,15 @@
     return kn.ngl !== undefined || kn.fit === 'off' ? M.llamacpp_ngl : M.llamacpp_fit;
   }
   // a resident on a test card is planned as stopped unless knobs.freeTestCards is false (dense-cal.json plan.free_test_cards);
+  // context() and tools/harvest.py card_room apply the same rule
+  function freeTestCards(data, kn) {
+    const P = (data.dense_cal && data.dense_cal.plan) || {};
+    return kn.freeTestCards !== undefined ? !!kn.freeTestCards : !!(P.free_test_cards && P.free_test_cards.v);
+  }
   // each card lists what it displaces
   function denseCards(data, bk, kn, eng) {
     const B = data.bench || {}, nb = (B.native_backend && B.native_backend.v) || {}, P = (data.dense_cal && data.dense_cal.plan) || {};
-    const freeTest = kn.freeTestCards !== undefined ? !!kn.freeTestCards : !!(P.free_test_cards && P.free_test_cards.v);
+    const freeTest = freeTestCards(data, kn);
     return data.boxes[bk].gpus.filter(g => !g.retired).map(g => {   // the dense path plans today's box: a card that left it is not a card
       const be = nb[g.vendor], L = be && B.gpu && B.gpu[be];
       const freed = o => (o.desktop && kn.freeDesktop) || (o.household && kn.freeHousehold) || (o.test_card && freeTest);
@@ -5445,7 +5451,9 @@
       if (!g) return un('no card ' + c.gpu + ' on ' + c.box);
       const line = mbLine(data, c.box, g);
       if (line.why) return un(line.why);
-      const others = (g.other || []).filter(x => !freed.has(x.service || x.what)), otherB = others.reduce((a, x) => a + (mbV(x.gib) || 0), 0) * GiB;
+      // a test card's resident is planned stopped (freeTestCards: the denseCards and context() rule) like one the spec displaces
+      const others = (g.other || []).filter(x => !freed.has(x.service || x.what) && !(x.test_card && freeTestCards(data, spec.knobs || {}))),
+        otherB = others.reduce((a, x) => a + (mbV(x.gib) || 0), 0) * GiB;
       cards.push({ box: c.box, gpu: c.gpu, g, line, free: mbV(g.vram_gib) * GiB - reserve - otherB, kept: others.map(x => x.service || x.what) });
     }
     const last = cards.length - 1;
@@ -5484,7 +5492,9 @@
       lay = spec.layers.slice();
     } else {
       const w = cards.map((c, i) => spec.split === 'bandwidth' ? c.line.rate_gbs : Math.max(0, c.free - (i === last ? head : 0)));
-      const tot = w.reduce((a, x) => a + x, 0), raw = w.map(x => L * x / tot);
+      const tot = w.reduce((a, x) => a + x, 0);
+      if (!Number.isFinite(tot) || tot <= 0) return un('no positive allocation budget for the automatic layer split');
+      const raw = w.map(x => L * x / tot);
       lay = raw.map(Math.floor);
       raw.map((x, i) => [x - Math.floor(x), i]).sort((a, b) => b[0] - a[0]).slice(0, L - lay.reduce((a, x) => a + x, 0)).forEach(([, i]) => { lay[i]++; });
     }
@@ -6091,7 +6101,7 @@
       if (rung === null || rung < floor) continue;
       for (const st of Object.keys(MB.models[m].stores)) {
         const plan = pipelinePlan(data, { id: 'replica ' + card.box + ' ' + card.gpu, model: m, store: st, client: card.box, cards: [{ box: card.box, gpu: card.gpu }],
-          ctx: r0.ctx || 0, streams: 1, kv_type: r0.kv_type, split: 'memory', transport: 'tcp', displace: r0.displace || [] });
+          ctx: r0.ctx || 0, streams: 1, kv_type: r0.kv_type, split: 'memory', transport: 'tcp', displace: r0.displace || [], knobs: r0.knobs });
         if (plan.status !== 'OK') continue;
         const cap = Number.isFinite(plan.capacity_streams) ? plan.capacity_streams : Infinity;
         out.push({ kind: 'model', id: m + ' ' + st + ' alone', model: m, store: st, rung, earf: mbEarf(data, m, st), memory: 'vram', tag: 'MODEL', capacity: cap,

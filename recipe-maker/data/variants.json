@@ -1109,7 +1109,7 @@
      "fidelity": null,
      "screen": null,
      "speed": null,
-     "note": "not run by us yet; the maker reports KL 0.201 on 50 texts; bpw is the routed experts, from the same tensor mix as ds41-maya-xs-v2"
+     "note": "run by us since 2026-12-17 (snoopy's RTX 3090 Ti, maya-ds4, no drafter: path node ds41-1214-climb-3090ti-1217); the maker reports KL 0.201 on 50 texts; bpw is the routed experts, from the same tensor mix as ds41-maya-xs-v2"
     },
     {
      "id": "ds41-gsq-iq2xxs",
@@ -2840,6 +2840,106 @@
      "screen": null,
      "speed": null,
      "note": "LCB-20 35/40 against GSQ-RCO IQ3_S on Strata 18/20 at the card settings (lab notes, adoption)"
+    }
+   ]
+  },
+  {
+   "id": "nemochonk_nano",
+   "name": "NemoChonk Nano",
+   "path_model": "nemochonk-nano",
+   "rm_model": "nemochonk_nano",
+   "base": {
+    "name": "NemoChonk-Nano-95B-A7B-Preview",
+    "repo": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
+    "experts": 512
+   },
+   "variants": [
+    {
+     "id": "nemochonk-nano-release",
+     "label": "Mistral's release at 734979ee (MXFP4 experts, BF16 dense, vision, MTP)",
+     "kind": "quant",
+     "source": {
+      "repo": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
+      "author": "mistralai",
+      "url": "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview"
+     },
+     "quant": {
+      "type": "MXFP4 experts + BF16 dense",
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": 63283851710,
+     "bytes_src": "sum of the safetensors header tensor bytes at 734979ee (b70-rig/bench/results/nemochonk-nano-triage-1218/tensors.json)",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": null,
+     "speed": null
+    },
+    {
+     "id": "nemochonk-nano-mxfp4-q8-homelab",
+     "label": "homelab GGUF: MXFP4 experts kept bit for bit, dense Q8_0 (llama.cpp 858a5fe92c convert_hf_to_gguf --mistral-format --outtype q8_0)",
+     "kind": "quant",
+     "source": {
+      "repo": "local: converted from mistralai/NemoChonk-Nano-95B-A7B-Preview@734979ee",
+      "author": "homelab",
+      "url": "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview"
+     },
+     "quant": {
+      "type": "MXFP4_MOE + Q8_0",
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": 53382818912,
+     "bytes_src": "stat on droopy /mnt/nvme-p4/nemochonk-1218/gguf, sha256 07c005318d80f022 (b70-rig/bench/results/nemochonk-nano-triage-1218/out/cpu-smoke-droopy/SHA256SUMS)",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": null,
+     "speed": {
+      "tok_s": 4.51,
+      "metric": "decode tok/s, llama-bench tg32 on the CPU alone, 20 threads, llama.cpp 858a5fe92c",
+      "box": "droopy (2 x Xeon Gold 5215, DRAM nodes 0-1)",
+      "path": "b70-rig/bench/results/nemochonk-nano-triage-1218/MEASURED.json"
+     }
+    }
+   ]
+  },
+  {
+   "id": "nemochonk_flash",
+   "name": "NemoChonk Flash",
+   "path_model": "nemochonk-flash",
+   "rm_model": "nemochonk_flash",
+   "base": {
+    "name": "NemoChonk-Flash-422B-A24B-Preview",
+    "repo": "mistralai/NemoChonk-Flash-422B-A24B-Preview",
+    "experts": 512
+   },
+   "variants": [
+    {
+     "id": "nemochonk-flash-release",
+     "label": "Mistral's release at 418b84aa (MXFP4 experts, BF16 dense, vision, MTP)",
+     "kind": "quant",
+     "source": {
+      "repo": "mistralai/NemoChonk-Flash-422B-A24B-Preview",
+      "author": "mistralai",
+      "url": "https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview"
+     },
+     "quant": {
+      "type": "MXFP4 experts + BF16 dense",
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": 258257436246,
+     "bytes_src": "sum of the safetensors header tensor bytes at 418b84aa (b70-rig/bench/results/nemochonk-nano-triage-1218/tensors.json)",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": null,
+     "speed": null
     }
    ]
   }

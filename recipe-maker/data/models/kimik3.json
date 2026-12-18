@@ -1,0 +1,433 @@
+{
+ "name": "Kimi-K3",
+ "L": 92,
+ "layer_ids": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27,
+  28,
+  29,
+  30,
+  31,
+  32,
+  33,
+  34,
+  35,
+  36,
+  37,
+  38,
+  39,
+  40,
+  41,
+  42,
+  43,
+  44,
+  45,
+  46,
+  47,
+  48,
+  49,
+  50,
+  51,
+  52,
+  53,
+  54,
+  55,
+  56,
+  57,
+  58,
+  59,
+  60,
+  61,
+  62,
+  63,
+  64,
+  65,
+  66,
+  67,
+  68,
+  69,
+  70,
+  71,
+  72,
+  73,
+  74,
+  75,
+  76,
+  77,
+  78,
+  79,
+  80,
+  81,
+  82,
+  83,
+  84,
+  85,
+  86,
+  87,
+  88,
+  89,
+  90,
+  91,
+  92
+ ],
+ "E": 896,
+ "k": 16,
+ "P": 77070336,
+ "P_src": "HF unsloth/Kimi-K3-GGUF@main UD-Q2_K_XL/Kimi-K3-UD-Q2_K_XL-00001-of-00019.gguf (GGUF headers, range requests): 3 x hidden 7168 x expert width 3584 (expert tensor dims (276 tensors, modal width 3584))",
+ "tensor_names": [
+  "blk.{L}.ffn_down_exps.weight",
+  "blk.{L}.ffn_gate_exps.weight",
+  "blk.{L}.ffn_up_exps.weight"
+ ],
+ "arch": {
+  "v": "kimi-k3",
+  "tag": "READ",
+  "src": "HF unsloth/Kimi-K3-GGUF@main UD-Q2_K_XL/Kimi-K3-UD-Q2_K_XL-00001-of-00019.gguf (GGUF headers, range requests)"
+ },
+ "hidden": {
+  "v": 7168,
+  "tag": "READ",
+  "src": "HF unsloth/Kimi-K3-GGUF@main UD-Q2_K_XL/Kimi-K3-UD-Q2_K_XL-00001-of-00019.gguf (GGUF headers, range requests)"
+ },
+ "expert_ff": {
+  "v": 3072,
+  "tag": "READ",
+  "src": "HF unsloth/Kimi-K3-GGUF@main UD-Q2_K_XL/Kimi-K3-UD-Q2_K_XL-00001-of-00019.gguf (GGUF headers, range requests)"
+ },
+ "n_shared": {
+  "v": 2,
+  "tag": "READ",
+  "src": "HF unsloth/Kimi-K3-GGUF@main UD-Q2_K_XL/Kimi-K3-UD-Q2_K_XL-00001-of-00019.gguf (GGUF headers, range requests)"
+ },
+ "layers": {
+  "v": {
+   "main": 93,
+   "moe": 92,
+   "dense": [
+    0
+   ],
+   "linear_attention": [
+    0,
+    1,
+    2,
+    4,
+    5,
+    6,
+    8,
+    9,
+    10,
+    12,
+    13,
+    14,
+    16,
+    17,
+    18,
+    20,
+    21,
+    22,
+    24,
+    25,
+    26,
+    28,
+    29,
+    30,
+    32,
+    33,
+    34,
+    36,
+    37,
+    38,
+    40,
+    41,
+    42,
+    44,
+    45,
+    46,
+    48,
+    49,
+    50,
+    52,
+    53,
+    54,
+    56,
+    57,
+    58,
+    60,
+    61,
+    62,
+    64,
+    65,
+    66,
+    68,
+    69,
+    70,
+    72,
+    73,
+    74,
+    76,
+    77,
+    78,
+    80,
+    81,
+    82,
+    84,
+    85,
+    86,
+    88,
+    89,
+    90
+   ]
+  },
+  "tag": "READ",
+  "src": "HF unsloth/Kimi-K3-GGUF@main UD-Q2_K_XL/Kimi-K3-UD-Q2_K_XL-00001-of-00019.gguf (GGUF headers, range requests)"
+ },
+ "kv_bytes_per_token": {
+  "v": 107136,
+  "tag": "READ",
+  "src": "93 attention layers x (kv_lora_rank 512 + rope 64) x 2 B (MLA latent, f16) (HF unsloth/Kimi-K3-GGUF@main UD-Q2_K_XL/Kimi-K3-UD-Q2_K_XL-00001-of-00019.gguf (GGUF headers, range requests))",
+  "fixed": 0,
+  "global_layers": 93,
+  "sliding_layers": 0
+ },
+ "mtp": {
+  "v": {
+   "layers_config": null,
+   "in_this_source": false,
+   "gib": 0.0
+  },
+  "tag": "READ",
+  "src": "HF unsloth/Kimi-K3-GGUF@main UD-Q2_K_XL/Kimi-K3-UD-Q2_K_XL-00001-of-00019.gguf (GGUF headers, range requests)"
+ },
+ "intake": {
+  "source": "HF unsloth/Kimi-K3-GGUF@main UD-Q2_K_XL/Kimi-K3-UD-Q2_K_XL-00001-of-00019.gguf (GGUF headers, range requests)",
+  "tag": "READ",
+  "files": [
+   [
+    "Kimi-K3-UD-Q2_K_XL-00001-of-00019.gguf",
+    6934144,
+    0
+   ],
+   [
+    "Kimi-K3-UD-Q2_K_XL-00002-of-00019.gguf",
+    49949612160,
+    168
+   ],
+   [
+    "Kimi-K3-UD-Q2_K_XL-00003-of-00019.gguf",
+    48978554752,
+    151
+   ],
+   [
+    "Kimi-K3-UD-Q2_K_XL-00004-of-00019.gguf",
+    49824551744,
+    138
+   ],
+   [
+    "Kimi-K3-UD-Q2_K_XL-00005-of-00019.gguf",
+    49393005856,
+    159
+   ],
+   [
+    "Kimi-K3-UD-Q2_K_XL-00006-of-00019.gguf",
+    47742644320,
+    145
+   ],
+   [
+    "Kimi-K3-UD-Q2_K_XL-00007-of-00019.gguf",
+    49744198080,
+    132
+   ],
+   [
+    "Kimi-K3-UD-Q2_K_XL-00008-of-00019.gguf",
+    47870271264,
+    140
+   ],
+   [
+    "Kimi-K3-UD-Q2_K_XL-00009-of-00019.gguf",
+    48999332128,
+    148
+   ],
+   [
+    "Kimi-K3-UD-Q2_K_XL-00010-of-00019.gguf",
+    49165754528,
+    154
+   ],
+   [
+    "Kimi-K3-UD-Q2_K_XL-00011-of-00019.gguf",
+    49843822496,
+    142
+   ],
+   [
+    "Kimi-K3-UD-Q2_K_XL-00012-of-00019.gguf",
+    48999332128,
+    148
+   ],
+   [
+    "Kimi-K3-UD-Q2_K_XL-00013-of-00019.gguf",
+    49997009440,
+    152
+   ],
+   [
+    "Kimi-K3-UD-Q2_K_XL-00014-of-00019.gguf",
+    49012567584,
+    144
+   ],
+   [
+    "Kimi-K3-UD-Q2_K_XL-00015-of-00019.gguf",
+    49924176160,
+    148
+   ],
+   [
+    "Kimi-K3-UD-Q2_K_XL-00016-of-00019.gguf",
+    49165754528,
+    154
+   ],
+   [
+    "Kimi-K3-UD-Q2_K_XL-00017-of-00019.gguf",
+    49843822496,
+    142
+   ],
+   [
+    "Kimi-K3-UD-Q2_K_XL-00018-of-00019.gguf",
+    48999332128,
+    148
+   ],
+   [
+    "Kimi-K3-UD-Q2_K_XL-00019-of-00019.gguf",
+    23817182976,
+    60
+   ]
+  ],
+  "total_gib": 802.121,
+  "gib_by_class": {
+   "attention": 5.516,
+   "embedding": 1.162,
+   "expert_down": 253.805,
+   "expert_gate": 245.191,
+   "expert_up": 245.191,
+   "linear_attention": 30.461,
+   "norm": 0.004,
+   "other": 5.399,
+   "output": 1.162,
+   "router": 2.201,
+   "shared_expert": 12.028
+  },
+  "bytes_by_class": {
+   "attention": {
+    "f32": 1572864,
+    "q8_0": 5920948224
+   },
+   "embedding": {
+    "q8_0": 1247805440
+   },
+   "expert_down": {
+    "iq2_xs": 230979796992,
+    "iq3_xxs": 41540911104
+   },
+   "expert_gate": {
+    "iq2_xs": 259495821312,
+    "iq3_xxs": 3776446464
+   },
+   "expert_up": {
+    "iq2_xs": 259495821312,
+    "iq3_xxs": 3776446464
+   },
+   "linear_attention": {
+    "f32": 238031232,
+    "q8_0": 32469540864
+   },
+   "norm": {
+    "f32": 4014080
+   },
+   "other": {
+    "f32": 2695168,
+    "q8_0": 5794496512
+   },
+   "output": {
+    "q8_0": 1247805440
+   },
+   "router": {
+    "f32": 2363820032
+   },
+   "shared_expert": {
+    "q8_0": 12914786304
+   }
+  },
+  "experts_gib": 744.188,
+  "dense_gib": 56.771,
+  "lookup_gib": {
+   "embedding": 1.162
+  },
+  "expert_types": {
+   "expert_down": {
+    "iq2_xs": 215.117,
+    "iq3_xxs": 38.688
+   },
+   "expert_gate": {
+    "iq2_xs": 241.674,
+    "iq3_xxs": 3.517
+   },
+   "expert_up": {
+    "iq2_xs": 241.674,
+    "iq3_xxs": 3.517
+   }
+  },
+  "unclassified": [
+   "output_res_score.weight",
+   "blk.0.ffn_down.weight",
+   "blk.0.ffn_gate.weight",
+   "blk.0.ffn_res_score.weight",
+   "blk.0.ffn_up.weight",
+   "blk.1.ffn_res_score.weight",
+   "blk.1.ffn_routed_down.weight",
+   "blk.1.ffn_routed_up.weight",
+   "blk.2.ffn_res_score.weight",
+   "blk.2.ffn_routed_down.weight",
+   "blk.2.ffn_routed_up.weight",
+   "blk.3.ffn_res_score.weight",
+   "blk.3.ffn_routed_down.weight",
+   "blk.3.ffn_routed_up.weight",
+   "blk.4.ffn_res_score.weight",
+   "blk.4.ffn_routed_down.weight",
+   "blk.4.ffn_routed_up.weight",
+   "blk.5.ffn_res_score.weight",
+   "blk.5.ffn_routed_down.weight",
+   "blk.5.ffn_routed_up.weight"
+  ],
+  "expert_bpw": 1.174
+ },
+ "graph": {
+  "about": "the fit graph (tools/fit_matrix.py): ids in the other registries, the copies of this model we know (data/variants.json ids + builds the registry lacks), and measurements with no run-ledger row; the matrix computes fits and bounds from these, never stored here",
+  "name": "Kimi-K3 (fit study only, lab notes)",
+  "kind": "moe",
+  "ids": {
+   "ledger": [],
+   "path_family": "kimi"
+  }
+ }
+}

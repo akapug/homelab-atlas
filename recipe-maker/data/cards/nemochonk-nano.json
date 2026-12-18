@@ -1,0 +1,100 @@
+{
+ "key": "nemochonk-nano",
+ "name": "NemoChonk-Nano-95B-A7B-Preview (Mistral 5 Nano)",
+ "repo": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
+ "revision": "734979ee6f2e51b194a223139ce58b00f7a6dde2",
+ "read": "2026-12-18",
+ "sampling": {
+  "temperature": {
+   "v": 1,
+   "tag": "READ",
+   "src": "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/blob/734979ee6f2e51b194a223139ce58b00f7a6dde2/README.md#L111 (Recommended sampling: temperature=1.0, top_p=1.0 and min_p=0.005)"
+  },
+  "top_p": {
+   "v": 1,
+   "tag": "READ",
+   "src": "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/blob/734979ee6f2e51b194a223139ce58b00f7a6dde2/README.md#L111"
+  },
+  "top_k": {
+   "v": null,
+   "tag": "UNKNOWN",
+   "src": "UNKNOWN: the card states no top_k"
+  },
+  "min_p": {
+   "v": 0.005,
+   "tag": "READ",
+   "src": "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/blob/734979ee6f2e51b194a223139ce58b00f7a6dde2/README.md#L111"
+  },
+  "presence_penalty": {
+   "v": null,
+   "tag": "UNKNOWN",
+   "src": "UNKNOWN: the card states no presence_penalty"
+  }
+ },
+ "thinking": {
+  "mode": {
+   "v": "on",
+   "tag": "READ",
+   "src": "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/blob/734979ee6f2e51b194a223139ce58b00f7a6dde2/README.md#L87 (reasoning effort Low / High / Max, default High)"
+  },
+  "effort": {
+   "v": "high",
+   "tag": "READ",
+   "src": "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/blob/734979ee6f2e51b194a223139ce58b00f7a6dde2/README.md#L87"
+  },
+  "control": {
+   "v": "reasoning_effort low / high / max per request (chat template variable reasoning_effort, default 'high'; llama.cpp models/templates/mistralai-NemoChonk.jinja L55 at 858a5fe92c)",
+   "tag": "READ",
+   "src": "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/blob/734979ee6f2e51b194a223139ce58b00f7a6dde2/README.md#L233"
+  }
+ },
+ "template": {
+  "chat_template": {
+   "v": "tekken.json (Tekken v15, n4-v6, ~262k vocabulary) + mistral_common; llama.cpp ships mistralai-NemoChonk.jinja (PR #35028)",
+   "tag": "READ",
+   "src": "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/blob/734979ee6f2e51b194a223139ce58b00f7a6dde2/README.md#L85"
+  },
+  "reasoning_parser": {
+   "v": "mistral",
+   "tag": "READ",
+   "src": "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/blob/734979ee6f2e51b194a223139ce58b00f7a6dde2/README.md#L224 (vLLM fork --reasoning-parser mistral; [THINK] ... [/THINK] blocks)"
+  },
+  "tool_call_parser": {
+   "v": "mistral",
+   "tag": "READ",
+   "src": "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/blob/734979ee6f2e51b194a223139ce58b00f7a6dde2/README.md#L225 (vLLM fork --tool-call-parser mistral --enable-auto-tool-choice)"
+  }
+ },
+ "limits": {
+  "context": {
+   "v": 1048576,
+   "tag": "READ",
+   "src": "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/blob/734979ee6f2e51b194a223139ce58b00f7a6dde2/README.md#L82 (1M-token context; vLLM --max-model-len 1048576)"
+  },
+  "max_output": {
+   "v": null,
+   "tag": "UNKNOWN",
+   "src": "UNKNOWN: the card states no output cap"
+  }
+ },
+ "license": {
+  "v": "Mistral 5 Ecosystem Open-Weight License (modified MIT; Model-as-a-Service or >$1B revenue needs a commercial license; internal test, evaluation and benchmarking exempt, section 3)",
+  "tag": "READ",
+  "src": "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/blob/734979ee6f2e51b194a223139ce58b00f7a6dde2/LICENSE.md"
+ },
+ "engines": {
+  "v": {
+   "vLLM (Mistral fork mistral/Mistral5-NemoChonk-Preview)": "reference; Hopper/Blackwell kernels",
+   "vLLM upstream": "PR 75326 open",
+   "llama.cpp": "PR 35028 merged 12-17 22:02Z (text, vision, DSA, MTP export); 35025 (GDP replay) and 35052 (built-in MTP) open",
+   "NInfer-all": "2026-12-17.4: Nano on one CUDA GPU, no tool calls",
+   "Maya": "in progress (peasantsmith files)",
+   "SGLang": "no PR found",
+   "ik_llama.cpp": "no PR found",
+   "xe-serve": "issues 196, 197 open (requests)",
+   "exllamav3": "Henk0o EXL3 2.045 bpw: loader unverified (its card)"
+  },
+  "tag": "READ",
+  "src": "lab notes (engine sweep, 12-18 00:12-00:17Z)"
+ }
+}

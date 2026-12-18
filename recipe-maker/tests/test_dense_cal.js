@@ -123,20 +123,21 @@ t('fit_on that names a holdout leaves the term unfitted (a holdout can never set
   assert.strictEqual(x.tag, 'UNKNOWN');
 });
 
-t('odie test cards: the resident on B70 #2 is planned stopped and named; freeTestCards false plans around it', () => {
-  // 64 layers of ~0.8 GB: more than one B70 holds beside the --fit headroom, so the plan needs B70 #2
+t('odie test cards: the Qwen4 servers on both B70s are planned stopped and named; freeTestCards false plans around them', () => {
+  // 64 layers of ~0.8 GB: more than one B70 holds beside the --fit headroom, so the plan needs both cards (12-18: each B70
+  // carries a Qwen4 server between tests, a test-card resident)
   const s = spec(T => Object.fromEntries(Object.entries(T).map(([x, b]) => [x, b * 2.3])), 8192), q = s.quants[0];
   const free = FM.predictDense(data, s, 'odie', q, {}), keep = FM.predictDense(data, s, 'odie', q, { knobs: { freeTestCards: false } });
   assert.strictEqual(free.layers_cpu, 0);
   assert.ok(free.cards.some(c => c.card === 'odie b70_2' && c.layers > 0 && c.reserved_gib === 0));
-  assert.strictEqual(free.displaces.length, 1);
-  assert.ok(/qwenlocal/.test(free.displaces[0].what) && free.displaces[0].card === 'odie b70_2' && free.displaces[0].gib > 20);
+  assert.deepStrictEqual(free.displaces.map(d => d.card).sort(), ['odie b70_1', 'odie b70_2']);
+  assert.ok(free.displaces.every(d => /Qwen4/.test(d.what) && d.gib > 20));
   assert.ok(free.terms.some(x => /resident service displaced \(odie b70_2\)/.test(x.term)));
   assert.ok(keep.layers_cpu > 0, 'kept resident: the plan spills to the CPU');
   assert.strictEqual(keep.displaces.length, 0);
-  // a plan that fits one card displaces nothing; the old path's default (freeHousehold false) is untouched
+  // a plan that fits one card displaces that card's server only; the old path's default (freeHousehold false) is untouched
   const small = FM.predictDense(data, spec(null, 8192), 'odie', spec(null, 8192).quants[0], {});
-  assert.strictEqual(small.displaces.length, 0);
+  assert.strictEqual(small.displaces.length, 1);
   assert.strictEqual(data.knobs.freeHousehold, false);
 });
 

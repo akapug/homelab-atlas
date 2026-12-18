@@ -214,5 +214,35 @@
   },
   "unclassified": [],
   "expert_bpw": 16.0
+ },
+ "graph": {
+  "about": "the fit graph (tools/fit_matrix.py): ids in the other registries, the copies of this model we know (data/variants.json ids + builds the registry lacks), and measurements with no run-ledger row; the matrix computes fits and bounds from these, never stored here",
+  "name": "Qwen3.8 Flash-Next (QFN)",
+  "kind": "moe",
+  "ids": {
+   "ledger": [
+    "fnx"
+   ],
+   "path_family": "qfn",
+   "variants_family": "qfn",
+   "run_coverage": "fnx"
+  },
+  "variants": [
+   "qfn-q8_0",
+   "qfn-ud-q6kxl",
+   "qfn-ud-q5kxl",
+   "qfn-ud-q4kxl",
+   "qfn-ud-iq4xs",
+   "qfn-ud-iq3xxs",
+   "qfn-gsq-iq3xxs",
+   "qfn-gsq-iq3s",
+   "qfn-gsq-iq2xs",
+   "qfn-gsq-q2_0",
+   "qfn-reap288-q4km",
+   "qfn-reap320-q3kxl",
+   "qfn-abliterated-huihui",
+   "qfn-nvfp4-gptq-strata",
+   "qfn-w4a16-autoround-coder-mask"
+  ]
  }
 }

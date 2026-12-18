@@ -243,5 +243,32 @@
   },
   "unclassified": [],
   "expert_bpw": 4.333
+ },
+ "graph": {
+  "about": "the fit graph (tools/fit_matrix.py): ids in the other registries, the copies of this model we know (data/variants.json ids + builds the registry lacks), and measurements with no run-ledger row; the matrix computes fits and bounds from these, never stored here",
+  "name": "Qwen4-35B-A3B (and its quants, prunes and LoRAs)",
+  "kind": "moe",
+  "ids": {
+   "ledger": [
+    "qwen4_35b"
+   ],
+   "path_family": "q4-35b",
+   "variants_family": "qwen4_35b",
+   "maker_card": "qwen4-35b",
+   "run_coverage": "qwen4_35b"
+  },
+  "variants": [
+   "qwen4-35b-ud-iq4xs",
+   "qwen4-35b-lms-q4km",
+   "qwen4-35b-omp-v3-lora",
+   "qwen4-35b-pilora-atomicchat",
+   "qwen4-35b-int4-twu31-autoround",
+   "qwen4-35b-xebit36m",
+   "qwen4-35b-xebit49",
+   "qwen4-35b-apprentice-19b-chantless",
+   "qwen4-35b-gsqrco-iq2s",
+   "qwen4-35b-gsqrco-iq3s",
+   "qwen4-35b-hyperqwen-nvfp4"
+  ]
  }
 }

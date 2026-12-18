@@ -172,5 +172,35 @@
    "blk.6.loop_k_ctrl_forget.weight"
   ],
   "expert_bpw": 5.167
+ },
+ "graph": {
+  "about": "the fit graph (tools/fit_matrix.py): ids in the other registries, the copies of this model we know (data/variants.json ids + builds the registry lacks), and measurements with no run-ledger row; the matrix computes fits and bounds from these, never stored here",
+  "name": "Inkling 2 Mini (and its grafts: Inkblot, LuceLoop)",
+  "kind": "moe",
+  "ids": {
+   "ledger": [
+    "inkling2mini"
+   ],
+   "path_family": "inkling2mini",
+   "variants_family": "inkling2mini",
+   "run_coverage": "inkling2mini"
+  },
+  "variants": [
+   "inkling2-mini-nvfp4",
+   "inkling2-mini-nvfp4-l2023",
+   "inkling2-mini-q8_0",
+   "inkling2-mini-iq4nl",
+   "inkling2-mini-ud-q4kxl",
+   "inkling2-mini-strata-sq20",
+   "inkling2-mini-ad-iq1m",
+   "inkling2-mini-ad-iq2m",
+   "inkling2-mini-ad-iq3s",
+   "inkling2-mini-ad-iq3xxs",
+   "inkling2-mini-gsq-rco-iq3s",
+   "inkling2-mini-gsq-rco-iq3xxs",
+   "inkling2-mini-gsq-rco-iq2s",
+   "inkling2-mini-gsq-rco-q2kxl",
+   "inkling2-mini-lucebox-fast-iq4nl"
+  ]
  }
 }
