@@ -118,7 +118,7 @@ The target since 11-10: many coding agents at once from the boxes that run aroun
   1.15x. [LiveCodeBench](b70/inkling-2-mini.md#quality-is-the-b70-stack-the-model)
 - **KV room, not compute, is what each replica ran out of.** Re-quantizing Inkling's MXFP8 tail to NVFP4 freed 1.8 GiB
   on the 3090 Ti, enough for its draft head (155.6 -> 231.1 tok/s for 16 agents, 98.3 % top-1 agreement); the RTX 6000
-  ran 8 slots (66.0 tok/s for 8 agents), and its llama.cpp compute buffer is sized by the whole pool, not the active stream, which we read as what keeps it there; the MI25 is too hot
+  ran 8 slots (66.0 tok/s for 8 agents); the MI25 is too hot
   (11-15 tok/s at 8 streams against the 80 needed). [Replicas](b70/inkling-2-mini.md#replicas-on-other-cards)
 - **A scripted load can hide a collapse.** QFN-Coder reached 310.2 tok/s over two hours for 64 agents on a scripted
   assistant workload; on real coding tasks the same pool served 96.4 tok/s and accepted none of 86 attempts, because 64
