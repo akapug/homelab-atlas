@@ -3665,6 +3665,19 @@
               "box": "odie",
               "src": "lab notes",
               "variant": "qwen4-35b-xebit36m"
+            },
+            {
+              "id": "q4-35b-lead-wsp-toolkit-1219",
+              "parents": [],
+              "short": "lead: wsp-toolkit (Exorust/wsp-toolkit, MIT; arXiv 2612.22773), a weight-space toolkit whose loop recipe is a closed-form rank-1 W_up edit aimed at the </think> unembedding row; reproduced on its own example (WeightBench TR02-LOOP-003, Qwen3.5-0.8B) and read for Qwen4-35B-A3B",
+              "best": "MEASURED 12-19 (droopy GTX 1080 Ti, fp32, WeightBench 8b6c717, 60 IFEval items + 200 MMLU): base acc 0.000, loop rate 0.933, MMLU 0.560 (theirs exactly); the published three commands acc 0.200, loop rate 0.933 unchanged (thinking closes at once, then the answer repeats </think>), MMLU 0.500; one dose round on calibration items picked A x 1/4: acc 0.300, loop rate 0.733, MMLU 0.555, S_WB 0.308, 18 fixed / 0 broken; a norm-matched random rank-1 control acc 0.017, loop rate 0.900. About half the paper's tuned 0.534-0.551 (acc 0.52-0.53, loop rate 0.33-0.42); misses the run-2 bar (loop rate <= 0.5x base).",
+              "state": "dead",
+              "limit": "measured, not pursued for Qwen4: its CLI does not run on Qwen4's MoE + hyper-connection checkpoint (no post_attention_layernorm; the MLP input is a gated mix of 4 streams; 256 routed experts + a sigmoid-gated shared expert), the served checkpoint is int4 (experts, shared expert, o_proj), and the loops our Qwen4 seats need a person for are repeated calls after </think>, which a </think> push does not change. One dose round only (5 of 50 generate calls).",
+              "next": "reopens only for a small model whose loops are in-think verbatim loops, or if a closed-form edit at the call decision is wanted on a MoE (habit-edit phase 3 family, shared-expert LoRA through llama.cpp build_lora_mm)",
+              "date": "2026-12-19",
+              "box": "droopy",
+              "src": "lab notes",
+              "variant_open": "measured on Qwen/Qwen3.5-0.8B @2fc06364 (the toolkit's own example), not on a Qwen4 file"
             }
           ],
           "lineage": {

@@ -5972,6 +5972,41 @@
    ],
    "engine": "xe-serve",
    "card": "b70"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "lever": "lever 10: the window's two largest items split (prefill forward by kernel and by cause, admission by step: image q4r, ctl admlog timing), then the top item built: a restored snapshot takes the slot the KV evict hook would empty, its pages kept (ctl kvreuse on image q4r2)",
+   "node": "q4-35b-climb-b70-1217",
+   "date": "2026-12-19",
+   "verdict": "measured",
+   "label": "MEASURED",
+   "note": "MEASURED 12-19 on c1 (bookings started, fab using odie's other cores; every scored window started at load5 < 48). (A) r-acct (q4r, tspf=8, admlog=1, 437.8 s): admission 29.9 s = idle-slot KV evictions 23.4 s (368, 38.7 ms + 0.087 ms a chunk) + page maps 5.2 s (108,834 chunks) + 1.3 s rest; the cause is the LRU pick preferring the slot the hook just emptied. Prefill forward 112.1 s, GPU-bound (162.6 us a row wall, 159.3 GPU): QSA attention 20.2 s, experts 13.4, hyper-connections 12.9, GDN 9.6, indexer 7.1 above floor, dense at its floor; by cause 70.5 % new rows, 21.3 % from 2 evicted entries (the same 2 in every window), 5.1 % tail alignment. The per-kernel prefill profiler already existed (ctl tspf, q4s); lever 9 had missed it. (B) ABBA on q4r2: kvreuse on 3,020.3 turns/h (s-on2; s-on 3,013.5 ended at load5 68.5, not counted) against off 2,847.9 / 2,913.8, 1.048x; wall -20.1 s; snapshot admission 31.5 -> 9.9 s, evictions 363-370 -> 76-79, chunks 108K -> 31-33K; prefill unchanged; first token p50 -0.18 s. Every forecast range hit but one (off admission 33.9 against a 33 high). Beats f37's 2,781 by 8.5 %. Parity SAME alone, only the known (6,7) at 12 at once; reply texts on vs off within the A/A band (0.82-0.87 against 0.82-0.89). Not promoted to c0. Next: partial reclaim for the 76-79 whole-slot evictions left, the 2 recurring evicted-entry misses (about 24 s), then the QSA prefill attention rewrite",
+   "src": "lab notes",
+   "class": "scheduler-slot",
+   "kind": [
+    "kv-cache",
+    "prefix-reuse"
+   ],
+   "engine": "xe-serve",
+   "card": "b70"
+  },
+  {
+   "box": "droopy",
+   "model": "q4-35b",
+   "lever": "wsp-toolkit rank1-steer: a closed-form rank-1 W_up edit toward the </think> unembedding row against in-think loops (Exorust/wsp-toolkit, arXiv 2612.22773)",
+   "node": "q4-35b-lead-wsp-toolkit-1219",
+   "date": "2026-12-19",
+   "verdict": "measured",
+   "label": "MEASURED",
+   "note": "MEASURED 12-19, not pursued (droopy GTX 1080 Ti, torch fp32, WeightBench TR02-LOOP-003 on Qwen3.5-0.8B, the toolkit's own example): base acc 0.000 / loop rate 0.933 / MMLU 0.560 (theirs exactly); the published commands acc 0.200, loop rate 0.933 unchanged, MMLU 0.500; one dose round (A x 1/4) acc 0.300, loop rate 0.733, MMLU 0.555, 18 fixed / 0 broken; random rank-1 control acc 0.017, loop rate 0.900. About half the paper's tuned runs; misses the run-2 bar (loop rate <= 0.5x base). Not pursued for Qwen4-35B-A3B: its CLI does not run on the MoE + hyper-connection checkpoint, the served file is int4, and our Qwen4 loops are repeated calls after </think>, which a </think> push does not change.",
+   "src": "lab notes",
+   "class": "config-sampler",
+   "kind": [
+    "sampler-thinking"
+   ],
+   "engine": "torch",
+   "card": "1080ti"
   }
  ],
  "not_levers": {
