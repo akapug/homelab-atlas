@@ -22,6 +22,8 @@ a step. Terms: [GLOSSARY](../GLOSSARY.md).
 
 | model | engine and weights | result | conditions | quality check | details |
 |---|---|---|---|---|---|
+| Qwen4-35B-A3B on our own engine | our batching fork of qwengine (not published), NVFP4 experts and FP8 dense layers | **1.131x** a warm HyperQwen (vLLM) server's speed over 34 replayed agent turns; 1.058x on one-conversation waves, 1.152x on several at once | recorded prompts in 21 waves; two builds in A-B-B-A order, then one warm vLLM run as this card serves it (prefix caching on); build jobs on the other cores; 2026-12-19 | every turn's tokens equal the engine's own cold run (34 of 34); not run against vLLM with denser prefix retention | [Our own engine](#qwen4-35b-a3b-on-our-own-engine-1131x-a-warm-vllm-server-on-recorded-agent-turns-2026-12-16-to-12-19) |
+| NemoChonk Nano 95B-A7B (95B MoE, 6B active) | llama.cpp `858a5fe92c`, our MXFP4 + Q8_0 GGUF, 9 of 28 expert layers on the card, 19 in DDR5 | **35.4 decode** for one agent; prefill 1,082 at 2k, 1,147 at 8k | 65,536-token window, effort low, `-t 8`, build jobs on the other cores; 2026-12-19 | 4 of 4 short agent tasks, 2 of 2 tool steps; no KL | [NemoChonk Nano](#nemochonk-nano-95b-a7b-354-toks-with-two-thirds-of-its-experts-in-ddr5-2026-12-19) |
 | Qwen3.8-27B (dense) | vLLM 0.31.0 (official CUDA image) + [`draft-vocab`](../b70/vllm-xpu/draft-vocab.py) + [`length-finish`](../b70/vllm-xpu/length-finish.py); AutoRound int4 (the same checkpoint as the B70) | **103-105 decode** at 1 stream (one pass; 95-107 over 10 runs); **279-288** for 3 streams together; prefill 1,407-1,410 on a 16k prompt; 88-95 decode at 32k depth | MTP 3 with a 50,521-token draft vocabulary, fp8 KV, 57,344-token window, temperature 0, thinking off, 512 tokens out, idle server, 2026-10-07 | the checkpoint passed the [B70 entry's](../b70/#at-a-glance) correctness eval (41 of 41 exact) | [Qwen3.8-27B on vLLM CUDA](#qwen38-27b-on-vllm-cuda-about-104-toks) |
 | Ornith-1.5-35B-A3B (35B MoE) | vLLM 0.33.0 (official CUDA image, unpatched), AutoRound int4 GPTQ checkpoint, fp8 KV | **1,639 decode with 32 streams** (51 a stream); 824 at 8; 430 for 4 agents at 40k-token contexts with 0.3-0.4 s next-turn TTFT | short 75-token prompts, `max_tokens` 1,500, no speculation, 131,072-token window, 33 short streams is the KV pool's cap; 2026-11-16 | three-prompt sanity read only (template, thinking split, arithmetic, an `is_palindrome`); **no KL or agent gate** | [Ornith on vLLM](#ornith-15-35b-a3b-on-vllm-the-batched-decode-reference) |
 | GLM-5.3-Flash (321B MoE) | the `glm53-flash-offload` engine (exllamav3-based), EXL3 3.05 bpw, 1,600 experts cached in VRAM, the rest computed on the CPU from RAM (a CPU lane on 14 cores, the same in the base and the trim runs) | **26.69 decode** with a route trim (keep 4 of 8 picks that miss VRAM, layers 29-44; not yet published); 23.08 without | 3 coding prompts x 300 tokens, two rounds (the arm's 4 agent briefs: 24.65), greedy, thinking off, 32,768-token window, 2026-10-20 | KL 0.0154, top-1 0.975 against the same weights computed exactly on the GPU: **passes** our bar (KL at most 0.03, top-1 at least 0.97) | [GLM route trim](#glm-53-flash-a-route-trim-clears-25-toks), [moe-offload points 1-3](../moe-offload/#what-we-learned-measured) |
@@ -36,6 +38,73 @@ a step. Terms: [GLOSSARY](../GLOSSARY.md).
 | sabi-noema (a Qwen3.8-27B fine-tune) | llama.cpp `d454a20` CUDA, i1-Q4_K_M (16.55 GB) | 35.9-47.3 decode | no speculation, f16 KV, 49,152-token window, card sampling, thinking on, 2026-10-21 | **5 of 5** planted defects caught, each with a working test; 1 soft false positive on 2 clean controls | [Code-review rounds](#code-review-rounds-four-models-on-one-card) |
 | Qwen3.8-27B and a coding fine-tune (GGUF) | the same llama.cpp build, UD-Q4_K_XL and Q3 GGUFs | 38.0-46.1 decode | as above | 4 of 5 each | [Code-review rounds](#code-review-rounds-four-models-on-one-card) |
 | Sage-A1.5 | the same llama.cpp build, Q4_K_M (21.7 GB) | **154-171 decode**, no speculation; 202-215 with its MTP head in a separate speed-only probe over the first 4k output tokens (quality not screened with MTP) | card conditions: thinking on, 131,072-token context, up to 118,000 tokens out | 2 of 5 with 2 false claims: **fails** our bar. Fast, not reliable enough to review code | [Code-review rounds](#code-review-rounds-four-models-on-one-card) |
+
+## Qwen4-35B-A3B on our own engine: 1.131x a warm vLLM server on recorded agent turns (2026-12-16 to 12-19)
+
+We started from [qwengine](https://github.com/satellitedown/qwengine) (satellitedown, `40c0f48`), a one-conversation CUDA
+engine for Qwen4-35B-A3B, and taught it to run several conversations in one step and to resume a conversation from
+prompt state it kept. Our fork is not published. The comparison is HyperQwen (vLLM) as this card serves it, prefix
+caching on, warmed on the same turns.
+
+**The test.** 34 turns of real coding-agent sessions in 21 waves, 14 of one conversation and 7 of several at once,
+replayed with their recorded prompts. An arm's time is the sum of its waves; "pooled" is the vLLM seconds over the
+engine's seconds, against a warm vLLM run in the same window. Every turn's tokens are checked against an untimed cold
+run of the same engine: 34 of 34 exact in every row below.
+
+| build | what changed | pooled | one-conversation waves | several at once |
+|---|---|---:|---:|---:|
+| first batching build | resumes from kept prefixes at 2,048-token boundaries | 0.956x | | |
+| `0003` | the prompt state stays on the card | 1.061x | 0.972x | 1.088x |
+| `0004` | a faster dense FP8 prefill GEMM: 124-133 TFLOPS on wide shapes, prefill 9.2 % shorter | 1.080x | 0.969x | 1.114x |
+| `0005` | prompt chunks also end where each turn starts, so a returning conversation resumes exactly there | 1.102x | 1.026x | 1.124x |
+| `0006` | the 2,048-token stride counts from the previous boundary of any kind: fewer, longer chunks (104 kept cuts against 123) | **1.131x** | **1.058x** | 1.152x |
+
+- Each window ran two builds in A-B-B-A order, then one warm vLLM run; each build is scored against that vLLM run.
+  The `0004` and `0005` rows share one window (vLLM 69.030 s, `0005` 62.648 s, its two runs 1.099x and 1.104x). The
+  `0006` row is a later window (vLLM 70.425 s, `0006` 62.257 s, its two runs 1.137x and 1.126x), in which `0005`
+  read 1.115x. The first two rows come from earlier windows. The box was running build jobs on its other cores
+  throughout.
+- **Just past the bar.** We set 1.10x as the point at which this engine is worth serving; `0006` clears it by 3 %, on
+  a loaded box. Against vLLM with denser prefix retention (`--prefix-cache-retention-interval 1920`), `0003` was
+  0.961x and `0004` 0.969x; `0005` and `0006` have not been run against that setting.
+- **Why one-conversation turns lost before `0005`:** not decode (5.19 against 5.15 ms a step), but where a resume
+  could start. The engine resumed on its 2,048-token grid and vLLM on its 320-token blocks; the loss fit 96.5 us for
+  every token the engine read again. With `0005`, on the 13 warm one-conversation waves, it reuses 672 tokens more
+  than vLLM's cache held (12,608 fewer before).
+- **Exactness, and its limit.** The 34 turns match the engine's own cold run on the same chunk schedule, and resumes
+  at turn starts off the 4-token grid match too. Whether they give the same tokens as with plain 2,048-token chunks is
+  checked on one constructed case only (32 of 32 greedy tokens).
+- Two conversations in one step take 6.34 ms against 4.93 for one (315 against 203 tok/s), with the same tokens as
+  each alone.
+- **Why fewer chunks pay.** An extra 1,024-token chunk costs about 24 ms of GPU time, 80 % of it the expert GEMM: the
+  card reads the 16.88 GiB of NVFP4 experts once per chunk (our reading of a microbenchmark; the session profiler
+  crashed). `0006` cut prefill by 0.658 s in both runs.
+
+## NemoChonk Nano 95B-A7B: 35.4 tok/s with two thirds of its experts in DDR5 (2026-12-19)
+
+[NemoChonk Nano 95B-A7B Preview](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview) (Mistral 5 Nano),
+5.95B active a token, 48 GB of MXFP4 experts. Our GGUF keeps the MXFP4 experts and stores the rest as Q8_0 (not
+published). llama.cpp `858a5fe92c`, 9 of its 28 expert layers on the card and 19 in DDR5, `-t 8`, a 65,536-token
+window, flash attention, reasoning effort low. `--n-cpu-moe` counts blocks (40 in this file), not expert layers: `26`
+keeps blocks 0-25 on the CPU, which hold 19 expert layers.
+
+| | measured | forecast, frozen first |
+|---|---|---|
+| decode, one agent (median of 3 bench turns) | **35.4** (28.3, 35.6, 35.4) | 37.8 [29.1, 42.5] |
+| every request of 16+ tokens (42) | median 36.4, p10 29.4, p90 42.2 | |
+| prefill at 488 / 1,916 / 7,960 tokens | 423 / 1,082 / 1,147 | |
+| card peak | 22,118 of 24,564 MiB | |
+| four short repository tasks (pi agent) | 4 of 4, in 5 minutes | |
+| tool steps (call, then answer from the result) | 2 of 2 | |
+
+- Build jobs ran on the other cores (1-minute load median 25), and no quiet-box run was made, so the gap to the forecast
+  is not split between them.
+- **Quality evidence is thin:** four short agent tasks and two tool steps, no KL and no harder tasks.
+- The same file and placement on the [Quadro RTX 6000](../rtx-6000/#nemochonk-nano-95b-a7b-241-toks-for-one-agent-with-most-experts-in-ddr4-2026-12-19)
+  decodes 24.1 and reads prompts 2.3-2.5x slower: each prompt batch copies the CPU-held experts to the card, over a
+  26.5 GB/s link here and 10.85 GB/s there (our reading).
+- Qwen4-35B-A3B fits this card whole and decodes several times faster; the case for Nano is its quality, which we
+  have not measured.
 
 ## Qwen4-35B-A3B: give it the output room its card asks for
 

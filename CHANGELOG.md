@@ -17,6 +17,21 @@ day). Results that change a headline number say so.
 - Recipe Maker updated to fit-viz `351b6c321a`; rebuilt the planner and checked its accuracy table.
 
 ### Added
+- README "Where it stands" (2026-12-19), best-result rows for DeepSeek V4.1 Flash (12-14 release), NemoChonk Nano and
+  Hydra 1 Flash, a Qwen4-35B-A3B agent-replay figure, a highlight, and five results in `atlas.json`.
+- `b70/deepseek-v41-flash-1214.md` (new, headline): DeepSeek V4.1 Flash, 12-14 release, on both B70s with released
+  xe-serve v0.16.1 and raulwesche's 1.50 bpw EXL3 pack: 66.9-70.3 tok/s with its DSpark drafter on code answers,
+  28.5-29.0 without, 3 of 4 short agent tasks; no KL yet.
+- `3090-ti/README.md`: our batching fork of qwengine (not published) replays 34 recorded agent turns 1.131x as fast as
+  a warm HyperQwen server (1.058x on one-conversation waves), every turn equal to the engine's own cold run; and
+  NemoChonk Nano 95B-A7B at 35.4 tok/s with 19 of 28 expert layers in DDR5, 4 of 4 short agent tasks.
+- `rtx-6000/README.md`: the card moved to an HP Z840 on 12-18. NemoChonk Nano at 24.1 tok/s there; Hydra 1 Flash
+  against GLM-5.3-Flash, paired: 1.027x the output tokens and 0.841x the total, so the reported 2.2x saving did not
+  reproduce on our tasks; a Qwen4 loop adapter under "What did not work".
+- `b70/qwen4-35b-a3b.md`: our two host-copy changes merged into xe-serve on 12-19 (in v0.17.0); two snapshot rules (`turn=1`,
+  `spskip=1`) worth 1.36x the turns an hour on the tuning set and 1.24x on the held-out set for a full team; a 12-lane roofline (287 tok/s now, 822.8 at every floor, what 400 needs); a
+  KV-page reuse on restore, 1.048x; what did not work.
+- `PATCHES.md`: the two xe-serve changes, upstream.
 - `b70/qwen4-35b-a3b.md`: room reserved in the host cache for a returning conversation. On the same fixed schedule the 15 s timeouts went from
   9.1 a round to none and first-token p99 from 60.4 to 15.9 s. The median turn took 1.5 s longer. Estimated speed gains were
   1.5 to 1.9 %; one card's interval includes no gain.

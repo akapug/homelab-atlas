@@ -278,6 +278,101 @@ Aggregate decode tok/s only while all streams were decoding, one run per cell:
 Part of the gap at 24 and 32 is a choice, not speed: above 16 rows the release splits a step into exact passes of at most 16, and our fork runs one pass whose tokens
 can differ from a request run alone. If you run the release, `XE_GDN_SSTATE=bf16` was worth 1.08x here; we did not check its output quality.
 
+## The team card, 2026-12-16 to 12-19: our copy changes upstream, a full-team roofline, a KV lever
+
+One B70 serves our coding team (a lead agent and its helpers); the other measures every change against it. A program
+replays the team's own recorded turns (a lead and 7 helpers; a tuning set, and a held-out set from other conversations
+and hours) as a closed loop, a fresh server each arm, in pairs of opposite order, and gives the verdict. Four pairs of the same build
+against itself set its noise band: 2.33 % on the tuning set, 1.62 % on the held-out set. The fork is the one above
+(not published); every arm is XeBit3.6m with int4 KV.
+
+### Our two copy changes are in xe-serve v0.17.0 (merged 2026-12-19)
+
+The two changes of [the section above](#two-memory-copies-held-the-scheduler-112x-to-114x-2026-12-15), ported to
+upstream xe-serve v0.15.0, are upstream:
+[#179](https://github.com/SergiioB/xe-serve/pull/179) (a prefix snapshot copies only the K/V blocks no stored sibling
+has, and a worker ends the capture) and [#180](https://github.com/SergiioB/xe-serve/pull/180) (a cached prefix uploads
+to its slot on a worker while the other slots decode). Both pull requests were merged on 2026-12-19 at 13:21Z;
+release v0.17.0 contains both merge commits. Measured on one B70 before the merge, on upstream v0.15.0 with its own
+kernels, 24 slots, no remote KV tier; both arms carried one private request field (`ignore_eos`), which the fixed
+schedule needs:
+
+- **One fixed schedule of real agent traffic,** four pairs, a fresh server each round: the same work **1.177x** as fast
+  (95 % interval 1.137 to 1.218), decode 1.187x, prompt reading 1.147x. The tokens are the same: 24 turns in four
+  growing conversations, one at a time and all at once.
+- **A sampled agent load** (temperature 1.0, the numbers the pull requests quote; three runs an arm, both changes against
+  upstream v0.15.0 without them): decode 268 to 324 tok/s at 8K-15K-token prompts (1.21x), 191 to 229 at 32K-38K (1.20x) and 103 to 218 at
+  128K-145K (2.11x).
+- Upstream's own test suites: 135 of 135 pass with both changes.
+
+### Two snapshot rules: 1.36x the turns an hour on the tuning set, 1.24x on the held-out set (2026-12-17)
+
+The serving card's build no longer treats a cache mark on a 64-token boundary as a split of the system
+prompt, and runs two snapshot rules: `turn=1` keeps a snapshot where each turn begins, and `spskip=1` skips writing
+one that a longer snapshot already covers. Before, a coding
+agent's side requests (the conversation plus one question, about every 30 s, with a cache mark where the conversation
+ends) resumed only from the last side request, 10K to 20K tokens back. Both rules switched off again (`turn=0
+spskip=0`) at a full team, on the second card, cost the team these turns an hour:
+
+| | turns an hour, on against off (2 pairs) | prompts that lost their cache, on / off | longest wait for host-cache room, on / off |
+|---|---:|---:|---:|
+| tuning set | **1.36x** (1.383x, 1.344x) | 0 / 3.04 % | 0 / 4.9 s |
+| held-out set | **1.24x** (1.237x, 1.251x) | | |
+
+With the rule on, 4,055 of 4,330 probe tokens match the champion's own greedy run, and every snapshot checked equal.
+In the same loop, upstream v0.15.0 with our two copy changes finished 1,060.6 turns an hour on the tuning set against the
+champion's 2,462.8 (one pair, so a lead, not a verdict).
+
+### Where a 12-lane round goes: 287 tok/s now, 823 at every floor (2026-12-19)
+
+A profiled window of the loop's 12-lane trace, MTP drafts on: **287 tok/s** in
+total, 127,657 tokens in 444.8 s, 2,906.8 turns an hour. This is a replay over the whole window, prompt reading and
+admission included, so it does not compare with the 409 tok/s above, which is live decode at about 23 rows.
+
+The floors use this card's measured limits: 602 GB/s read, 138.5 TFLOPS BF16 on the matrix engines, 20.1 TFLOPS FP32 on
+the vector units. One decode round takes 33.3 ms against a floor of 15.26 ms (2.18x). The same window with everything at
+its floor would run **822.8 tok/s** (derived). Ranked by seconds above the floor:
+
+| # | item | s above its floor | where |
+|---:|---|---:|---|
+| 1 | prefill forward | 74.7 | window |
+| 2 | admission (restoring a snapshot, starting its upload) | 33.2 | window |
+| 3 | 3-bit expert gate_up | 28.8 | decode round |
+| 4 | steps not covered by the counters | 20.0 | window, unknown |
+| 5 | verify wall above the profiled GPU time | 19.6 | decode round, unknown |
+| 6 | MTP draft pass | 15.4 | decode round |
+| 7 | sparse attention | 15.0 | decode round |
+
+- **400 tok/s** on this card at 12 lanes needs 125.7 s cut from the 444.8 s window. The smallest set that covers it is
+  items 1, 2 and 3, each all the way to its floor (136.7 s). No decode kernel alone comes close: all of the gate_up's
+  headroom would give 307 tok/s.
+- Every weight-moving item is bound by bytes, not arithmetic: at 16 to 24 rows the experts do about 8 FLOP a byte,
+  under the vector units' ridge of 33. So the matrix engines are not the lever here.
+
+### A restored conversation takes the slot it would have emptied: 1.048x (2026-12-19)
+
+Splitting the window's prefill and admission came next. Admission spent 28.6 s churning KV pages: a restored snapshot
+went to the least recently used free slot, mapping its pages emptied the next idle slot whole, and that was the slot
+the next restore picked. The change (off by default in our fork): when the pool cannot cover the pick, restore into
+the slot the eviction would empty, keep its pages mapped and map only the growth.
+
+- One clean window with it read **3,020.3 turns an hour** against 2,847.9 and 2,913.8 for the two without: **1.048x**
+  (the two without differ by 2.3 %). A second window with it ran into host load mid-window and is reported, not
+  counted: 3,013.5.
+- Snapshot restores took 9.6-10.3 s of the window against 29.0-33.9; whole-slot evictions fell from 363-370 to 76-79.
+- **Byte-exact restores:** every one of 344 uploads read back from its slot, 1,643,253 pieces, 0 mismatched. Greedy
+  output alone is the same; at 12 at once it differs only where 12-lane batches differ among themselves.
+- Prefill forward did not change: 70.5 % of its rows are each turn's own new text.
+- A candidate for the serving card, not live yet.
+
+### What did not work, 2026-12-16 to 12-19
+
+- **An exact gate_up with the weight unpacking moved out of the per-token loop:** 1.03 ms slower at 16 rows (8.936
+  against 7.905 ms a step). The compiler had already moved it; the loop is register moves and index arithmetic.
+- **Batched MTP drafts at 12 lanes:** 0.84x to 0.90x the undrafted build's turns an hour, from the prompt the MTP layer
+  has to recompute; at 8 lanes level to 1.054x (one run).
+- **MTP challengers in the loop,** three of them: 7 % to 22 % fewer turns an hour after one pair each.
+
 ## Reproduce
 
 Build llama.cpp `59b716523f` with SYCL (oneAPI 2026.1) after `git apply sycl-small-k-batched-mul-mat.patch`. One server

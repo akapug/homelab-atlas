@@ -4,6 +4,11 @@
 192 GB DDR4-2666 on 12 channels, plus 256 GB of Intel Optane PMem 100 (2 x 128 GB in App Direct mode, onlined as
 a CPU-less NUMA node), the card on PCIe 3 x16. The [MoE offload entry](../moe-offload/) calls this box B.
 
+**Since 2026-12-18 the card sits in another box:** an HP Z840 workstation with two Broadwell Xeons and 1 TB of
+DDR4-2400 (113.3 GB/s read over 24 threads), the card on PCIe 3 x16 beside the second socket (10.85 GB/s host to card,
+pinned). It is not one of the four boxes in the [README](../README.md#the-hardware). The two results dated 2026-12-19
+below ran there, with the model's CPU side bound to the card's socket; everything else on this page ran in the Z8 G4.
+
 This is our box for the biggest models: weights that do not fit in VRAM or DRAM spill to Optane, which is slower
 than DRAM but far faster than a disk. The question it answers: how close does a 2019 workstation with a 2018 card get
 to a frontier-class MoE, at what speed and at what context? Its best decode (12.69) is in a 4,096-token window; at
@@ -18,6 +23,8 @@ Terms: [GLOSSARY](../GLOSSARY.md).
 
 | model | engine and weights | result | conditions | quality check | details |
 |---|---|---|---|---|---|
+| NemoChonk Nano 95B-A7B (95B MoE, 6B active), in the Z840 | llama.cpp `858a5fe92c`, our MXFP4 + Q8_0 GGUF, 9 of 28 expert layers on the card, 19 in DDR4 | **24.1 decode** for one agent (26.1 median across 39 requests of 16+ tokens); prefill 476 at 2k, 508 at 8k | 65,536-token window, effort low, 12 threads on the card's socket, build jobs on the box; 2026-12-19 | 4 of 4 short agent tasks, 2 of 2 tool steps; no KL | [NemoChonk Nano](#nemochonk-nano-95b-a7b-241-toks-for-one-agent-with-most-experts-in-ddr4-2026-12-19) |
+| Hydra 1 Flash and GLM-5.3-Flash (321B MoE), in the Z840 | llama.cpp `858a5fe92c`, mradermacher static Q3_K_M of each, 4 of 42 expert layers on the card, 130.5 GB of experts in DDR4 | **7.65 decode** (Hydra) and 7.69 (GLM): 0.995x; Hydra wrote 1.027x GLM's output tokens on four tasks both passed | reasoning effort high, the same sampler and seed, the pi agent; 2026-12-19 | 4 of 4 short repository tasks each; a longer incident task failed on both | [Hydra against GLM](#hydra-1-flash-against-glm-53-flash-the-22x-token-saving-did-not-reproduce-on-our-tasks-2026-12-19) |
 | Inkling 2 Mini (looped MoE) | llama.cpp 4c7344447 CUDA, ggml-org IQ4_NL, per-slot K/V | **66.0 server tok/s for 8 real coding agents** at 32,768 tokens a slot (q4_0 K/V); 62.8 at 28,672 a slot with q8_0 K/V; 72.4 for 16 agents at 22,528 a slot; 64.9 as the fourth card of the pool | 20 min an arm, the agents on another box, the host quiet; 2026-11-27, the pool arm 2026-11-29 | K/V KL divergence against f16: q8_0 0.0061, q4_0 0.0113; agent tasks accepted 38.6 an hour (8 agents) | [Inkling 2 Mini](#inkling-2-mini-a-small-pool-replica) |
 | DeepSeek V4.1 Flash | ik_llama.cpp with our changes; hot experts MXFP4, cold experts q2_K; 7.0 GiB of hot experts on the GPU, the rest in DRAM and PMem | **12.69 decode** (n4), 10.29 (n0), prefill 69.0 (this phase; the ledger's run summary gives 67.9) | DSpark draft model, n_max 4; 3 coding-agent prompts x 300 tokens; 2026-10-22. The build adds two of our changes (expert pre-binding, the tier split; public in our fork's branch `tier-split`) and one upstream change | **Not re-measured on this build.** On the same store and layout with the earlier 10.6 tok/s build ([moe-offload point 21](../moe-offload/#what-we-learned-measured)): KL 0.0169, top-1 0.975 against the release-precision store (1,376 positions), which passes our bar. Upstream #2712 changes the indexer's arithmetic (draft acceptance moved from 0.890 to 0.908), so read this as the earlier build's check | [V4.1, the best run](#deepseek-v41-flash-the-best-run) |
 | DeepSeek V4.1 Flash, same recipe on the public fork | as above, without pre-binding, the tier split and #2712 (our fork's branch `mixed-cuda-vulkan-expert-banks`) | **11.88** (n4), 9.72 (n0), prefill 64.9 | as above, 2026-10-21 | as above | [Reproduce](#reproduce-the-best-v41-run) |
@@ -26,6 +33,65 @@ Terms: [GLOSSARY](../GLOSSARY.md).
 | GLM-5.3-Flash (321B) | ik_llama.cpp with our changes, unsloth UD-Q4_K_XL; hot experts on the GPU, CPU experts row-split over both sockets | **16.06 decode** (mean of 4 prompts x 3 rounds), 12.30 without the draft | MTP 3 with a reduced draft vocabulary, p_min 0.75, expert chunking off; 4 coding-agent briefs (ours, private), raw completion without a chat template, greedy, 256 tokens out, 34,816-token window, 39 threads; 2026-10-20 | KL 0.030, top-1 0.960 against a 3-bit reference: a measured miss of that reference; fidelity to BF16 unmeasured | [moe-offload points 2, 4-6, 13-14](../moe-offload/#what-we-learned-measured) |
 | Ornith-1.5-35B-A3B | llama.cpp b11175 CUDA, Q4_K_M plus its vision projector; experts of 12 layers on the CPU, bound to DRAM node 0 | **59.6 decode** on a short reply, thinking off | 32,768-token window, 2 slots, beside an embedding server on the same card (21.6 of 23.0 GB used); 2026-10-24 | none on this box; it serves a household assistant | [No silent fallback](#no-silent-fallback-experts-on-optane-by-accident) |
 | Qwen3.6-35B-A3B | llama.cpp b11175 CUDA, UD-Q4_K_XL (22.9 GB), experts of 19 layers in RAM | 38 decode fresh, 28.5 at 165k depth; 81-119 on edit output with n-gram drafting | 262,144-token window, 2026-09-29 | - | served as a coding agent's model in late September 2026 |
+
+## NemoChonk Nano 95B-A7B: 24.1 tok/s for one agent with most experts in DDR4 (2026-12-19)
+
+[NemoChonk Nano 95B-A7B Preview](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview) (Mistral 5 Nano),
+5.95B active a token, 48 GB of MXFP4 experts, on the Z840. Our GGUF keeps the MXFP4 experts and stores the rest as Q8_0
+(not published). llama.cpp `858a5fe92c`, 9 of its 28 expert layers on the card and 19 in DDR4 on the card's socket
+(`--n-cpu-moe 26`, which counts blocks, not expert layers), 12 threads under `numactl` on that socket, a 65,536-token
+window, flash attention, reasoning effort low.
+
+| | measured | forecast, frozen first |
+|---|---|---|
+| decode, one agent (median of 3 bench turns) | **24.1** (10.9, 24.1, 26.6) | 26.0 [16.6, 33.0] |
+| every request of 16+ tokens (39) | median 26.1, p10 7.4, p90 27.8 | |
+| prefill at 488 / 1,916 / 7,960 tokens | 167 / 476 / 508 | 125 / 418 / 430 at the centre (488 beat its band) |
+| card peak | 21,969 of 23,040 MiB | 21,500 [19,500, 22,800] |
+| four short repository tasks (pi agent) | 4 of 4, in 8.2 minutes | 3 [2, 4] |
+| tool steps (call, then answer from the result) | 2 of 2 | 2 [1, 2] |
+
+- **Slow turns.** Some turns decoded 4 to 11 tok/s. The box ran build jobs at the same time (1-minute load median 56,
+  peak 111), and llama.cpp's 12 CPU threads meet at a barrier every layer, so one thread that loses its core stalls the
+  token. That is our reading, not a measurement: no quiet-box run was made.
+- **Prefill** is 2.3-2.5x slower than on the [RTX 3090 Ti box](../3090-ti/#nemochonk-nano-95b-a7b-354-toks-with-two-thirds-of-its-experts-in-ddr5-2026-12-19), where the same placement
+  decodes 35.4: each prompt batch copies the CPU-held experts to the card, at about 12 GB/s here.
+- The CPUs alone decode this GGUF at 4.31 tok/s (4.51 on the Z8 G4's CPUs).
+- **Two traps.** A llama.cpp built with `GGML_NATIVE` on an AVX-512 box stops with an illegal instruction on Broadwell:
+  build its CPU backend for AVX2. This llama.cpp has no `--no-mmap` any more; it is `--load-mode none`.
+- **Quality evidence is thin:** four short agent tasks and two tool steps, no KL and no harder tasks.
+
+## Hydra 1 Flash against GLM-5.3-Flash: the 2.2x token saving did not reproduce on our tasks (2026-12-19)
+
+Perplexity's Hydra 1 Flash is an RL post-train of GLM-5.3-Flash. On Vals AI's legal research bench it used 2.2x fewer
+total tokens a test. We ran both, paired, on the Z840:
+- **Weights:** mradermacher's static Q3_K_M of each (153.66 GB, the same 1,412 tensors; every part's sha256 equals the
+  Hugging Face file id). Both keep the NextN layer, which this llama.cpp does not use without MTP.
+- **Server:** llama.cpp `858a5fe92c`, 4 of 42 expert layers on the card (13.7 GB), 130.5 GB of experts in DDR4 on the
+  card's socket, a 65,536-token window, reasoning effort high, each file's own sampler (temperature 1.0, top-p 0.95)
+  and the same seed. The two chat templates render our requests byte for byte the same.
+- **Agent and tasks:** the pi agent on four short repository tasks and one longer incident task (log forensics),
+  offline, no web search. Every task on both models; two of the short tasks twice on each.
+
+| | GLM-5.3-Flash | Hydra 1 Flash | Hydra / GLM |
+|---|---:|---:|---:|
+| passes, four short tasks | 4 of 4 | 4 of 4 | |
+| output tokens, reasoning included (four short tasks) | 7,964 | 8,176 | **1.027** |
+| total tokens: new input + cached prompt + output (four short tasks) | 143,489 | 120,711 | **0.841** |
+| decode, median of requests of 16+ tokens | 7.69 | 7.65 | 0.995 |
+| incident task, 3,600 s limit set before the run | finished in 1,935 s, failed | not finished | |
+| incident task, limit raised to 5,400 s afterwards | | finished in 4,818 s, failed, with 2.33x GLM's output | |
+
+- **The 2.2x did not reproduce.** The gate set before the run (Hydra at most 0.70x GLM's output tokens) is missed by
+  about 3.7 noise bands. Whether Hydra writes fewer tokens at all is inside the noise; the band (0.088) is a floor,
+  because repeats shared a seed.
+- **The 16 % lower total comes from shorter conversations,** fewer turns on two tasks and a much shorter third, not
+  from shorter answers. On the incident task Hydra spent its tokens in long single reasoning turns (up to 17,810
+  tokens against GLM's 4,377).
+- **Not separated:** Vals ran FP8 weights under Perplexity's own harness with web search on legal research; this is
+  Q3_K_M, the pi harness, offline coding tasks.
+- **Speed:** the same file for file, as the identical architecture predicts, so any GLM-5.3-Flash speed lever carries
+  over. Decode beat the 5.0 [3.3, 6.5] forecast: the CPU side ran at about 30 GB/s, not the 20 assumed.
 
 ## Inkling 2 Mini: a small pool replica
 
@@ -259,6 +325,9 @@ What the 2026-11-14 runs settled:
 - **More Optane** would buy room more than speed: the planner predicts +15-18 % for V4.1 from 4 more sticks over the
   build of the time, and no more than +23 % even from infinitely fast PMem
   ([point 7](../moe-offload/#what-we-learned-measured), a prediction).
+- **A loop adapter for Qwen4-35B-A3B** (rapid-mlx's Adaptive-Looped-Qwen4-35B-A3B: layers 12 to 27 run three times):
+  1.74x the card time a token at two requests on NInfer (2026-12-16), so even its maker's best claim (12 against 9 of 20
+  hard LiveCodeBench problems) solves 0.73x the hard problems per card hour. We did not measure its quality.
 - **Ornith-1.5-122B as an agent**: 0 of 3 tasks in a configuration that limited it (a 262k window that does not fit
   beside its weights on a 24 GB card; a 45-minute wall at 18 tok/s). Not yet a verdict on the model.
 

@@ -1,6 +1,6 @@
 {
   "schema": "homelab-atlas/1",
-  "updated": "2026-12-15",
+  "updated": "2026-12-19",
   "notes": "Mirrors the card pages; if they disagree the card page wins. decode_tps/prefill_tps are tokens per second for one request unless streams>1 (then summed). status: measured | unpublished-code (the build includes changes not in public branches). quality_on_this_build: false marks a result whose quality check ran on another build, card or configuration than the speed figure (its conditions and quality text say which); absent means the check ran on the configuration the result names. A result that needs several cards lists them all in cards; card is the one whose page it cites. workload: bench (fixed prompts, one request at a time), agent-served (per-request decode measured while serving a coding agent; the agent's wall time also holds prompt reading and tool time), synthetic-many-agents (every agent reads one prompt once, then writes: decode capacity, not what agents doing real work get), agent-pool (live coding agents, each its own session, working a task set with a grader; decode_tps is the server's generated tokens summed over agents over the window, prompt reading and tool time included in the window), agent-replay (recorded coding-agent sessions replayed with their own prompts, outputs and tool time; agent_useful_tps is output tokens over the measured window, summed over agents). agent_useful_tps: what agents got, prompt reading and tool time included.",
   "boxes": [
     {
@@ -65,7 +65,8 @@
       "vram_gb": 24,
       "arch": "Turing sm_75",
       "bus": "PCIe 3 x16",
-      "page": "rtx-6000/"
+      "page": "rtx-6000/",
+      "history": "in droopy until 2026-12-18; since then in an HP Z840 (two Broadwell Xeons, 1 TB DDR4-2400), not one of the four boxes; results dated 2026-12-19 ran there"
     },
     {
       "id": "arc-pro-b70-1",
@@ -778,6 +779,94 @@
       "status": "unpublished-code",
       "source": "b70/qwen4-35b-a3b.md#faster-batched-decode-on-one-card-409-toks-for-a-live-agent-pool-2026-12-12-to-12-15",
       "workload": "agent-pool"
+    },
+    {
+      "card": "rtx-3090-ti",
+      "model": "Qwen4-35B-A3B",
+      "weights": "NVFP4 experts, FP8 dense layers",
+      "engine": "our batching fork of satellitedown/qwengine 40c0f48 (patches 0003-0006, not published)",
+      "conditions": "34 recorded coding-agent turns in 21 waves (14 of one conversation, 7 of several); in one window 0005 and 0006 ran in A-B-B-A order (0005, 0006, 0006, 0005), then one warm HyperQwen (vLLM) run as this card serves it, prefix caching on; each build scored against that vLLM run: 0006 1.131x pooled (70.425 s against 62.257 s; runs 1.137x and 1.126x), 1.058x on one-conversation waves, 1.152x on several at once; 0005 1.115x in the same window; build jobs on the other cores; not run against vLLM with --prefix-cache-retention-interval 1920 (an earlier build: 0.969x there)",
+      "quality": "every turn token for token equal to the engine's own cold run on the same chunk schedule (34/34); against plain 2,048-token chunks one constructed case only",
+      "date": "2026-12-19",
+      "status": "unpublished-code",
+      "source": "3090-ti/#qwen4-35b-a3b-on-our-own-engine-1131x-a-warm-vllm-server-on-recorded-agent-turns-2026-12-16-to-12-19",
+      "workload": "agent-replay"
+    },
+    {
+      "card": "rtx-3090-ti",
+      "model": "NemoChonk Nano 95B-A7B",
+      "weights": "our GGUF: MXFP4 experts, Q8_0 elsewhere (not published)",
+      "engine": "llama.cpp 858a5fe92c CUDA",
+      "decode_tps": 35.4,
+      "streams": 1,
+      "prefill_tps": [
+        1082,
+        1147
+      ],
+      "conditions": "9 of 28 expert layers on the card, 19 in DDR5 (--n-cpu-moe 26), -t 8, 65,536-token window, flash attention, effort low; median of 3 bench turns (28.3-35.6); prefill at 1,916 and 7,960 tokens; build jobs on the other cores",
+      "quality": "4 of 4 short agent tasks (pi), 2 of 2 tool steps; no KL",
+      "date": "2026-12-19",
+      "status": "measured",
+      "source": "3090-ti/#nemochonk-nano-95b-a7b-354-toks-with-two-thirds-of-its-experts-in-ddr5-2026-12-19",
+      "workload": "bench"
+    },
+    {
+      "card": "quadro-rtx-6000",
+      "model": "NemoChonk Nano 95B-A7B",
+      "weights": "our GGUF: MXFP4 experts, Q8_0 elsewhere (not published)",
+      "engine": "llama.cpp 858a5fe92c CUDA",
+      "decode_tps": 24.1,
+      "streams": 1,
+      "prefill_tps": [
+        476,
+        508
+      ],
+      "conditions": "card in an HP Z840 (1 TB DDR4-2400) since 2026-12-18; 9 of 28 expert layers on the card, 19 in DDR4 on its socket, 12 threads under numactl, 65,536-token window, effort low; median of 3 bench turns (10.9-26.6); 26.1 median across 39 requests of 16+ tokens under build load; prefill at 1,916 and 7,960 tokens",
+      "quality": "4 of 4 short agent tasks (pi), 2 of 2 tool steps; no KL",
+      "date": "2026-12-19",
+      "status": "measured",
+      "source": "rtx-6000/#nemochonk-nano-95b-a7b-241-toks-for-one-agent-with-most-experts-in-ddr4-2026-12-19",
+      "workload": "bench"
+    },
+    {
+      "card": "quadro-rtx-6000",
+      "model": "Hydra 1 Flash",
+      "weights": "mradermacher static Q3_K_M",
+      "engine": "llama.cpp 858a5fe92c CUDA",
+      "decode_tps": 7.65,
+      "streams": 1,
+      "conditions": "card in an HP Z840 since 2026-12-18; 4 of 42 expert layers on the card, 130.5 GB of experts in DDR4, 65,536-token window, reasoning effort high; median of agent requests of 16+ tokens; GLM-5.3-Flash on the same setup 7.69 (0.995x); paired agent runs: Hydra 1.027x GLM's output tokens and 0.841x its total tokens on four short repository tasks",
+      "quality": "4 of 4 short repository tasks (GLM-5.3-Flash 4 of 4); a longer incident task failed on both",
+      "date": "2026-12-19",
+      "status": "measured",
+      "source": "rtx-6000/#hydra-1-flash-against-glm-53-flash-the-22x-token-saving-did-not-reproduce-on-our-tasks-2026-12-19",
+      "workload": "agent-served"
+    },
+    {
+      "card": "arc-pro-b70-1",
+      "cards": [
+        "arc-pro-b70-1",
+        "arc-pro-b70-2"
+      ],
+      "model": "DeepSeek V4.1 Flash (12-14 release)",
+      "weights": "raulwesche 1.50 bpw EXL3 pack (116.12 GB, DSpark drafter included) + DeepSeek FP8 Engram shards",
+      "engine": "xe-serve v0.16.1 (released), --pp 2",
+      "decode_tps": [
+        66.9,
+        70.3
+      ],
+      "decode_tps_no_draft": [
+        28.5,
+        29
+      ],
+      "streams": 1,
+      "prefill_tps": 584,
+      "conditions": "--dspark 5, 1,024-token code answers, greedy, thinking off (37.9-60.0 on 256-token turns); without the drafter 28.5-29.0 warm; prefill at 8K with the drafter (616 without); 8,060 expert slots in VRAM, 42 GiB host tier",
+      "quality": "3 of 4 short agent tasks (pi); no KL check",
+      "date": "2026-12-18",
+      "status": "measured",
+      "source": "b70/deepseek-v41-flash-1214.md#at-a-glance",
+      "workload": "bench"
     }
   ]
 }

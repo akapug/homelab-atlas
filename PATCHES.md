@@ -33,7 +33,7 @@ the rest of the repo, are in the [GLOSSARY](GLOSSARY.md).
 | kind | what it means for you | entries |
 |---|---|---|
 | **Any GPU** | It changes the serving software's own code or a model's chat template, not GPU code, so your GPU does not decide whether it applies: your software version does. We measured every one on Intel only. | `strict-tools`, `length-finish`, `effort-template`, `draft-vocab`, llama.cpp `0015` and `0016` |
-| **Intel only** | It changes Intel GPU kernels, an Intel-only code path, or works around Intel's `xe` kernel driver. | `fix-699`, `inc-q40`, llama.cpp `0001`-`0014`, `0017`, `0018`, `sycl-graph-multi-device`, two driver settings, the DeltaNet check |
+| **Intel only** | It changes Intel GPU kernels, an Intel-only code path, or works around Intel's `xe` kernel driver. | `fix-699`, `inc-q40`, xe-serve #179 and #180 (upstream), llama.cpp `0001`-`0014`, `0017`, `0018`, `sycl-graph-multi-device`, two driver settings, the DeltaNet check |
 | **Host CPU** | It depends on the CPU the model server runs beside, not on the GPU. | `serving-cpu-guard` |
 | **No GPU needed** | Tools that measure or check: they talk to a server over HTTP or read files. | `agent-eval`, `bench/`, `autoround-dequant-check`, `draft-vocab-build` |
 
@@ -52,6 +52,7 @@ the rest of the repo, are in the [GLOSSARY](GLOSSARY.md).
 | `--max-num-batched-tokens 2048` | Intel only (`xe` driver) | vLLM, very long prompts | B70 | [section 2](#setting-long-prompts-without-an-engine-reset) |
 | engine-reset watch | Intel only (`xe` driver) | vLLM | B70 | [section 2](#setting-a-model-load-that-hangs-with-no-error) |
 | [`gdn-mixed-batch/`](b70/vllm-xpu/gdn-mixed-batch/) | Intel only | llm-scaler 0.26.0-b2's kernels, a DeltaNet model with MTP | B70 | [section 2](#gdn-mixed-batch-a-check-for-the-deltanet-kernel-bug) |
+| xe-serve [#179](https://github.com/SergiioB/xe-serve/pull/179) and [#180](https://github.com/SergiioB/xe-serve/pull/180) (upstream, merged 2026-12-19) | Intel only | xe-serve v0.17.0 or newer, any model with prefix caching (measured on Qwen4-35B-A3B) | B70 | [section 2](#xe-serve-two-host-copy-changes-upstream-since-v0170) |
 | llama.cpp [`0001`-`0014`, `0017`, `0018`](b70/llama.cpp-sycl/patches/) (`0009` adds tests only) | Intel only | llama.cpp `94256114c2` with SYCL, a GGUF model | B70 | [section 3](#3-intel-arc-pro-b70-with-llamacpp) |
 | llama.cpp SYCL for ternary Bonsai: [`patches/`](b70/llama.cpp-sycl-bonsai/patches/) 0001-0019 or [`patches-hybrid/`](b70/llama.cpp-sycl-bonsai/patches-hybrid/) 0001-0022 | Intel only | PrismML's llama.cpp fork at PR #235's head or at PR #294's merge, a PTQ1_0 GGUF | B70 | [section 3](#ternary-bonsai-on-prismmls-fork) |
 | llama.cpp SYCL attention sinks and broadcast-mask fix: [`patches/`](b70/llama.cpp-sycl-fa-sinks/patches/) 0001-0002, branch [akapug/llama.cpp `sycl-mkl-fa-sinks`](https://github.com/akapug/llama.cpp/tree/sycl-mkl-fa-sinks) | Intel only | upstream llama.cpp `a34de8618b25` with SYCL; a model with attention sinks (Flint, gpt-oss) for the speed-up | B70 | [section 3](#attention-sinks-on-upstream-llamacpp) |
@@ -416,6 +417,27 @@ prefix caching on and the draft head at k=7; flags and what each setting is wort
   ([its notes](b70/vllm-xpu/gdn-mixed-batch/README.md))
 - **Run.** Inside the image with one GPU visible:
   `python3 run-gdn-mixed.py test_gdn_attn_mixed_adapted.py`. It prints PASS or FAIL per case.
+
+### xe-serve: two host-copy changes, upstream since v0.17.0
+
+Not vLLM, but the other server we run on the B70: SergiioB's [xe-serve](https://github.com/SergiioB/xe-serve).
+
+**Symptom:** with many conversations and a host prefix cache, every other conversation stops decoding while one
+conversation's cached prompt is copied to or from the card, because the scheduler thread does the copy itself.
+
+**What changed:** [#179](https://github.com/SergiioB/xe-serve/pull/179) makes a prefix snapshot copy only the K/V
+blocks that no stored sibling holds, and a worker thread finishes the capture.
+[#180](https://github.com/SergiioB/xe-serve/pull/180) uploads a cached prefix to its slot on a worker while the other
+slots decode; the request joins the batch when its upload is done. Both pull requests were merged on 2026-12-19 at
+13:21Z; release v0.17.0 (tagged the same minute) contains both merge commits, so there is nothing to apply: run
+v0.17.0 or newer.
+
+**Measured** on one B70 with upstream v0.15.0 plus the two changes (both arms also carried one private request field,
+`ignore_eos`, which the fixed schedule needs), Qwen4-35B-A3B XeBit3.6m, int4 KV, 24 slots: one fixed
+schedule of real agent traffic 1.177x as fast, same tokens; a sampled agent load 1.21x, 1.20x and 2.11x the decode at
+8K, 32K and 128K-token prompts. [The B70 entry](b70/qwen4-35b-a3b.md#our-two-copy-changes-are-in-xe-serve-v0170-merged-2026-12-19).
+
+**Check:** upstream's own test suites (135 of 135 passed with both changes). **Undo:** run v0.16.x or older.
 
 ## 3. Intel Arc Pro B70 with llama.cpp
 
