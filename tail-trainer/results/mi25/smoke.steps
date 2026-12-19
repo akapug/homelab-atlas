@@ -14,7 +14,7 @@
 2026-11-15T03:58:22Z train
 2026-11-15T03:59:42Z eval
 2026-11-15T04:01:22Z dump-held-lora
-2026-11-15T04:34:16Z re-unpacked tail-trainer at 0130bfd924 (the earlier re-unpack had removed the built tail-dump); rebuild
+2026-11-15T04:34:16Z re-unpacked tail-trainer at an unpublished revision (the earlier re-unpack had removed the built tail-dump); rebuild
 2026-11-15T04:34:21Z dump-held-lora
 2026-11-15T04:39:49Z gate-lora
 2026-11-15T04:41:12Z gpu-done
