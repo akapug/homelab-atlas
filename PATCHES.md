@@ -429,7 +429,7 @@ conversation's cached prompt is copied to or from the card, because the schedule
 blocks that no stored sibling holds, and a worker thread finishes the capture.
 [#180](https://github.com/SergiioB/xe-serve/pull/180) uploads a cached prefix to its slot on a worker while the other
 slots decode; the request joins the batch when its upload is done. Both pull requests were merged on 2026-12-19 at
-13:21Z; release v0.17.0 (tagged the same minute) contains both merge commits, so there is nothing to apply: run
+13:21Z; release v0.17.0 (published the same minute) contains both merge commits, so there is nothing to apply: run
 v0.17.0 or newer.
 
 **Measured** on one B70 with upstream v0.15.0 plus the two changes (both arms also carried one private request field,

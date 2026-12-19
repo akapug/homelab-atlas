@@ -343,7 +343,7 @@ its floor would run **822.8 tok/s** (derived). Ranked by seconds above the floor
 | 6 | MTP draft pass | 15.4 | decode round |
 | 7 | sparse attention | 15.0 | decode round |
 
-- **400 tok/s** on this card at 12 lanes needs 125.7 s cut from the 444.8 s window. The smallest set that covers it is
+- **400 tok/s** on this card at 12 lanes needs 125.7 s cut from the 444.8 s window. One minimum-size set that covers it is
   items 1, 2 and 3, each all the way to its floor (136.7 s). No decode kernel alone comes close: all of the gate_up's
   headroom would give 307 tok/s.
 - Every weight-moving item is bound by bytes, not arithmetic: at 16 to 24 rows the experts do about 8 FLOP a byte,
