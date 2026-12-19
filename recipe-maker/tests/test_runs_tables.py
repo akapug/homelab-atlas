@@ -130,11 +130,15 @@ class BuiltLassie(unittest.TestCase):
         self.assertTrue(all(r['box_conditions'] == [] for r in self.data['recipes'] if r['box'] != 'lassie'))
 
     def test_lassie_dram_reads_the_reseated_16_dimms(self):
+        """the ledger era (build.py dram: the 16 x 64 GB set after the 10-21 reseat, every lassie run) and today's era (dram_today,
+        the probe's: 16 x 16 GB since the 12-18 swap)"""
         dram = self.data['boxes']['lassie']['dram']
         self.assertGreater(dram['total_gib']['v'], 1000)
         self.assertEqual(len(dram['nodes']), 8)
         self.assertTrue(all(abs(x['gib'] - 126) < 1 for x in dram['nodes']), [x['gib'] for x in dram['nodes']])
-        self.assertEqual(dram['dimms']['v']['populated'], 16)
+        today = self.data['boxes']['lassie']['dram_today']
+        self.assertEqual(today['dimms']['v']['populated'], 16)
+        self.assertTrue(all(abs(x['gib'] - 31.5) < 1 for x in today['nodes']), [x['gib'] for x in today['nodes']])
 
 
 class DecodeFits(unittest.TestCase):

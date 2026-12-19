@@ -6,6 +6,8 @@ day). Results that change a headline number say so.
 
 ## [Unreleased]
 
+- Recipe Maker updated to fit-viz `351b6c321a`; rebuilt the planner and checked its accuracy table.
+
 ### Added
 - `b70/qwen4-35b-a3b.md`: room reserved in the host cache for a returning conversation. On the same fixed schedule the 15 s timeouts went from
   9.1 a round to none and first-token p99 from 60.4 to 15.9 s. The median turn took 1.5 s longer. Estimated speed gains were

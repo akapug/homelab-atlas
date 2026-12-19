@@ -85,7 +85,8 @@ Every measured run, the fastest clean run per box and model with its conditions,
 
 ## How close are its predictions?
 
-From `node report.js --accuracy` on the shipped ledger (616 runs, 2026-11-29). Error = (predicted - measured) / measured, scored
+`node report.js --accuracy` scores the shipped ledger. The [full report](results/RESULTS.md#how-close-the-planner-is)
+gives the current run count. Error = (predicted - measured) / measured, scored
 only on runs that finished cleanly and were not disturbed; a negative bias means the planner predicted slower. The first
 two columns score what the planner said when each run launched; the last replays every run through today's planner.
 
@@ -100,7 +101,7 @@ two columns score what the planner said when each run launched; the last replays
 | odie, LLaDA2.1-mini (block diffusion), one Arc Pro B70 | 4.1 % (15 runs, bias -1.5 %) | | 4.1 % (15 runs, bias -1.5 %) |
 | odie / lassie, other block-diffusion models | 1.6-43.8 % (2-4 runs each) | | 1.6-43.8 % (2-4 runs each) |
 
-The pre-launch gate, over the same ledger (201 runs, 2026-10-24): 31 runs it failed went bad (10 of them for the
+In the 2026-10-24 snapshot (201 runs), the pre-launch gate flagged 31 runs that went bad (10 of them for the
 cause the failing check names), 27 runs went bad with no check failing (10 of them the many-agent rate probes above), and 24 runs it failed ran fine. On a box it has never seen, expect the
 gap it shows on published community measurements (17-59 % by hardware class, `node report.js --external`) until your
 own runs are in the ledger. Where it is still weak: [docs/how-it-works.md#honest-limits](docs/how-it-works.md#honest-limits).

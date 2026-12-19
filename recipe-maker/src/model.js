@@ -88,6 +88,18 @@
     return 100 - v(data.assume.quality_a) * Math.pow(Math.max(0, kld), v(data.assume.quality_b));
   }
 
+  // ---------- today's box ----------
+  // build.py keeps two DRAM eras where a box's sticks changed after its ledger runs: dram = the set those runs used (replays,
+  // calibration anchors and the page read it), dram_today = today's. A plan for today (recipe.today: harvest's candidates; the
+  // dense path) reads a view whose boxes carry dram_today as dram. Calibration is fitted on the ledger era before the view
+  function todayData(data) {
+    if (data.__today) return data;
+    if (!data.cal) applyCal(data);
+    const boxes = {};
+    Object.keys(data.boxes).forEach(k => { const b = data.boxes[k]; boxes[k] = b.dram_today ? Object.assign({}, b, { dram: b.dram_today }) : b; });
+    return Object.assign({}, data, { boxes, __today: true });
+  }
+
   // ---------- box context ----------
   // Builds the tiers (capacity for routed experts, bandwidth, reserves) for one box x model x engine x knobs.
   function context(data, bk, mk, eng, knobs) {
@@ -153,7 +165,7 @@
       bw: Bd * ls('dram_bw'), reserves: [{ label: 'OS, buffers, KV, co-tenants', gib: dramTotal - dramGiB, tag: box.dram.usable_gib.tag, src: box.dram.usable_gib.src, kind: 'os' }],
       nodes: box.dram.nodes
     });
-    if (box.pmem) {
+    if (box.pmem && !(kn.today && box.pmem.retired)) {   // a tier given over to other work (build.py pmem.retired): today's plan leaves it out
       const up = kn.addOptane && box.upgrades && box.upgrades.pmem;
       // upgrade rate = the box's current (fitted) rate x bw_scale (knob optaneBwScale overrides), else the upgrade's fixed bw
       const sc = up && (kn.optaneBwScale || (up.bw_scale && v(up.bw_scale)));
@@ -1193,6 +1205,7 @@
     if (r && r.kind === 'network') return networkCheck(data, r);
     if (r && r.kind === 'dllm') return dllmCheck(data, r);
     if (r && r.kind === 'behaviour') return behaviourCheck(data, r);
+    if (r && r.today) data = todayData(data);
     const inp = [], notes = [];
     const box = data.boxes[r.box], m = data.models[r.model], E = data.engines[r.engine];
     if (!box || !m || !E) return { checks: [{ id: 'inputs', status: 'FAIL', detail: 'unknown ' + [!box && 'box ' + r.box, !m && 'model ' + r.model, !E && 'engine ' + r.engine].filter(Boolean).join(', ') + ' (boxes: ' + Object.keys(data.boxes).join(' ') + '; models: ' + Object.keys(data.models).join(' ') + '; engines: ' + Object.keys(data.engines).join(' ') + ')' }], facts: null, notes, bad_input: true };
@@ -2025,9 +2038,11 @@
     const [bk, id] = ck.split('/'), box = data.boxes[bk], g = box && box.gpus.find(x => x.id === id);
     if (!g) return null;
     const nb = (data.bench.native_backend && data.bench.native_backend.v) || {}, be = nb[g.vendor], L = be && data.bench.gpu && data.bench.gpu[be];
-    return L && v(L.eta) !== null ? { ck, backend: be, line: L, rate: v(L.eta) * v(g.bw) * 1e9, host: L.host_ms } : null;
+    // cks: the card keys its dense terms may be keyed by: this one, and the box/card keys the same physical card was measured
+    // under before it moved (build.py gpus[].measured_as: z840's RTX 6000 was droopy/rtx6000 until 12-18)
+    return L && v(L.eta) !== null ? { ck, cks: [ck].concat(g.measured_as || []), backend: be, line: L, rate: v(L.eta) * v(g.bw) * 1e9, host: L.host_ms } : null;
   }
-  const denseApplies = (e, be, ck) => (!e.backend || e.backend === '*' || e.backend === be) && (!e.cards || e.cards.includes(ck));
+  const denseApplies = (e, be, cks) => (!e.backend || e.backend === '*' || e.backend === be) && (!e.cards || [].concat(cks).some(k => e.cards.includes(k)));
   const denseKindOf = l => l.kind || (l.f16_bytes_per_token ? (l.window ? 'sliding' : 'full') : 'linear');
   // the time one card spends on a map of {ggml type: bytes} at its line, each type at its kernel rate (cal null = the plain line)
   function denseTypesMs(cal, ln, types, skip) {
@@ -2040,14 +2055,14 @@
     return ms;
   }
   function denseTypeFactor(cal, ln, T) {
-    const w = cal.terms.find(x => x.kind === 'weight_ms' && x.v !== null && x.types.includes(T) && denseApplies(x, ln.backend, ln.ck));
+    const w = cal.terms.find(x => x.kind === 'weight_ms' && x.v !== null && x.types.includes(T) && denseApplies(x, ln.backend, ln.cks));
     if (w && cal.bpw[T]) return { per: 'weight', ms: w.v, bpw: cal.bpw[T], tag: w.tag, src: w.src, id: w.id };
     // a type with no point of its own borrows a fitted term's ms per G weights (term.borrow {type: measured type}): an ESTIMATE,
     // so the stated error widens for it as for any unmeasured kernel
-    const b = cal.terms.find(x => x.kind === 'weight_ms' && x.v !== null && x.borrow && x.borrow[T] && denseApplies(x, ln.backend, ln.ck));
+    const b = cal.terms.find(x => x.kind === 'weight_ms' && x.v !== null && x.borrow && x.borrow[T] && denseApplies(x, ln.backend, ln.cks));
     if (b && cal.bpw[T]) return { per: 'weight', ms: b.v, bpw: cal.bpw[T], tag: 'ESTIMATE', id: b.id,
       src: 'ESTIMATE: ' + T + ' borrows ' + b.id + ' (fitted on ' + b.borrow[T] + '): ' + (b.borrow_src || 'no point of ' + T + ' on this card') };
-    const k = cal.kernels.find(x => x.eff[T] !== undefined && denseApplies(x, ln.backend, ln.ck));
+    const k = cal.kernels.find(x => x.eff[T] !== undefined && denseApplies(x, ln.backend, ln.cks));
     return k ? { per: 'byte', eff: k.eff[T], tag: k.tag, src: k.src } : null;
   }
   // the fastest MEASURED kernel-bound rate on a card (per byte, below the line) of the same kernel family as type T (codebook
@@ -2056,18 +2071,18 @@
   const denseKernelFamily = T => /^IQ/.test(T) ? 'IQ' : /^(PTQ|PQ|TQ)/.test(T) ? 'ternary' : T;
   function denseFastestKernel(cal, ln, T0) {
     let hi = null;
-    cal.kernels.filter(k => k.tag === 'MEASURED' && denseApplies(k, ln.backend, ln.ck)).forEach(k => Object.keys(k.eff).forEach(T => {
+    cal.kernels.filter(k => k.tag === 'MEASURED' && denseApplies(k, ln.backend, ln.cks)).forEach(k => Object.keys(k.eff).forEach(T => {
       if (cal.kernel_bound.test(T) && denseKernelFamily(T) === denseKernelFamily(T0) && k.eff[T] < 1 && (!hi || k.eff[T] > hi.eff)) hi = { type: T, eff: k.eff[T] };
     }));
     return hi;
   }
   function denseLayerTerm(cal, ln, kind) {
     if (kind === 'full') return null;
-    const f = cal.terms.find(x => x.kind === 'layer_ms' && x.layer === kind && x.v !== null && denseApplies(x, ln.backend, ln.ck));
-    return f || cal.assumed.find(x => x.kind === 'layer_ms' && x.layer === kind && denseApplies(x, ln.backend, ln.ck)) || null;
+    const f = cal.terms.find(x => x.kind === 'layer_ms' && x.layer === kind && x.v !== null && denseApplies(x, ln.backend, ln.cks));
+    return f || cal.assumed.find(x => x.kind === 'layer_ms' && x.layer === kind && denseApplies(x, ln.backend, ln.cks)) || null;
   }
   function denseKvTerm(cal, ln) {
-    return cal.terms.find(x => x.kind === 'kv_eff' && x.v !== null && denseApplies(x, ln.backend, ln.ck)) || cal.assumed.find(x => x.kind === 'kv_eff' && denseApplies(x, ln.backend, ln.ck));
+    return cal.terms.find(x => x.kind === 'kv_eff' && x.v !== null && denseApplies(x, ln.backend, ln.cks)) || cal.assumed.find(x => x.kind === 'kv_eff' && denseApplies(x, ln.backend, ln.cks));
   }
   // one point's decode step in ms on its card: host + every layer's weights at their kernel rates + its KV at depth + the layer-kind
   // cost; cal null = the plain line (the dense path before this calibration); without = term ids left out, skipTypes = ggml types
@@ -2190,7 +2205,7 @@
     });
   }
   function predictDense(data, spec, bk, q, opts) {
-    if (!data.cal) applyCal(data);
+    data = todayData(data);   // the dense path plans today's box
     const o = opts || {}, kn = o.knobs || {}, box = data.boxes[bk], T = (n, x) => term(data, n, x), terms = [];
     const kvB = (spec.kv_type && data.types[spec.kv_type] ? v(data.types[spec.kv_type].bpw) / 8 : 2) / 2;   // x f16 bytes
     const kvEff = o.kvReadEff || 1, ctx = spec.ctx, Lyr = q.layer_bytes.length;
@@ -3447,6 +3462,7 @@
     if (r && r.kind === 'demo-box') return demoPrediction(data,r);
     if (r && r.kind === 'network') return networkCheck(data, r).prediction;
     if (r && r.kind === 'dllm') return predictDllm(data, r);
+    if (r && r.today) data = todayData(data);
     const A = [];
     const out = { status: 'UNMODELLED', why: null, decode_tps: null, decode_tps_nodraft: null, prefill_tps: null,
       prefill_why: 'the planner has no prefill model (decode only)', vram_post_gib: null, vram_peak_gib: null, vram_peak_range_gib: null,

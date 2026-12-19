@@ -4,27 +4,27 @@
   "model": {
    "v": "Intel(R) Xeon(R) Gold 5215 CPU @ 2.50GHz",
    "tag": "MEASURED",
-   "src": "probe droopy 2026-10-17T20:27:42Z /proc/cpuinfo"
+   "src": "probe droopy 2026-12-19T01:58:46Z /proc/cpuinfo"
   },
   "sockets": {
    "v": 2,
    "tag": "MEASURED",
-   "src": "probe droopy 2026-10-17T20:27:42Z /proc/cpuinfo physical id"
+   "src": "probe droopy 2026-12-19T01:58:46Z /proc/cpuinfo physical id"
   },
   "phys": {
    "v": 20,
    "tag": "MEASURED",
-   "src": "probe droopy 2026-10-17T20:27:42Z /proc/cpuinfo (physical id, core id) pairs"
+   "src": "probe droopy 2026-12-19T01:58:46Z /proc/cpuinfo (physical id, core id) pairs"
   },
   "threads": {
    "v": 40,
    "tag": "MEASURED",
-   "src": "probe droopy 2026-10-17T20:27:42Z online CPUs"
+   "src": "probe droopy 2026-12-19T01:58:46Z online CPUs"
   },
   "threads_online": {
    "v": 40,
    "tag": "MEASURED",
-   "src": "probe droopy 2026-10-17T20:27:42Z /sys/devices/system/cpu/online"
+   "src": "probe droopy 2026-12-19T01:58:46Z /sys/devices/system/cpu/online"
   },
   "isa": {
    "v": {
@@ -44,93 +44,93 @@
     "amx_bf16": false
    },
    "tag": "MEASURED",
-   "src": "probe droopy 2026-10-17T20:27:42Z /proc/cpuinfo flags"
+   "src": "probe droopy 2026-12-19T01:58:46Z /proc/cpuinfo flags"
   },
   "smt": {
    "v": true,
    "tag": "MEASURED",
-   "src": "probe droopy 2026-10-17T20:27:42Z online CPUs vs physical cores"
+   "src": "probe droopy 2026-12-19T01:58:46Z online CPUs vs physical cores"
   }
  },
  "dram": {
   "total_gib": {
-   "v": 183.35,
+   "v": 83.72,
    "tag": "MEASURED",
-   "src": "probe droopy 2026-10-17T20:27:42Z /sys/devices/system/node/node*/meminfo (MemTotal of nodes with CPUs)"
+   "src": "probe droopy 2026-12-19T01:58:46Z /sys/devices/system/node/node*/meminfo (MemTotal of nodes with CPUs)"
   },
   "free_gib": {
-   "v": 0.7,
+   "v": 57.58,
    "tag": "MEASURED",
-   "src": "probe droopy 2026-10-17T20:27:42Z /sys/devices/system/node/node*/meminfo (MemFree now, not a plan figure)"
+   "src": "probe droopy 2026-12-19T01:58:46Z /sys/devices/system/node/node*/meminfo (MemFree now, not a plan figure)"
   },
   "nodes": [
    {
     "node": 0,
     "name": "node 0",
     "cpus": "0-9,20-29",
-    "gib": 92.91,
-    "free_gib": 0.54,
+    "gib": 46.35,
+    "free_gib": 32.76,
     "tag": "MEASURED",
-    "src": "probe droopy 2026-10-17T20:27:42Z /sys/devices/system/node/node*/meminfo"
+    "src": "probe droopy 2026-12-19T01:58:46Z /sys/devices/system/node/node*/meminfo"
    },
    {
     "node": 1,
     "name": "node 1",
     "cpus": "10-19,30-39",
-    "gib": 90.45,
-    "free_gib": 0.15,
+    "gib": 37.36,
+    "free_gib": 24.82,
     "tag": "MEASURED",
-    "src": "probe droopy 2026-10-17T20:27:42Z /sys/devices/system/node/node*/meminfo"
+    "src": "probe droopy 2026-12-19T01:58:46Z /sys/devices/system/node/node*/meminfo"
    }
   ],
   "available_gib": {
-   "v": 146.44,
+   "v": 260.38,
    "tag": "MEASURED",
-   "src": "probe droopy 2026-10-17T20:27:42Z /proc/meminfo MemAvailable (whole box, incl. memory-only nodes)"
+   "src": "probe droopy 2026-12-19T01:58:46Z /proc/meminfo MemAvailable (whole box, incl. memory-only nodes)"
   },
   "dimms": {
    "v": {
-    "populated": 12,
+    "populated": 11,
     "slots": 22,
     "gib_each": [
-     16
+     8
     ],
     "type": "DDR4"
    },
    "tag": "MEASURED",
-   "src": "probe droopy 2026-10-17T20:27:42Z sudo -n dmidecode -t memory (slots = memory devices listed, PMem modules excluded)"
+   "src": "probe droopy 2026-12-19T01:58:46Z sudo -n dmidecode -t memory (slots = memory devices listed, PMem modules excluded)"
   },
   "speed_mts": {
    "v": 2666,
    "tag": "MEASURED",
-   "src": "probe droopy 2026-10-17T20:27:42Z sudo -n dmidecode -t memory Configured Memory Speed"
+   "src": "probe droopy 2026-12-19T01:58:46Z sudo -n dmidecode -t memory Configured Memory Speed"
   },
   "channels": {
    "v": null,
    "tag": "UNKNOWN",
-   "src": "dmidecode bank locators name no channels (CPU0, CPU1); populated DIMMs per socket {\"CPU0\": 6, \"CPU1\": 6}"
+   "src": "dmidecode bank locators name no channels (CPU0, CPU1); populated DIMMs per socket {\"CPU0\": 6, \"CPU1\": 5}"
   }
  },
  "pmem": {
   "total_gib": {
    "v": 246.0,
    "tag": "MEASURED",
-   "src": "probe droopy 2026-10-17T20:27:42Z /sys/devices/system/node/node*/meminfo (MemTotal of memory-only nodes)"
+   "src": "probe droopy 2026-12-19T01:58:46Z /sys/devices/system/node/node*/meminfo (MemTotal of memory-only nodes)"
   },
   "free_gib": {
-   "v": 5.89,
+   "v": 126.77,
    "tag": "MEASURED",
-   "src": "probe droopy 2026-10-17T20:27:42Z /sys/devices/system/node/node*/meminfo (MemFree now)"
+   "src": "probe droopy 2026-12-19T01:58:46Z /sys/devices/system/node/node*/meminfo (MemFree now)"
   },
   "nodes": [
    {
     "node": 2,
     "gib": 246.0,
-    "free_gib": 5.89,
+    "free_gib": 126.77,
     "kind": "optane",
     "how": "dax0.0 (kmem: kmem) on NVDIMM region0, 2 modules, NFIT vendor Intel = Intel Optane PMem",
     "tag": "MEASURED",
-    "src": "probe droopy 2026-10-17T20:27:42Z /sys/devices/system/node/node*/meminfo + /sys/bus/dax + /sys/bus/nd"
+    "src": "probe droopy 2026-12-19T01:58:46Z /sys/devices/system/node/node*/meminfo + /sys/bus/dax + /sys/bus/nd"
    }
   ],
   "modules": {
@@ -144,29 +144,61 @@
     ]
    },
    "tag": "MEASURED",
-   "src": "probe droopy 2026-10-17T20:27:42Z sudo -n dmidecode -t memory (non-volatile modules)"
+   "src": "probe droopy 2026-12-19T01:58:46Z sudo -n dmidecode -t memory (non-volatile modules)"
   }
  },
  "gpus": [
   {
-   "pci": "0000:2d:00.0",
-   "name": "Quadro RTX 6000",
+   "pci": "0000:8d:00.0",
+   "name": "NVIDIA GeForce GTX 1080 Ti",
    "model": {
-    "v": "Quadro RTX 6000",
+    "v": "NVIDIA GeForce GTX 1080 Ti",
     "tag": "MEASURED",
-    "src": "probe droopy 2026-10-17T20:27:42Z nvidia-smi memory.total/free (MiB)"
+    "src": "probe droopy 2026-12-19T01:58:46Z nvidia-smi memory.total/free (MiB)"
    },
    "vendor": "nvidia",
-   "driver": "nvidia 595.71.05",
+   "driver": "nvidia 580.159.03",
    "vram_gib": {
-    "v": 22.5,
+    "v": 11.0,
     "tag": "MEASURED",
-    "src": "probe droopy 2026-10-17T20:27:42Z nvidia-smi memory.total/free (MiB)"
+    "src": "probe droopy 2026-12-19T01:58:46Z nvidia-smi memory.total/free (MiB)"
    },
    "vram_free_gib": {
-    "v": 13.02,
+    "v": 10.9,
     "tag": "MEASURED",
-    "src": "probe droopy 2026-10-17T20:27:42Z nvidia-smi memory.total/free (MiB) (now)"
+    "src": "probe droopy 2026-12-19T01:58:46Z nvidia-smi memory.total/free (MiB) (now)"
+   },
+   "discrete": true,
+   "pcie": {
+    "v": {
+     "gen": 1,
+     "width": 16,
+     "max_gen": 3,
+     "max_width": 16
+    },
+    "tag": "MEASURED",
+    "src": "probe droopy 2026-12-19T01:58:46Z sysfs current/max link (current gen can idle down)"
+   }
+  },
+  {
+   "pci": "0000:9b:00.0",
+   "name": "amd 0x66af",
+   "model": {
+    "v": "amd 0x66af",
+    "tag": "MEASURED",
+    "src": "probe droopy 2026-12-19T01:58:46Z sysfs mem_info_vram_total/used"
+   },
+   "vendor": "amd",
+   "driver": "amdgpu",
+   "vram_gib": {
+    "v": 15.9844,
+    "tag": "MEASURED",
+    "src": "probe droopy 2026-12-19T01:58:46Z sysfs mem_info_vram_total/used"
+   },
+   "vram_free_gib": {
+    "v": 15.97,
+    "tag": "MEASURED",
+    "src": "probe droopy 2026-12-19T01:58:46Z sysfs mem_info_vram_total/used (now)"
    },
    "discrete": true,
    "pcie": {
@@ -177,7 +209,7 @@
      "max_width": 16
     },
     "tag": "MEASURED",
-    "src": "probe droopy 2026-10-17T20:27:42Z sysfs current/max link (current gen can idle down)"
+    "src": "probe droopy 2026-12-19T01:58:46Z root-port link (the card sits behind an on-board PCIe switch; its endpoint reports a virtual gen3 x16 link)"
    }
   }
  ],
@@ -188,37 +220,37 @@
    "fstype": "ext4",
    "source": "/dev/nvme0n1p3",
    "size_gib": 589.51,
-   "free_gib": 67.23,
+   "free_gib": 113.93,
    "rotational": false,
    "members": [
     "nvme0n1"
    ],
    "tag": "MEASURED",
-   "src": "probe droopy 2026-10-17T20:27:42Z findmnt + lsblk ROTA/TRAN: nvme0n1 non-rotational nvme \"SAMSUNG MZVLB1T0HBLR-000H1\""
+   "src": "probe droopy 2026-12-19T01:58:46Z findmnt + lsblk ROTA/TRAN: nvme0n1 non-rotational nvme \"SAMSUNG MZVLB1T0HBLR-000H1\""
   },
   {
    "mount": "/dev/shm",
    "kind": "memory",
    "fstype": "tmpfs",
    "source": "tmpfs",
-   "size_gib": 91.68,
-   "free_gib": 91.68,
+   "size_gib": 41.86,
+   "free_gib": 41.86,
    "rotational": null,
    "members": [],
    "tag": "MEASURED",
-   "src": "probe droopy 2026-10-17T20:27:42Z findmnt + lsblk ROTA/TRAN: tmpfs (RAM)"
+   "src": "probe droopy 2026-12-19T01:58:46Z findmnt + lsblk ROTA/TRAN: tmpfs (RAM)"
   },
   {
    "mount": "/tmp",
    "kind": "memory",
    "fstype": "tmpfs",
    "source": "tmpfs",
-   "size_gib": 91.68,
-   "free_gib": 91.58,
+   "size_gib": 41.86,
+   "free_gib": 41.86,
    "rotational": null,
    "members": [],
    "tag": "MEASURED",
-   "src": "probe droopy 2026-10-17T20:27:42Z findmnt + lsblk ROTA/TRAN: tmpfs (RAM)"
+   "src": "probe droopy 2026-12-19T01:58:46Z findmnt + lsblk ROTA/TRAN: tmpfs (RAM)"
   },
   {
    "mount": "/mnt/nvme-p4",
@@ -226,85 +258,104 @@
    "fstype": "btrfs",
    "source": "/dev/nvme0n1p4",
    "size_gib": 337.37,
-   "free_gib": 87.9,
+   "free_gib": 80.2,
    "rotational": false,
    "members": [
     "nvme0n1"
    ],
    "tag": "MEASURED",
-   "src": "probe droopy 2026-10-17T20:27:42Z findmnt + lsblk ROTA/TRAN: nvme0n1 non-rotational nvme \"SAMSUNG MZVLB1T0HBLR-000H1\""
+   "src": "probe droopy 2026-12-19T01:58:46Z findmnt + lsblk ROTA/TRAN: nvme0n1 non-rotational nvme \"SAMSUNG MZVLB1T0HBLR-000H1\""
   },
   {
    "mount": "/mnt/datadrive1",
    "kind": "hdd",
-   "fstype": "fuseblk",
+   "fstype": "ext4",
    "source": "/dev/sda2",
-   "size_gib": 3726.01,
-   "free_gib": 1787.3,
+   "size_gib": 3723.74,
+   "free_gib": 335.61,
    "rotational": true,
    "members": [
     "sda"
    ],
    "tag": "MEASURED",
-   "src": "probe droopy 2026-10-17T20:27:42Z findmnt + lsblk ROTA/TRAN: sda rotational sata \"HGST HUS726T4TAL\""
+   "src": "probe droopy 2026-12-19T01:58:46Z findmnt + lsblk ROTA/TRAN: sda rotational sata \"HGST HUS726T4TAL\""
   },
   {
-   "mount": "/mnt/datadrive1/fab-hot",
+   "mount": "/mnt/cold-store",
    "kind": "hdd",
    "fstype": "ext4",
-   "source": "/dev/loop0",
-   "size_gib": 491.08,
-   "free_gib": 286.38,
+   "source": "/dev/sda2[/cold-store]",
+   "size_gib": 3723.74,
+   "free_gib": 335.61,
    "rotational": true,
    "members": [
     "sda"
    ],
    "tag": "MEASURED",
-   "src": "probe droopy 2026-10-17T20:27:42Z findmnt + lsblk ROTA/TRAN: image file /mnt/datadrive1/fab-hot.ext4 on /mnt/datadrive1 (sda rotational sata \"HGST HUS726T4TAL\")"
+   "src": "probe droopy 2026-12-19T01:58:46Z findmnt + lsblk ROTA/TRAN: sda rotational sata \"HGST HUS726T4TAL\""
   },
   {
-   "mount": "/mnt/odie-cache",
-   "kind": "network",
-   "fstype": "nfs4",
-   "source": "<server>:/mnt/models-cache",
-   "size_gib": 1906.4,
-   "free_gib": 626.36,
+   "mount": "/work",
+   "kind": "hdd",
+   "fstype": "ext4",
+   "source": "/dev/sda2[/work]",
+   "size_gib": 3723.74,
+   "free_gib": 335.61,
+   "rotational": true,
+   "members": [
+    "sda"
+   ],
+   "tag": "MEASURED",
+   "src": "probe droopy 2026-12-19T01:58:46Z findmnt + lsblk ROTA/TRAN: sda rotational sata \"HGST HUS726T4TAL\""
+  },
+  {
+   "mount": "/mnt/nvme-p4/build-cache/hot",
+   "kind": "memory",
+   "fstype": "tmpfs",
+   "source": "tmpfs",
+   "size_gib": 140.0,
+   "free_gib": 83.47,
    "rotational": null,
    "members": [],
    "tag": "MEASURED",
-   "src": "probe droopy 2026-10-17T20:27:42Z findmnt + lsblk ROTA/TRAN: network filesystem nfs4"
+   "src": "probe droopy 2026-12-19T01:58:46Z findmnt + lsblk ROTA/TRAN: tmpfs (RAM)"
   }
  ],
+ "home_mount": {
+  "v": "/",
+  "tag": "MEASURED",
+  "src": "probe droopy 2026-12-19T01:58:46Z findmnt -T $HOME (the mount \"~/\" recipe paths resolve to)"
+ },
  "system": {
   "numa_balancing": {
-   "v": 0,
+   "v": 2,
    "tag": "MEASURED",
-   "src": "probe droopy 2026-10-17T20:27:42Z /proc/sys/kernel/numa_balancing"
+   "src": "probe droopy 2026-12-19T01:58:46Z /proc/sys/kernel/numa_balancing"
   },
   "demotion": {
    "v": false,
    "tag": "MEASURED",
-   "src": "probe droopy 2026-10-17T20:27:42Z /sys/kernel/mm/numa/demotion_enabled"
+   "src": "probe droopy 2026-12-19T01:58:46Z /sys/kernel/mm/numa/demotion_enabled"
   },
   "thp": {
    "v": "madvise",
    "tag": "MEASURED",
-   "src": "probe droopy 2026-10-17T20:27:42Z /sys/kernel/mm/transparent_hugepage/enabled"
+   "src": "probe droopy 2026-12-19T01:58:46Z /sys/kernel/mm/transparent_hugepage/enabled"
   },
   "thp_defrag": {
    "v": "madvise",
    "tag": "MEASURED",
-   "src": "probe droopy 2026-10-17T20:27:42Z /sys/kernel/mm/transparent_hugepage/defrag"
+   "src": "probe droopy 2026-12-19T01:58:46Z /sys/kernel/mm/transparent_hugepage/defrag"
   },
   "swappiness": {
    "v": 60,
    "tag": "MEASURED",
-   "src": "probe droopy 2026-10-17T20:27:42Z /proc/sys/vm/swappiness"
+   "src": "probe droopy 2026-12-19T01:58:46Z /proc/sys/vm/swappiness"
   },
   "swap": {
    "v": "on",
    "tag": "MEASURED",
-   "src": "probe droopy 2026-10-17T20:27:42Z /proc/swaps"
+   "src": "probe droopy 2026-12-19T01:58:46Z /proc/swaps"
   },
   "swap_devices": {
    "v": [
@@ -312,36 +363,35 @@
      "device": "/dev/nvme0n1p2",
      "type": "partition",
      "size_gib": 16.0,
-     "used_gib": 0.0,
+     "used_gib": 0.98,
      "priority": -2
     }
    ],
    "tag": "MEASURED",
-   "src": "probe droopy 2026-10-17T20:27:42Z /proc/swaps"
+   "src": "probe droopy 2026-12-19T01:58:46Z /proc/swaps"
   }
  },
  "probe": {
   "host": "droopy",
-  "time": "2026-10-17T20:27:42Z",
+  "time": "2026-12-19T01:58:46Z",
   "kernel": "6.17.0-41-generic",
   "sudo": true,
-  "src": "probe droopy 2026-10-17T20:27:42Z",
+  "src": "probe droopy 2026-12-19T01:58:46Z",
   "unknown": [
    {
     "field": "dram.channels",
-    "reason": "dmidecode bank locators name no channels (CPU0, CPU1); populated DIMMs per socket {\"CPU0\": 6, \"CPU1\": 6}"
+    "reason": "dmidecode bank locators name no channels (CPU0, CPU1); populated DIMMs per socket {\"CPU0\": 6, \"CPU1\": 5}"
    }
   ],
   "unreadable_sections": {
    "xpu": "xpu-smi not installed"
   },
   "vitals": {
-   "source": "vitals 2026-10-17T20:37:59Z (41 s old)",
+   "source": "vitals 2026-12-19T01:58:25Z (22 s old)",
    "agree": [
     "/",
     "/mnt/nvme-p4",
-    "/mnt/datadrive1",
-    "/mnt/datadrive1/fab-hot"
+    "/mnt/datadrive1"
    ],
    "disagree": [],
    "note": "vitals classifies by the top disk only; the probe also resolves btrfs members and loop-image backing files"

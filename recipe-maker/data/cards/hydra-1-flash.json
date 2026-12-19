@@ -1,0 +1,98 @@
+{
+ "key": "hydra-1-flash",
+ "name": "Perplexity Hydra 1 Flash (GLM-5.3-Flash, RL post-train for research agents)",
+ "repo": "perplexity-ai/hydra-1-flash",
+ "revision": "0932da0b01300e77c6e7fdbe536d16ab147b2a9f",
+ "read": "2026-12-18",
+ "sampling": {
+  "temperature": {
+   "v": 1,
+   "tag": "READ",
+   "src": "https://huggingface.co/perplexity-ai/hydra-1-flash/blob/0932da0b01300e77c6e7fdbe536d16ab147b2a9f/generation_config.json (temperature 1.0; the same blob as zai-org/GLM-5.3-Flash 46a050b)"
+  },
+  "top_p": {
+   "v": 0.95,
+   "tag": "READ",
+   "src": "https://huggingface.co/perplexity-ai/hydra-1-flash/blob/0932da0b01300e77c6e7fdbe536d16ab147b2a9f/generation_config.json"
+  },
+  "top_k": {
+   "v": null,
+   "tag": "UNKNOWN",
+   "src": "UNKNOWN: generation_config.json and the README state no top_k"
+  },
+  "min_p": {
+   "v": null,
+   "tag": "UNKNOWN",
+   "src": "UNKNOWN: generation_config.json and the README state no min_p"
+  },
+  "presence_penalty": {
+   "v": null,
+   "tag": "UNKNOWN",
+   "src": "UNKNOWN: generation_config.json and the README state no presence_penalty"
+  }
+ },
+ "thinking": {
+  "mode": {
+   "v": "on",
+   "tag": "READ",
+   "src": "https://huggingface.co/perplexity-ai/hydra-1-flash/blob/0932da0b01300e77c6e7fdbe536d16ab147b2a9f/chat_template.jinja#L2 (every prompt opens with a 'Reasoning Effort' system line)"
+  },
+  "effort": {
+   "v": "max",
+   "tag": "READ",
+   "src": "https://huggingface.co/perplexity-ai/hydra-1-flash/blob/0932da0b01300e77c6e7fdbe536d16ab147b2a9f/chat_template.jinja#L2 (unset, or anything but low or high, renders Max)"
+  },
+  "control": {
+   "v": "reasoning_effort low | high per request; any other value, medium included, renders Max (chat_template.jinja L2, the same line as GLM-5.3-Flash 46a050b). RL ran uniformly over low/high/max (technical report, Appendix B)",
+   "tag": "READ",
+   "src": "https://huggingface.co/perplexity-ai/hydra-1-flash/blob/0932da0b01300e77c6e7fdbe536d16ab147b2a9f/chat_template.jinja#L2; https://r2cdn.perplexity.ai/research/perplexity-hydra-1.pdf (Appendix B, Effort routing)"
+  }
+ },
+ "template": {
+  "chat_template": {
+   "v": "chat_template.jinja (10,644 B): GLM-5.3-Flash's template with an older tool-result ordering block (diff against zai-org/GLM-5.3-Flash 46a050b: lines 71-72, 162 and 181-243); the effort line is the same. Each GGUF embeds its own copy.",
+   "tag": "READ",
+   "src": "https://huggingface.co/perplexity-ai/hydra-1-flash/blob/0932da0b01300e77c6e7fdbe536d16ab147b2a9f/chat_template.jinja"
+  },
+  "reasoning_parser": {
+   "v": null,
+   "tag": "UNKNOWN",
+   "src": "UNKNOWN: the card names vLLM and SGLang but no parser flags"
+  },
+  "tool_call_parser": {
+   "v": null,
+   "tag": "UNKNOWN",
+   "src": "UNKNOWN: the card names no tool-call parser"
+  }
+ },
+ "limits": {
+  "context": {
+   "v": 1048576,
+   "tag": "READ",
+   "src": "https://huggingface.co/perplexity-ai/hydra-1-flash/blob/0932da0b01300e77c6e7fdbe536d16ab147b2a9f/config.json (max_position_embeddings, byte-identical to GLM-5.3-Flash 46a050b; RL ran at 262,144: technical report Appendix B)"
+  },
+  "max_output": {
+   "v": 32768,
+   "tag": "READ",
+   "src": "https://r2cdn.perplexity.ai/research/perplexity-hydra-1.pdf (Appendix B: 32,768 max output tokens a turn; the harness default --max-tokens, github.com/perplexityai/hydra lab notes)"
+  }
+ },
+ "license": {
+  "v": "MIT (weights); the harness perplexityai/hydra is Apache-2.0",
+  "tag": "READ",
+  "src": "https://huggingface.co/perplexity-ai/hydra-1-flash/blob/0932da0b01300e77c6e7fdbe536d16ab147b2a9f/README.md (front matter); https://github.com/perplexityai/hydra/blob/a428a0e3e7ec1391db21f8d946bb245d5b9bf402/LICENSE"
+ },
+ "engines": {
+  "v": {
+   "llama.cpp (Xylolabs GGUF 5af2d11c)": "12 tiers IQ1_S 90.8 GB to Q8_0 333.6 GB, imatrix, upstream llama.cpp e147272 glm5_next, converted with --no-nextn: no MTP layer, so no MTP drafting (BENCHMARKS.md)",
+   "llama.cpp (mradermacher static)": "Q2_K, Q3_K_S/M/L, Q4_K_S, Q6_K, Q8_0; each file the same size to 10 MB as mradermacher's GLM-5.3-Flash static file of that type (b092345512), so a matched pair for an A/B",
+   "Abyss (zephel01 IQ2_XXS 32G96G)": "96.5 GB, keeps NextN layer 45 (Q2_K/Q3_K)",
+   "Maya": "no Hydra pack: CHANGELOG at 6b67cefab5 (12-18) names none; Maya runs GLM GGUFs as shipped",
+   "vLLM / SGLang": "named by the card for the FP8 weights (328.4 GB); flags not given",
+   "tt-strata (Xylolabs, Tenstorrent P300x2)": "maker-measured 25.65 tok/s decode batch 1, MTP off",
+   "Hydra harness": "perplexityai/hydra a428a0e3 (12-16): Rust CLI, OpenAI Chat Completions to any base URL, 1-32 peers on a message board, QuickJS Code Mode"
+  },
+  "tag": "READ",
+  "src": "https://huggingface.co/Xylolabs/hydra-1-flash-GGUF/blob/5af2d11c26a4f7746d62b54285578fe85928af69/BENCHMARKS.md; https://huggingface.co/mradermacher/hydra-1-flash-GGUF; https://huggingface.co/zephel01/Hydra-1-Flash-IQ2_XXS-32G96G-GGUF; https://github.com/mw00/project-maya/blob/6b67cefab5/CHANGELOG.md; https://huggingface.co/Xylolabs/hydra-1-flash-Strata-tt-model; https://github.com/perplexityai/hydra/tree/a428a0e3e7ec1391db21f8d946bb245d5b9bf402"
+ }
+}

@@ -160,8 +160,9 @@ t('Bonsai 2 ternary: our B70 PTQ1_0 kernel is MEASURED, the Turing PQ2_0 term fi
   assert.ok(wm > 0.5 && wm < 1.2, 'ternary ms per G weights ' + wm);   // ~23.6 ms a step, ~22.8 of it on 26.9 G weights
   const s = spec(T => ({ PTQ1_0: Object.values(T).reduce((a, b) => a + b, 0) * 1.75 / 4.6 }), 8192), q = s.quants[0];
   q.output_types = { PTQ1_0: q.output_bytes };
-  const d = FM.predictDense(data, s, 'droopy', q, {}), du = FM.predictDense(data, s, 'droopy', q, { uncal: true });
-  assert.ok(d.error.why.some(x => /no measured kernel rate: PTQ1_0 \(borrowed rate\) on droopy rtx6000/.test(x)), d.error.why.join(' | '));
+  // the dense path plans today's box: the RTX 6000 is on z840 since the 12-18 swap (droopy until then)
+  const d = FM.predictDense(data, s, 'z840', q, {}), du = FM.predictDense(data, s, 'z840', q, { uncal: true });
+  assert.ok(d.error.why.some(x => /no measured kernel rate: PTQ1_0 \(borrowed rate\) on z840 rtx6000/.test(x)), d.error.why.join(' | '));
   assert.ok(d.terms.some(x => /ms per G weights of turing_ternary_ms_per_gweight/.test(x.term) && x.tag === 'ESTIMATE'));
   assert.ok(d.decode[0].tps < du.decode[0].tps * 0.8, d.decode[0].tps + ' vs line ' + du.decode[0].tps);
   const o = FM.predictDense(data, s, 'odie', q, {});

@@ -110,6 +110,21 @@
     "fp32": {"v": 12.3, "unit": "TFLOPS", "tag": "DATASHEET", "src": "DATASHEET AMD Radeon Instinct MI25: FP32 12.3 TFLOPS"},
     "vram_gbs": {"v": 484, "unit": "GB/s", "tag": "DATASHEET", "src": "DATASHEET MI25 HBM2 945 MHz x 2048-bit = 484 GB/s (homelab lab notes)"}
    }
+  },
+  "mi50": {
+   "match": "MI50|0x66af",
+   "ceil": {
+    "fp16": {"v": 26.5, "unit": "TFLOPS", "tag": "DATASHEET", "src": "DATASHEET AMD Instinct MI50 16 GB (Vega20, gfx906): packed FP16 26.50 TFLOPS at the 1,725 MHz boost clock, 300 W TBP (en.wikipedia.org AMD_Instinct spec table, read 2026-12-19; 22.27 at the 1,450 MHz base). droopy's card runs at a 100 W cap (power limiter; lab notes), so the clock it holds is lower and this is an upper bound"},
+    "fp32": {"v": 13.25, "unit": "TFLOPS", "tag": "DATASHEET", "src": "DATASHEET AMD Instinct MI50 16 GB: FP32 13.25 TFLOPS at 1,725 MHz (en.wikipedia.org AMD_Instinct spec table, read 2026-12-19); an upper bound at droopy's 100 W cap"},
+    "int8_dp4a": {"v": 53.0, "unit": "TOPS", "tag": "ESTIMATE", "src": "ESTIMATE: gfx906 has the 4-way int8 dot product (v_dot4_i32_i8), 4x the FP32 rate = 4 x 13.25 = 53.0 TOPS at 1,725 MHz; AMD's spec page lists 53 TOPS (not read: amd.com did not answer 2026-12-19). Whether llama.cpp Vulkan (RADV) takes its integer-dot path on this card is not in the run logs (lab notes). An upper bound at the 100 W cap"},
+    "vram_gbs": {"v": 1024, "unit": "GB/s", "tag": "DATASHEET", "src": "DATASHEET MI50 HBM2 4096-bit at 2.0 Gb/s = 1,024 GB/s (en.wikipedia.org AMD_Instinct spec table, read 2026-12-19; build.py droopy mi50 bw); unmeasured on droopy"}
+   },
+   "measured": {
+    "src": "MEASURED 2026-12-18 droopy 9b:00.0 at the 100 W cap: Qwen4-35B-A3B GSQ-RCO IQ2_S every layer on the card, llama.cpp 3a4d304 Vulkan RADV, -ngl 99 -fa on -b 2048 -ub 512, socket 1, n-gram table on NVMe (lab notes, llama-batched-bench tables out/b-A3-100.txt and out/b-B1-100.txt). Achieved rates for one model and engine, not ceilings: nothing reads them as a bound",
+    "decode_tps": {"v": 55.56, "unit": "tok/s", "tag": "MEASURED", "src": "MEASURED out/b-A3-100.txt: 512-token prompt, 96 tokens, one stream, S_TG 55.56"},
+    "prefill_tps": {"v": 687.06, "unit": "tok/s", "tag": "MEASURED", "src": "MEASURED out/b-B1-100.txt: 4,096-token prompt, one stream, S_PP 687.06 (decode 52.41 after it)"},
+    "power_cap_w": {"v": 100, "unit": "W", "tag": "MEASURED", "src": "MEASURED: each run script logs the cap it read at the end (cap untouched 100000000 uW); stock cap 250 W, the blower cannot cool more than 100 W"}
+   }
   }
  },
  "cpus": {

@@ -8,6 +8,8 @@ Rules (the same for boxes and models):
   * A plain value (raw int/str) only fills a key the hand table lacks; a different hand value is a conflict, logged
     and left alone (structural values like a model's layer count must agree with the hand data built on them).
   * A hand None (a tier deliberately absent, e.g. no PMem) is never replaced by a dict; the probe goes to "<key>_probed".
+  * A box whose hand table keeps two DRAM eras ('dram' = the set its ledger runs used, 'dram_today' = today's, build.py)
+    takes the probe's dram into dram_today: a probe reads today.
   * Lists: GPUs match by PCI address (hand "pci" key or the short address in the hand name), then in order; DRAM NUMA
     nodes by position; disks by mount. Unmatched probed GPUs go to "gpus_unlisted". Other lists only fill.
 Everything replaced, added or in conflict is logged; build.py stores the log in the entry's "overlay" key.
@@ -47,6 +49,8 @@ def _gpu_match(hand, probed):
     out, used = {}, set()
     pool = [g for g in probed if g.get('discrete') is not False]
     for i, h in enumerate(hand):
+        if h.get('retired'):
+            continue   # a card that left the box (build.py retired) takes no probed card
         for g in pool:
             short = g.get('pci', '').split(':', 1)[-1]
             if g.get('pci') not in used and (h.get('pci') == g.get('pci') or (short and short in str(h.get('name', '')).lower())):
@@ -55,7 +59,7 @@ def _gpu_match(hand, probed):
                 break
     rest = [g for g in pool if g.get('pci') not in used]
     for i in range(len(hand)):
-        if i not in out and rest:
+        if i not in out and rest and not hand[i].get('retired'):
             g = rest.pop(0)
             out[i] = g
             used.add(g.get('pci'))
@@ -144,6 +148,9 @@ def apply(table, over_dir, kind):
         if key not in table:
             skipped.append(key)
             continue
+        if 'dram_today' in table[key] and 'dram' in over:
+            over = dict(over, dram_today=over['dram'])
+            del over['dram']
         table[key], log = merge(table[key], over)
         table[key]['overlay'] = {'file': os.path.join(os.path.basename(os.path.dirname(over_dir.rstrip('/'))), os.path.basename(over_dir.rstrip('/')), key + '.json'),
                                  'kind': kind, 'changes': [list(x) for x in log]}

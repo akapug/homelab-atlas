@@ -705,6 +705,48 @@ class Curate(unittest.TestCase):
         self.assertIn('**11.00** (n4)', next(x for x in md.splitlines() if x.startswith('| b1 | Model One |')))
 
 
+@unittest.skipUnless(os.path.exists(CURATE), 'the publishing tool is not in this copy')
+class ResultsBoxesToday(unittest.TestCase):
+    """RESULTS.md's box table from build.py's real tables: the current column is the box today (no card that left it, no PMem
+    tier given over to other work, no DRAM set of an earlier era), and the era column names what the earlier runs used.
+    The Atlas read of a062e5a03b caught droopy listed with 183 GiB, Optane and the RTX 6000 that went to z840 on 12-18."""
+    def test_current_column_is_the_box_today(self):
+        import curate as C
+        import fit_matrix as F
+        boxes = F.planner_tables()['boxes']
+        rows = [{'id': 'r-' + b, 'box': b, 'model': 'm', 'engine': 'ik', 'when': '2026-12-19T00:00Z', 'measured': {'outcome': 'ok'}}
+                for b in boxes]
+        md = C.results_md(rows, {'boxes': boxes, 'models': {}}, 'acc', {'runs': {'skip_models': {}}})
+        cols = {p[1].strip(' *'): p for p in (x.split('|') for x in md.splitlines() if x.startswith('| **'))}
+        self.assertEqual(set(cols), set(boxes))
+        self.assertIn('Runs on %d boxes' % len(cols), md)
+        one_box = [rows[0], dict(rows[0], id='second-run')]
+        subset = C.results_md(one_box, {'boxes': boxes}, 'acc', {'runs': {'skip_models': {}}})
+        self.assertIn('Runs on 1 box are recorded', subset)
+        changed = 0
+        for bk, b in boxes.items():
+            now, was = cols[bk][2], cols[bk][3] if len(cols[bk]) > 4 else ''
+            for g in b['gpus']:
+                if g.get('retired'):
+                    changed += 1
+                    self.assertNotIn(g['name'], now, '%s: card %s left on %s' % (bk, g['id'], g['retired']['at']))
+                    self.assertIn(g['name'], was, bk)
+                else:
+                    self.assertIn(g['name'], now, bk)
+            pm = b.get('pmem') or {}
+            if pm.get('retired'):
+                changed += 1
+                self.assertNotIn('PMem', now, bk)
+                self.assertIn('PMem', was, bk)
+            old, today = F.v(b['dram']['total_gib']), F.v((b.get('dram_today') or b['dram'])['total_gib'])
+            self.assertIn('%.0f GiB DRAM' % today, now, bk)
+            if round(old) != round(today):
+                changed += 1
+                self.assertNotIn('%.0f GiB DRAM' % old, now, bk)
+                self.assertIn('%.0f GiB DRAM' % old, was, bk)
+        self.assertGreater(changed, 0, 'the real tables hold no moved card or DRAM era: this test reads nothing')
+
+
 @unittest.skipUnless(os.path.exists(EXPORT), 'the publishing tool is not in this copy')
 class Scan(unittest.TestCase):
     def test_scan_reads_gzip_and_refuses_big_files_and_lab_pointers(self):

@@ -189,6 +189,16 @@ def kv_get(kv, arch, *keys, default=None):
     return default
 
 
+def per_layer(x):
+    """one number from a GGUF key llama.cpp may store per layer (llama-model-loader get_key_or_arr: NemoChonk writes
+    expert_feed_forward_length and feed_forward_length as 40-entry arrays, 0 on a sublayer without that block): the
+    value the layers that have the block share (the modal non-zero entry), else the scalar as given"""
+    if not isinstance(x, list):
+        return x
+    nz = [y for y in x if y]
+    return max(set(nz), key=nz.count) if nz else None
+
+
 # ---------------------------------------------------------------- summarise
 def summarise(rows, shape, src):
     """rows: [name, dims, type, bytes, file]; shape: dict of header/config facts -> model entry"""
@@ -351,11 +361,20 @@ def from_gguf(hdr, src):
     # 46 = 45 + 1, a qwen35moe file 49 = 48 + 1): the last nextn blocks are the MTP head. Files whose blocks run past
     # block_count keep the MTP blocks above it
     main = L - nextn if (L is not None and nextn and top < L) else L
-    shape = {'gguf': True, 'name': kv.get('general.name'), 'arch': arch, 'block_count': main, 'E': g('expert_count'), 'k': g('expert_used_count'),
-             'hidden': g('embedding_length'), 'expert_ff': g('expert_feed_forward_length'), 'n_shared': g('expert_shared_count'),
+    p = lambda k: per_layer(g(k))
+    # a latent MoE (NemoChonk: moe_latent_size 768 in a 3072 model) routes the latent through its experts, as
+    # from_mistral reads params.json expert_latent_dim; its experts are squared-ReLU pairs (up + down, no gate tensor)
+    latent = p('moe_latent_size')
+    mats = {m.group(1) for x in names for m in [re.search(r'\.ffn_(gate_up|gate|up|down)_exps\.', x)] if m}
+    shape = {'gguf': True, 'name': kv.get('general.name'), 'arch': arch, 'block_count': main, 'E': p('expert_count'), 'k': p('expert_used_count'),
+             'hidden': latent or p('embedding_length'), 'expert_ff': p('expert_feed_forward_length'), 'n_shared': p('expert_shared_count'),
              'mtp_layers': nextn, 'mtp_from': main if (main is not None and top >= main) else None,
              'files': [[f[0], f[1], f[2]] for f in hdr['files']]}
-    if shape['n_shared'] is None and g('expert_shared_feed_forward_length'):
+    if latent:
+        shape['hidden_name'] = 'expert latent'
+    if mats and not any('gate' in x for x in mats):
+        shape['expert_mats'] = len(mats)
+    if shape['n_shared'] is None and p('expert_shared_feed_forward_length'):
         shape['n_shared'] = 1  # GGUF stores one fused shared expert with its own width
     rows = [[t[0], t[1], gguf.type_name(t[2]), t[3]] for t in hdr['tensors']]
     # KV: attention layers = all, or every full_attention_interval-th one (hybrid linear-attention models)

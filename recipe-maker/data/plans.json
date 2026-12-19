@@ -5587,7 +5587,7 @@
   {
    "id": "lead-scout-1218",
    "state": "open",
-   "goal": "Lead-scout 12-18 read at its source commits for the batched Qwen4-35B-A3B climb on the B70s and for the model screen. Kept as leads: xe-serve v0.16.1's lineage prefix cache (one eviction rule transfers to our fork) and Swift Qwen4-35B-A3B with its GSQ-RCO GGUF (fewer thinking tokens a task). DROPPED at triage (no plan step): TensorFold afe712a245 (its B70 ablation removed three stages that lost wall-clock tok/s in its flashnext family (zig/src/families/flashnext, separate from its qwen4 family): a prefix-safe verify cutoff that skips routed experts for draft rows past a unique-expert budget, a 2-bit LM-head sketch for greedy argmax, and a knapsack draft-depth scheduler; a measured negative prior for capping our verify rows by expert count; noted on lineage node q4-fork-tensorfold-tolewis); ik_llama.cpp d3d432da88 (Pascal head-size-256 flash attention for q4_0, iq4_nl and q6_0/q5_0 KV when built with GGML_CUDA_FA_ALL_QUANTS=ON; Qwen4's head size is 256, so it fits Qwen4 on a 1080 Ti or P100 with a quantized KV, which no lane runs today: set that flag when one does; our ik builds set only GGML_IQK_FA_ALL_QUANTS); Xolotl 53af1e422b (changelog for PRs 209-211: sm_75 whole-tree build, Q2_K Engram reader, ROUTE_FUSE softplus fix; our DS4.1 lane runs xe-serve on the B70s now with the FP8 Engram, we never set STRATA_ROUTE_FUSE, and a Q2_K Engram's quality is unmeasured; our droopy build of Xolotl (build-xolotl.sh, pin c17cddad) builds only the ds41 targets for sm_75, which already built, so 209 adds the EXL3, dense and Inkling kernels and retires nothing of ours); Basalt (sm_120 only, no Blackwell card here; noted on lineage node q4-eng-basalt); llm.asm 3aa1d9f978 (an SM86 emulator with a scoreboard audit for its dense prompt kernels: test tooling, no speed claim; its SM86 engine runs dense Qwen3 with 128-dim attention heads (00-engine/kernels/sm86/dense README and ENGINEERING.md), so not Qwen4, which is MoE with 256-dim heads); project-maya 63f431a866 (Mistral 5 Nano speed tables, folded into the nemochonk-nano card).",
+   "goal": "Lead-scout 12-18 read at its source commits for the batched Qwen4-35B-A3B climb on the B70s and for the model screen. Kept as leads: xe-serve v0.16.1's lineage prefix cache (one eviction rule transfers to our fork) and Swift Qwen4-35B-A3B with its GSQ-RCO GGUF (fewer thinking tokens a task). DROPPED at triage (no plan step): TensorFold afe712a245 (its B70 ablation removed three stages that lost wall-clock tok/s in its flashnext family (zig/src/families/flashnext, separate from its qwen4 family): a prefix-safe verify cutoff that skips routed experts for draft rows past a unique-expert budget, a 2-bit LM-head sketch for greedy argmax, and a knapsack draft-depth scheduler; a measured negative prior for capping our verify rows by expert count; noted on lineage node q4-fork-tensorfold-tolewis); ik_llama.cpp d3d432da88 (Pascal head-size-256 flash attention for q4_0, iq4_nl and q6_0/q5_0 KV when built with GGML_CUDA_FA_ALL_QUANTS=ON; Qwen4's head size is 256, so it fits Qwen4 on a 1080 Ti or P100 with a quantized KV, which no lane runs today: set that flag when one does; our ik builds set only GGML_IQK_FA_ALL_QUANTS); Xolotl 53af1e422b (changelog for PRs 209-211: sm_75 whole-tree build, Q2_K Engram reader, ROUTE_FUSE softplus fix; our DS4.1 lane runs xe-serve on the B70s now with the FP8 Engram, we never set STRATA_ROUTE_FUSE, and a Q2_K Engram's quality is unmeasured; our droopy build of Xolotl (upstream revision c17cddad) builds only the ds41 targets for sm_75, which already built, so 209 adds the EXL3, dense and Inkling kernels and retires nothing of ours); Basalt (sm_120 only, no Blackwell card here; noted on lineage node q4-eng-basalt); llm.asm 3aa1d9f978 (an SM86 emulator with a scoreboard audit for its dense prompt kernels: test tooling, no speed claim; its SM86 engine runs dense Qwen3 with 128-dim attention heads (00-engine/kernels/sm86/dense README and ENGINEERING.md), so not Qwen4, which is MoE with 256-dim heads); project-maya 63f431a866 (Mistral 5 Nano speed tables, folded into the nemochonk-nano card).",
    "binds": {
     "models": [
      "q4-35b"
@@ -5600,7 +5600,7 @@
      "claim": "xe-serve v0.16.1 (af54ae12c4, 12-17): a default-on lineage prefix cache, instantiated in src/main.cpp for the DeepSeek-V4.1-Flash and GLM-5.3-Flash pipelines only. One live lineage stays in VRAM; up to 4 host checkpoints of the compact ring states (5.5 MiB DS4.1, 85 MiB GLM-5.3) fit a 512 MiB budget. They are taken at the system+tools boundary (at least 1,024 tokens, with at least 256 after it), right before a trailing <think> (prompt_len - 1) and at the prompt end (lineage_prefix_cache.hpp:29-52). Eviction (:189-194) removes checkpoint 1 while a second exists, so checkpoint 0, the system boundary other sessions share, goes only when it is the last; a miss clears everything. The maker reports, on two B70s: turn 2 with the thinking stripped 99.93 % cached, time to first token 25.4 -> 1.65 s at 34K (DS4.1).",
      "cost": "One ctl word on the q4l image (host binary only, no kernel change), its CPU test, and one 12-lane block on c1 with its f37 pair.",
      "read_level": "full",
-     "fit": "Not a better design than our fork's multi-lane host cache, and Qwen4's path is untouched by the release: our fork already snapshots the system split, the last assistant header and the turn end. The proposed Qwen4 policy protects the system split from dominated-first eviction, not from LRU. Our edom marks every strict prefix of another entry dominated (q4b_patch.py (a private patch, not published yet) step 7) and evicts it first, the system-split entry included, and q4l's cover test (q4l_covers) counts any longer entry of the same conversation as its cover, though that entry serves no other conversation. In lever 5's 12-lane admission log (lab notes) all 6 full misses of conversations with state still had a shared head resident (miss_pos 8,869 three times, 12,841 twice, 8,935 once) and restored nothing at it: the 64-token floors of those heads sum to 60,992 of the 477,498 tokens they prefilled (0.128, computed). INFERRED, not measured: that a system-split entry for those heads was stored and then evicted needs [q4k-ev] lines near len 8,832 and 12,800, which that file does not hold; an earlier 12-lane run did hit 8,832 cached on request 447. So it is a minority share that sits beside lever 6 (dominated rule, budget), not a replacement. The DS4.1 lane already runs v0.16.1 with this cache on; there a side request that does not extend the live lineage clears it.",
+     "fit": "Not a better design than our fork's multi-lane host cache, and Qwen4's path is untouched by the release: our fork already snapshots the system split, the last assistant header and the turn end. The proposed Qwen4 policy protects the system split from dominated-first eviction, not from LRU. Our edom marks every strict prefix of another entry dominated (q4b_patch.py (a private patch, not published yet) step 7) and evicts it first, the system-split entry included, and the q4l build counts any longer entry of the same conversation as its cover, though that entry serves no other conversation. In lever 5's 12-lane admission log (lab notes) all 6 full misses of conversations with state still had a shared head resident (miss_pos 8,869 three times, 12,841 twice, 8,935 once) and restored nothing at it: the 64-token floors of those heads sum to 60,992 of the 477,498 tokens they prefilled (0.128, computed). INFERRED, not measured: that a system-split entry for those heads was stored and then evicted needs [q4k-ev] lines near len 8,832 and 12,800, which that file does not hold; an earlier 12-lane run did hit 8,832 cached on request 447. So it is a minority share that sits beside lever 6 (dominated rule, budget), not a replacement. The DS4.1 lane already runs v0.16.1 with this cache on; there a side request that does not extend the live lineage clears it.",
      "origin": {
       "run": "lead-scout 12-18",
       "saved_by": "local-ai lead-scout",
@@ -5644,7 +5644,7 @@
       "run": "lead-scout 12-18"
      },
      "evidence": [],
-     "note": "Composes with lever 6 (lab notes b70-q4-batchdraft-1218, PREDICTION-lever6.json): run it on lever 6's winner. No card booked."
+     "note": "Composes with lever 6 (lab notes): run it on lever 6's winner. No card booked."
     },
     {
      "id": "swift-vs-base-paired-tasks",
@@ -5665,6 +5665,55 @@
      },
      "evidence": [],
      "note": "The download waits for owner approval. No card booked."
+    }
+   ]
+  },
+  {
+   "id": "hydra-1218",
+   "state": "open",
+   "goal": "Perplexity Hydra 1 Flash (12-16): an RL post-train of GLM-5.3-Flash for research agents, alone and in teams on a message board. Config, tokenizer and generation_config are the same blobs as GLM-5.3-Flash 46a050b, so every GLM-5.3-Flash engine path loads it; decode at a given quant and engine is GLM's. The claim worth testing here is fewer tokens a finished task: Vals AI Legal Research Bench v2 (updated 12-17) lists 1.43M tokens a test against GLM-5.3-Flash's 3.15M (2.2x), 55.77 % against 47.60 % all-pass. Its duration column (4m41s against 48m13s) is the providers' serving, not the model, and is not used.",
+   "binds": {
+    "models": [
+     "glm53"
+    ]
+   },
+   "leads": [
+    {
+     "id": "hydra-1-flash-1218",
+     "url": "https://huggingface.co/perplexity-ai/hydra-1-flash/blob/0932da0b01300e77c6e7fdbe536d16ab147b2a9f/README.md",
+     "claim": "Hydra 1 Flash (revision 0932da0b01; config.json byte-identical to zai-org/GLM-5.3-Flash 46a050b: glm5_next, 45 layers, 288 experts top 8, one NextN layer; weight shards 2-62 differ, shard 1 the same blob). Rank-32 LoRA merged into the FP8 weights, trained by CISPO with critical-path latency and tool-cost shaping and no supervision of messages (report Appendix B; modules not named). The maker reports WANDR K=1 65.5 % at high effort, K=4 80.6 % with modeled latency 97 to 69.3 min. Vals AI, independent, K=1 at high effort under its own harness: Legal Research Bench v2 55.77 % at $0.09 and 1.43M tokens a test (GLM-5.3-Flash 47.60 %, $0.23, 3.15M); Finance Agent v2.1 63.52 % at $0.06 (60.59 %, $0.07).",
+     "cost": "Two downloads require approval: mradermacher static Q3_K_M of GLM-5.3-Flash and of Hydra (153.66 GB each, the same converter). Web search in the Hydra harness incurs Perplexity API charges and requires separate approval. No GPU time until the 12-19 restriction ends.",
+     "read_level": "full",
+     "fit": "Speed: the same as GLM-5.3-Flash at the same quant and engine, so the gain to test is tokens a finished task (at equal tok/s, up to 2.2x tasks an hour if output tokens fall like the total). Paths that do not carry over as is: snoopy's 29.9 tok/s is the GLM Maya-XS pack (no Hydra pack); droopy's 16.06 is MTP3 on a GGUF with the NextN layer (Xylolabs dropped it; mradermacher and zephel01 appear to keep it; whether the LoRA touched the MTP head is unread); bank and trim placements come from GLM route heat (untested on Hydra; a route dump settles it); lassie's 9.65 needed the 1080 Ti, gone since 12-02. The harness speaks Chat Completions to a custom base URL, so it can drive our Maya or llama-server endpoints directly.",
+     "origin": {
+      "run": "hydra triage 12-18",
+      "saved_by": "local-ai",
+      "proposer": "external (Perplexity)"
+     },
+     "updated": "2026-12-18",
+     "status": "untested"
+    }
+   ],
+   "steps": [
+    {
+     "id": "hydra-vs-glm53-paired-tasks",
+     "state": "todo",
+     "do": "On one box and engine (snoopy Maya, idle-desk window): mradermacher static Q3_K_M of Hydra against the same of GLM-5.3-Flash, our held-out agent tasks (the swift-vs-base-paired-tasks set) and a small research set, the same harness, reasoning_effort high, alternating order. Record per finished task: passed, output tokens, turns, uncached prompt tokens, wall time; and decode tok/s for each file.",
+     "gate": "Proposed 12-18, to be frozen in a PREDICTION before the run: Hydra passes at least as many tasks as GLM-5.3-Flash, paired, with at least 30 % fewer output tokens a finished task, and decode within 5 % of GLM's on the same file type.",
+     "falsifier": "Fewer tasks passed, under 30 % fewer output tokens (the Vals gain was on legal research under its harness), or decode more than 5 % apart (the identical-architecture premise fails).",
+     "needs": [],
+     "leads": [
+      "hydra-1-flash-1218"
+     ],
+     "updated": "2026-12-18",
+     "origin": {
+      "unit": "local-ai",
+      "proposer": "local-ai hydra triage",
+      "refuter": "none yet",
+      "run": "hydra triage 12-18"
+     },
+     "evidence": [],
+     "note": "Downloads wait for owner approval; no card booked."
     }
    ]
   }

@@ -4,27 +4,27 @@
   "model": {
    "v": "AMD EPYC 7601 32-Core Processor",
    "tag": "MEASURED",
-   "src": "probe lassie 2026-12-09T16:49:12Z /proc/cpuinfo"
+   "src": "probe lassie 2026-12-19T02:03:55Z /proc/cpuinfo"
   },
   "sockets": {
    "v": 2,
    "tag": "MEASURED",
-   "src": "probe lassie 2026-12-09T16:49:12Z /proc/cpuinfo physical id"
+   "src": "probe lassie 2026-12-19T02:03:55Z /proc/cpuinfo physical id"
   },
   "phys": {
    "v": 64,
    "tag": "MEASURED",
-   "src": "probe lassie 2026-12-09T16:49:12Z /proc/cpuinfo (physical id, core id) pairs"
+   "src": "probe lassie 2026-12-19T02:03:55Z /proc/cpuinfo (physical id, core id) pairs"
   },
   "threads": {
    "v": 128,
    "tag": "MEASURED",
-   "src": "probe lassie 2026-12-09T16:49:12Z online CPUs"
+   "src": "probe lassie 2026-12-19T02:03:55Z online CPUs"
   },
   "threads_online": {
    "v": 128,
    "tag": "MEASURED",
-   "src": "probe lassie 2026-12-09T16:49:12Z /sys/devices/system/cpu/online"
+   "src": "probe lassie 2026-12-19T02:03:55Z /sys/devices/system/cpu/online"
   },
   "isa": {
    "v": {
@@ -44,130 +44,130 @@
     "amx_bf16": false
    },
    "tag": "MEASURED",
-   "src": "probe lassie 2026-12-09T16:49:12Z /proc/cpuinfo flags"
+   "src": "probe lassie 2026-12-19T02:03:55Z /proc/cpuinfo flags"
   },
   "smt": {
    "v": true,
    "tag": "MEASURED",
-   "src": "probe lassie 2026-12-09T16:49:12Z online CPUs vs physical cores"
+   "src": "probe lassie 2026-12-19T02:03:55Z online CPUs vs physical cores"
   }
  },
  "dram": {
   "total_gib": {
-   "v": 1007.73,
+   "v": 251.73,
    "tag": "MEASURED",
-   "src": "probe lassie 2026-12-09T16:49:12Z /sys/devices/system/node/node*/meminfo (MemTotal of nodes with CPUs)"
+   "src": "probe lassie 2026-12-19T02:03:55Z /sys/devices/system/node/node*/meminfo (MemTotal of nodes with CPUs)"
   },
   "free_gib": {
-   "v": 472.76,
+   "v": 207.19,
    "tag": "MEASURED",
-   "src": "probe lassie 2026-12-09T16:49:12Z /sys/devices/system/node/node*/meminfo (MemFree now, not a plan figure)"
+   "src": "probe lassie 2026-12-19T02:03:55Z /sys/devices/system/node/node*/meminfo (MemFree now, not a plan figure)"
   },
   "nodes": [
    {
     "node": 0,
     "name": "node 0",
     "cpus": "0-7,64-71",
-    "gib": 125.82,
-    "free_gib": 3.35,
+    "gib": 31.32,
+    "free_gib": 21.65,
     "tag": "MEASURED",
-    "src": "probe lassie 2026-12-09T16:49:12Z /sys/devices/system/node/node*/meminfo"
+    "src": "probe lassie 2026-12-19T02:03:55Z /sys/devices/system/node/node*/meminfo"
    },
    {
     "node": 1,
     "name": "node 1",
     "cpus": "8-15,72-79",
-    "gib": 125.99,
-    "free_gib": 1.23,
+    "gib": 31.49,
+    "free_gib": 25.37,
     "tag": "MEASURED",
-    "src": "probe lassie 2026-12-09T16:49:12Z /sys/devices/system/node/node*/meminfo"
+    "src": "probe lassie 2026-12-19T02:03:55Z /sys/devices/system/node/node*/meminfo"
    },
    {
     "node": 2,
     "name": "node 2",
     "cpus": "16-23,80-87",
-    "gib": 125.99,
-    "free_gib": 66.21,
+    "gib": 31.49,
+    "free_gib": 26.96,
     "tag": "MEASURED",
-    "src": "probe lassie 2026-12-09T16:49:12Z /sys/devices/system/node/node*/meminfo"
+    "src": "probe lassie 2026-12-19T02:03:55Z /sys/devices/system/node/node*/meminfo"
    },
    {
     "node": 3,
     "name": "node 3",
     "cpus": "24-31,88-95",
-    "gib": 125.99,
-    "free_gib": 1.43,
+    "gib": 31.49,
+    "free_gib": 26.56,
     "tag": "MEASURED",
-    "src": "probe lassie 2026-12-09T16:49:12Z /sys/devices/system/node/node*/meminfo"
+    "src": "probe lassie 2026-12-19T02:03:55Z /sys/devices/system/node/node*/meminfo"
    },
    {
     "node": 4,
     "name": "node 4",
     "cpus": "32-39,96-103",
-    "gib": 125.99,
-    "free_gib": 29.28,
+    "gib": 31.49,
+    "free_gib": 27.89,
     "tag": "MEASURED",
-    "src": "probe lassie 2026-12-09T16:49:12Z /sys/devices/system/node/node*/meminfo"
+    "src": "probe lassie 2026-12-19T02:03:55Z /sys/devices/system/node/node*/meminfo"
    },
    {
     "node": 5,
     "name": "node 5",
     "cpus": "40-47,104-111",
-    "gib": 125.99,
-    "free_gib": 123.18,
+    "gib": 31.45,
+    "free_gib": 25.29,
     "tag": "MEASURED",
-    "src": "probe lassie 2026-12-09T16:49:12Z /sys/devices/system/node/node*/meminfo"
+    "src": "probe lassie 2026-12-19T02:03:55Z /sys/devices/system/node/node*/meminfo"
    },
    {
     "node": 6,
     "name": "node 6",
     "cpus": "48-55,112-119",
-    "gib": 125.95,
-    "free_gib": 123.73,
+    "gib": 31.49,
+    "free_gib": 25.8,
     "tag": "MEASURED",
-    "src": "probe lassie 2026-12-09T16:49:12Z /sys/devices/system/node/node*/meminfo"
+    "src": "probe lassie 2026-12-19T02:03:55Z /sys/devices/system/node/node*/meminfo"
    },
    {
     "node": 7,
     "name": "node 7",
     "cpus": "56-63,120-127",
-    "gib": 125.99,
-    "free_gib": 124.36,
+    "gib": 31.49,
+    "free_gib": 27.67,
     "tag": "MEASURED",
-    "src": "probe lassie 2026-12-09T16:49:12Z /sys/devices/system/node/node*/meminfo"
+    "src": "probe lassie 2026-12-19T02:03:55Z /sys/devices/system/node/node*/meminfo"
    }
   ],
   "available_gib": {
-   "v": 471.54,
+   "v": 215.79,
    "tag": "MEASURED",
-   "src": "probe lassie 2026-12-09T16:49:12Z /proc/meminfo MemAvailable (whole box, incl. memory-only nodes)"
+   "src": "probe lassie 2026-12-19T02:03:55Z /proc/meminfo MemAvailable (whole box, incl. memory-only nodes)"
   },
   "dimms": {
    "v": {
     "populated": 16,
     "slots": 16,
     "gib_each": [
-     64
+     16
     ],
     "type": "DDR4"
    },
    "tag": "MEASURED",
-   "src": "probe lassie 2026-12-09T16:49:12Z sudo -n dmidecode -t memory (slots = memory devices listed, PMem modules excluded)"
+   "src": "probe lassie 2026-12-19T02:03:55Z sudo -n dmidecode -t memory (slots = memory devices listed, PMem modules excluded)"
   },
   "speed_mts": {
-   "v": 2400,
+   "v": 2667,
    "tag": "MEASURED",
-   "src": "probe lassie 2026-12-09T16:49:12Z sudo -n dmidecode -t memory Configured Memory Speed"
+   "src": "probe lassie 2026-12-19T02:03:55Z sudo -n dmidecode -t memory Configured Memory Speed"
   },
   "channels": {
    "v": 16,
    "tag": "MEASURED",
-   "src": "probe lassie 2026-12-09T16:49:12Z sudo -n dmidecode -t memory distinct populated channels in Bank Locator"
+   "src": "probe lassie 2026-12-19T02:03:55Z sudo -n dmidecode -t memory distinct populated channels in Bank Locator"
   },
   "bw_peak_gbs": {
-   "v": 307.2,
+   "v": 341.38,
    "tag": "ESTIMATE",
-   "src": "nameplate arithmetic: 16 channels x 2400 MT/s x 8 B (not a measured read rate)"
+   "src": "nameplate arithmetic: 16 channels x 2667 MT/s x 8 B (not a measured read rate)"
   }
  },
  "pmem": null,
@@ -178,30 +178,30 @@
    "model": {
     "v": "amd 0x6860",
     "tag": "MEASURED",
-    "src": "probe lassie 2026-12-09T16:49:12Z sysfs mem_info_vram_total/used"
+    "src": "probe lassie 2026-12-19T02:03:55Z sysfs mem_info_vram_total/used"
    },
    "vendor": "amd",
    "driver": "amdgpu",
    "vram_gib": {
     "v": 15.9844,
     "tag": "MEASURED",
-    "src": "probe lassie 2026-12-09T16:49:12Z sysfs mem_info_vram_total/used"
+    "src": "probe lassie 2026-12-19T02:03:55Z sysfs mem_info_vram_total/used"
    },
    "vram_free_gib": {
     "v": 15.98,
     "tag": "MEASURED",
-    "src": "probe lassie 2026-12-09T16:49:12Z sysfs mem_info_vram_total/used (now)"
+    "src": "probe lassie 2026-12-19T02:03:55Z sysfs mem_info_vram_total/used (now)"
    },
    "discrete": true,
    "pcie": {
     "v": {
      "gen": 3,
-     "width": 8,
+     "width": 16,
      "max_gen": 3,
      "max_width": 16
     },
     "tag": "MEASURED",
-    "src": "probe lassie 2026-12-09T16:49:12Z root-port link (the card sits behind an on-board PCIe switch; its endpoint reports a virtual gen3 x16 link)"
+    "src": "probe lassie 2026-12-19T02:03:55Z root-port link (the card sits behind an on-board PCIe switch; its endpoint reports a virtual gen3 x16 link)"
    }
   }
  ],
@@ -212,25 +212,25 @@
    "fstype": "ext4",
    "source": "/dev/mapper/ubuntu--vg-ubuntu--lv",
    "size_gib": 465.88,
-   "free_gib": 339.98,
+   "free_gib": 104.99,
    "rotational": false,
    "members": [
     "sda"
    ],
    "tag": "MEASURED",
-   "src": "probe lassie 2026-12-09T16:49:12Z findmnt + lsblk ROTA/TRAN: sda non-rotational sata \"MTFDDAK512MBF-1A\""
+   "src": "probe lassie 2026-12-19T02:03:55Z findmnt + lsblk ROTA/TRAN: sda non-rotational sata \"MTFDDAK512MBF-1A\""
   },
   {
    "mount": "/dev/shm",
    "kind": "memory",
    "fstype": "tmpfs",
    "source": "tmpfs",
-   "size_gib": 503.86,
-   "free_gib": 503.86,
+   "size_gib": 125.86,
+   "free_gib": 125.86,
    "rotational": null,
    "members": [],
    "tag": "MEASURED",
-   "src": "probe lassie 2026-12-09T16:49:12Z findmnt + lsblk ROTA/TRAN: tmpfs (RAM)"
+   "src": "probe lassie 2026-12-19T02:03:55Z findmnt + lsblk ROTA/TRAN: tmpfs (RAM)"
   },
   {
    "mount": "/tmp",
@@ -242,19 +242,19 @@
    "rotational": null,
    "members": [],
    "tag": "MEASURED",
-   "src": "probe lassie 2026-12-09T16:49:12Z findmnt + lsblk ROTA/TRAN: tmpfs (RAM)"
+   "src": "probe lassie 2026-12-19T02:03:55Z findmnt + lsblk ROTA/TRAN: tmpfs (RAM)"
   },
   {
-   "mount": "/mnt/fab-hot/fabd-rb/hot",
+   "mount": "/mnt/fab-hot/build-cache/hot",
    "kind": "memory",
    "fstype": "tmpfs",
    "source": "tmpfs",
-   "size_gib": 300.0,
-   "free_gib": 287.53,
+   "size_gib": 140.0,
+   "free_gib": 110.25,
    "rotational": null,
    "members": [],
    "tag": "MEASURED",
-   "src": "probe lassie 2026-12-09T16:49:12Z findmnt + lsblk ROTA/TRAN: tmpfs (RAM)"
+   "src": "probe lassie 2026-12-19T02:03:55Z findmnt + lsblk ROTA/TRAN: tmpfs (RAM)"
   },
   {
    "mount": "/mnt/models",
@@ -262,50 +262,50 @@
    "fstype": "ext4",
    "source": "/dev/sdb1",
    "size_gib": 915.82,
-   "free_gib": 299.59,
+   "free_gib": 243.67,
    "rotational": true,
    "members": [
     "sdb"
    ],
    "tag": "MEASURED",
-   "src": "probe lassie 2026-12-09T16:49:12Z findmnt + lsblk ROTA/TRAN: sdb rotational sata \"SAMSUNG HD103SI\""
+   "src": "probe lassie 2026-12-19T02:03:55Z findmnt + lsblk ROTA/TRAN: sdb rotational sata \"SAMSUNG HD103SI\""
   }
  ],
  "home_mount": {
   "v": "/",
   "tag": "MEASURED",
-  "src": "probe lassie 2026-12-09T16:49:12Z findmnt -T $HOME (the mount \"~/\" recipe paths resolve to)"
+  "src": "probe lassie 2026-12-19T02:03:55Z findmnt -T $HOME (the mount \"~/\" recipe paths resolve to)"
  },
  "system": {
   "numa_balancing": {
    "v": 1,
    "tag": "MEASURED",
-   "src": "probe lassie 2026-12-09T16:49:12Z /proc/sys/kernel/numa_balancing"
+   "src": "probe lassie 2026-12-19T02:03:55Z /proc/sys/kernel/numa_balancing"
   },
   "demotion": {
    "v": false,
    "tag": "MEASURED",
-   "src": "probe lassie 2026-12-09T16:49:12Z /sys/kernel/mm/numa/demotion_enabled"
+   "src": "probe lassie 2026-12-19T02:03:55Z /sys/kernel/mm/numa/demotion_enabled"
   },
   "thp": {
    "v": "madvise",
    "tag": "MEASURED",
-   "src": "probe lassie 2026-12-09T16:49:12Z /sys/kernel/mm/transparent_hugepage/enabled"
+   "src": "probe lassie 2026-12-19T02:03:55Z /sys/kernel/mm/transparent_hugepage/enabled"
   },
   "thp_defrag": {
    "v": "madvise",
    "tag": "MEASURED",
-   "src": "probe lassie 2026-12-09T16:49:12Z /sys/kernel/mm/transparent_hugepage/defrag"
+   "src": "probe lassie 2026-12-19T02:03:55Z /sys/kernel/mm/transparent_hugepage/defrag"
   },
   "swappiness": {
    "v": 60,
    "tag": "MEASURED",
-   "src": "probe lassie 2026-12-09T16:49:12Z /proc/sys/vm/swappiness"
+   "src": "probe lassie 2026-12-19T02:03:55Z /proc/sys/vm/swappiness"
   },
   "swap": {
    "v": "on",
    "tag": "MEASURED",
-   "src": "probe lassie 2026-12-09T16:49:12Z /proc/swaps"
+   "src": "probe lassie 2026-12-19T02:03:55Z /proc/swaps"
   },
   "swap_devices": {
    "v": [
@@ -313,26 +313,26 @@
      "device": "/swap.img",
      "type": "file",
      "size_gib": 8.0,
-     "used_gib": 1.88,
+     "used_gib": 0.92,
      "priority": -1
     }
    ],
    "tag": "MEASURED",
-   "src": "probe lassie 2026-12-09T16:49:12Z /proc/swaps"
+   "src": "probe lassie 2026-12-19T02:03:55Z /proc/swaps"
   }
  },
  "probe": {
   "host": "lassie",
-  "time": "2026-12-09T16:49:12Z",
+  "time": "2026-12-19T02:03:55Z",
   "kernel": "7.0.0-44-generic",
   "sudo": true,
-  "src": "probe lassie 2026-12-09T16:49:12Z",
+  "src": "probe lassie 2026-12-19T02:03:55Z",
   "unknown": [],
   "unreadable_sections": {
    "xpu": "xpu-smi not installed"
   },
   "vitals": {
-   "source": "vitals 2026-12-09T16:47:09Z (124 s old)",
+   "source": "vitals 2026-12-19T02:02:25Z (91 s old)",
    "agree": [
     "/",
     "/mnt/models"

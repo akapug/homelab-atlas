@@ -910,22 +910,62 @@ assert not _nokind, 'draft.kind (mtp or external) missing for ' + ', '.join(_nok
 D01 = 'lab notes'
 PROBE = 'read-only probe 2026-10-17 ~01:10Z'
 B70_NOW = 'read-only probe 2026-12-18 01:31Z xpu-smi stats GPU memory used'   # both B70s serving Qwen4 (test cards)
+# the owner's 12-18 card and RAM moves: the RTX 6000 droopy -> z840, the GTX 1080 Ti z840 -> droopy beside a new MI50,
+# lassie's 16 x 64 GB -> z840, z840's 8 GB sticks -> droopy, lassie 16 x 16 GB (homelab lab notes card table, inventory/nodes.toml)
+DROOPY_NOW = 'probe droopy 2026-12-19T01:58Z (data/boxes/droopy.json)'
+LASSIE_NOW = 'probe lassie 2026-12-19T02:03Z (data/boxes/lassie.json)'
+z840_RTX = 'lab notes (unpublished)'
+MI50_HL = 'lab notes (unpublished) + lab notes (unpublished)'
 boxes = {
     'droopy': {
-        'name': 'droopy (HP Z8 G4)', 'atlas': 'B', 'role': 'research box (Optane tier)',
+        'name': 'droopy (HP Z8 G4)', 'atlas': 'B', 'role': 'research box: Instinct MI50 + GTX 1080 Ti since 2026-12-18; its Optane node is the fab hot store since 2026-12-19',
         'cpu': {'desc': '2x Xeon Gold 5215 (Cascade Lake, AVX-512 VNNI)', 'threads': n(40, M, PROBE + ' nproc'), 'phys': n(20, R, 'lab notes Box'),
                 'used': n(20, R, 'best recipe -t 20 -cr 0-19 (lab notes checkpoint 03:45Z)'), 'smt_mult': n(1.0, E, 'unmeasured on droopy: every arm ran 20 threads on 20 cores'),
                 'f_default': n(0.5, E, 'prior before fit')},
-        'gpus': [{'id': 'rtx6000', 'name': 'Quadro RTX 6000 (sm_75, PCIe 3 x16)', 'vram_gib': n(23040 / 1024, M, D01 + ' + ' + PROBE + ' (23,040 MiB)'),
+        # the RTX 6000 every droopy ledger run used went to z840 on 12-18: it stays listed (retired) so those runs and the
+        # calibration anchors (anchorTime reads gpus[0]) keep the card they ran on; a plan for today skips it
+        # the fields below from 'model' on are the card's last probe on droopy (2026-10-17T20:27:42Z), the ones the overlay gave it
+        # until the 12-19 re-probe found it gone: the replays of the runs made on it keep their PCIe link and driver
+        'gpus': [{'id': 'rtx6000', 'pci': '0000:2d:00.0', 'vendor': 'nvidia', 'name': 'Quadro RTX 6000 (sm_75, PCIe 3 x16)', 'vram_gib': n(23040 / 1024, M, D01 + ' + ' + PROBE + ' (23,040 MiB)'),
                   'bw': n(672, R, 'NVIDIA spec sheet, 672 GB/s'), 'engines': ['ik', 'llamacpp', 'vllm', 'ingine'],
-                  'other': [{'what': 'coder30 / embed / AFM (stopped for research windows)', 'gib': n(0.0, M, 'd1g q2d-p0 used ~21 of 22.5 GiB itself (lab notes 06:55Z E2 note)')}]}],
+                  'model': n('Quadro RTX 6000', M, 'probe droopy 2026-10-17T20:27:42Z nvidia-smi memory.total/free (MiB)'), 'driver': 'nvidia 595.71.05', 'discrete': True,
+                  'vram_free_gib': n(13.02, M, 'probe droopy 2026-10-17T20:27:42Z nvidia-smi memory.total/free (MiB) (now)'),
+                  'pcie': n({'gen': 3, 'width': 16, 'max_gen': 3, 'max_width': 16}, M, 'probe droopy 2026-10-17T20:27:42Z sysfs current/max link (current gen can idle down)'),
+                  'other': [{'what': 'coder30 / embed / AFM (stopped for research windows)', 'gib': n(0.0, M, 'd1g q2d-p0 used ~21 of 22.5 GiB itself (lab notes 06:55Z E2 note)')}],
+                  'retired': {'at': '2026-12-18', 'to': 'z840', 'tag': M, 'src': z840_RTX + ': the owner moved the card to z840 84:00.0 on 12-18; '
+                                                                                   + DROOPY_NOW + ' lists the MI50 and the GTX 1080 Ti alone'}},
+                 # first live card = card1 of the fit matrix: the MI50 (16 GiB, the faster read) before the 11 GiB 1080 Ti
+                 {'id': 'mi50', 'pci': '0000:9b:00.0', 'vendor': 'amd', 'discrete': True, 'name': 'Instinct MI50 (gfx906 Vega20, 16 GB HBM2, PCIe 3 x16)',
+                  'vram_gib': n(16368 / 1024, M, DROOPY_NOW + ' amdgpu VRAM total (16,368 MiB)'),
+                  'bw': n(1024, R, 'AMD Instinct MI50 16 GB nameplate: 4096-bit HBM2 at 2.0 Gb/s = 1,024 GB/s (unmeasured on droopy)'),
+                  'engines': ['llamacpp'], 'other': [],
+                  'note': MI50_HL + ': llama.cpp Vulkan RADV only (no ROCm); power cap 100 W (power limiter) because the blower cannot cool more '
+                          '(95 C junction after ~50 s of steady decode at 100 W); MEASURED at 100 W, Qwen4-35B-A3B GSQ-RCO IQ2_S whole on the card: '
+                          '55.6 tok/s one stream, 687 prefill at 4K; Ornith-35B Q2_K_L tg128 78.8 (85.5 at 150 W: memory-bound). NUMA node 1, socket 1'},
+                 {'id': '1080ti', 'pci': '0000:8d:00.0', 'vendor': 'nvidia', 'discrete': True, 'name': 'GTX 1080 Ti (sm_61, GP102, PCIe 3 x16)',
+                  'vram_gib': n(11.0, M, DROOPY_NOW + ' nvidia-smi memory.total'),
+                  'bw': n(484, R, 'GP102 GDDR5X 352-bit at 11 Gbps (484 GB/s nameplate)'), 'engines': ['ik', 'llamacpp'],
+                  'driver': 'nvidia 580.159.03', 'other': [],
+                  'note': 'moved from z840 12-18 (homelab lab notes droopy GTX 1080 Ti row); NUMA node 1 beside the MI50; MEASURED 12-18 Qwen2.5-14B Q4_K_M '
+                          '(Vulkan) 33 tok/s decode (lab notes). The sm_61 CUDA build is not on droopy yet'}],
+        # two DRAM eras: 'dram' is the set every droopy ledger run used (12 x 16 GB, 183 GiB; replays, calibration anchors, the
+        # page read it), 'dram_today' the set since the owner's 12-18 swap (11 x 8 GB DDR4-2666, z840's former sticks; CPU1-DIMM12
+        # empty after its failing stick was pulled): the probe overlays it, and harvest, fit_matrix and a plan for today read it
         'dram': {'total_gib': n(round((95138 + 92616) / 1024, 1), M, PROBE + ' numactl -H node 0 95,138 MB + node 1 92,616 MB'),
                  'usable_gib': n(150, R, 'lab notes: 150 GiB is droopy\'s realistic expert budget (placement plan used 142.3)'),
                  'bw': n(148, M, 'P17 moe-mbench: expert bytes read without compute 148 GB/s (both sockets, server layout; lab notes 06:41Z)'),
                  'nodes': [{'name': 'node 0 (socket 0)', 'gib': round(95138 / 1024, 1), 'avail_gib': n(86, M, 'dram-fill plans: N0 76 experts at headroom 10 (12:48Z) and 70 at headroom 16 (17:38Z) -> 86 GiB free at plan time')},
                            {'name': 'node 1 (socket 1)', 'gib': round(92616 / 1024, 1), 'avail_gib': n(89, M, 'dram-fill plans: N1 79 at headroom 10, 73 at headroom 16 -> 89 GiB')}]},
+        'dram_today': {'total_gib': n(83.72, M, DROOPY_NOW + ' MemTotal of nodes 0-1 (11 x 8 GB DDR4-2666; homelab inventory/nodes.toml droopy ram_notes)'),
+                       'usable_gib': n(64, E, 'ESTIMATE: 83.7 GiB less ~20 for the system and fab jobs (droopy is a fab node; 57.6 GiB free at the 12-19 probe)'),
+                       'bw': n(136, E, 'ESTIMATE: 148 GB/s P17 on the 12 x 16 GB set x 11/12 channels (5 of 6 on socket 1 since 12-18, same 2666 MT/s); unmeasured'),
+                       'nodes': [{'name': 'node 0 (socket 0)', 'gib': 46.35}, {'name': 'node 1 (socket 1)', 'gib': 37.36}]},
+        # retired: a plan for today (harvest, fit_matrix, recipe.today) leaves the tier out; the ledger runs made on it keep it
         'pmem': {'gib': n(230, M, PROBE + ' node 2 251,904 MB = 234.6 GiB (230 usable, ESTIMATE margin)'),
-                 'bw': n(10, M, 'lab notes finding 2: ~10 GB/s from 2 modules with threads on both sockets (13.4 socket-local, P11)'), 'fit_range': [8, 16]},
+                 'bw': n(10, M, 'lab notes finding 2: ~10 GB/s from 2 modules with threads on both sockets (13.4 socket-local, P11)'), 'fit_range': [8, 16],
+                 'retired': {'at': '2026-12-19T00:16Z', 'to': 'fab hot store', 'tag': M,
+                             'src': 'lab notes (lab notes): the fab hot store is a 140 G tmpfs mounted mpol=bind:2 on the '
+                                    'Optane node (unpublished, unpublished), so node 2 holds build files, not model weights'}},
         'nvme': {'gib': n(345, M, PROBE + ' df: / 79 GB + /mnt/nvme-p4 88 GB free, plus the V4.1 engram shards already there (2 x 97 GiB, lab notes 20:43Z)'),
                  'bw': n(2.5, E, 'ESTIMATE, unmeasured')},
         'upgrades': {'dram': {'gib': n(192e9 / GiB, R, 'lab notes: 12 of 24 slots empty; 12 x 16 GB DDR4-2666 RDIMM ~$150-250; capacity only (no new channels)'), 'what': '+12 x 16 GB DDR4 (fill empty slots)'},
@@ -942,7 +982,7 @@ boxes = {
         'cpu': {'desc': 'Ryzen 9 9950X3D (16 cores, AVX-512)', 'threads': n(32, M, PROBE + ' nproc'), 'phys': n(16, M, PROBE + ' lscpu'),
                 'used': n(16, R, 'ik p16 layout (lab notes S1); glm-lite: 14 lane + main + ctl, readers on SMT siblings (NOTES)'),
                 'smt_mult': n(0.88, M, 'lab notes S1: s32 (SMT on) 11.40 vs p16 12.93 tok/s on V4.0'), 'f_default': n(0.9, E, 'prior before fit')},
-        'gpus': [{'id': '3090ti', 'name': 'RTX 3090 Ti (sm_86, PCIe 4 x16)', 'vram_gib': n(24564 / 1024, M, PROBE + ' nvidia-smi 24,564 MiB'),
+        'gpus': [{'id': '3090ti', 'pci': '0000:01:00.0', 'name': 'RTX 3090 Ti (sm_86, PCIe 4 x16)', 'vram_gib': n(24564 / 1024, M, PROBE + ' nvidia-smi 24,564 MiB'),
                   'bw': n(1008, R, D01 + ' (1,008 GB/s)'), 'engines': ['ik', 'glmlite', 'maya', 'strata', 'vllm', 'ninfer', 'seppia', 'betelgeuse'],
                   'other': [{'what': 'desktop compositor (gnome-shell + clients)', 'desktop': True,
                              'gib': n(5.6, M, PROBE + ': gnome-shell 5,549 MiB + ~330 MiB other clients; NOTES: 3.9-5.6 GiB')}]}],
@@ -998,9 +1038,15 @@ boxes = {
                                    'build': 'ik_llama.cpp fork github.com/akapug/ik_llama.cpp branch mixed-cuda-vulkan-expert-banks (LLAMA_EXTRA_VULKAN=1, LLAMA_HOT_EXPERTS_DEVICE=Vulkan0)',
                                    'src': 'SEEN in the run ledger: lassie-orn35-q4km-o2 / o6 / q6 (Ornith-35B Q4_K/Q6_K experts of 30-31 whole layers on the MI25, 13.5-14 GiB) and lassie-v41-q8-hs1 ... hs5 (V4.1 MXFP4 hottest experts, 14 GiB) on that build'}},
                   'note': 'PCIe slot link gen3 x8 of x16 since the 12-02 move (0000:33:00.0, root port 30:03.1): on the boot from 15:56Z the sysfs chain reads root port 30:03.1 8.0 GT/s x8 (max x16), the card switch upstream port 31:00.0 (1022:1470) x8, its downstream port 32:00.0 x16 and the GPU endpoint 33:00.0 x16 (2026-12-09T16:49Z); the x16 a read of 33:00.0 alone shows (sysfs current_link_width, lspci LnkSta at 16:48Z) is the on-card switch-to-GPU hop, not the slot. The probes at 15:16Z (boot before) and 16:49Z both read the root port: x8. On 10-21 (slot 23:00.0) the root port read x16. The slot follows the 1080 Ti (owner 12-09): the MI25 went to this x8 slot when its blower went in, and goes back to its x16 slot if the 1080 Ti returns to lassie, so when the 1080 Ti is back, re-probe lassie (root port 30:03.1 today, and the new MI25 address and link). Vulkan RADV only (no ROCm installed). 110 W cap = cap max (vBIOS 113-D0513500-N00); passive heatsink + owner shroud with a 120 mm fan: continuous load reaches HBM 93 C in ~4 min, fit plateau ~94.5 C vs 95 C crit (lab notes R1b, 2026-10-20): minutes of load are safe, sustained 110 W is marginal'}],
+        # two DRAM eras (droopy's comment): 'dram' the 16 x 64 GB LRDIMM set every lassie ledger run used, 'dram_today' the
+        # 16 x 16 GB DDR4-2667 since the 12-18 swap (the 64 GB sticks went to z840)
         'dram': {'total_gib': n(1007.7, M, 'read-only probe 2026-10-21T20:41Z (boot 19:14:53Z, 16 of 16 DIMMs): MemTotal of the 8 nodes, free -g 1007'),
                  'usable_gib': n(850, E, 'ESTIMATE: builds run here'),
                  'bw': n(257.7, M, D01 + ' NUMA-local read'), 'nodes': [{'name': 'node %d' % i, 'gib': 125.9} for i in range(8)]},
+        'dram_today': {'total_gib': n(251.73, M, LASSIE_NOW + ' MemTotal of the 8 nodes (16 x 16 GB DDR4-2667)'),
+                       'usable_gib': n(200, E, 'ESTIMATE: builds run here (207 GiB free at the 12-19 probe)'),
+                       'bw': n(257.7, E, 'ESTIMATE: the ' + D01 + ' NUMA-local read of the 16 x 64 GB set; the 16 x 16 GB set runs the same 16 channels at 2667 MT/s, unmeasured'),
+                       'nodes': [{'name': 'node %d' % i, 'gib': 31.5} for i in range(8)]},
         'pmem': None,
         'nvme': {'gib': n(70, M, PROBE + ' df / 76 GB free (SATA SSD, no NVMe)'), 'bw': n(0.5, E, 'ESTIMATE SATA')},
         # dated hardware conditions: a ledger run whose time falls in [from, to) ran under the condition (data.recipes rows carry
@@ -1081,22 +1127,43 @@ boxes['odie']['disks'] = [
     {'mount': '/mnt/bulk', 'kind': 'hdd', 'src': DM + ': 2 x 8 TB SMR btrfs RAID1'}]
 boxes['lassie']['disks'] = [{'mount': '/', 'kind': 'sata-ssd', 'src': PROBE + ' (SATA SSD, no NVMe)'}]
 # z840 (homelab qwen4-cpu-lane-1210, 2026-12-10): the Junk GPU Lab video's CPU family (E5 v4) for the CPU-only Qwen4 rows; agent host + fab node
-z840 = 'probe z840 2026-12-10T22:20Z (data/boxes/z840.json)'
+z840 = 'probe z840 2026-12-10T22:20Z'
+z840_NOW = 'probe z840 2026-12-19T01:58Z (data/boxes/z840.json)'
 boxes['z840'] = {
-    'name': 'z840 (2x E5-2687W v4)', 'atlas': 'E', 'role': 'agent host + fab node',
+    'name': 'z840 (2x E5-2687W v4)', 'atlas': 'E', 'role': 'agent host + fab node; Quadro RTX 6000 (the household assistant) since 2026-12-18',
     'cpu': {'desc': '2x Xeon E5-2687W v4 (24 cores, Broadwell, AVX2, 2 NUMA nodes)', 'threads': n(48, M, z840 + ' online CPUs'), 'phys': n(24, M, z840),
             'used': n(12, E, 'ESTIMATE: one socket (qwen4-cpu-lane-1210 booked 12 cores)'), 'smt_mult': n(1.0, E, 'unmeasured'), 'f_default': n(0.2, E, 'prior before fit')},
-    # the GTX 1080 Ti that left lassie on 12-02 (lassie keeps it retired for its ledger runs). The 12-10 probe read no VRAM
-    # (nouveau then), so the overlay listed it under gpus_unlisted and z840 read as CPU-only; on the NVIDIA 580 driver since,
-    # it ran the ear's decision model and speech step whole on the card (12-17). Matched by PCI address
+    # z840's 12-10 GTX 1080 Ti stays first (retired) so the 12-10 rows' replays and anchors (gpus[0]) keep the card they saw
+    # the GTX 1080 Ti that left lassie on 12-02 and went on to droopy on 12-18: listed (retired) for z840's
+    # 12-10 ledger rows that name it. The 12-10 probe read no VRAM (nouveau then); NVIDIA 580 from 12-17
     'gpus': [{'id': '1080ti', 'pci': '0000:04:00.0', 'vendor': 'nvidia', 'name': 'GTX 1080 Ti (sm_61, GP102, PCIe 3)', 'discrete': True,
               'vram_gib': n(11.0, M, 'nvidia-smi memory.total of this card, probe lassie 2026-10-21T20:41:33Z (before its move to z840)'),
               'bw': n(484, R, 'GP102 GDDR5X 352-bit at 11 Gbps (484 GB/s nameplate)'), 'engines': ['ik', 'llamacpp'],
               'driver': 'nvidia 580.196.07', 'other': [],
-              'note': 'driver read 2026-12-17 10:27Z (lspci + nvidia-smi on z840); llama.cpp sm_61 ran a 14B Q4_K_M whole on it (9.2 GB used) the same day'}],
+              'note': 'driver read 2026-12-17 10:27Z (lspci + nvidia-smi on z840); llama.cpp sm_61 ran a 14B Q4_K_M whole on it (9.2 GB used) the same day',
+              'retired': {'at': '2026-12-18', 'to': 'droopy', 'tag': M, 'src': z840_NOW + ' lists the RTX 6000 alone; ' + DROOPY_NOW + ' GTX 1080 Ti at 8d:00.0'}},
+             # the Quadro RTX 6000 the owner moved here from droopy on 12-18; the household assistant's NInfer recipe runs on it unchanged. the household assistant yields
+             # the card (owner 11-13; box-booking idle_cards autostart, homelab lab notes z840 RTX 6000 row), so its resident is planned
+             # stopped as a test-card resident is (harvest.card_room, dense-cal plan.free_test_cards). Matched by PCI address
+             {'id': 'rtx6000', 'pci': '0000:84:00.0', 'vendor': 'nvidia', 'discrete': True, 'name': 'Quadro RTX 6000 (sm_75, PCIe 3 x16)',
+              'vram_gib': n(23040 / 1024, M, z840_NOW + ' nvidia-smi (23,040 MiB)'),
+              'bw': n(672, R, 'NVIDIA spec sheet, 672 GB/s'), 'engines': ['llamacpp', 'ninfer'], 'driver': 'nvidia 580.196.07',
+              # its dense-path kernel and layer terms (data/dense-cal.json) were measured as droopy/rtx6000: they describe the card;
+              # z840's host side (CPU, PCIe slot) is unmeasured for them
+              'measured_as': ['droopy/rtx6000'],
+              'other': [{'what': 'the household assistant (assistant-qwen4-trial@8082: NInfer-all 2026-12-16.7, Qwen4-35B-A3B GSQ-RCO IQ3_S, 4 x 131,072, since 2026-12-18 22:34Z)',
+                         'test_card': True, 'service': 'the household assistant NInfer (z840:8082)', 'gib': n(21965 / 1024, M, z840_RTX + ': 21,965 MiB on the card')}],
+              'note': z840_RTX + ': NUMA node 1 (CPUs 12-23,36-47); gen 3 x16 under a copy, H2D pinned 10.85 GB/s (69 % of 15.75); '
+                      'the household assistant measured 130-139 tok/s one stream, 262-266 aggregate at four. Other engines are not built on z840 yet (UNKNOWN)'}],
+    # two DRAM eras (droopy's comment): 'dram' the 7 x 8 GB z840's 12-10 CPU-only rows ran on, 'dram_today' lassie's former
+    # 16 x 64 GB LRDIMM at 2400 MT/s since the 12-18 swap
     'dram': {'total_gib': n(53.9, M, z840 + ' MemTotal of nodes 0-1'), 'usable_gib': n(40, E, 'ESTIMATE: agent host + fab jobs'),
              'bw': n(76.8, P, 'PEAK, not measured: socket 0 4 x DDR4-2400 (dmidecode: CPU0 4 DIMMs, CPU1 3 DIMMs, 2400 MT/s configured)'),
              'nodes': [{'name': 'node 0', 'gib': 30.29}, {'name': 'node 1', 'gib': 23.61}]},
+    'dram_today': {'total_gib': n(1002.47, M, z840_NOW + ' MemTotal of nodes 0-1 (16 x 64 GB LRDIMM, homelab inventory/nodes.toml z840 ram_notes)'),
+             'usable_gib': n(850, E, 'ESTIMATE: 1002 GiB less ~150 for agent seats, fab jobs and the household assistant\'s 36.3 GiB of host memory (870 GiB free at the 12-19 probe)'),
+             'bw': n(113.3, M, z840_RTX + ': membw.c read, 24 threads one per core, best of 5 on a drained box (74 % of the 153.6 GB/s peak); node 1 alone 53.5'),
+             'nodes': [{'name': 'node 0', 'gib': 503.58}, {'name': 'node 1', 'gib': 498.89}]},
     'pmem': None,
     'nvme': {'gib': n(618, M, 'df / 2026-12-10 (SATA SSD sda 954 GB, 618 GB free)'), 'bw': n(0.5, E, 'ESTIMATE SATA')},
     'host_default': {}, 'threads_note': 'fab node and agent host: book cores before a CPU run',

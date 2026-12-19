@@ -602,6 +602,8 @@ def match_gpus(hand, probed):
     pool = [g for g in probed if g.get('discrete') is not False]
     out, used = {}, set()
     for i, h in enumerate(hand):
+        if h.get('retired'):
+            continue   # a card that left the box (build.py retired) matches no probed card
         for g in pool:
             short = g['pci'].split(':', 1)[-1]  # 0000:4c:00.0 -> 4c:00.0
             if g['pci'] not in used and (h.get('pci') == g['pci'] or short in str(h.get('name', '')).lower()):
@@ -610,7 +612,7 @@ def match_gpus(hand, probed):
                 break
     rest = [g for g in pool if g['pci'] not in used]
     for i, h in enumerate(hand):
-        if i not in out and rest:
+        if i not in out and rest and not h.get('retired'):
             out[i] = rest.pop(0)
     return out, rest
 
@@ -637,7 +639,7 @@ def diff_box(hand, box):
             add('cpu.isa', desc, flag + ' absent')
         if isa.get(flag) and word == 'AVX-512' and 'avx-512' not in desc.lower():
             add('cpu.isa', desc, 'has ' + flag + ' (desc does not say AVX-512)')
-    hd, pd = hand.get('dram', {}), box['dram']
+    hd, pd = hand.get('dram_today') or hand.get('dram', {}), box['dram']   # a probe reads today's DRAM era (build.py dram_today)
     if 'total_gib' in hd and 'total_gib' in pd and not close(v(hd['total_gib']), v(pd['total_gib'])):
         add('dram.total_gib', v(hd['total_gib']), v(pd['total_gib']), pd['total_gib']['src'])
     hn, pn = hd.get('nodes') or [], pd.get('nodes') or []
@@ -660,6 +662,8 @@ def diff_box(hand, box):
     mt, rest = match_gpus(hg, pg)
     for i, h in enumerate(hg):
         g = mt.get(i)
+        if h.get('retired'):
+            continue
         if not g:
             add('gpus[%s]' % h.get('id'), h.get('name'), None, 'no probed GPU matches')
             continue
