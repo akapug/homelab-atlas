@@ -27,7 +27,7 @@ The target since 11-10: many coding agents at once from the boxes that run aroun
   retention, an earlier build read 0.969x and this one has not been run. [3090 Ti entry](3090-ti/#qwen4-35b-a3b-on-our-own-engine-1131x-a-warm-vllm-server-on-recorded-agent-turns-2026-12-16-to-12-19)
 - **NemoChonk Nano 95B-A7B with two thirds of its experts in RAM: 35.4 tok/s on the 3090 Ti, 24.1 on the Quadro RTX 6000.**
   Mistral's new 95B MoE (6B active) on llama.cpp with our MXFP4 + Q8_0 GGUF, 9 of 28 expert layers on the card: one
-  agent at 35.4 tok/s, 4 of 4 short repository tasks, prefill 1,082-1,147 tok/s. On the RTX 6000, now in a fifth box
+  agent at 35.4 tok/s, 4 of 4 short repository tasks, prefill 1,082-1,147 tok/s. On the RTX 6000, which moved on 12-18 to an HP Z840 that is not one of the four boxes
   with 1 TB of DDR4, 24.1 under build load (26.1 median across 39 requests of 16+ tokens) and 4 of 4. Quality evidence is those tasks only.
   [3090 Ti](3090-ti/#nemochonk-nano-95b-a7b-354-toks-with-two-thirds-of-its-experts-in-ddr5-2026-12-19), [RTX 6000](rtx-6000/#nemochonk-nano-95b-a7b-241-toks-for-one-agent-with-most-experts-in-ddr4-2026-12-19)
 - **Hydra 1 Flash's 2.2x token saving did not reproduce on our tasks.** Paired against GLM-5.3-Flash, its base, at the
@@ -35,7 +35,7 @@ The target since 11-10: many coding agents at once from the boxes that run aroun
   tasks both passed, and the same decode (7.65 against 7.69 tok/s). Our setup differs from the claim's (FP8, its own
   harness, legal research with web search). [RTX 6000](rtx-6000/#hydra-1-flash-against-glm-53-flash-the-22x-token-saving-did-not-reproduce-on-our-tasks-2026-12-19)
 - **Our two xe-serve copy changes are upstream:** the pull requests were merged on 12-19 at 13:21Z, and release
-  v0.17.0 followed. On upstream v0.15.0 (both arms with one private request field the test needs) they did one
+  v0.17.0, published the same minute, contains both merge commits. On upstream v0.15.0 (both arms with one private request field the test needs) they did one
   fixed schedule of agent traffic 1.177x as fast with the same tokens, and a sampled agent load decoded 1.21x, 1.20x and
   2.11x as fast at 8K, 32K and 128K-token prompts. [B70 entry](b70/qwen4-35b-a3b.md#our-two-copy-changes-are-in-xe-serve-v0170-merged-2026-12-19)
 - **Where one B70's time goes for a 12-lane team: 287 tok/s now, 823 with every item at its floor.** Against this
@@ -63,8 +63,10 @@ The target since 11-10: many coding agents at once from the boxes that run aroun
   same engine is also this model's fastest single stream on that card: 357.6 tok/s on code and 291.1 on prose.
   In a separate replay of six shorter sessions, disabling LM head screening freed 0.5 GB. Raising the KV pool from
   169,524 to 211,988 tokens took cached throughput from 127.0 to 559.0 tok/s. [3090 Ti entry](3090-ti/#qwen4-35b-a3b-give-it-the-output-room-its-card-asks-for)
-- **Losers this week.** Betelgeuse v0.10.0 with its DFlash2 drafter: 135.8 tok/s on code on the 3090 Ti, and 40.2 for six agents.
-  Asking the model for several tool calls in one reply: 1.153 calls per tool turn with the prompt, 1.150 without.
+- **Losers this week.** Betelgeuse v0.10.0 with the Sagittarius-A DFlash2 drafter: 135.8 tok/s on code on the 3090 Ti (127.4
+  without it); for six agents 40.2 tok/s of cached throughput with drafting and streamed prefill both on, against 74.4 with
+  both off, so that arm does not isolate drafting. Asking the model for several tool calls in one reply: 1.153 calls per tool
+  turn with the prompt, 1.150 without (our lab notes; not in this repository).
 - **Qwen4-35B-A3B on a ~$70 card from 2017: 44 tok/s with the whole model on one AMD Instinct MI25.** Every layer and
   expert of the 2.75-bit GGUF on the card's 16 GB of HBM2, upstream llama.cpp on Vulkan, no ROCm: 44.4 tok/s for one
   agent, 75.2 in total for four at a 16K prompt, 34.55 at 64K; as a server, four agents at 15.9 tok/s each in 4 x
@@ -104,7 +106,7 @@ The target since 11-10: many coding agents at once from the boxes that run aroun
   parity-test cards at 84 cards an hour; a fix pass checked by the real judge kept 4 of 8 fixes, against 5 of 31 when
   proxy tests did the checking. [Real work](b70/inkling-2-mini.md#real-work-the-pool-drafting-a-port-of-our-own-tooling)
 - **Remote prompt reading over the 56 Gb/s triangle would not pay** (derived, no card time). In the pool, prefill costs
-  ~28 % of a B70's time, not half, and the RTX 6000 reads prompts at about a quarter of what an offload needs; as a plain
+  ~28 % of a B70's time, not half, and the RTX 6000 reads prompts at about a fifth of what an offload needs (990 against ~4,849 tok/s); as a plain
   replica it adds the same ~66 tok/s with no new software. [What did not work](b70/inkling-2-mini.md#what-did-not-work)
 - **32 real coding agents on two B70s for two hours: 650.7 tok/s, 1,610.6 accepted attempts an hour** (3,226 of
   3,293), Inkling 2 Mini on vLLM for XPU at effort low with its DFlash 2 drafter and reply-tail prefix caching: the
@@ -116,7 +118,7 @@ The target since 11-10: many coding agents at once from the boxes that run aroun
   1.15x. [LiveCodeBench](b70/inkling-2-mini.md#quality-is-the-b70-stack-the-model)
 - **KV room, not compute, is what each replica ran out of.** Re-quantizing Inkling's MXFP8 tail to NVFP4 freed 1.8 GiB
   on the 3090 Ti, enough for its draft head (155.6 -> 231.1 tok/s for 16 agents, 98.3 % top-1 agreement); the RTX 6000
-  is held to 8 slots by a llama.cpp buffer sized by the whole pool (66.0 tok/s for 8 agents); the MI25 is too hot
+  ran 8 slots (66.0 tok/s for 8 agents), and its llama.cpp compute buffer is sized by the whole pool, not the active stream, which we read as what keeps it there; the MI25 is too hot
   (11-15 tok/s at 8 streams against the 80 needed). [Replicas](b70/inkling-2-mini.md#replicas-on-other-cards)
 - **A scripted load can hide a collapse.** QFN-Coder reached 310.2 tok/s over two hours for 64 agents on a scripted
   assistant workload; on real coding tasks the same pool served 96.4 tok/s and accepted none of 86 attempts, because 64
@@ -134,13 +136,14 @@ The target since 11-10: many coding agents at once from the boxes that run aroun
   0.75-0.95x on the 3090 Ti, so we did not port it. [GLM on Maya](3090-ti/#glm-53-flash-on-maya-one-agent-at-about-30-toks),
   [GLM on a B70](b70/many-agents.md#glm-53-flash-on-a-b70-with-a-cpu-expert-lane-parked)
 - **Losers, kept:** the Inkblot-2-mini edit is terser, not smarter (faster agent work, -10.6 points on
-  LiveCodeBench); LoopCD-Logits gave nothing measurable; DFlash2 in vLLM accepts no drafted token; a fine-tuned Ornith
+  LiveCodeBench); LoopCD-Logits gave nothing measurable; DFlash2 in vLLM accepts no drafted token (our lab notes; not in this repository); a fine-tuned Ornith
   drafter gained 0.035 tokens a step against a 0.30 bar; llama.cpp before 690b87d88 decodes Inkling's NVFP4 GGUFs to
   noise. [What did not work](b70/inkling-2-mini.md#what-did-not-work)
 
 On 11-15: on Intel GPUs, count kernel launches before tuning kernels (SYCL graphs took two-B70 decode 16.9 -> 39.0
-tok/s, [host-bound decode](b70/host-submission-bound-decode.md)); 2 bits is too few for GLM-5.3-Flash as a coding
-agent (3 of 5 planted bugs at UD-IQ2_XXS, a direction from 8 private items, not a rate).
+tok/s, [host-bound decode](b70/host-submission-bound-decode.md)); at 2 bits GLM-5.3-Flash did not pass as a coding
+agent: a static mixed-bits UD-IQ2_XXS file failed our planted-defect screen, 0 of 5
+([GLM on Maya](3090-ti/#glm-53-flash-on-maya-one-agent-at-about-30-toks)).
 
 Older lessons that still shape how to read everything below:
 
@@ -189,15 +192,16 @@ tok/s against its build's 68.8 decode.
 
 ## The hardware
 
-Four boxes, six GPUs from three vendors and five architectures, 1.5 TB of DRAM between them. Each card has its own
+Four boxes, six GPUs from three vendors and five architectures, 1.5 TB of DRAM between them (as of 2026-12-17: on
+12-18 the Quadro RTX 6000 moved to an HP Z840, a fifth machine, and its page says which results ran where). Each card has its own
 page with its best results first, the commands to reproduce them, and what did not work. Every result is one request
 at a time unless it says otherwise.
 
 | box | CPU and memory | card | best measured result |
 |---|---|---|---|
 | **AM5 desktop** | Ryzen 9 9950X3D (16 cores), 192 GB DDR5 | [**RTX 3090 Ti** 24 GB](3090-ti/) | Qwen3.8-27B at **103-105 tok/s** (95-107 over 10 runs); DeepSeek V4.1 Flash (748B MoE) at **27.39 tok/s** with 2-bit experts; GLM-5.3-Flash (321B MoE) at **26.69 tok/s** |
-| **2019 workstation** (HP Z8 G4) | 2x Xeon Gold 5215, 192 GB DDR4 + 256 GB Optane PMem | [**Quadro RTX 6000** 24 GB](rtx-6000/) | DeepSeek V4.1 Flash (748B MoE) at **12.69 tok/s** in a 4,096-token window; **16 of 16** facts recalled from a 189k-token prompt at 7.18 tok/s, prompt reading 57.7 tok/s (the same store, the build before the tier split) |
-| **Threadripper workstation** | Threadripper 3960X (24 cores), 128 GB DDR4 | [**2x Arc Pro B70** 32 GB](b70/) | DeepSeek V4.1 Flash (12-14 release) at **66.9-70.3 tok/s** with its drafter, 28.5-29.0 without ([entry](b70/deepseek-v41-flash-1214.md)); Inkling 2 Mini serving **32 real coding agents at 645.1 tok/s** in total for two hours ([pool](b70/inkling-2-mini.md)); Qwen3.8 Flash-Next at **87.1 tok/s** decode for one request, **11 of 12** agent tasks (one card); on real agent traffic, **32.6 tok/s** for one agent and **80-86** in total over 16 (about 5 each), both cards (377.9 decode over 32 agents on a synthetic load); Qwen3.8-27B at **74.6 tok/s**, **351** summed over 8 streams in a compiled mode Intel does not support, on 1.5k-token prompts (the 27B was measured with the cards in the AM5 box, before they moved here) |
+| **2019 workstation** (HP Z8 G4) | 2x Xeon Gold 5215, 192 GB DDR4 + 256 GB Optane PMem | [**Quadro RTX 6000** 24 GB](rtx-6000/) (here until 2026-12-18, now in an HP Z840) | DeepSeek V4.1 Flash (748B MoE) at **12.69 tok/s** in a 4,096-token window; **16 of 16** facts recalled from a 189k-token prompt at 7.18 tok/s, prompt reading 57.7 tok/s (the same store, the build before the tier split) |
+| **Threadripper workstation** | Threadripper 3960X (24 cores), 128 GB DDR4 | [**2x Arc Pro B70** 32 GB](b70/) | DeepSeek V4.1 Flash (12-14 release) at **66.9-70.3 tok/s** with its drafter, 28.5-29.0 without ([entry](b70/deepseek-v41-flash-1214.md)); Inkling 2 Mini serving **32 real coding agents at 650.7 tok/s** in total for two hours ([pool](b70/inkling-2-mini.md)); Qwen3.8 Flash-Next at **87.1 tok/s** decode for one request, **11 of 12** agent tasks (one card); on real agent traffic, **32.6 tok/s** for one agent and **80-86** in total over 16 (about 5 each), both cards (377.9 decode over 32 agents on a synthetic load); Qwen3.8-27B at **74.6 tok/s**, **351** summed over 8 streams in a compiled mode Intel does not support, on 1.5k-token prompts (the 27B was measured with the cards in the AM5 box, before they moved here) |
 | **2017 two-socket server** (Supermicro H11DSi) | 2x EPYC 7601, 1 TB DDR4 on 16 channels | [**GTX 1080 Ti** 11 GB](1080-ti/) and [**Radeon Instinct MI25** 16 GB](mi25/) | Qwen4-35B-A3B at **44.4 tok/s** whole on the MI25 alone; Ornith-1.5-35B-A3B at **59-60 tok/s** with every expert on the two retired cards; DeepSeek V4.1 Flash at **12.09 tok/s** (11.74 without a draft) |
 | the same server | [**its CPUs alone**](epyc-cpu/) | none | DeepSeek V4.1 Flash at **7.02 tok/s**, no GPU at all |
 
@@ -236,7 +240,7 @@ lived in that box until 2026-10-07; their older pages say so where it matters.
 | A model that finishes real repository work, locally | [the agent eval](b70/agent-eval/), then Flash-Next on [a 3090 Ti](3090-ti/#qwen38-flash-next-agent-work-from-ram) or [a B70](moe-offload/#what-we-learned-measured): 11 of 12 everyday tasks, but 4 of 11 harder ones at the highest effort and 0 of 3 multi-file changes without our thinking cap |
 | A frontier-size MoE (DeepSeek V4.1 Flash, GLM-5.3-Flash) on a box with lots of RAM | [MoE offload](moe-offload/), then [the RTX 6000 + Optane page](rtx-6000/#reproduce-the-best-v41-run) for the full command; at 36-70 tok/s of prompt reading these suit chat and batch work, not an interactive coding agent |
 | To plan a layout before downloading 400 GB of weights | [Recipe Maker](recipe-maker/), or [in the browser](https://akapug.github.io/homelab-atlas/) |
-| To serve many coding agents from one box | [the Inkling 2 Mini pool on two B70s](b70/inkling-2-mini.md): 32 real coding agents at 645.1 tok/s in total over two hours, 28 tok/s each at the median, first tokens about 1 s; size the KV pool before adding agents, and test on real tasks, not a scripted load ([why](b70/many-agents.md#qfn-coder-pool-2026-11-16-to-11-26)) |
+| To serve many coding agents from one box | [the Inkling 2 Mini pool on two B70s](b70/inkling-2-mini.md): 32 real coding agents at 650.7 tok/s in total over two hours, 29.5 tok/s each at the median, first tokens about 1 s; size the KV pool before adding agents, and test on real tasks, not a scripted load ([why](b70/many-agents.md#qfn-coder-pool-2026-11-16-to-11-26)) |
 | A fast link between boxes for little money | [a 56 Gb/s triangle from three $10 cards](network/), no switch |
 | To make an Intel Arc Pro B70 go fast | [the B70 entry](b70/) and its [patches](PATCHES.md#2-intel-arc-pro-b70-with-vllm) |
 | To put a cheap old card to work | [MI25](mi25/) ($50-75 used, 16 GB HBM2, Vulkan): [a 35B MoE whole on the card at 44 tok/s](mi25/qwen4-35b-a3b.md); [GTX 1080 Ti](1080-ti/) |
@@ -248,9 +252,9 @@ lived in that box until 2026-10-07; their older pages say so where it matters.
 The ones we are proudest of, each with its conditions and quality check one click away.
 
 - **32 coding agents from two Intel cards, for two hours.** Inkling 2 Mini on two Arc Pro B70s served 32 real pi
-  agents working coding tasks at 645.1 tok/s in total, 28 tok/s each at the median, first tokens about a second, no
+  agents working coding tasks at 650.7 tok/s in total, 29.5 tok/s each at the median, first tokens about a second, no
   drift over two hours and no GPU fault; the Intel stack matches a CUDA reference at that reference's own noise floor.
-  With a 3090 Ti as a third card, 40 agents at 874.7. [Inkling 2 Mini pool](b70/inkling-2-mini.md)
+  With a 3090 Ti as a third card, 40 agents at 808.5 tok/s and 1,894.6 accepted attempts an hour (a 20-minute run). [Inkling 2 Mini pool](b70/inkling-2-mini.md)
 - **One coding agent at 417 tok/s on a gaming card.** Ornith-1.5-35B-A3B with its DFlash drafter on an RTX 3090 Ti,
   and still 1.42x faster than without the drafter at 63k tokens of context.
   [3090 Ti](3090-ti/#ornith-15-35b-a3b-with-dflash-one-agent-at-417-toks)
@@ -378,7 +382,7 @@ published. Fair, and the RTX 6000 page now lists every missing piece.
 | Qwen3.8 Flash-Next (IQ3_XXS) | one B70, XeStrata | 70.1 tok/s; 71.1 tok/s | 84 / 58; 86 / 52 | the 12.69 run's quality check came from an earlier build; a speed run quoted at the wrong window; the GLM trim's public command gives 23.08 |
 | Ornith-1.5-35B-A3B (GPTQ int4) | the other B70, vLLM, no draft | 15.6 tok/s; 15.8 tok/s, at about 40k tokens of context | 86 / 82; 80 / 74 | the 1080 Ti's "+35 %" holds only without a draft; a table credited the public build with unpublished changes |
 
-Each model card's sampling, thinking on, one request each, 2026-10-22. Every finding in the table is fixed. Cloud
+Each model card's sampling, thinking on, one request each, 2026-10-22; the review logs are our lab notes, not in this repository. Every finding in the table is fixed. Cloud
 models from several families read it too, over four rounds; what they caught is in the [CHANGELOG](CHANGELOG.md).
 
 ## How it evolves

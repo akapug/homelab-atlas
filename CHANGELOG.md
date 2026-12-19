@@ -59,6 +59,11 @@ day). Results that change a headline number say so.
   lanes wrote no change in their 40-min limit.
 
 ### Fixed
+- README, after a cross-family read: the Inkling pool's figures are the final stack's (650.7 tok/s, 29.5 a stream; three
+  cards 808.5 and 1,894.6 accepted an hour), the RTX 6000's prompt rate a fifth of an offload's need, its 8 slots our
+  reading, Betelgeuse's drafter named (Sagittarius-A) and its six-agent arm not a drafting result, the 2-bit GLM line
+  now the recorded 0 of 5, lines with no record in this repository marked, and the RTX 6000's move to an HP Z840 shown
+  in the hardware table.
 - `b70/qwen4-35b-a3b.md`, `atlas.json`: the link to the box that holds the pool's extra KV is 56GbE with RoCE, not InfiniBand.
 - README best-result table, Qwen4-35B-A3B row: the 2026-12-09 figures (321.0 / 260.9, 64K int8 KV) and the earlier
   2026-12-04/05 ones (284.8 / 258.1, 262,144-token int8 KV, the 3,484 prefill, the agent and LiveCodeBench results) are
