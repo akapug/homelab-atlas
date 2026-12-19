@@ -1472,7 +1472,7 @@
   "written_utc": "2026-10-28T05:10Z",
   "plan": {
    "arms": "rp-off, rp-on, rp-on-d in that order, one run each; same image, same env except STRATA_BATCH_PREFILL_MERGED=1 (rp-on, rp-on-d) and STRATA_BATCH_CKPT_PINNED=1 (rp-on-d only); STRATA_BATCH_TIMELINE=500 and STRATA_BATCH_EVENTS=1 in every arm; agent-long-16, 16 agents, 600 s warm-up + 600 s window",
-   "evidence": "the engine event log (wall-clock ns, dumped on a trigger right after each arm's window) lined up with the replay's per-turn stamps (agent-replay t_start_epoch); both clocks are NTP-synced hosts (thinkpad, odie)"
+   "evidence": "the engine event log (wall-clock ns, dumped on a trigger right after each arm's window) lined up with the replay's per-turn stamps (agent-replay t_start_epoch); both clocks are NTP-synced hosts (the replay client's machine, odie)"
   },
   "what_D_is": {
    "tag": "READ (engine 1cee4f4)",
