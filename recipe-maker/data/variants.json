@@ -2899,10 +2899,10 @@
      "fidelity": null,
      "screen": null,
      "speed": {
-      "tok_s": 4.51,
-      "metric": "decode tok/s, llama-bench tg32 on the CPU alone, 20 threads, llama.cpp 858a5fe92c",
-      "box": "droopy (2 x Xeon Gold 5215, DRAM nodes 0-1)",
-      "path": "lab notes"
+      "tok_s": 35.35,
+      "metric": "decode tok/s, one agent, median of three temperature-0 256-token turns, llama.cpp 858a5fe92c, 9 of 28 expert layers on the card, 8 threads, snoopy beside fab jobs",
+      "box": "snoopy (RTX 3090 Ti + Ryzen 9 9950X3D, DDR5)",
+      "path": "lab notes screen results"
      }
     }
    ]

@@ -117,7 +117,7 @@ class Holds(unittest.TestCase):
 
     def test_the_repo_standing_holds(self):
         entries, nodes = SB.load()
-        self.assertTrue({'snoopy-3090ti', 'odie-b70-c0', 'odie-b70-c1', 'droopy-rtx6000', 'lassie-mi25', 'lassie-cpu'} <= {e['id'] for e in entries})
+        self.assertTrue({'snoopy-3090ti', 'odie-b70-c0', 'odie-b70-c1', 'z840-rtx6000', 'lassie-mi25', 'lassie-cpu'} <= {e['id'] for e in entries})
         self.assertEqual(SB.problems(entries, nodes, SB.ledger_ids(), SB.forecast_ids()), [])
 
 

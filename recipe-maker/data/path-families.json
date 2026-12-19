@@ -2136,7 +2136,7 @@
               "short": "the pool's 72 duty8 rows 0-71 on Strata v0.2.27 sm_86, 4 slots, served as inkling-2-mini through the same pi harness (the quality half the B70 smoke could not read)",
               "best": "MEASURED: 50/72 pass (Inkling cap-2000 arms 42-49), 2 tool-call errors in 910 turns, prefix reuse 96.2 %, 214 reasoning tokens a turn, 12.6 turns a row (Inkling ~6.7), wall 1,357.6 s at 4 workers",
               "state": "caveat",
-              "limit": "one run, width 4, no 210 s batch cap (pi's 420 s an agent); 131K context because her desktop stayed up; twice Inkling's turns a row costs rows/hr on any card",
+              "limit": "one run, width 4, no 210 s batch cap (pi's 420 s an agent); 131K context because the desktop stayed up; twice Inkling's turns a row costs rows/hr on any card",
               "next": "the B70 fair-cache rerun owns rows/hr; a pass-per-turn read (fewer turns at effort low or a turn budget) before calling Qwen4 the pool model",
               "date": "2026-12-04",
               "src": "lab notes",
@@ -4915,11 +4915,14 @@
               "parents": [],
               "short": "droopy: llama.cpp 858a5fe92c, dense q8_0, experts mxfp4, hybrid-cpu",
               "best": "PREDICTED one agent 27.3 [22.6, 31.0] tok/s, 5.391 GB a token",
-              "state": "untested",
-              "limit": "fits today: 4.5 GB dense + head and 9 of 28 expert layers on the RTX 6000, the rest in DRAM nodes 0-1; the household assistant yields the card under a booking. The 12-18 screen waits: droopy drained for the RAM swap at 00:31Z (owner), and returns with 96 GB of DRAM (lab notes), which still holds the 42 GB of DRAM experts",
+              "state": "blocked",
+              "limit": "the RTX 6000 left droopy for z840 in the 12-18 swap; the same placement ran on z840 as z840-rtx6000-llamacpp-mxfp4-q8 (12-19)",
               "date": "2026-12-18",
               "src": "lab notes",
-              "variant": "nemochonk-nano-mxfp4-q8-homelab"
+              "variant": "nemochonk-nano-mxfp4-q8-homelab",
+              "untried": [
+                "the RTX 6000 left droopy for z840 in the 12-18 swap; the same placement ran on z840 as z840-rtx6000-llamacpp-mxfp4-q8 (12-19)"
+              ]
             },
             {
               "id": "nc-nano-droopy-llamacpp-mxfp4-q4dense",
@@ -5004,12 +5007,12 @@
               "short": "z840: llama.cpp 858a5fe92c, dense q4_k, experts iq2_xxs, hybrid-cpu",
               "best": "PREDICTED one agent 34.2 [25.2, 41.9] tok/s, 3.215 GB a token",
               "state": "blocked",
-              "limit": "does not fit today at MXFP4 (53.9 GiB of RAM for a 53 GB file); fits an IQ2 build of 30 GB or less beside the 1080 Ti; z840 is an agent host, so a fit condition only",
+              "limit": "the z840 of 12-18 (GTX 1080 Ti, 53.9 GiB) as frozen; since the 12-18 swap z840 holds the RTX 6000 and 1 TB, so see z840-rtx6000-llamacpp-mxfp4-q8",
               "date": "2026-12-18",
               "src": "lab notes",
               "variant_open": "a custom build (dense q4_k, experts iq2_xxs): no file yet",
               "untried": [
-                "does not fit today at MXFP4 (53.9 GiB of RAM for a 53 GB file); fits an IQ2 build of 30 GB or less beside the 1080 Ti; z840 is an agent host, so a fit condition only"
+                "the z840 of 12-18 (GTX 1080 Ti, 53.9 GiB) as frozen; since the 12-18 swap z840 holds the RTX 6000 and 1 TB, so see z840-rtx6000-llamacpp-mxfp4-q8"
               ]
             },
             {
@@ -5073,13 +5076,35 @@
               "short": "z840: llama.cpp CPU, dense q4_k, experts iq2_xxs, cpu",
               "best": "PREDICTED one agent 6.1 [4.5, 7.7] tok/s, 3.215 GB a token",
               "state": "blocked",
-              "limit": "an IQ2 build fits 53.9 GiB; socket 0 has 30.3 GiB, so reads cross QPI",
+              "limit": "the z840 of 12-18 (53.9 GiB) as frozen; z840 has 1 TB since the swap, and our MXFP4 GGUF decoded 4.31 tok/s CPU-only there (tg8, 12 threads on node 1, under fab load, 12-19)",
               "date": "2026-12-18",
               "src": "lab notes",
               "variant_open": "a custom build (dense q4_k, experts iq2_xxs): no file yet",
               "untried": [
-                "an IQ2 build fits 53.9 GiB; socket 0 has 30.3 GiB, so reads cross QPI"
+                "the z840 of 12-18 (53.9 GiB) as frozen; z840 has 1 TB since the swap, and our MXFP4 GGUF decoded 4.31 tok/s CPU-only there (tg8, 12 threads on node 1, under fab load, 12-19)"
               ]
+            },
+            {
+              "id": "nc-nano-z840-rtx6000-llamacpp-mxfp4-q8",
+              "parents": [],
+              "short": "z840: llama.cpp 858a5fe92c, dense q8_0, experts mxfp4, hybrid-cpu",
+              "best": "PREDICTED one agent 26.0 [16.6, 33.0] tok/s, 5.391 GB a token",
+              "state": "untested",
+              "limit": "fits: 4.5 GB dense + head and 9 of 28 expert layers on the RTX 6000 (--n-cpu-moe 26: blocks 0-25), the rest in node 1 DRAM; the household assistant yields the card under a booking",
+              "date": "2026-12-19",
+              "src": "lab notes",
+              "variant": "nemochonk-nano-mxfp4-q8-homelab"
+            },
+            {
+              "id": "nc-nano-snoopy-3090ti-llamacpp-mxfp4-q8",
+              "parents": [],
+              "short": "snoopy: llama.cpp 858a5fe92c, dense q8_0, experts mxfp4, hybrid-cpu",
+              "best": "PREDICTED one agent 37.8 [29.1, 42.5] tok/s, 5.391 GB a token",
+              "state": "untested",
+              "limit": "fits; the snoopy row re-forecast 12-19 with DDR5 at 5,200 MT/s; ran 12-19 under a booking (the 3090 Ti is Steam-first)",
+              "date": "2026-12-19",
+              "src": "lab notes",
+              "variant": "nemochonk-nano-mxfp4-q8-homelab"
             },
             {
               "id": "nc-nano-droopy-cpu-q8-smoke",
@@ -5090,9 +5115,39 @@
               "best": "MEASURED 4.51 +- 0.11 tok/s decode, 30.3 tok/s prefill (pp512), CPU only, 20 threads; PREDICTED 4.9 [4.3, 5.5]: inside the band",
               "state": "caveat",
               "limit": "CPU only and a smoke (32 tokens, 2 repeats) on a box draining for the RAM swap; the card screen waits for droopy to return",
-              "next": "the RTX 6000 screen: card_window.sh TAG 80 BACK_BY once droopy is back (its DRAM halves to 96 GB; the 42 GB of DRAM experts still fit)",
+              "next": "done 12-19 on z840, where the RTX 6000 went: nc-nano-z840-rtx6000-screen",
               "date": "2026-12-18",
               "box": "droopy",
+              "src": "lab notes",
+              "variant": "nemochonk-nano-mxfp4-q8-homelab"
+            },
+            {
+              "id": "nc-nano-z840-rtx6000-screen",
+              "parents": [
+                "nc-nano-z840-rtx6000-llamacpp-mxfp4-q8"
+              ],
+              "short": "z840 RTX 6000: our MXFP4 + Q8_0 GGUF on llama.cpp 858a5fe92c, 9 of 28 expert layers on the card, the rest on node 1 (12 threads)",
+              "best": "MEASURED decode 24.1 tok/s one agent (PREDICTED 26.0 [16.6, 33.0]), prefill 167 at 488 tokens and 508 at 7960, card peak 21969 MiB, 4/4 ds41 agent tasks, 2/2 tool steps",
+              "state": "caveat",
+              "limit": "one window under fab load (load1 median 56): most requests 26-28 tok/s, some turns 4-11 (cause INFERRED: fab load; load sample overlaps); the 512-token prefill beat its band (the copy ran near 12 GB/s, above the 10.85 measured)",
+              "next": "an IQ2 expert build (more layers on the card) or -t below the core count against fab contention; the snoopy 3090 Ti row ran 12-19: nc-nano-snoopy-3090ti-screen",
+              "date": "2026-12-19",
+              "box": "z840",
+              "src": "lab notes",
+              "variant": "nemochonk-nano-mxfp4-q8-homelab"
+            },
+            {
+              "id": "nc-nano-snoopy-3090ti-screen",
+              "parents": [
+                "nc-nano-snoopy-3090ti-llamacpp-mxfp4-q8"
+              ],
+              "short": "snoopy RTX 3090 Ti: our MXFP4 + Q8_0 GGUF on llama.cpp 858a5fe92c, 9 of 28 expert layers on the card, the rest in DDR5 (8 threads, one NUMA node)",
+              "best": "MEASURED decode 35.4 tok/s one agent (PREDICTED 37.8 [29.1, 42.5]), prefill 423 at 488 tokens and 1147 at 7960, card peak 22118 of 24564 MiB, 4/4 ds41 agent tasks, 2/2 tool steps",
+              "state": "caveat",
+              "limit": "one window beside fab jobs on the other cores (load1 median 25); one more expert layer on the card (--n-cpu-moe 25) would leave about 814 MiB, under the 1,280 MiB floor kept for the desktop (INFERRED from the layer size)",
+              "next": "a smaller compute buffer (-ub 1024) to fit a tenth expert layer above the floor; an IQ2 expert build",
+              "date": "2026-12-19",
+              "box": "snoopy",
               "src": "lab notes",
               "variant": "nemochonk-nano-mxfp4-q8-homelab"
             }
@@ -8149,9 +8204,9 @@
         }
       },
       {
-        "id": "droopy-rtx6000",
-        "card": "droopy Quadro RTX 6000 (the household assistant :8082)",
-        "box": "droopy",
+        "id": "z840-rtx6000",
+        "card": "z840 Quadro RTX 6000 (the household assistant :8082)",
+        "box": "z840",
         "role": "household assistant (the household assistant) + d0 pool lanes",
         "metric": "decode and lanes turns/hr, tool-answer latency, photos",
         "best": {
@@ -8166,7 +8221,7 @@
           "src": "lab notes:80"
         },
         "live": {
-          "host": "droopy",
+          "host": "z840",
           "running": "ninfer-serve \\S*Qwen4-35B-A3B-GSQ-RCO-IQ3_S",
           "card": "ninfer-serve|strata|vllm serve|llama-server(?!.*--embedding)"
         }

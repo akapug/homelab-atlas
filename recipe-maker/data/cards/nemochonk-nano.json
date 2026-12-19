@@ -96,5 +96,80 @@
   },
   "tag": "READ",
   "src": "lab notes (engine sweep, 12-18 00:12-00:17Z); Maya row from https://github.com/mw00/project-maya/blob/63f431a8664a8fedef13a0ab019d4e4aaea67c7f/CHANGELOG.md (v1.2.28, read 12-18)"
+ },
+ "best_known": {
+  "about": "Our best known settings for NemoChonk Nano, per use and per card, each tied to the run that measured it (homelab results README; MEASURED = our run, UNKNOWN = not run). verdict: use = the setting to serve with; open = measured once, not settled.",
+  "entries": [
+   {
+    "id": "serve-rtx6000-hybrid",
+    "group": "serving",
+    "use": "one agent, coding and tool calls",
+    "card": "rtx6000",
+    "setting": {
+     "engine": "llama.cpp 858a5fe92c",
+     "gguf": "nemochonk-nano-mxfp4-q8-homelab (MXFP4 experts, Q8_0 dense)",
+     "n-cpu-moe": 26,
+     "threads": 12,
+     "numa": "cpunodebind/membind 1 (the card node)",
+     "load-mode": "none",
+     "fit": "off",
+     "ctx": 65536,
+     "batch/ubatch": 2048,
+     "flash-attn": "on",
+     "reasoning_effort": "low",
+     "temperature": 1,
+     "top_p": 1,
+     "min_p": 0.005,
+     "top_k": 0
+    },
+    "verdict": "open",
+    "value": "decode 24.1 tok/s one agent (most requests 26-28, some turns 4-11; fab load the INFERRED cause), prefill 476 at 1,916 tokens and 508 at 7,960, card peak 21,969 of 23,040 MiB, 4/4 ds41 agent tasks, 2/2 tool steps; one window on z840 under fab load",
+    "tag": "MEASURED",
+    "src": "lab notes:159 (GPU screen on z840, 12-19); GPU screen results",
+    "run": "nc-nano-z840-rtx6000-screen"
+   },
+   {
+    "id": "serve-3090ti-hybrid",
+    "group": "serving",
+    "use": "one agent, coding and tool calls",
+    "card": "3090ti",
+    "setting": {
+     "engine": "llama.cpp 858a5fe92c",
+     "gguf": "nemochonk-nano-mxfp4-q8-homelab (MXFP4 experts, Q8_0 dense)",
+     "n-cpu-moe": 26,
+     "threads": 8,
+     "numa": "none (one node)",
+     "load-mode": "none",
+     "fit": "off",
+     "ctx": 65536,
+     "batch/ubatch": 2048,
+     "flash-attn": "on",
+     "reasoning_effort": "low",
+     "temperature": 1,
+     "top_p": 1,
+     "min_p": 0.005,
+     "top_k": 0
+    },
+    "verdict": "open",
+    "value": "decode 35.4 tok/s one agent (frozen 37.8 [29.1, 42.5]; all 42 requests at 24 or more, median 36.4), prefill 423 at 488 tokens, 1,082 at 1,916 and 1,147 at 7,960, card peak 22,118 of 24,564 MiB, 4/4 ds41 agent tasks, 2/2 tool steps; one window on snoopy beside fab jobs (load1 median 25)",
+    "tag": "MEASURED",
+    "src": "lab notes:214 (GPU row on snoopy's 3090 Ti, 12-19); GPU screen results",
+    "run": "nc-nano-snoopy-3090ti-screen"
+   },
+   {
+    "id": "placement-n-cpu-moe-counts-blocks",
+    "group": "placement",
+    "use": "any llama.cpp expert offload",
+    "card": "any",
+    "setting": {
+     "n-cpu-moe": "counts blocks (40), not MoE layers (28): 26 keeps 19 expert layers on the CPU, 28 keeps 20"
+    },
+    "verdict": "use",
+    "value": "expert layers sit in blocks 3-5, 7-10, 12-15, 17-20, 22-25, 27-30, 32-34, 36-37 (tensor inventory over our GGUF); 19 would have put 15 expert layers (25.7 GB) on a 24 GB card",
+    "tag": "MEASURED",
+    "src": "lab notes:1",
+    "run": "nc-nano-z840-rtx6000-screen"
+   }
+  ]
  }
 }

@@ -278,8 +278,8 @@
    "dense": "q8_0",
    "experts": "mxfp4",
    "placement": "hybrid-cpu",
-   "fits_today": true,
-   "condition": "fits today: 4.5 GB dense + head and 9 of 28 expert layers on the RTX 6000, the rest in DRAM nodes 0-1; the household assistant yields the card under a booking. The 12-18 screen waits: droopy drained for the RAM swap at 00:31Z (owner), and returns with 96 GB of DRAM (lab notes), which still holds the 42 GB of DRAM experts",
+   "fits_today": false,
+   "condition": "the RTX 6000 left droopy for z840 in the 12-18 swap; the same placement ran on z840 as z840-rtx6000-llamacpp-mxfp4-q8 (12-19)",
    "bytes_per_token_gb": {
     "v": 5.391,
     "tag": "DERIVED",
@@ -695,7 +695,7 @@
    "experts": "iq2_xxs",
    "placement": "hybrid-cpu",
    "fits_today": false,
-   "condition": "does not fit today at MXFP4 (53.9 GiB of RAM for a 53 GB file); fits an IQ2 build of 30 GB or less beside the 1080 Ti; z840 is an agent host, so a fit condition only",
+   "condition": "the z840 of 12-18 (GTX 1080 Ti, 53.9 GiB) as frozen; since the 12-18 swap z840 holds the RTX 6000 and 1 TB, so see z840-rtx6000-llamacpp-mxfp4-q8",
    "bytes_per_token_gb": {
     "v": 3.215,
     "tag": "DERIVED",
@@ -1019,7 +1019,7 @@
    "experts": "iq2_xxs",
    "placement": "cpu",
    "fits_today": false,
-   "condition": "an IQ2 build fits 53.9 GiB; socket 0 has 30.3 GiB, so reads cross QPI",
+   "condition": "the z840 of 12-18 (53.9 GiB) as frozen; z840 has 1 TB since the swap, and our MXFP4 GGUF decoded 4.31 tok/s CPU-only there (tg8, 12 threads on node 1, under fab load, 12-19)",
    "bytes_per_token_gb": {
     "v": 3.215,
     "tag": "DERIVED",
@@ -1061,6 +1061,190 @@
     "centre": 31.1,
     "tag": "PREDICTED",
     "src": "lab notes (frozen)"
+   }
+  },
+  {
+   "id": "z840-rtx6000-llamacpp-mxfp4-q8",
+   "box": "z840",
+   "engine": "llama.cpp 858a5fe92c (PR #35028, merged 12-17 22:02Z as 80ca635e1)",
+   "dense": "q8_0",
+   "experts": "mxfp4",
+   "placement": "hybrid-cpu",
+   "fits_today": true,
+   "condition": "fits: 4.5 GB dense + head and 9 of 28 expert layers on the RTX 6000 (--n-cpu-moe 26: blocks 0-25), the rest in node 1 DRAM; the household assistant yields the card under a booking",
+   "bytes_per_token_gb": {
+    "v": 5.391,
+    "tag": "DERIVED",
+    "src": "lab notes: dense 3.60 + head 0.86 + routed 0.936 GB"
+   },
+   "note": "THE SCREEN (12-19): llama.cpp 858a5fe92c, our GGUF, --n-cpu-moe 26 (counts blocks: 9 of 28 expert layers on the card), -t 12 and memory bound to node 1 (the card node)",
+   "decode_b1": {
+    "v": [
+     16.6,
+     33.0
+    ],
+    "centre": 26.0,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "decode_b4": {
+    "v": [
+     21.7,
+     45.7
+    ],
+    "centre": 35.2,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "decode_b8": {
+    "v": [
+     23.6,
+     50.4
+    ],
+    "centre": 38.6,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "decode_b12": {
+    "v": [
+     24.9,
+     53.5
+    ],
+    "centre": 40.9,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "measured_decode_b1": {
+    "v": 24.14,
+    "tag": "MEASURED",
+    "src": "lab notes"
+   },
+   "measured_prefill": {
+    "p512": {
+     "prompt_n": 488,
+     "v": 167.2,
+     "tag": "MEASURED",
+     "src": "lab notes"
+    },
+    "p2k": {
+     "prompt_n": 1916,
+     "v": 476.2,
+     "tag": "MEASURED",
+     "src": "lab notes"
+    },
+    "p8k": {
+     "prompt_n": 7960,
+     "v": 507.7,
+     "tag": "MEASURED",
+     "src": "lab notes"
+    }
+   },
+   "measured_vram_peak_mib": {
+    "v": 21969,
+    "tag": "MEASURED",
+    "src": "lab notes"
+   },
+   "measured_agent_tasks_of_4": {
+    "v": 4,
+    "tag": "MEASURED",
+    "src": "lab notes"
+   },
+   "measured_tool_calls_of_2": {
+    "v": 2,
+    "tag": "MEASURED",
+    "src": "lab notes"
+   }
+  },
+  {
+   "id": "snoopy-3090ti-llamacpp-mxfp4-q8",
+   "box": "snoopy",
+   "engine": "llama.cpp 858a5fe92c (PR #35028, merged 12-17 22:02Z as 80ca635e1)",
+   "dense": "q8_0",
+   "experts": "mxfp4",
+   "placement": "hybrid-cpu",
+   "fits_today": true,
+   "condition": "fits; the snoopy row re-forecast 12-19 with DDR5 at 5,200 MT/s; ran 12-19 under a booking (the 3090 Ti is Steam-first)",
+   "bytes_per_token_gb": {
+    "v": 5.391,
+    "tag": "DERIVED",
+    "src": "lab notes: dense 3.60 + head 0.86 + routed 0.936 GB"
+   },
+   "note": "for later: the same build on the 3090 Ti, DRAM rate updated",
+   "decode_b1": {
+    "v": [
+     29.1,
+     42.5
+    ],
+    "centre": 37.8,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "decode_b4": {
+    "v": [
+     42.2,
+     57.7
+    ],
+    "centre": 52.7,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "decode_b8": {
+    "v": [
+     47.0,
+     63.3
+    ],
+    "centre": 58.2,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "decode_b12": {
+    "v": [
+     50.0,
+     67.1
+    ],
+    "centre": 61.8,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "measured_decode_b1": {
+    "v": 35.35,
+    "tag": "MEASURED",
+    "src": "lab notes"
+   },
+   "measured_prefill": {
+    "p512": {
+     "prompt_n": 488,
+     "v": 423.2,
+     "tag": "MEASURED",
+     "src": "lab notes"
+    },
+    "p2k": {
+     "prompt_n": 1916,
+     "v": 1081.9,
+     "tag": "MEASURED",
+     "src": "lab notes"
+    },
+    "p8k": {
+     "prompt_n": 7960,
+     "v": 1147.4,
+     "tag": "MEASURED",
+     "src": "lab notes"
+    }
+   },
+   "measured_vram_peak_mib": {
+    "v": 22118,
+    "tag": "MEASURED",
+    "src": "lab notes"
+   },
+   "measured_agent_tasks_of_4": {
+    "v": 4,
+    "tag": "MEASURED",
+    "src": "lab notes"
+   },
+   "measured_tool_calls_of_2": {
+    "v": 2,
+    "tag": "MEASURED",
+    "src": "lab notes"
    }
   }
  ],

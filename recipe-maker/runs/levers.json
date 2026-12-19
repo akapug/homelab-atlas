@@ -573,7 +573,7 @@
    "class": "compute-slow-path",
    "verdict": "open",
    "note": "MEASURED 11-16 from 89,832 windows: host_ms = 11.09 + 2.124*rows, residuals unsystematic. A prompt row costs a full decode row (2.12 ms per row per stage), so prompt tokens read through windows run at about 470 tok/s per stage — slower than the serial path (850-1,185 tok/s) and far from what a GEMM over a prompt chunk should cost, since a chunk reads the weights once for many tokens. Linear per-row cost says products run per row, as GEMVs, rather than batched. Same class as Ornith's mixer (native_mmvq in passes of 8). Trimming rows is NOT the cure: a window's useful output is its decode rows.",
-   "src": "homelab-wt/qfn-coder-pipool/lab notes (89,832 windows; raw on odie ~/qfn-coder-pipool-12309/out/pool/raw-windows.txt.zst)",
+   "src": "lab notes (89,832 windows; raw on odie ~/qfn-coder-pipool-12309/out/pool/raw-windows.txt.zst)",
    "quote": "host_ms = 11.09 + 2.1242 * rows over 89,832 windows, residuals unsystematic; a prompt row costs a full decode row"
   },
   {
@@ -708,7 +708,7 @@
    "lever": "KV ring capped below the context while VRAM sat idle",
    "class": "memory-tier",
    "verdict": "open",
-   "src": "homelab-wt/qfn-coder-pipool/lab notes:1,12 + engine layer.cpp:796-816",
+   "src": "lab notes:1,12 + engine layer.cpp:796-816",
    "quote": "kv streamed by --kv-resident 32768: 32768 of 65536 cells a QSA layer in VRAM, the other 32768 only in pinned RAM (about 9.89 GiB of the 19.79 GiB host copy has no VRAM home); 9.77 GiB of gpu sat idle after load (unit 1.0 GiB): set --kv-resident 0 if the whole K/V fits, else raise --kv-resident into the idle VRAM",
    "note": "agents ran at 40-45k context against a 32,768-cell ring. After-run pending: the row-profile lane tests --kv-resident 0."
   },
@@ -5250,6 +5250,23 @@
    "card": "1080ti"
   },
   {
+   "box": "droopy",
+   "model": "Qwen2.5-14B-Instruct IQ3_M",
+   "lever": "move with the card to droopy, ear units in research.slice (CPU1, the card's node), fab unfenced",
+   "node": "assistant-ear-1080ti-1217",
+   "date": "2026-12-19",
+   "verdict": "cured",
+   "label": "MEASURED",
+   "note": "MEASURED 2026-12-19 08:00-08:08Z: climb's last lever set (IQ3_M + n-gram 3/8 + full Parakeet on the card, speech threads 2, tmpfs logs), ear.py unpublished, units in research.slice (Cpus_allowed_list 10-19,30-39, mems 1), no pin, fab's jobs on all 40 threads: 60/60 both passes, to-action p90 0.97/0.96 (max 1.23/1.08, 0 over 1.5 s), speech p90 0.12/0.13, at load 8-63 (mean 24) / 7-24 (mean 12), up to 37 fab threads running on CPU1; research.slice CPU pressure max 0.7 %. Forecast (at most one pass) was wrong. 15 clips per pass over 0.90 s. Units installed disabled on droopy.",
+   "src": "lab notes (unpublished)",
+   "class": "ops",
+   "kind": [
+    "ear"
+   ],
+   "engine": "llama.cpp",
+   "card": "1080ti"
+  },
+  {
    "box": "snoopy",
    "model": "q4-35b",
    "lever": "qwengine boundary-park build (park the lead at the last 2,048-token snapshot below its prompt; unsplit disk capture) for lead resume after an interleaved helper request",
@@ -6007,6 +6024,42 @@
    ],
    "engine": "torch",
    "card": "1080ti"
+  },
+  {
+   "box": "z840",
+   "model": "nemochonk-nano",
+   "lever": "NemoChonk Nano on z840's RTX 6000: our MXFP4 experts + Q8_0 dense GGUF, 9 of 28 expert layers on the card (--n-cpu-moe 26), the rest on node 1 DRAM, 12 threads",
+   "node": "nc-nano-z840-rtx6000-screen",
+   "date": "2026-12-19",
+   "verdict": "measured",
+   "label": "MEASURED",
+   "note": "MEASURED 24.1 tok/s decode one agent (PREDICTED 26.0 [16.6, 33.0], frozen; most requests 26-28, some turns 4-11, fab load the INFERRED cause, load1 median 56), prefill 476 at 1,916 tokens and 508 at 7,960 (inside), 167 at 488 (above the band), card peak 21,969 MiB, 4/4 ds41 agent tasks, 2/2 tool steps",
+   "src": "lab notes",
+   "class": "compute-slow-path",
+   "kind": [
+    "expert-placement",
+    "cpu-threads"
+   ],
+   "engine": "llama.cpp 858a5fe92c",
+   "card": "rtx6000"
+  },
+  {
+   "box": "snoopy",
+   "model": "nemochonk-nano",
+   "lever": "NemoChonk Nano on snoopy's RTX 3090 Ti: our MXFP4 experts + Q8_0 dense GGUF, 9 of 28 expert layers on the card (--n-cpu-moe 26), the rest in DDR5, 8 threads",
+   "node": "nc-nano-snoopy-3090ti-screen",
+   "date": "2026-12-19",
+   "verdict": "measured",
+   "label": "MEASURED",
+   "note": "MEASURED 35.4 tok/s decode one agent (PREDICTED 37.8 [29.1, 42.5], frozen; all 42 requests at 24 or more, median 36.4; load1 median 25), prefill 423 at 488 tokens, 1,082 at 1,916 and 1,147 at 7,960, card peak 22,118 of 24,564 MiB, 4/4 ds41 agent tasks, 2/2 tool steps",
+   "src": "lab notes",
+   "class": "compute-slow-path",
+   "kind": [
+    "expert-placement",
+    "cpu-threads"
+   ],
+   "engine": "llama.cpp 858a5fe92c",
+   "card": "3090ti"
   }
  ],
  "not_levers": {
