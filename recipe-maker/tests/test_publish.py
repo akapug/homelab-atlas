@@ -13,6 +13,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -749,6 +750,17 @@ class ResultsBoxesToday(unittest.TestCase):
 
 @unittest.skipUnless(os.path.exists(EXPORT), 'the publishing tool is not in this copy')
 class Scan(unittest.TestCase):
+    def setUp(self):
+        # the scan also reads our private repos for commit ids (publish/manifest.json private_commits); these tests are not
+        # about them and a fab node has no such repo: point the check at none, so no id is ours
+        d = tempfile.mkdtemp(prefix='no-private-commits-')
+        self.addCleanup(shutil.rmtree, d)
+        with open(os.path.join(d, 'none.json'), 'w') as f:
+            json.dump({'private': {}, 'public': {}}, f)
+        env = mock.patch.dict(os.environ, FITVIZ_PRIVATE_COMMITS=os.path.join(d, 'none.json'))
+        env.start()
+        self.addCleanup(env.stop)
+
     def test_scan_reads_gzip_and_refuses_big_files_and_lab_pointers(self):
         d = tempfile.mkdtemp(prefix='scan-')
         self.addCleanup(shutil.rmtree, d)

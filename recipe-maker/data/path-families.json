@@ -407,7 +407,7 @@
               "best": "DERIVED 12-17, PREDICTION-3.json (lab notes; every rate measured on odie: copy-engine PCIe 28.5 / 28.6 GB/s, NVMe 5.14 GB/s random 8.87 MB, RAM 51.5 GB/s; supersedes PREDICTION-2's 16.9 [8.7, 31.0] and PREDICTION's 17.9): decode 16.6 [10.1, 31.6] tok/s for one agent, prefill 2K 177.8 [81.1, 519.8], 8K 579.7 [261.1, 1364.4]; under the 25 tok/s waypoint, the high arm over it. Limits and ranked levers in ds41-limits-1217: a plain token on two B70s is bound by Xe card time (~37-40 ms), not by PCIe, RAM or NVMe; supersedes the 19 [8, 27] layout of ds41-1214-1216",
               "state": "open",
               "limit": "a desk forecast, no run: no Xe runtime exists for this format; the card time keeps the fixed cost of the xe-serve EXL3 anchor (DERIVED); RAM size, not bandwidth, leaves 54.7 GB of corrections on NVMe; the pack plus FP8 tables need 380.3 GB of NVMe, odie's /models had 134.7 GB free (12-17 23:35Z)",
-              "next": "ds41-limits-1217 lever A: released xe-serve v0.16.x with an EXL3 pack and DSpark (plain 21-29, drafted 33-44 tok/s PREDICTED for a 1.5 bpw pack): raulwesche's uniform 1.50 bpw pack (drafter in pack) passes the v0.16.1 load rules, Mia's 1.55 bpw is refused (1.0 bpw tensors, pack_gate.py); needs 86-252 GB more on odie (qwen4-lanes-1207 holds ~802 GB) and c0. Lever L in the same window: time one plain token and one 6-row step to split fixed dispatch from bytes",
+              "next": "ds41-limits-1217 lever A: released xe-serve v0.16.x with an EXL3 pack and DSpark (plain 21-29, drafted 33-44 tok/s PREDICTED for a 1.5 bpw pack): raulwesche's uniform 1.50 bpw pack (drafter in pack) passes the v0.16.1 load rules, Mia's 1.55 bpw is refused (1.0 bpw tensors, pack_gate.py); needs 86-252 GB more on odie (qwen4-lanes-1207 holds ~802 GB) and c0. Lever L in the same window: time one plain token and one 6-row step to split fixed dispatch from bytes DONE: lever A MEASURED 12-18 (drafted 66.9-70.3, plain 28.5-29.0 tok/s on both B70s, lab notes); lever L MEASURED 12-19 on one card (28.1 ms of card time a plain token, 4.5-5.3 ms a row) and the KL check on conversation-turn text (mean KL 0.120, top-1 89.0 % against Mia 2.9 bpw), lab notes, card v41-1214",
               "date": "2026-12-17",
               "box": "odie",
               "src": "lab notes",
@@ -1884,7 +1884,7 @@
               "box": "lassie",
               "variant": "qwen4-35b-ud-iq4xs",
               "src": "lab notes",
-              "recipe": "lane qwen4-cpu-lane-1210; Recipe Maker ledger rows lassie-qwen4-35b-a3b-*-cpu-ik-*-1210 (16 rows) and the hyb rows"
+              "recipe": "lab notes; Recipe Maker ledger rows lassie-qwen4-35b-a3b-*-cpu-ik-*-1210 (16 rows) and the hyb rows"
             },
             {
               "id": "q4-35b-mi25-vulkan-1209",
@@ -1948,7 +1948,7 @@
               "id": "q4-35b-lead-betelgeuse-v010-1213",
               "parents": [],
               "short": "Betelgeuse v0.10.0 (Strata-lineage llama.cpp fork, RTX 3060 12 GB): Qwen4 with a VRAM expert cache over pinned host experts, BasinKV host NVFP4 KV, layer-streamed prefill, Sagittarius-A DFlash2 drafter with a per-round adaptive verify width; read at source, derive only",
-              "best": "DEAD on the 3090 Ti (MEASURED 12-14, homelab q4-3090ti-betelgeuse-1214, c1s greedy 1,024 / set12 replay): bel-server plain 127.4 code / 131.2 prose; Sagittarius-A adaptive batched 135.8 / 108.8 (greedy text changes, not reproducible run to run); sequential n_max 7 117.7 / 117.1 (lossless, 0.92x of plain); qwen4svc live c131 199.0 / 201.3 (MTP main 357.6). -np 6 x set12 (9.7-54.9K): 74.4 tok/s plain, 40.2 drafted (0.13x / 0.07x of hq-a6h 559.0). 16 GB shape (UD-IQ4_XS, 14 host layers behind a 1 GiB cache, PCIe 4): 0.743x of whole-on-card, 3.08 ms a token of misses. frozen B1-B4 and 80419cb40f N1/C1/C2 all missed low (C2 high)",
+              "best": "DEAD on the 3090 Ti (MEASURED 12-14, homelab q4-3090ti-betelgeuse-1214, c1s greedy 1,024 / set12 replay): bel-server plain 127.4 code / 131.2 prose; Sagittarius-A adaptive batched 135.8 / 108.8 (greedy text changes, not reproducible run to run); sequential n_max 7 117.7 / 117.1 (lossless, 0.92x of plain); qwen4svc live c131 199.0 / 201.3 (MTP main 357.6). -np 6 x set12 (9.7-54.9K): 74.4 tok/s plain, 40.2 drafted (0.13x / 0.07x of hq-a6h 559.0). 16 GB shape (UD-IQ4_XS, 14 host layers behind a 1 GiB cache, PCIe 4): 0.743x of whole-on-card, 3.08 ms a token of misses. frozen B1-B4 and unpublished N1/C1/C2 all missed low (C2 high)",
               "state": "dead",
               "limit": "single-slot engine: at 6 slots the adaptive policy falls back to width 0 in most rounds; its plain decode on SM86 3090 Ti is 0.70x of Strata on the same bytes (cause UNKNOWN); the harvest's 6-agent shape (n-cpu-moe 10, 2 GiB cache) does not fit beside the desktop margin: the expert cache is allocated at the first request and the layer-streamed prefill sizes itself to free VRAM",
               "next": "L1 on the P100's first window (qwen4-card-suite): GSQ IQ3_XXS first; the measured 3.08 ms/token miss cost x2.5 for PCIe 3 re-derives UD-IQ4_XS to ~0.63x of IQ2_S (B6 forecast 0.78); nothing ports to qwen4svc",
@@ -2281,7 +2281,7 @@
               "box": "droopy",
               "variant": "qwen4-35b-gsqrco-iq3s",
               "src": "lab notes:80",
-              "recipe": "lane q4-batched-rtx6000-1210; frozen PREDICTION.json and PREDICTION-w8.json; MEASURED.json"
+              "recipe": "lab notes; frozen PREDICTION.json and PREDICTION-w8.json; MEASURED.json"
             },
             {
               "id": "q4-35b-fast-v2-replay-1211",
@@ -2300,7 +2300,7 @@
               "box": "droopy",
               "variant": "qwen4-35b-gsqrco-iq3s",
               "src": "b70-rig/agent-eval/replay task set README, line 79",
-              "recipe": "the agent-eval task replay (brief v2, fast-set, lane-metrics); lane q4-read-first-1211 (b70-rig/serving/pool-driver/read_first.py, run_q4.py)"
+              "recipe": "the agent-eval task replay (brief v2, fast-set, lane-metrics); lab notes (b70-rig/serving/pool-driver/read_first.py, run_q4.py)"
             },
             {
               "id": "q4-35b-pool-fair-b70-1204",
@@ -2680,7 +2680,7 @@
               "next": "run the gate (gate.sh c1) at the boundary after the NOMTP A/B; on a pass, the pool ABBA arm; XeBit4.3 is a proposed fallback needing a separate gate",
               "date": "2026-12-12",
               "box": "odie",
-              "recipe": "lane b70-q4-roofline-1212; xeserve-q4b:f9 TIER=XeBit3.6m, else x1's f9 settings",
+              "recipe": "lab notes; xeserve-q4b:f9 TIER=XeBit3.6m, else x1's f9 settings",
               "src": "lab notes",
               "variant": "qwen4-35b-xebit36m"
             },
@@ -2745,7 +2745,7 @@
               "next": "after a supervised droopy reboot: c0 KV pool on droopy PMem (node 2, PMEM_CARDS) vs droopy DRAM vs lassie, scored by KV gate share and sp_ms_in at matched rows",
               "date": "2026-12-14",
               "box": "odie",
-              "recipe": "lab notes (RDMA_HOSTS + install_rdma_kv.sh droopy profile), 4737e42b98 (RDMA_TIER + rest.sh), fb486c710b (REST_TIER=droopy); lab notes, b70-rig/rdma-kv-tier/README.md",
+              "recipe": "lab notes (RDMA_HOSTS + install_rdma_kv.sh droopy profile), unpublished (RDMA_TIER + rest.sh), unpublished (REST_TIER=droopy); lab notes, b70-rig/rdma-kv-tier/README.md",
               "src": "lab notes",
               "variant": "qwen4-35b-xebit49"
             },
@@ -2758,10 +2758,10 @@
               "best": "TRACED from pool state files 12-13 05:50Z: Qwen4 seats landed 0.49 rows per card-hour end to end vs the pool's 0.44 landed with 78 posted rows unlanded and 143 lander-minutes per landed row (meta b46b77b3)",
               "state": "kept",
               "limit": "q4 (snoopy) and d0 (droopy) drivers were left SIGSTOPped from 12-13 02:21Z until clean unit stops on 12-14 14:17Z (state on disk, restart lines in the intent log)",
-              "next": "pool rows go to the Qwen seats' own lanes; the same-job triage and the shape-named divergence posts (f884d4f54a) keep setting rows honest",
+              "next": "pool rows go to the Qwen seats' own lanes; the same-job triage and the shape-named divergence posts (unpublished) keep setting rows honest",
               "date": "2026-12-13",
               "box": "odie",
-              "recipe": "lab notes (drain.py, handoff.py, post_hold.py; 8bb019d616)",
+              "recipe": "lab notes (drain.py, handoff.py, post_hold.py; unpublished)",
               "src": "lab notes",
               "variant": "qwen4-35b-xebit49"
             },
@@ -2929,7 +2929,7 @@
               "box": "snoopy",
               "variant": "qwen4-35b-hyperqwen-nvfp4",
               "src": "harness/pi-local/README.md:302",
-              "recipe": "lane qwen4-seat-1211 (lab notes); seats first Qwen seat (pi) and second Qwen seat (Claude Code); lab notes snoopy row"
+              "recipe": "lab notes (lab notes); seats first Qwen seat (pi) and second Qwen seat (Claude Code); lab notes snoopy row"
             },
             {
               "id": "q4-35b-seat-ceiling-3090ti-1212",
@@ -2939,11 +2939,11 @@
               "short": "how many concurrent Qwen4 streams (seats + subagents together) snoopy's 3090 Ti carries on live qwen4svc (HyperQwen, nvfp4 KV 257,489 card tokens, native CPU offload 16 GiB, max_num_seqs 6) for the two Qwen seats: N 1-24 closed-loop streams built from the seats' own transcripts at ~32K / ~64K / ~110K, a fresh suffix every turn, per-stream effective speed and TTFT against N",
               "best": "MEASURED 12-12 (frozen PREDICTION.json): the report recommends 8 concurrent streams up to ~110K (4 per seat), 12 if all contexts are <=64K. These are operating targets, not guaranteed passes: the frozen rule covers only N through 8 at <=64K; at 64K a natural N=8 repeat fell below 25 tok/s per stream. Sampled running maxima at 32K / 64K / 110K: 6 / 3 / 2 through N=16 (3 at 110K N=24). Through N=16, cell median decode spanned 98.7-470.5 tok/s and combined card + CPU prefix hits 84.45-99.51 %. Waiting for KV admission dominates at depth: 110K N=12 natural 7.1 effective tok/s per stream, median TTFT 23 s; N=24 hit rate 0.30 and TTFT 270 s. The report scores 6 of 24 forecasts in band.",
               "state": "caveat",
-              "limit": "closed-loop streams with no think time (real seats hold a request 31 % (pi) / 60 % (Claude Code) of working time, so 4 lanes a seat average ~3.6 streams for both, INFERRED); cells are 3 turns a stream and a seat request of 100K+ in a cell's window halves it (64K N=8 33.3 then 16.7; drift about +-40 %); the fixed512 pass forces decoding past the model's stop. A bigger or remote KV tier only moves the overflow wall (snoopy has no IB port); the pi seat's helper width rule (lane qwen-subagents-1212: 5 helpers + lead = 6 a seat) counts CPU-tier tokens as width and sits at the 110K collapse point",
+              "limit": "closed-loop streams with no think time (real seats hold a request 31 % (pi) / 60 % (Claude Code) of working time, so 4 lanes a seat average ~3.6 streams for both, INFERRED); cells are 3 turns a stream and a seat request of 100K+ in a cell's window halves it (64K N=8 33.3 then 16.7; drift about +-40 %); the fixed512 pass forces decoding past the model's stop. A bigger or remote KV tier only moves the overflow wall (snoopy has no IB port); the pi seat's helper width rule (lab notes: 5 helpers + lead = 6 a seat) counts CPU-tier tokens as width and sits at the 110K collapse point",
               "next": "seats run 4 lanes each (routed to the seat owners in lab notes; harness/pi-local engineWidth to card KV / depth); the arm that raises the ceiling runs sequences with only part of their KV on the card: HyperQwen's HOST_KV + HOST_CHATS tier, stalled at 6 x 128K on 12-11 (q4-35b-hyperqwen-3090ti-1211)",
               "date": "2026-12-12",
               "box": "snoopy",
-              "recipe": "lane qwen-seat-ceiling-1212; live qwen4svc serving/qwen4svc/serve-q4svc-main.json (engine hyperqwen) unchanged; seat_load.py natural (max_tokens 1,024) and fixed512 passes, booking cards=rtx3090ti 14:04-15:07Z",
+              "recipe": "lab notes; live qwen4svc serving/qwen4svc/serve-q4svc-main.json (engine hyperqwen) unchanged; seat_load.py natural (max_tokens 1,024) and fixed512 passes, booking cards=rtx3090ti 14:04-15:07Z",
               "src": "lab notes",
               "variant": "qwen4-35b-hyperqwen-nvfp4",
               "cite": "runs/runs.jsonl#snoopy-qwen4-35b-a3b-hyperqwen-nvfp4-3090ti-vllm-mtp-qwen4svc-seat-ceiling-1212"
@@ -4643,7 +4643,7 @@
               "date": "2026-11-25",
               "src": "lab notes",
               "variant": "orn35-q4km",
-              "cite": "run rows droopy-orn35-q4km-rtx6000-assistant-refit-{before-ncm12,after-ncm5}-1125 (lab notes); the drafter lane assistant-ornith-drafter-rtx6000-2026-11-25 (hand:assistant-ornith-drafter-rtx6000-2026-11-25, run rows droopy-orn35-q4km-rtx6000-assistant-*-1125)",
+              "cite": "run rows droopy-orn35-q4km-rtx6000-assistant-refit-{before-ncm12,after-ncm5}-1125 (lab notes); the drafter lab notes-11-25 (hand:assistant-ornith-drafter-rtx6000-2026-11-25, run rows droopy-orn35-q4km-rtx6000-assistant-*-1125)",
               "history": "2026-11-25 drafter lane: blocked (no drafter pays; the lever is the embedder's VRAM)"
             },
             {
@@ -5107,6 +5107,31 @@
               "variant": "nemochonk-nano-mxfp4-q8-homelab"
             },
             {
+              "id": "nc-nano-z840-rtx6000-llamacpp-ours-iq2xxs-q8dense",
+              "parents": [],
+              "short": "z840: llama.cpp 858a5fe92c, dense q8_0, experts iq2_xxs, hybrid-cpu",
+              "best": "PREDICTED one agent 33.3 [22.3, 43.8] tok/s, 5.046 GB a token",
+              "state": "blocked",
+              "limit": "fits: 19 of 28 expert layers on the RTX 6000 (--n-cpu-moe 14), the rest on node 1; quality-blocked: mean KLD 0.747, Same top p 64.6 % against our MXFP4 GGUF (bar 0.30 / 80 %), so the KL-gated plan ran no card window",
+              "date": "2026-12-19",
+              "src": "lab notes",
+              "variant_open": "built and scored 12-19, deleted after it failed the KL guard (our MXFP4_MOE + Q8_0 GGUF with only the routed experts requantized to IQ2_XXS (quant.sh, unsloth imatrix))",
+              "untried": [
+                "fits: 19 of 28 expert layers on the RTX 6000 (--n-cpu-moe 14), the rest on node 1; quality-blocked: mean KLD 0.747, Same top p 64.6 % against our MXFP4 GGUF (bar 0.30 / 80 %), so the KL-gated plan ran no card window"
+              ]
+            },
+            {
+              "id": "nc-nano-z840-rtx6000-llamacpp-ud-iq2xxs",
+              "parents": [],
+              "short": "z840: llama.cpp 858a5fe92c, dense q4_k-q6_k, experts iq1_s-iq2_s, hybrid-cpu",
+              "best": "PREDICTED one agent 43.5 [28.6, 58.0] tok/s, 3.439 GB a token",
+              "state": "untested",
+              "limit": "fits: 21 of 28 expert layers on the RTX 6000 (--n-cpu-moe 11), the rest on node 1; quality-blocked: mean KLD 0.324, Same top p 77.1 % against our MXFP4 GGUF (bar 0.30 / 80 %), so the KL-gated plan ran no card window; the 12-19 task screen PASSED (decode 40.1 tok/s, 4/4 ds41 tasks, 0 malformed tool calls), so it serves",
+              "date": "2026-12-19",
+              "src": "lab notes",
+              "variant": "nemochonk-nano-ud-iq2xxs-unsloth"
+            },
+            {
               "id": "nc-nano-droopy-cpu-q8-smoke",
               "parents": [
                 "nc-nano-droopy-cpu-q8"
@@ -5130,7 +5155,7 @@
               "best": "MEASURED decode 24.1 tok/s one agent (PREDICTED 26.0 [16.6, 33.0]), prefill 167 at 488 tokens and 508 at 7960, card peak 21969 MiB, 4/4 ds41 agent tasks, 2/2 tool steps",
               "state": "caveat",
               "limit": "one window under fab load (load1 median 56): most requests 26-28 tok/s, some turns 4-11 (cause INFERRED: fab load; load sample overlaps); the 512-token prefill beat its band (the copy ran near 12 GB/s, above the 10.85 measured)",
-              "next": "an IQ2 expert build (more layers on the card) or -t below the core count against fab contention; the snoopy 3090 Ti row ran 12-19: nc-nano-snoopy-3090ti-screen",
+              "next": "an IQ2 expert build (more layers on the card): ran 12-19, nc-nano-z840-rtx6000-ud-iq2-tasks or -t below the core count against fab contention; the snoopy 3090 Ti row ran 12-19: nc-nano-snoopy-3090ti-screen",
               "date": "2026-12-19",
               "box": "z840",
               "src": "lab notes",
@@ -5150,6 +5175,22 @@
               "box": "snoopy",
               "src": "lab notes",
               "variant": "nemochonk-nano-mxfp4-q8-homelab"
+            },
+            {
+              "id": "nc-nano-z840-rtx6000-ud-iq2-tasks",
+              "parents": [
+                "nc-nano-z840-rtx6000-llamacpp-ud-iq2xxs",
+                "nc-nano-z840-rtx6000-screen"
+              ],
+              "short": "z840 RTX 6000: unsloth UD-IQ2_XXS on llama.cpp 858a5fe92c, 21 of 28 expert layers on the card (--n-cpu-moe 11), the rest on node 1 (12 threads)",
+              "best": "MEASURED decode 40.1 tok/s one agent (PREDICTED 43.5 [28.6, 58.0]; MXFP4 24.1), prefill 464 at 488 tokens and 1021 at 7960, card peak 22413 MiB, 4/4 ds41 agent tasks, 2/2 tool steps, 0 malformed tool calls, 0 repeat runs, conversation-text KL (reported only) mean KLD 0.087, top-1 90.3 %",
+              "state": "caveat",
+              "limit": "one window, load1 median 17 (the MXFP4 screen had 56); the frozen KL guard on system-prompt text (0.324 vs 0.30) stands as recorded; the task screen (frozen) judged by tasks, malformed tool calls and decode",
+              "next": "repeat the 4 tasks under fab load and a longer agent battery before calling it settled; unsloth UD-IQ3_XXS on the same card for the quality-speed curve",
+              "date": "2026-12-19",
+              "box": "z840",
+              "src": "lab notes",
+              "variant": "nemochonk-nano-ud-iq2xxs-unsloth"
             }
           ]
         },
@@ -5288,7 +5329,7 @@
               "next": "fork the trainer: Stage 1 trains only the group-128 scales + norm gains with ternary codes fixed; codes that must move use a flip optimizer or bf16 + stochastic rounding + AdamW8bit; first arm = scales-only vs full-QAT at equal tokens on the KLD gate, then 27B; changes go upstream to Ember as PRs",
               "date": "2026-12-13",
               "box": "droopy",
-              "recipe": "droopy:/work/bonsai-alg-1213 (venv torch 2.14.1+cu126), CPU parity only; lab notes (80945bc235)",
+              "recipe": "droopy:/work/bonsai-alg-1213 (venv torch 2.14.1+cu126), CPU parity only; lab notes (unpublished)",
               "src": "lab notes",
               "variant": "bonsai-ptq1_0"
             },
@@ -6922,7 +6963,7 @@
               ],
               "short": "lassie RAM as the B70 pool's KV tier: one-sided RoCE RDMA secondary tier (RdmaSecondaryTierManager, 256 GiB of lassie RAM a card over the 56G link) behind a 2 GiB mlocked CPU primary, with gated --api-server-count 4 (site-noxpu-api)",
               "best": "MEASURED 12-01/12-02 (attested by the builder, another agent; no independent re-measure): EXT_HITS 99.86 % (381,312 / 381,839 tokens over 6 evicted 64K agents); KV restore 294 ms (139 ms RDMA READ at 5.39-5.45 GB/s + 126 ms PCIe); turn-2 resume TTFT 0.933 s text / 0.601 s token ids vs ~10 s cold prefill; 24 x 64K with 18 parked: 145.3 vs 142.6 pool tok/s without (0 % parking penalty), 0 preemptions, 0 Xe faults; gated api-server-count 4 keeps 547,591 VRAM KV tokens (458,900 ungated), 6-way staggered resume 5.228 -> 2.610 s",
-              "limit": "a hard dependency: with lassie down the pool engines fail init (12-09 02:14Z) until a no-RDMA drop-in is added; at 36w real work the tier served 0.22 % of prompt tokens (12-04): its value is capacity and resume, not prefix speed; the remote-GiB width guard commit ee82f9a957 is only on lane/rdma-kv-tier-1202",
+              "limit": "a hard dependency: with lassie down the pool engines fail init (12-09 02:14Z) until a no-RDMA drop-in is added; at 36w real work the tier served 0.22 % of prompt tokens (12-04): its value is capacity and resume, not prefix speed; the remote-GiB width guard commit unpublished is only on lane/rdma-kv-tier-1202",
               "state": "live",
               "untried": [
                 "degrade to no tier instead of failing engine init when lassie is unreachable (rdma_kv_tier.py connect)",
@@ -8086,7 +8127,7 @@
                 "assistant-ear-1217"
               ],
               "short": "the ear hosted on z840: Parakeet and the decision model (Qwen2.5 14B Instruct) together on the GTX 1080 Ti, the ear on z840",
-              "best": "MEASURED 12-17, another agent's judge at 73cc4cb28f: Qwen2.5-14B IQ3_M + llama.cpp ngram-simple drafting (n 3, m 8) beside full Parakeet on the 1080 Ti, logs on tmpfs, the ear's units pinned on CPUs 10-11,34-35 taken out of z840's user.slice: 57 of 60 right, last sound to action p90 0.99 s in 3 of 4 passes under fab Rust builds (load 51-221, I/O pressure to 95 %), 1.01 s in the fourth; unpinned 1.07-1.15 s at load 10-49",
+              "best": "MEASURED 12-17, another agent's judge at unpublished: Qwen2.5-14B IQ3_M + llama.cpp ngram-simple drafting (n 3, m 8) beside full Parakeet on the 1080 Ti, logs on tmpfs, the ear's units pinned on CPUs 10-11,34-35 taken out of z840's user.slice: 57 of 60 right, last sound to action p90 0.99 s in 3 of 4 passes under fab Rust builds (load 51-221, I/O pressure to 95 %), 1.01 s in the fourth; unpinned 1.07-1.15 s at load 10-49",
               "state": "open",
               "variant_open": "no variants-registry entry for Qwen2.5 14B Instruct; bartowski IQ3_M GGUF (sha256 83e96b87...) beside Parakeet TDT 0.6B v3 full precision (onnx-asr)",
               "limit": "p90 now sits on the ear's own release rule (6-7 clips over 0.90 s, 'close this' at 0.90-0.91 s); speech on z840's CPUs is 0.9 s and mishears; the 14B Q4_K_M (9.2 GB) does not fit beside the speech model; the pinning takes 4 of z840's 48 threads from fab",
@@ -8108,6 +8149,34 @@
               "box": "z840",
               "src": "lab notes",
               "variant_open": "no variants-registry entry: LoRA-merged Qwen3-4B-Instruct-2507 and Qwen3.5-2B, Q4_K_M (q3-4b-v3-ft-q4km.gguf, q35-2b-v3-ft-q4km.gguf)"
+            }
+          ]
+        },
+        {
+          "id": "glimmer15",
+          "name": "Muse Glimmer 1.5 30B (Meta)",
+          "size": "29.6B dense incl. a 1.8B ViT, 13 global + 39 sliding-2048 layers, INT4 QAT",
+          "state": "open",
+          "role": "Screened 12-19 on the ds41 kit (lead-scout scout-1219). Card: data/models/glimmer15.json, option glimmer15_q4k.",
+          "links": [
+            [
+              "model",
+              "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B"
+            ]
+          ],
+          "extra": [
+            {
+              "id": "glimmer15-snoopy-3090ti-q4k-screen",
+              "parents": [],
+              "short": "snoopy RTX 3090 Ti: Meta's INT4 QAT Q4_K GGUF all on the card, llama.cpp 858a5fe92c, 64K f16 KV, effort high, card sampling",
+              "best": "MEASURED decode 52.5 tok/s one agent (frozen 44.6 [36, 49.1]), prefill 1640 / 1904 / 1979 at 620 / 2032 / 7871 tokens, card peak 16502 MiB, 4/4 ds41 tasks, 0 malformed tool calls in 70, 18513 output tokens on the 4 tasks",
+              "state": "caveat",
+              "limit": "one window, load1 median 19.5; four ds41 tasks are a small battery; no Qwen4 run on the same tasks",
+              "next": "the paired tasks against qwen4svc (plan scout-1219 glimmer15-vs-qwen4-paired-tasks), then the DFlash-2 drafter; effort xhigh and 128K untried",
+              "date": "2026-12-19",
+              "box": "snoopy",
+              "src": "lab notes",
+              "variant": "glimmer15-int4-q4k-meta"
             }
           ]
         }

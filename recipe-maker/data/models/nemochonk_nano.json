@@ -1246,6 +1246,137 @@
     "tag": "MEASURED",
     "src": "lab notes"
    }
+  },
+  {
+   "id": "z840-rtx6000-llamacpp-ours-iq2xxs-q8dense",
+   "box": "z840",
+   "engine": "llama.cpp 858a5fe92c (PR #35028, merged 12-17 22:02Z as 80ca635e1)",
+   "dense": "q8_0",
+   "experts": "iq2_xxs",
+   "placement": "hybrid-cpu",
+   "fits_today": true,
+   "quality_blocked": true,
+   "condition": "fits: 19 of 28 expert layers on the RTX 6000 (--n-cpu-moe 14), the rest on node 1; quality-blocked: mean KLD 0.747, Same top p 64.6 % against our MXFP4 GGUF (bar 0.30 / 80 %), so the KL-gated plan ran no card window",
+   "bytes_per_token_gb": {
+    "v": 5.046,
+    "tag": "DERIVED",
+    "src": "lab notes: on-card fixed 4.59 + routed top-10 0.454 GB"
+   },
+   "note": "our MXFP4_MOE + Q8_0 GGUF with only the routed experts requantized to IQ2_XXS (quant.sh, unsloth imatrix)",
+   "file_gb": 28.7,
+   "decode_b1": {
+    "v": [
+     22.3,
+     43.8
+    ],
+    "centre": 33.3,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "measured_kl": {
+    "mean_kld": 0.747226,
+    "same_top_p_pct": 64.575,
+    "kld_p99": 4.225561,
+    "ppl_ratio": 1.461755,
+    "tag": "MEASURED",
+    "src": "lab notes"
+   }
+  },
+  {
+   "id": "z840-rtx6000-llamacpp-ud-iq2xxs",
+   "box": "z840",
+   "engine": "llama.cpp 858a5fe92c (PR #35028, merged 12-17 22:02Z as 80ca635e1)",
+   "dense": "q4_k-q6_k",
+   "experts": "iq1_s-iq2_s",
+   "placement": "hybrid-cpu",
+   "fits_today": true,
+   "quality_blocked": true,
+   "condition": "fits: 21 of 28 expert layers on the RTX 6000 (--n-cpu-moe 11), the rest on node 1; quality-blocked: mean KLD 0.324, Same top p 77.1 % against our MXFP4 GGUF (bar 0.30 / 80 %), so the KL-gated plan ran no card window; the 12-19 task screen PASSED (decode 40.1 tok/s, 4/4 ds41 tasks, 0 malformed tool calls), so it serves",
+   "bytes_per_token_gb": {
+    "v": 3.439,
+    "tag": "DERIVED",
+    "src": "lab notes: on-card fixed 2.98 + routed top-10 0.455 GB"
+   },
+   "note": "unsloth UD-IQ2_XXS (per-layer expert types, 4-6-bit dense), as published",
+   "file_gb": 26.74,
+   "decode_b1": {
+    "v": [
+     28.6,
+     58.0
+    ],
+    "centre": 43.5,
+    "tag": "PREDICTED",
+    "src": "lab notes (frozen)"
+   },
+   "measured_kl": {
+    "mean_kld": 0.324304,
+    "same_top_p_pct": 77.141,
+    "kld_p99": 2.441268,
+    "ppl_ratio": 1.166699,
+    "tag": "MEASURED",
+    "src": "lab notes"
+   },
+   "task_screen": {
+    "pass": true,
+    "decode_b1": 40.1,
+    "tasks_of_4": 4,
+    "tool_steps_of_2": 2,
+    "malformed_tool_calls": 0,
+    "repeat_runs": 0,
+    "rule": "PREDICTION-iq2-tasks-z840.json pass_rule (frozen)",
+    "tag": "MEASURED",
+    "src": "lab notes"
+   },
+   "cleared_by_task_screen": true,
+   "measured_decode_b1": {
+    "v": 40.1,
+    "tag": "MEASURED",
+    "src": "lab notes"
+   },
+   "measured_prefill": {
+    "p512": {
+     "prompt_n": 488,
+     "v": 463.8,
+     "tag": "MEASURED",
+     "src": "lab notes"
+    },
+    "p2k": {
+     "prompt_n": 1916,
+     "v": 984.7,
+     "tag": "MEASURED",
+     "src": "lab notes"
+    },
+    "p8k": {
+     "prompt_n": 7960,
+     "v": 1021.1,
+     "tag": "MEASURED",
+     "src": "lab notes"
+    }
+   },
+   "measured_vram_peak_mib": {
+    "v": 22413,
+    "tag": "MEASURED",
+    "src": "lab notes"
+   },
+   "measured_agent_tasks_of_4": {
+    "v": 4,
+    "tag": "MEASURED",
+    "src": "lab notes"
+   },
+   "measured_tool_calls_of_2": {
+    "v": 2,
+    "tag": "MEASURED",
+    "src": "lab notes"
+   },
+   "measured_kl_conversation": {
+    "mean_kld": 0.087238,
+    "same_top_p_pct": 90.31,
+    "kld_p99": 0.845688,
+    "ppl_ratio": 1.062696,
+    "role": "reported only",
+    "tag": "MEASURED",
+    "src": "lab notes"
+   }
   }
  ],
  "fit_options_src": "lab notes: forecast.py over tensors.json; rates per box in PREDICTION.json inputs",

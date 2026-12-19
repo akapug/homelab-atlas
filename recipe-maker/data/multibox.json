@@ -2369,7 +2369,7 @@
        "src": "READ: reqlog ConversationDoor on the hub seat lane: cap = R8 /props total_slots (32), FIFO, REQLOG_DOOR_IDLE_S default 60 (b70-rig/agent-eval/reqlog.py DOOR_IDLE_S, lab notes)"
       }
      },
-     "src": "MEASURED lab notes (lane conv-door-live unpublished, merged to homelab master unpublished) b40 (the served door on the hub seat lane :8088, lane thinking default 4,096)"
+     "src": "MEASURED lab notes (lane conv-door-live unpublished, merged to lab notes) b40 (the served door on the hub seat lane :8088, lane thinking default 4,096)"
     },
     {
      "B": 40,
@@ -2397,7 +2397,7 @@
        "src": "READ: reqlog ConversationDoor on the hub seat lane: cap = R8 /props total_slots (32), FIFO, REQLOG_DOOR_IDLE_S default 60 (b70-rig/agent-eval/reqlog.py DOOR_IDLE_S, lab notes)"
       }
      },
-     "src": "MEASURED lab notes (lane conv-door-live unpublished, merged to homelab master unpublished) b40 (the served door, requests set reasoning_budget_tokens 0; RM has no thinking-cap term, so its prediction equals the lane arm's)"
+     "src": "MEASURED lab notes (lane conv-door-live unpublished, merged to lab notes) b40 (the served door, requests set reasoning_budget_tokens 0; RM has no thinking-cap term, so its prediction equals the lane arm's)"
     },
     {
      "B": 40,
@@ -2415,7 +2415,7 @@
      "evict_branch_useful": 37.8,
      "opts_from": "r8-door32-b40-1111",
      "override": {},
-     "src": "MEASURED lab notes (lane conv-door-live unpublished, merged to homelab master unpublished) b40 (the client door straight to :8089, same hour as the lane arms; evict_branch_useful = the frozen r8-door32-b40-1111 record)"
+     "src": "MEASURED lab notes (lane conv-door-live unpublished, merged to lab notes) b40 (the client door straight to :8089, same hour as the lane arms; evict_branch_useful = the frozen r8-door32-b40-1111 record)"
     },
     {
      "B": 1,

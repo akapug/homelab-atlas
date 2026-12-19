@@ -4206,7 +4206,7 @@
    "date": "2026-12-14",
    "verdict": "ruled-out",
    "label": "MEASURED",
-   "note": "DEAD on the 3090 Ti (MEASURED 12-14, homelab q4-3090ti-betelgeuse-1214, c1s greedy 1,024 / set12 replay): bel-server plain 127.4 code / 131.2 prose; Sagittarius-A adaptive batched 135.8 / 108.8 (greedy text changes, not reproducible run to run); sequential n_max 7 117.7 / 117.1 (lossless, 0.92x of plain); qwen4svc live c131 199.0 / 201.3 (MTP main 357.6). -np 6 x set12 (9.7-54.9K): 74.4 tok/s plain, 40.2 drafted (0.13x / 0.07x of hq-a6h 559.0). 16 GB shape (UD-IQ4_XS, 14 host layers behind a 1 GiB cache, PCIe 4): 0.743x of whole-on-card, 3.08 ms a token of misses. frozen B1-B4 and 80419cb40f N1/C1/C2 all missed low (C2 high)",
+   "note": "DEAD on the 3090 Ti (MEASURED 12-14, homelab q4-3090ti-betelgeuse-1214, c1s greedy 1,024 / set12 replay): bel-server plain 127.4 code / 131.2 prose; Sagittarius-A adaptive batched 135.8 / 108.8 (greedy text changes, not reproducible run to run); sequential n_max 7 117.7 / 117.1 (lossless, 0.92x of plain); qwen4svc live c131 199.0 / 201.3 (MTP main 357.6). -np 6 x set12 (9.7-54.9K): 74.4 tok/s plain, 40.2 drafted (0.13x / 0.07x of hq-a6h 559.0). 16 GB shape (UD-IQ4_XS, 14 host layers behind a 1 GiB cache, PCIe 4): 0.743x of whole-on-card, 3.08 ms a token of misses. frozen B1-B4 and unpublished N1/C1/C2 all missed low (C2 high)",
    "src": "lab notes",
    "checked": "27 of 29 numbers of the note found in the cited README at homelab master (12-17)",
    "class": "prompt-read",
@@ -5139,7 +5139,7 @@
    "verdict": "cured",
    "label": "MEASURED",
    "note": "MEASURED 2026-12-17: CPUs 10-11,34-35 (2 cores + siblings, NUMA node 0) taken out of z840 user.slice, ear units pinned there as system units: speech p90 held at 0.11 s under load 51-221 and I/O pressure to 95 %; to-action p90 0.99 in 3 of 4 passes (1.01 in one), 57/60; unpinned same recipe 1.07-1.15 at load 10-49",
-   "src": "lab notes (ec429142935b)",
+   "src": "lab notes (unpublished)",
    "class": "ops",
    "kind": [
     "ear"
@@ -5156,7 +5156,7 @@
    "verdict": "measured",
    "label": "MEASURED",
    "note": "MEASURED 2026-12-17: Parakeet onnxruntime intra/inter-op threads 4 -> 2 on the 2 pinned cores: 57/57, to-action p90 0.99/0.99, speech p90 0.11/0.11; same as 4 threads within noise, both judge passes",
-   "src": "lab notes (ec429142935b)",
+   "src": "lab notes (unpublished)",
    "class": "ops",
    "kind": [
     "ear"
@@ -5240,8 +5240,8 @@
    "date": "2026-12-17",
    "verdict": "cured",
    "label": "MEASURED",
-   "note": "MEASURED 2026-12-17: another agent's ear.py da78bcb481 releases complete demonstrative commands ('close this') at the 460 ms hold: on z840 pinned under fab load 19-54, 57/57, to-action p50 0.75/0.75 p90 0.95/0.96, 0 over 1.5 s, both judge passes; 'close this' to action 0.61-0.64 s (was 0.99-1.00)",
-   "src": "lab notes (dca6f167bd1a)",
+   "note": "MEASURED 2026-12-17: another agent's ear.py unpublished releases complete demonstrative commands ('close this') at the 460 ms hold: on z840 pinned under fab load 19-54, 57/57, to-action p50 0.75/0.75 p90 0.95/0.96, 0 over 1.5 s, both judge passes; 'close this' to action 0.61-0.64 s (was 0.99-1.00)",
+   "src": "lab notes (unpublished)",
    "class": "harness",
    "kind": [
     "ear"
@@ -5364,7 +5364,7 @@
    "verdict": "measured",
    "label": "MEASURED",
    "note": "MEASURED 2026-12-17: Ember's Stage 1 bilinear half on Ternary-Bonsai-2-2B, 196,608 tokens per arm, same rows and lr 1.5e-4: scales only KL 2.044 / top-1 0.489 against full QAT 4.680 / 0.279 (no training 10.474 / 0.156; 65,466 held-out positions); 16.5e6 trainable values against 1.88e9, 15.7 against 18.9 GiB, 101 against 118 s per 8,192 tokens on droopy's RTX 6000; codes unchanged (0 trits)",
-   "src": "lab notes (0c4c27e729)",
+   "src": "lab notes (unpublished)",
    "class": "harness",
    "kind": [
     "quant",
@@ -5596,7 +5596,7 @@
    "date": "2026-12-18",
    "verdict": "measured",
    "label": "MEASURED",
-   "note": "MEASURED 12-18 04:31-05:05Z on both odie B70s (approved), released xe-serve v0.16.1 --pp 2, host tier 42 GiB: drafted (--dspark 5) s1/s2 70.3 / 66.9 tok/s on 1,024-token code answers (greedy, thinking off), 37.9-60.0 on 256-token bench turns; plain (--dspark 0, own hot profile) 28.5 / 29.0 warm, 27.0 / 27.3 cold; prefill 8K 584-616 tok/s; 3 of 4 ds41 agent tasks (b1-archive-spaces fails); VRAM expert slots 8,060 drafted / 8,388 plain. Against the frozen forecast (a244f16b4e): plain band holds at its top, slot band holds, drafted band missed HIGH (2.4x plain on code answers vs the forecast 2.79 tokens a step at upstream acceptance; acceptance count UNKNOWN without --log-requests). Open: KL on our footing, everything without a card done 12-18 (lab notes, lab notes): xe-serve v0.16.1 per-row dump patch (XE_DSV41_ROW_DUMP JSONL at batch 1, XE_DSV41_SCORE teacher-forced fp16 rows; CPU test red on v0.16.1, green patched; image xeserve-ds41:rows), reference Mia-AiLab EXL3 v3 2.9 bpw (published KL 0.0101 vs source; CPU loader PASS on its headers), frozen: mean KL 0.09 [0.05, 0.16], top-1 90.5 % [87, 94]; card window asked. Lever L (the profiled turn hung). Pack: raulwesche 1.50 @aade604 + FP8 Engram @8108c1f, 31/31 sha256 = HF API",
+   "note": "MEASURED 12-18 04:31-05:05Z on both odie B70s (approved), released xe-serve v0.16.1 --pp 2, host tier 42 GiB: drafted (--dspark 5) s1/s2 70.3 / 66.9 tok/s on 1,024-token code answers (greedy, thinking off), 37.9-60.0 on 256-token bench turns; plain (--dspark 0, own hot profile) 28.5 / 29.0 warm, 27.0 / 27.3 cold; prefill 8K 584-616 tok/s; 3 of 4 ds41 agent tasks (b1-archive-spaces fails); VRAM expert slots 8,060 drafted / 8,388 plain. Against the frozen forecast: plain band holds at its top, slot band holds, drafted band missed HIGH (2.4x plain on code answers vs the forecast 2.79 tokens a step at upstream acceptance; acceptance count UNKNOWN without --log-requests). Open: KL on our footing, everything without a card done 12-18 (lab notes, lab notes): xe-serve v0.16.1 per-row dump patch (XE_DSV41_ROW_DUMP JSONL at batch 1, XE_DSV41_SCORE teacher-forced fp16 rows; CPU test red on v0.16.1, green patched; image xeserve-ds41:rows), reference Mia-AiLab EXL3 v3 2.9 bpw (published KL 0.0101 vs source; CPU loader PASS on its headers), frozen: mean KL 0.09 [0.05, 0.16], top-1 90.5 % [87, 94]; MEASURED 12-19 on c1 alone, c0 never stopped (lab notes, kl/README.md section 6): on conversation-turn text (nemochonk conv_text.py, 24 chunks x 255 rows; frozen) mean KL 0.120 [0.090, 0.161], top-1 89.0 %, PPL ratio 1.023 against the 2.9 bpw pack, keep with the caveat named (0.0001 over the 0.12 keep bar); floor bit-identical, path check top-1 1.000; the code-window freeze is not scored. Lever L MEASURED 12-19 on one card (README.md section 6): plain-token card time 28.1 ms, 5.3 ms a row on 22.8 over all 58 calls (26.9 + 4.5 over the 11 verify calls alone), fixed share of a 6-row step 0.42-0.50, so two-card plain is about 70-80 % card-bound (ceiling ~35.6 tok/s) and drafted runs at 85-89 % of its ~79 tok/s card-time ceiling. Pack: raulwesche 1.50 @aade604 + FP8 Engram @8108c1f, 31/31 sha256 = HF API",
    "src": "lab notes section 5",
    "class": "memory-tier",
    "kind": [
@@ -5606,7 +5606,7 @@
    "engine": "xe-serve",
    "card": "b70",
    "before": "forecast plain 21-29, drafted 33-44 tok/s (PREDICTION.json)",
-   "after": "plain 28.5-29.0 warm, drafted 66.9-70.3 tok/s (1,024-token code answers); 3 of 4 agent tasks"
+   "after": "plain 28.5-29.0 warm, drafted 66.9-70.3 tok/s (1,024-token code answers); 3 of 4 agent tasks; conversation-turn KL 0.120 / top-1 89.0 % vs 2.9 bpw (12-19)"
   },
   {
    "box": "snoopy",
@@ -5667,7 +5667,7 @@
    "date": "2026-12-17",
    "verdict": "kept",
    "label": "MEASURED",
-   "note": "MEASURED 12-18 01:22-02:38Z on snoopy's RTX 3090 Ti (lab notes, patch 0004: 128x128x32 tiles, cp.async activation stages, grouped L2 swizzle, bit-exact against the stock kernel): prefill 20.057 -> 18.219 s (-1.837 s, -9.2%) against a same-compiler 0003 control, decode unchanged, 34/34 turns exact, least free 1,697 MiB; 1.065x pooled / 1.067x held against a same-window warm live-config vLLM (69.101 / 64.894 s), 1.101x on the 7 multi-row waves, 0.947x on the 14 single-row; wide shapes 124-133 TFLOPS in model, 86-92% of the hardware ceiling. Frozen forecast (e1de29c630): prefill 1.8-3.2 s saved HIT, pooled 1.090-1.116x MISS, by the CUDA 12.8 build (+0.567 s) and host load (+0.637 s); about 1.09x DERIVED on a quiet CUDA 13.4 build",
+   "note": "MEASURED 12-18 01:22-02:38Z on snoopy's RTX 3090 Ti (lab notes, patch 0004: 128x128x32 tiles, cp.async activation stages, grouped L2 swizzle, bit-exact against the stock kernel): prefill 20.057 -> 18.219 s (-1.837 s, -9.2%) against a same-compiler 0003 control, decode unchanged, 34/34 turns exact, least free 1,697 MiB; 1.065x pooled / 1.067x held against a same-window warm live-config vLLM (69.101 / 64.894 s), 1.101x on the 7 multi-row waves, 0.947x on the 14 single-row; wide shapes 124-133 TFLOPS in model, 86-92% of the hardware ceiling. Frozen forecast: prefill 1.8-3.2 s saved HIT, pooled 1.090-1.116x MISS, by the CUDA 12.8 build (+0.567 s) and host load (+0.637 s); about 1.09x DERIVED on a quiet CUDA 13.4 build",
    "src": "lab notes",
    "class": "compute-slow-path",
    "kind": [
@@ -6060,10 +6060,47 @@
    ],
    "engine": "llama.cpp 858a5fe92c",
    "card": "3090ti"
+  },
+  {
+   "box": "z840",
+   "model": "nemochonk-nano",
+   "lever": "NemoChonk Nano on z840's RTX 6000: unsloth UD-IQ2_XXS (IQ1_S..IQ2_S experts, Q4_K..Q6_K dense), 21 of 28 expert layers on the card (--n-cpu-moe 11), the rest on node 1 DRAM, 12 threads",
+   "node": "nc-nano-z840-rtx6000-ud-iq2-tasks",
+   "date": "2026-12-19",
+   "verdict": "kept",
+   "label": "MEASURED",
+   "note": "MEASURED 40.1 tok/s decode one agent (PREDICTED 43.5 [28.6, 58.0], frozen and reused; MXFP4 24.1 on the same card), prefill 464 / 985 / 1,021 at 488 / 1,916 / 7,960 tokens, card peak 22,413 MiB, 4/4 ds41 agent tasks, 2/2 tool steps, 0 malformed tool calls in 67; passes the frozen task-screen rule; load1 median 17",
+   "src": "lab notes",
+   "class": "memory-tier",
+   "kind": [
+    "quant",
+    "expert-placement"
+   ],
+   "engine": "llama.cpp 858a5fe92c",
+   "card": "rtx6000"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "lever": "lever 11: kvreuse (lever 10's restored snapshot into the evict hook's victim slot) on the climb's KEEP/UNDO judge at c0's config (q4r2, NOMTP=1, spill tier off), 12 and 8 lanes; then the 2 recurring evicted-entry misses (host prefix cache LRU at its budget) against XMEM 44g; and f37 against q4r2",
+   "node": "q4-35b-climb-b70-1217",
+   "date": "2026-12-19",
+   "verdict": "measured",
+   "label": "MEASURED",
+   "note": "MEASURED 12-19 on odie c1 through climb.py (4 ab/ba pairs a row, tune and held-out sets, f37's band carried over: tune 1.98 %, held 0.82 %). kvreuse=1 against 0: 12 lanes KEEP, tune +5.77 %, held +2.36 % (on the load-quiet pairs alone: +2.86 / +2.23 %); 8 lanes UNDO, tune +2.28 %, held +0.53 % inside the band (no prompt lost at 8 lanes in either arm). Same greedy tokens; every floor holds. c0 NOT promoted, because the gate is a KEEP at both lane counts. The 2 evicted-entry misses are host-cache LRU evictions (dom=0) at the 9,860 MB budget, not dominated ones. XMEM 44g (20.1 GB cache) against 34g at 12 lanes: KEEP, tune +7.14 %, held +6.13 %, lost prompts 0.75 % -> 0, same tokens; forecast [0.995, 1.05] missed high; all lever 11 arms ran with the spill tier off (droopy rdma_kv_server down, as on c0 since 12-18 10:54Z), and with the tier on f37 lost 0 prompts at 12 lanes and ran 2,980-3,026 turns/h, so XMEM 44g stands in for the tier only while it is down. f37 against q4r2 at kvreuse 0: UNDO after 2 pairs (-1.55 / -2.09 %), so the image swap costs c0 nothing. Fixed on the way: a climb row without its own traces had run on the previous row's traces (qsa-split 12-17 ran on width-16 traces). Forecast calibration over levers 1-11: 78 of 99 ranges in (calib.py over the README).",
+   "src": "lab notes",
+   "class": "scheduler-slot",
+   "kind": [
+    "kv-cache",
+    "prefix-reuse"
+   ],
+   "engine": "xe-serve",
+   "card": "b70"
   }
  ],
  "not_levers": {
-  "q4-pool-drain-handoff-1213": "an ops record (the pool drain for the 12-13 hub move), its node says \"not a recipe\": no setting was tested"
+  "q4-pool-drain-handoff-1213": "an ops record (the pool drain for the 12-13 hub move), its node says \"not a recipe\": no setting was tested",
+  "glimmer15-snoopy-3090ti-q4k-screen": "a model screen: the maker's file in its card settings on one card, no setting varied against a control, so no lever row"
  },
  "about_next": "next: the planned next step per box and model (box-booking reads it into the box map as next_step / next_lever): step = what runs next, ref = its ledger row, blocker = what stops the lane today when no quality-gate FAIL says it. One entry per box and model; replace it when the step changes.",
  "next": [

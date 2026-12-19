@@ -3476,6 +3476,15 @@
         residency_matches: !!r.expert_residency && r.expert_residency.mode === r.cpu_expert_evidence.applies_to_mode });
       A.push(r.cpu_expert_evidence.calibration_policy);
     }
+    // an engine with no rate model of its own that names one to borrow (build.py engines[e].rate_from: mainline llama.cpp -> ik)
+    // is timed by that model on the same recipe; the borrow is an assumption the prediction carries
+    if (E.no_solver && E.rate_from && data.engines[E.rate_from] && !r.rate_of) {
+      const p = predictRecipe(data, Object.assign({}, r, { engine: E.rate_from, rate_of: r.engine }));
+      if (p.status !== 'PREDICTED') return p;
+      p.rate_from = E.rate_from;
+      p.assumptions = [r.engine + ' has no rate model of its own: the ' + E.rate_from + ' model on the same placement times it (' + (E.rate_src || 'ESTIMATE') + ')'].concat(p.assumptions || []);
+      return p;
+    }
     if (E.no_solver) return un(E.unmodelled_why || (r.engine + ' has no planner model (it sizes and places its own caches)'));
     if (E.calibrated_builds && E.calibrated_builds.indexOf(r.engine_build) < 0)
       return un(r.engine + ' build ' + (r.engine_build || '(not given)') + ' is not a calibrated build (' + E.calibrated_builds.join(', ') + '): its host and lane rates are unmeasured');

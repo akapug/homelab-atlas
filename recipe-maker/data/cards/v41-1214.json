@@ -1,0 +1,117 @@
+{
+ "key": "v41-1214",
+ "name": "DeepSeek-V4.1-Flash-1214",
+ "repo": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+ "revision": "8108c1f477ea07125394e8be834696f6f9b13cfe",
+ "read": "2026-12-19",
+ "sampling": {
+  "temperature": {
+   "v": 1,
+   "tag": "READ",
+   "src": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/8108c1f477ea07125394e8be834696f6f9b13cfe/README.md#L79 (Recommended sampling parameters)"
+  },
+  "top_p": {
+   "v": 1,
+   "tag": "READ",
+   "src": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/8108c1f477ea07125394e8be834696f6f9b13cfe/README.md#L80"
+  },
+  "top_k": {
+   "v": null,
+   "tag": "UNKNOWN",
+   "src": "UNKNOWN: the card states no top_k"
+  },
+  "min_p": {
+   "v": null,
+   "tag": "UNKNOWN",
+   "src": "UNKNOWN: the card states no min_p"
+  },
+  "presence_penalty": {
+   "v": null,
+   "tag": "UNKNOWN",
+   "src": "UNKNOWN: the card states no presence_penalty"
+  }
+ },
+ "thinking": {
+  "mode": {
+   "v": "on",
+   "tag": "READ",
+   "src": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/8108c1f477ea07125394e8be834696f6f9b13cfe/chat_template.jinja#L2 (thinking_mode \"thinking\" | \"chat\", default \"thinking\")"
+  },
+  "effort": {
+   "v": "high",
+   "tag": "READ",
+   "src": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/8108c1f477ea07125394e8be834696f6f9b13cfe/chat_template.jinja#L26 (reasoning_effort defaults to \"high\"; int 1-100 or low/high/max, line 3)"
+  },
+  "control": {
+   "v": "reasoning_effort 1-100 or low/high/max; thinking_mode thinking / chat (thinking, enable_thinking accepted)",
+   "tag": "READ",
+   "src": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/8108c1f477ea07125394e8be834696f6f9b13cfe/chat_template.jinja#L2"
+  }
+ },
+ "template": {
+  "chat_template": {
+   "v": "chat_template.jinja (reference only; encoding/encoding.py is authoritative)",
+   "tag": "READ",
+   "src": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/8108c1f477ea07125394e8be834696f6f9b13cfe/README.md#L67"
+  },
+  "reasoning_parser": {
+   "v": null,
+   "tag": "UNKNOWN",
+   "src": "UNKNOWN: the card names no reasoning parser"
+  }
+ },
+ "limits": {
+  "context": {
+   "v": 1048576,
+   "tag": "READ",
+   "src": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/8108c1f477ea07125394e8be834696f6f9b13cfe/README.md#L81 (context_window 1M tokens)"
+  },
+  "max_output": {
+   "v": 262144,
+   "tag": "READ",
+   "src": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/8108c1f477ea07125394e8be834696f6f9b13cfe/README.md#L82 (max_tokens >= 256K)"
+  }
+ },
+ "best_known": {
+  "entries": [
+   {
+    "id": "serve-2xb70-exl3-150-dspark",
+    "group": "serving",
+    "use": "one agent, coding and tool calls",
+    "card": "b70x2",
+    "setting": {
+     "engine": "xe-serve v0.16.1 (ghcr.io/sergiiob/xe-serve:v0.16.1)",
+     "pack": "raulwesche/DeepSeek-V4.1-Flash-1214-EXL3-1.50bpw @aade6046 (116.12 GB, DSpark in the pack)",
+     "engram": "DeepSeek shards 47-48 FP8 @8108c1f, O_DIRECT",
+     "layout": "--pp auto --devices all (both odie B70s)",
+     "moe-host-gb": 42,
+     "dspark": 5,
+     "thinking": "off",
+     "max-seq": 65536
+    },
+    "verdict": "open",
+    "value": "drafted 66.9-70.3 tok/s on 1,024-token code answers (37.9-60.0 on 256-token bench turns), plain 28.5-29.0, prefill 8K 584-616, 3 of 4 ds41 agent tasks (b1-archive-spaces fails); quality on conversation-turn text against Mia 2.9 bpw: mean KL 0.120, top-1 89.0 % (quant entry); takes both B70s, so c0 (qwen-2) as well; lever L (one card): a plain token is 28.1 ms of card time, so two-card plain is about 80 % card-bound",
+    "tag": "MEASURED",
+    "src": "lab notes:79 (two-B70 window 12-18); lab notes:97 (lever L, 12-19)",
+    "run": "ds41-lever-a-1218 run-1218T0424"
+   },
+   {
+    "id": "quant-exl3-150-raulwesche",
+    "group": "quant",
+    "use": "the B70 one-agent DeepSeek pack",
+    "card": "b70",
+    "setting": {
+     "pack": "raulwesche/DeepSeek-V4.1-Flash-1214-EXL3-1.50bpw @aade6046, uniform 1.50 bpw routed, 5.1-bit dense",
+     "reference": "Mia-AiLab EXL3 v3 2.9 bpw @deadcf39 (maker KL 0.0101 vs the source)",
+     "engine": "xeserve-ds41:rows (v0.16.1 + per-row dump), c1 alone",
+     "text": "conversation turns of 12 ds41 pi sessions (nemochonk conv_text.py, sha256 d307e74e), 24 chunks x 255 rows"
+    },
+    "verdict": "use",
+    "value": "mean KL 0.120 [0.090, 0.161], top-1 89.0 % [86.3, 91.3], PPL ratio 1.023 against the 2.9 bpw pack (frozen 0.08 [0.04, 0.15], 0.91, 1.05: inside); by the frozen rule keep, with the caveat that KL sits 0.0001 over the 0.12 keep bar and its CI spans it; floor bit-identical, served rows equal scored rows (top-1 1.000); code windows not scored",
+    "tag": "MEASURED",
+    "src": "lab notes:91 (c1 KL check, 12-19)",
+    "run": "ds41-lever-a-1218 run-1219T1725"
+   }
+  ]
+ }
+}

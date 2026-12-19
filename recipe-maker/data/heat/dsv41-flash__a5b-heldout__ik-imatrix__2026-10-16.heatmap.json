@@ -32,7 +32,7 @@
  },
  "provenance": {
   "tag": "MEASURED",
-  "src": "droopy PMem lane rebuild-1017/counts/a5v41b-old-expert-counts.tsv",
+  "src": "droopy PMem lab notes/counts/a5v41b-old-expert-counts.tsv",
   "converted_from": {
    "path": "lab notes",
    "sha256": "1a4b62d03990b9e3ab114fb85188384328302fb3a16c7a66d3ea802bbdf99de6",

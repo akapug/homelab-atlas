@@ -2904,6 +2904,34 @@
       "box": "snoopy (RTX 3090 Ti + Ryzen 9 9950X3D, DDR5)",
       "path": "lab notes screen results"
      }
+    },
+    {
+     "id": "nemochonk-nano-ud-iq2xxs-unsloth",
+     "label": "unsloth UD-IQ2_XXS: per-layer IQ1_S..IQ2_S experts, Q4_K..Q6_K dense (repo 230bd636), as published",
+     "kind": "quant",
+     "source": {
+      "repo": "unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+      "author": "unsloth",
+      "url": "https://huggingface.co/unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF"
+     },
+     "quant": {
+      "type": "UD-IQ2_XXS",
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": 26760020512,
+     "bytes_src": "HF paths-info at 230bd636 (LFS oid 72a642e0..., checked by fetch.sh ud on z840 12-19)",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": null,
+     "speed": {
+      "tok_s": 40.1,
+      "metric": "decode tok/s, one agent, median of three temperature-0 256-token turns, llama.cpp 858a5fe92c, 21 of 28 expert layers on the card (--n-cpu-moe 11), 12 threads on node 1",
+      "box": "z840 (Quadro RTX 6000 + 2 x E5-2687W v4)",
+      "path": "lab notes"
+     }
     }
    ]
   },
@@ -2940,6 +2968,47 @@
      "fidelity": null,
      "screen": null,
      "speed": null
+    }
+   ]
+  },
+  {
+   "id": "glimmer15",
+   "name": "Muse Glimmer 1.5",
+   "path_model": "glimmer15",
+   "rm_model": null,
+   "base": {
+    "name": "Muse-Glimmer-1.5-30B",
+    "repo": "meta-models/Muse-Glimmer-1.5-30B",
+    "experts": null
+   },
+   "variants": [
+    {
+     "id": "glimmer15-int4-q4k-meta",
+     "label": "Meta's INT4 QAT (group 256) as Q4_K, Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf at 916bf4e673, as published",
+     "kind": "quant",
+     "source": {
+      "repo": "meta-models/Muse-Glimmer-1.5-30B-GGUF",
+      "author": "meta-models",
+      "url": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF"
+     },
+     "quant": {
+      "type": "Q4_K (INT4 QAT)",
+      "bpw": 4.5
+     },
+     "prune": null,
+     "total_bytes": 15686273440,
+     "bytes_src": "HF paths-info at 916bf4e6 (LFS oid ded20b3b..., checked by fetch.sh on snoopy 12-19)",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": null,
+     "speed": {
+      "tok_s": 52.5,
+      "metric": "decode tok/s, one agent, median of three temperature-0 256-token turns, llama.cpp 858a5fe92c, every layer on the card, 8 threads, snoopy beside fab jobs",
+      "box": "snoopy (RTX 3090 Ti + Ryzen 9 9950X3D, DDR5)",
+      "path": "lab notes"
+     }
     }
    ]
   }

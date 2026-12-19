@@ -1,5 +1,5 @@
 {
- "about": "Falsifiable predictions for Flint (RecursiveSI/flint, 39.8B total / ~2.5B active MoE) on odie, written by Recipe Maker BEFORE any replay of lane flint-1030 returned numbers (the two servers had been up ~3 min; no replay result existed). Do not edit the predicted numbers after the measurements land; add a measured block beside them.",
+ "about": "Falsifiable predictions for Flint (RecursiveSI/flint, 39.8B total / ~2.5B active MoE) on odie, written by Recipe Maker BEFORE any replay of lab notes returned numbers (the two servers had been up ~3 min; no replay result existed). Do not edit the predicted numbers after the measurements land; add a measured block beside them.",
  "written_utc": "2026-10-30T10:52Z",
  "recipe": "recipes/odie-flint-q4km-1perCard.json (every input tagged; ASSUMPTION marks each that rests on no Flint or llama.cpp-SYCL measurement)",
  "command": "python3 build.py && node report.js --resident recipes/odie-flint-q4km-1perCard.json --n 1,4,8 [--json]",

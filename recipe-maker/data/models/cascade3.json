@@ -210,7 +210,7 @@
   "ids": {
    "ledger": []
   },
-  "note": "Recipe Maker entry hm-5bce82d5e6 (lead-scout harvest 12-19 15:09Z) planned ik_llama.cpp rows only, an engine its own support line says has no NemotronH; mainline llama.cpp and vLLM list NemotronHForCausalLM (the same harvest line). Same base as Nemotron-Cascade-2 (nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-Base-BF16). Licence OpenMDW-1.1 (README front matter); context 1,048,576 (config.json max_position_embeddings; README L154); engines: mainline llama.cpp (nemotron_h_moe; logit correctness unread, open PR 31703), vLLM >= 0.25.1 with the card's recipe (README L187-224), not ik_llama.cpp; maker sampling temperature 1.0, top_p 0.95 (README L138-139).",
+  "note": "Recipe Maker entry hm-5bce82d5e6 (lead-scout harvest 12-19 15:09Z) ranked ik_llama.cpp rows first, an engine its own support line says has no NemotronH; mainline llama.cpp and vLLM list NemotronHForCausalLM (the same harvest line). Re-planned 12-19 16:18Z with tools/harvest.py mainline_via_ik: best snoopy Q4_0 on mainline llama.cpp 58.7 tok/s HOLD (speed from the ik rate model, ESTIMATE; stated error -28/+56 %, no llama.cpp holdout), droopy 34.0, lassie 38.1, odie Q4_K_M sycl 23.0. Same base as Nemotron-Cascade-2 (nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-Base-BF16). Licence OpenMDW-1.1 (README front matter); context 1,048,576 (config.json max_position_embeddings; README L154); engines: mainline llama.cpp (nemotron_h_moe; logit correctness unread, open PR 31703), vLLM >= 0.25.1 with the card's recipe (README L187-224), not ik_llama.cpp; maker sampling temperature 1.0, top_p 0.95 (README L138-139).",
   "options": [
    {
     "id": "q4_0-jpluethe",

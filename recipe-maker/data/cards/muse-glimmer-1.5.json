@@ -98,5 +98,39 @@
   "v": "Maker-reported, the same table (README L85-121), Glimmer 1.5 xhigh vs Qwen4-35B-A3B xhigh: AA Intelligence Index 34 vs 25; output tokens per task (AA) 66.2K vs 205.1K; DeepSWE v1.1 (mini_swe_agent_v2) 74.1 vs 63.0; Terminal-Bench 4.1 (AA) 34.9 vs 21.2; FrontierCode-AA 2.0 26.2 vs 16.1; OSWorld v2.1 32.1 vs 17.2. Not reproduced here.",
   "tag": "READ",
   "src": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B/blob/4bc2b4050e6e7ea0d989131dbe55d7eb5b1a72aa/README.md#L85"
+ },
+ "best_known": {
+  "about": "Our best known settings for Muse Glimmer 1.5, per use and per card, each tied to the run that measured it (homelab results README; MEASURED = our run, UNKNOWN = not run). verdict: use = the setting to serve with; open = measured once, not settled.",
+  "entries": [
+   {
+    "id": "serve-3090ti-q4k",
+    "group": "serving",
+    "use": "one agent, coding and tool calls",
+    "card": "3090ti",
+    "setting": {
+     "engine": "llama.cpp 858a5fe92c",
+     "gguf": "meta-models/Muse-Glimmer-1.5-30B-GGUF@916bf4e673 Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf (Meta's INT4 QAT, 15.69 GB, sha256 ded20b3b...)",
+     "n-gpu-layers": 999,
+     "threads": 8,
+     "load-mode": "none",
+     "fit": "off",
+     "ctx": 65536,
+     "batch/ubatch": 2048,
+     "flash-attn": "on",
+     "kv": "f16",
+     "reasoning_effort": "high",
+     "temperature": 1.0,
+     "top_p": 0.95,
+     "top_k": 64,
+     "min_p": 0,
+     "drafter": "none"
+    },
+    "verdict": "use",
+    "value": "decode 52.5 tok/s one agent (frozen 44.6 [36, 49.1]), prefill 1640 / 1904 / 1979 at 620 / 2032 / 7871 tokens, card peak 16502 MiB, 4/4 ds41 tasks, 0 malformed tool calls in 70; every request p10 50.3; 18513 output tokens on the 4 tasks; one window, load1 median 19.5; four tasks are a small battery, and the paired Qwen4 step is still open",
+    "tag": "MEASURED",
+    "src": "lab notes:47 (screen on snoopy, 12-19); MEASURED-glimmer-snoopy.json",
+    "run": "glimmer15-snoopy-3090ti-q4k-screen"
+   }
+  ]
  }
 }

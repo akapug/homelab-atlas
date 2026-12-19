@@ -85,12 +85,12 @@
   "src": "HF meta-models/Muse-Glimmer-1.5-30B-GGUF@916bf4e6737f6e99751310a7d4c569f21da516aa Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf (GGUF headers, range requests)"
  },
  "kv_bytes_per_token": {
-  "v": 53248,
-  "tag": "ESTIMATE",
-  "src": "52 attention layers x 2 KV heads x (K 128 + V 128) x 2 B (f16); NOT applied: sliding window 2048 (the engine may store less)",
-  "fixed": 0,
-  "global_layers": 52,
-  "sliding_layers": 0
+  "v": 13312,
+  "tag": "READ",
+  "src": "13 global layers x 2 KV heads x (K 128 + V 128) x 2 B (f16) (grows with context) + 39 sliding-window layers x 2 KV heads x (K 128 + V 128) x 2 B (f16) x window 2048 (fixed) (HF meta-models/Muse-Glimmer-1.5-30B-GGUF@916bf4e6737f6e99751310a7d4c569f21da516aa Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf (GGUF headers, range requests))",
+  "fixed": 81788928,
+  "global_layers": 13,
+  "sliding_layers": 39
  },
  "mtp": {
   "v": {
@@ -174,6 +174,100 @@
   "ids": {
    "ledger": []
   },
-  "note": "header read of meta-models/Muse-Glimmer-1.5-30B-GGUF; its kv_bytes_per_token is the GGUF reader counting all 52 layers (sliding window not applied, tagged ESTIMATE); the reference card glimmer15 carries the config.json KV (13 global layers)"
+  "note": "header read of meta-models/Muse-Glimmer-1.5-30B-GGUF; its kv_bytes_per_token is read from the GGUF's attention.sliding_window_pattern (13 global layers grow, 39 hold a 2048 window: 13,312 B a token + 81,788,928 B fixed, READ), the same as the reference card glimmer15's config.json KV. Before 12-19 the GGUF reader counted all 52 layers (53,248 B a token, ESTIMATE); fixed in probe/model_intake.py from_gguf (swa_layers)"
+ },
+ "screen": {
+  "about": "the 12-19 screen of this file on snoopy's RTX 3090 Ti (lab notes, frozen)",
+  "pass": true,
+  "rule": "PASS only if all three: (1) at least 3 of the 4 ds41 tasks pass, with all 4 run; (2) malformed tool calls summed over the 4 tasks no more than NemoChonk MXFP4's run on this card (0); (3) decode b1 (median of the three temperature-0 bench turns) inside or above the frozen band, i.e. at or above 36.0 tok/s. Repeat runs, tool steps, prefill, card peak and output tokens are reported beside it, not gated. A run cut by the window, the household yield or the server is not a measurement.",
+  "measured_decode_b1": {
+   "v": 52.5,
+   "predicted": [
+    44.6,
+    36,
+    49.1
+   ],
+   "tag": "MEASURED",
+   "src": "lab notes"
+  },
+  "measured_decode_all_requests": {
+   "median": 51.2,
+   "p10": 50.29,
+   "p90": 52.3,
+   "n": 54,
+   "tag": "MEASURED",
+   "src": "lab notes"
+  },
+  "measured_prefill": {
+   "p512": {
+    "prompt_n": 620,
+    "v": 1639.7
+   },
+   "p2k": {
+    "prompt_n": 2032,
+    "v": 1904.2
+   },
+   "p8k": {
+    "prompt_n": 7871,
+    "v": 1979.2
+   },
+   "tag": "MEASURED",
+   "src": "lab notes"
+  },
+  "measured_vram_peak_mib": {
+   "v": 16502,
+   "predicted": [
+    16550,
+    16000,
+    17300
+   ],
+   "card_total_mib": 24564,
+   "tag": "MEASURED",
+   "src": "lab notes"
+  },
+  "measured_agent_tasks_of_4": {
+   "v": 4,
+   "tag": "MEASURED",
+   "src": "lab notes"
+  },
+  "measured_tool_calls_of_2": {
+   "v": 2,
+   "tag": "MEASURED",
+   "src": "lab notes"
+  },
+  "malformed_tool_calls": {
+   "v": 0,
+   "of": 70,
+   "tag": "MEASURED",
+   "src": "lab notes"
+  },
+  "repeat_runs": {
+   "v": 0,
+   "tag": "MEASURED",
+   "src": "lab notes"
+  },
+  "output_tokens_4_tasks": {
+   "v": 18513,
+   "each": [
+    3121,
+    8329,
+    3135,
+    3928
+   ],
+   "tag": "MEASURED",
+   "src": "lab notes (pi usage; the server's tokens_predicted_total deltas in window.log agree)"
+  },
+  "bytes_per_token_gb": {
+   "v": 14.911,
+   "tag": "READ",
+   "src": "lab notes (CPU_REPACK 14,220.30 MiB: every layer and the output head; the 721.42 MiB token embedding stays on the CPU)"
+  },
+  "kv": {
+   "global_mib_65536": 832.0,
+   "swa_mib_4096_cells": 156.0,
+   "compute_mib": 1000.1,
+   "tag": "READ",
+   "src": "lab notes"
+  }
  }
 }

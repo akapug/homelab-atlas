@@ -90,12 +90,12 @@
    "NInfer-all": "2026-12-17.4: Nano on one CUDA GPU, no tool calls",
    "Maya": "v1.2.28 (63f431a866, 12-18) serves Nano as Maya-S (IQ2_M), Maya-M (IQ3_S) and Maya-L (MXFP4) with MTP drafting, f16 KV by default, and SYCL Xe2 kernels (XMX prefill, SG=16 decode). Its README, maintainer-measured: Arc B580 12 GB + 64 GB RAM Maya-M 27.3 tok/s with MTP (22.9 plain), prompt 365 at 2K and 311 at 8K; one V100 32 GB with offload Maya-S 66.8 (52.0 plain); RX 7900 XTX Maya-M 96.7 (57.5 plain).",
    "SGLang": "no PR found",
-   "ik_llama.cpp": "no PR found",
+   "ik_llama.cpp": "PR 3229 merged 12-19 10:34Z (f77aff5d8f 'model: Mistral 5 Nano (NemoChonk)'): its converter reads params.json with hybrid_layer_pattern as NemoChonkNativeForCausalLM; not built or run by us",
    "xe-serve": "issues 196, 197 open (requests)",
    "exllamav3": "Henk0o EXL3 2.045 bpw: loader unverified (its card)"
   },
   "tag": "READ",
-  "src": "lab notes (engine sweep, 12-18 00:12-00:17Z); Maya row from https://github.com/mw00/project-maya/blob/63f431a8664a8fedef13a0ab019d4e4aaea67c7f/CHANGELOG.md (v1.2.28, read 12-18)"
+  "src": "lab notes (engine sweep, 12-18 00:12-00:17Z); Maya row from https://github.com/mw00/project-maya/blob/63f431a8664a8fedef13a0ab019d4e4aaea67c7f/CHANGELOG.md (v1.2.28, read 12-18); ik_llama.cpp row: github.com/ikawrakow/ik_llama.cpp commits of convert_hf_to_gguf.py, f77aff5d8f 2026-12-19T10:34:53Z, read 12-19 16:00Z (the 12-18 sweep found no PR)"
  },
  "best_known": {
   "about": "Our best known settings for NemoChonk Nano, per use and per card, each tied to the run that measured it (homelab results README; MEASURED = our run, UNKNOWN = not run). verdict: use = the setting to serve with; open = measured once, not settled.",
@@ -123,10 +123,38 @@
      "top_k": 0
     },
     "verdict": "open",
-    "value": "decode 24.1 tok/s one agent (most requests 26-28, some turns 4-11; fab load the INFERRED cause), prefill 476 at 1,916 tokens and 508 at 7,960, card peak 21,969 of 23,040 MiB, 4/4 ds41 agent tasks, 2/2 tool steps; one window on z840 under fab load",
+    "value": "decode 24.1 tok/s one agent (most requests 26-28, some turns 4-11; fab load the INFERRED cause), prefill 476 at 1,916 tokens and 508 at 7,960, card peak 21,969 of 23,040 MiB, 4/4 ds41 agent tasks, 2/2 tool steps; one window on z840 under fab load; on this card the unsloth UD-IQ2_XXS build (serve-rtx6000-ud-iq2xxs) now serves faster with the same 4/4",
     "tag": "MEASURED",
     "src": "lab notes:159 (GPU screen on z840, 12-19); GPU screen results",
     "run": "nc-nano-z840-rtx6000-screen"
+   },
+   {
+    "id": "serve-rtx6000-ud-iq2xxs",
+    "group": "serving",
+    "use": "one agent, coding and tool calls",
+    "card": "rtx6000",
+    "setting": {
+     "engine": "llama.cpp 858a5fe92c",
+     "gguf": "unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF UD-IQ2_XXS (26.76 GB, sha256 72a642e0..., repo 230bd636)",
+     "n-cpu-moe": 11,
+     "threads": 12,
+     "numa": "cpunodebind/membind 1 (the card node)",
+     "load-mode": "none",
+     "fit": "off",
+     "ctx": 65536,
+     "batch/ubatch": 2048,
+     "flash-attn": "on",
+     "reasoning_effort": "low",
+     "temperature": 1,
+     "top_p": 1,
+     "min_p": 0.005,
+     "top_k": 0
+    },
+    "verdict": "use",
+    "value": "decode 40.1 tok/s one agent (frozen 43.5 [28.6, 58.0]; MXFP4 24.1 on the same card; every request p10 37.2, p90 46.0), prefill 464 at 488 tokens, 985 at 1,916 and 1,021 at 7,960, card peak 22,413 of 23,040 MiB (21 of 28 expert layers on the card), 4/4 ds41 agent tasks in 4.4 min, 2/2 tool steps, 0 malformed tool calls and 0 repeat runs in 67 calls; one window, load1 median 17; four tasks are a small battery",
+    "tag": "MEASURED",
+    "src": "lab notes:285 (unsloth UD-IQ2_XXS task screen, 12-19, lab notes, lab notes); MEASURED-iq2-tasks-z840.json",
+    "run": "nc-nano-z840-rtx6000-ud-iq2-tasks"
    },
    {
     "id": "serve-3090ti-hybrid",
@@ -155,6 +183,40 @@
     "tag": "MEASURED",
     "src": "lab notes:214 (GPU row on snoopy's 3090 Ti, 12-19); GPU screen results",
     "run": "nc-nano-snoopy-3090ti-screen"
+   },
+   {
+    "id": "quant-rtx6000-iq2xxs-experts-q8dense",
+    "group": "quant",
+    "use": "more expert layers on a 24 GB card",
+    "card": "rtx6000",
+    "setting": {
+     "source": "our MXFP4_MOE + Q8_0 GGUF (the release has no expert source above MXFP4)",
+     "experts": "IQ2_XXS (llama-quantize --allow-requantize, unsloth imatrix)",
+     "dense": "Q8_0 kept",
+     "n-cpu-moe": 14
+    },
+    "verdict": "avoid",
+    "value": "mean KLD 0.747, Same top p 64.6 %, PPL ratio 1.46 against our MXFP4 GGUF (CPU, agent-long-16 holdout, 24 x 512; mostly system-prompt and tool-schema text); forecast 33.3 [22.3, 43.8] tok/s with 19 of 28 expert layers on the card, not run: the frozen KL guard (0.30 / 80 %) stopped it before card time",
+    "tag": "MEASURED",
+    "src": "lab notes:257 (IQ2-class expert builds, 12-19); MEASURED-iq2-kl.json",
+    "run": "nc-nano-z840-rtx6000-llamacpp-ours-iq2xxs-q8dense"
+   },
+   {
+    "id": "quant-rtx6000-unsloth-ud-iq2xxs",
+    "group": "quant",
+    "use": "more expert layers on a 24 GB card",
+    "card": "rtx6000",
+    "setting": {
+     "gguf": "unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF UD-IQ2_XXS (26.74 GB, sha256 72a642e0..., repo 230bd636)",
+     "experts": "IQ1_S..IQ2_S per layer",
+     "dense": "Q4_K..Q6_K",
+     "n-cpu-moe": 11
+    },
+    "verdict": "use",
+    "value": "mean KLD 0.324, Same top p 77.1 %, PPL ratio 1.17 against our MXFP4 GGUF (same text); missed both thresholds of that frozen bar (KLD above 0.30, agreement below 80 %), so no window then; forecast 43.5 [28.6, 58.0] tok/s with 21 of 28 expert layers on the card; 2.3x lower KLD than a flat IQ2_XXS build at a smaller file; then judged by tasks under its own frozen rule (12-19): PASS, 40.1 tok/s one agent, 4/4 ds41 tasks, 0 malformed tool calls; on ds41 conversation turns its KL is mean KLD 0.087, top-1 90.3 % (reported only)",
+    "tag": "MEASURED",
+    "src": "lab notes:257 (IQ2-class expert builds, 12-19); MEASURED-iq2-kl.json; lab notes:285 (unsloth UD-IQ2_XXS task screen, 12-19, lab notes, lab notes); MEASURED-iq2-tasks-z840.json",
+    "run": "nc-nano-z840-rtx6000-llamacpp-ud-iq2xxs"
    },
    {
     "id": "placement-n-cpu-moe-counts-blocks",

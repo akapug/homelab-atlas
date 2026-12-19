@@ -636,10 +636,15 @@ engines = {
              }},
     # mainline llama.cpp CUDA (--n-cpu-moe hybrid): ledger-only so prior runs on it are recorded under their real engine; no rate
     # model yet (host, lane and IQ CPU rates unmeasured for it), so it stays out of the solver
-    'llamacpp': {'name': 'mainline llama.cpp CUDA hybrid (--n-cpu-moe / -ot: GPU dense + whole MoE layers, CPU experts; check-only, no rate model)',
+    'llamacpp': {'name': 'mainline llama.cpp CUDA hybrid (--n-cpu-moe / -ot: GPU dense + whole MoE layers, CPU experts; speed borrowed from ik)',
                  'types': ['mxfp4', 'q2_K', 'q3_K', 'iq4_xs', 'q4_K', 'q5_K', 'q6_K', 'q8_0', 'q4_0', 'iq4_nl', 'q2_0', 'q4k_nl', 'gsq_iq3xxs', 'gsq_iq3s', 'ud_q4kxl', 'ud_q3kxl', KQM_TY],
                  'no_solver': True,
                  'unmodelled_why': 'mainline llama.cpp has no planner rate model (host, lane and IQ CPU kernel rates unmeasured for it); ledger-only',
+                 # a MoE recipe on it is timed by ik's model on the same placement (src/model.js predictRecipe), ESTIMATE: the same
+                 # kernels' lineage, unmeasured for mainline; tools/harvest.py states the band with no llama.cpp holdout
+                 'rate_from': 'ik',
+                 'rate_src': 'ESTIMATE: ik_llama.cpp\'s rate model on the same placement (ik is a fork of llama.cpp: same GGUF, same hybrid -ot/--n-cpu-moe split); '
+                             'no mainline llama.cpp MoE run is fitted, so the stated band has no llama.cpp holdout (harvest moe_error)',
                  'overlap': n(0.0, E, 'ESTIMATE: GPU and CPU run one after the other, as ik')},
     # vLLM (CUDA on snoopy and droopy, XPU on the B70s: llm-scaler, exl3xpu, the Inkling cookbook wheel; the build is each
     # recipe's engine_build): ledger-only, so its runs are recorded under their real engine; no rate model, so it stays out of
@@ -983,7 +988,9 @@ boxes = {
                 'used': n(16, R, 'ik p16 layout (lab notes S1); glm-lite: 14 lane + main + ctl, readers on SMT siblings (NOTES)'),
                 'smt_mult': n(0.88, M, 'lab notes S1: s32 (SMT on) 11.40 vs p16 12.93 tok/s on V4.0'), 'f_default': n(0.9, E, 'prior before fit')},
         'gpus': [{'id': '3090ti', 'pci': '0000:01:00.0', 'name': 'RTX 3090 Ti (sm_86, PCIe 4 x16)', 'vram_gib': n(24564 / 1024, M, PROBE + ' nvidia-smi 24,564 MiB'),
-                  'bw': n(1008, R, D01 + ' (1,008 GB/s)'), 'engines': ['ik', 'glmlite', 'maya', 'strata', 'vllm', 'ninfer', 'seppia', 'betelgeuse'],
+                  # llamacpp: llama.cpp 858a5fe92c CUDA (build-c128, sm_75;86), the build that ran
+                  # NemoChonk Nano on this card on 12-19 (homelab nemochonk-nano-triage-1218 README.md:214); listed last so ik's margin leads
+                  'bw': n(1008, R, D01 + ' (1,008 GB/s)'), 'engines': ['ik', 'glmlite', 'maya', 'strata', 'vllm', 'ninfer', 'seppia', 'betelgeuse', 'llamacpp'],
                   'other': [{'what': 'desktop compositor (gnome-shell + clients)', 'desktop': True,
                              'gib': n(5.6, M, PROBE + ': gnome-shell 5,549 MiB + ~330 MiB other clients; NOTES: 3.9-5.6 GiB')}]}],
         'dram': {'total_gib': n(182, M, PROBE + ' free -g'), 'usable_gib': n(150, R, 'lab notes 08:37Z: user.slice reserve 16 -> 166G cap; V4-0731 ran with 150 GiB resident'),

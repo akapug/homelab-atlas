@@ -317,6 +317,19 @@ def summarise(rows, shape, src):
     return out
 
 
+def swa_layers(pattern, window, n):
+    """the sliding-window layers among the first n by a GGUF sliding_window_pattern: a list (true = a windowed layer) or a
+    number N (every Nth layer global, the rest windowed); [] without a window or a pattern. The one reader of the key
+    (from_gguf here, harvest dense_gguf_kv and moe_kv_ctx)"""
+    if not window or not n:
+        return []
+    if isinstance(pattern, list):
+        return [i for i in range(min(n, len(pattern))) if pattern[i]]
+    if type(pattern) is int and pattern > 0:
+        return [i for i in range(n) if (i + 1) % pattern]
+    return []
+
+
 def kv_estimate(layers_attn, n_kv, head_dim, v_dim=None, kv_lora=None, rope=None, mods=None, src='',
                 sliding_layers=0, sliding_window=None):
     """f16 KV cache bytes per token; standard GQA or MLA. Modifiers (compression, windows) -> ESTIMATE or UNKNOWN.
@@ -401,8 +414,13 @@ def from_gguf(hdr, src):
     cr = g('attention.compress_ratios')
     if isinstance(cr, list) and any(cr):
         mods.append('compress_ratios %s' % sorted(set(cr)))
-    if g('attention.sliding_window'):
-        mods.append('sliding window %s' % g('attention.sliding_window'))
+    sw = g('attention.sliding_window')
+    # which layers slide is in the header (sliding_window_pattern): each holds a window, not a cache that grows (Muse
+    # Glimmer 1.5 Q4_K, 12-19: 39 of 52 layers windowed at 2048, read before as 52 growing layers, KV 4x too high). Not
+    # with per-layer head counts or a hybrid interval, where the pattern's index is not the attention layer's
+    slide = swa_layers(g('attention.sliding_window_pattern'), sw, n_attn) if (sw and not fai and not cr and not isinstance(g('attention.head_count_kv'), list)) else []
+    if sw and not slide:
+        mods.append('sliding window %s' % sw)
     if g('attention.indexer.head_count'):
         mods.append('sparse-attention indexer (top_k %s)' % g('attention.indexer.top_k'))
     kvl = g('attention.kv_lora_rank')
@@ -411,7 +429,8 @@ def from_gguf(hdr, src):
             sorted(set(cr)), g('attention.sliding_window')))
     else:
         shape['kv'] = kv_estimate(n_attn or 0, g('attention.head_count_kv'), g('attention.key_length'), g('attention.value_length'), kvl,
-                                  g('rope.dimension_count') if kvl else None, '; '.join(mods), src)
+                                  g('rope.dimension_count') if kvl else None, '; '.join(mods), src,
+                                  sliding_layers=len(slide), sliding_window=sw if slide else None)
     return rows, shape
 
 

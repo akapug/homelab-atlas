@@ -1,9 +1,9 @@
 status=CLEAN
-source_commit=989c0f87a0bf5bafc94b6a1d18780ddab8cd8174
+source_commit=c00a7df1281d80ae48d049def919259e5f0c40ff
 source_tree=clean
-exported=2026-12-19T16:13Z
-files=501
-built_files=15
+exported=2026-12-19T21:39Z
+files=503
+built_files=16
 scan_hits=0
 admitted=4
 private_terms=5

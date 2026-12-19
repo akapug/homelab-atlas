@@ -300,5 +300,36 @@ class SlidingLayersFromLayerTypes(unittest.TestCase):
         self.assertEqual((shape["kv"]["v"], shape["kv"]["fixed"]), (1 * 2 * 256 * 2, 0))
 
 
+class SlidingLayersFromTheGgufPattern(unittest.TestCase):
+    """(d) Muse Glimmer 1.5 INT4 Q4_K GGUF (meta-models/Muse-Glimmer-1.5-30B-GGUF@916bf4e6, header read 12-19):
+    attention.sliding_window 2048 and sliding_window_pattern true on 39 of 52 layers. from_gguf counted all 52 as
+    growing (53,248 B a token, ESTIMATE, 'NOT applied: sliding window'); config.json of the release says 13 global."""
+
+    KV = {"general.architecture": "muse-glimmer", "muse-glimmer.block_count": 52, "muse-glimmer.embedding_length": 6656,
+          "muse-glimmer.attention.head_count": 32, "muse-glimmer.attention.head_count_kv": 2, "muse-glimmer.attention.key_length": 128,
+          "muse-glimmer.attention.value_length": 128, "muse-glimmer.attention.sliding_window": 2048,
+          "muse-glimmer.attention.sliding_window_pattern": [True, True, True, False] * 13, "general.name": "Muse Glimmer 1.5 30B INT4 (Q4_K)"}
+
+    def _hdr(self, **kv):
+        return {"kv": dict(self.KV, **kv), "tensors": [["token_embd.weight", [6656, 202048], 12, 756467712]],
+                "files": [["Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf", 15686273440, 731]]}
+
+    def test_the_windowed_layers_hold_a_window(self):
+        _, shape = mi.from_gguf(self._hdr(), "test")
+        kv = shape["kv"]
+        self.assertEqual((kv["v"], kv["fixed"], kv["tag"]), (13 * 2 * 256 * 2, 39 * 2 * 256 * 2 * 2048, "READ"))
+        self.assertEqual((kv["global_layers"], kv["sliding_layers"]), (13, 39))
+
+    def test_a_number_pattern_is_every_nth_global(self):
+        self.assertEqual(mi.swa_layers(4, 2048, 52), mi.swa_layers([True, True, True, False] * 13, 2048, 52))
+        self.assertEqual(mi.swa_layers(True, 2048, 4), [])
+
+    def test_a_window_without_a_pattern_stays_an_estimate(self):
+        kv = dict(self.KV)
+        del kv["muse-glimmer.attention.sliding_window_pattern"]
+        _, shape = mi.from_gguf({"kv": kv, "tensors": [], "files": []}, "test")
+        self.assertEqual((shape["kv"]["v"], shape["kv"]["tag"]), (52 * 2 * 256 * 2, "ESTIMATE"))
+
+
 if __name__ == "__main__":
     unittest.main()
