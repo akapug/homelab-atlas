@@ -6,6 +6,8 @@ day). Results that change a headline number say so.
 
 ## [Unreleased]
 
+- Recipe Maker updated to fit-viz `989c0f87a0`; rebuilt the planner and checked its accuracy table.
+
 - Recipe Maker updated to fit-viz `1120bb827d`; rebuilt the planner and checked its accuracy table.
 
 - Recipe Maker updated to fit-viz `ca6a38e2ec`; rebuilt the planner and checked its accuracy table.

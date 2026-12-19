@@ -1,0 +1,252 @@
+{
+ "name": "ErgoForCausalLM",
+ "L": 63,
+ "layer_ids": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27,
+  28,
+  29,
+  30,
+  31,
+  32,
+  33,
+  34,
+  35,
+  36,
+  37,
+  38,
+  39,
+  40,
+  41,
+  42,
+  43,
+  44,
+  45,
+  46,
+  47,
+  48,
+  49,
+  50,
+  51,
+  52,
+  53,
+  54,
+  55,
+  56,
+  57,
+  58,
+  59,
+  60,
+  61,
+  62,
+  63
+ ],
+ "E": 256,
+ "k": 8,
+ "P": 67108864,
+ "P_src": "HF Amazon-FMR/Ergo@6c3135eb42c8ef2ae46eb693e1a503f57432ff26 config.json + 65 safetensors headers: 2 x hidden 8192 x expert width 4096 (header expert_ff)",
+ "arch": {
+  "v": "ergo",
+  "tag": "READ",
+  "src": "HF Amazon-FMR/Ergo@6c3135eb42c8ef2ae46eb693e1a503f57432ff26 config.json + 65 safetensors headers"
+ },
+ "hidden": {
+  "v": 8192,
+  "tag": "READ",
+  "src": "HF Amazon-FMR/Ergo@6c3135eb42c8ef2ae46eb693e1a503f57432ff26 config.json + 65 safetensors headers"
+ },
+ "expert_ff": {
+  "v": 4096,
+  "tag": "READ",
+  "src": "HF Amazon-FMR/Ergo@6c3135eb42c8ef2ae46eb693e1a503f57432ff26 config.json + 65 safetensors headers"
+ },
+ "n_shared": {
+  "v": null,
+  "tag": "UNKNOWN",
+  "src": "n_shared: not in the header/config"
+ },
+ "layers": {
+  "v": {
+   "main": 64,
+   "moe": 63,
+   "dense": [
+    0
+   ],
+   "linear_attention": []
+  },
+  "tag": "READ",
+  "src": "HF Amazon-FMR/Ergo@6c3135eb42c8ef2ae46eb693e1a503f57432ff26 config.json + 65 safetensors headers"
+ },
+ "kv_bytes_per_token": {
+  "v": 65536,
+  "tag": "READ",
+  "src": "16 global layers x 8 KV heads x (K 128 + V 128) x 2 B (f16) (grows with context) + 48 sliding-window layers x 8 KV heads x (K 128 + V 128) x 2 B (f16) x window 512 (fixed) (HF Amazon-FMR/Ergo@6c3135eb42c8ef2ae46eb693e1a503f57432ff26 config.json + 65 safetensors headers)",
+  "fixed": 100663296,
+  "global_layers": 16,
+  "sliding_layers": 48
+ },
+ "mtp": {
+  "v": {
+   "layers_config": null,
+   "in_this_source": false,
+   "gib": 0.0
+  },
+  "tag": "READ",
+  "src": "HF Amazon-FMR/Ergo@6c3135eb42c8ef2ae46eb693e1a503f57432ff26 config.json + 65 safetensors headers"
+ },
+ "intake": {
+  "source": "HF Amazon-FMR/Ergo@6c3135eb42c8ef2ae46eb693e1a503f57432ff26 config.json + 65 safetensors headers",
+  "tag": "READ",
+  "files": 65,
+  "total_gib": 583.002,
+  "gib_by_class": {
+   "attention": 18.006,
+   "embedding": 8.0,
+   "expert_down": 267.75,
+   "expert_up": 267.75,
+   "norm": 0.496,
+   "other": 1.002,
+   "output": 4.0,
+   "router": 0.246,
+   "shared_expert": 15.752
+  },
+  "bytes_by_class": {
+   "attention": {
+    "BF16": 19327352832,
+    "F32": 6356992
+   },
+   "embedding": {
+    "F32": 8589934592
+   },
+   "expert_down": {
+    "U8": 287494373376
+   },
+   "expert_up": {
+    "U8": 287494373376
+   },
+   "norm": {
+    "F32": 532709376
+   },
+   "other": {
+    "BF16": 1073741824,
+    "F32": 2097152
+   },
+   "output": {
+    "BF16": 4294967296
+   },
+   "router": {
+    "BF16": 264241152,
+    "F32": 64512
+   },
+   "shared_expert": {
+    "BF16": 16911433728,
+    "F32": 2064384
+   }
+  },
+  "experts_gib": 535.5,
+  "dense_gib": 39.502,
+  "lookup_gib": {
+   "embedding": 8.0
+  },
+  "expert_types": {
+   "expert_down": {
+    "U8": 267.75
+   },
+   "expert_up": {
+    "U8": 267.75
+   }
+  },
+  "unclassified": [
+   "layers.0.feed_forward.down.weight",
+   "layers.0.feed_forward.up.weight",
+   "layers.0.post_ffn_residual.scale",
+   "layers.1.post_ffn_residual.scale",
+   "layers.2.post_ffn_residual.scale",
+   "layers.3.post_ffn_residual.scale",
+   "layers.4.post_ffn_residual.scale",
+   "layers.5.post_ffn_residual.scale",
+   "layers.6.post_ffn_residual.scale",
+   "layers.7.post_ffn_residual.scale",
+   "layers.8.post_ffn_residual.scale",
+   "layers.9.post_ffn_residual.scale",
+   "layers.10.post_ffn_residual.scale",
+   "layers.11.post_ffn_residual.scale",
+   "layers.12.post_ffn_residual.scale",
+   "layers.13.post_ffn_residual.scale",
+   "layers.14.post_ffn_residual.scale",
+   "layers.15.post_ffn_residual.scale",
+   "layers.16.post_ffn_residual.scale",
+   "layers.17.post_ffn_residual.scale"
+  ],
+  "expert_bpw": 4.25
+ },
+ "experts_gib": {
+  "v": 535.5,
+  "tag": "READ",
+  "src": "HF Amazon-FMR/Ergo@6c3135eb42c8ef2ae46eb693e1a503f57432ff26 config.json + 65 safetensors headers: routed expert tensors"
+ },
+ "dense_gib": {
+  "v": 39.502,
+  "tag": "READ",
+  "src": "HF Amazon-FMR/Ergo@6c3135eb42c8ef2ae46eb693e1a503f57432ff26 config.json + 65 safetensors headers: all tensors except routed experts, lookup tables, MTP and vision"
+ },
+ "graph": {
+  "about": "the fit graph (tools/fit_matrix.py): ids in the other registries, the copies of this model we know (data/variants.json ids + builds the registry lacks), and measurements with no run-ledger row; the matrix computes fits and bounds from these, never stored here",
+  "name": "Amazon Ergo 1.0 (1.1T-A55B, MXFP4 experts, ReLU^2 up/down, every 4th layer global)",
+  "kind": "moe",
+  "ids": {
+   "ledger": [],
+   "maker_card": "ergo"
+  },
+  "note": "not in the lead-scout harvest of 12-19 (OpenRouter non-free, outside its screen scope); mainline llama.cpp supports it since PR 33485 (merged 2026-12-02, 9b4a75c473)",
+  "options": [
+   {
+    "id": "mxfp4-ggml-org",
+    "label": "MXFP4 (ggml-org GGUF)",
+    "kind": "quant",
+    "total_gib": {
+     "v": 579.254,
+     "tag": "READ",
+     "src": "HF ggml-org/Ergo-GGUF@ca71aedd45 tree (2026-12-19): Ergo-MXFP4.gguf"
+    },
+    "records": []
+   },
+   {
+    "id": "iq2xxs-q2k-antirez",
+    "label": "IQ2_XXS experts + Q2_K (antirez GGUF)",
+    "kind": "quant",
+    "total_gib": {
+     "v": 342.831,
+     "tag": "READ",
+     "src": "HF antirez/ergo-gguf@6d4d3445d2 tree (2026-12-19): Ergo-IQ2_XXS-Q2_K.gguf"
+    },
+    "records": []
+   }
+  ]
+ }
+}

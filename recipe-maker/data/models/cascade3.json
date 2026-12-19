@@ -1,0 +1,239 @@
+{
+ "name": "NemotronHForCausalLM",
+ "L": 23,
+ "layer_ids": [
+  1,
+  3,
+  6,
+  8,
+  10,
+  13,
+  15,
+  17,
+  20,
+  22,
+  24,
+  27,
+  29,
+  31,
+  34,
+  36,
+  38,
+  40,
+  43,
+  45,
+  47,
+  49,
+  51
+ ],
+ "E": 128,
+ "k": 6,
+ "P": 9977856,
+ "P_src": "HF nvidia/Nemotron-Labs-Cascade-3-30B-A3B@69f8b672dd1512d2c3025183798d2276ef400c52 config.json + 13 safetensors headers: 2 x hidden 2688 x expert width 1856 (header expert_ff)",
+ "arch": {
+  "v": "nemotron_h",
+  "tag": "READ",
+  "src": "HF nvidia/Nemotron-Labs-Cascade-3-30B-A3B@69f8b672dd1512d2c3025183798d2276ef400c52 config.json + 13 safetensors headers"
+ },
+ "hidden": {
+  "v": 2688,
+  "tag": "READ",
+  "src": "HF nvidia/Nemotron-Labs-Cascade-3-30B-A3B@69f8b672dd1512d2c3025183798d2276ef400c52 config.json + 13 safetensors headers"
+ },
+ "expert_ff": {
+  "v": 1856,
+  "tag": "READ",
+  "src": "HF nvidia/Nemotron-Labs-Cascade-3-30B-A3B@69f8b672dd1512d2c3025183798d2276ef400c52 config.json + 13 safetensors headers"
+ },
+ "n_shared": {
+  "v": 1,
+  "tag": "READ",
+  "src": "HF nvidia/Nemotron-Labs-Cascade-3-30B-A3B@69f8b672dd1512d2c3025183798d2276ef400c52 config.json + 13 safetensors headers"
+ },
+ "layers": {
+  "v": {
+   "main": 52,
+   "moe": 23,
+   "dense": [
+    0,
+    2,
+    4,
+    5,
+    7,
+    9,
+    11,
+    12,
+    14,
+    16,
+    18,
+    19,
+    21,
+    23,
+    25,
+    26,
+    28,
+    30,
+    32,
+    33,
+    35,
+    37,
+    39,
+    41,
+    42,
+    44,
+    46,
+    48,
+    50
+   ],
+   "linear_attention": [
+    0,
+    2,
+    4,
+    7,
+    9,
+    11,
+    14,
+    16,
+    18,
+    21,
+    23,
+    25,
+    28,
+    30,
+    32,
+    35,
+    37,
+    39,
+    41,
+    44,
+    46,
+    48,
+    50
+   ]
+  },
+  "tag": "READ",
+  "src": "HF nvidia/Nemotron-Labs-Cascade-3-30B-A3B@69f8b672dd1512d2c3025183798d2276ef400c52 config.json + 13 safetensors headers"
+ },
+ "kv_bytes_per_token": {
+  "v": 6144,
+  "tag": "READ",
+  "src": "6 attention layers x 2 KV heads x (K 128 + V 128) x 2 B (f16) (HF nvidia/Nemotron-Labs-Cascade-3-30B-A3B@69f8b672dd1512d2c3025183798d2276ef400c52 config.json + 13 safetensors headers)",
+  "fixed": 0,
+  "global_layers": 6,
+  "sliding_layers": 0
+ },
+ "mtp": {
+  "v": {
+   "layers_config": null,
+   "in_this_source": false,
+   "gib": 0.0
+  },
+  "tag": "READ",
+  "src": "HF nvidia/Nemotron-Labs-Cascade-3-30B-A3B@69f8b672dd1512d2c3025183798d2276ef400c52 config.json + 13 safetensors headers"
+ },
+ "intake": {
+  "source": "HF nvidia/Nemotron-Labs-Cascade-3-30B-A3B@69f8b672dd1512d2c3025183798d2276ef400c52 config.json + 13 safetensors headers",
+  "tag": "READ",
+  "files": 13,
+  "total_gib": 58.819,
+  "gib_by_class": {
+   "attention": 0.261,
+   "embedding": 0.656,
+   "expert_down": 27.357,
+   "expert_up": 27.357,
+   "linear_attention": 1.66,
+   "norm": 0.0,
+   "output": 0.656,
+   "router": 0.015,
+   "shared_expert": 0.855
+  },
+  "bytes_by_class": {
+   "attention": {
+    "BF16": 280756224
+   },
+   "embedding": {
+    "BF16": 704643072
+   },
+   "expert_down": {
+    "BF16": 29374808064
+   },
+   "expert_up": {
+    "BF16": 29374808064
+   },
+   "linear_attention": {
+    "BF16": 1781953152
+   },
+   "norm": {
+    "BF16": 473344
+   },
+   "output": {
+    "BF16": 704643072
+   },
+   "router": {
+    "BF16": 15826944,
+    "F32": 11776
+   },
+   "shared_expert": {
+    "BF16": 917962752
+   }
+  },
+  "experts_gib": 54.715,
+  "dense_gib": 3.447,
+  "lookup_gib": {
+   "embedding": 0.656
+  },
+  "expert_types": {
+   "expert_down": {
+    "BF16": 27.357
+   },
+   "expert_up": {
+    "BF16": 27.357
+   }
+  },
+  "unclassified": [],
+  "expert_bpw": 16.0
+ },
+ "experts_gib": {
+  "v": 54.715,
+  "tag": "READ",
+  "src": "HF nvidia/Nemotron-Labs-Cascade-3-30B-A3B@69f8b672dd1512d2c3025183798d2276ef400c52 config.json + 13 safetensors headers: routed expert tensors"
+ },
+ "dense_gib": {
+  "v": 3.447,
+  "tag": "READ",
+  "src": "HF nvidia/Nemotron-Labs-Cascade-3-30B-A3B@69f8b672dd1512d2c3025183798d2276ef400c52 config.json + 13 safetensors headers: all tensors except routed experts, lookup tables, MTP and vision"
+ },
+ "graph": {
+  "about": "the fit graph (tools/fit_matrix.py): ids in the other registries, the copies of this model we know (data/variants.json ids + builds the registry lacks), and measurements with no run-ledger row; the matrix computes fits and bounds from these, never stored here",
+  "name": "Nemotron-Labs Cascade-3 30B-A3B (NVIDIA, nemotron_h: 23 Mamba-2, 23 MoE, 6 attention)",
+  "kind": "moe",
+  "ids": {
+   "ledger": []
+  },
+  "note": "Recipe Maker entry hm-5bce82d5e6 (lead-scout harvest 12-19 15:09Z) planned ik_llama.cpp rows only, an engine its own support line says has no NemotronH; mainline llama.cpp and vLLM list NemotronHForCausalLM (the same harvest line). Same base as Nemotron-Cascade-2 (nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-Base-BF16). Licence OpenMDW-1.1 (README front matter); context 1,048,576 (config.json max_position_embeddings; README L154); engines: mainline llama.cpp (nemotron_h_moe; logit correctness unread, open PR 31703), vLLM >= 0.25.1 with the card's recipe (README L187-224), not ik_llama.cpp; maker sampling temperature 1.0, top_p 0.95 (README L138-139).",
+  "options": [
+   {
+    "id": "q4_0-jpluethe",
+    "label": "Q4_0 with Q8_0 non-expert tensors (Jpluethe)",
+    "kind": "quant",
+    "total_gib": {
+     "v": 17.6,
+     "tag": "READ",
+     "src": "HF Jpluethe/Nemotron-Labs-Cascade-3-30B-A3B-GGUF@3384c283b3 tree (2026-12-19): cascade-3-Q4_0-experts-Q8_0.gguf"
+    },
+    "records": []
+   },
+   {
+    "id": "q4km-jpluethe",
+    "label": "Q4_K_M (Jpluethe)",
+    "kind": "quant",
+    "total_gib": {
+     "v": 22.831,
+     "tag": "READ",
+     "src": "HF Jpluethe/Nemotron-Labs-Cascade-3-30B-A3B-GGUF@3384c283b3 tree (2026-12-19): cascade-3-Q4_K_M.gguf"
+    },
+    "records": []
+   }
+  ]
+ }
+}

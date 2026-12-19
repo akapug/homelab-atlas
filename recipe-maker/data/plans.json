@@ -5733,6 +5733,126 @@
     "why": "its one step ran and failed its gate: on a1-b3 Hydra used as many output tokens as GLM-5.3-Flash (1.027) and 16 % fewer total tokens, at the same decode speed; on the long incident task it ran longer and failed like GLM (lab notes hydra-glm53f-paired-1219 README.md)",
     "reopen": "a run inside perplexityai/hydra (its harness against our llama-server) on offline research tasks, or the FP8 weights, tests the claim where it was made; web search needs the separate Perplexity API approval"
    }
+  },
+  {
+   "id": "scout-1219",
+   "state": "open",
+   "goal": "Lead-scout 12-19 15:04Z model leads, triaged from public metadata only (config.json, safetensors and GGUF headers by range request, model cards, HF trees, PR states), on top of the Recipe Maker harvest of 15:09Z (entries hm-ab5f3b2a5c, hm-23a4ae9c51, hm-8cac17252d, hm-5bce82d5e6). Graph rows: data/models glimmer15 (+ glimmer15_q4k), cascade3, ergo, intellect4, nexic; maker cards data/cards/muse-glimmer-1.5.json and ergo.json. Ranked by what each unlocks on our boxes that we cannot do today: (1) Muse Glimmer 1.5, a 30B dense model whose maker table puts it above Qwen4-35B-A3B on agentic coding with a third of the output tokens a task, on one 24 GB card; (2) Amazon Ergo, the largest open coder that fits a box of ours whole (z840's 850 GiB DRAM), mainline llama.cpp; (3) Cascade-3, about Qwen4 on its own table with a third of Qwen4's KV a token. DROPPED at triage (no plan step): INTELLECT-4 (a DeepSeek-V4-Flash post-train, so it plans as v40; below GLM-5.3-Flash on DeepSWE 1.1 in its own table, 58.0 vs 63.7; no GGUF; its novelty is the Prime Agent RLM harness, not a new fit), Nex-IC (a v41 post-train for chip design, no GGUF, FP8 705.7 GiB with 188.8 GiB of Engram tables; plans as v41), Mistral-5-Nano-Basalt and DeepSeek-V4.1-Flash-1214-Basalt (Basalt packs, sm_120 Blackwell only; the models are nemochonk_nano and v41, already carded), moonshotai/Kimi-K3 (not new: HF repo created 06-13, OpenRouter since 07-16; data/models/kimik3.json, z840 bound 1.5 tok/s), google/gmr-v4 (not a language model: a ViT-L TFLite 3D face-mesh regressor). RM entry corrected beside them: hm-8cac17252d (unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF, 'HF architecture unread', 'measured before: none', best row ik_llama.cpp 50.4 HOLD on snoopy). Its base mistralai/NemoChonk-Nano-95B-A7B-Preview ships params.json and no config.json, and harvest.base_config reads only config.json (tools/harvest.py base_config), so no engine registry was asked; mainline llama.cpp runs it since PR 35028 (merged 12-17), ik_llama.cpp has no PR (data/cards/nemochonk-nano.json engines), and we measured it: 35.4 tok/s one agent on snoopy's 3090 Ti and 24.1 on z840's RTX 6000 with our MXFP4/Q8_0 GGUF (data/cards/nemochonk-nano.json best_known serve-3090ti-hybrid and serve-rtx6000-hybrid; lab notes nemochonk-nano-triage-1218 README.md:214 and :159). The harvest's prior lookup did not find them.",
+   "binds": {
+    "models": [
+     "q4-35b",
+     "kimi"
+    ]
+   },
+   "leads": [
+    {
+     "id": "muse-glimmer-1.5-1219",
+     "url": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B/blob/4bc2b4050e6e7ea0d989131dbe55d7eb5b1a72aa/README.md",
+     "claim": "Muse Glimmer 1.5 (Meta, Apache-2.0, 12-10): 29.6B dense incl. a 1.8B ViT, 52 layers, 13 global + 39 sliding-window (2048) layers, 2 KV heads x 128 (config.json; README L31-51). Ships QAT INT4 (group 256) and NVFP4 with DFlash-2 drafters (L58-69). Maker table (L85-121), xhigh vs Qwen4-35B-A3B xhigh: AA Index 34 vs 25, output tokens a task 66.2K vs 205.1K, DeepSWE v1.1 74.1 vs 63.0, Terminal-Bench 4.1 34.9 vs 21.2.",
+     "cost": "One download after an owner go: Meta's Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf 15.69 GB + dflash drafter 1.88 GB (HF tree 916bf4e673). No card time until the step runs.",
+     "read_level": "full",
+     "fit": "Header read (data/models/glimmer15_q4k.json): 14.60 GiB, all of it read a token. KV a token 13,312 B f16 (13 global layers; data/models/glimmer15.json), so 128K context = 1.6 GiB + 78 MiB of fixed window cache: the Q4_K + drafter + 128K fits the 3090 Ti's 24 GiB once the card is freed. Decode, no draft, snoopy 3090 Ti: RM entry hm-cb13f79245 (lead-scout harvest 12-19 15:09Z, row hd-snoopy-8e36c27a, this exact file on llama.cpp) predicts 44.6 tok/s, stated error -35/+10 %, so 29.0-49.1 (RM's numbers). A second estimate, ours (DERIVED): 36-39 tok/s = 1008 GB/s x dense llama.cpp efficiency 0.563-0.608 (nanbeige Q4_K_M 28.3 tok/s on snoopy, lab notes:165; q27 UD-Q4_K_XL 23.2 on the RTX 6000, runs/runs.jsonl#droopy-qwen27-rtx6000-assistant-sysreplay-1127) / 15.67 GB a token; it sits inside the RM band. The fit matrix shows snoopy's Q4 options in DRAM (3.9) because snoopy's card room is 18.39 GiB (a 5.6 GiB resident, harvest.card_room) less the roofline's KV and compute reserve (harvest.roofline_reserve), under the 13.9 GiB dense part. Corrections to the RM entries: hm-ab5f3b2a5c ranks IQ3_XXS first (60.8), but the quant Meta trained for is the INT4 QAT (the Q4_K GGUF, README L58-62, 1.3-2.0 % average loss), whose own entry is hm-cb13f79245; 'llamacpp yes' is the converter map: the hybrid SWA KV cache types are PR 35154 (open) and issue 35211 (thinking stays on when reasoning is off) is open; vision and video, PR 35153, merged 12-18 21:20Z.",
+     "origin": {
+      "run": "scout 12-19 (fv-scout-1219)",
+      "saved_by": "local-ai",
+      "proposer": "external (Meta)"
+     },
+     "updated": "2026-12-19",
+     "status": "untested"
+    },
+    {
+     "id": "amazon-ergo-1219",
+     "url": "https://huggingface.co/Amazon-FMR/Ergo/blob/6c3135eb42c8ef2ae46eb693e1a503f57432ff26/README.md",
+     "claim": "Amazon Ergo 1.0 (12-01): 1.1T total, 55B active, 256 routed experts top 8 + 1 shared, ReLU^2 experts (up and down only), every 4th layer global attention with a 512-token local window on the rest (config.json), MXFP4 experts. Maker table: DeepSWE 74.2 (Kimi K3.1 Pro 77.9, GLM5.3 69.5), Terminal-Bench 4.0 46.2. Mainline llama.cpp since PR 33485 (merged 12-02, 9b4a75c473).",
+     "cost": "A 343-580 GB download after an owner go (antirez IQ2_XXS-Q2_K 342.83 GiB or ggml-org MXFP4 579.25 GiB). No card needed for the first screen: z840's DRAM alone.",
+     "read_level": "full",
+     "fit": "Header read (data/models/ergo.json, 65 safetensors headers): experts 535.5 GiB at 4.25 bpw, non-expert 39.5 GiB (BF16 attention 18.0 and shared experts 15.75), KV 65,536 B a token (16 global layers) + 96 MiB fixed. Only z840 holds it (850 GiB DRAM, 113 GB/s); the fit-matrix roofline bound there is 1.9 tok/s for MXFP4 and 3.2 for the IQ2_XXS-Q2_K file (data/fit-matrix.json). DERIVED band for the IQ2 file on z840's CPU: 1.6-3.7 tok/s (the bound x 0.5, ASSUMED, to x 1.15, the measured/bound ratio of the only DRAM-placed row, qwen4-35b-lms-q4km on dell-3620-1). The lever that moves it: the non-expert part requantized to Q4_K (~11 GiB, read from the RTX 6000 at 672 GB/s) with IQ2 experts in DRAM (8.7 GB a token at 113 GB/s): bound 10.6 tok/s (DERIVED, 1 / (11.8 GB / 672 + 8.7 GB / 113)). Kimi-K3, the only other frontier model we hold, bounds at 1.5 on z840. Not in the RM harvest (OpenRouter non-free, outside its screen scope).",
+     "origin": {
+      "run": "scout 12-19 (fv-scout-1219)",
+      "saved_by": "local-ai",
+      "proposer": "external (Amazon FMR)"
+     },
+     "updated": "2026-12-19",
+     "status": "untested"
+    },
+    {
+     "id": "nemotron-cascade-3-1219",
+     "url": "https://huggingface.co/nvidia/Nemotron-Labs-Cascade-3-30B-A3B/blob/69f8b672dd1512d2c3025183798d2276ef400c52/README.md",
+     "claim": "Nemotron-Labs Cascade-3 30B-A3B (NVIDIA, OpenMDW-1.1, 12-18): nemotron_h, 23 Mamba-2 + 23 MoE (128 experts top 6, relu2) + 6 attention layers (2 KV heads), post-trained from Nemotron-3-Nano-30B-A3B-Base. Maker table: Terminal Bench 2.1 85.3 vs Qwen4-35B-A3B 85.7, DeepSWE v1.1 55.4 vs 61.8, NL2Repo 55.6 vs 51.7.",
+     "cost": "One download after an owner go: Jpluethe Q4_0 (non-expert Q8_0) 18.9 GB (HF tree 3384c283b3).",
+     "read_level": "full",
+     "fit": "Header read (data/models/cascade3.json): active 6.01 GiB a token at BF16, KV 6,144 B a token (6 attention layers) against Qwen4-35B-A3B's 20,480 (ESTIMATE, data/models/qwen4_35b.json), so a 128K slot is 0.75 GiB: about 3.3x the slots per GiB of KV. Fit-matrix bound for the Q4_0 file: odie one B70 188.8 tok/s in VRAM, snoopy 147 beside its resident (data/fit-matrix.json, ours). RM entry hm-5bce82d5e6: ik_llama.cpp only, snoopy 58.7 HOLD (RM's). Correction: ik has no NemotronH (the RM's own support line); the engines that list it are mainline llama.cpp (converter NemotronHForCausalLM -> nemotron; GGUF arch nemotron_h_moe) and vLLM >= 0.25.1 with the card's own recipe (README L187-224: --reasoning-parser nano_v3 from the repo's scripts/, --tool-call-parser qwen3_coder, --mamba-ssm-cache-dtype float32), so the RM's generic MoE path does not plan the engine that runs it. UNKNOWN, unread: whether llama.cpp's logits are right for this checkpoint: open PR 31703 reports Nemotron-H logits 3.6 nats off the HF reference (on BaiZe-2.2B, a dense Nemotron-H); 35012 (split Mamba-2 input projections, open) and 30798 (tensor split for nemotron_h_moe, open) do not bear on one card. A KLD or logit check against the BF16 release comes before any speed claim.",
+     "origin": {
+      "run": "scout 12-19 (fv-scout-1219)",
+      "saved_by": "local-ai",
+      "proposer": "external (NVIDIA)"
+     },
+     "updated": "2026-12-19",
+     "status": "untested"
+    }
+   ],
+   "steps": [
+    {
+     "id": "glimmer15-vs-qwen4-paired-tasks",
+     "state": "todo",
+     "do": "On snoopy's 3090 Ti in a booked window after the qwengine batching climb, llama.cpp at or after b4db4ebf88: Meta's INT4 Q4_K GGUF with -fa on, f16 KV, 64K context, reasoning_effort high, card sampling (1.0 / 0.95 / 64); first without the drafter, then with DFlash-2 (--spec-type draft-dflash --spec-draft-n-max 15). The same held-out agent tasks as hydra-vs-glm53-paired-tasks against qwen4svc's recipe, alternating order. Record per finished task: passed, output tokens, turns, wall time; decode and prefill tok/s.",
+     "gate": "Proposed 12-19, to be frozen in a PREDICTION before the run: decode without drafts inside RM hm-cb13f79245's 29.0-49.1 tok/s (our derivation 36-39); Glimmer passes at least as many paired tasks as Qwen4-35B-A3B with at most half its output tokens a finished task, so finished tasks per card-hour at least Qwen4's.",
+     "falsifier": "Fewer tasks passed, or more than half Qwen4's output tokens a task (the AA 66.2K vs 205.1K does not carry to our tasks), or decode outside the RM band.",
+     "needs": [],
+     "leads": [
+      "muse-glimmer-1.5-1219"
+     ],
+     "updated": "2026-12-19",
+     "origin": {
+      "unit": "local-ai",
+      "proposer": "fv-scout-1219 triage",
+      "refuter": "none yet",
+      "run": "scout 12-19"
+     },
+     "evidence": [],
+     "note": "The download waits for owner approval. No card booked. idle-card-queue snoopy:3090ti not edited: the qwengine climb stays first (an in-flight measured climb); this would go second, ahead of the two Inkling-era loads whose premise needs a recheck."
+    },
+    {
+     "id": "ergo-z840-dram-screen",
+     "state": "todo",
+     "do": "On z840, CPU only (no card, the household assistant keeps the RTX 6000): mainline llama.cpp at or after 9b4a75c473, antirez Ergo-IQ2_XXS-Q2_K.gguf memory-resident in DRAM, numactl over the sockets as fab's z840 layout allows, 32K context; decode and prefill tok/s at 0/8K/32K and the 4 ds41 agent tasks. If it passes, a second arm: dense requantized to Q4_K on the RTX 6000 in a booked the household assistant window, IQ2 experts in DRAM.",
+     "gate": "Proposed 12-19, to be frozen before the run: CPU-only decode inside 1.6-3.7 tok/s; at least 3 of 4 ds41 tasks pass (the capability Kimi-K3 at 1.5 bound never gave us).",
+     "falsifier": "Decode under 1.6 (DRAM read rate or the BF16 non-expert part costs more than the roofline), or fewer than 3 of 4 tasks at this quant.",
+     "needs": [],
+     "leads": [
+      "amazon-ergo-1219"
+     ],
+     "updated": "2026-12-19",
+     "origin": {
+      "unit": "local-ai",
+      "proposer": "fv-scout-1219 triage",
+      "refuter": "none yet",
+      "run": "scout 12-19"
+     },
+     "evidence": [],
+     "note": "343 GB download waits for owner approval. Not an idle-card-queue load (no card); z840:rtx6000's next load (NemoChonk Nano IQ2) stays. What it displaces: z840 is a fab build node (excluded from this lane's fab runs by the brief); a 343 GiB memory-resident load takes 40 % of its 850 GiB and, while decoding, its DRAM bandwidth, so it runs as a booked window (fab book z840 --cores N --purpose ...) when fab's queue on z840 is light, never beside a land."
+    },
+    {
+     "id": "cascade3-kv-slots-vs-qwen4",
+     "state": "todo",
+     "do": "Third, after the two above, and only after a logit or KLD check of the GGUF against the BF16 release on mainline llama.cpp (open PR 31703): Cascade-3 Q4_0 on one card (odie B70 c1 or snoopy freed), N parallel 128K slots against Qwen4-35B-A3B on the same card; aggregate and per-slot decode, and the same held-out tasks.",
+     "gate": "Proposed 12-19: at equal card memory, at least 2x the 128K slots of Qwen4 with per-slot decode within 20 % and tasks passed within one of Qwen4's.",
+     "falsifier": "The Mamba state or the engine's cache layout eats the KV saving (fewer than 2x the slots), or the tasks fall more than one behind.",
+     "needs": [],
+     "leads": [
+      "nemotron-cascade-3-1219"
+     ],
+     "updated": "2026-12-19",
+     "origin": {
+      "unit": "local-ai",
+      "proposer": "fv-scout-1219 triage",
+      "refuter": "none yet",
+      "run": "scout 12-19"
+     },
+     "evidence": [],
+     "note": "Not next: ranked third."
+    }
+   ]
   }
  ]
 }

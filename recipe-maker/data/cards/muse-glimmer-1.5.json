@@ -1,0 +1,102 @@
+{
+ "key": "muse-glimmer-1.5",
+ "name": "Meta Muse Glimmer 1.5 30B (dense, vision + video, QAT INT4 / NVFP4, DFlash-2 drafter)",
+ "repo": "meta-models/Muse-Glimmer-1.5-30B",
+ "revision": "4bc2b4050e6e7ea0d989131dbe55d7eb5b1a72aa",
+ "read": "2026-12-19",
+ "sampling": {
+  "temperature": {
+   "v": 1,
+   "tag": "READ",
+   "src": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B/blob/4bc2b4050e6e7ea0d989131dbe55d7eb5b1a72aa/README.md#L130 (temperature = 1.0; generation_config.json the same)"
+  },
+  "top_p": {
+   "v": 0.95,
+   "tag": "READ",
+   "src": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B/blob/4bc2b4050e6e7ea0d989131dbe55d7eb5b1a72aa/README.md#L131"
+  },
+  "top_k": {
+   "v": 64,
+   "tag": "READ",
+   "src": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B/blob/4bc2b4050e6e7ea0d989131dbe55d7eb5b1a72aa/README.md#L132"
+  },
+  "min_p": {
+   "v": null,
+   "tag": "UNKNOWN",
+   "src": "UNKNOWN: the README and generation_config.json state no min_p"
+  },
+  "presence_penalty": {
+   "v": null,
+   "tag": "UNKNOWN",
+   "src": "UNKNOWN: the README and generation_config.json state no presence_penalty"
+  }
+ },
+ "thinking": {
+  "mode": {
+   "v": "on",
+   "tag": "READ",
+   "src": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B/blob/4bc2b4050e6e7ea0d989131dbe55d7eb5b1a72aa/chat_template.jinja#L3 (every prompt carries a reasoning strength)"
+  },
+  "effort": {
+   "v": "xhigh",
+   "tag": "READ",
+   "src": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B/blob/4bc2b4050e6e7ea0d989131dbe55d7eb5b1a72aa/chat_template.jinja#L3 (default xhigh; README L134: use high or xhigh for coding and agentic tasks)"
+  },
+  "control": {
+   "v": "reasoning_effort low | medium | high | xhigh per request (chat_template_kwargs), rendered as 'Reasoning strength: 8 / 32 / 256 / 512' in the system turn; any other value raises",
+   "tag": "READ",
+   "src": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B/blob/4bc2b4050e6e7ea0d989131dbe55d7eb5b1a72aa/chat_template.jinja#L6"
+  }
+ },
+ "template": {
+  "chat_template": {
+   "v": "chat_template.jinja (17,034 B); llama.cpp converter maps MuseGlimmerForConditionalGeneration -> muse_glimmer; vision and video in llama.cpp PR 35153, merged 2026-12-18 21:20Z (b4db4ebf88)",
+   "tag": "READ",
+   "src": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B/blob/4bc2b4050e6e7ea0d989131dbe55d7eb5b1a72aa/chat_template.jinja; https://github.com/ggml-org/llama.cpp/pull/35153"
+  },
+  "reasoning_parser": {
+   "v": null,
+   "tag": "UNKNOWN",
+   "src": "UNKNOWN: GETTING_STARTED.md names no reasoning-parser flag for llama.cpp, SGLang or vLLM"
+  },
+  "tool_call_parser": {
+   "v": null,
+   "tag": "UNKNOWN",
+   "src": "UNKNOWN: GETTING_STARTED.md names no tool-call parser flag"
+  }
+ },
+ "limits": {
+  "context": {
+   "v": 1048576,
+   "tag": "READ",
+   "src": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B/blob/4bc2b4050e6e7ea0d989131dbe55d7eb5b1a72aa/config.json (text_config.max_position_embeddings 1048576; README L51 \"1M+\")"
+  },
+  "max_output": {
+   "v": null,
+   "tag": "UNKNOWN",
+   "src": "UNKNOWN: the card states no output cap (OpenRouter lists 943,718, a provider setting)"
+  }
+ },
+ "license": {
+  "v": "Apache-2.0",
+  "tag": "READ",
+  "src": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B/blob/4bc2b4050e6e7ea0d989131dbe55d7eb5b1a72aa/README.md#L19"
+ },
+ "engines": {
+  "v": {
+   "llama.cpp": "Meta's GGUF Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf (14.6 GiB, our header read, data/models/glimmer15_q4k.json) + mmproj + DFlash-2 drafter (--spec-type draft-dflash --spec-draft-n-max 15, GETTING_STARTED.md L35-46); vision PR 35153 merged 12-18; hybrid SWA KV cache types PR 35154 open (q4_1 global / f16 SWA KV needs it); chat fixes PR 35191 and issue 35211 open (thinking stays on when reasoning is off)",
+   "SGLang": "PR 59492 merged 2026-12-19 10:53Z (NVFP4 ModelOpt, Blackwell)",
+   "vLLM": "PR 75696 open (draft changes); the harvest reads MuseGlimmerForConditionalGeneration in the vLLM registry",
+   "ik_llama.cpp": "not in its converter (lead-scout harvest 12-19 15:09Z)",
+   "muse-inference": "Meta's own server (PyTorch, ExecuTorch, Helion), README L71-79",
+   "xe-serve / qwengine fork": "no Glimmer support found (not swept beyond the harvest line)"
+  },
+  "tag": "READ",
+  "src": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B/blob/4bc2b4050e6e7ea0d989131dbe55d7eb5b1a72aa/GETTING_STARTED.md; https://github.com/ggml-org/llama.cpp/pull/35153; https://github.com/ggml-org/llama.cpp/pull/35154; https://github.com/sgl-project/sglang/pull/59492; https://github.com/vllm-project/vllm/pull/75696 (gh api, read 2026-12-19 15:13Z)"
+ },
+ "claims": {
+  "v": "Maker-reported, the same table (README L85-121), Glimmer 1.5 xhigh vs Qwen4-35B-A3B xhigh: AA Intelligence Index 34 vs 25; output tokens per task (AA) 66.2K vs 205.1K; DeepSWE v1.1 (mini_swe_agent_v2) 74.1 vs 63.0; Terminal-Bench 4.1 (AA) 34.9 vs 21.2; FrontierCode-AA 2.0 26.2 vs 16.1; OSWorld v2.1 32.1 vs 17.2. Not reproduced here.",
+  "tag": "READ",
+  "src": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B/blob/4bc2b4050e6e7ea0d989131dbe55d7eb5b1a72aa/README.md#L85"
+ }
+}

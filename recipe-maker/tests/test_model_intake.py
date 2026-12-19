@@ -202,5 +202,103 @@ class MistralConsolidatedFormat(unittest.TestCase):
         self.assertEqual(shape["kv"]["tag"], "ESTIMATE")
 
 
+class NemotronHHybridPattern(unittest.TestCase):
+    """Nemotron-Labs Cascade-3 (12-18, nemotron_h): no layer_types, one hybrid_override_pattern character a layer, tensors
+    under backbone., relu2 experts (up and down only). Before: no MoE layer found (backbone. kept layer_of from reading
+    the layer), P counted a gate matrix, and all 52 layers were taken as attention (KV 53,248 B a token, not 6,144)."""
+
+    CFG = {"architectures": ["NemotronHForCausalLM"], "model_type": "nemotron_h", "num_hidden_layers": 6,
+           "hybrid_override_pattern": "ME*EM-", "hidden_size": 2688, "n_routed_experts": 128, "num_experts_per_tok": 6,
+           "moe_intermediate_size": 1856, "n_shared_experts": 1, "num_attention_heads": 32, "num_key_value_heads": 2, "head_dim": 128}
+
+    def _rows(self):
+        return [["backbone.embeddings.weight", [131072, 2688], "BF16", 704643072],
+                ["backbone.layers.0.mixer.in_proj.weight", [10304, 2688], "BF16", 55394304],
+                ["backbone.layers.0.mixer.A_log", [64], "BF16", 128],
+                ["backbone.layers.1.mixer.experts.0.up_proj.weight", [1856, 2688], "BF16", 9977856],
+                ["backbone.layers.1.mixer.experts.0.down_proj.weight", [2688, 1856], "BF16", 9977856],
+                ["backbone.layers.1.mixer.gate.weight", [128, 2688], "BF16", 688128],
+                ["backbone.layers.1.mixer.shared_experts.up_proj.weight", [3712, 2688], "BF16", 19955712],
+                ["backbone.layers.2.mixer.q_proj.weight", [4096, 2688], "BF16", 22020096],
+                ["backbone.layers.3.mixer.experts.0.up_proj.weight", [1856, 2688], "BF16", 9977856],
+                ["lm_head.weight", [131072, 2688], "BF16", 704643072]]
+
+    def test_moe_layers_and_two_matrix_experts(self):
+        rows, shape = mi.from_hf(self.CFG, self._rows(), "test", 1)
+        out = mi.summarise(rows, shape, "test")
+        self.assertEqual(out["layer_ids"], [1, 3])
+        self.assertEqual(out["P"], 2 * 2688 * 1856)
+        self.assertEqual(out["layers"]["v"]["linear_attention"], [0, 4])
+
+    def test_kv_counts_only_the_star_layers(self):
+        _, shape = mi.from_hf(self.CFG, self._rows(), "test", 1)
+        self.assertEqual(shape["kv"]["v"], 1 * 2 * (128 + 128) * 2)
+        self.assertEqual(shape["kv"]["tag"], "READ")
+
+    def test_every_tensor_has_a_class(self):
+        rows, shape = mi.from_hf(self.CFG, self._rows(), "test", 1)
+        g = mi.summarise(rows, shape, "test")["intake"]["gib_by_class"]
+        self.assertNotIn("other", g)
+        for c in ("embedding", "linear_attention", "router", "shared_expert", "attention", "output"):
+            self.assertIn(c, g)
+
+
+class ErgoStackedExperts(unittest.TestCase):
+    """Amazon Ergo (12-01): MXFP4 experts stacked [E, out, in bytes] under feed_forward.up_proj / down_proj (+ _scale),
+    shared experts as feed_forward.shared_up_proj, every 4th layer global with a 512-token local window on the rest.
+    Before: 0 GiB of experts (535 GiB read as dense) and KV counted 64 global layers."""
+
+    CFG = {"architectures": ["ErgoForCausalLM"], "model_type": "ergo", "num_hidden_layers": 8, "hidden_size": 8192,
+           "num_experts": 256, "num_experts_per_tok": 8, "moe_intermediate_size": 4096, "num_attention_heads": 64,
+           "num_key_value_heads": 8, "head_dim": 128, "global_attention_every_n_layers": 4, "local_attention_window": 512}
+
+    def _rows(self):
+        return [["layers.1.feed_forward.up_proj", [256, 4096, 4096], "U8", 4294967296],
+                ["layers.1.feed_forward.up_proj_scale", [256, 4096, 256], "U8", 268435456],
+                ["layers.1.feed_forward.down_proj", [256, 8192, 2048], "U8", 4294967296],
+                ["layers.1.feed_forward.gate_kernel", [8192, 256], "BF16", 4194304],
+                ["layers.1.feed_forward.shared_up_proj", [8192, 8192], "BF16", 134217728],
+                ["layers.1.feed_forward.expert_output_norm.scale", [256, 8192], "F32", 8388608],
+                ["layers.1.attention.wqkv.weight", [10240, 8192], "BF16", 167772160]]
+
+    def test_stacked_tensors_are_experts(self):
+        rows, shape = mi.from_hf(self.CFG, self._rows(), "test", 1)
+        out = mi.summarise(rows, shape, "test")
+        g = out["intake"]["gib_by_class"]
+        self.assertAlmostEqual(out["intake"]["experts_gib"], (2 * 4294967296 + 268435456) / 2 ** 30, places=3)
+        self.assertIn("shared_expert", g)
+        self.assertIn("router", g)
+        self.assertEqual(out["P"], 2 * 8192 * 4096)    # up and down: no gate tensor
+
+    def test_only_every_fourth_layer_grows(self):
+        _, shape = mi.from_hf(self.CFG, self._rows(), "test", 1)
+        kv = shape["kv"]
+        self.assertEqual((kv["global_layers"], kv["sliding_layers"]), (2, 6))
+        self.assertEqual(kv["v"], 2 * 8 * 256 * 2)
+        self.assertEqual(kv["fixed"], 6 * 8 * 256 * 2 * 512)
+
+    def test_a_2d_tensor_with_E_rows_is_not_an_expert(self):
+        self.assertIsNone(mi.stacked_expert("layers.1.feed_forward.expert_output_norm.scale", [256, 8192], 256))
+
+
+class SlidingLayersFromLayerTypes(unittest.TestCase):
+    """Muse Glimmer 1.5 (12-10): layer_types 13 full / 39 sliding (window 2048). The growing part was already right; the
+    fixed window cache was dropped. A sliding layer with no window in the config keeps the old count."""
+
+    CFG = {"text_config": {"num_hidden_layers": 4, "layer_types": ["sliding_attention"] * 3 + ["full_attention"],
+                           "sliding_window": 2048, "num_key_value_heads": 2, "head_dim": 128, "num_attention_heads": 32,
+                           "hidden_size": 6656}}
+
+    def test_fixed_part_is_the_window(self):
+        _, shape = mi.from_hf(self.CFG, [], "test", 1)
+        self.assertEqual(shape["kv"]["v"], 1 * 2 * 256 * 2)
+        self.assertEqual(shape["kv"]["fixed"], 3 * 2 * 256 * 2 * 2048)
+
+    def test_no_window_keeps_the_full_layers_only(self):
+        cfg = {"text_config": dict(self.CFG["text_config"], sliding_window=None)}
+        _, shape = mi.from_hf(cfg, [], "test", 1)
+        self.assertEqual((shape["kv"]["v"], shape["kv"]["fixed"]), (1 * 2 * 256 * 2, 0))
+
+
 if __name__ == "__main__":
     unittest.main()

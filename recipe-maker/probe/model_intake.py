@@ -47,9 +47,10 @@ def n(v, tag, src):
 CLASSES = [
     ('vision', r'^(visual|vision|vision_tower|vision_model|aligner|image_|mm\.|v\.|multi_modal_projector|patch_merger|pre_mm_projector)'),
     ('mtp', r'^mtp\.|nextn|(^|\.)mtp_'),
-    ('shared_expert', r'shared_expert(?!_gate)|shexp(?!.*gate_inp)'),
-    ('router', r'shared_expert_gate|ffn_gate_inp|gate_inp_shexp|exp_probs_b|ffn_exps_part|(mlp|ffn)\.gate\.(weight|bias|e_score)|(mlp|ffn)\.gate\.bias|'
-               r'^layers\.\d+\.gate\.weight$|^layers\.\d+\.router_biases$'),   # Mistral consolidated (NemoChonk)
+    ('shared_expert', r'shared_expert(?!_gate)|shexp(?!.*gate_inp)|shared_(up|down|gate)_proj'),   # Ergo: feed_forward.shared_up_proj
+    ('router', r'shared_expert_gate|ffn_gate_inp|gate_inp_shexp|exp_probs_b|ffn_exps_part|(mlp|ffn|mixer)\.gate\.(weight|bias|e_score)|(mlp|ffn)\.gate\.bias|'
+               r'^layers\.\d+\.gate\.weight$|^layers\.\d+\.router_biases$|'   # Mistral consolidated (NemoChonk)
+               r'feed_forward\.(gate_kernel|router_bias)'),   # Ergo; nemotron_h routes from mixer.gate
     ('expert_gate_up', r'experts\.gate_up_proj|ffn_gate_up_exps'),
     ('expert_gate', r'ffn_gate_exps|experts\.(\d+\.)?(w1|gate_proj)'),
     ('expert_up', r'ffn_up_exps|experts\.(\d+\.)?(w3|up_proj)'),
@@ -58,11 +59,11 @@ CLASSES = [
     ('engram', r'engram'),
     ('ngram_table', r'ngram_embedding|per_layer_token_embd'),
     ('ple', r'(^|\.)ple[._]'),
-    ('embedding', r'embed_tokens|token_embd|^embed\.weight|^tok_embeddings'),
+    ('embedding', r'embed_tokens|token_embd|^embed\.weight|^tok_embeddings|^embeddings\.weight'),   # nemotron_h: backbone.embeddings
     ('output', r'^lm_head|^head\.weight|^output\.weight'),
     ('hyper_connection', r'(^|\.|_)hc_|hyper_connection'),
     ('linear_attention', r'linear_attn|(^|\.)ssm_'),
-    ('attention', r'attn|attention|indexer|compressor'),
+    ('attention', r'attn|attention|indexer|compressor|mixer\.[qkvo]_proj'),   # nemotron_h attention layers name mixer.q_proj
     ('norm', r'norm'),
 ]
 _CRE = [(c, re.compile(p)) for c, p in CLASSES]
@@ -78,12 +79,21 @@ NOT_DENSE = EXPERT + LOOKUP + ('mtp', 'vision')      # everything else rides wit
 
 
 def strip(name):
-    return re.sub(r'^(model\.)?(language_model\.)?(model\.)?', '', name)
+    return re.sub(r'^(model\.|backbone\.)?(language_model\.)?(model\.)?', '', name)   # nemotron_h prefixes backbone.
 
 
 def layer_of(name):
     m = re.match(r'^(?:blk|layers|h|block)\.(\d+)\.', strip(name))
     return int(m.group(1)) if m else None
+
+
+def stacked_expert(name, dims, E):
+    """an expert class for a tensor that stacks every expert of a layer in its first dim ([E, out, in] storage words)
+    under a name no class pattern knows (Ergo: feed_forward.up_proj / down_proj and their _scale blocks), else None"""
+    if not E or not isinstance(dims, (list, tuple)) or len(dims) != 3 or dims[0] != E:
+        return None
+    m = re.search(r'(gate_up|gate|up|down)', strip(name).rsplit('.', 1)[-1])
+    return {'gate_up': 'expert_gate_up', 'gate': 'expert_gate', 'up': 'expert_up', 'down': 'expert_down'}[m.group(1)] if m else None
 
 
 def classify(name, layer=None, mtp_from=None, linear_layers=()):
@@ -95,6 +105,9 @@ def classify(name, layer=None, mtp_from=None, linear_layers=()):
             if c == 'attention' and layer in linear_layers:
                 return 'linear_attention'  # GGUF names a linear-attention layer's projections attn_qkv / attn_gate
             return c
+    # a Mamba mixer's own tensors (nemotron_h: mixer.in_proj, conv1d, A_log, D, dt_bias, out_proj) on a linear layer
+    if layer in linear_layers and re.search(r'mixer\.|conv1d|A_log|dt_bias|(^|\.)D$', s):
+        return 'linear_attention'
     return 'other'
 
 
@@ -210,6 +223,8 @@ def summarise(rows, shape, src):
     for name, dims, typ, b, *_ in rows:
         ly = layer_of(name)
         c = classify(name, ly, mtp_from, linear)
+        if c == 'other':
+            c = stacked_expert(name, dims, shape.get('E')) or c
         d = by_class.setdefault(c, {})
         d[typ] = d.get(typ, 0) + b
         if c in EXPERT and ly is not None:
@@ -253,7 +268,9 @@ def summarise(rows, shape, src):
         out['E'] = shape['E']
     if shape.get('k'):
         out['k'] = shape['k']
-    mats = shape.get('expert_mats', 3)   # gate, up, down; a squared-ReLU expert (NemoChonk) has only up and down
+    # gate, up, down; a squared-ReLU expert (NemoChonk, nemotron_h, Ergo) has only up and down, which the rows show when
+    # the source does not say so (an up tensor and no gate or fused gate_up tensor)
+    mats = shape.get('expert_mats') or (2 if 'expert_up' in expert_types and not {'expert_gate', 'expert_gate_up'} & set(expert_types) else 3)
     if H and F_expert:
         out['P'] = mats * H * F_expert
         out['P_src'] = '%s: %d x %s %d x expert width %d (%s)' % (src, mats, shape.get('hidden_name', 'hidden'), H, F_expert, F_src)
@@ -403,6 +420,10 @@ def from_hf(cfg, rows, src, nshards):
     L = tc('num_hidden_layers')
     lt = tc('layer_types') or []
     linear = [i for i, x in enumerate(lt) if 'linear' in str(x)]
+    # nemotron_h: one character a layer, M a Mamba-2 mixer, * attention, E an MoE block, - a dense MLP
+    pat = tc('hybrid_override_pattern') if not lt else None
+    if pat:
+        linear = [i for i, c in enumerate(pat) if c == 'M']
     shape = {'name': (cfg.get('architectures') or ['?'])[0], 'arch': tc('model_type'), 'block_count': L,
              'E': tc('n_routed_experts', 'num_experts', 'num_local_experts'), 'k': tc('num_experts_per_tok', 'moe_topk', 'top_k'),
              'hidden': tc('hidden_size'), 'expert_ff': tc('moe_intermediate_size'),
@@ -412,6 +433,16 @@ def from_hf(cfg, rows, src, nshards):
         shape['draft_note'] = 'DSpark draft config in config.json: %s routed experts, top-%s, block %s, target layers %s' % (
             tc('dspark_n_routed_experts'), tc('dspark_num_experts_per_tok'), tc('dspark_block_size'), tc('dspark_target_layer_ids'))
     full = [i for i, x in enumerate(lt) if 'full' in str(x)] if lt else list(range(L or 0))
+    sliding = [i for i, x in enumerate(lt) if 'sliding' in str(x)]
+    window = tc('sliding_window')
+    gn = tc('global_attention_every_n_layers')   # Ergo: every 4th layer global, the rest a local window
+    if pat:
+        full, sliding = [i for i, c in enumerate(pat) if c == '*'], []
+    elif gn and not lt and L:
+        full = [i for i in range(L) if (i + 1) % gn == 0]
+        sliding, window = [i for i in range(L) if (i + 1) % gn], tc('local_attention_window')
+    if not window:
+        sliding = []   # a sliding layer with no window in the config: count only the full layers, as before
     mods = []
     cr = tc('compress_ratios')
     if isinstance(cr, list) and any(cr):
@@ -422,8 +453,9 @@ def from_hf(cfg, rows, src, nshards):
         shape['kv'] = n(None, U, 'per-layer KV compression (%s) + sliding window %s: the cache size depends on the engine layout; not derived from config.json' % (
             sorted(set(cr)), tc('sliding_window')))
     else:
-        shape['kv'] = kv_estimate(len(full), tc('num_key_value_heads'), tc('head_dim') or (tc('hidden_size') // tc('num_attention_heads') if tc('num_attention_heads') else None),
-                                  tc('v_head_dim'), tc('kv_lora_rank'), tc('qk_rope_head_dim'), '; '.join(mods), src)
+        shape['kv'] = kv_estimate(len(full) + len(sliding), tc('num_key_value_heads'), tc('head_dim') or (tc('hidden_size') // tc('num_attention_heads') if tc('num_attention_heads') else None),
+                                  tc('v_head_dim'), tc('kv_lora_rank'), tc('qk_rope_head_dim'), '; '.join(mods), src,
+                                  sliding_layers=len(sliding), sliding_window=window if sliding else None)
     return rows, shape
 
 

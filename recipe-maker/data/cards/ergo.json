@@ -1,0 +1,99 @@
+{
+ "key": "ergo",
+ "name": "Amazon Ergo 1.0 (1.1T-A55B MoE, MXFP4 experts, text only)",
+ "repo": "Amazon-FMR/Ergo",
+ "revision": "6c3135eb42c8ef2ae46eb693e1a503f57432ff26",
+ "read": "2026-12-19",
+ "sampling": {
+  "temperature": {
+   "v": 1,
+   "tag": "READ",
+   "src": "https://huggingface.co/Amazon-FMR/Ergo/blob/6c3135eb42c8ef2ae46eb693e1a503f57432ff26/README.md#L58 (generation_config.json the same)"
+  },
+  "top_p": {
+   "v": 0.99,
+   "tag": "READ",
+   "src": "https://huggingface.co/Amazon-FMR/Ergo/blob/6c3135eb42c8ef2ae46eb693e1a503f57432ff26/README.md#L59"
+  },
+  "top_k": {
+   "v": null,
+   "tag": "UNKNOWN",
+   "src": "UNKNOWN: the README and generation_config.json state no top_k"
+  },
+  "min_p": {
+   "v": null,
+   "tag": "UNKNOWN",
+   "src": "UNKNOWN: the README and generation_config.json state no min_p"
+  },
+  "presence_penalty": {
+   "v": null,
+   "tag": "UNKNOWN",
+   "src": "UNKNOWN: the README and generation_config.json state no presence_penalty"
+  }
+ },
+ "thinking": {
+  "mode": {
+   "v": "on",
+   "tag": "READ",
+   "src": "https://huggingface.co/Amazon-FMR/Ergo/blob/6c3135eb42c8ef2ae46eb693e1a503f57432ff26/README.md#L123 (\"always reasons\")"
+  },
+  "effort": {
+   "v": "fixed",
+   "tag": "READ",
+   "src": "https://huggingface.co/Amazon-FMR/Ergo/blob/6c3135eb42c8ef2ae46eb693e1a503f57432ff26/README.md#L123 (no effort levels)"
+  },
+  "control": {
+   "v": "none in the README; chat_template.jinja closes the reasoning block at once when enable_thinking is false (L116-117); its effect on quality is unread",
+   "tag": "READ",
+   "src": "https://huggingface.co/Amazon-FMR/Ergo/blob/6c3135eb42c8ef2ae46eb693e1a503f57432ff26/chat_template.jinja#L116"
+  }
+ },
+ "template": {
+  "chat_template": {
+   "v": "chat_template.jinja (5,978 B): <ctrl1> reasoning <ctrl2> answer on every assistant turn (L60-61)",
+   "tag": "READ",
+   "src": "https://huggingface.co/Amazon-FMR/Ergo/blob/6c3135eb42c8ef2ae46eb693e1a503f57432ff26/chat_template.jinja#L60"
+  },
+  "reasoning_parser": {
+   "v": null,
+   "tag": "UNKNOWN",
+   "src": "UNKNOWN: the card names SGLang and vLLM recipes, not read here"
+  },
+  "tool_call_parser": {
+   "v": null,
+   "tag": "UNKNOWN",
+   "src": "UNKNOWN: the card names SGLang and vLLM recipes, not read here"
+  }
+ },
+ "limits": {
+  "context": {
+   "v": 1048576,
+   "tag": "READ",
+   "src": "https://huggingface.co/Amazon-FMR/Ergo/blob/6c3135eb42c8ef2ae46eb693e1a503f57432ff26/README.md#L61"
+  },
+  "max_output": {
+   "v": 131072,
+   "tag": "READ",
+   "src": "https://huggingface.co/Amazon-FMR/Ergo/blob/6c3135eb42c8ef2ae46eb693e1a503f57432ff26/README.md#L60 (generation_config.json max_new_tokens 131072)"
+  }
+ },
+ "license": {
+  "v": "Amazon Ergo Open-Weights License (free; run, fine-tune, redistribute, commercial use under its acceptable use policy)",
+  "tag": "READ",
+  "src": "https://huggingface.co/Amazon-FMR/Ergo/blob/6c3135eb42c8ef2ae46eb693e1a503f57432ff26/README.md#L129; https://huggingface.co/Amazon-FMR/Ergo/blob/6c3135eb42c8ef2ae46eb693e1a503f57432ff26/LICENSE.md"
+ },
+ "engines": {
+  "v": {
+   "llama.cpp": "mainline since PR 33485 (merged 2026-12-02, 9b4a75c473); open: 33735 per-layer expert count, 34342 ReLU^2 FP16 overflow guard (issue 33616 on Metal), 34846 tensor-split router mirroring",
+   "GGUFs": "ggml-org/Ergo-GGUF MXFP4 579.25 GiB (ca71aedd45); antirez/ergo-gguf IQ2_XXS-Q2_K 342.83 GiB (6d4d3445d2); Firworks/Ergo-IQ2_S-GGUF, naghs/Ergo-IQ2_XXS-GGUF not sized; Amazon-FMR/Ergo-dspark drafter",
+   "SGLang / vLLM": "day-one recipes named by the card (README \"Your own hardware\")"
+  },
+  "tag": "READ",
+  "src": "https://github.com/ggml-org/llama.cpp/pull/33485 (gh api, read 2026-12-19); https://huggingface.co/ggml-org/Ergo-GGUF/tree/ca71aedd45c61c8e1348ba5e03140a8a8f882b02; https://huggingface.co/antirez/ergo-gguf/tree/6d4d3445d2d0a91250a5c898e1a4fbe05584ef16; https://huggingface.co/Amazon-FMR/Ergo/blob/6c3135eb42c8ef2ae46eb693e1a503f57432ff26/README.md"
+ },
+ "claims": {
+  "v": "Maker-reported (README evaluations table): DeepSWE pass@1 74.2 (Kimi K3.1 Pro 77.9, GLM5.3 69.5); Terminal-Bench 4.0 46.2; FrontierSWE v2 31.5. Not reproduced here.",
+  "tag": "READ",
+  "src": "https://huggingface.co/Amazon-FMR/Ergo/blob/6c3135eb42c8ef2ae46eb693e1a503f57432ff26/README.md (Evaluations)"
+ }
+}
