@@ -94,5 +94,39 @@
   },
   "tag": "READ",
   "src": "https://huggingface.co/Xylolabs/hydra-1-flash-GGUF/blob/5af2d11c26a4f7746d62b54285578fe85928af69/BENCHMARKS.md; https://huggingface.co/mradermacher/hydra-1-flash-GGUF; https://huggingface.co/zephel01/Hydra-1-Flash-IQ2_XXS-32G96G-GGUF; https://github.com/mw00/project-maya/blob/6b67cefab5/CHANGELOG.md; https://huggingface.co/Xylolabs/hydra-1-flash-Strata-tt-model; https://github.com/perplexityai/hydra/tree/a428a0e3e7ec1391db21f8d946bb245d5b9bf402"
+ },
+ "best_known": {
+  "about": "Our measured settings and results for Hydra 1 Flash, each tied to the run that measured it (homelab results README; MEASURED = our run).",
+  "entries": [
+   {
+    "id": "paired-vs-glm53f-rtx6000-hybrid",
+    "group": "serving",
+    "use": "one agent, coding and tool calls",
+    "card": "rtx6000",
+    "setting": {
+     "engine": "llama.cpp 858a5fe92c",
+     "gguf": "mradermacher/hydra-1-flash-GGUF@5422a0c8f6 Q3_K_M (static, 4 parts joined; NextN kept, unused)",
+     "n-cpu-moe": 41,
+     "threads": 12,
+     "numa": "cpunodebind/membind 1 (the card node), research.slice",
+     "load-mode": "none",
+     "fit": "off",
+     "ctx": 65536,
+     "batch/ubatch": 2048,
+     "flash-attn": "on",
+     "reasoning_effort": "high",
+     "temperature": 1,
+     "top_p": 0.95,
+     "min_p": 0,
+     "top_k": 0,
+     "seed": 1219
+    },
+    "verdict": "open",
+    "value": "decode 7.65 tok/s median of every 16+-token request (GLM-5.3-Flash same quant 7.69: 0.995x), bench turns 7.88; prefill 35-36 at 478 tokens, 114-117 at 1,873; card peak 22,335 of 23,040 MiB; 4/4 ds41 tasks (a1-b3) as GLM; on those, output tokens 1.027x GLM and total tokens 0.841x; e3 not finished inside the frozen 3,600 s wall (a post-freeze 5,400 s run finished and failed like GLM, 2.3x its output)",
+    "tag": "MEASURED",
+    "src": "lab notes:1 (MEASURED.json)",
+    "run": "hydra-glm53f-paired-1219"
+   }
+  ]
  }
 }

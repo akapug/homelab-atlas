@@ -5670,7 +5670,7 @@
   },
   {
    "id": "hydra-1218",
-   "state": "open",
+   "state": "closed",
    "goal": "Perplexity Hydra 1 Flash (12-16): an RL post-train of GLM-5.3-Flash for research agents, alone and in teams on a message board. Config, tokenizer and generation_config are the same blobs as GLM-5.3-Flash 46a050b, so every GLM-5.3-Flash engine path loads it; decode at a given quant and engine is GLM's. The claim worth testing here is fewer tokens a finished task: Vals AI Legal Research Bench v2 (updated 12-17) lists 1.43M tokens a test against GLM-5.3-Flash's 3.15M (2.2x), 55.77 % against 47.60 % all-pass. Its duration column (4m41s against 48m13s) is the providers' serving, not the model, and is not used.",
    "binds": {
     "models": [
@@ -5690,32 +5690,49 @@
       "saved_by": "local-ai",
       "proposer": "external (Perplexity)"
      },
-     "updated": "2026-12-18",
-     "status": "untested"
+     "updated": "2026-12-19",
+     "status": "failed",
+     "tested": "12-19, z840 RTX 6000, mradermacher static Q3_K_M of both, llama.cpp, pi on the ds41 kit + e3: on a1-b3 output tokens Hydra / GLM 1.027, total tokens 0.841; Hydra did not finish e3 inside the frozen wall and used more than GLM in both its e3 runs; decode 0.995x. The Vals 2.2x does not reproduce on our harness and tasks. lab notes hydra-glm53f-paired-1219 README.md",
+     "evidence": [
+      {
+       "src": "lab notes hydra-glm53f-paired-1219 README.md",
+       "note": "a1-b3: output 1.027 (gate <= 0.70 missed), total 0.841; e3 outside the ratio; decode 0.995x; MEASURED.json"
+      }
+     ]
     }
    ],
    "steps": [
     {
      "id": "hydra-vs-glm53-paired-tasks",
-     "state": "todo",
-     "do": "On one box and engine (snoopy Maya, idle-desk window): mradermacher static Q3_K_M of Hydra against the same of GLM-5.3-Flash, our held-out agent tasks (the swift-vs-base-paired-tasks set) and a small research set, the same harness, reasoning_effort high, alternating order. Record per finished task: passed, output tokens, turns, uncached prompt tokens, wall time; and decode tok/s for each file.",
+     "state": "failed",
+     "do": "On one box and engine (ran on z840 RTX 6000 + node-1 DRAM, llama.cpp 858a5fe92c, 12-19: snoopy was building or in game mode): mradermacher static Q3_K_M of Hydra against the same of GLM-5.3-Flash, our held-out agent tasks (the swift-vs-base-paired-tasks set) and a small research set, the same harness, reasoning_effort high, alternating order. Record per finished task: passed, output tokens, turns, uncached prompt tokens, wall time; and decode tok/s for each file.",
      "gate": "Proposed 12-18, to be frozen in a PREDICTION before the run: Hydra passes at least as many tasks as GLM-5.3-Flash, paired, with at least 30 % fewer output tokens a finished task, and decode within 5 % of GLM's on the same file type.",
      "falsifier": "Fewer tasks passed, under 30 % fewer output tokens (the Vals gain was on legal research under its harness), or decode more than 5 % apart (the identical-architecture premise fails).",
      "needs": [],
      "leads": [
       "hydra-1-flash-1218"
      ],
-     "updated": "2026-12-18",
+     "updated": "2026-12-19",
      "origin": {
       "unit": "local-ai",
       "proposer": "local-ai hydra triage",
-      "refuter": "none yet",
+      "refuter": "the run (homelab hydra-glm53f-paired-1219)",
       "run": "hydra triage 12-18"
      },
-     "evidence": [],
-     "note": "Downloads wait for owner approval; no card booked."
+     "evidence": [
+      {
+       "src": "lab notes hydra-glm53f-paired-1219 README.md",
+       "note": "MEASURED.json; homelab lane/hydra-paired-1219 (de00c801c2)"
+      }
+     ],
+     "note": "Ran 12-19 in four card windows on z840 (the household assistant restored after each). Forecast frozen in lab notes. On a1-b3 (both 4/4): output tokens Hydra / GLM 1.027 (noise band 0.088, a floor: the repeats shared a seed): the 30 % gate is missed by about 3.7 bands; total tokens 0.841 (fewer turns, shorter contexts), far from the Vals 2.2x. e3 (log forensics): GLM finished and failed in 1,935 s; Hydra never finished inside the frozen 3,600 s, and a post-freeze run at a 5,400 s wall finished and failed alike with 2.3x GLM output tokens (one draw each, outside the ratio). Decode 7.65 vs 7.69 tok/s (0.995). Tasks were the ds41 kit (a1 b1 b2 b3) and e3, not the swift-vs-base set named above. Not tested: Perplexity's own harness, FP8 weights, web research tasks."
     }
-   ]
+   ],
+   "closed": {
+    "when": "2026-12-19",
+    "why": "its one step ran and failed its gate: on a1-b3 Hydra used as many output tokens as GLM-5.3-Flash (1.027) and 16 % fewer total tokens, at the same decode speed; on the long incident task it ran longer and failed like GLM (lab notes hydra-glm53f-paired-1219 README.md)",
+    "reopen": "a run inside perplexityai/hydra (its harness against our llama-server) on offline research tasks, or the FP8 weights, tests the claim where it was made; web search needs the separate Perplexity API approval"
+   }
   }
  ]
 }
