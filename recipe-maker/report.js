@@ -830,6 +830,22 @@ if (args.includes('--batch')) {
   process.exit(0);
 }
 
+// ---------- what we know about a card model: node report.js --card ID [--json] ----------
+// data/gpu-findings.json for that gpus[].id, the boxes that hold the model now, and its DPM ramps: where a seat looks first before a
+// card move or an experiment on the card (the same findings print as notes when --check places the card)
+const ki = args.indexOf('--card');
+if (ki >= 0) {
+  const gid = args[ki + 1], C = (data.gpu_findings.cards || {})[gid];
+  const where = Object.keys(data.boxes).flatMap(b => (data.boxes[b].gpus || []).filter(g => g.id === gid).map(g => b + (g.retired ? ' (retired ' + g.retired.at + ' -> ' + g.retired.to + ')' : '') + (g.measured_as ? ' measured as ' + g.measured_as.join(', ') : '')));
+  const ramps = Object.entries(data.engines).flatMap(([e, E]) => { const D = E.rate_own && E.rate_own.dpm && E.rate_own.dpm.cards; return D && D[gid] ? Object.keys(D[gid]).map(g => e + ' governor ' + g + ' (measured on ' + D[gid][g].measured_on + ')') : []; });
+  if (!C && !where.length) { console.error('no card ' + gid + ' (cards: ' + Object.keys(data.gpu_findings.cards).join(', ') + ')'); process.exit(2); }
+  if (args.includes('--json')) { console.log(JSON.stringify({ card: gid, name: C && C.name, boxes: where, dpm_ramps: ramps, findings: C ? C.findings : [] }, null, 1)); process.exit(0); }
+  console.log((C ? C.name : gid) + '\n  boxes: ' + (where.join('; ') || 'none') + '\n  DPM ramps: ' + (ramps.join('; ') || 'none (UNMEASURED: an AMD card pays nothing)'));
+  (C ? C.findings : []).forEach(f => console.log('\n- ' + f.id + ' (' + f.date + '): ' + f.fact + '\n  applies: ' + f.applies + '\n  priced: ' + (f.priced_by || 'no planner term') + '\n  src: ' + f.src));
+  if (!C) console.log('\nno findings in data/gpu-findings.json');
+  process.exit(0);
+}
+
 // ---------- run-ledger accuracy: node report.js --accuracy [runs.jsonl] [--json] ----------
 // A launch-time prediction/check (captured by record_run.py from --check --json) is used as recorded; backfilled runs are
 // predicted and checked post hoc with today's planner and are labelled so. Speed errors are scored only on runs that went fine

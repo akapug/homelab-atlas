@@ -14,7 +14,9 @@
 // fv-1080ti-moe-1220: the 1080 Ti was not the slow side. Ornith Q4_K_M cut to 4-16 blocks and run whole on each card puts a 1080 Ti
 // block at 0.288 ms and an MI50 block at 0.268 ms; the split-only cost followed the MI50's DPM governor (forced high: -ts 9/13 82.6
 // tok/s against 55.0 on auto). The lassie-fitted 1080 Ti term is gone; an AMD card on auto pays the droopy-fitted ramp
-// (rate_own.dpm), and the lassie sweep is held out whole. Run after python3 build.py.
+// (rate_own.dpm), and the lassie sweep is held out whole.
+// fv-dpm-lassie-1220: the ramp is per card model and governor (a moved card keeps it). The MI25 pays its own, fitted on the card beside the CPU (fresh auto against pinned; the
+// 1080 Ti left lassie 12-02), and the held-out lassie 10/12 comes inside 15 %. Run after python3 build.py.
 const assert = require('assert'), fs = require('fs');
 const FM = require('../src/model.js');
 const data = () => { const d = JSON.parse(fs.readFileSync('data.json', 'utf8')); FM.applyCal(d); return d; };
@@ -166,7 +168,7 @@ test('the 1080 Ti and the MI50 alone: their MoE terms are the slope over Ornith 
 test('droopy split, MI50 governor on auto: every split point within 15 %, -ts 9/13 against the fv-split-score row (red on dd5907a: +36 %)', () => {
   const d = data(), rows = splitRows('auto').filter(r => !r.conditions.vram);
   assert(rows.length >= 15, 'auto rows ' + rows.length);
-  const F = d.engines.llamacpp.rate_own.dpm;
+  const F = d.engines.llamacpp.rate_own.dpm.cards.mi50.auto;
   assert.strictEqual(F.points.length, rows.length, 'the fit takes every auto split row: ' + F.points.length);
   rows.forEach(r => {
     const p = FM.predictRecipe(d, split(r.conditions.ts, 'auto'));
@@ -180,7 +182,7 @@ test('droopy split, MI50 governor on auto: every split point within 15 %, -ts 9/
   // the MI50 pays the ramp, the 1080 Ti never does
   const c = p913.layer_split.cards;
   assert(c.find(x => x.id === 'mi50').dpm_factor > 1.5 && c.find(x => x.id === '1080ti').dpm_factor === null, JSON.stringify(c));
-  assert(p913.dpm_term && p913.dpm_term.tag === 'FIT' && p913.layer_split.dpm_ms > 0);
+  assert(p913.dpm_term && p913.dpm_term.tag === 'FIT' && p913.dpm_term.card === 'mi50' && p913.dpm_term.measured_on === 'droopy' && p913.layer_split.dpm_ms > 0);
 });
 
 test('droopy split, MI50 forced to its top level: the level-high rows (not in the fit) price at full clocks within 10 %', () => {
@@ -198,27 +200,96 @@ test('droopy -ts 2/18 overfills the MI50 (16320 of 16368 MiB measured): placemen
   const d = data(), p = FM.predictRecipe(d, split('2/18'));
   assert.notStrictEqual(p.status, 'PREDICTED');
   assert(/exceed the mi50 capacity/.test(p.why), p.why);
-  assert(!d.engines.llamacpp.rate_own.dpm.points.some(x => x.split_ts === '2/18'));
+  assert(!d.engines.llamacpp.rate_own.dpm.cards.mi50.auto.points.some(x => x.split_ts === '2/18'));
 });
 
-// held out: nothing on lassie is fitted. The MI25's governor is not the MI50's ramp (its own R8 A/B at 6/16: 59.4 forced high, 59.5
-// auto), so it pays no DPM term; 10/12 stays 22.9 % fast (the MI25 slows there; cause UNKNOWN). Bounds: 15 % where the goal is met,
-// 25 % on 10/12 as the regression envelope of a known red
-test('lassie sweep held out: 4/16, 8/14, 9/13 and l616 within 15 %, 10/12 within 25 % (known red), the MI25 governor UNMEASURED', () => {
-  const d = data(), pts = [['4/16', 60.36, 0.15], ['8/14', 57.87, 0.15], ['9/13', 54.31, 0.15], ['10/12', 46.81, 0.25]];
-  pts.forEach(([ts, meas, bound]) => {
+// owner 12-20: a finding must survive a card move. The ramps are keyed by card model and governor (rate_own.dpm.cards.mi50.auto), the box
+// only provenance, so another MI50 unit on another box (lassie after the Romes arrive, here a fixture: droopy's two cards as new units on
+// lassie, their own llama.cpp lines measured there) still pays the MI50's governor ramp. On 111bd46b (TRACED in dpmOf, not run: the
+// test reads the new key) the ramp was keyed droopy/mi50 or measured_as, so the moved unit read UNMEASURED and paid nothing
+test('a moved MI50 keeps its DPM ramp: droopy -ts 9/13 rebuilt on lassie with new MI50 + 1080 Ti units pays the mi50 auto ramp (111bd46b: UNMEASURED, traced)', () => {
+  const d = data(), home = FM.predictRecipe(d, split('9/13'));
+  const units = d.boxes.droopy.gpus.filter(g => !g.retired).map(g => { const c = Object.assign({}, g); delete c.measured_as; return c; });
+  d.boxes = Object.assign({}, d.boxes, { lassie: Object.assign({}, d.boxes.lassie, { gpus: units }) });
+  ['cuda-sm61', 'vulkan-radv-gfx906'].forEach(be => { d.bench.gpu[be] = Object.assign({}, d.bench.gpu[be], { cards: d.bench.gpu[be].cards.concat(units.map(g => 'lassie ' + g.id)) }); });
+  const r = Object.assign(split('9/13'), { box: 'lassie' }), p = FM.predictRecipe(d, r);
+  assert.strictEqual(p.status, 'PREDICTED', p.why);
+  const mi = p.layer_split.cards.find(x => x.id === 'mi50');
+  assert(mi && mi.dpm_factor > 1.5, JSON.stringify(p.layer_split.cards));
+  assert(p.dpm_term && p.dpm_term.tag === 'FIT' && p.dpm_term.card === 'mi50' && p.dpm_term.governor === 'auto' && p.dpm_term.measured_on === 'droopy', JSON.stringify(p.dpm_term));
+  console.log('  -ts 9/13 auto on droopy ' + home.decode_tps_nodraft.toFixed(2) + ', the moved cards on lassie ' + p.decode_tps_nodraft.toFixed(2) + ' (MI50 x' + mi.dpm_factor.toFixed(3) + ')');
+  assert(Math.abs(p.layer_split.dpm_ms / home.layer_split.dpm_ms - 1) < 0.1, p.layer_split.dpm_ms + ' vs ' + home.layer_split.dpm_ms);
+  // an AMD card model with no ramp still says so: the same split with the MI50 renamed to a model nobody measured
+  const d2 = data(), u2 = d2.boxes.droopy.gpus.map(g => g.id === 'mi50' ? Object.assign({}, g, { id: 'mi60' }) : g);
+  d2.boxes = Object.assign({}, d2.boxes, { droopy: Object.assign({}, d2.boxes.droopy, { gpus: u2 }) });
+  d2.bench.gpu['vulkan-radv-gfx906'] = Object.assign({}, d2.bench.gpu['vulkan-radv-gfx906'], { cards: d2.bench.gpu['vulkan-radv-gfx906'].cards.concat(['droopy mi60']) });
+  const p2 = FM.predictRecipe(d2, Object.assign(split('9/13'), { knobs: Object.assign(split('9/13').knobs, { split_devices: ['1080ti', 'mi60'] }) }));
+  assert(p2.dpm_term && p2.dpm_term.tag === 'UNKNOWN' && /UNMEASURED: no rate_own.dpm ramp for card mi60 on governor auto/.test(p2.dpm_term.src), JSON.stringify(p2.dpm_term));
+});
+
+// owner 12-20: what we know about a card model is one record (data/gpu-findings.json) the planner prints when a recipe places the card
+test('card findings: every MI50, MI25 and 1080 Ti finding has its source and the term that prices it, and --check prints them where the card is placed', () => {
+  const d = data(), F = d.gpu_findings.cards;
+  ['mi50', 'mi25', '1080ti'].forEach(id => assert(F[id] && F[id].findings.length >= 1, id));
+  assert(F.mi50.findings.some(f => f.priced_by === 'engines.llamacpp.rate_own.dpm.cards.mi50.auto'));
+  assert(F.mi25.findings.some(f => f.priced_by === 'engines.llamacpp.rate_own.dpm.cards.mi25.auto'));
+  assert(F.mi25.findings.some(f => /mi25-dpm.sh reset/.test(f.fact)));
+  const notes = FM.checkRecipe(d, split('9/13'), null, { predict: false }).notes;
+  ['mi50-dpm-split', '1080ti-block'].forEach(id => assert(notes.some(n => n.indexOf('data/gpu-findings.json ' + id) >= 0), id + ' not in ' + JSON.stringify(notes)));
+  assert(!notes.some(n => /gpu-findings.json mi25-/.test(n)), 'an MI25 finding printed on droopy');
+});
+
+// held out: nothing on lassie's -ts sweep is fitted. The MI25 pays its own ramp (rate_own.dpm.cards.mi25.auto,
+// fv-dpm-lassie-1220): the card beside the CPU on a fresh auto governor against pinned at the same -ngl, the stock 110 W table at cap
+// 110 W (the 10-25 sweep's state). Red on c728582f0f: no MI25 term, 10/12 22.9 % fast (bound 25 % as a known red). The R8 6/16 A/B
+// (59.4 high, 59.5 auto) did not refute it: level high there let HBM fall to 167-800 MHz on busy samples (phase M telemetry)
+test('lassie sweep held out: 4/16, 8/14, 9/13, 10/12 and l616 within 15 %, the MI25 priced from its own governor pairs (red on c728582f0f: 10/12 +22.9 %)', () => {
+  const d = data(), pts = [['4/16', 60.36], ['8/14', 57.87], ['9/13', 54.31], ['10/12', 46.81]];
+  const F = d.engines.llamacpp.rate_own.dpm.cards.mi25.auto;
+  assert(F && F.pairs.length >= 5 && F.card_alone && F.card_alone.tps > 50, JSON.stringify(F));
+  // its rows are the MI25 + CPU duty rows, never a lassie -ts run
+  F.pairs.forEach(p => p.auto.concat(p.pin).forEach(id => assert(/^lassie-mi25cpu-/.test(id), id)));
+  F.card_alone.runs.forEach(id => assert(/^lassie-mi25cpu-.*ngl42-pin/.test(id), id));
+  pts.forEach(([ts, meas]) => {
     const p = lassieAt(d, ts), e = p.decode_tps_nodraft / meas - 1;
-    console.log('  lassie -ts ' + ts + ': ' + p.decode_tps_nodraft.toFixed(2) + ' vs ' + meas + ' (' + (100 * e).toFixed(1) + ' %)');
+    console.log('  lassie -ts ' + ts + ': ' + p.decode_tps_nodraft.toFixed(2) + ' vs ' + meas + ' (' + (100 * e).toFixed(1) + ' %), MI25 x' + p.layer_split.cards.find(c => c.id === 'mi25').dpm_factor.toFixed(3));
     assert.strictEqual(p.status, 'PREDICTED', p.why);
-    assert(Math.abs(e) < bound, ts + ': ' + (100 * e).toFixed(1) + ' %');
-    assert(p.dpm_term && p.dpm_term.tag === 'UNKNOWN' && p.layer_split.dpm_ms === 0, JSON.stringify(p.dpm_term));
+    assert(Math.abs(e) < 0.15, ts + ': ' + (100 * e).toFixed(1) + ' %');
   });
+  const p1012 = lassieAt(d, '10/12');
+  assert(p1012.dpm_term && p1012.dpm_term.tag === 'FIT' && p1012.dpm_term.card === 'mi25' && p1012.dpm_term.measured_on === 'lassie' && p1012.layer_split.dpm_ms > 0, JSON.stringify(p1012.dpm_term));
+  // the MI25 pinned (knob mi25_dpm manual) pays nothing
+  const base = d.recipes.find(x => x.run_id === 'lassie-orn35-q4km-ml-a416').recipe;
+  const pin = FM.predictRecipe(d, Object.assign({}, base, { banks_gib: null, knobs: Object.assign({}, base.knobs, { split_ts: '10/12', mi25_dpm: 'manual' }) }));
+  assert.strictEqual(pin.layer_split.dpm_ms, 0);
   const l616 = d.recipes.find(x => x.run_id === 'lassie-orn35-q4km-ml-l616'), ph = FM.predictRecipe(d, Object.assign({}, l616.recipe, { banks_gib: null }));
   const eh = ph.decode_tps_nodraft / 59.5 - 1;
   console.log('  lassie l616 -ts 6/16: ' + ph.decode_tps_nodraft.toFixed(2) + ' vs 59.5 (' + (100 * eh).toFixed(1) + ' %)');
   assert(Math.abs(eh) < 0.15);
   const ck = JSON.stringify(FM.checkRecipe(d, lassieAt(d, '4/16')));
   assert(!/sits idle/.test(ck));
+});
+
+// the MI25 duty rows themselves: beside the CPU a fresh auto governor parks HBM (167 / 500 MHz on the busy samples) and runs slower than
+// pinned (945 MHz); alone (-ngl 42, busy the whole token) auto and pinned tie. The same on today's 300 W soft table (mi25-power.service),
+// so the ramp is the governor, not the 10-25 power table
+test('the MI25 governor (fv-dpm-lassie-1220): fresh auto slower than pinned beside the CPU, tied alone, on the stock and the soft table', () => {
+  const R = bench().filter(r => r.kind === 'gpu_dpm' && r.box === 'lassie'), med = xs => { const s = xs.slice().sort((a, b) => a - b), n = s.length; return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; };
+  ['stock', 'soft300'].forEach(tb => {
+    const T = R.filter(r => r.conditions.table === tb), ngls = Array.from(new Set(T.map(r => +r.conditions.ngl))).sort((a, b) => b - a);
+    assert(ngls.length >= 6, tb + ' ngl ' + ngls);
+    ngls.forEach(n => {
+      const A = T.filter(r => +r.conditions.ngl === n && r.conditions.dpm === 'auto' && r.conditions.fresh === 'yes'), P = T.filter(r => +r.conditions.ngl === n && r.conditions.dpm === 'pin');
+      assert(A.length >= 3 && P.length >= 2, tb + ' ' + n + ': ' + A.length + ' auto, ' + P.length + ' pin');
+      const q = med(A.map(r => r.decode_tps)) / med(P.map(r => r.decode_tps));
+      console.log('  ' + tb + ' -ngl ' + n + ': fresh auto / pinned ' + q.toFixed(3));
+      if (n >= 42) assert(Math.abs(q - 1) < 0.01, tb + ' alone ' + q);
+      else {
+        assert(q < 0.95, tb + ' -ngl ' + n + ': ' + q.toFixed(3));
+        A.forEach(r => assert(!/'945'/.test(r.note.split('busy samples mclk')[1].split(' sclk')[0]), r.id + ' HBM not parked: ' + r.note));
+      }
+    });
+  });
 });
 
 console.log(passed + ' passed' + (failed.length ? ', ' + failed.length + ' failed' : ''));

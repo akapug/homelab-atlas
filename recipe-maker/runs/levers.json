@@ -6705,6 +6705,38 @@
    ],
    "engine": "xe-serve",
    "card": "b70"
+  },
+  {
+   "box": "lassie",
+   "model": "orn35",
+   "lever": "MI25 power governor pinned (manual, top sclk + mclk) against fresh auto when the CPU holds part of every token",
+   "node": "orn35-mi25-q2kl-assistant-1126",
+   "date": "2026-12-20",
+   "verdict": "measured",
+   "label": "MEASURED",
+   "note": "MEASURED 12-20 on lassie's MI25 beside the CPU (fit-viz lab notes, 111bd46b; homelab lane mi50-dpm-1220, frozen PREDICTION-2 unpublished): Ornith-1.5-35B-A3B Q2_K_L llama-bench tg128 -ngl 33..42 -t 16, cap 110 W, legs auto/pin/auto/pin/auto with mi25-dpm.sh reset before each later auto leg (level auto after high or manual alone leaves HBM at 945 MHz). Fresh auto parks HBM at 167/500 MHz on busy samples and runs 0.74-0.89 of pinned (manual, top sclk and mclk) beside the CPU (stock table -ngl 39 25.72 against 34.83), 0.998 alone at -ngl 42 (58.25 against 58.36); the 300 W soft table the same (0.78-0.92). Priced as the planner's lassie/mi25 dpm ramp (u_hi 0.68, u_lo 0.58, a 0.53): held-out lassie -ts 10/12 +4.3 % (was +22.9 %). Pinning costs idle power and heat on a household box; not set in any recipe.",
+   "src": "fit-viz 111bd46b lab notes",
+   "class": "compute-slow-path",
+   "kind": [],
+   "engine": "llamacpp",
+   "card": "mi25"
+  },
+  {
+   "box": "droopy",
+   "model": "q4-35b",
+   "lever": "MI50 power governor forced high (power_dpm_force_performance_level high) on the HIP + MTP stack at 110 W",
+   "node": "q4-35b-mi50-3620-1216",
+   "date": "2026-12-20",
+   "verdict": "kept",
+   "label": "MEASURED",
+   "note": "MEASURED 12-20 on droopy's MI50 at 110 W, the 3620 stack (llama.cpp 3a4d304 HIP gfx906 -ub 1024, one llama-server with MTP n-max 1, Qwen4-35B-A3B GSQ-RCO IQ2_S; homelab mi50-dpm-1220, unpublished; frozen PREDICTION.json). Level high over auto, median of 4 blocks each in mirrored order: batched B4 1.069 (126.82 against 118.63 tok/s, auto spread 112-128), A3 1.058, server N1 1.021, N4 1.008; prefill 1.08-1.24x; qualset 7 of 7. Kept by the frozen rule (>= 1.05 on B4, none under 0.97). Pinned (manual, top sclk + mclk): N1 1.040, N4 0.986, B4 1.046, not kept. Idle with the server loaded 22.2 / 27.1 / 39.0 W auto / high / pinned; load junction 84-103 C high against 70-91 auto (droopy blower). first.sh LEVEL=high, auto restored on exit; on the kit's Vulkan build the gain is INFERRED.",
+   "src": "lab notes",
+   "class": "compute-slow-path",
+   "kind": [
+    "drafting"
+   ],
+   "engine": "llamacpp",
+   "card": "mi50"
   }
  ],
  "not_levers": {

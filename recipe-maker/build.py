@@ -687,17 +687,29 @@ engines = {
                      # line's own price), and the split-only cost followed the MI50's governor, not the 1080 Ti's block count (run 3: level
                      # high 82.6 / 79.2 tok/s at -ts 9/13 / 8/14 against 55.0 / 52.1 on auto). points: the droopy auto split rows of the
                      # bench ledger (filled below); the MI50 VRAM-full -ts 2/18 rows stay out (32 / 22 tok/s on auto and high alike)
-                     'dpm': {'cards': ['droopy/mi50'], 'tag': 'FIT',
+                     # per card model and governor (cards[<gpus[].id>][<governor>]), each ramp fitted on that model's own rows (src/model.js
+                     # llamaDpm); the box is provenance (measured_on, the rows), so a moved card or another unit of the model keeps it
+                     # (owner 12-20). An AMD card model with none pays nothing and says UNMEASURED. data/gpu-findings.json points here
+                     'dpm': {'cards': {
+                         'mi50': {'auto': {'kind': 'replay', 'tag': 'FIT', 'measured_on': 'droopy',
                              'src': 'droopy 12-20 fv-1080ti-moe-1220 and fv-split-score-1220: llama.cpp 3a4d304 CUDA sm_61 + Vulkan, Ornith-1.5-35B-A3B '
                                     'Q4_K_M -sm layer -dev CUDA0/Vulkan0, tg128, MI50 cap 110 W, its governor on auto; the level-high rows of the '
-                                    'same window check the governor effect (tests/test_layer_cost.js). The lassie MI25 is held out: its ramp is '
-                                    'UNKNOWN, so no MI50 penalty is applied. At -ts 6/16 it measured 59.4 tok/s on high and 59.5 on auto.',
+                                    'same window are the check that the term is the governor (tests/test_layer_cost.js)',
                              'base': {'id': 'dpm-fit-droopy-orn35', 'box': 'droopy', 'model': 'orn35', 'engine': 'llamacpp', 'engine_build': '3a4d304', 'today': True,
                                       'store': {'split': False, 'types': ['q4_K', 'q6_K'], 'hot_type': 'q4_K', 'cold_type': 'q4_K'}, 'lowbit_share': 0, 'rtr': False,
                                       'ub': 512, 'draft': False, 'threads': 4, 'decode_depth': 0, 'banks_gib': None,
                                       'files': [{'path': '/models/Ornith-1.5-35B-Q4_K_M.gguf', 'holds': 'experts + non-experts', 'access': 'loaded'}],
                                       'knobs': {'draft': False, 'split_devices': ['1080ti', 'mi50'], 'mi50_dpm': 'auto'}},
-                             'points': []},
+                             'points': []}},
+                         # the MI25 beside the CPU (the GTX 1080 Ti left lassie 12-02, so its own -ts sweep cannot be rerun): fresh auto
+                         # against pinned at each -ngl (bench rows kind gpu_dpm, filled below), the lassie -ts sweep held out
+                         'mi25': {'auto': {'kind': 'pairs', 'tag': 'FIT', 'n_blocks': 41, 'measured_on': 'lassie',
+                             'src': 'lassie 12-20 fv-dpm-lassie-1220: llama.cpp 7790a92 Vulkan RADV on the MI25 + the CPU (16 threads, nodes 2-3), '
+                                    'Ornith-1.5-35B-A3B Q2_K_L, tg128 -r 5, the stock 110 W PowerPlay table (the 10-25 R8 state) at cap 110 W; '
+                                    'auto legs on a fresh governor (mi25-dpm.sh reset before each), pinned = level manual with the top sclk and mclk '
+                                    'states. The lassie -ts sweep (1080 Ti + MI25, 10-25) is held out',
+                             'pairs': [], 'card_alone': None}},
+                     }},
                  },
                  'overlap': n(0.0, E, 'ESTIMATE: GPU and CPU run one after the other, as ik')},
     # vLLM (CUDA on snoopy and droopy, XPU on the B70s: llm-scaler, exl3xpu, the Inkling cookbook wheel; the build is each
@@ -2265,9 +2277,53 @@ def dpm_points(rows, base):
 
 BENCH_ROWS = [json.loads(x) for x in open(os.path.join(HERE, BENCH_SRC)) if x.strip()] if os.path.exists(os.path.join(HERE, BENCH_SRC)) else []
 bench['gpu'] = gpu_lines(BENCH_ROWS, boxes, bench)
-_dpm = engines['llamacpp']['rate_own']['dpm']
-_dpm['points'] = dpm_points(BENCH_ROWS, _dpm['base'])
+# the AMD DPM fits' rows (engines.llamacpp.rate_own.dpm.cards): mi50 auto, the droopy Ornith -ts split rows with the MI50 governor on auto (row
+# conditions dpm auto, or no dpm condition: the fv-split-score-1220 rows of the same window and build ran on auto), the VRAM-full rows out;
+# dpm_points keeps only rows of the base's box, build, model file and split conditions (the Atlas review, d55f83a2)
+_DPM = engines['llamacpp']['rate_own']['dpm']['cards']
+_DPM['mi50']['auto']['points'] = dpm_points(BENCH_ROWS, _DPM['mi50']['auto']['base'])
+# the MI25 pairs: per -ngl the median of the fresh-auto rows and of the pinned rows (stock table, cap 110 W); the card alone is the
+# pinned -ngl 42 median. Rows on the 300 W soft table (today's lassie, mi25-power.service) are its check, not its fit
+_MR = [r for r in BENCH_ROWS if r['kind'] == 'gpu_dpm' and r['box'] == 'lassie' and r.get('rc') == 0 and (r.get('conditions') or {}).get('table') == 'stock']
+_med = lambda xs: sorted(xs)[len(xs) // 2] if len(xs) % 2 else (sorted(xs)[len(xs) // 2 - 1] + sorted(xs)[len(xs) // 2]) / 2
+for _n in sorted({int(r['conditions']['ngl']) for r in _MR}, reverse=True):
+    _A = [r for r in _MR if int(r['conditions']['ngl']) == _n and r['conditions']['dpm'] == 'auto' and r['conditions'].get('fresh') == 'yes']
+    _P = [r for r in _MR if int(r['conditions']['ngl']) == _n and r['conditions']['dpm'] == 'pin']
+    if _n >= 42:
+        _DPM['mi25']['auto']['card_alone'] = {'tps': round(_med([r['decode_tps'] for r in _P]), 3), 'runs': [r['id'] for r in _P]} if _P else None
+    if _A and _P:
+        _DPM['mi25']['auto']['pairs'].append({'ngl': _n, 'cpu_blocks': 42 - _n, 'tps_auto': round(_med([r['decode_tps'] for r in _A]), 3),
+                                             'tps_pin': round(_med([r['decode_tps'] for r in _P]), 3), 'auto': [r['id'] for r in _A], 'pin': [r['id'] for r in _P]})
 bench['stacks'] = gpu_stacks(BENCH_ROWS, boxes, bench)
+
+
+# what we know about each card model wherever it sits (data/gpu-findings.json, keyed by gpus[].id; owner 12-20: a card move must never
+# make us re-derive a finding). Checked here: every key is a card some box holds, every finding has its source, and a finding that says
+# the planner prices it names a path that exists in this build (src/model.js cardFindings prints them when a recipe places the card)
+def load_gpu_findings(path, boxes, engines, bench):
+    doc = json.load(open(path))
+    ids = {g['id'] for b in boxes.values() for g in b.get('gpus', [])}
+    roots = {'engines': engines, 'bench': bench}
+    bad = []
+    for gid, c in doc['cards'].items():
+        if gid not in ids:
+            bad.append('%s: no box holds a card with gpus[].id %s (ids: %s)' % (path, gid, ', '.join(sorted(ids))))
+        for f in c['findings']:
+            miss = [k for k in ('id', 'fact', 'applies', 'src', 'date') if not f.get(k)]
+            if miss:
+                bad.append('%s: %s finding %s lacks %s' % (path, gid, f.get('id'), ', '.join(miss)))
+            if f.get('priced_by'):
+                node, parts = roots, f['priced_by'].split('.')
+                for p in parts:
+                    node = node.get(p) if isinstance(node, dict) else None
+                if node is None:
+                    bad.append('%s: %s finding %s priced_by %s resolves to nothing' % (path, gid, f['id'], f['priced_by']))
+    if bad:
+        raise SystemExit('\n'.join(bad))
+    return doc
+
+
+gpu_findings = load_gpu_findings(os.path.join(HERE, 'data', 'gpu-findings.json'), boxes, engines, bench)
 bench['numa'] = numa_gains(BENCH_ROWS, bench)
 bench['rows'] = len(BENCH_ROWS)
 
@@ -3043,7 +3099,7 @@ left_out = json.load(open(_lo)) if os.path.exists(_lo) else {}
 data = {
     'meta': {'built': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'by': 'fit-viz build.py', 'home': PUBLIC_HOME,
              'tags': {M: 'we ran it or read it live', R: 'read from a doc, file header or spec', P: 'community prior', E: 'our estimate', FIT: 'fitted to measured points'}, 'left_out': left_out},
-    'types': types, 'engines': engines, 'models': models, 'boxes': boxes, 'b70move': b70move, 'anchors': anchors, 'assume': assume, 'knobs': knobs, 'conditions': conditions, 'accuracy': accuracy, 'causes': causes, 'external': external, 'bench': bench,
+    'gpu_findings': gpu_findings, 'types': types, 'engines': engines, 'models': models, 'boxes': boxes, 'b70move': b70move, 'anchors': anchors, 'assume': assume, 'knobs': knobs, 'conditions': conditions, 'accuracy': accuracy, 'causes': causes, 'external': external, 'bench': bench,
     'checks': checks, 'cards': cards, 'screen': screen, 'levers': levers, 'behaviour_levers': behaviour_levers, 'paths': paths, 'recipes': recipes, 'placements': placements, 'draft_twins': draft_twins, 'decode_fits': decode_fits, 'prefill': prefill, 'dllm': dllm, 'batch': batch, 'window': window, 'network': network, 'multibox': MULTIBOX, 'variants': VARIANTS, 'curves': curves, 'workload': workload, 'task': task, 'priors': priors, 'dense_cal': dense_cal, 'moe_cal': moe_cal, 'layer_maps': layer_maps, 'upgrade': upgrade, 'roofline': roofline,
     'window_ops': json.load(open(os.path.join(HERE, 'data', 'window-ops.json'))),   # batch decode window cost per op class; tools/predict.py reads the same file
     'routing_skew': [HM.skew_evidence(HEAT_MAPS, spec) for spec in HM.jload(os.path.join(HERE, 'tools', 'heat_sources.json')).get('skew', [])],

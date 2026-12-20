@@ -1308,27 +1308,21 @@
     return (L.cards || []).some(c => keys.indexOf(c) >= 0) ? Object.assign({ backend: be }, L) : null;
   }
   // the AMD DPM governor in a mainline llama.cpp -sm layer split (rate_own.dpm): an AMD card on its default governor (auto) that is
-  // idle for part of every token while the other card runs drops its clocks and its own share of the token runs slower. MEASURED on
-  // droopy 12-20 (fv-1080ti-moe-1220 run 3): the MI50 forced to its top level (power_dpm_force_performance_level high) decoded
-  // -ts 9/13 at 82.6 tok/s against 55.0 on auto, 8/14 at 79.2 against 52.1, 4/16 at 73.3 against 76.6 (the MI50 busy most of the
-  // token there). The penalty is a ramp in the card's share u of the token time (its experts, non-experts, per-block terms and KV over
-  // the whole token): f(u) = 1 + a x clamp((u_hi - u) / (u_hi - u_lo), 0, 1), fitted by least squares in ms over the auto split
-  // points (each timed with the term off: the residual over the AMD card's own time is f(u) - 1). Which clock moves is INFERRED
-  // (sclk sat at 808 MHz on both the fast 4/16 and the slow 9/13 auto arms; mclk fell to 350 MHz on the slow ones only)
-  function llamaDpm(data, eng) {
-    const T = data.engines[eng] && data.engines[eng].rate_own && data.engines[eng].rate_own.dpm;
-    if (!T) return null;
-    // cached on the term object (not enumerable), which a today copy of the data shares (todayData copies the top level only), so a
-    // point priced inside the fit sees the fit busy and prices without the term, whichever data object asked first
-    if (T.__dpm) return T.__dpm.busy ? null : T.__dpm.fit;
-    Object.defineProperty(T, '__dpm', { value: { fit: null, busy: true }, enumerable: false, configurable: true, writable: true });
-    const rows = (T.points || []).map(p => {
-      const r = Object.assign({}, T.base, { knobs: Object.assign({}, T.base.knobs, { split_ts: p.split_ts }) });
-      const pr = predictRecipe(data, r), ls = pr && pr.layer_split, c = ls && ls.cards.find(x => x.dpm_vendor);
-      if (pr.status !== 'PREDICTED' || !c) return { id: p.id, why: pr.status !== 'PREDICTED' ? pr.why : 'no AMD card in the split' };
-      return { id: p.id, ts: p.split_ts, tps: p.tps, u: c.share, card_ms: c.ms, pred_ms: pr.ms_per_token.total, y: (1000 / p.tps - pr.ms_per_token.total) / c.ms };
-    });
-    const used = rows.filter(x => !x.why);
+  // idle for part of every token while the other device runs drops its clocks and its own share of the token runs slower. The
+  // penalty is a ramp in the card's share u of the token time (its experts, non-experts, per-block terms and KV over the whole
+  // token): f(u) = 1 + a x clamp((u_hi - u) / (u_hi - u_lo), 0, 1), fitted by least squares in ms per card model and governor
+  // (rate_own.dpm.cards[<card id>][<governor>], the box only provenance: measured_on and the rows), so a card moved to another box,
+  // or another unit of the same model, carries its ramp (owner 12-20: insights must survive card moves):
+  //  - replay (droopy MI50, fv-1080ti-moe-1220 run 3 and fv-split-score-1220): the auto split rows, each timed by the planner with
+  //    the term off; the residual over the AMD card's own time is f(u) - 1. Forced high: -ts 9/13 82.6 tok/s against 55.0 on auto,
+  //    8/14 79.2 against 52.1, 4/16 73.3 against 76.6 (busy most of the token). Which clock moves is INFERRED (sclk sat at 808 MHz
+  //    on both the fast 4/16 and the slow 9/13 auto arms; mclk fell to 350 MHz on the slow ones only)
+  //  - pairs (lassie MI25, fv-dpm-lassie-1220): the card beside the CPU (llama.cpp -ngl N, the first 42 - N blocks on the CPU) on a
+  //    fresh auto governor and pinned (level manual, top sclk and mclk) at the same N; the card's time a token is its time alone
+  //    (every block, pinned) scaled by the blocks it keeps (DERIVED: linear in blocks, the output layer counted as one), u = that
+  //    over the pinned token time and f(u) - 1 = (auto - pinned token time) over it. MEASURED there: on auto HBM sat at 167/500 MHz
+  //    on the busy samples, pinned at 945
+  function rampFit(used) {
     let best = null;
     for (let hi = 0.40; hi <= 1.0001; hi += 0.01) for (let lo = 0.20; lo < hi - 0.0001; lo += 0.01) {
       const g = used.map(x => Math.min(1, Math.max(0, (hi - x.u) / (hi - lo)))), w = used.map(x => x.card_ms * x.card_ms);
@@ -1338,10 +1332,37 @@
       const sse = used.reduce((s, x, i) => s + Math.pow((x.y - a * g[i]) * x.card_ms, 2), 0);
       if (!best || sse < best.sse - 1e-12) best = { u_hi: +hi.toFixed(2), u_lo: +lo.toFixed(2), a, sse };
     }
-    const fit = best ? { u_hi: best.u_hi, u_lo: best.u_lo, a: best.a, tag: T.tag || 'FIT', cards: T.cards || [], points: rows,
-      src: 'FIT: ' + T.src + '. Ramp u_hi ' + best.u_hi + ', u_lo ' + best.u_lo + ', a ' + best.a.toFixed(3) + ' over ' + used.length + ' auto split points: ' +
-        rows.map(x => x.why ? x.id + ': ' + x.why : x.id + ' -ts ' + x.ts + ' ' + x.tps + ' tok/s, AMD share ' + x.u.toFixed(3) + ', ' + (x.y * x.card_ms).toFixed(2) + ' ms over the prediction without the term').join('; ') }
-      : { u_hi: null, u_lo: null, a: null, tag: 'UNKNOWN', cards: T.cards || [], points: rows, src: 'UNKNOWN: no auto split point predicts; ' + T.src };
+    return best;
+  }
+  function llamaDpm(data, eng, card, gov) {
+    const D = data.engines[eng] && data.engines[eng].rate_own && data.engines[eng].rate_own.dpm, T = D && D.cards && D.cards[card] && D.cards[card][gov], key = card;
+    if (!T) return null;
+    // cached on the card's term object (not enumerable), which a today copy of the data shares (todayData copies the top level
+    // only), so a point priced inside the fit sees the fit busy and prices without the term, whichever data object asked first
+    if (T.__dpm) return T.__dpm.busy ? null : T.__dpm.fit;
+    Object.defineProperty(T, '__dpm', { value: { fit: null, busy: true }, enumerable: false, configurable: true, writable: true });
+    let rows;
+    if (T.kind === 'pairs') {
+      const nb = T.n_blocks, alone = T.card_alone && T.card_alone.tps > 0 ? 1000 / T.card_alone.tps : null;
+      rows = (T.pairs || []).map(p => {
+        if (!alone || !(p.tps_auto > 0) || !(p.tps_pin > 0)) return { id: 'ngl ' + p.ngl, why: !alone ? 'no card-alone pinned row' : 'an arm missing' };
+        const card = alone * (nb - p.cpu_blocks + 1) / (nb + 1), tp = 1000 / p.tps_pin, ta = 1000 / p.tps_auto;
+        return { id: 'ngl ' + p.ngl, ts: (p.cpu_blocks) + ' CPU blocks', tps: p.tps_auto, tps_pin: p.tps_pin, u: card / tp, card_ms: card, y: (ta - tp) / card };
+      });
+    } else {
+      rows = (T.points || []).map(p => {
+        const r = Object.assign({}, T.base, { knobs: Object.assign({}, T.base.knobs, { split_ts: p.split_ts }) });
+        const pr = predictRecipe(data, r), ls = pr && pr.layer_split, c = ls && ls.cards.find(x => x.dpm_vendor);
+        if (pr.status !== 'PREDICTED' || !c) return { id: p.id, why: pr.status !== 'PREDICTED' ? pr.why : 'no AMD card in the split' };
+        return { id: p.id, ts: '-ts ' + p.split_ts, tps: p.tps, u: c.share, card_ms: c.ms, pred_ms: pr.ms_per_token.total, y: (1000 / p.tps - pr.ms_per_token.total) / c.ms };
+      });
+    }
+    const used = rows.filter(x => !x.why), best = used.length ? rampFit(used) : null;
+    const prov = { governor: gov, measured_on: T.measured_on || null };
+    const fit = best ? { key, ...prov, u_hi: best.u_hi, u_lo: best.u_lo, a: best.a, tag: T.tag || 'FIT', points: rows,
+      src: 'FIT: ' + T.src + '. Ramp u_hi ' + best.u_hi + ', u_lo ' + best.u_lo + ', a ' + best.a.toFixed(3) + ' over ' + used.length + ' ' + key + ' points: ' +
+        rows.map(x => x.why ? x.id + ': ' + x.why : x.id + ' ' + x.ts + ' ' + x.tps + ' tok/s' + (x.tps_pin ? ' (pinned ' + x.tps_pin + ')' : '') + ', AMD share ' + x.u.toFixed(3) + ', ' + (x.y * x.card_ms).toFixed(2) + ' ms over ' + (x.tps_pin ? 'the pinned token' : 'the prediction without the term')).join('; ') }
+      : { key, ...prov, u_hi: null, u_lo: null, a: null, tag: 'UNKNOWN', points: rows, src: 'UNKNOWN: no ' + key + ' point prices; ' + T.src };
     T.__dpm.fit = fit; T.__dpm.busy = false;
     return fit;
   }
@@ -1349,15 +1370,22 @@
   // card's power_dpm_force_performance_level as the run set it (the lassie R8 runs record mi25_dpm): auto (the default) and a power
   // profile under it (compute) are governed; a forced level (high, profile_peak, manual) holds its clocks and pays nothing
   const DPM_FORCED = ['high', 'profile_peak', 'manual'];
+  // what we know about a card model wherever it sits (data/gpu-findings.json, keyed by gpus[].id): read when a card is placed so the
+  // next experiment starts from it. Returns [] for a card with none
+  function cardFindings(data, gid) {
+    const C = data.gpu_findings && data.gpu_findings.cards && data.gpu_findings.cards[gid];
+    return C ? C.findings : [];
+  }
   function dpmOf(data, eng, r, g, share) {
     if (g.vendor !== 'amd' || DPM_FORCED.indexOf((r.knobs || {})[g.id + '_dpm'] || 'auto') >= 0) return null;
-    const F = llamaDpm(data, eng);
+    const D = data.engines[eng] && data.engines[eng].rate_own && data.engines[eng].rate_own.dpm;
+    if (!D || !D.cards) return null;
+    // the ramp of the card model on this governor (a governed level: auto, or a power profile under it), wherever it was measured:
+    // a card model with no ramp is UNMEASURED and pays nothing
+    const gov = 'auto', C = D.cards[g.id];
+    if (!C || !C[gov]) return { factor: 1, unmeasured: true, fit: { tag: 'UNKNOWN', key: g.id, governor: gov, u_hi: null, u_lo: null, a: null, src: 'UNMEASURED: no rate_own.dpm ramp for card ' + g.id + ' on governor ' + gov + ' (ramps: ' + Object.keys(D.cards).map(k => k + ' ' + Object.keys(D.cards[k]).join('/')).join(', ') + ')' } };
+    const F = llamaDpm(data, eng, g.id, gov);
     if (!F || F.a === null) return null;
-    // the ramp is the governor of the card it was measured on (its box/id or a measured_as key in the fit's cards), as a card line is
-    // (ownCardLine); another AMD card's governor is UNMEASURED and pays nothing (lassie MI25, Vega10: its own R8 A/B at -ts 6/16 ran
-    // 59.4 tok/s forced high, 59.5 on auto, 58.8 on the compute profile, where the MI50 ramp would charge it at that share)
-    const keys = [r.box + '/' + g.id].concat(g.measured_as || []);
-    if (!F.cards.some(k => keys.indexOf(k) >= 0)) return { factor: 1, fit: F, unmeasured: true };
     const k = Math.min(1, Math.max(0, (F.u_hi - share) / (F.u_hi - F.u_lo)));
     return { factor: 1 + F.a * k, fit: F };
   }
@@ -1409,6 +1437,8 @@
     if (!box || !m || !E) return { checks: [{ id: 'inputs', status: 'FAIL', detail: 'unknown ' + [!box && 'box ' + r.box, !m && 'model ' + r.model, !E && 'engine ' + r.engine].filter(Boolean).join(', ') + ' (boxes: ' + Object.keys(data.boxes).join(' ') + '; models: ' + Object.keys(data.models).join(' ') + '; engines: ' + Object.keys(data.engines).join(' ') + ')' }], facts: null, notes, bad_input: true };
     const kn = Object.assign({}, data.knobs, r.knobs || {}, { ub: r.ub !== undefined ? String(r.ub) : 'auto', draft: r.draft !== undefined ? !!r.draft : !!(r.knobs && r.knobs.draft), rtr: !!r.rtr, today: !!r.today }, storeKnobs(r));
     const gpus = box.gpus.filter(g => !(kn.today && g.retired)).concat(kn.moveB70 === r.box ? [data.b70move.gpu] : []);
+    gpus.filter(g => (g.engines || []).indexOf(r.engine) >= 0).forEach(g => cardFindings(data, g.id).forEach(f =>
+      notes.push('card ' + g.id + ' (data/gpu-findings.json ' + f.id + '): ' + f.fact + (f.priced_by ? ' Priced: ' + f.priced_by + '.' : ' Not priced by the planner.') + ' [' + f.src + ']')));
     if (!gpus.some(g => (g.engines || []).indexOf(r.engine) >= 0)) inp.push(['FAIL', r.engine + ' drives no GPU on ' + r.box + ' (' + gpus.map(g => g.id + ': ' + (g.engines || []).join('/')).join(', ') + ')']);
     if (E.models && E.models.indexOf(r.model) < 0) inp.push(['FAIL', r.engine + ' runs only ' + E.models.join('/')]);
     if (E.packages && !E.packages[r.box]) inp.push(['UNKNOWN', 'no ' + r.engine + ' build for ' + r.box + ': ' + (E.backend_note || '')]);
@@ -3895,9 +3925,9 @@
       gpuT += denseS - ctx.denseTime + kvS + hopS + layerS + dpmS;
       if (dpms.some(Boolean)) {
         const F = dpms.find(Boolean).fit, um = dpms.some(x => x && x.unmeasured);
-        out.dpm_term = { ms: 1000 * dpmS, u_hi: F.u_hi, u_lo: F.u_lo, a: F.a, tag: um ? 'UNKNOWN' : F.tag, src: F.src };
+        out.dpm_term = { ms: 1000 * dpmS, card: F.key || null, governor: F.governor || null, measured_on: F.measured_on || null, u_hi: F.u_hi, u_lo: F.u_lo, a: F.a, tag: um ? 'UNKNOWN' : F.tag, src: F.src };
         A.push('AMD DPM governor in the split (rate_own.dpm): ' + LS.cards.map((c, i) => !dpms[i] ? null : dpms[i].unmeasured
-          ? c.id + ' busy ' + (100 * cardS[i] / tokS).toFixed(0) + ' % of the token, its governor UNMEASURED (the ramp is ' + F.cards.join(', ') + '\'s): priced at full clocks'
+          ? c.id + ' busy ' + (100 * cardS[i] / tokS).toFixed(0) + ' % of the token, its governor UNMEASURED (' + dpms[i].fit.src + '): priced at full clocks'
           : c.id + ' busy ' + (100 * cardS[i] / tokS).toFixed(0) + ' % of the token, x' + dpms[i].factor.toFixed(2) + ' (+' + (1000 * (dpms[i].factor - 1) * cardS[i]).toFixed(2) + ' ms)').filter(Boolean).join('; '));
       }
       out.layer_terms = LS.cards.map((c, i) => lms[i] || lineL[i] ? { card: c.id, blocks: c.main, line_backend: ols[i] ? ols[i].backend : null, line_ms_per_block: lineL[i], moe_ms_per_block: lms[i] ? lms[i].v : null, moe_via: lms[i] ? lms[i].via : null, ms: ((lms[i] ? lms[i].v : 0) + lineL[i]) * c.main, tag: lms[i] ? lms[i].tag : 'MEASURED', src: lms[i] ? lms[i].src : 'the card line per-block term' } : null).filter(Boolean);
@@ -7150,6 +7180,6 @@
     return { status: 'OK', workload: w, label: W.label, agentic: !!W.agentic, about: T.about, pass: T.settings.pass, fallback_label: FB, samples };
   }
 
-  const api = { demoBox, taskEntry, taskSubject, taskSpeed, taskEdit, taskTime, taskRank, rlEta, rlPlacement, shapeRate, shapeTime, rooflinePredict, rooflineScore, rooflineAttribute, rooflineAttributeFrozen, rlInstant, rlAfterRecord, rooflineRearrange, rooflineExplain, decodeFit, batchLandscape, agentLandscape, batchModeStep, pipelinePlan, pipelineRoof, variantFind, variantReadings, variantStore, variantPredict, variantReport, pipelinePrefill, pipelineLandscape, xePlan, xePlans, xeAt, xeRescore, xeEfficiency, xeFrontier, xeRowTable, xeRowPick, replicaRecipes, replicaBaseline, replicaGate, replicaMeasured, replicaRank, cardStage, cardConsts, cardCurveFit, cardCurveRescore, agentPointRescore, batchCurveOf, ceilingOf, unlockState, prefillRoof, decodeRoof, rooflineFit, phaseBound, rooflineChecks, recipeRoofQuery, phaseBoundCheck, RL_SHAPE_A, RESIDENT_LEVERS, residentTerms, residentAgentPlan, agentTurns, agentReplaySim, agentEngineSim, agentTurnPredict, agentTurnRescore, prefillPass, prefillFit, prefillPassChecks, chunksPerRead, predictionFirstCheck, priorFacts, priorsFor, priorValue, fmtPrior, freshReference, replayArtifactCheck, steadyStateCheck, replayChecks, agentThroughput, agentReference, agentEvidence, agentProfile, agentPlan, agentPlans, agentWorkloadCheck, cpuPoolCheck, buildKey, fallbackCheck, expertResidencyCheck, networkAssumptions, networkCanonical, networkCheck, networkTransfer, networkPower, networkResources, winComparison, winNetwork, hostPinnedBudget, curveFit, curveHost, curveWatts, curveReport, curveReports, winInterp, winClassMs, winFloorMs, winLayerMs, winStageMs, winPointSplit, winLaw, winStep, winRebalance, winFit, winAnchor, winLevers, winProfCompile, winProfFit, winProfLevers, winEvidence, winFrontier, winProposals, winProposalTemplate, winReport, batchDistinct, batchWeights, batchRowGiB, batchStep, batchFit, batchTable, verdictReady, screenChecks, layerMap, layerWeights, layerDamage, recipeDamage, trimKl, trimKeeps, trimSupport, mapQuality, lsq, dllmTerms, dllmValidation, predictDllm, dllmCheck, dllmCover, dllmLine, evidenceOf, term, rollup, fmtRollup, predictionEvidence, predictExternal, predictDense, predictDenseAll, addModels, denseCards, denseCal, denseCalReport, densePointMs, numaGain, externalSummary, externalDerived, fmtExternal, quantType, hostSrc, draftSrc, splitSrc, kappaSrc, checkRecipe, cpuReserveCheck, leverChecks, leverLabel, behaviourCheck, servingOf, kvHostPlan, kvHostCheck, hostPinnedPlan, hostPinnedCheck, placeCheck, predictRecipe, prefillModel, heatCite, storeTypes, recipeLowShare, recipeQuality, mountKind, vramGiB, kappaOf, marginOf, lowShare, gateOf, gateRepair, layoutFacts, runChecks, checksFor, checkRecipes, GiB, v, qualityOf, heatSet, typeBytes, typeKld, context, prepare, solveLambda, expand, evaluate, fill, frontier, bestAt, layoutAt, calibrate, applyCal, anchorBytes, anchorTime, ownerLayout, routingSkew, exportMap, LAMS };
+  const api = { cardFindings, demoBox, taskEntry, taskSubject, taskSpeed, taskEdit, taskTime, taskRank, rlEta, rlPlacement, shapeRate, shapeTime, rooflinePredict, rooflineScore, rooflineAttribute, rooflineAttributeFrozen, rlInstant, rlAfterRecord, rooflineRearrange, rooflineExplain, decodeFit, batchLandscape, agentLandscape, batchModeStep, pipelinePlan, pipelineRoof, variantFind, variantReadings, variantStore, variantPredict, variantReport, pipelinePrefill, pipelineLandscape, xePlan, xePlans, xeAt, xeRescore, xeEfficiency, xeFrontier, xeRowTable, xeRowPick, replicaRecipes, replicaBaseline, replicaGate, replicaMeasured, replicaRank, cardStage, cardConsts, cardCurveFit, cardCurveRescore, agentPointRescore, batchCurveOf, ceilingOf, unlockState, prefillRoof, decodeRoof, rooflineFit, phaseBound, rooflineChecks, recipeRoofQuery, phaseBoundCheck, RL_SHAPE_A, RESIDENT_LEVERS, residentTerms, residentAgentPlan, agentTurns, agentReplaySim, agentEngineSim, agentTurnPredict, agentTurnRescore, prefillPass, prefillFit, prefillPassChecks, chunksPerRead, predictionFirstCheck, priorFacts, priorsFor, priorValue, fmtPrior, freshReference, replayArtifactCheck, steadyStateCheck, replayChecks, agentThroughput, agentReference, agentEvidence, agentProfile, agentPlan, agentPlans, agentWorkloadCheck, cpuPoolCheck, buildKey, fallbackCheck, expertResidencyCheck, networkAssumptions, networkCanonical, networkCheck, networkTransfer, networkPower, networkResources, winComparison, winNetwork, hostPinnedBudget, curveFit, curveHost, curveWatts, curveReport, curveReports, winInterp, winClassMs, winFloorMs, winLayerMs, winStageMs, winPointSplit, winLaw, winStep, winRebalance, winFit, winAnchor, winLevers, winProfCompile, winProfFit, winProfLevers, winEvidence, winFrontier, winProposals, winProposalTemplate, winReport, batchDistinct, batchWeights, batchRowGiB, batchStep, batchFit, batchTable, verdictReady, screenChecks, layerMap, layerWeights, layerDamage, recipeDamage, trimKl, trimKeeps, trimSupport, mapQuality, lsq, dllmTerms, dllmValidation, predictDllm, dllmCheck, dllmCover, dllmLine, evidenceOf, term, rollup, fmtRollup, predictionEvidence, predictExternal, predictDense, predictDenseAll, addModels, denseCards, denseCal, denseCalReport, densePointMs, numaGain, externalSummary, externalDerived, fmtExternal, quantType, hostSrc, draftSrc, splitSrc, kappaSrc, checkRecipe, cpuReserveCheck, leverChecks, leverLabel, behaviourCheck, servingOf, kvHostPlan, kvHostCheck, hostPinnedPlan, hostPinnedCheck, placeCheck, predictRecipe, prefillModel, heatCite, storeTypes, recipeLowShare, recipeQuality, mountKind, vramGiB, kappaOf, marginOf, lowShare, gateOf, gateRepair, layoutFacts, runChecks, checksFor, checkRecipes, GiB, v, qualityOf, heatSet, typeBytes, typeKld, context, prepare, solveLambda, expand, evaluate, fill, frontier, bestAt, layoutAt, calibrate, applyCal, anchorBytes, anchorTime, ownerLayout, routingSkew, exportMap, LAMS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.FitModel = api;
 })(this);

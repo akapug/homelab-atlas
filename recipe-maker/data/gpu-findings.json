@@ -1,0 +1,76 @@
+{
+ "about": "What we know about each GPU card model wherever it sits, keyed by build.py gpus[].id (a card model: every MI50 is mi50). Read before planning a card move or a new experiment on a card: the planner prints a card's findings as notes whenever a recipe places it (node report.js --check), and node report.js --card ID prints them with the boxes that hold the model now. A finding is one measured fact with the conditions it holds under (applies), its source commit, lane or fab job (src), and priced_by: the data.json path of the planner term that prices it, or null when no term does yet. Moving a card: its DPM ramp (rate_own.dpm.cards[id]) and these findings travel by model with no edit, but its own llama.cpp read line (bench.gpu[backend].cards, box-keyed) travels only when the new box's gpus[] entry lists the old box/id in measured_as (the same physical card) or the card is re-measured there (another unit); without that the planner falls back to the nameplate. Box-specific state (power cap, cooler, slot) stays in the box's gpus[].note; add a finding here when a result is about the card model, and point priced_by at the term when one lands (build.py checks the path resolves).",
+ "cards": {
+  "mi50": {
+   "name": "AMD Instinct MI50 (gfx906 Vega20, 16 GB HBM2)",
+   "findings": [
+    {
+     "id": "mi50-dpm-split",
+     "date": "2026-12-20",
+     "fact": "On power_dpm_force_performance_level auto, in a llama.cpp -sm layer split where another card holds much of every token, the MI50 drops its memory clock (mclk 350 MHz on the slow arms only) and its share runs slow: Ornith-35B Q4_K_M beside a GTX 1080 Ti, -ts 9/13 55.0 tok/s on auto against 82.6 forced high, 8/14 52.1 against 79.2, 10/12 55.3 against 82.5 (12-20 repeat); at 4/16, busy most of the token, auto 76.6 and high 73.3. Forcing high or pinning the top sclk + mclk states removes it.",
+     "applies": "MI50 idle for part of every token: a layer split beside another device (or CPU-held blocks), governor auto; not a whole-model-on-card recipe",
+     "src": "fit-viz c728582f (fv-1080ti-moe-1220 run 3, rows f923b77e), dd5907ab (fv-split-score-1220); lab notes (10/12 repeat)",
+     "priced_by": "engines.llamacpp.rate_own.dpm.cards.mi50.auto"
+    },
+    {
+     "id": "mi50-stack-level-high",
+     "date": "2026-12-20",
+     "fact": "Whole model on the card (3620 stack: llama.cpp 3a4d304 HIP, Qwen4-35B-A3B IQ2_S -ngl 99, 110 W): level high over auto lifts batched 4-agent decode 1.069x and prefill 1.08-1.24x, server decode only 1.01-1.02x (auto already holds 1000 MHz HBM on most busy server samples); pinned (manual, top states) is not kept (N4 0.986). Answers 7 of 7 on high and pinned. Idle with the server loaded: auto 22.2 W, high 27.1, pinned 39.0; load junction ~+15 C under high on droopy's blower (103 C peak).",
+     "applies": "MI50 with the whole model on the card, batched or prefill-heavy load; a household box pays +4.9 W idle under high and needs cooling under 100 C",
+     "src": "lab notes (lab notes, SCORE.json; q4-mi50-3620-1216/first.sh LEVEL)",
+     "priced_by": null
+    },
+    {
+     "id": "mi50-line",
+     "date": "2026-12-20",
+     "fact": "llama.cpp 3a4d304 tg128 at 110 W: Qwen2.5 3B / 7B / 14B Q4_K_M Vulkan RADV 127.1 / 68.1 / 36.3, HIP gfx906 139.0 / 75.9 / 41.3; Ornith-35B Q2_K_L Vulkan 77.9, HIP 95.5; its MoE term over Ornith Q4_K_M cut files ~0.12 ms a block.",
+     "applies": "the MI50's own llama.cpp read lines, any box",
+     "src": "fit-viz 27a8e1ee (fv-mi50-line-1220), c728582f (fv-1080ti-moe-1220 run 1)",
+     "priced_by": "bench.gpu.vulkan-radv-gfx906"
+    }
+   ]
+  },
+  "mi25": {
+   "name": "AMD Radeon Instinct MI25 (gfx900 Vega10, 16 GB HBM2)",
+   "findings": [
+    {
+     "id": "mi25-dpm-beside",
+     "date": "2026-12-20",
+     "fact": "On a fresh auto governor the MI25 parks HBM at 167/500 MHz on its busy samples when another device (here the CPU) holds part of every token, and runs 0.74-0.89 of pinned (manual, top sclk 1500 + mclk 945) at -ngl 33-40 (Ornith-35B Q2_K_L, cap 110 W); alone (-ngl 42) auto and pinned tie (58.25 / 58.36 tok/s). The same on the stock 110 W and the 300 W soft PowerPlay table. Prices lassie's two-card -ts 10/12 split: planner +22.9 % -> +4.3 % held out.",
+     "applies": "MI25 idle for part of every token, governor auto, any box or partner device",
+     "src": "fit-viz 111bd46b (fv-dpm-lassie-1220, raw lab notes); lab notes PREDICTION-2 (mi50-dpm-1220)",
+     "priced_by": "engines.llamacpp.rate_own.dpm.cards.mi25.auto"
+    },
+    {
+     "id": "mi25-stuck-auto",
+     "date": "2026-12-20",
+     "fact": "After level high or manual, writing level auto leaves the MI25 reading 'auto' with HBM held at 945 MHz and sclk 991 (no parking); level low or unmasking all states does not release it. Only a PowerPlay table rewrite with AVFS (bit 0x400) back on returns the parking governor: b70-rig/mi25/mi25-dpm.sh reset. An auto arm after a forced arm is not an auto arm without it. The MI50 returns to parking by itself.",
+     "applies": "any MI25 A/B that changes the DPM level; Vega10 SMU firmware",
+     "src": "lab notes (mi50-dpm-1220 kit: mi25-dpm.sh reset), lassie sweep 2 raw fit-viz 111bd46b lab notes*",
+     "priced_by": null
+    },
+    {
+     "id": "mi25-high-not-pinned",
+     "date": "2026-12-20",
+     "fact": "Level high does not pin the MI25's memory clock: in the 10-25 R8 phase M runs HBM fell to 167-800 MHz on busy samples at level high, so the 6/16 high/auto A/B (59.4 against 59.5) tested no governor change. Pin with level manual and the top pp_dpm_sclk / pp_dpm_mclk index (mi25-dpm.sh pin).",
+     "applies": "any MI25 run meant to hold clocks",
+     "src": "fit-viz 111bd46b tests/test_layer_cost.js (the lassie held-out test comment); lab notes pin",
+     "priced_by": null
+    }
+   ]
+  },
+  "1080ti": {
+   "name": "NVIDIA GTX 1080 Ti (sm_61 GP102, 11 GB)",
+   "findings": [
+    {
+     "id": "1080ti-block",
+     "date": "2026-12-20",
+     "fact": "An Ornith-35B Q4_K_M block costs 0.286 ms a token measured whole on the card (its cuda-sm61 line gives 0.325); its MoE term over cut files is 0. Holding 20 blocks (-ts 10/12 beside the MI50, 10,327 MiB) it is not slow: 82.5 tok/s forced high against 82.6 at 9/13, so lassie's 10/12 shortfall was the MI25, not the 1080 Ti.",
+     "applies": "the 1080 Ti in llama.cpp CUDA (sm_61), any box",
+     "src": "fit-viz c728582f (fv-1080ti-moe-1220 runs 1-3); lab notes",
+     "priced_by": "bench.gpu.cuda-sm61"
+    }
+   ]
+  }
+ }
+}

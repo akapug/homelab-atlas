@@ -1013,7 +1013,7 @@ Left out of this copy: fnx runs (Flash-Next quant runs stay out until its reliab
 The output of `node report.js --accuracy` on this ledger: predicted against measured decode per box, model and engine, and how the pre-launch gate did on the runs that went bad.
 
 ```
-== Run ledger accuracy (909 runs from runs/runs.jsonl; planner data built 2026-12-20T22:06Z) ==
+== Run ledger accuracy (909 runs from runs/runs.jsonl; planner data built 2026-12-20T22:37Z) ==
 decode: the draft prediction pairs with the primary draft phase (n4), the no-draft prediction with n0. post-hoc = predicted today from the recorded recipe; in-sample = the run is a calibration anchor.
 held-out decisions: UNKNOWN: no explicit prospective matched-alternative cohort capture; historicals are not decision trials
 
@@ -1227,7 +1227,7 @@ snoopy-v41-gsq-iq2xs-strata-ramcopy-eval UNMODELLED: strata has no planner model
 odie-fnx-iq3xxs-2xb70-sweep-served-c8-base-1024 UNMODELLED: strata has no planner model (it sizes and places its own caches) | measured c32_per_stream_median 11.81 [post-hoc]
 lassie-orn35-q4km-ml-a416      decode_tps[tg128] 54.23 vs 60.40 -10.2% [post-hoc]
 lassie-orn35-q4km-ml-vkvk416   decode_tps[tg128] 54.23 vs 42.60 +27.3% [post-hoc]
-lassie-orn35-q4km-ml-a1012     decode_tps[tg128] 57.51 vs 46.80 +22.9% [post-hoc]
+lassie-orn35-q4km-ml-a1012     decode_tps[tg128] 48.82 vs 46.80 +4.3% [post-hoc]
 lassie-orn35-q4km-ml-graphs416 decode_tps[tg128] 54.23 vs 59.40 -8.7% [post-hoc]
 lassie-orn35-iq4xs-ml-a913     UNMODELLED: type iq4_xs, iq4_xs is not in the planner type set for ik on orn35 | measured tg128 44.60 [post-hoc]
 lassie-orn35-q4km-ml-l616      decode_tps[tg128] 55.09 vs 59.50 -7.4% [post-hoc]
@@ -1244,7 +1244,7 @@ lassie-orn35-q4km-ml-mtp3      decode_tps[n1_min] - vs 41.48 (UNMODELLED), prefi
 lassie-orn35-q4km-ml-d616      decode_tps[n1_min] 54.24 vs 53.39 +1.6%, prefill_tps - vs 460.20 (UNMODELLED) [post-hoc]
 lassie-orn35-iq4xs-ml-d616     UNMODELLED: type iq4_xs, iq4_xs is not in the planner type set for ik on orn35 | measured n1_min 51.79 [post-hoc]
 lassie-orn35-q4km-ml-e814      decode_tps[n1_min] 55.44 vs 47.41 +16.9%, prefill_tps - vs 499.50 (UNMODELLED) [post-hoc]
-lassie-orn35-q4km-ml-e1012     decode_tps[n1_min] 56.69 vs 38.06 +48.9%, prefill_tps - vs 560.40 (UNMODELLED) [post-hoc]
+lassie-orn35-q4km-ml-e1012     decode_tps[n1_min] 48.18 vs 38.06 +26.6%, prefill_tps - vs 560.40 (UNMODELLED) [post-hoc]
 lassie-orn35-q4km-ml-solo      decode_tps[n1_min] 53.43 vs 51.63 +3.5%, prefill_tps - vs 473.00 (UNMODELLED) [post-hoc]
 lassie-orn35-q4km-ml-agents5k  decode_tps[n1_min] 54.92 vs 48.55 +13.1%, prefill_tps - vs 528.80 (UNMODELLED) [post-hoc]
 lassie-orn35-q4km-ml-agents32k UNMODELLED: 4 streams decode at once: the MoE recipe model times one stream | measured n4_min 15.00 [post-hoc]
@@ -1942,7 +1942,7 @@ decode_tps          droopy/orn122/ik       n  1  median |err|   1.3 %  bias +1.3
 decode_tps          droopy/v41/ik          n 21  median |err|  24.8 %  bias -24.8 %
 decode_tps          lassie/llada22flash/llama-dllm-gen n  2  median |err|  14.5 %  bias -14.5 %
 decode_tps          lassie/orn35/ik        n  4  median |err|  16.1 %  bias +16.1 %
-decode_tps          lassie/orn35/llamacpp  n 16  median |err|   9.5 %  bias +0.1 %
+decode_tps          lassie/orn35/llamacpp  n 16  median |err|   8.3 %  bias +0.1 %
 decode_tps          lassie/v41/ik          n 22  median |err|  15.7 %  bias +3.7 %
 decode_tps          odie/lingmini2/llama-dllm-gen n  2  median |err|  43.8 %  bias +43.8 %
 decode_tps          odie/llada21mini/llama-dllm-gen n 15  median |err|   4.1 %  bias -1.5 %
@@ -1965,7 +1965,7 @@ decode_tps          droopy/orn122/ik       n  1  median |err|   1.3 %  bias +1.3
 decode_tps          droopy/v41/ik          n 21  median |err|  25.3 %  bias -25.3 %
 decode_tps          lassie/llada22flash/llama-dllm-gen n  2  median |err|  14.5 %  bias -14.5 %
 decode_tps          lassie/orn35/ik        n  3  median |err|   1.2 %  bias +1.2 %
-decode_tps          lassie/orn35/llamacpp  n 16  median |err|   9.5 %  bias +0.1 %
+decode_tps          lassie/orn35/llamacpp  n 16  median |err|   8.3 %  bias +0.1 %
 decode_tps          lassie/v41/ik          n 23  median |err|  19.4 %  bias +3.8 %
 decode_tps          odie/lingmini2/llama-dllm-gen n  2  median |err|  43.8 %  bias +43.8 %
 decode_tps          odie/llada21mini/llama-dllm-gen n 15  median |err|   4.1 %  bias -1.5 %
@@ -2300,7 +2300,7 @@ bucket        runs launch | decode_tps               decode_tps_nodraft       pr
 2026-10-22      18      2 | n 16 10.9% (-7.5)        n 12 7.9% (-7.1)         -                        n 3 0.4% (+0.4)          | 0/1/0/17
 2026-10-23       3      0 | -                        -                        -                        -                        | 0/0/0/3
 2026-10-24      11      1 | -                        -                        -                        -                        | 0/1/2/8
-2026-10-25      25      0 | n 16 9.5% (+0.1)         -                        -                        -                        | 0/1/3/21
+2026-10-25      25      0 | n 16 8.3% (+0.1)         -                        -                        -                        | 0/1/3/21
 2026-10-26      20      0 | -                        -                        -                        -                        | 0/2/3/15
 2026-10-27       3      0 | -                        -                        -                        -                        | 0/0/0/3
 2026-11-16      46      0 | n 5 30.7% (+30.7)        -                        -                        -                        | 0/5/21/20
@@ -2334,7 +2334,7 @@ bucket        runs launch | decode_tps               decode_tps_nodraft       pr
 2026-12-19       3      0 | -                        -                        -                        -                        | 0/0/0/3
 2026-12-20       2      0 | -                        -                        -                        -                        | 0/0/0/2
 verdict, all rows:
-   decode_tps          NOT shrinking: 2026-10-17 8.1% n6 -> 2026-10-18 17.3% n1 -> 2026-10-19 7.9% n32 -> 2026-10-20 4.8% n11 -> 2026-10-21 25.9% n21 -> 2026-10-22 10.9% n16 -> 2026-10-25 9.5% n16 -> 2026-11-16 30.7% n5
+   decode_tps          NOT shrinking: 2026-10-17 8.1% n6 -> 2026-10-18 17.3% n1 -> 2026-10-19 7.9% n32 -> 2026-10-20 4.8% n11 -> 2026-10-21 25.9% n21 -> 2026-10-22 10.9% n16 -> 2026-10-25 8.3% n16 -> 2026-11-16 30.7% n5
    decode_tps_nodraft  NOT shrinking: 2026-10-17 12.3% n3 -> 2026-10-18 2.1% n1 -> 2026-10-19 22.9% n7 -> 2026-10-20 8.5% n6 -> 2026-10-21 27.2% n20 -> 2026-10-22 7.9% n12
    prefill_tps         NOT shrinking: 2026-10-17 0.6% n2 -> 2026-10-18 8.4% n1 -> 2026-10-19 5.8% n1 -> 2026-10-21 21.0% n1
    vram_post_gib       NOT shrinking: 2026-10-17 0.0% n3 -> 2026-10-18 0.4% n1 -> 2026-10-19 0.2% n1 -> 2026-10-21 0.2% n11 -> 2026-10-22 0.4% n3
@@ -2351,7 +2351,7 @@ per box / model / engine (all rows):
    decode_tps          droopy/v41/ik          NOT shrinking: 2026-10-17 n5 8.6% (+6.1) -> 2026-10-19 n1 20.6% (-20.6) -> 2026-10-20 n1 14.9% (-14.9) -> 2026-10-21 n11 25.9% (-25.9) -> 2026-10-22 n3 28.7% (-28.7)
    decode_tps          lassie/llada22flash/llama-dllm-gen too few buckets (1): 2026-10-19 n2 14.5% (-14.5)
    decode_tps          lassie/orn35/ik        too few buckets (1): 2026-10-21 n4 16.1% (+16.1)
-   decode_tps          lassie/orn35/llamacpp  too few buckets (1): 2026-10-25 n16 9.5% (+0.1)
+   decode_tps          lassie/orn35/llamacpp  too few buckets (1): 2026-10-25 n16 8.3% (+0.1)
    decode_tps          lassie/v41/ik          shrinking: 2026-10-20 n4 18.7% (+18.7) -> 2026-10-21 n6 24.5% (+24.5) -> 2026-10-22 n12 7.5% (-3.9)
    decode_tps          odie/lingmini2/llama-dllm-gen too few buckets (1): 2026-10-19 n2 43.8% (+43.8)
    decode_tps          odie/llada21mini/llama-dllm-gen too few buckets (1): 2026-10-19 n15 4.1% (-1.5)
