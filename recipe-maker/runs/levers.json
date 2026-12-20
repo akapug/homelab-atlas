@@ -6582,6 +6582,23 @@
    ],
    "engine": "qwengine",
    "card": "3090ti"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "lever": "xe-serve Anthropic adapter streams Qwen XML tool calls (image xeserve-q4b:f37b = f37a + xe/q4x-toolstream.patch): content_block_start + empty input_json_delta at the call's name, a piece per completed parameter",
+   "node": "q4-35b-climb-b70-1217",
+   "date": "2026-12-20",
+   "verdict": "cured",
+   "label": "MEASURED",
+   "note": "MEASURED 2026-12-20 on odie B70 c0 (Qwen4-35B-A3B, a coding agent's gate rows joined to c0's [q4r-ft] lines, arm0.py c0split): gate first-token p90 2.101 s (f37a, 3 h, 962 rows, 36.6 % with their first delta at the reply's end) -> 0.567 s (f37b, c0_swap's held hour 13:42:53-14:42:53Z, 83 requests, 0 lost, lead 109.9 tok/s) and 0.911 s to 14:58Z with the helpers back (392 rows); at-end share 0 %; gate p90 now equals the engine's own first-token p90 (0.57-0.96 s). Lead rows only: 2.214 -> 0.900 s. Turn time unchanged (a client runs a call once whole). c1 parity 10 of 11 cases same as f37a, tool inputs byte-identical; the diff is a max_tokens-cut call, now a tool_use with its complete parameters, which Claude Code runs (fake-server check). CPU test 32,146 checks green, red with streaming off. The goal (c0 first-token p90 <= 2 s) is met in both windows. Upstream PR candidate (SergiioB/xe-serve).",
+   "src": "lab notes",
+   "class": "harness",
+   "kind": [
+    "harness"
+   ],
+   "engine": "xe-serve",
+   "card": "b70"
   }
  ],
  "not_levers": {
