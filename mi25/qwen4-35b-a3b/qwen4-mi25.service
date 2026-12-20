@@ -1,5 +1,5 @@
 # qwen4-mi25.service (systemd user unit; paths are examples): Qwen4-35B-A3B GSQ-RCO IQ2_S with every layer and expert on the MI25
-# (RADV Vulkan, upstream llama.cpp 3a4d304 built at ~/apps/llama-vk-3a4d304), the n-gram table (per_layer_token_embd,
+# (RADV Vulkan, upstream llama.cpp 3a4d304 built at %h/apps/llama-vk-3a4d304, the ExecStart path below), the n-gram table (per_layer_token_embd,
 # 39 GiB) read lazily from host RAM. 4 slots x 49,152 tokens (-c 196608 --parallel 4), f16 KV. OpenAI API on 127.0.0.1:8211, model id qwen4-mi25.
 # Measured in homelab-atlas mi25/qwen4-35b-a3b.md. Stop: systemctl --user stop qwen4-mi25.
 [Unit]

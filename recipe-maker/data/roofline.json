@@ -128,6 +128,13 @@
   }
  },
  "cpus": {
+  "e5-2687wv4x2": {
+   "match": "E5-2687W v4",
+   "ceil": {
+    "fp32": {"v": 2.4, "unit": "TFLOPS", "tag": "MEASURED", "src": "MEASURED 2026-12-20 z840 (fab a build-farm job, hard-pinned, 8 cores): a gcc 15.2 -O2 -mavx2 -mfma OpenMP kernel, one thread per physical core on CPUs 0-7 of socket 0 (load average 3.8 beside it); ten independent 256-bit FMA chains: 100.17 GFLOPS a core at 8 threads (107.63 on one), x 24 physical cores (2 sockets x 12, boxes/z840.json probe) = 2.40; the 24-core all-core AVX2 clock was not run, so the whole-box figure is the 8-core rate scaled (an upper side); no AVX-512, so BF16 / FP16 CPU math runs at this rate"},
+    "int8_cpu": {"v": 2.29, "unit": "TOPS", "tag": "MEASURED", "src": "MEASURED 2026-12-20 z840 (fab a build-farm job, hard-pinned, 8 cores): a gcc 15.2 -O2 -mavx2 -mfma OpenMP kernel, one thread per physical core on CPUs 0-7 of socket 0 (load average 3.8 beside it); the AVX2 int8 dot step the llama.cpp q8 kernels use (vpmaddubsw, then vpmaddwd with ones, then vpaddd; 2 ops a MAC), six chains: 95.22 GOPS a core at 8 threads, x 24 = 2.29, about the FP32 rate (Broadwell issues both multiplies on one port), not the 2x the AVX2 estimates above assume; vpmaddubsw alone 155.87 GOPS a core (3.74 a box). DRAM read in the same job: 54.8 GB/s from 8 threads on socket 0 (4 GiB, first touch by the same threads)"}
+   }
+  },
   "9950x3d": {
    "match": "9950X3D",
    "ceil": {

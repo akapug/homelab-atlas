@@ -15,6 +15,11 @@
 // Layer map + trim proposals + upgrade advisor only (src/advisor.js; also part of the full and --quick reports): node report.js --advice [--json]
 'use strict';
 const fs = require('fs'), path = require('path');
+// Every mode below ends with process.exit(). A pipe write is asynchronous in Node once the pipe is full (64 KiB unread), so an
+// exit cut the rest of the report: 12-20, the Atlas checker read `report.js --accuracy` through a pipe and saw 995 of 1,895
+// lines on one run in twelve, and refused the README table. Blocking stdout and stderr make every console.log reach the reader
+// before the exit, in every mode (tests/test_readme_accuracy.py ReportThroughAPipe).
+for (const s of [process.stdout, process.stderr]) if (s._handle && typeof s._handle.setBlocking === 'function') s._handle.setBlocking(true);
 const FM = require('./src/model.js');
 const ACC = require('./src/accuracy.js');
 const storedData = fs.readFileSync(path.join(__dirname, 'data.json'), 'utf8'), data = JSON.parse(storedData);
@@ -99,7 +104,6 @@ if (ci >= 0) {
     const s = res.bad_input ? 2 : res.checks.some(c => c.status === 'FAIL') ? 1 : (args.includes('--strict') && gap.length) ? 3 : 0;
     if (s === 2 || (s === 1 && worst !== 2) || (s === 3 && worst === 0)) worst = s;
   }
-  // writeSync: console.log on a pipe is asynchronous and process.exit() would cut the JSON at 64 KiB
   if (args.includes('--json')) fs.writeSync(1, JSON.stringify(outAll.length === 1 ? outAll[0] : outAll, null, 1) + '\n');
   else console.log(`verdict: ${['GO (no FAIL)', 'REFUSE (a hard check FAILs)', 'BAD INPUT', 'HOLD (not judged, with --strict)'][worst]}` +
     (gaps.length ? `; not judged, so not passed: ${[...new Set(gaps)].join(', ')}` : ''));

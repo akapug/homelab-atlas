@@ -88,7 +88,8 @@ Every measured run, the fastest clean run per box and model with its conditions,
 `node report.js --accuracy` scores the shipped ledger. The [full report](results/RESULTS.md#how-close-the-planner-is)
 gives the current run count. Error = (predicted - measured) / measured, scored
 only on runs that finished cleanly and were not disturbed; a negative bias means the planner predicted slower. The first
-two columns score what the planner said when each run launched; the last replays every run through today's planner.
+two columns use each run's launch prediction when recorded and today's prediction otherwise (marked `post-hoc` in the
+per-run report). The last column replays every run through today's planner.
 
 | Box / model / engine | Decode (draft on) | Decode (no draft) | Decode (draft on), today's planner |
 | --- | ---: | ---: | ---: |
@@ -98,7 +99,7 @@ two columns score what the planner said when each run launched; the last replays
 | droopy, Ornith-1.5-122B, ik_llama.cpp (in sample: its host term is fitted on this one run) | 1.3 % (1 run, bias +1.3 %) | 0.4 % (1 run, bias -0.4 %) | 1.3 % (1 run, bias +1.3 %) |
 | lassie, DeepSeek V4.1 Flash, ik_llama.cpp | 15.7 % (22 runs, bias +3.7 %) | 9.9 % (21 runs, bias +6.0 %) | 19.4 % (23 runs, bias +3.8 %) |
 | lassie, Ornith-1.5-35B-A3B, ik_llama.cpp | 16.1 % (4 runs, bias +16.1 %) | 9.7 % (4 runs, bias -9.7 %) | 1.2 % (3 runs, bias +1.2 %) |
-| lassie, Ornith-1.5-35B-A3B, mainline llama.cpp (no own rate model: ik_llama.cpp's, on llama.cpp's own -ts layer split, each card priced from its own llama.cpp line: the GTX 1080 Ti's sm_61 CUDA line with a per-MoE-block cost fitted on four lassie -ts splits, the MI25's own line, plus KV read at depth, host and VRAM margin. The error left follows the split: -ts 4/16 and 6/16, few layers on the 1080 Ti, read 1-14 % slow; 8/14 and 10/12 read 7-39 % fast (long100k's +37 % also carries a q8_0 KV read at 100k); the one run with Vulkan on the 1080 Ti reads 23 % fast; the MTP, mixed K/V cache, several-stream, iq4_xs and q4_0 runs are not modelled) | 11.2 % (16 runs, bias -3.5 %) | | 11.2 % (16 runs, bias -3.5 %) |
+| lassie, Ornith-1.5-35B-A3B, mainline llama.cpp (no own rate model: ik_llama.cpp's, on llama.cpp's own -ts layer split, each card priced from its own llama.cpp line: the GTX 1080 Ti's sm_61 CUDA line, with an Ornith block measured whole on the card, and the MI25's own line, plus KV read at depth, host and VRAM margin. The AMD power-governor term, measured on another AMD card, is not applied to the MI25: the MI25's own forced-high run at -ts 6/16 decoded as fast as on auto. The remaining error depends on the split: -ts 4/16 and 6/16 read 6-10 % slow; 8/14 and 10/12 read 17-49 % fast, because the MI25 slows there for a reason not yet measured (long100k's +42 % also carries a q8_0 KV read at 100k); the one run with Vulkan on the 1080 Ti reads 27 % fast; the MTP, mixed K/V cache, several-stream, iq4_xs and q4_0 runs are not modelled) | 9.5 % (16 runs, bias +0.1 %) | | 9.5 % (16 runs, bias +0.1 %) |
 | odie, LLaDA2.1-mini (block diffusion), one Arc Pro B70 | 4.1 % (15 runs, bias -1.5 %) | | 4.1 % (15 runs, bias -1.5 %) |
 | odie / lassie, other block-diffusion models | 1.6-43.8 % (2-4 runs each) | | 1.6-43.8 % (2-4 runs each) |
 

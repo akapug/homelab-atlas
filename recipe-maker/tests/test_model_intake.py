@@ -300,6 +300,63 @@ class SlidingLayersFromLayerTypes(unittest.TestCase):
         self.assertEqual((shape["kv"]["v"], shape["kv"]["fixed"]), (1 * 2 * 256 * 2, 0))
 
 
+class SlidingLayersFromAConfigPattern(unittest.TestCase):
+    """Gemma 3 27B (google/gemma-3-27b-it config.json, read 12-20 through the unsloth mirror at 7a5a3053): text_config
+    sliding_window 1024 and sliding_window_pattern 6, no layer_types. from_hf counted all 62 layers as growing (507,904 B a
+    token); every 6th layer is global (10 of 62), the other 52 hold a 1024 window."""
+
+    CFG = {"text_config": {"num_hidden_layers": 62, "sliding_window": 1024, "sliding_window_pattern": 6, "num_key_value_heads": 16,
+                           "head_dim": 128, "num_attention_heads": 32, "hidden_size": 5376}}
+
+    def test_every_sixth_layer_grows(self):
+        _, shape = mi.from_hf(self.CFG, [], "test", 1)
+        kv = shape["kv"]
+        self.assertEqual((kv["global_layers"], kv["sliding_layers"]), (10, 52))
+        self.assertEqual((kv["v"], kv["fixed"]), (10 * 16 * 256 * 2, 52 * 16 * 256 * 2 * 1024))
+
+    def test_a_pattern_without_a_window_counts_every_layer(self):
+        cfg = {"text_config": dict(self.CFG["text_config"], sliding_window=None)}
+        _, shape = mi.from_hf(cfg, [], "test", 1)
+        self.assertEqual((shape["kv"]["v"], shape["kv"]["fixed"]), (62 * 16 * 256 * 2, 0))
+
+
+class NextTokenLayerAfterTheStack(unittest.TestCase):
+    """GLM-5.1 (zai-org/GLM-5.1@26e1bd6e, header read 12-20): num_hidden_layers 78, num_nextn_predict_layers 1, and
+    model.layers.78 (eh_proj, enorm, its own 256 experts) is the next-token layer. from_hf named no mtp_from, so layer 78
+    was a 76th MoE layer (L 76, its 18 GiB of experts routed) and mtp.in_this_source false."""
+
+    CFG = {"architectures": ["GlmMoeDsaForCausalLM"], "model_type": "glm_moe_dsa", "num_hidden_layers": 4, "first_k_dense_replace": 1,
+           "num_nextn_predict_layers": 1, "n_routed_experts": 4, "num_experts_per_tok": 2, "hidden_size": 64, "moe_intermediate_size": 32,
+           "num_attention_heads": 4, "num_key_value_heads": 4, "kv_lora_rank": 16, "qk_rope_head_dim": 8}
+
+    def _rows(self):
+        rows = [["model.layers.0.mlp.gate_proj.weight", [128, 64], "BF16", 16384]]
+        for ly in (1, 2, 3, 4):
+            rows += [["model.layers.%d.mlp.experts.%d.%s.weight" % (ly, e, p), [32, 64], "BF16", 4096] for e in range(4) for p in ("gate_proj", "up_proj", "down_proj")]
+        return rows + [["model.layers.4.eh_proj.weight", [64, 128], "BF16", 16384]]
+
+    def test_the_layer_after_the_stack_is_the_mtp(self):
+        rows, shape = mi.from_hf(self.CFG, self._rows(), "test", 1)
+        out = mi.summarise(rows, shape, "test")
+        self.assertEqual(out["layer_ids"], [1, 2, 3])
+        self.assertEqual(out["mtp"]["v"]["in_this_source"], True)
+        self.assertEqual(out["intake"]["bytes_by_class"]["mtp"]["BF16"], 12 * 4096 + 16384)
+
+    def test_no_nextn_layers_keeps_every_layer(self):
+        cfg = dict(self.CFG, num_nextn_predict_layers=0)
+        rows, shape = mi.from_hf(cfg, self._rows()[:-1], "test", 1)
+        self.assertEqual(mi.summarise(rows, shape, "test")["layer_ids"], [1, 2, 3, 4])
+
+
+class DrafterInsideTheShards(unittest.TestCase):
+    """MiniMax-M3.1-Flash@ce7f4df8: 20 language_model.model.dspark.* tensors (its DSpark drafter) sat unclassified, so the
+    intake counted them dense, read every token. They are a drafter's, like an MTP head."""
+
+    def test_dspark_tensors_are_the_drafter(self):
+        self.assertEqual(mi.classify("language_model.model.dspark.fc.weight"), "mtp")
+        self.assertEqual(mi.classify("model.layers.3.self_attn.q_proj.weight"), "attention")
+
+
 class SlidingLayersFromTheGgufPattern(unittest.TestCase):
     """(d) Muse Glimmer 1.5 INT4 Q4_K GGUF (meta-models/Muse-Glimmer-1.5-30B-GGUF@916bf4e6, header read 12-19):
     attention.sliding_window 2048 and sliding_window_pattern true on 39 of 52 layers. from_gguf counted all 52 as

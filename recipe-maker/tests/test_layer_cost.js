@@ -10,7 +10,11 @@
 // fv-mi50-line-1220: the MI50 reads at its own lines too (bench.gpu.vulkan-radv-gfx906 and rocm-gfx906: droopy 12-20, the same three
 // Qwen2.5 files at 110 W), so a droopy split is priced from two measured lines, not the MI50 nameplate x gpu_eta (902b07cb32 predicted
 // 148.2 / 96.7 tok/s at -ts 4/16 and 9/13 against a frozen 65 / 60). The MI25 line has a per-block term, so the lassie sweep's residual
-// no longer lands on the 1080 Ti alone, and the sweep fit is checked out of sample (Savant e0dbd41e3e84). Run after python3 build.py.
+// no longer lands on the 1080 Ti alone, and the sweep fit is checked out of sample (Savant e0dbd41e3e84).
+// fv-1080ti-moe-1220: the 1080 Ti was not the slow side. Ornith Q4_K_M cut to 4-16 blocks and run whole on each card puts a 1080 Ti
+// block at 0.288 ms and an MI50 block at 0.268 ms; the split-only cost followed the MI50's DPM governor (forced high: -ts 9/13 82.6
+// tok/s against 55.0 on auto). The lassie-fitted 1080 Ti term is gone; an AMD card on auto pays the droopy-fitted ramp
+// (rate_own.dpm), and the lassie sweep is held out whole. Run after python3 build.py.
 const assert = require('assert'), fs = require('fs');
 const FM = require('../src/model.js');
 const data = () => { const d = JSON.parse(fs.readFileSync('data.json', 'utf8')); FM.applyCal(d); return d; };
@@ -34,7 +38,7 @@ test('the 1080 Ti reads at its own sm_61 CUDA line, with a cost a block, not at 
   assert(lm > 0.15 && lm < 0.3, 'layer_ms ' + lm);
   assert(host >= 0 && host < 1, 'host ' + host);
   // the line holds every row it was fitted on within a millisecond: bytes at the rate + blocks x the per-block cost + host
-  const rows = fs.readFileSync('runs/bench.jsonl', 'utf8').split('\n').filter(Boolean).map(x => JSON.parse(x)).filter(r => r.backend === 'cuda-sm61');
+  const rows = fs.readFileSync('runs/bench.jsonl', 'utf8').split('\n').filter(Boolean).map(x => JSON.parse(x)).filter(r => r.backend === 'cuda-sm61' && r.model_kind === 'dense');
   assert.strictEqual(rows.length, 3, 'bench rows ' + rows.length);
   rows.forEach(r => { const t = r.read_gb / rate * 1000 + r.layers * lm + host; assert(Math.abs(t - 1000 / r.decode_tps) < 1, r.id + ': ' + t.toFixed(2) + ' vs ' + (1000 / r.decode_tps).toFixed(2)); });
   // the RTX 6000 line stays the cuda line of every other NVIDIA card
@@ -49,10 +53,10 @@ test('droopy: a -ts split with 18 blocks on the 1080 Ti beside the MI50 predicts
   assert.deepStrictEqual(c.map(x => x.id), ['1080ti', 'mi50']);
   assert.strictEqual(c[0].main, 18);
   assert(Math.abs(c[0].read_gbs - v(L.rate_gbs)) < 1e-9, 'the 1080 Ti read at ' + c[0].read_gbs);
-  // every block the 1080 Ti holds pays the line's cost a block and the fitted MoE extra
+  // every block the 1080 Ti holds pays the line's cost a block; its MoE term (the slope over the cut-file rows) is held at 0
   const T = p.layer_terms.find(x => x.card === '1080ti');
-  assert(T && Math.abs(T.line_ms_per_block - v(L.layer_ms)) < 1e-9 && T.moe_ms_per_block > 0, JSON.stringify(p.layer_terms));
-  assert(Math.abs(T.ms - 18 * (T.line_ms_per_block + T.moe_ms_per_block)) < 1e-9);
+  assert(T && Math.abs(T.line_ms_per_block - v(L.layer_ms)) < 1e-9 && T.moe_ms_per_block === null, JSON.stringify(p.layer_terms));
+  assert(Math.abs(T.ms - 18 * T.line_ms_per_block) < 1e-9);
   // VRAM per card from layer_bytes: the 1080 Ti has the least room, so the check judges it
   assert.strictEqual(p.vram_per_card.length, 2);
   const ck = FM.checkRecipe(d, r), vp = ck.checks.find(x => x.id === 'vram_peak');
@@ -71,26 +75,6 @@ test('droopy: more blocks on the 1080 Ti cost it more per token, and a split tha
   assert(ms(a) < ms(b) && ms(b) < ms(c), [a, b, c].map(p => ms(p).toFixed(3)).join(' < '));
   const over = FM.checkRecipe(d, droopy('16/6'));
   assert.strictEqual(over.checks.find(x => x.id === 'vram_peak').status, 'FAIL');
-});
-
-test('lassie a-cuvk sweep: moving blocks from the MI25 onto the 1080 Ti no longer predicts a large gain (before 902b07cb32: 58.9 -> 70.4 where it measured 60.4 -> 46.8)', () => {
-  const d = data(), base = d.recipes.find(x => x.run_id === 'lassie-orn35-q4km-ml-a416').recipe;
-  const pts = [['4/16', 60.36], ['8/14', 57.87], ['9/13', 54.31], ['10/12', 46.81]];
-  const pr = pts.map(([ts]) => FM.predictRecipe(d, Object.assign({}, base, { banks_gib: null, knobs: Object.assign({}, base.knobs, { split_ts: ts }) })));
-  pr.forEach((p, i) => assert.strictEqual(p.status, 'PREDICTED', pts[i][0] + ': ' + p.why));
-  // With each card on its own measured line (the MI25 since fv-mi50-line-1220: 169.9 GB/s + 0.017 ms a block at the sweep's build
-  // and cap), one MoE constant on the 1080 Ti predicts the sweep nearly flat (52.6 / 53.1 / 53.3 / 53.5): the measured slope is the
-  // sweep's curvature (+0.10 ms a block moved from 9 to 16, +1.47 from 18 to 20), cause UNKNOWN. INFERRED, not tested: 902b07cb32
-  // ranked the points in the measured order because the MI25 read at a line from another build (197 GB/s). So the guard is the old failure's size:
-  // 10/12 may not predict more than 5 % above 4/16 (840b90a's parent: +19.5 %)
-  assert(pr[3].decode_tps_nodraft < 1.05 * pr[0].decode_tps_nodraft, '10/12 ' + pr[3].decode_tps_nodraft.toFixed(2) + ' vs 4/16 ' + pr[0].decode_tps_nodraft.toFixed(2));
-  // in sample (the four points are the fit): the band
-  pr.forEach((p, i) => assert(Math.abs(p.decode_tps_nodraft / pts[i][1] - 1) < 0.15, pts[i][0] + ': ' + p.decode_tps_nodraft.toFixed(2) + ' vs ' + pts[i][1]));
-  const pb = FM.predictRecipe(d, base), f = pb.layer_terms.find(x => x.card === '1080ti');
-  assert(f && f.tag === 'FIT' && f.moe_ms_per_block > 0, JSON.stringify(f));
-  // the card is in the split, so no note may call it idle (master: "GTX 1080 Ti sits idle: ik_llama.cpp cannot drive it")
-  const ck = JSON.stringify(FM.checkRecipe(d, base));
-  assert(!/sits idle/.test(ck), (ck.match(/[^"]*sits idle[^"]*/) || [''])[0]);
 });
 
 const bench = () => fs.readFileSync('runs/bench.jsonl', 'utf8').split('\n').filter(Boolean).map(x => JSON.parse(x));
@@ -156,30 +140,85 @@ test('lassie: the MI25 blocks of a split pay the MI25 line per-block term (its M
   assert.strictEqual(T.moe_ms_per_block, null);
 });
 
-// the bounds are this tip's error envelope (held out l616 -11.3 %, leave-one-out -13.8 / -10.5 / -2.6 / +22.9 %), set after the run:
-// a regression bound, not an accuracy claim; the 10/12 point (the curvature) is the worst left out
-test('lassie sweep fit out of sample: the held-out l616 run lands within 15 % and a leave-one-out over the four fit points within 25 %', () => {
-  const d = data(), base = d.recipes.find(x => x.run_id === 'lassie-orn35-q4km-ml-l616');
-  assert(base, 'no lassie-orn35-q4km-ml-l616 recipe');
-  const meas = 59.5, ph = FM.predictRecipe(d, Object.assign({}, base.recipe, { banks_gib: null }));
-  assert.strictEqual(ph.status, 'PREDICTED', ph.why);
-  const eh = ph.decode_tps_nodraft / meas - 1;
-  console.log('  held out l616 -ts 6/16: ' + ph.decode_tps_nodraft.toFixed(2) + ' vs ' + meas + ' (' + (100 * eh).toFixed(1) + ' %)');
-  assert(Math.abs(eh) < 0.15, 'l616 off by ' + (100 * eh).toFixed(1) + ' %');
-  const pts = d.engines.llamacpp.rate_own.layer_ms.cards['1080ti'].points;
-  const errs = pts.map(pt => {
-    const d2 = data(), T = d2.engines.llamacpp.rate_own.layer_ms;
-    // a new term object refits (llamaLayerMs caches on the object): the three other points only
-    d2.engines.llamacpp.rate_own.layer_ms = Object.assign({}, T, { cards: { '1080ti': Object.assign({}, T.cards['1080ti'], { points: T.cards['1080ti'].points.filter(x => x.id !== pt.id) }) } });
-    const p = lassieAt(d2, pt.split_ts), ins = lassieAt(d, pt.split_ts);
-    assert.strictEqual(p.status, 'PREDICTED', pt.id + ': ' + p.why);
-    const e = p.decode_tps_nodraft / pt.tps - 1, ei = ins.decode_tps_nodraft / pt.tps - 1;
-    console.log('  ' + pt.id + ' -ts ' + pt.split_ts + ': ' + pt.tps + ' measured, in-sample ' + ins.decode_tps_nodraft.toFixed(2) + ' (' + (100 * ei).toFixed(1) + ' %), left out ' + p.decode_tps_nodraft.toFixed(2) + ' (' + (100 * e).toFixed(1) + ' %)');
-    return [pt.id, e];
+const split = (ts, lvl) => { const r = droopy(ts); r.knobs.mi50_dpm = lvl || 'auto'; return r; };
+const splitRows = lvl => bench().filter(r => r.box === 'droopy' && r.backend === 'cuda+vulkan' && r.conditions && r.conditions.ts && (r.conditions.dpm || 'auto') === lvl);
+
+test('the 1080 Ti and the MI50 alone: their MoE terms are the slope over Ornith Q4_K_M cut to 4-16 blocks (0 on the 1080 Ti, ~0.12 ms on the MI50)', () => {
+  const d = data(), S = d.bench.gpu['cuda-sm61'], V = d.bench.gpu['vulkan-radv-gfx906'];
+  const cut = bench().filter(r => r.conditions && r.conditions.cut === 'orn35-q4km');
+  assert.strictEqual(cut.length, 16, 'cut rows ' + cut.length);
+  assert.strictEqual(v(S.moe_layer_ms), 0, JSON.stringify(S.moe_layer_ms));
+  assert(/slope over 8 cut-file rows/.test(S.moe_layer_ms.src) && /below zero, held at 0/.test(S.moe_layer_ms.src), S.moe_layer_ms.src);
+  assert(v(V.moe_layer_ms) > 0.08 && v(V.moe_layer_ms) < 0.16 && /slope over 8 cut-file rows/.test(V.moe_layer_ms.src), JSON.stringify(V.moe_layer_ms));
+  // the cost a block on each card's line (its bytes at the rate + layer_ms + the MoE term) against the measured slope of the cut rows
+  // (least squares of ms a token over blocks): the 1080 Ti line prices an Ornith block 13 % high (its per-block term is the dense
+  // Qwen2.5 one and the MoE term is held at 0), the MI50 line within 1 %
+  [['cuda-sm61', S, 0.15], ['vulkan-radv-gfx906', V, 0.05]].forEach(([be, L, bound]) => {
+    const R = cut.filter(r => r.backend === be), xs = R.map(r => r.layers), ys = R.map(r => 1000 / r.decode_tps), gs = R.map(r => r.read_gb);
+    const sl = (a, b) => { const ma = a.reduce((s, x) => s + x, 0) / a.length, mb = b.reduce((s, x) => s + x, 0) / b.length;
+      return a.reduce((s, x, i) => s + (x - ma) * (b[i] - mb), 0) / a.reduce((s, x) => s + (x - ma) * (x - ma), 0); };
+    const meas = sl(xs, ys), line = sl(xs, gs) / v(L.rate_gbs) * 1000 + v(L.layer_ms) + v(L.moe_layer_ms);
+    console.log('  ' + be + ': an Ornith block ' + meas.toFixed(3) + ' ms measured, ' + line.toFixed(3) + ' on the line');
+    assert(Math.abs(line / meas - 1) < bound, be + ': ' + line.toFixed(3) + ' vs ' + meas.toFixed(3));
   });
-  errs.forEach(([id, e]) => assert(Math.abs(e) < 0.25, id + ' left out: ' + (100 * e).toFixed(1) + ' %'));
-  const worst = errs.reduce((b, x) => (Math.abs(x[1]) > Math.abs(b[1]) ? x : b));
-  assert.strictEqual(worst[0], 'a-cuvk-10-12', 'worst left out ' + worst[0]);
+});
+
+test('droopy split, MI50 governor on auto: every split point within 15 %, -ts 9/13 against the fv-split-score row (red on dd5907a: +36 %)', () => {
+  const d = data(), rows = splitRows('auto').filter(r => !r.conditions.vram);
+  assert(rows.length >= 15, 'auto rows ' + rows.length);
+  const F = d.engines.llamacpp.rate_own.dpm;
+  assert.strictEqual(F.points.length, rows.length, 'the fit takes every auto split row: ' + F.points.length);
+  rows.forEach(r => {
+    const p = FM.predictRecipe(d, split(r.conditions.ts, 'auto'));
+    assert.strictEqual(p.status, 'PREDICTED', p.why);
+    const e = p.decode_tps_nodraft / r.decode_tps - 1;
+    assert(Math.abs(e) < 0.15, r.id + ' -ts ' + r.conditions.ts + ': ' + p.decode_tps_nodraft.toFixed(2) + ' vs ' + r.decode_tps + ' (' + (100 * e).toFixed(1) + ' %)');
+  });
+  const p913 = FM.predictRecipe(d, split('9/13')), m = bench().find(r => r.id === 'droopy-cuda+vulkan-orn35-q4km-ts9-13-r1-1353');
+  console.log('  droopy -ts 9/13 auto: ' + p913.decode_tps_nodraft.toFixed(2) + ' vs ' + m.decode_tps + ' (' + (100 * (p913.decode_tps_nodraft / m.decode_tps - 1)).toFixed(1) + ' %)');
+  assert(Math.abs(p913.decode_tps_nodraft / m.decode_tps - 1) < 0.15);
+  // the MI50 pays the ramp, the 1080 Ti never does
+  const c = p913.layer_split.cards;
+  assert(c.find(x => x.id === 'mi50').dpm_factor > 1.5 && c.find(x => x.id === '1080ti').dpm_factor === null, JSON.stringify(c));
+  assert(p913.dpm_term && p913.dpm_term.tag === 'FIT' && p913.layer_split.dpm_ms > 0);
+});
+
+test('droopy split, MI50 forced to its top level: the level-high rows (not in the fit) price at full clocks within 10 %', () => {
+  const d = data(), rows = splitRows('high').filter(r => !r.conditions.vram);
+  assert.strictEqual(rows.length, 3, 'high rows ' + rows.length);
+  rows.forEach(r => {
+    const p = FM.predictRecipe(d, split(r.conditions.ts, 'high')), e = p.decode_tps_nodraft / r.decode_tps - 1;
+    console.log('  -ts ' + r.conditions.ts + ' high: ' + p.decode_tps_nodraft.toFixed(2) + ' vs ' + r.decode_tps + ' (' + (100 * e).toFixed(1) + ' %)');
+    assert.strictEqual(p.layer_split.dpm_ms, 0);
+    assert(Math.abs(e) < 0.10, r.id + ': ' + (100 * e).toFixed(1) + ' %');
+  });
+});
+
+test('droopy -ts 2/18 overfills the MI50 (16320 of 16368 MiB measured): placement refuses it, and its rows stay out of the fit', () => {
+  const d = data(), p = FM.predictRecipe(d, split('2/18'));
+  assert.notStrictEqual(p.status, 'PREDICTED');
+  assert(/exceed the mi50 capacity/.test(p.why), p.why);
+  assert(!d.engines.llamacpp.rate_own.dpm.points.some(x => x.split_ts === '2/18'));
+});
+
+// held out: nothing on lassie is fitted. The MI25's governor is not the MI50's ramp (its own R8 A/B at 6/16: 59.4 forced high, 59.5
+// auto), so it pays no DPM term; 10/12 stays 22.9 % fast (the MI25 slows there; cause UNKNOWN). Bounds: 15 % where the goal is met,
+// 25 % on 10/12 as the regression envelope of a known red
+test('lassie sweep held out: 4/16, 8/14, 9/13 and l616 within 15 %, 10/12 within 25 % (known red), the MI25 governor UNMEASURED', () => {
+  const d = data(), pts = [['4/16', 60.36, 0.15], ['8/14', 57.87, 0.15], ['9/13', 54.31, 0.15], ['10/12', 46.81, 0.25]];
+  pts.forEach(([ts, meas, bound]) => {
+    const p = lassieAt(d, ts), e = p.decode_tps_nodraft / meas - 1;
+    console.log('  lassie -ts ' + ts + ': ' + p.decode_tps_nodraft.toFixed(2) + ' vs ' + meas + ' (' + (100 * e).toFixed(1) + ' %)');
+    assert.strictEqual(p.status, 'PREDICTED', p.why);
+    assert(Math.abs(e) < bound, ts + ': ' + (100 * e).toFixed(1) + ' %');
+    assert(p.dpm_term && p.dpm_term.tag === 'UNKNOWN' && p.layer_split.dpm_ms === 0, JSON.stringify(p.dpm_term));
+  });
+  const l616 = d.recipes.find(x => x.run_id === 'lassie-orn35-q4km-ml-l616'), ph = FM.predictRecipe(d, Object.assign({}, l616.recipe, { banks_gib: null }));
+  const eh = ph.decode_tps_nodraft / 59.5 - 1;
+  console.log('  lassie l616 -ts 6/16: ' + ph.decode_tps_nodraft.toFixed(2) + ' vs 59.5 (' + (100 * eh).toFixed(1) + ' %)');
+  assert(Math.abs(eh) < 0.15);
+  const ck = JSON.stringify(FM.checkRecipe(d, lassieAt(d, '4/16')));
+  assert(!/sits idle/.test(ck));
 });
 
 console.log(passed + ' passed' + (failed.length ? ', ' + failed.length + ' failed' : ''));

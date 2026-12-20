@@ -226,6 +226,32 @@
      "src": "HF unsloth/Muse-Glimmer-1.5-30B-GGUF@2f2d818a54 tree (2026-12-19)"
     },
     "records": []
+   },
+   {
+    "id": "nvfp4-basalt",
+    "label": "Meta's NVFP4 release repacked for Basalt (jesdga, one .basalt file: weights, vision tower and the DFlash-2 drafter; Basalt >= 0.10.0, Blackwell sm_120 only)",
+    "kind": "quant",
+    "total_gib": {
+     "v": 17.982,
+     "tag": "READ",
+     "src": "HF jesdga/Muse-Glimmer-1.5-Basalt@cc9927ff66 tree (2026-12-20): Muse-Glimmer-1.5-30B-NVFP4.basalt 19307681408 B, recorded by hand: Recipe Maker reads no .basalt format (its 12-20 row said no weights); the README gives 19.3 GB (17.98 GiB), sha256 81e22de2, built from meta-models/Muse-Glimmer-1.5-30B-NVFP4@10be8b0abc; the file holds the vision tower and drafter too, so the text bytes are fewer (UNKNOWN)"
+    },
+    "records": [],
+    "note": "maker KLD 0.0493 vs BF16 over 417 conversations, top-1 93.09 % (README, attested); licence Apache-2.0 + the Muse Glimmer 1.5 usage policy; no box of ours has a Blackwell card, so no engine of ours runs it",
+    "needs": {
+     "engines": [
+      "basalt"
+     ],
+     "min_sm": 120,
+     "src": "the Basalt README (jesdga/Muse-Glimmer-1.5-Basalt@cc9927ff66): Basalt >= 0.10.0 only, Blackwell sm_120 only; no card of ours lists the basalt engine"
+    },
+    "quality": {
+     "kld": {
+      "v": 0.0493,
+      "tag": "READ",
+      "src": "maker README: KLD 0.0493 vs BF16 over 417 conversations, top-1 93.09 % (attested, not ours)"
+     }
+    }
    }
   ],
   "measured": [

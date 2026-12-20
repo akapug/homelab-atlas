@@ -27,7 +27,7 @@
    "access": "loaded"
   }
  ],
- "src": "lab notes bench-guarded.sh calls-ornith-1025l.txt row l-q40-3-16 (lassie ~/apps/llama-cv-7790a92, build-llama-cuda-vulkan.sh)",
+ "src": "lab notes bench-guarded.sh calls-ornith-1025l.txt row l-q40-3-16 (lassie llama-cv-7790a92, build-llama-cuda-vulkan.sh)",
  "conditions": {
   "ctx": "llama-bench (pp512 / tg128, depth as keyed)",
   "kv_type": "f16 (llama-bench default)",

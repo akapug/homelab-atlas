@@ -174,7 +174,43 @@
   "ids": {
    "ledger": []
   },
-  "note": "header read of meta-models/Muse-Glimmer-1.5-30B-GGUF; its kv_bytes_per_token is read from the GGUF's attention.sliding_window_pattern (13 global layers grow, 39 hold a 2048 window: 13,312 B a token + 81,788,928 B fixed, READ), the same as the reference card glimmer15's config.json KV. Before 12-19 the GGUF reader counted all 52 layers (53,248 B a token, ESTIMATE); fixed in probe/model_intake.py from_gguf (swa_layers)"
+  "note": "header read of meta-models/Muse-Glimmer-1.5-30B-GGUF; its kv_bytes_per_token is read from the GGUF's attention.sliding_window_pattern (13 global layers grow, 39 hold a 2048 window: 13,312 B a token + 81,788,928 B fixed, READ), the same as the reference card glimmer15's config.json KV. Before 12-19 the GGUF reader counted all 52 layers (53,248 B a token, ESTIMATE); fixed in probe/model_intake.py from_gguf (swa_layers)",
+  "levers": [
+   {
+    "id": "glimmer15-refusal-direction-alesha",
+    "kind": "control-vector",
+    "what": "per-layer refusal direction projected out of the residual stream at run time (h -= s (h . v) v), 51 F32 directions of 6656 (direction.1..51); weights unchanged",
+    "artifact": {
+     "repo": "alesha-pro/Muse-Glimmer-1.5-30B-refusal-direction",
+     "rev": "d2a2f6e4244269d284c3bd76bc737a5c5eb0c709",
+     "file": "Muse-Glimmer-1.5-30B-refusal-direction.gguf",
+     "bytes": 1360256,
+     "src": "HF tree API 2026-12-20"
+    },
+    "fit_model": {
+     "name": "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+     "tag": "READ",
+     "src": "the artifact's README (fitted on the Q4_K GGUF; other quants not tested)"
+    },
+    "layers": "1..51",
+    "dose": 1.0,
+    "dose_unit": "control-vector scale (1.0 = full projection)",
+    "needs": "llama.cpp --cvec-mode project (PR #35154 with the Glimmer / DFlash-2 support), --control-vector-scaled FILE:1.0 --control-vector-layer-range 1 51",
+    "bytes_to_fit": {
+     "v": 0,
+     "src": "1.36 MB beside the model: no fit change on any box"
+    },
+    "maker_claims": {
+     "tag": "READ",
+     "src": "the artifact's README at d2a2f6e4",
+     "kld_vs_stock": "prose 0.00954, code 0.00978 (llama-perplexity, 12 x 1024 chunks)",
+     "refusals": "low effort harmful-val 63/64 -> 0/64 refused; harmless-val 0/64 refused before and after",
+     "decode": "DFlash-2 single request 62.0 -> 58.8 tok/s (draft layers are not projected; acceptance drops)"
+    },
+    "measured": null,
+    "note": "UNMEASURED on our boxes. Lead-scout 12-20 triage #8: a behaviour lever on this card; a loop direction (difference of means, looping vs clean agent turns) is the cheaper arm beside the Qwen4 LoRA (HYPOTHESIS); prior plan runtime-refusal-directions (12-07) was dead as a speed lever. Recipe Maker REFUSE of its header (0 layers) is correct: it is not a model"
+   }
+  ]
  },
  "screen": {
   "about": "the 12-19 screen of this file on snoopy's RTX 3090 Ti (lab notes, frozen)",

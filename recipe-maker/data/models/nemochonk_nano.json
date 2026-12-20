@@ -1427,7 +1427,14 @@
      "tag": "ESTIMATE",
      "src": "lab notes bytes: experts 23.25 GB + dense q4_k + head and embedding Q8_0 (ESTIMATE; no vision, no MTP)"
     },
-    "records": []
+    "records": [],
+    "quality": {
+     "kld": {
+      "v": 0.747,
+      "tag": "MEASURED",
+      "src": "runs/levers.json nemochonk-iq2-1219 (12-19, z840 CPU): mean KLD 0.747, same top p 64.6 % against our MXFP4 GGUF, agent-long-16 holdout 24 x 512"
+     }
+    }
    },
    {
     "id": "nc-xebit36",
@@ -1443,7 +1450,70 @@
      "tag": "ESTIMATE",
      "src": "lab notes bytes: experts 40.59 GB + dense xebit36 + head and embedding Q8_0 (ESTIMATE; no vision, no MTP)"
     },
-    "records": []
+    "records": [],
+    "needs": {
+     "engines": [
+      "xe-serve"
+     ],
+     "missing": "xe-serve has no NemoChonk architecture yet (the option label, 12-18 triage)",
+     "src": "XeBit is xe-serve's own store format (Arc B70 only)"
+    }
+   },
+   {
+    "id": "gyro-m-fast",
+    "label": "Gyro-M-Fast (agentionai's own expert encoder, about 2.1 bpw experts; mmproj 3.11 and MTP 1.68 GiB beside it, not counted)",
+    "kind": "quant",
+    "total_gib": {
+     "v": 25.532,
+     "tag": "READ",
+     "src": "HF agentionai/NemoChonk-Nano-95B-A7B-Preview-Gyro-GGUF@dced93a6564da6c1573fbe7751a12fd7f513a475 NemoChonk-Nano-95B-A7B-Gyro-M-Fast.gguf (GGUF headers, range requests) (probe/model_intake.py, 12-20)"
+    },
+    "experts_gib": {
+     "v": 22.312,
+     "tag": "READ",
+     "src": "HF agentionai/NemoChonk-Nano-95B-A7B-Preview-Gyro-GGUF@dced93a6564da6c1573fbe7751a12fd7f513a475 NemoChonk-Nano-95B-A7B-Gyro-M-Fast.gguf (GGUF headers, range requests): routed expert tensors"
+    },
+    "records": [],
+    "rm_entry": "hm-48f5f7884c",
+    "note": "header expert type id 144, labelled iq4_ks by probe/gguf.py and iq2_ks by the Recipe Maker row; the bytes (22.31 GiB experts, half the MXFP4 twin's 44.62) are read from tensor offsets and do not depend on the label (probe/gguf.py:30); its README says mainline llama.cpp cannot load it, so only ik_llama.cpp could run it (UNVERIFIED). Maker KL on tool-call text 0.6095 vs our frozen 0.30 bar (different reference, attested). Licence mistral-5-ecosystem-open-weight (MaaS and over $1B revenue need a commercial licence). HF agentionai/NemoChonk-Nano-95B-A7B-Preview-Gyro-GGUF@dced93a656",
+    "needs": {
+     "engines": [
+      "ik"
+     ],
+     "src": "its README: mainline llama.cpp cannot load the Gyro expert type (id 144), so only ik_llama.cpp (UNVERIFIED)"
+    },
+    "quality": {
+     "kld": {
+      "v": 0.6095,
+      "tag": "READ",
+      "src": "maker KL on tool-call text vs its own reference (attested; a different reference from our MXFP4 GGUF holdout)"
+     }
+    }
+   },
+   {
+    "id": "ap",
+    "label": "AP (agentionai: MXFP4 experts bit for bit, dense Q4_K/Q6_K/Q8_0; llama.cpp PR #35028; mmproj 3.11 and MTP 1.68 GiB beside it, not counted)",
+    "kind": "quant",
+    "total_gib": {
+     "v": 47.844,
+     "tag": "READ",
+     "src": "HF agentionai/NemoChonk-Nano-95B-A7B-Preview-AP-GGUF@b0adda81377f321f5d7e63e3d4945cb039f2ae96 NemoChonk-Nano-95B-A7B-AP-00001-of-00002.gguf (GGUF headers, range requests) (probe/model_intake.py, 12-20)"
+    },
+    "experts_gib": {
+     "v": 44.625,
+     "tag": "READ",
+     "src": "HF agentionai/NemoChonk-Nano-95B-A7B-Preview-AP-GGUF@b0adda81377f321f5d7e63e3d4945cb039f2ae96 NemoChonk-Nano-95B-A7B-AP-00001-of-00002.gguf (GGUF headers, range requests): routed expert tensors"
+    },
+    "records": [],
+    "rm_entry": "hm-b6486c02dd",
+    "note": "the same recipe as our build nc-mxfp4-q4kdense (47.99 GiB ESTIMATE): its twin, published. Recipe Maker REFUSE on z840/llamacpp is a data gap (no CPU ceiling for z840 in data/roofline.json), not a fit fail. Maker 2x and KL 0.10 on tool text are attested. Licence mistral-5-ecosystem-open-weight. HF agentionai/NemoChonk-Nano-95B-A7B-Preview-AP-GGUF@b0adda8137, 2 shards",
+    "quality": {
+     "kld": {
+      "v": 0.1,
+      "tag": "READ",
+      "src": "maker KL on tool text (attested, not ours)"
+     }
+    }
    }
   ]
  }

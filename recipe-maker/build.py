@@ -681,27 +681,23 @@ engines = {
                                      'added between them over the KV bytes added, each card at its own read rate; median over the pairs. A KV '
                                      'type with no pair of its own reads at its bytes at the same rate (ESTIMATE); K and V of different types '
                                      'are not modelled'), pairs=[]),
-                     # the cost a MoE block pays on a card beyond its bytes at the card's read rate (src/model.js llamaLayerMs): least
-                     # squares through the origin, over a card's -ts sweep (one model, one window, llama-bench tg128), of the measured
-                     # decode time minus the prediction without the term, over the MoE blocks the split puts on the card. Before it
-                     # (to fv-1080ti-layer-1220) the planner priced a 1080 Ti block at its bytes alone, so moving blocks from the
-                     # MI25 onto it predicted FASTER decode (4/16 -> 10/12: 58.9 -> 70.4 tok/s) where the sweep measured slower
-                     # (60.4 -> 46.8). The sweep is not linear in blocks (+0.10 ms a block moved from 9 to 16, +1.47 from 18 to 20):
-                     # one constant leaves a residual the points name; the cause is UNKNOWN (not VRAM fill alone: the Inkling GSQ
-                     # files ran flat at 33-35 tok/s from 7.5 to 9.8 GiB resident on the same card)
-                     'layer_ms': {'cards': {'1080ti': {
-                         'cards': ['lassie/1080ti', 'droopy/1080ti'], 'tag': 'FIT',
-                         'src': 'lassie R8 a-series (2026-10-25 10:13-10:15Z, one llama-bench window, mainline llama.cpp 7790a92, CUDA0 GTX '
-                                '1080 Ti + Vulkan RADV MI25, -ngl 99 -sm layer -fa 1, Ornith-1.5-35B-A3B Q4_K_M, tg128 x3): lab notes{4-16,8-14,9-13,10-12}.jsonl; '
-                                'the same physical card is droopy\'s 1080 Ti since 12-18 (DERIVED there: another host, PCIe slot and build). '
-                                'IN-SAMPLE: the four points are the fit itself (one term, four points, no holdout among them); the MI25 blocks of each point pay '
-                                'the MI25 line\'s own per-block and MoE terms (bench.gpu.vulkan-radv) before the residual is put on the 1080 Ti. Held out: '
-                                'lassie-orn35-q4km-ml-l616 (-ts 6/16, 59.5 tok/s tg128, the l window 12:34Z, same build and flags, MI25 at 94 C with 14 s '
-                                'throttled) and a leave-one-out over the four, both in tests/test_layer_cost.js',
-                         'points': [{'id': 'a-cuvk-4-16', 'base': 'lassie-orn35-q4km-ml-a416', 'split_ts': '4/16', 'tps': 60.36},
-                                    {'id': 'a-cuvk-8-14', 'base': 'lassie-orn35-q4km-ml-a416', 'split_ts': '8/14', 'tps': 57.87},
-                                    {'id': 'a-cuvk-9-13', 'base': 'lassie-orn35-q4km-ml-a416', 'split_ts': '9/13', 'tps': 54.31},
-                                    {'id': 'a-cuvk-10-12', 'base': 'lassie-orn35-q4km-ml-a416', 'split_ts': '10/12', 'tps': 46.81}]}}},
+                     # the AMD DPM governor in a -sm layer split (src/model.js llamaDpm): an AMD card on auto that idles part of every token
+                     # runs its own share slower. Before it (to fv-1080ti-moe-1220) a per-block term on the GTX 1080 Ti was fitted on the
+                     # lassie -ts sweep (rate_own.layer_ms, 902b07cb32): the card alone costs 0.288 ms an Ornith block (cut files, below the
+                     # line's own price), and the split-only cost followed the MI50's governor, not the 1080 Ti's block count (run 3: level
+                     # high 82.6 / 79.2 tok/s at -ts 9/13 / 8/14 against 55.0 / 52.1 on auto). points: the droopy auto split rows of the
+                     # bench ledger (filled below); the MI50 VRAM-full -ts 2/18 rows stay out (32 / 22 tok/s on auto and high alike)
+                     'dpm': {'cards': ['droopy/mi50'], 'tag': 'FIT',
+                             'src': 'droopy 12-20 fv-1080ti-moe-1220 and fv-split-score-1220: llama.cpp 3a4d304 CUDA sm_61 + Vulkan, Ornith-1.5-35B-A3B '
+                                    'Q4_K_M -sm layer -dev CUDA0/Vulkan0, tg128, MI50 cap 110 W, its governor on auto; the level-high rows of the '
+                                    'same window check the governor effect (tests/test_layer_cost.js). The lassie MI25 is held out: its ramp is '
+                                    'UNKNOWN, so no MI50 penalty is applied. At -ts 6/16 it measured 59.4 tok/s on high and 59.5 on auto.',
+                             'base': {'id': 'dpm-fit-droopy-orn35', 'box': 'droopy', 'model': 'orn35', 'engine': 'llamacpp', 'engine_build': '3a4d304', 'today': True,
+                                      'store': {'split': False, 'types': ['q4_K', 'q6_K'], 'hot_type': 'q4_K', 'cold_type': 'q4_K'}, 'lowbit_share': 0, 'rtr': False,
+                                      'ub': 512, 'draft': False, 'threads': 4, 'decode_depth': 0, 'banks_gib': None,
+                                      'files': [{'path': '/models/Ornith-1.5-35B-Q4_K_M.gguf', 'holds': 'experts + non-experts', 'access': 'loaded'}],
+                                      'knobs': {'draft': False, 'split_devices': ['1080ti', 'mi50'], 'mi50_dpm': 'auto'}},
+                             'points': []},
                  },
                  'overlap': n(0.0, E, 'ESTIMATE: GPU and CPU run one after the other, as ik')},
     # vLLM (CUDA on snoopy and droopy, XPU on the B70s: llm-scaler, exl3xpu, the Inkling cookbook wheel; the build is each
@@ -1015,11 +1011,11 @@ boxes = {
                   'vram_gib': n(11.0, M, DROOPY_NOW + ' nvidia-smi memory.total'),
                   'bw': n(484, R, 'GP102 GDDR5X 352-bit at 11 Gbps (484 GB/s nameplate)'), 'engines': ['ik', 'llamacpp'],
                   'driver': 'nvidia 580.159.03', 'other': [],
-                  # llama.cpp reads it at its own sm_61 CUDA line (bench.gpu.cuda-sm61, not the RTX 6000's cuda line); the lassie
-                  # runs of the same card (retired lassie 1080ti) fit its per-block cost (rate_own.layer_ms)
+                  # llama.cpp reads it at its own sm_61 CUDA line (bench.gpu.cuda-sm61, not the RTX 6000's cuda line), its per-block and
+                  # MoE terms from its own rows (Qwen2.5 dense, Ornith Q4_K_M cut to 4-16 blocks)
                   'llama_backend': 'cuda-sm61', 'measured_as': ['lassie/1080ti', 'z840/1080ti'],
                   'note': 'moved from z840 12-18 (homelab lab notes droopy GTX 1080 Ti row); NUMA node 1 beside the MI50; MEASURED 12-18 Qwen2.5-14B Q4_K_M '
-                          '(Vulkan) 33 tok/s decode (lab notes); MEASURED 12-20 CUDA sm_61 (~/apps/llama-4c73-sm61, llama.cpp 4c7344447): '
+                          '(Vulkan) 33 tok/s decode (lab notes); MEASURED 12-20 CUDA sm_61 (llama-4c73-sm61, llama.cpp 4c7344447): '
                           'Qwen2.5-14B Q4_K_M 27.7, 7B 53.5, 3B 74.4 tok/s tg128, CUDA in P2 at memory clock 5005 MHz (fit-viz bench rows droopy-cuda-sm61-*)'}],
         # two DRAM eras: 'dram' is the set every droopy ledger run used (12 x 16 GB, 183 GiB; replays, calibration anchors, the
         # page read it), 'dram_today' the set since the owner's 12-18 swap (11 x 8 GB DDR4-2666, z840's former sticks; CPU1-DIMM12
@@ -1098,8 +1094,7 @@ boxes = {
         # it gone): the replays of the runs made on it keep the card they ran on, link and all
         'gpus': [{'id': '1080ti', 'pci': '0000:31:00.0', 'vendor': 'nvidia', 'name': 'GTX 1080 Ti (sm_61, PCIe 3)', 'bw': n(484, R, 'lab notes (484 GB/s)'), 'engines': ['ik', 'llamacpp'],
                   # the same physical card as droopy's 1080 Ti (lassie -> z840 12-02 -> droopy 12-18): its own sm_61 CUDA line
-                  # (bench.gpu.cuda-sm61, measured on droopy) and its per-block cost (rate_own.layer_ms, fitted on the 22 lassie
-                  # ml- runs it made with mainline llama.cpp CUDA0 beside the MI25) follow it
+                  # (bench.gpu.cuda-sm61, measured on droopy: dense and Ornith cut-file rows, per-block and MoE terms) follows it
                   'llama_backend': 'cuda-sm61', 'measured_as': ['droopy/1080ti'],
                   'model': n('NVIDIA GeForce GTX 1080 Ti', M, 'probe lassie 2026-10-21T20:41:33Z nvidia-smi memory.total/free (MiB)'), 'driver': 'nvidia 580.178.04', 'discrete': True,
                   'vram_gib': n(11.0, M, 'probe lassie 2026-10-21T20:41:33Z nvidia-smi memory.total/free (MiB)'),
@@ -2180,11 +2175,24 @@ def gpu_lines(rows, boxes, B):
             if lm is not None and not all(r.get('layers') for r in M_):
                 M_ = [r for r in M_ if r.get('layers')]
             per = [(1000 / r['decode_tps'] - on_ln(r)) / r['moe_layers'] for r in M_]
+            moe_src = '; '.join('%s: %.2f ms measured vs %.2f on the line at %.2f GB active, %d MoE layers -> %.4f ms/layer' % (
+                r['id'], 1000 / r['decode_tps'], on_ln(r), r['read_gb'], r['moe_layers'], p) for r, p in zip(M_, per))
+            # MoE rows of one file cut to several block counts (conditions.cut, lab notes: the same
+            # blocks, types and routing width, whole on the card) give the MoE term as the slope of the residual over the blocks (least
+            # squares with an intercept): the per-row ratio divides each row's fixed-cost mismatch (head, host) by its blocks, so the
+            # few-block rows bias it (droopy MI50 12-20: the ratio median 0.06 ms against a 0.11 ms slope). The cut rows set the term alone
+            cut = [r for r in M_ if (r.get('conditions') or {}).get('cut')]
+            if len({r['moe_layers'] for r in cut}) >= 3:
+                cx, cy = [r['moe_layers'] for r in cut], [1000 / r['decode_tps'] - on_ln(r) for r in cut]
+                mcx, mcy = sum(cx) / len(cx), sum(cy) / len(cy)
+                slope = sum((x - mcx) * (y - mcy) for x, y in zip(cx, cy)) / sum((x - mcx) ** 2 for x in cx)
+                per = [slope]
+                moe_src = 'slope over %d cut-file rows (%s: %s) of the residual over the line against their MoE blocks %s: %.4f ms a block (intercept %.3f ms)' % (
+                    len(cut), ', '.join(sorted({r['conditions']['cut'] for r in cut})), ', '.join(r['id'] for r in cut), '/'.join(str(x) for x in sorted(set(cx))), slope, mcy - slope * mcx)
             if lm is not None:
                 line += '; with %s ms a block (%s blocks)' % (round(lm, 4), ', '.join(str(r['layers']) for r in D))
             cards.append({'card': box + ' ' + gid, 'vendor': card['vendor'], 'resid': max(abs(e) for e in res), 'rate': 1000 / a, 'eta': 1000 / a / plate, 'host': h, 'plate': plate, 'line': line, 'layer_ms': lm,
-                          'moe': _med(per) if per else None, 'moe_all': per, 'moe_src': '; '.join('%s: %.2f ms measured vs %.2f on the line at %.2f GB active, %d MoE layers -> %.4f ms/layer' % (
-                              r['id'], 1000 / r['decode_tps'], on_ln(r), r['read_gb'], r['moe_layers'], p) for r, p in zip(M_, per)),
+                          'moe': _med(per) if per else None, 'moe_all': per, 'moe_src': moe_src,
                           'rows': [r['id'] for r in R]})
         if not cards:
             continue
@@ -2237,8 +2245,28 @@ def numa_gains(rows, B):
     return out
 
 
+def dpm_points(rows, base):
+    """Only the split varies in the fit. The benchmark file may have moved in the public copy."""
+    model = os.path.basename(base['files'][0]['path'])
+    conditions = dict(split='layer', devices='CUDA0/Vulkan0', mi50_cap_w='110', fa='1', threads=str(base['threads']))
+    points = []
+    for row in rows:
+        c = row.get('conditions') or {}
+        if (row.get('kind') != 'gpu_decode' or row.get('backend') != 'cuda+vulkan' or row.get('rc') != 0
+                or any(row.get(k) != base[k] for k in ('box', 'engine', 'engine_build'))
+                or os.path.basename(row.get('model_file') or '') != model or row.get('gen_tokens') != 128
+                or any(c.get(k) != v for k, v in conditions.items()) or not c.get('ts') or c.get('vram')
+                or c.get('dpm', 'auto') != 'auto' or not (row.get('decode_tps') or 0) > 0):
+            continue
+        # The original split-score rows ran on auto before the ledger recorded dpm explicitly.
+        points.append({'id': row['id'], 'split_ts': c['ts'], 'tps': row['decode_tps']})
+    return points
+
+
 BENCH_ROWS = [json.loads(x) for x in open(os.path.join(HERE, BENCH_SRC)) if x.strip()] if os.path.exists(os.path.join(HERE, BENCH_SRC)) else []
 bench['gpu'] = gpu_lines(BENCH_ROWS, boxes, bench)
+_dpm = engines['llamacpp']['rate_own']['dpm']
+_dpm['points'] = dpm_points(BENCH_ROWS, _dpm['base'])
 bench['stacks'] = gpu_stacks(BENCH_ROWS, boxes, bench)
 bench['numa'] = numa_gains(BENCH_ROWS, bench)
 bench['rows'] = len(BENCH_ROWS)

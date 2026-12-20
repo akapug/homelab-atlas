@@ -37,6 +37,17 @@ class GpuLines(unittest.TestCase):
         self.ns = bench_ns()
         self.B = self.ns['bench']
 
+    def test_dpm_points_match_the_calibration_recipe(self):
+        base = dict(box='droopy', engine='llamacpp', engine_build='3a4d304', files=[{'path': '/models/model.gguf'}], threads=4)
+        conditions = dict(split='layer', devices='CUDA0/Vulkan0', mi50_cap_w='110', fa='1', threads='4', ts='4/16')
+        row = dict(id='match', box='droopy', engine='llamacpp', engine_build='3a4d304', model_file='model.gguf',
+                   kind='gpu_decode', backend='cuda+vulkan', conditions=conditions, gen_tokens=128, rc=0, decode_tps=55)
+        others = [dict(row, **change) for change in (dict(engine_build='other'), dict(model_file='other.gguf'),
+                  dict(gen_tokens=64), dict(engine='ik'), dict(decode_tps=0))]
+        others.extend(dict(row, conditions=dict(conditions, **change)) for change in
+                      (dict(dpm='high'), dict(split='row'), dict(devices='Vulkan0/CUDA0'), dict(mi50_cap_w='90'), dict(vram='full')))
+        self.assertEqual(self.ns['dpm_points']([row] + others, base), [{'id': 'match', 'split_ts': '4/16', 'tps': 55}])
+
     def test_line_recovers_rate_host_and_moe_term(self):
         # time = gb / 400 GB/s + 2 ms; a MoE at 2 GB active with 24 layers at 0.05 ms each
         t = lambda gb, extra=0: 1000 / (gb / 400 * 1000 + 2 + extra)

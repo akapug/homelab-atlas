@@ -103,7 +103,7 @@
     "setting": {
      "pack": "raulwesche/DeepSeek-V4.1-Flash-1214-EXL3-1.50bpw @aade6046, uniform 1.50 bpw routed, 5.1-bit dense",
      "reference": "Mia-AiLab EXL3 v3 2.9 bpw @deadcf39 (maker KL 0.0101 vs the source)",
-     "engine": "xeserve-ds41:rows (v0.16.1 + per-row dump), c1 alone",
+     "engine": "rows (v0.16.1 + per-row dump), c1 alone",
      "text": "conversation turns of 12 ds41 pi sessions (nemochonk conv_text.py, sha256 d307e74e), 24 chunks x 255 rows"
     },
     "verdict": "use",
@@ -118,10 +118,10 @@
     "use": "one-card plain and drafted decode (the gaps of lab notes clause 4)",
     "card": "b70",
     "setting": {
-     "engine": "xe-serve v0.16.1 + row dump + gaps/xe/dsv41-gap-trace.patch + gaps/xe/dsv41-moe-copies.patch (xeserve-ds41:movecopies), XE_DSV41_MERGE_COPIES=1",
+     "engine": "xe-serve v0.16.1 + row dump + private patch + private patch (movecopies), XE_DSV41_MERGE_COPIES=1",
      "pack": "raulwesche/DeepSeek-V4.1-Flash-1214-EXL3-1.50bpw @aade6046",
      "layout": "c1 alone, warm seed hot profile, host tier 20-30 GiB",
-     "baseline": "xeserve-ds41:gaptrace3 (same tree without the cut)"
+     "baseline": "gaptrace3 (same tree without the cut)"
     },
     "verdict": "open",
     "value": "split of a plain token (33.98 ms wall): card kernel 26.71, NVMe-cold resid 2.69, kernel bubbles 1.56, copy-engine wait 0.75, compute-list copy wait 0.69, launch 0.11: 79-81 % card-bound, no-gap ceiling 37.4 tok/s plain, so half the wall is not in the gaps. The cut merges 7 compute-list copies a MoE layer into 3: copies 294 -> 137 a call, copy wait 0.69 -> 0.45 ms, card kernel unchanged, tokens identical (33/33 CLI arms); plain +1.7 % in 4/4 ABBA pairs (trace supports ~0.7 %), drafted unresolved (+1.9 / -1.6 % on the clean pairs); open until drafted is judged on a quiet odie (the served mode is --dspark 5)",

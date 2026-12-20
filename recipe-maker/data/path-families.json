@@ -2345,7 +2345,7 @@
               "next": "trace the all-lane empty [DONE]; batched MTP drafts at any M (drafts run one slot at a time now); why ~1,540 tokens are prefilled a turn against ~970 uncached",
               "date": "2026-12-10",
               "box": "odie",
-              "recipe": "xe-serve f884c57 + q4b_patch.py (a private patch, not published yet) (xeserve-q4b:p3), XeBit4.9 + int8 PLE, --kv-quant int8 --max-concurrent 24 --max-seq 65536, XE_PREFIX_RAM_FRAC 0.35, XE_Q4_TAIL_TOKEN 248045, control cap=4096 dspp=6 tail=1, one B70",
+              "recipe": "xe-serve f884c57 + q4b_patch.py (a private patch, not published yet) (p3), XeBit4.9 + int8 PLE, --kv-quant int8 --max-concurrent 24 --max-seq 65536, XE_PREFIX_RAM_FRAC 0.35, XE_Q4_TAIL_TOKEN 248045, control cap=4096 dspp=6 tail=1, one B70",
               "src": "lab notes",
               "variant": "qwen4-35b-xebit49",
               "cite": "runs/runs.jsonl#odie-qwen4-35b-a3b-xebit49-b70-xeserve-q4b-lanes24-x3dt-cap4096-dspp6-tail-1209"
@@ -2362,7 +2362,7 @@
               "next": "LRU evicts ladder rungs before other agents' tail/end entries; a ladder 1 / prio 0 arm; ~20 GB host budget or lassie's RDMA tier for int8 64K; then the prefill queue itself",
               "date": "2026-12-10",
               "box": "odie",
-              "recipe": "xe-serve f884c57 + q4b_patch.py (a private patch, not published yet) (xeserve-q4b:p7), XeBit4.9 + int8 PLE, --max-concurrent 24 --max-seq 65536 --mtp-k 0 --prefill-chunk 4096, control cap=2048 dspp=6 tail=1 kvgate=1 (int8, ladder 1, prio 1 for throughput; int4, ladder 0, prio 0 for 24 x 64K)",
+              "recipe": "xe-serve f884c57 + q4b_patch.py (a private patch, not published yet) (p7), XeBit4.9 + int8 PLE, --max-concurrent 24 --max-seq 65536 --mtp-k 0 --prefill-chunk 4096, control cap=2048 dspp=6 tail=1 kvgate=1 (int8, ladder 1, prio 1 for throughput; int4, ladder 0, prio 0 for 24 x 64K)",
               "src": "lab notes",
               "variant": "qwen4-35b-xebit49",
               "cite": "runs/runs.jsonl#odie-qwen4-35b-a3b-xebit49-b70-xeserve-q4b-lanes24-c0w3-g1-kvgate-1210"
@@ -2379,7 +2379,7 @@
               "next": "measure with cold wraps (lanes.py COLDWRAP=1); cut pi compaction's cold work (half the pool's own uncached tokens: a 17-35K re-prefill every 27.7 turns plus the summary request) by a later compaction point or a shared prefix; a decode-tail snapshot for the model's own reply (5-10 % of uncached); asynchronous restore (prefetch on admission); requeue decode preemption victims with their generated tokens; a tens-of-seconds max-wait; drop the resident weight mappings after upload",
               "date": "2026-12-10",
               "box": "odie",
-              "recipe": "xe-serve f884c57 + q4b_patch.py (a private patch, not published yet) (xeserve-q4b:p10), XeBit4.9 + int8 PLE, --kv-quant int8 --max-concurrent 24 --max-seq 65536 --mtp-k 0 --prefill-chunk 4096 --prefix-cache-mb 4096, XE_Q4_RDMA to lassie <ib-peer>:18515 (96 GiB region), docker --memory 34g, control cap=2048 dspp=6 tail=1 kvgate=1 ladder=1 edom=1 prio=1 (rate) or prio=0 merge=4 (fair)",
+              "recipe": "xe-serve f884c57 + q4b_patch.py (a private patch, not published yet) (p10), XeBit4.9 + int8 PLE, --kv-quant int8 --max-concurrent 24 --max-seq 65536 --mtp-k 0 --prefill-chunk 4096 --prefix-cache-mb 4096, XE_Q4_RDMA to lassie <ib-peer>:18515 (96 GiB region), docker --memory 34g, control cap=2048 dspp=6 tail=1 kvgate=1 ladder=1 edom=1 prio=1 (rate) or prio=0 merge=4 (fair)",
               "src": "lab notes",
               "variant": "qwen4-35b-xebit49",
               "cite": "runs/runs.jsonl#odie-qwen4-35b-a3b-xebit49-b70-xeserve-q4b-lanes24-c0w9-a-rdma-1210"
@@ -2396,7 +2396,7 @@
               "next": "settle the margin on real work: c1 moves to Qwen4 x1 (standing service) at the next FAIL-row batch boundary while c0 stays Inkling, same row source; pool_rate.py BACKEND HOURS reads accepted per card-hour, compare again after 6 h",
               "date": "2026-12-12",
               "box": "odie",
-              "recipe": "xeserve-q4b:f9, XeBit4.9 + int8 PLE, --kv-quant int8 --max-concurrent 24 --max-seq 131072 --mtp-k 0 --prefill-chunk 4096, prefix cache from pcmb.sh (9,860 MiB), remote KV over RDMA, ctl cap=2048 prio=1 merge=4 arst=1 arbp=2, --reasoning-effort high; pool_driver best_of 2 + self-review, ctx 114688 (lab notes)",
+              "recipe": "f9, XeBit4.9 + int8 PLE, --kv-quant int8 --max-concurrent 24 --max-seq 131072 --mtp-k 0 --prefill-chunk 4096, prefix cache from pcmb.sh (9,860 MiB), remote KV over RDMA, ctl cap=2048 prio=1 merge=4 arst=1 arbp=2, --reasoning-effort high; pool_driver best_of 2 + self-review, ctx 114688 (lab notes)",
               "src": "lab notes",
               "variant": "qwen4-35b-xebit49"
             },
@@ -2412,7 +2412,7 @@
               "next": "the no-MTP KV lever's ABBA reading (abread.py), then a per-kernel decode profile at a boundary for gap 1; int4 K/V for rows needs a quality gate",
               "date": "2026-12-12",
               "box": "odie",
-              "recipe": "xeserve-q4b:f9, XeBit4.9 + int8 PLE, --kv-quant int8 --max-concurrent 24 --max-seq 131072 --mtp-k 0 --prefill-chunk 4096, ctl cap=2048 dspp=6 prio=1 merge=4 arst=1 arbp=2; lever arm: NOMTP=1 (--no-mtp) Live units: xeserve-q4-c0/c1 (odie B70 c0 :8193, c1 :8198, Qwen4 on our xe-serve fork since 12-12; c0 int4 KV, MAXSEQ 262144, lab notes).",
+              "recipe": "f9, XeBit4.9 + int8 PLE, --kv-quant int8 --max-concurrent 24 --max-seq 131072 --mtp-k 0 --prefill-chunk 4096, ctl cap=2048 dspp=6 prio=1 merge=4 arst=1 arbp=2; lever arm: NOMTP=1 (--no-mtp) Live units: xeserve-q4-c0/c1 (odie B70 c0 :8193, c1 :8198, Qwen4 on our xe-serve fork since 12-12; c0 int4 KV, MAXSEQ 262144, lab notes).",
               "src": "lab notes",
               "variant": "qwen4-35b-xebit49"
             },
@@ -2428,7 +2428,7 @@
               "next": "a one-pass 3-bit m16 expert gate_up kernel for 9-16 rows (forecast ~0.91x step there); then a fused HC per layer side, QSA sparse gather batching, GEMV routing for dense/bf16 at M <= 32",
               "date": "2026-12-14",
               "box": "odie",
-              "recipe": "xeserve-q4b:f12 (f10 + q4p.patch + q4l.patch), TIER=XeBit3.6m, --kv-quant int4 --max-concurrent 24 --max-seq 262144 --no-mtp, ctl BASE + lmh1p=1 (serve.sh), c1 unit IMG=xeserve-q4b:f12",
+              "recipe": "f12 (f10 + q4p.patch + q4l.patch), TIER=XeBit3.6m, --kv-quant int4 --max-concurrent 24 --max-seq 262144 --no-mtp, ctl BASE + lmh1p=1 (serve.sh), c1 unit IMG=f12",
               "src": "lab notes",
               "variant": "qwen4-35b-xebit36m"
             },
@@ -2444,7 +2444,7 @@
               "next": "gate_up 3-bit (+2.1 ms over floor, ALU bound on the unpack); an m16 HC up that reduces once per work-group; above 16 rows the HC/QSA/dense/bf16 kernels behind a quality gate (not bit-exact-checkable); moe_dec_fast_ is off on every image by a kernel-name mismatch (numerics-changing lever). Tried 12-15 (lab notes): the m16 HC up in one launch (ctl hc16=3, image f20) ADOPTED on c1, rows 15-17 step 0.990x [0.982, 0.998], bit-exact, tok/s 1.008x at 16 lanes; the MoE fast-kernel name fix (ctl mdf) FAILED its quality gate, mean KL 0.00679 [0.00579, 0.00782] against 0.00492, and stays off",
               "date": "2026-12-15",
               "box": "odie",
-              "recipe": "xeserve-q4b:f17 (f12 + x3g.patch + x3g2.patch + hc16.patch + x3g4.patch + hc16b.patch), TIER=XeBit3.6m, --kv-quant int4 --max-concurrent 24 --max-seq 262144 --no-mtp, ctl BASE + lmh1p=1 x3g=5 hc16=2 (serve.sh), c1 unit IMG=xeserve-q4b:f17",
+              "recipe": "f17 (f12 + x3g.patch + x3g2.patch + hc16.patch + x3g4.patch + hc16b.patch), TIER=XeBit3.6m, --kv-quant int4 --max-concurrent 24 --max-seq 262144 --no-mtp, ctl BASE + lmh1p=1 x3g=5 hc16=2 (serve.sh), c1 unit IMG=f17",
               "src": "lab notes",
               "variant": "qwen4-35b-xebit36m"
             },
@@ -2460,7 +2460,7 @@
               "next": "taken up since: the restore's 15 s wait for host-cache room (q4-35b-cachewait-b70-1215, adopted) and the bf16-stored recurrent state (q4-35b-gdn-bf16-b70-1215, dead); still open: upstream's bit-exact prefill kernels since v0.13.0, forecast 1.017x [1.007, 1.03] (derived)",
               "date": "2026-12-15",
               "box": "odie",
-              "recipe": "xeserve-q4b:f24 (f20 + q4s.patch + q4s-snapinc.patch + q4u-ignore-eos.patch + q4u-upbg.patch), TIER=XeBit3.6m, --kv-quant int4 --max-concurrent 24 --no-mtp, ctl BASE (serve.sh) with snapinc=2 upbg=1, KV spill to lassie. First try of snapinc=2 alone under random load: lab notes (51.6 -> 5.5 ms a snapshot, work rate 1.039x [0.969, 1.113]: not resolved, not adopted there)",
+              "recipe": "f24 (f20 + q4s.patch + q4s-snapinc.patch + q4u-ignore-eos.patch + q4u-upbg.patch), TIER=XeBit3.6m, --kv-quant int4 --max-concurrent 24 --no-mtp, ctl BASE (serve.sh) with snapinc=2 upbg=1, KV spill to lassie. First try of snapinc=2 alone under random load: lab notes (51.6 -> 5.5 ms a snapshot, work rate 1.039x [0.969, 1.113]: not resolved, not adopted there)",
               "src": "lab notes",
               "variant": "qwen4-35b-xebit36m",
               "cite": "runs/runs.jsonl#odie-qwen4-35b-a3b-xebit36m-b70-xeserve-f24-int4-32slots-c1-1215"
@@ -2477,7 +2477,7 @@
               "next": "the slot count: q4-35b-slottable-b70-1216; the KV pool preemption: homelab b70-q4-kvpark-1216, in work",
               "date": "2026-12-15",
               "box": "odie",
-              "recipe": "xeserve-q4b:f25 (f24 + q4v-arbp3.patch), else q4-35b-hostcopy-b70-1215's recipe with ctl arbp=3; rollback ctl arbp=2",
+              "recipe": "f25 (f24 + q4v-arbp3.patch), else q4-35b-hostcopy-b70-1215's recipe with ctl arbp=3; rollback ctl arbp=2",
               "src": "lab notes",
               "variant": "qwen4-35b-xebit36m"
             },
@@ -2491,7 +2491,7 @@
               "state": "kept",
               "limit": "the fault struck the 32-slot rounds of 12-15 (inferred from their step times) and c0 from 12-15 23:03Z to 12-16 00:43Z, no other recorded run; ctl kvtrim=1 (a slot gives back the pages above a restored context) tested beside it reads 0.98x and fails its gate",
               "next": "answered 12-16 on c1, four pairs: 32 slots a card run the same work 1.047x [1.036, 1.058] as fast as 24 on f28, but whole-turn p99 is 1.19x against a 1.1x limit: not adopted. The KV pool that failed running requests: q4-35b-kvpark-b70-1216",
-              "recipe": "xeserve-q4b:f28 (f25 + q4w-kvtrim.patch + q4x-slot-registry.patch), else q4-35b-cachewait-b70-1215's recipe; rollback IMG=xeserve-q4b:f25",
+              "recipe": "f28 (f25 + q4w-kvtrim.patch + q4x-slot-registry.patch), else q4-35b-cachewait-b70-1215's recipe; rollback IMG=f25",
               "src": "lab notes",
               "date": "2026-12-16",
               "box": "odie",
@@ -2507,7 +2507,7 @@
               "state": "kept",
               "limit": "a parked row's later tokens are not bit for bit the same (13 and 14 of 16 replies were); the natural failure (21 requests at once on 12-16 02:05Z) came in 2 of 12 rounds and did not come back, so the proof is the forced cases",
               "next": "done: image f32 (b70-q4-workers-1216: the copy workers end cleanly when a thread or a copy fails; same tokens) on both cards since 12-16 12:48Z",
-              "recipe": "xeserve-q4b:f31 (f28 + q4y-kvpark.patch); rollback ctl kvpark=0 or IMG=xeserve-q4b:f28",
+              "recipe": "f31 (f28 + q4y-kvpark.patch); rollback ctl kvpark=0 or IMG=f28",
               "src": "lab notes",
               "date": "2026-12-16",
               "box": "odie",
@@ -2523,7 +2523,7 @@
               "state": "open",
               "limit": "one GPU, text prompts, no MTP layer loaded; not installed, our cards run our own fork",
               "next": "open upstream since 12-16 as SergiioB/xe-serve PR 179 (snapshots) and PR 180 (upload); no answer from the maintainer yet (read 12-16 17:41Z)",
-              "recipe": "xe-serve v0.15.0 (97d89f0) + xe/1-snapshot.patch + xe/2-upload.patch, XeBit3.6m, int4 KV",
+              "recipe": "xe-serve v0.15.0 (97d89f0) + private patch + private patch, XeBit3.6m, int4 KV",
               "src": "lab notes",
               "date": "2026-12-16",
               "box": "odie",
@@ -2660,7 +2660,7 @@
               "next": "closes this storage format at this bar, not every smaller state. Upstream's own image gains 1.08x from it on c1 (q4-35b-hostcopy-b70-1215's table)",
               "date": "2026-12-15",
               "box": "odie",
-              "recipe": "xeserve-q4b:f26 (f25 + gdn-bf16s.patch), XE_GDN_SSTATE=bf16, XeBit3.6m, int4 KV; lab notes",
+              "recipe": "f26 (f25 + gdn-bf16s.patch), XE_GDN_SSTATE=bf16, XeBit3.6m, int4 KV; lab notes",
               "src": "lab notes",
               "variant": "qwen4-35b-xebit36m"
             },
@@ -2680,7 +2680,7 @@
               "next": "run the gate (gate.sh c1) at the boundary after the NOMTP A/B; on a pass, the pool ABBA arm; XeBit4.3 is a proposed fallback needing a separate gate",
               "date": "2026-12-12",
               "box": "odie",
-              "recipe": "lab notes; xeserve-q4b:f9 TIER=XeBit3.6m, else x1's f9 settings",
+              "recipe": "lab notes; f9 TIER=XeBit3.6m, else x1's f9 settings",
               "src": "lab notes",
               "variant": "qwen4-35b-xebit36m"
             },
@@ -2696,7 +2696,7 @@
               "next": "the 4-bit QSA decode kernel's per-row cost (int4 +~0.7 ms, ManifoldKV +~1.4 ms a row over int8 at 2,048 picked cells); or 32 lanes a card where the KV room binds (manifold_4b + NOMTP 27 lanes vs int8 16)",
               "date": "2026-12-13",
               "box": "odie",
-              "recipe": "xeserve-q4b:f9, XeBit4.9 + int8 PLE, --kv-quant int4 (drop-in zz-kvq.conf) --max-seq 262144 --max-concurrent 24 --mtp-k 0, else x0's f9 settings (lab notes)",
+              "recipe": "f9, XeBit4.9 + int8 PLE, --kv-quant int4 (drop-in zz-kvq.conf) --max-seq 262144 --max-concurrent 24 --mtp-k 0, else x0's f9 settings (lab notes)",
               "src": "lab notes",
               "variant": "qwen4-35b-xebit49"
             },
@@ -2712,7 +2712,7 @@
               "next": "score the step at 15 rows with load.py's closed loop (c0_f10_window.sh CLOSED=1) plus a TS-profile arm; then the upstream xe-serve PR",
               "date": "2026-12-13",
               "box": "odie",
-              "recipe": "xeserve-q4b:f10 (serve.sh IMG default), XeBit4.9 + int8 PLE, --kv-quant int4 (zz-kvq.conf) --max-seq 262144 --max-concurrent 24 --mtp-k 0, lassie RDMA tier (lab notes)",
+              "recipe": "f10 (serve.sh IMG default), XeBit4.9 + int8 PLE, --kv-quant int4 (zz-kvq.conf) --max-seq 262144 --max-concurrent 24 --mtp-k 0, lassie RDMA tier (lab notes)",
               "src": "lab notes",
               "variant": "qwen4-35b-xebit49"
             },
@@ -2729,7 +2729,7 @@
               "next": "c0: its queued NOMTP=1 flip, then a XeBit3.6m arm at a boundary if the KV gate still binds; the step at like contexts needs a per-step context column in q4b-trace",
               "date": "2026-12-13",
               "box": "odie",
-              "recipe": "xeserve-q4b:f10, XeBit3.6m + int8 PLE, --kv-quant int4 --no-mtp --max-seq 262144 --max-concurrent 24 --mtp-k 0, lassie RDMA tier; unit xeserve-q4-c1 Environment TIER=XeBit3.6m KVQ=int4 NOMTP=1 MAXSEQ=262144 (lab notes)",
+              "recipe": "f10, XeBit3.6m + int8 PLE, --kv-quant int4 --no-mtp --max-seq 262144 --max-concurrent 24 --mtp-k 0, lassie RDMA tier; unit xeserve-q4-c1 Environment TIER=XeBit3.6m KVQ=int4 NOMTP=1 MAXSEQ=262144 (lab notes)",
               "src": "lab notes",
               "variant": "qwen4-35b-xebit36m"
             },
@@ -2777,7 +2777,7 @@
               "next": "the card stays on XeBit3.6m by choice, for the pool's speed (recorded 12-15 in standing odie-b70-c0's chosen); still open: a route-matched quality read against XeBit4.9",
               "date": "2026-12-13",
               "box": "odie",
-              "recipe": "xeserve-q4b:f10, XeBit3.6m + int8 PLE, --kv-quant int4 --no-mtp --max-seq 262144 --max-concurrent 24 --mtp-k 0, lassie RDMA tier; drop-ins zz-xebit-tier.conf + zz-roofline-nomtp.conf on xeserve-q4-c0 (lab notes)",
+              "recipe": "f10, XeBit3.6m + int8 PLE, --kv-quant int4 --no-mtp --max-seq 262144 --max-concurrent 24 --mtp-k 0, lassie RDMA tier; drop-ins zz-xebit-tier.conf + zz-roofline-nomtp.conf on xeserve-q4-c0 (lab notes)",
               "src": "lab notes",
               "variant": "qwen4-35b-xebit36m"
             },
@@ -2793,7 +2793,7 @@
               "next": "the armed 4.9 arm (chain49-1214 on odie, 3 runs once c0's boot line reads XeBit4.9; c0 reverts through pool-x0's own batch-boundary hook with the lassie tier kept, so both arms share the tier, lab notes); then a fair re-run at x0's own 7200 s cap",
               "date": "2026-12-14",
               "box": "odie",
-              "recipe": "xeserve-q4b:f10, XeBit3.6m + int8 PLE, --kv-quant int4 --no-mtp --max-seq 262144 --max-concurrent 24 --mtp-k 0, lassie RDMA tier; pool: d0-fast-r6.json with backend x0, width 2, effort high, Q4_LANE_CAP_S=1920 (lab notes)",
+              "recipe": "f10, XeBit3.6m + int8 PLE, --kv-quant int4 --no-mtp --max-seq 262144 --max-concurrent 24 --mtp-k 0, lassie RDMA tier; pool: d0-fast-r6.json with backend x0, width 2, effort high, Q4_LANE_CAP_S=1920 (lab notes)",
               "src": "lab notes",
               "variant": "qwen4-35b-xebit36m"
             },
@@ -3481,7 +3481,7 @@
               "state": "live",
               "limit": "At 5 or more open, 1 of 89 eligible requests lost its prompt in the test, then 0 of 81 through 04:06Z live. No waits over 2 s with it on in either sample. One seat's work; the clock comparison is of different work in alternating 6-minute blocks",
               "next": "keep checking under load; try the same settings on c1 before the first challenger of the climb loop",
-              "recipe": "image xeserve-q4b:f33 + xe/q4z-turn.patch = f37, ctl turn=1 spskip=1; guard unit f37-turn-guard turns both off at the first wrong snapshot",
+              "recipe": "image f33 + private patch = f37, ctl turn=1 spskip=1; guard unit f37-turn-guard turns both off at the first wrong snapshot",
               "src": "lab notes",
               "date": "2026-12-17",
               "box": "odie",
@@ -4258,7 +4258,7 @@
                 "refs": [
                   "lab notes"
                 ],
-                "version": "f884c57 + q4b_patch.py (a private patch, not published yet) (xeserve-q4b:p3)",
+                "version": "f884c57 + q4b_patch.py (a private patch, not published yet) (p3)",
                 "state": "measured",
                 "match": {
                   "engine": "xe-serve",
@@ -6963,7 +6963,7 @@
               ],
               "short": "lassie RAM as the B70 pool's KV tier: one-sided RoCE RDMA secondary tier (RdmaSecondaryTierManager, 256 GiB of lassie RAM a card over the 56G link) behind a 2 GiB mlocked CPU primary, with gated --api-server-count 4 (site-noxpu-api)",
               "best": "MEASURED 12-01/12-02 (attested by the builder, another agent; no independent re-measure): EXT_HITS 99.86 % (381,312 / 381,839 tokens over 6 evicted 64K agents); KV restore 294 ms (139 ms RDMA READ at 5.39-5.45 GB/s + 126 ms PCIe); turn-2 resume TTFT 0.933 s text / 0.601 s token ids vs ~10 s cold prefill; 24 x 64K with 18 parked: 145.3 vs 142.6 pool tok/s without (0 % parking penalty), 0 preemptions, 0 Xe faults; gated api-server-count 4 keeps 547,591 VRAM KV tokens (458,900 ungated), 6-way staggered resume 5.228 -> 2.610 s",
-              "limit": "a hard dependency: with lassie down the pool engines fail init (12-09 02:14Z) until a no-RDMA drop-in is added; at 36w real work the tier served 0.22 % of prompt tokens (12-04): its value is capacity and resume, not prefix speed; the remote-GiB width guard commit unpublished is only on lane/rdma-kv-tier-1202",
+              "limit": "a hard dependency: with lassie down the pool engines fail init (12-09 02:14Z) until a no-RDMA drop-in is added; at 36w real work the tier served 0.22 % of prompt tokens (12-04): its value is capacity and resume, not prefix speed; the remote-GiB width guard commit unpublished is only on lab notes",
               "state": "live",
               "untried": [
                 "degrade to no tier instead of failing engine init when lassie is unreachable (rdma_kv_tier.py connect)",
@@ -7528,7 +7528,7 @@
                 "by": "an agent's helper (pool-moe-swsb-1208), on the ABBA retry's frozen falsifier",
                 "when": "2026-12-08",
                 "src": "lab notes + README (D6 ABBA retry)",
-                "resume": "a balanced 4-arm 36w ABBA (~40 card-min, or two windows) at lower host load shows core turns/hr >= 1.02 with pass rows not down; then the prepared deploy (site-d6, homelab lane/moe-d6-deploy-1208)",
+                "resume": "a balanced 4-arm 36w ABBA (~40 card-min, or two windows) at lower host load shows core turns/hr >= 1.02 with pass rows not down; then the prepared deploy (site-d6, lab notes)",
                 "outcome": "resume rule tested 12-09 by pool-d6-abba-1209: turns/hr 0.979x < 1.02 -> not resumed; removed from both cards"
               }
             },
@@ -8225,7 +8225,7 @@
         "best": {
           "model": "q4-35b",
           "node": "q4-35b-kvi4ms-b70-1213",
-          "recipe": "Qwen4-35B-A3B XeBit4.9 on our xe-serve fork (xeserve-q4b:f10), int4 KV, MAXSEQ 262144, 24 lanes, lassie RDMA KV tier; NOMTP=1 from pool-x0's boundary (room only at MTPK 0)",
+          "recipe": "Qwen4-35B-A3B XeBit4.9 on our xe-serve fork (f10), int4 KV, MAXSEQ 262144, 24 lanes, lassie RDMA KV tier; NOMTP=1 from pool-x0's boundary (room only at MTPK 0)",
           "value": "f10 int4: matched-rows step 0.888x, tok/s 1.082x of f9 (12-13); the quality best of the tiers this card serves: against XeBit6.1, mean KL 0.0075 and top-1 0.9713, XeBit3.6m 0.0284 and 0.9443 (b70-q4-xebit3-1212)",
           "date": "2026-12-13",
           "evidence": [
@@ -8262,7 +8262,7 @@
         "best": {
           "model": "q4-35b",
           "node": "q4-35b-c1-36m-b70-1213",
-          "recipe": "Qwen4-35B-A3B XeBit3.6m on our xe-serve fork, int4 KV, --no-mtp, MAXSEQ 262144, 24 lanes. As read on the card 12-16 17:41Z: image xeserve-q4b:f32 (since 12:40Z), ctl lmh1p=1 x3g=5 hc16=3 snapinc=2 upbg=1 arbp=3, kvpark at its default 1; prompts spill to 96 GiB of droopy's Optane memory over RDMA. Image f33 with a new write path ran on c0 only",
+          "recipe": "Qwen4-35B-A3B XeBit3.6m on our xe-serve fork, int4 KV, --no-mtp, MAXSEQ 262144, 24 lanes. As read on the card 12-16 17:41Z: image f32 (since 12:40Z), ctl lmh1p=1 x3g=5 hc16=3 snapinc=2 upbg=1 arbp=3, kvpark at its default 1; prompts spill to 96 GiB of droopy's Optane memory over RDMA. Image f33 with a new write path ran on c0 only",
           "value": "matched-rows decode step 0.901x of c0's XeBit4.9 int4 under pool load, KV gate 0 vs 0.92 (12-13); Qwen4 on xe-serve 3.75 vs Inkling 2.68 accepted a card-hour (b70-pool-model-ab-1212)",
           "date": "2026-12-13",
           "evidence": [

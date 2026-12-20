@@ -1944,7 +1944,7 @@
    "verdict": "positive",
    "src": "lab notes",
    "before": 192.4,
-   "after": 209.0,
+   "after": 209,
    "note": "MEASURED 11-19 (lab notes, resident FP16 image ff2703ce, split 24 + 24, --vram-reserve-later-mib 1600, 32 real Pi agents x 65,536, one 3,600 s pool each, window 16 cert -> window 17 c17): stage 1's free VRAM after the load 641 -> 1,410 MiB; engine restarts 1 -> 0 (window 16 failed a cold 18,735-token request-path read at 273 MiB free; window 17 passed cold reads of 42,307 and 60,382 tokens first and 19 request-path reads over 10k in the hour). Server tok/s over the hour 192.4 -> 209.0 (+8.6 %), common wall 189.6 -> 201.7. Over the same first 3,012 s (no crash in either) it costs 4.0 %: 226.8 -> 217.8, 7.31 -> 7.12 a stream; stage 1 is the slower stage at split 24 (median window 50.47 -> 52.41 ms)."
   },
   {
@@ -5396,9 +5396,9 @@
    "lever": "ctl arq_mb=2048 (image arq): a restore at arbp=3 waits for the spill writer only for queue bytes beyond arq_mb",
    "node": "q4-35b-climb-b70-1217",
    "date": "2026-12-17",
-   "verdict": "open",
-   "label": "PREDICTED",
-   "note": "PREDICTED, frozen in the climb queue 12-17 ~20:05Z: arq-w12 speed 1.003 [0.99, 1.02], longest wait 0.5 [0, 1.5] s, peak memory 12.8 GB; arq-w16 1.005 [0.99, 1.02], 0.8 [0.2, 1.9] s, 12.9 GB; KEEP by floors.repair (wait_max_s) if the champion breaks the 2 s wait. Cause MEASURED from the climb traces: 473 of 473 waits began with the host cache full and ended with the spill-out queue empty, one RDMA write to droopy 195 ms; fake-card test at 20 MB/s 614 -> 0 ms, snapshot back byte for byte. Verdict due 12-18",
+   "verdict": "ruled-out",
+   "label": "MEASURED",
+   "note": "MEASURED 2026-12-17 ~22:53Z on odie B70 c1 (climb.py trial 708e3ff3f2c0, 12 lanes width/w12 traces, f37 vs image arq arq_mb=2048, 2 pairs, f37's band tune 1.98 % / held 0.82 %; lab notes verdict line): UNDO, tune -1.26 %, held -1.17 % (held behind by more than its band, so floors.repair could not KEEP it). Longest wait for host-cache room 2.656 s (champion, breaks the 2 s floor) -> 0.762 s; greedy tokens the same (4,055 of 4,330 decided), 0 lost, slowest lane 25.3 / 26.9 tok/s. Forecast speed 1.003 [0.99, 1.02] missed (0.988). arq-w16 (trial 0658c0037ab6) INVALID: a half failed 3 times, not rerun. Same class later tried as room ahead of the restore (f37c spill trim, 12-20): also UNDO. Cause MEASURED from the climb traces before it: 473 of 473 waits began with the host cache full and ended with the spill-out queue empty.",
    "src": "lab notes",
    "class": "memory-tier",
    "kind": [
@@ -5596,7 +5596,7 @@
    "date": "2026-12-18",
    "verdict": "measured",
    "label": "MEASURED",
-   "note": "MEASURED 12-18 04:31-05:05Z on both odie B70s (approved), released xe-serve v0.16.1 --pp 2, host tier 42 GiB: drafted (--dspark 5) s1/s2 70.3 / 66.9 tok/s on 1,024-token code answers (greedy, thinking off), 37.9-60.0 on 256-token bench turns; plain (--dspark 0, own hot profile) 28.5 / 29.0 warm, 27.0 / 27.3 cold; prefill 8K 584-616 tok/s; 3 of 4 ds41 agent tasks (b1-archive-spaces fails); VRAM expert slots 8,060 drafted / 8,388 plain. Against the frozen forecast: plain band holds at its top, slot band holds, drafted band missed HIGH (2.4x plain on code answers vs the forecast 2.79 tokens a step at upstream acceptance; acceptance count UNKNOWN without --log-requests). Open: KL on our footing, everything without a card done 12-18 (lab notes, lab notes): xe-serve v0.16.1 per-row dump patch (XE_DSV41_ROW_DUMP JSONL at batch 1, XE_DSV41_SCORE teacher-forced fp16 rows; CPU test red on v0.16.1, green patched; image xeserve-ds41:rows), reference Mia-AiLab EXL3 v3 2.9 bpw (published KL 0.0101 vs source; CPU loader PASS on its headers), frozen: mean KL 0.09 [0.05, 0.16], top-1 90.5 % [87, 94]; MEASURED 12-19 on c1 alone, c0 never stopped (lab notes, kl/README.md section 6): on conversation-turn text (nemochonk conv_text.py, 24 chunks x 255 rows; frozen) mean KL 0.120 [0.090, 0.161], top-1 89.0 %, PPL ratio 1.023 against the 2.9 bpw pack, keep with the caveat named (0.0001 over the 0.12 keep bar); floor bit-identical, path check top-1 1.000; the code-window freeze is not scored. Lever L MEASURED 12-19 on one card (README.md section 6): plain-token card time 28.1 ms, 5.3 ms a row on 22.8 over all 58 calls (26.9 + 4.5 over the 11 verify calls alone), fixed share of a 6-row step 0.42-0.50, so two-card plain is about 70-80 % card-bound (ceiling ~35.6 tok/s) and drafted runs at 85-89 % of its ~79 tok/s card-time ceiling. Pack: raulwesche 1.50 @aade604 + FP8 Engram @8108c1f, 31/31 sha256 = HF API",
+   "note": "MEASURED 12-18 04:31-05:05Z on both odie B70s (approved), released xe-serve v0.16.1 --pp 2, host tier 42 GiB: drafted (--dspark 5) s1/s2 70.3 / 66.9 tok/s on 1,024-token code answers (greedy, thinking off), 37.9-60.0 on 256-token bench turns; plain (--dspark 0, own hot profile) 28.5 / 29.0 warm, 27.0 / 27.3 cold; prefill 8K 584-616 tok/s; 3 of 4 ds41 agent tasks (b1-archive-spaces fails); VRAM expert slots 8,060 drafted / 8,388 plain. Against the frozen forecast: plain band holds at its top, slot band holds, drafted band missed HIGH (2.4x plain on code answers vs the forecast 2.79 tokens a step at upstream acceptance; acceptance count UNKNOWN without --log-requests). Open: KL on our footing, everything without a card done 12-18 (lab notes, lab notes): xe-serve v0.16.1 per-row dump patch (XE_DSV41_ROW_DUMP JSONL at batch 1, XE_DSV41_SCORE teacher-forced fp16 rows; CPU test red on v0.16.1, green patched; image rows), reference Mia-AiLab EXL3 v3 2.9 bpw (published KL 0.0101 vs source; CPU loader PASS on its headers), frozen: mean KL 0.09 [0.05, 0.16], top-1 90.5 % [87, 94]; MEASURED 12-19 on c1 alone, c0 never stopped (lab notes, kl/README.md section 6): on conversation-turn text (nemochonk conv_text.py, 24 chunks x 255 rows; frozen) mean KL 0.120 [0.090, 0.161], top-1 89.0 %, PPL ratio 1.023 against the 2.9 bpw pack, keep with the caveat named (0.0001 over the 0.12 keep bar); floor bit-identical, path check top-1 1.000; the code-window freeze is not scored. Lever L MEASURED 12-19 on one card (README.md section 6): plain-token card time 28.1 ms, 5.3 ms a row on 22.8 over all 58 calls (26.9 + 4.5 over the 11 verify calls alone), fixed share of a 6-row step 0.42-0.50, so two-card plain is about 70-80 % card-bound (ceiling ~35.6 tok/s) and drafted runs at 85-89 % of its ~79 tok/s card-time ceiling. Pack: raulwesche 1.50 @aade604 + FP8 Engram @8108c1f, 31/31 sha256 = HF API",
    "src": "lab notes section 5",
    "class": "memory-tier",
    "kind": [
@@ -6187,12 +6187,12 @@
   {
    "box": "odie",
    "model": "ds41",
-   "lever": "lock every xe host import before the driver sees it (gaps/xe/dsv41-import-mlock.patch, XE_IMPORT_MLOCK, image xeserve-ds41:mlock), against the 12-19 25-346 ms card commands presumed from unlocked userptr invalidations",
+   "lever": "lock every xe host import before the driver sees it (private patch, XE_IMPORT_MLOCK, image mlock), against the 12-19 25-346 ms card commands presumed from unlocked userptr invalidations",
    "node": "ds41-1214-b70-lamq-forecast-1217",
    "date": "2026-12-20",
    "verdict": "measured",
    "label": "MEASURED",
-   "note": "MEASURED 12-20 09:00-09:20Z on odie c1 alone (lab notes built the patch and froze gaps/PREDICTION-mlock.json at unpublished; lab notes ran the control, merge unpublished, out/run-1220T0900). UNVERIFIED by the frozen rule: the 12-19 25-346 ms single card commands did not recur on any arm, locked or not, while the unlocked M arms took 109 xe userptr invalidations inside their traced decode calls (up to 34 a second), so an invalidation alone does not make those stalls; their cause stays UNKNOWN. Locking removed every pre-exit invalidation on the plain path (0 in 12 locked plain arms against 20 and 57 unlocked) but not on the drafted path (1-9 a locked arm, sized like the 102 MiB import the drafter frees mid-run). Plain N/M +3.3 % (the 2.0 ms is host:resid and host:sync; card kernel equal), drafted +2.4 %, tokens identical in all 26 arms. Forecast: F1, F4, F5, F6 hold; F2 fails (9 against 0); F3 vacuous; F7 misses high (band +-3 %). CPU guard 16 PASS (fab a build-farm job). Next: on the drafted path munlock only after the import is released and unbound.",
+   "note": "MEASURED 12-20 09:00-09:20Z on odie c1 alone (lab notes built the patch and froze PREDICTION-mlock.json at unpublished; lab notes ran the control, merge unpublished, lab notes). UNVERIFIED by the frozen rule: the 12-19 25-346 ms single card commands did not recur on any arm, locked or not, while the unlocked M arms took 109 xe userptr invalidations inside their traced decode calls (up to 34 a second), so an invalidation alone does not make those stalls; their cause stays UNKNOWN. Locking removed every pre-exit invalidation on the plain path (0 in 12 locked plain arms against 20 and 57 unlocked) but not on the drafted path (1-9 a locked arm, sized like the 102 MiB import the drafter frees mid-run). Plain N/M +3.3 % (the 2.0 ms is host:resid and host:sync; card kernel equal), drafted +2.4 %, tokens identical in all 26 arms. Forecast: F1, F4, F5, F6 hold; F2 fails (9 against 0); F3 vacuous; F7 misses high (band +-3 %). CPU guard 16 PASS (fab a build-farm job). Next: on the drafted path munlock only after the import is released and unbound.",
    "src": "lab notes section 8",
    "class": "memory-tier",
    "kind": [
@@ -6204,12 +6204,12 @@
   {
    "box": "odie",
    "model": "ds41",
-   "lever": "MoE copy merge (gaps/xe/dsv41-moe-copies.patch, XE_DSV41_MERGE_COPIES: three host-card copies a MoE layer at 16 rows or fewer instead of seven) re-judged on the mlock image",
+   "lever": "MoE copy merge (private patch, XE_DSV41_MERGE_COPIES: three host-card copies a MoE layer at 16 rows or fewer instead of seven) re-judged on the mlock image",
    "node": "ds41-1214-b70-lamq-forecast-1217",
    "date": "2026-12-20",
    "verdict": "kept",
    "label": "MEASURED",
-   "note": "MEASURED 12-20 09:00-09:20Z on odie c1 (lab notes, merge unpublished; frozen gaps/PREDICTION-gaps-mlock.json, re-frozen before card time; the cut itself is lab notes's, section 7: +1.7 % plain on 12-19). KEEP by its rule: C ahead in 3 of 4 plain pairs, tokens identical in all 26 arms. K1 reads +6.9 % but two pairs read +0.9 / -0.1 % and the rest is two slow B arms; the trace supports 0.41 ms of ccs-copy a plain token (about 0.8 %); drafted -0.2 % (inside). Copies a plain call 339 -> 201 (K4 above both bands; the switch took effect). K5 confounded by the take's order (X at ldavg 27-29 after N at 44). Stays default-on; the speed claim is about 0.8 % by trace, not the tok/s ratio.",
+   "note": "MEASURED 12-20 09:00-09:20Z on odie c1 (lab notes, merge unpublished; frozen PREDICTION-gaps-mlock.json, re-frozen before card time; the cut itself is lab notes's, section 7: +1.7 % plain on 12-19). KEEP by its rule: C ahead in 3 of 4 plain pairs, tokens identical in all 26 arms. K1 reads +6.9 % but two pairs read +0.9 / -0.1 % and the rest is two slow B arms; the trace supports 0.41 ms of ccs-copy a plain token (about 0.8 %); drafted -0.2 % (inside). Copies a plain call 339 -> 201 (K4 above both bands; the switch took effect). K5 confounded by the take's order (X at ldavg 27-29 after N at 44). Stays default-on; the speed claim is about 0.8 % by trace, not the tok/s ratio.",
    "src": "lab notes section 8",
    "class": "compute-slow-path",
    "kind": [
@@ -6312,7 +6312,7 @@
    "date": "2026-12-20",
    "verdict": "kept",
    "label": "MEASURED",
-   "note": "MEASURED 2026-12-20 05:16-06:02Z on snoopy RTX 3090 Ti (lab notes, lane/qwengine-hostgap-1220 tip unpublished, patch 0013-hostgap-zerocopy-ple.patch, CUDA 13.4 binary e42225e9, frozen PREDICTION.json, same-binary ABBA vs 0012 --hostgap off): all guards PASS with 0 bit diffs (--hostgap-check alignments 0..7 + widths 1..6 + 48x6 burst + 3/3 controls DETECTED, --route-check, --gr-check, --moe-check, --render-check 34/34 x2, --reuse-check 13/13 max_abs=0, fork_gate.py 7/7 recordings=6 updates=5, 34/34 session + rendercarry x4, reused 810,475, captures 104, pinned_cuts 100=100, least free 1,767 MiB; cudaHostRegisterReadOnly on file-backed mmap failed on NVIDIA 595, clean fallback to 2 MiB-aligned HostRegion ple_reg=huge: 3.6-3.9 s startup, +19.07 GiB host RAM, 38 MiB VRAM page tables). nsys graph trace proves inter-graph GPU gap cut 100.3 -> 3.1 us at w1 (-96.8%, p90 442.2 -> 3.2 us) and 128.2-268.5 -> 5.8-7.1 us at w2-w6 (-94.5% to -97.8%); nsys node trace measures +11.3 us/step added in-graph kernel work (ple_gather_dequant_sharded 10.18 vs 1.92 us, step_begin -1.2 us, step_end +4.3 us), and removing idle gaps raises sustained power (380 -> 412 W) nudging unlocked GPU Boost down 2040 -> 2025 MHz (+35 to +75 us/step). Same-binary 4-pair --wide-fused 8192 6 2048 ABBA: w1 4.998 -> 5.007 ms (+0.008 ms, 3/4 < 0: -0.023, -0.002, -0.036, +0.095; null at w1 by frozen <= -0.05 ms rule), w2 -0.008 (2/4), w3 -0.017 (3/4), w4 -0.023 (3/4), w5 -0.030 (4/4), w6 -0.032 ms (4/4; 14/16 w3-w6 < 0). Same-binary 4-run --session ABBA vs warm live-config vLLM (base17 69.207 s): beats 0012 on both pairs (pair a -0.072 s despite -15 MHz / +32 W; pair b -0.636 s / +0.0119x at matched 2025 MHz; ABBA mean 60.673 -> 60.318 s, -0.354 s, decode -0.351 s; 1.1474x vs 1.1407x pooled, +0.0066x; decode fit w1 5.053 -> 4.998 ms / -0.055 ms / 200.1 tok/s, w2 6.424 -> 6.415, w3 8.272 -> 8.254; max wave residual jitter 0.1116 -> 0.0461 s, -58.7% under load1 76-86). Frozen forecast: guards, prefill/rows, VRAM, and session w1 fit delta [-0.22, -0.11, -0.03] ms HIT; wide w1..w6, session fork s [58.6, 59.55, 60.2] (60.318 s), decode delta [-2.0, -1.05, -0.45] (-0.351 s raw, -0.606 s matched clock), and pooled [1.155, 1.163, 1.175] (1.1474x) MISS raw due to unpriced boost clock droop + 11.3 us/step kernel delta. Kept in series (bit-exact real session and jitter win; --hostgap off restores 0012).",
+   "note": "MEASURED 2026-12-20 05:16-06:02Z on snoopy RTX 3090 Ti (lab notes, lab notes tip unpublished, patch 0013-hostgap-zerocopy-ple.patch, CUDA 13.4 binary e42225e9, frozen PREDICTION.json, same-binary ABBA vs 0012 --hostgap off): all guards PASS with 0 bit diffs (--hostgap-check alignments 0..7 + widths 1..6 + 48x6 burst + 3/3 controls DETECTED, --route-check, --gr-check, --moe-check, --render-check 34/34 x2, --reuse-check 13/13 max_abs=0, fork_gate.py 7/7 recordings=6 updates=5, 34/34 session + rendercarry x4, reused 810,475, captures 104, pinned_cuts 100=100, least free 1,767 MiB; cudaHostRegisterReadOnly on file-backed mmap failed on NVIDIA 595, clean fallback to 2 MiB-aligned HostRegion ple_reg=huge: 3.6-3.9 s startup, +19.07 GiB host RAM, 38 MiB VRAM page tables). nsys graph trace proves inter-graph GPU gap cut 100.3 -> 3.1 us at w1 (-96.8%, p90 442.2 -> 3.2 us) and 128.2-268.5 -> 5.8-7.1 us at w2-w6 (-94.5% to -97.8%); nsys node trace measures +11.3 us/step added in-graph kernel work (ple_gather_dequant_sharded 10.18 vs 1.92 us, step_begin -1.2 us, step_end +4.3 us), and removing idle gaps raises sustained power (380 -> 412 W) nudging unlocked GPU Boost down 2040 -> 2025 MHz (+35 to +75 us/step). Same-binary 4-pair --wide-fused 8192 6 2048 ABBA: w1 4.998 -> 5.007 ms (+0.008 ms, 3/4 < 0: -0.023, -0.002, -0.036, +0.095; null at w1 by frozen <= -0.05 ms rule), w2 -0.008 (2/4), w3 -0.017 (3/4), w4 -0.023 (3/4), w5 -0.030 (4/4), w6 -0.032 ms (4/4; 14/16 w3-w6 < 0). Same-binary 4-run --session ABBA vs warm live-config vLLM (base17 69.207 s): beats 0012 on both pairs (pair a -0.072 s despite -15 MHz / +32 W; pair b -0.636 s / +0.0119x at matched 2025 MHz; ABBA mean 60.673 -> 60.318 s, -0.354 s, decode -0.351 s; 1.1474x vs 1.1407x pooled, +0.0066x; decode fit w1 5.053 -> 4.998 ms / -0.055 ms / 200.1 tok/s, w2 6.424 -> 6.415, w3 8.272 -> 8.254; max wave residual jitter 0.1116 -> 0.0461 s, -58.7% under load1 76-86). Frozen forecast: guards, prefill/rows, VRAM, and session w1 fit delta [-0.22, -0.11, -0.03] ms HIT; wide w1..w6, session fork s [58.6, 59.55, 60.2] (60.318 s), decode delta [-2.0, -1.05, -0.45] (-0.351 s raw, -0.606 s matched clock), and pooled [1.155, 1.163, 1.175] (1.1474x) MISS raw due to unpriced boost clock droop + 11.3 us/step kernel delta. Kept in series (bit-exact real session and jitter win; --hostgap off restores 0012).",
    "src": "lab notes",
    "class": "compute-slow-path",
    "kind": [
@@ -6329,7 +6329,7 @@
    "date": "2026-12-20",
    "verdict": "ruled-out",
    "label": "MEASURED",
-   "note": "MEASURED 2026-12-20 07:32-08:25Z on snoopy RTX 3090 Ti (lab notes, lane/qwengine-persist1-1220 tip unpublished, patch 0014-persist1-gdn-coop.patch, frozen PREDICTION.json, same CUDA 12.8 binary b9d9e8e0, 4 interleaved 30-layer ABBA rounds): KILL (ruled out on SM86): coop1_30L 120.98 us/layer (v3: 252 CTAs, 80 regs, 0 B stack / 0 spills, 1 barrier) against graph15_30L 105.34 us/layer (-15.64 us/layer SLOWER; graph16_30L 106.08, -14.91 us/layer; coop30_30L single launch 119.36, -14.02 us/layer; v4 336 CTAs 64 regs 16 B stack 122.45 vs 105.47, -16.97 us/layer). Frozen forecast: saved_us_per_layer_30x [3.0, 10.5, 18.0] us/layer MISS low (KILL gate < 5 us/layer saved; PASS >= 12, PARTIAL 5-12); spills 0 B HIT; --persist1-check exactness HIT (0 bit diffs across all 29 pure GDN layers, chain_29, and all 248,320 logits; planted perturb_X0 control DETECTED; 0013 guards and wide-fused w1 48/48 exact PASS). Why it lost: %globaltimer splits coop1 into 100.05 us work + 18.30 us across 9 grid barriers (~1.0-1.3 us/barrier = ~10-11 us/layer structural floor on 84 SMs), while nsys node trace of stock 15-node GDN layer 2 (108.58 us) measures pure_idle_gap at only 0.32-0.61 us/layer; the ~36.5 us/layer above the 68.88 us DRAM floor (65.43 MB at 950 GB/s) is per-kernel low SoL (gr_norm_down 31%, moe_up+down 51-59%, gr_up 53%), not graph launch overhead.",
+   "note": "MEASURED 2026-12-20 07:32-08:25Z on snoopy RTX 3090 Ti (lab notes, lab notes tip unpublished, patch 0014-persist1-gdn-coop.patch, frozen PREDICTION.json, same CUDA 12.8 binary b9d9e8e0, 4 interleaved 30-layer ABBA rounds): KILL (ruled out on SM86): coop1_30L 120.98 us/layer (v3: 252 CTAs, 80 regs, 0 B stack / 0 spills, 1 barrier) against graph15_30L 105.34 us/layer (-15.64 us/layer SLOWER; graph16_30L 106.08, -14.91 us/layer; coop30_30L single launch 119.36, -14.02 us/layer; v4 336 CTAs 64 regs 16 B stack 122.45 vs 105.47, -16.97 us/layer). Frozen forecast: saved_us_per_layer_30x [3.0, 10.5, 18.0] us/layer MISS low (KILL gate < 5 us/layer saved; PASS >= 12, PARTIAL 5-12); spills 0 B HIT; --persist1-check exactness HIT (0 bit diffs across all 29 pure GDN layers, chain_29, and all 248,320 logits; planted perturb_X0 control DETECTED; 0013 guards and wide-fused w1 48/48 exact PASS). Why it lost: %globaltimer splits coop1 into 100.05 us work + 18.30 us across 9 grid barriers (~1.0-1.3 us/barrier = ~10-11 us/layer structural floor on 84 SMs), while nsys node trace of stock 15-node GDN layer 2 (108.58 us) measures pure_idle_gap at only 0.32-0.61 us/layer; the ~36.5 us/layer above the 68.88 us DRAM floor (65.43 MB at 950 GB/s) is per-kernel low SoL (gr_norm_down 31%, moe_up+down 51-59%, gr_up 53%), not graph launch overhead.",
    "src": "lab notes",
    "class": "compute-slow-path",
    "kind": [
@@ -6346,7 +6346,7 @@
    "date": "2026-12-20",
    "verdict": "kept",
    "label": "MEASURED",
-   "note": "MEASURED 2026-12-20 on snoopy RTX 3090 Ti (lab notes, lane/qwengine-kbw-1220 tip unpublished, patch 0015-kernel-bw-moe-gr.patch, frozen PREDICTION.json, same CUDA 12.8 binary 6ac95b5a, 0015 --kbw on --gr-down split vs 0013 --kbw off --gr-down mixed, 4 ABBA pairs): PARTIAL / KEEP: session ABBA vs warm live-config vLLM (base18 69.781 s) fork 60.772 -> 59.212 s (-1.559 s; decode 44.690 -> 43.119 s, -1.571 s; prefill 15.596 -> 15.593 s), pooled 1.1483x -> 1.1785x (+0.0302x; multi-row 1.1595x -> 1.1940x, single-row 1.1085x -> 1.1240x; pair A -1.119 s / +0.0218x, pair B -2.000 s / +0.0385x), session decode fit w1 5.075 -> 4.973 ms (-0.102 ms, 201.1 tok/s), w2 6.444 -> 6.268 (-0.176 ms), w3 8.246 -> 7.542 (-0.704 ms), max residual jitter 0.1026 -> 0.0131 s (-87.2%). Wide-fused ABBA (8192 6 2048): w1 4.9677 -> 4.9123 ms (-0.0554 ms, 3/4 < 0, 203.6 tok/s), w2 6.2985 -> 6.1372 (-0.1613 ms, 4/4), w3 7.9387 -> 7.1751 (-0.7636 ms, -9.6%, 4/4), w4 9.0670 -> 8.1400 (-0.9270 ms, -10.2%), w5 10.5548 -> 9.3342 (-1.2206 ms, -11.6%), w6 11.6909 -> 10.4249 (-1.2660 ms, -10.8%, 575.5 tok/s). All guards PASS with 0 bit diffs (--gr-check T=1..6, --route-check, --moe-check, --hostgap-check, --render-check 34/34 x2, --reuse-check 13/13 max_abs=0, fork_gate 7/7, 34/34 session + rendercarry, least free 1,795 MiB). Frozen forecast: session decode/fork delta [-4.2, -2.75, -1.3] s HIT (-1.571/-1.559 s), pooled delta [+0.025, +0.055, +0.088] HIT (+0.0302x), cu12.8 pooled ratio [1.162, 1.192, 1.225] HIT (1.1785x), wide w2..w6 all HIT; misses only wide w1 [-0.45, -0.25, -0.10] ms (-0.0554 ms, causing strict PARTIAL instead of PASS) and gr-check T=1 inject [-3.0, -2.0, -0.8] us (-0.73 us; T=3 -6.11 us HIT). nsys node trace confirms gr_tot 601.8 -> 485.6 us @ w1 and 1,130.7 -> 586.5 us @ w3 (up to -1,231.5 us @ w6) and moe_up 734.4 -> 565.0 us @ w1 by removing shared_down aux_stream contention; CUDA 13.4 rebuild on droopy pending (projected ~1.19x pooled).",
+   "note": "MEASURED 2026-12-20 on snoopy RTX 3090 Ti (lab notes, lab notes tip unpublished, patch 0015-kernel-bw-moe-gr.patch, frozen PREDICTION.json, same CUDA 12.8 binary 6ac95b5a, 0015 --kbw on --gr-down split vs 0013 --kbw off --gr-down mixed, 4 ABBA pairs): PARTIAL / KEEP: session ABBA vs warm live-config vLLM (base18 69.781 s) fork 60.772 -> 59.212 s (-1.559 s; decode 44.690 -> 43.119 s, -1.571 s; prefill 15.596 -> 15.593 s), pooled 1.1483x -> 1.1785x (+0.0302x; multi-row 1.1595x -> 1.1940x, single-row 1.1085x -> 1.1240x; pair A -1.119 s / +0.0218x, pair B -2.000 s / +0.0385x), session decode fit w1 5.075 -> 4.973 ms (-0.102 ms, 201.1 tok/s), w2 6.444 -> 6.268 (-0.176 ms), w3 8.246 -> 7.542 (-0.704 ms), max residual jitter 0.1026 -> 0.0131 s (-87.2%). Wide-fused ABBA (8192 6 2048): w1 4.9677 -> 4.9123 ms (-0.0554 ms, 3/4 < 0, 203.6 tok/s), w2 6.2985 -> 6.1372 (-0.1613 ms, 4/4), w3 7.9387 -> 7.1751 (-0.7636 ms, -9.6%, 4/4), w4 9.0670 -> 8.1400 (-0.9270 ms, -10.2%), w5 10.5548 -> 9.3342 (-1.2206 ms, -11.6%), w6 11.6909 -> 10.4249 (-1.2660 ms, -10.8%, 575.5 tok/s). All guards PASS with 0 bit diffs (--gr-check T=1..6, --route-check, --moe-check, --hostgap-check, --render-check 34/34 x2, --reuse-check 13/13 max_abs=0, fork_gate 7/7, 34/34 session + rendercarry, least free 1,795 MiB). Frozen forecast: session decode/fork delta [-4.2, -2.75, -1.3] s HIT (-1.571/-1.559 s), pooled delta [+0.025, +0.055, +0.088] HIT (+0.0302x), cu12.8 pooled ratio [1.162, 1.192, 1.225] HIT (1.1785x), wide w2..w6 all HIT; misses only wide w1 [-0.45, -0.25, -0.10] ms (-0.0554 ms, causing strict PARTIAL instead of PASS) and gr-check T=1 inject [-3.0, -2.0, -0.8] us (-0.73 us; T=3 -6.11 us HIT). nsys node trace confirms gr_tot 601.8 -> 485.6 us @ w1 and 1,130.7 -> 586.5 us @ w3 (up to -1,231.5 us @ w6) and moe_up 734.4 -> 565.0 us @ w1 by removing shared_down aux_stream contention; CUDA 13.4 rebuild on droopy pending (projected ~1.19x pooled).",
    "src": "lab notes",
    "class": "compute-slow-path",
    "kind": [
@@ -6586,7 +6586,7 @@
   {
    "box": "odie",
    "model": "q4-35b",
-   "lever": "xe-serve Anthropic adapter streams Qwen XML tool calls (image xeserve-q4b:f37b = f37a + xe/q4x-toolstream.patch): content_block_start + empty input_json_delta at the call's name, a piece per completed parameter",
+   "lever": "xe-serve Anthropic adapter streams Qwen XML tool calls (image f37b = f37a + private patch): content_block_start + empty input_json_delta at the call's name, a piece per completed parameter",
    "node": "q4-35b-climb-b70-1217",
    "date": "2026-12-20",
    "verdict": "cured",
@@ -6596,6 +6596,112 @@
    "class": "harness",
    "kind": [
     "harness"
+   ],
+   "engine": "xe-serve",
+   "card": "b70"
+  },
+  {
+   "box": "odie",
+   "model": "ds41",
+   "lever": "lock every xe host import (XE_IMPORT_MLOCK=1, private patch, vm.compact_unevictable_allowed=0) against the 12-19 card-command stalls: cause found and reproduced on demand",
+   "node": "ds41-1214-b70-lamq-forecast-1217",
+   "date": "2026-12-20",
+   "verdict": "cured",
+   "label": "MEASURED",
+   "note": "MEASURED 12-20 on odie c1 (lab notes; frozen PREDICTION-stall.json, re-frozen, unpublished before card time; lab notes, T1343, T1446): REPRODUCED_AND_REMOVED. The 12-19 25-346 ms single card commands are xe rebind worker runs of the unlocked 102 MiB staging import: 110 of 110 long commands (up to 2089 ms) are each one worker run, started within 2.5 ms and as long within 2 ms (80 of 87 in take C; the rest within 0.4 %), retried up to 97 times while compaction (kcompactd, fab Lean tests and rustc, or an injected THP hog) kept moving the pages. With the 12-19 conditions put back (stress-ng 96, MemAvailable near 14 GiB with THP churn, both), 6 of 6 unlocked arms stalled and 0 of 6 locked. Over three takes: 14 unlocked arms had 110 long commands, 19 locked arms had 0. Locked plain decode was +38 % under load. Tokens were identical in 33 of 33 arms. As found, odie compacts enough that 5 of 8 unlocked q arms stalled. Section 8's 109 traced-decode invalidations were 39 (the trace clock is CLOCK_MONOTONIC_RAW, 11.8 s off).",
+   "src": "lab notes lab notes section 9",
+   "class": "memory-tier",
+   "kind": [
+    "page-cache-disk"
+   ],
+   "engine": "xe-serve",
+   "card": "b70"
+  },
+  {
+   "box": "odie",
+   "model": "ds41",
+   "lever": "keep a regrown EXL3 host stage's old import until teardown (private patch, image retire): the drafted path's mid-run munlock/free gap",
+   "node": "ds41-1214-b70-lamq-forecast-1217",
+   "date": "2026-12-20",
+   "verdict": "cured",
+   "label": "MEASURED",
+   "note": "MEASURED 12-20 11:19Z on odie c1 (lab notes unpublished, image retire, RED/GREEN census fab a build-farm job, lab notes): the drafted path regrew lane 0's EXL3 host stage 102.1 -> 203.3 MiB and freed the old import mid-run (1 invalidation, comm xe-serve, in N5 and N5b). The patch keeps the old import until teardown: R5 and R5b had 0 invalidations before exit, with tokens identical (2a8ec603e0) and tok/s 29.90 / 30.07 against N 29.99 / 30.05. Cost: +0.10 GiB VmLck (3 imports, 0.37 GiB). The bound over a long served run with many regrows is not measured.",
+   "src": "lab notes lab notes section 9",
+   "class": "memory-tier",
+   "kind": [
+    "drafting",
+    "quant",
+    "layer-split"
+   ],
+   "engine": "xe-serve",
+   "card": "b70"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "lever": "room ahead of the restore (image f37c = f37b + private patch): ctl sptrim_mb trims the host cache to pcmb - N after each spill write or put so the RDMA writer stores victims before a restore asks; ctl spkeep keeps a restored entry's droopy copy so a re-eviction lists it without a rewrite",
+   "node": "q4-35b-climb-b70-1217",
+   "date": "2026-12-20",
+   "verdict": "ruled-out",
+   "label": "MEASURED",
+   "note": "MEASURED 2026-12-20 on odie B70 c1 (climb.py, 12 lanes width/w12 traces, f37b vs f37c sptrim_mb=1300 spkeep=1, 2 ab/ba pairs, f37's band tune 1.98 % / held 0.82 %, frozen PREDICTION unpublished): UNDO, tune -3.96 %, held +0.94 %; clean pair alone -1.23 % / -2.56 % (pair 1 had one round per arm at load1 > 120); greedy tokens the same, 0 lost, slowest lane 25.1 tok/s. Waits for host-cache room 9 (longest 1.597 s, none over 2 s) -> 0; threaded restores 9 -> 27 and admission 81.8 -> 100.7 s, as the trim ran 502 times a round holding the cache at its low-water mark. Ceiling (DERIVED floors from b70-q4-roofline-1212): the champion's whole wait was 0.7 % of the wall, below the held band; decode at 63 % of its byte floor, prefill about 25 %; both arms at 48-49 % of the per-component ceiling. 8 lanes not judged (a KEEP needs both widths). CPU guard tests/test_q4x_spilltrim_cpu.cpp: restore wait 623 -> 0 ms, off-tooth fails 4 checks. Same class as arq-w12 (b70-q4-cachewait-1217, UNDO).",
+   "src": "lab notes",
+   "class": "memory-tier",
+   "kind": [
+    "kv-cache",
+    "prefix-reuse"
+   ],
+   "engine": "xe-serve",
+   "card": "b70"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "lever": "lock Qwen4's host imports against compaction (ds41-lever-a-1218 section 9 import-mlock + stage-retire, ported)",
+   "node": "q4-35b-climb-b70-1217",
+   "date": "2026-12-20",
+   "verdict": "ruled-out",
+   "label": "MEASURED",
+   "note": "MEASURED 2026-12-20 on odie, under the real load, through the 8 rounds of the spill-trim judge on c1 (trace script, bpf_when.py): card1 0 userptr invalidations and 0 rebind runs >= 25 ms inside any round; all 1,638 invalidations (kcompactd0 1,540, xe-serve 59, others 39) and all 37 rebinds >= 25 ms (longest 95 ms) fall at container start or stop. Qwen4 already mlocks its 19.37 GiB n-gram table, does not import its host cache (XE_Q4_PIN unset) and runs no MoE tier. No lock arm built (frozen rule: build only on an in-round invalidation); locked memory +0 (c1 VmLck 20,312,960 kB). Startup-only cost left.",
+   "src": "lab notes section The second lever",
+   "class": "memory-tier",
+   "kind": [
+    "page-cache-disk"
+   ],
+   "engine": "xe-serve",
+   "card": "b70"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "lever": "xe-serve --tool-loop-guard 3 (upstream ToolLoopGuard, SergiioB/xe-serve 3e86ac9f2 + 6ff365a5d) as a no-training baseline against the loop LoRA, on upstream v0.18.0 + our tool-call streaming (u18ts)",
+   "node": "q4-35b-climb-b70-1217",
+   "date": "2026-12-20",
+   "verdict": "ruled-out",
+   "label": "MEASURED",
+   "note": "MEASURED 2026-12-20 on odie B70 c1 (Qwen4-35B-A3B XeBit3.6m, int4 KV, a fresh server per arm, the loop LoRA kit's 142 held-out loop prompts, greedy, max_tokens 384, streamed /v1/messages): repeats of the greedy 30: guard off 9, guard 3 9 (LoRA base 8/30 and run 3 6/30 on HF BF16, bar <= 4: not met). The guard refuses 20 of 142 requests as HTTP 400 tool_loop (0 of the 30; 16 of the 20 would have repeated), 27 repeats pass, no in-turn tool_loop stop, no token changed (first call equal on 30/30 and 121/122; the one is prefix-cache state, rerun). Claude Code turns a refusal into a dead turn (4 sends, API error, exit 1) and runs in-turn tool_loop blocks anyway: caught, never prevented. Parity: v0.18.0 self-same 11/11; streaming 10/11 same, tool inputs byte-identical 10/10, the diff a max_tokens-cut call. Upstream PR SergiioB/xe-serve#253. 17 of 17 frozen forecasts in range.",
+   "src": "lab notes lab notes",
+   "class": "harness",
+   "kind": [
+    "harness"
+   ],
+   "engine": "xe-serve",
+   "card": "b70"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "lever": "c1 prefill split on f37b at 12 lanes (ceil.py [q4pf] per-pass fit + one ctl tspf=8 profile round), arms forecast before any build: q4t on f37b, words-only pass sizing, and the stack (q4t + batched GDN/QSA segments + HC up/down near traffic)",
+   "node": "q4-35b-climb-b70-1217",
+   "date": "2026-12-20",
+   "verdict": "open",
+   "label": "MEASURED",
+   "note": "MEASURED 2026-12-20 on odie B70 c1: prefill forward 358.7 s of 1,639 s (21.9 %) over 4 scored f37b rounds, 172.8 us a row = 29.5 % of the 51 us floor; per-pass fit 30.95 ms a pass + 98.7 us a row + 22.96 ms an extra segment + 36.8 us a row per 100K position (r2 0.979), 89.6 s per-pass fixed. One tspf=8 round (trial 92e5c0956d47, 3,028.8 turns/h): QSA prefill attention 41.7 us a row (19.6 % of its byte floor), hyper-connections 21.7 (11.6 %), experts 52.2 (65 %), GDN 15.1, indexer + top-512 14.1, dense 23.0 (88 %). DERIVED forecasts (PREDICTION.json, frozen before any build): q4t on f37b +1.3 % [0.4, 2.2] at 12 lanes, words-only +0.1 %, both under the 1.98 % tune band, so neither got card time (lever 12 lost the same way); the stack +3.1 % [1.5, 4.5] is the next build (days).",
+   "src": "lab notes",
+   "class": "compute-slow-path",
+   "kind": [
+    "kernel",
+    "prompt-read"
    ],
    "engine": "xe-serve",
    "card": "b70"

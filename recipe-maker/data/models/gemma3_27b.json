@@ -1,0 +1,180 @@
+{
+ "name": "Gemma3ForConditionalGeneration",
+ "arch": {
+  "v": "gemma3_text",
+  "tag": "READ",
+  "src": "HF unsloth/gemma-3-27b-it@7a5a3053dbd5d1d58e48159e87b9df2fc545a49a config.json + 12 safetensors headers"
+ },
+ "hidden": {
+  "v": 5376,
+  "tag": "READ",
+  "src": "HF unsloth/gemma-3-27b-it@7a5a3053dbd5d1d58e48159e87b9df2fc545a49a config.json + 12 safetensors headers"
+ },
+ "expert_ff": {
+  "v": null,
+  "tag": "UNKNOWN",
+  "src": "expert_ff: not in the header/config"
+ },
+ "n_shared": {
+  "v": null,
+  "tag": "UNKNOWN",
+  "src": "n_shared: not in the header/config"
+ },
+ "layers": {
+  "v": {
+   "main": 62,
+   "moe": 0,
+   "dense": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61
+   ],
+   "linear_attention": []
+  },
+  "tag": "READ",
+  "src": "HF unsloth/gemma-3-27b-it@7a5a3053dbd5d1d58e48159e87b9df2fc545a49a config.json + 12 safetensors headers"
+ },
+ "kv_bytes_per_token": {
+  "v": 81920,
+  "tag": "READ",
+  "src": "10 global layers x 16 KV heads x (K 128 + V 128) x 2 B (f16) (grows with context) + 52 sliding-window layers x 16 KV heads x (K 128 + V 128) x 2 B (f16) x window 1024 (fixed) (HF unsloth/gemma-3-27b-it@7a5a3053dbd5d1d58e48159e87b9df2fc545a49a config.json + 12 safetensors headers)",
+  "fixed": 436207616,
+  "global_layers": 10,
+  "sliding_layers": 52
+ },
+ "mtp": {
+  "v": {
+   "layers_config": null,
+   "in_this_source": false,
+   "gib": 0.0
+  },
+  "tag": "READ",
+  "src": "HF unsloth/gemma-3-27b-it@7a5a3053dbd5d1d58e48159e87b9df2fc545a49a config.json + 12 safetensors headers"
+ },
+ "intake": {
+  "source": "HF unsloth/gemma-3-27b-it@7a5a3053dbd5d1d58e48159e87b9df2fc545a49a config.json + 12 safetensors headers",
+  "tag": "READ",
+  "files": 12,
+  "total_gib": 51.097,
+  "gib_by_class": {
+   "attention": 7.63,
+   "embedding": 2.626,
+   "norm": 0.002,
+   "other": 40.052,
+   "vision": 0.788
+  },
+  "bytes_by_class": {
+   "attention": {
+    "BF16": 8192174080
+   },
+   "embedding": {
+    "BF16": 2819260416
+   },
+   "norm": {
+    "BF16": 2010624
+   },
+   "other": {
+    "BF16": 43005247488
+   },
+   "vision": {
+    "BF16": 846120672
+   }
+  },
+  "experts_gib": 0.0,
+  "dense_gib": 47.683,
+  "lookup_gib": {
+   "embedding": 2.626
+  },
+  "expert_types": {},
+  "unclassified": [
+   "language_model.model.layers.0.mlp.down_proj.weight",
+   "language_model.model.layers.0.mlp.gate_proj.weight",
+   "language_model.model.layers.0.mlp.up_proj.weight",
+   "language_model.model.layers.1.mlp.gate_proj.weight",
+   "language_model.model.layers.1.mlp.down_proj.weight",
+   "language_model.model.layers.1.mlp.up_proj.weight",
+   "language_model.model.layers.2.mlp.down_proj.weight",
+   "language_model.model.layers.2.mlp.gate_proj.weight",
+   "language_model.model.layers.2.mlp.up_proj.weight",
+   "language_model.model.layers.3.mlp.down_proj.weight",
+   "language_model.model.layers.3.mlp.gate_proj.weight",
+   "language_model.model.layers.3.mlp.up_proj.weight",
+   "language_model.model.layers.4.mlp.down_proj.weight",
+   "language_model.model.layers.4.mlp.gate_proj.weight",
+   "language_model.model.layers.4.mlp.up_proj.weight",
+   "language_model.model.layers.5.mlp.down_proj.weight",
+   "language_model.model.layers.5.mlp.gate_proj.weight",
+   "language_model.model.layers.5.mlp.up_proj.weight",
+   "language_model.model.layers.6.mlp.down_proj.weight",
+   "language_model.model.layers.6.mlp.gate_proj.weight"
+  ]
+ },
+ "graph": {
+  "about": "the fit graph (tools/fit_matrix.py): ids in the other registries, the copies of this model we know (data/variants.json ids + builds the registry lacks), and measurements with no run-ledger row; the matrix computes fits and bounds from these, never stored here",
+  "name": "Gemma 3 27B IT (Google, dense, 10 global / 52 sliding-1024 layers, vision)",
+  "kind": "dense",
+  "ids": {
+   "ledger": []
+  },
+  "note": "reference read = the BF16 release google/gemma-3-27b-it@005ad3404e (12 shards, 51.10 GiB; the triage said 51.13). The release is gated (manual), so config.json and the safetensors headers were read from the ungated mirror unsloth/gemma-3-27b-it@7a5a3053db: its 12 shard sizes equal the gated tree at 005ad3404e byte for byte (HF tree API 12-20); the gated repo masks its LFS oids, so identity beyond sizes is UNKNOWN. config.json: gemma3, 62 layers, sliding_window 1024 with sliding_window_pattern 6 (every 6th layer global: KV 81,920 B a token + 436,207,616 B fixed, READ), max_position_embeddings 131,072, SigLIP vision tower 0.79 GiB. Word embeddings are tied (no lm_head tensor): the 2.63 GiB embedding is also the output head, read whole every token, but the intake files it as a lookup, so active bytes a token are about 2.6 GiB low (ESTIMATE). Licence: Gemma terms (HF card front matter license: gemma). No Recipe Maker entry, no run."
+ }
+}

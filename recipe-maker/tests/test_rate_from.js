@@ -101,7 +101,7 @@ test('a -ts split with 20 layers on card 1 prices card 1\'s own non-expert bytes
   d2.models.orn35.layer_bytes.v.head_gib += 0.1;
   const p2 = FM.predictRecipe(d2, split1012());
   assert.strictEqual(p2.status, 'PREDICTED', p2.why);
-  // the per-block term (rate_own.layer_ms) is refitted on d2's bytes, so it is taken out of both sides
+  // the per-block terms of the split (layer_split.layer_ms) are taken out of both sides
   const added = (p2.ms_per_token.gpu - p2.layer_split.layer_ms) - (p.ms_per_token.gpu - p.layer_split.layer_ms), atMi25 = 0.1 * 2 ** 30 / (mi25 * 1e9) * 1000;
   const g0 = d.boxes.lassie.gpus.find(g => g.id === '1080ti'), at1080 = 0.1 * 2 ** 30 / (g0.bw.v * d.assume.gpu_eta.v * 1e9) * 1000;
   assert(Math.abs(added - atMi25) < 1e-6, 'added ' + added.toFixed(4) + ' ms, the MI25 line gives ' + atMi25.toFixed(4) + ', the 1080 Ti ' + at1080.toFixed(4));

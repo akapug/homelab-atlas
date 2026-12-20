@@ -1776,11 +1776,11 @@
      "evidence": [
       {
        "src": "data/path-families.json#ink-loopcd-3090ti-1126",
-       "note": "omega 0 bit-exact; decode -10.5 %, prefill -9.9 %, KV +12.5 % on the 3090 Ti; paired HumanEval+ 164 delta 0.0 (98.2 base / 92.1 plus both arms, 0 discordant): the gain interval includes 0, so the falsifier triggers. CONFIG-SUSPECT: HumanEval+ is at ceiling for Inkling 2 Mini and skip-thinking guides only the post-thinking code; a benchmark with headroom and a skip_thinking=0 arm would decide the lever. homelab lane/inkling2mini-loopcd-3090ti-2026-11-26."
+       "note": "omega 0 bit-exact; decode -10.5 %, prefill -9.9 %, KV +12.5 % on the 3090 Ti; paired HumanEval+ 164 delta 0.0 (98.2 base / 92.1 plus both arms, 0 discordant): the gain interval includes 0, so the falsifier triggers. CONFIG-SUSPECT: HumanEval+ is at ceiling for Inkling 2 Mini and skip-thinking guides only the post-thinking code; a benchmark with headroom and a skip_thinking=0 arm would decide the lever. lab notes-11-26."
       },
       {
        "src": "data/path-families.json#ink-loopcd-3090ti-1126",
-       "note": "control run on LiveCodeBench (headroom: off 61.5 %), 104 problems x 3 lockstep arms on the 3090 Ti, effort low: skip-thinking -1.0 points [-2.9, 0.0] (1 discordant pair), guided thinking -1.0 [-7.7, +4.8] (11 discordant), decode cost 10.3 % at the default effort. The falsifier triggers on a benchmark with headroom: skip-thinking DEAD END; guided thinking CONFIG-SUSPECT (10,240-token cap truncated 31 of 47 hard answers). homelab lane/inkling2mini-loopcd-lcb-3090ti-2026-11-26; ledger hand:inkling2mini-loopcd-lcb-3090ti-2026-11-26."
+       "note": "control run on LiveCodeBench (headroom: off 61.5 %), 104 problems x 3 lockstep arms on the 3090 Ti, effort low: skip-thinking -1.0 points [-2.9, 0.0] (1 discordant pair), guided thinking -1.0 [-7.7, +4.8] (11 discordant), decode cost 10.3 % at the default effort. The falsifier triggers on a benchmark with headroom: skip-thinking DEAD END; guided thinking CONFIG-SUSPECT (10,240-token cap truncated 31 of 47 hard answers). lab notes-11-26; ledger hand:inkling2mini-loopcd-lcb-3090ti-2026-11-26."
       }
      ]
     },
@@ -2091,7 +2091,7 @@
      "leads": [],
      "needs": [],
      "updated": "2026-12-01",
-     "lineage": "PRIOR ART FOUND 09-24, never built: lab notes:405 \"A measured lever not taken yet: prompt-lookup drafting for copied text\" (:376-412) - copy task 13.95 emitted/step at 15 drafts, novel text 1.15. Evidence it bites: another agent 3ac347d6, 50.3 % of action tokens are 8+ token prompt copies. Phase 1 tip de4d937f on lane/hybrid-drafter-phase1-1201.",
+     "lineage": "PRIOR ART FOUND 09-24, never built: lab notes:405 \"A measured lever not taken yet: prompt-lookup drafting for copied text\" (:376-412) - copy task 13.95 emitted/step at 15 drafts, novel text 1.15. Evidence it bites: another agent 3ac347d6, 50.3 % of action tokens are 8+ token prompt copies. Phase 1 tip de4d937f on lab notes.",
      "evidence": [
       {
        "src": "lab notes (another agent run 10)",

@@ -46,7 +46,7 @@ def n(v, tag, src):
 # so GGUF (blk.N.ffn_up_exps) and Hugging Face (layers.N.mlp.experts.M.up_proj) names land in the same classes.
 CLASSES = [
     ('vision', r'^(visual|vision|vision_tower|vision_model|aligner|image_|mm\.|v\.|multi_modal_projector|patch_merger|pre_mm_projector)'),
-    ('mtp', r'^mtp\.|nextn|(^|\.)mtp_'),
+    ('mtp', r'^mtp\.|nextn|(^|\.)mtp_|(^|\.)dspark\.'),   # MiniMax-M3.1: the DSpark drafter ships inside the model's shards
     ('shared_expert', r'shared_expert(?!_gate)|shexp(?!.*gate_inp)|shared_(up|down|gate)_proj'),   # Ergo: feed_forward.shared_up_proj
     ('router', r'shared_expert_gate|ffn_gate_inp|gate_inp_shexp|exp_probs_b|ffn_exps_part|(mlp|ffn|mixer)\.gate\.(weight|bias|e_score)|(mlp|ffn)\.gate\.bias|'
                r'^layers\.\d+\.gate\.weight$|^layers\.\d+\.router_biases$|'   # Mistral consolidated (NemoChonk)
@@ -447,7 +447,10 @@ def from_hf(cfg, rows, src, nshards):
              'E': tc('n_routed_experts', 'num_experts', 'num_local_experts'), 'k': tc('num_experts_per_tok', 'moe_topk', 'top_k'),
              'hidden': tc('hidden_size'), 'expert_ff': tc('moe_intermediate_size'),
              'n_shared': tc('n_shared_experts', 'num_shared_experts', default=1 if tc('shared_expert_intermediate_size') else None),
-             'mtp_layers': tc('num_nextn_predict_layers', 'mtp_num_hidden_layers'), 'linear_layers': linear, 'files': nshards}
+             'mtp_layers': tc('num_nextn_predict_layers', 'mtp_num_hidden_layers'), 'linear_layers': linear, 'files': nshards,
+             # DeepSeek / GLM safetensors put each next-token layer after the main stack (model.layers.{L}); GLM-5.1 12-20:
+             # layer 78's 18 GiB of experts counted as a 77th MoE layer and the MTP read as absent
+             'mtp_from': L if (L and tc('num_nextn_predict_layers')) else None}
     if tc('dspark_n_routed_experts'):
         shape['draft_note'] = 'DSpark draft config in config.json: %s routed experts, top-%s, block %s, target layers %s' % (
             tc('dspark_n_routed_experts'), tc('dspark_num_experts_per_tok'), tc('dspark_block_size'), tc('dspark_target_layer_ids'))
@@ -455,11 +458,15 @@ def from_hf(cfg, rows, src, nshards):
     sliding = [i for i, x in enumerate(lt) if 'sliding' in str(x)]
     window = tc('sliding_window')
     gn = tc('global_attention_every_n_layers')   # Ergo: every 4th layer global, the rest a local window
+    swp = tc('sliding_window_pattern')           # Gemma 3: every 6th layer global, the rest hold sliding_window (int in config.json)
     if pat:
         full, sliding = [i for i, c in enumerate(pat) if c == '*'], []
     elif gn and not lt and L:
         full = [i for i in range(L) if (i + 1) % gn == 0]
         sliding, window = [i for i in range(L) if (i + 1) % gn], tc('local_attention_window')
+    elif type(swp) is int and swp > 0 and not lt and L and window:
+        sliding = swa_layers(swp, window, L)
+        full = [i for i in range(L) if i not in set(sliding)]
     if not window:
         sliding = []   # a sliding layer with no window in the config: count only the full layers, as before
     mods = []

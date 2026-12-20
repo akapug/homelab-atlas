@@ -2840,6 +2840,30 @@
      "screen": null,
      "speed": null,
      "note": "LCB-20 35/40 against GSQ-RCO IQ3_S on Strata 18/20 at the card settings (lab notes, adoption)"
+    },
+    {
+     "id": "qwen4-35b-pack-of-pups",
+     "label": "Pack of Pups (LoyalAI): ternary experts (Bonsai-style packing), mostly 8-bit attention and shared layers, a ternary Engram n-gram table, no vision; serving = unpack.py to BF16",
+     "kind": "finetune",
+     "source": {
+      "repo": "LoyalAI/Pack-of-Pups",
+      "author": "LoyalAI",
+      "url": "https://huggingface.co/LoyalAI/Pack-of-Pups"
+     },
+     "quant": {
+      "type": "packed ternary experts + 8-bit attention/shared + ternary Engram table (its own format; no engine loads it packed)",
+      "bpw": null
+     },
+     "prune": null,
+     "total_bytes": 16022190056,
+     "bytes_src": "HF tree at 0fd0bfd511 (2026-12-20): 10.81 GiB of safetensors (11606091112 B) + 4.11 GiB of lookup/*.tern table files (4416098944 B); the Recipe Maker row of 12-20 counted the safetensors only (10.8 GiB). README size table: experts 8.71 GB ternary, attention/shared/tokenizer 2.92 GB, Engram 4.42 GB, 16.05 GB the whole download; 111.04 GB at 16 bits",
+     "levers": [],
+     "rm_store": null,
+     "price_from": null,
+     "fidelity": null,
+     "screen": null,
+     "speed": null,
+     "note": "not run by us. A fit computed from total_bytes is a scaled ESTIMATE (the reference quant's class shares) for a pack no engine serves: today's only path is unpack.py to a 111 GB BF16 folder on vLLM (README: 0.35.0, one H200). config.json at 0fd0bfd5: qwen4_moe, 40 layers, 256 experts top-8 + 1 shared, hidden 2048, n-gram table (ngram_size 3). Same maker as loyal-6gb. Maker scores (BFCL v4 67.2 = 96 % of Qwen4-35B kept) are attested, from the first checkpoint. Licence Apache-2.0. Lead-scout 12-20 triage #2"
     }
    ]
   },

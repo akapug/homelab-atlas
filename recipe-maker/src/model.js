@@ -1307,49 +1307,64 @@
     const keys = [bk + '/' + g.id].concat(g.measured_as || []).map(k => k.replace('/', ' '));
     return (L.cards || []).some(c => keys.indexOf(c) >= 0) ? Object.assign({ backend: be }, L) : null;
   }
-  // the cost a MoE block pays on a card beyond its bytes at the card's line, for mainline llama.cpp -sm layer
-  // (rate_own.layer_ms[card]): least squares through the origin over the card's -ts sweep points (each a ledger run's recipe
-  // at the point's split_ts, timed with the term off), of the measured decode time minus the prediction, over the MoE blocks
-  // on the card; cached on the data object (not enumerable)
-  function llamaLayerMs(data, eng) {
-    const T = data.engines[eng] && data.engines[eng].rate_own && data.engines[eng].rate_own.layer_ms;
+  // the AMD DPM governor in a mainline llama.cpp -sm layer split (rate_own.dpm): an AMD card on its default governor (auto) that is
+  // idle for part of every token while the other card runs drops its clocks and its own share of the token runs slower. MEASURED on
+  // droopy 12-20 (fv-1080ti-moe-1220 run 3): the MI50 forced to its top level (power_dpm_force_performance_level high) decoded
+  // -ts 9/13 at 82.6 tok/s against 55.0 on auto, 8/14 at 79.2 against 52.1, 4/16 at 73.3 against 76.6 (the MI50 busy most of the
+  // token there). The penalty is a ramp in the card's share u of the token time (its experts, non-experts, per-block terms and KV over
+  // the whole token): f(u) = 1 + a x clamp((u_hi - u) / (u_hi - u_lo), 0, 1), fitted by least squares in ms over the auto split
+  // points (each timed with the term off: the residual over the AMD card's own time is f(u) - 1). Which clock moves is INFERRED
+  // (sclk sat at 808 MHz on both the fast 4/16 and the slow 9/13 auto arms; mclk fell to 350 MHz on the slow ones only)
+  function llamaDpm(data, eng) {
+    const T = data.engines[eng] && data.engines[eng].rate_own && data.engines[eng].rate_own.dpm;
     if (!T) return null;
-    if (data.__llamaLayerMs && data.__llamaLayerMs.of === T) return data.__llamaLayerMs.fit;
-    const fit = {};
-    Object.defineProperty(data, '__llamaLayerMs', { value: { of: T, fit, busy: true }, enumerable: false, configurable: true, writable: true });
-    Object.keys(T.cards || {}).forEach(id => {
-      const C = T.cards[id], rows = [];
-      (C.points || []).forEach(p => {
-        const row = (data.recipes || []).find(x => x.run_id === p.base);
-        if (!row || !row.recipe) { rows.push({ id: p.id, why: p.base + ' not in data.recipes' }); return; }
-        // the experts go where the split puts their blocks; the base run's banks figure is its own split's
-        const r = Object.assign({}, row.recipe, { knobs: Object.assign({}, row.recipe.knobs, { split_ts: p.split_ts }), decode_depth: 0, banks_gib: null });
-        const pr = predictRecipe(data, r), ls = pr && pr.layer_split, c = ls && ls.cards.find(x => x.id === id);
-        if (pr.status !== 'PREDICTED' || !c) { rows.push({ id: p.id, why: pr.status !== 'PREDICTED' ? pr.why : 'no ' + id + ' in the split' }); return; }
-        rows.push({ id: p.id, ts: p.split_ts, tps: p.tps, blocks: c.main, pred_ms: pr.ms_per_token.total, resid_ms: 1000 / p.tps - pr.ms_per_token.total });
-      });
-      const used = rows.filter(x => x.blocks > 0), sxy = used.reduce((a, x) => a + x.blocks * x.resid_ms, 0), sxx = used.reduce((a, x) => a + x.blocks * x.blocks, 0);
-      const c = sxx > 0 ? Math.max(0, sxy / sxx) : null;
-      fit[id] = { v: c, tag: c === null ? 'UNKNOWN' : C.tag || 'FIT', cards: C.cards || [], points: rows,
-        src: (c === null ? 'UNKNOWN: no sweep point predicts; ' : 'FIT: ') + C.src + '. ' + rows.map(x => x.why ? x.id + ': ' + x.why : x.id + ' -ts ' + x.ts + ': ' + x.tps + ' tok/s, ' + x.blocks + ' MoE blocks on ' + id + ', ' + x.resid_ms.toFixed(3) + ' ms over the prediction without the term' + (c !== null ? ' (' + (x.resid_ms - c * x.blocks).toFixed(3) + ' ms left)' : '')).join('; ') };
+    // cached on the term object (not enumerable), which a today copy of the data shares (todayData copies the top level only), so a
+    // point priced inside the fit sees the fit busy and prices without the term, whichever data object asked first
+    if (T.__dpm) return T.__dpm.busy ? null : T.__dpm.fit;
+    Object.defineProperty(T, '__dpm', { value: { fit: null, busy: true }, enumerable: false, configurable: true, writable: true });
+    const rows = (T.points || []).map(p => {
+      const r = Object.assign({}, T.base, { knobs: Object.assign({}, T.base.knobs, { split_ts: p.split_ts }) });
+      const pr = predictRecipe(data, r), ls = pr && pr.layer_split, c = ls && ls.cards.find(x => x.dpm_vendor);
+      if (pr.status !== 'PREDICTED' || !c) return { id: p.id, why: pr.status !== 'PREDICTED' ? pr.why : 'no AMD card in the split' };
+      return { id: p.id, ts: p.split_ts, tps: p.tps, u: c.share, card_ms: c.ms, pred_ms: pr.ms_per_token.total, y: (1000 / p.tps - pr.ms_per_token.total) / c.ms };
     });
-    data.__llamaLayerMs.busy = false;
+    const used = rows.filter(x => !x.why);
+    let best = null;
+    for (let hi = 0.40; hi <= 1.0001; hi += 0.01) for (let lo = 0.20; lo < hi - 0.0001; lo += 0.01) {
+      const g = used.map(x => Math.min(1, Math.max(0, (hi - x.u) / (hi - lo)))), w = used.map(x => x.card_ms * x.card_ms);
+      const sgg = g.reduce((s, x, i) => s + w[i] * x * x, 0);
+      if (!(sgg > 0)) continue;
+      const a = Math.max(0, g.reduce((s, x, i) => s + w[i] * x * used[i].y, 0) / sgg);
+      const sse = used.reduce((s, x, i) => s + Math.pow((x.y - a * g[i]) * x.card_ms, 2), 0);
+      if (!best || sse < best.sse - 1e-12) best = { u_hi: +hi.toFixed(2), u_lo: +lo.toFixed(2), a, sse };
+    }
+    const fit = best ? { u_hi: best.u_hi, u_lo: best.u_lo, a: best.a, tag: T.tag || 'FIT', cards: T.cards || [], points: rows,
+      src: 'FIT: ' + T.src + '. Ramp u_hi ' + best.u_hi + ', u_lo ' + best.u_lo + ', a ' + best.a.toFixed(3) + ' over ' + used.length + ' auto split points: ' +
+        rows.map(x => x.why ? x.id + ': ' + x.why : x.id + ' -ts ' + x.ts + ' ' + x.tps + ' tok/s, AMD share ' + x.u.toFixed(3) + ', ' + (x.y * x.card_ms).toFixed(2) + ' ms over the prediction without the term').join('; ') }
+      : { u_hi: null, u_lo: null, a: null, tag: 'UNKNOWN', cards: T.cards || [], points: rows, src: 'UNKNOWN: no auto split point predicts; ' + T.src };
+    T.__dpm.fit = fit; T.__dpm.busy = false;
     return fit;
   }
-  // the layer_ms term of one card of a split (by gpu id, on a box/card key the fit lists, or a measured_as key of the card)
-  function layerMsOf(data, eng, bk, g) {
-    if (data.__llamaLayerMs && data.__llamaLayerMs.busy) return null;
-    const F = llamaLayerMs(data, eng), f = F && F[g.id];
-    if (!f || f.v === null) return null;
-    const keys = [bk + '/' + g.id].concat(g.measured_as || []);
-    return f.cards.some(k => keys.indexOf(k) >= 0) ? f : null;
+  // the DPM factor for one card of a split: an AMD card left to its governor beside another card. recipe.knobs[<card id>_dpm] is the
+  // card's power_dpm_force_performance_level as the run set it (the lassie R8 runs record mi25_dpm): auto (the default) and a power
+  // profile under it (compute) are governed; a forced level (high, profile_peak, manual) holds its clocks and pays nothing
+  const DPM_FORCED = ['high', 'profile_peak', 'manual'];
+  function dpmOf(data, eng, r, g, share) {
+    if (g.vendor !== 'amd' || DPM_FORCED.indexOf((r.knobs || {})[g.id + '_dpm'] || 'auto') >= 0) return null;
+    const F = llamaDpm(data, eng);
+    if (!F || F.a === null) return null;
+    // the ramp is the governor of the card it was measured on (its box/id or a measured_as key in the fit's cards), as a card line is
+    // (ownCardLine); another AMD card's governor is UNMEASURED and pays nothing (lassie MI25, Vega10: its own R8 A/B at -ts 6/16 ran
+    // 59.4 tok/s forced high, 59.5 on auto, 58.8 on the compute profile, where the MI50 ramp would charge it at that share)
+    const keys = [r.box + '/' + g.id].concat(g.measured_as || []);
+    if (!F.cards.some(k => keys.indexOf(k) >= 0)) return { factor: 1, fit: F, unmeasured: true };
+    const k = Math.min(1, Math.max(0, (F.u_hi - share) / (F.u_hi - F.u_lo)));
+    return { factor: 1 + F.a * k, fit: F };
   }
-  // a card with no -ts sweep fit of its own (no rate_own.layer_ms entry: the MI25, the MI50) pays, a MoE block, its own llama.cpp line's
-  // whole-card MoE term (bench.gpu[be].moe_layer_ms: what its MoE rows leave over its dense line); a card with a sweep entry never does,
-  // so the sweep fit does not count it twice
+  // a card of a split pays, a MoE block, its own llama.cpp line's whole-card MoE term (bench.gpu[be].moe_layer_ms: what its MoE
+  // rows leave over its dense line: the GTX 1080 Ti and the MI50 since fv-1080ti-moe-1220 from Ornith Q4_K_M cut to 4-16 blocks
+  // whole on the card)
   function lineMoeMs(data, eng, bk, g) {
-    const T = data.engines[eng] && data.engines[eng].rate_own && data.engines[eng].rate_own.layer_ms;
-    if (T && T.cards && T.cards[g.id]) return null;
     const ol = ownCardLine(data, bk, g), ml = ol && ol.moe_layer_ms;
     if (!ml || v(ml) === null || !(v(ml) > 0)) return null;
     // DERIVED: the term comes from whole-card MoE rows of other files and quants (the MI50: one Ornith-35B Q2_K_L row) and is put on
@@ -3865,17 +3880,32 @@
       const hops = used.slice(1).map(c => { const l = c.t.gpu.link && v(c.t.gpu.link), lane = v(data.roofline.link.pcie_gbs_per_lane), g = l && lane[l.max_gen || l.gen];
         return { id: c.id, s: g ? act / (g * (l.max_width || l.width) * 1e9) : null }; });
       const denseS = LS.cards.reduce((a, c) => a + c.dense_gib * GiB / c.rate, 0), kvS = ke ? depth * kvLine / ke : 0, hopS = hops.reduce((a, h) => a + (h.s || 0), 0);
-      // the cost a MoE block pays on its card beyond its bytes (rate_own.layer_ms, fitted on the card's -ts sweep): the 1080 Ti's
-      // blocks cost more than their bytes at its line, so a split that moves blocks onto it is slower, not faster
+      // the cost a block pays on its card beyond its bytes: the card line's per-block term and its MoE term (bench.gpu[be].layer_ms and
+      // moe_layer_ms, each card's own rows)
       const ols = LS.cards.map(c => ownCardLine(data, r.box, c.t.gpu)), lineL = ols.map(ol => ol && ol.layer_ms && v(ol.layer_ms) !== null ? v(ol.layer_ms) : 0);
-      const lms = LS.cards.map(c => layerMsOf(data, r.rate_of, r.box, c.t.gpu) || lineMoeMs(data, r.rate_of, r.box, c.t.gpu));
+      const lms = LS.cards.map(c => lineMoeMs(data, r.rate_of, r.box, c.t.gpu));
       const layerS = LS.cards.reduce((a, c, i) => a + ((lms[i] ? lms[i].v : 0) + lineL[i]) * c.main / 1000, 0);
-      gpuT += denseS - ctx.denseTime + kvS + hopS + layerS;
-      out.layer_terms = LS.cards.map((c, i) => lms[i] || lineL[i] ? { card: c.id, blocks: c.main, line_backend: ols[i] ? ols[i].backend : null, line_ms_per_block: lineL[i], moe_ms_per_block: lms[i] ? lms[i].v : null, moe_via: lms[i] ? lms[i].via || 'rate_own.layer_ms' : null, ms: ((lms[i] ? lms[i].v : 0) + lineL[i]) * c.main, tag: lms[i] ? lms[i].tag : 'MEASURED', src: lms[i] ? lms[i].src : 'the card line per-block term' } : null).filter(Boolean);
+      // each card's own time a token (s): its experts (evaluate's tier time), non-experts, per-block terms and KV at depth; an AMD card on
+      // the auto DPM governor runs its share slower the less of the token it is busy (rate_own.dpm, llamaDpm)
+      const cardS = LS.cards.map((c, i) => (ev.timeT[c.ti] || 0) + c.dense_gib * GiB / c.rate + ((lms[i] ? lms[i].v : 0) + lineL[i]) * c.main / 1000 +
+        (ke ? depth * c.attn * LB.kv_bytes_per_token_layer * LS.kv_factor / c.rate / ke : 0));
+      const tokS = cardS.reduce((a, x) => a + x, 0) + hopS + hostT;
+      const dpms = LS.cards.map((c, i) => used.length > 1 && c.blocks > 0 ? dpmOf(data, r.rate_of, r, c.t.gpu, cardS[i] / tokS) : null);
+      const dpmS = LS.cards.reduce((a, c, i) => a + (dpms[i] ? (dpms[i].factor - 1) * cardS[i] : 0), 0);
+      gpuT += denseS - ctx.denseTime + kvS + hopS + layerS + dpmS;
+      if (dpms.some(Boolean)) {
+        const F = dpms.find(Boolean).fit, um = dpms.some(x => x && x.unmeasured);
+        out.dpm_term = { ms: 1000 * dpmS, u_hi: F.u_hi, u_lo: F.u_lo, a: F.a, tag: um ? 'UNKNOWN' : F.tag, src: F.src };
+        A.push('AMD DPM governor in the split (rate_own.dpm): ' + LS.cards.map((c, i) => !dpms[i] ? null : dpms[i].unmeasured
+          ? c.id + ' busy ' + (100 * cardS[i] / tokS).toFixed(0) + ' % of the token, its governor UNMEASURED (the ramp is ' + F.cards.join(', ') + '\'s): priced at full clocks'
+          : c.id + ' busy ' + (100 * cardS[i] / tokS).toFixed(0) + ' % of the token, x' + dpms[i].factor.toFixed(2) + ' (+' + (1000 * (dpms[i].factor - 1) * cardS[i]).toFixed(2) + ' ms)').filter(Boolean).join('; '));
+      }
+      out.layer_terms = LS.cards.map((c, i) => lms[i] || lineL[i] ? { card: c.id, blocks: c.main, line_backend: ols[i] ? ols[i].backend : null, line_ms_per_block: lineL[i], moe_ms_per_block: lms[i] ? lms[i].v : null, moe_via: lms[i] ? lms[i].via : null, ms: ((lms[i] ? lms[i].v : 0) + lineL[i]) * c.main, tag: lms[i] ? lms[i].tag : 'MEASURED', src: lms[i] ? lms[i].src : 'the card line per-block term' } : null).filter(Boolean);
       out.layer_split = { ts: pl.split.ts, depth, kv_type: LS.kv, kv_eff: KE, kv_line_ms_per_token: 1000 * kvLine, dense_ms: 1000 * denseS, kv_ms: 1000 * kvS, hop_ms: 1000 * hopS, layer_ms: 1000 * layerS,
         cards: LS.cards.map((c, i) => ({ id: c.id, blocks: c.blocks, main: c.main, attn_layers: c.attn, head: c.head, mtp: c.mtp, dense_gib: c.dense_gib, kv_gib: c.kv_gib, mtp_gib: c.mtp_gib, read_gbs: c.rate / 1e9, dense_ms: 1000 * c.dense_gib * GiB / c.rate,
-          layer_ms: ((lms[i] ? lms[i].v : 0) + lineL[i]) * c.main, line_ms_per_block: lineL[i], moe_ms_per_block: lms[i] ? lms[i].v : null, layer_tag: lms[i] ? lms[i].tag : lineL[i] ? 'MEASURED' : 'UNKNOWN' })) };
-      A.push('layer split per-block cost: ' + LS.cards.map((c, i) => c.id + ' ' + (lms[i] || lineL[i] ? c.main + ' blocks x (' + lineL[i].toFixed(3) + ' ms the card line + ' + (lms[i] ? lms[i].v.toFixed(3) + ' ms MoE (' + lms[i].tag + ', ' + (lms[i].via || 'rate_own.layer_ms') + ')' : '0 MoE') + ')' : 'none (UNKNOWN: its blocks cost only their bytes)')).join('; '));
+          layer_ms: ((lms[i] ? lms[i].v : 0) + lineL[i]) * c.main, line_ms_per_block: lineL[i], moe_ms_per_block: lms[i] ? lms[i].v : null, layer_tag: lms[i] ? lms[i].tag : lineL[i] ? 'MEASURED' : 'UNKNOWN',
+          ms: 1000 * cardS[i], share: cardS[i] / tokS, dpm_vendor: c.t.gpu.vendor === 'amd', dpm_factor: dpms[i] ? dpms[i].factor : null })), dpm_ms: 1000 * dpmS };
+      A.push('layer split per-block cost: ' + LS.cards.map((c, i) => c.id + ' ' + (lms[i] || lineL[i] ? c.main + ' blocks x (' + lineL[i].toFixed(3) + ' ms the card line + ' + (lms[i] ? lms[i].v.toFixed(3) + ' ms MoE (' + lms[i].tag + ', ' + (lms[i].via) + ')' : '0 MoE') + ')' : 'none (UNKNOWN: its blocks cost only their bytes)')).join('; '));
       A.push('layer split decode: non-experts read on their own cards ' + (1000 * denseS).toFixed(3) + ' ms (' + LS.cards.map(c => c.id + ' ' + (1000 * c.dense_gib * GiB / c.rate).toFixed(3) + ' at ' + (c.rate / 1e9).toFixed(0) + ' GB/s').join(', ') + ') replace ' + (1000 * ctx.denseTime).toFixed(3) + ' ms on ' + ctx.g0.gpu.id +
         '; KV at depth ' + depth + ' (' + LS.kv.k + ') ' + (1000 * kvS).toFixed(3) + ' ms' + (ke ? ' (kv_eff ' + ke.toFixed(3) + ' ' + KE.tag + ')' : '') + '; PCIe hop ' + hops.map(h => h.id + ' ' + (h.s === null ? 'UNKNOWN (no link probe)' : (1e6 * h.s).toFixed(1) + ' us')).join(', ') + ' (the hidden state, f32; the per-transfer sync latency is unmeasured)');
     }

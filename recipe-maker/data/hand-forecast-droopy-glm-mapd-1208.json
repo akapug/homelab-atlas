@@ -150,6 +150,6 @@
   "ratio_plain_D_over_S0_briefs0_3 <= 1.00: the per-pick read model does not explain even in-sample picks; COST_MS is the wrong model of the step",
   "acceptance_S0_briefs0_3 outside [0.930, 0.934]: MTP acceptance is not a fixed function of the banks, so the 12-08 drop (0.966 -> 0.932) may be load noise"
  ],
- "src": "homelab lane/droopy-glm-mapd-1208 lab notes (Map D section)",
+ "src": "lab notes lab notes (Map D section)",
  "note": "frozen 12-08 before card time; candidates scored held out by ana_mapd.py (mapd.json); every map-D-trained DRAM/PMem cut lost on briefs 4-7 (PMem 22.5 vs 20.1 picks) while banks barely mattered, so D is forecast to win in sample and lose held out"
 }

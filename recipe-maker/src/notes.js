@@ -363,7 +363,7 @@ ${(B.stacks.vulkan || []).map(x => `| ${x.stack.stack} | ${x.stack.mmvq} | ${x.s
   - The external B70 Vulkan rows ran older or unstated stacks, so against this line the Gemma4-26B-A4B Vulkan row reads
     ${gap('arc-b70-gemma4-26b-a4b-vulkan')} (their 40 tok/s) and the scoreboard llama2-7B Q4_0 ${gap('arc-b70-vulkan-llama2-7b-q4_0')}. The Q4_0 rows sit above
     the line (the quant kernels differ, so the line is MEASURED, CONFOUNDED). Rollback = drop the env and the mount (odie
-    ~/b70-lane/mesa-26.2.5 is a copy of lab notes).
+    lab notes is a copy of lab notes).
   Vulkan reach on Intel is a property of the stack, not the card. The B70 Gemma4 SYCL row (${gap('arc-b70-gemma4-26b-a4b-sycl')})
   is not a MoE term: our SYCL MoE rows cost ${B.gpu.sycl ? v(B.gpu.sycl.moe_layer_ms) : '?'} ms per layer, so an 8x miss is that build's Gemma4 path (unmeasured here).
 - Dual-socket CPU decode: one node's share x the measured cross-socket interleave gain. On lassie two nodes on two sockets
