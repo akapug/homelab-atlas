@@ -640,11 +640,33 @@ engines = {
                  'types': ['mxfp4', 'q2_K', 'q3_K', 'iq4_xs', 'q4_K', 'q5_K', 'q6_K', 'q8_0', 'q4_0', 'iq4_nl', 'q2_0', 'q4k_nl', 'gsq_iq3xxs', 'gsq_iq3s', 'ud_q4kxl', 'ud_q3kxl', KQM_TY],
                  'no_solver': True,
                  'unmodelled_why': 'mainline llama.cpp has no planner rate model (host, lane and IQ CPU kernel rates unmeasured for it); ledger-only',
-                 # a MoE recipe on it is timed by ik's model on the same placement (src/model.js predictRecipe), ESTIMATE: the same
-                 # kernels' lineage, unmeasured for mainline; tools/harvest.py states the band with no llama.cpp holdout
+                 # a MoE recipe on it is timed by ik's model on the same recipe (src/model.js predictRecipe) for the terms the two share
+                 # (rate_src); every term in rate_own is llama.cpp's own and replaces ik's. tools/harvest.py states the band with no
+                 # llama.cpp holdout. Before rate_own (cdfcfa4a2f to the fix) the borrow took every ik term: the 22 lassie ml- runs
+                 # (-ngl 99 -sm layer over the 1080 Ti + MI25) were priced with the MI25's layers as DRAM experts on 8 CPU threads
+                 # (a416: 47.1 ms CPU + 8.1 ms GPU a token, 18.17 tok/s vs 60.4 measured; lassie/orn35/llamacpp median |err| 56.8 %)
                  'rate_from': 'ik',
-                 'rate_src': 'ESTIMATE: ik_llama.cpp\'s rate model on the same placement (ik is a fork of llama.cpp: same GGUF, same hybrid -ot/--n-cpu-moe split); '
-                             'no mainline llama.cpp MoE run is fitted, so the stated band has no llama.cpp holdout (harvest moe_error)',
+                 'rate_src': 'ESTIMATE: ik_llama.cpp\'s rate model on the same recipe for the shared terms (ik is a fork of llama.cpp: same GGUF): model '
+                             'geometry, routing heat and expert type bytes, the card read rates (bench lines, gpu_eta), the cost a layer pays on a '
+                             'second-backend card (cal hop, fitted on ik banks runs), every non-expert weight and the KV on the first card (mainline '
+                             'splits them by layer: the difference is not modelled) and the CPU expert lane (f, kappa); no mainline llama.cpp MoE run '
+                             'is fitted, so the stated band has no llama.cpp holdout (harvest moe_error)',
+                 'rate_own': {
+                     'placement': n('layer_split', R, 'llama.cpp 7790a9231d src/llama-model.cpp:1683-1691 (load_tensors, get_layer_buft_list): with -sm layer, '
+                                    'block il goes to the first device whose cumulative -ts share exceeds (il - i_gpu_start) / act_gpu_layers, '
+                                    'act_gpu_layers = min(ngl, n_layer_all + 1) and n_layer_all = block_count (Ornith-35B: 41, the MTP block 40 '
+                                    'included), so each card holds whole layers with their routed experts; a recipe that records its split '
+                                    '(knobs.split_ts, cards in box order) is placed so, the MoE layers only (the output layer is not an expert tier)'),
+                     'host_ms': n('bench_line', M, 'with every routed expert on a card: the llama.cpp bench line\'s intercept on the first card\'s '
+                                  'backend (bench.gpu[native backend].host_ms, fitted on llama.cpp rows), as predictExternal and predictDense read it; '
+                                  'the ik host of a box x model is fitted on ik runs (lassie orn35: 6.9 ms on o1/o5, --cpu-moe, CPU-lane work in it). '
+                                  'With experts on the CPU the ik host stays (shared, as predictExternal borrows a CPU host)'),
+                     'vram_margin': n('llamacpp', M, 'checks.vram_peak.margin llamacpp_ngl: a MoE recipe places its experts itself (-ngl with -ot, '
+                                      '--n-cpu-moe or -ts), so its layers are pinned; llamacpp_fit only for a recipe whose knobs say fit on; never ik_gguf'),
+                     'draft': n(None, 'UNKNOWN', 'UNKNOWN: no mainline llama.cpp draft fit: its native MTP on lassie (ml-mtp1..3, 34.5-41.5 tok/s) '
+                                'decoded slower than without (ml-mtp-n0 53.7), where the ik MTP fit speeds decode up, so a draft recipe gets no '
+                                'draft-on prediction'),
+                 },
                  'overlap': n(0.0, E, 'ESTIMATE: GPU and CPU run one after the other, as ik')},
     # vLLM (CUDA on snoopy and droopy, XPU on the B70s: llm-scaler, exl3xpu, the Inkling cookbook wheel; the build is each
     # recipe's engine_build): ledger-only, so its runs are recorded under their real engine; no rate model, so it stays out of

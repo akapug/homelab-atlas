@@ -269,5 +269,265 @@
    "tag": "READ",
    "src": "lab notes"
   }
+ },
+ "paired_qwen4": {
+  "about": "12-19 paired agent tasks against qwen4svc's Qwen4-35B-A3B on snoopy's RTX 3090 Ti (lab notes, frozen)",
+  "setup": "snoopy RTX 3090 Ti, pi on the 4 ds41 tasks, 2 runs each a model, effort high both: Glimmer INT4 Q4_K on llama.cpp 858a5fe92c; Qwen4-35B-A3B on qwen4svc's HyperQwen vLLM (MODE=conc, one 65,536 window: its c131 tier cut to stay inside the window's 1,280 MiB card floor)",
+  "gate_pass": false,
+  "rule": "Ratio R = Glimmer over Qwen4 output tokens (pi usage, reasoning included) a task, each task's mean over that model's finished runs in the counted windows, summed over the tasks both models finished; noise band = s / sqrt(n tasks), s = the median relative spread of the repeat pairs (score_paired.py). (1) The maker's 'about a third' REPRODUCES on our tasks if R is not 'above' 0.323 (below it, or within the band of it); it FAILS if R is above 0.323 by more than the band. (2) The plan's gate (scout-1219 glimmer15-vs-qwen4-paired-tasks) passes if Glimmer passed at least as many runs as Qwen4, R is not 'above' 0.50, and Glimmer's wall per finished task is no more than Qwen4's (finished tasks per card-hour at least Qwen4's). The decision number for an agent is wall per finished task, reported for both and as a ratio. Validity: a run cut by the yield, the trip or the window is not a measurement; a Qwen4 run with no thinking characters means the effort did not render, and the Qwen4 rows are then reported but not called; a server-vs-pi gap above 2 % on a Qwen4 run means outside traffic, and that run's server count is dropped (pi's stays). The screen's Glimmer run (../glimmer15-screen-1219, other window) is reported beside, never in R.",
+  "out_tokens_ratio": {
+   "v": 1.993,
+   "noise_band": 0.057,
+   "per_task": {
+    "a1-semver-sort": 2.838,
+    "b1-archive-spaces": 1.869,
+    "b2-ledger-report": 1.671,
+    "b3-rename-money-fmt": 1.948
+   },
+   "predicted": [
+    0.95,
+    0.45,
+    2
+   ],
+   "tag": "MEASURED",
+   "src": "lab notes"
+  },
+  "total_tokens_ratio": {
+   "v": 2.287,
+   "tag": "MEASURED",
+   "src": "lab notes"
+  },
+  "wall_per_finished_s": {
+   "glimmer": 100.2,
+   "qwen4": 14.2,
+   "ratio": 7.056,
+   "tag": "MEASURED",
+   "src": "lab notes"
+  },
+  "out_tokens_per_finished": {
+   "glimmer": 4576,
+   "qwen4": 2296,
+   "tag": "MEASURED",
+   "src": "lab notes"
+  },
+  "passed": {
+   "glimmer": [
+    8,
+    8
+   ],
+   "qwen4": [
+    6,
+    8
+   ],
+   "tag": "MEASURED",
+   "src": "lab notes"
+  },
+  "malformed": {
+   "glimmer": [
+    0,
+    126
+   ],
+   "qwen4": [
+    0,
+    90
+   ],
+   "tag": "MEASURED",
+   "src": "lab notes"
+  },
+  "glimmer_decode_requests_median": {
+   "v": 51.08,
+   "n": 135,
+   "tag": "MEASURED",
+   "src": "lab notes"
+  }
+ },
+ "quality_levers": {
+  "about": "12-19 eight battery tasks against qwen4svc's Qwen4-35B-A3B and Glimmer's engine levers on snoopy's RTX 3090 Ti (lab notes, frozen)",
+  "setup": "snoopy RTX 3090 Ti, pi on agent-eval a1..c2 (8 tasks), 2 runs each a model, effort high both, windows Q G Q G: Glimmer INT4 Q4_K on llama.cpp 858a5fe92c; Qwen4-35B-A3B on qwen4svc's HyperQwen vLLM (the paired run's cut c131 config); then Glimmer's levers: DFlash-2 n_max 15 / 7 / probabilistic, muse-inference 0.1.0rc7 with and without DFlash",
+  "call": "NONE or REVERSED",
+  "climb": false,
+  "verdict": "no climb on quality (the call is NONE or REVERSED); DFlash-2 is the lever: no build, 2.38x decode, about half the wall a task; against Qwen4 still 2.81x the wall a task (median of the eight) and 1.59x the output tokens",
+  "rule": "Quality, on the counted windows q1 g1 q2 g2 (score_paired.py 'passes'): per model the passes over its 16 runs with a Wilson 95 % interval (a run cut by its limit is not a pass and is flagged speed-confounded); per task the pass fraction of each model. The call: REAL (on this battery) if Glimmer is better on at least two tasks and Qwen4 on none; ONE TASK if Glimmer is better on exactly one task and Qwen4 on none; NONE or REVERSED if Qwen4 is better on as many tasks as Glimmer or more, with at least one; UNDETERMINED otherwise (both better on some; or no task differs, which is also reported as no edge on this battery). The exact sign-test p over the differing tasks is reported beside; with eight tasks it cannot reach 0.05 unless six tasks differ, so the call is the rule above, not a significance claim. A FAIL on a new task (a2 a3 c1 c2) counts only after its check_tail is read and the agent's edit replays to the same verdict on a fresh fixture. Validity: a Qwen4 run without thinking characters, or a run cut by a trip, is reported but not counted. Levers (lever_score.py): decode k1-k4 median and k5 a lever window against g1; token identity of k1-k4 against g1 (g2's identity to g1 is the bar); the agent wall ratio over the base windows' runs of the same four ds41 tasks. A lever is 'token-identical' only if all four turns match g1 when g2 does; 'distribution-preserving' for the drafters at the agent's sampling (the target samples every token; a greedy draft only proposes). Verdict: worth a climb if the quality call is REAL, or ONE TASK with the agent wall gap cut below 3x by a measured lever; the first lever is the one with the largest measured agent wall cut whose passes on the four tasks are no fewer than the base's; the forecast wall a finished task on the eight tasks is the base's measured wall there times that lever's measured agent wall ratio.",
+  "passes": {
+   "qwen4": {
+    "passed": 16,
+    "runs": 16,
+    "rate": 1.0,
+    "wilson95": [
+     0.806,
+     1.0
+    ]
+   },
+   "glimmer": {
+    "passed": 15,
+    "runs": 16,
+    "rate": 0.938,
+    "wilson95": [
+     0.717,
+     0.989
+    ]
+   },
+   "tasks": {
+    "a1-semver-sort": {
+     "qwen4": "2/2",
+     "glimmer": "2/2"
+    },
+    "a2-retry-backoff": {
+     "qwen4": "2/2",
+     "glimmer": "2/2"
+    },
+    "a3-export-ties": {
+     "qwen4": "2/2",
+     "glimmer": "2/2"
+    },
+    "b1-archive-spaces": {
+     "qwen4": "2/2",
+     "glimmer": "2/2"
+    },
+    "b2-ledger-report": {
+     "qwen4": "2/2",
+     "glimmer": "2/2"
+    },
+    "b3-rename-money-fmt": {
+     "qwen4": "2/2",
+     "glimmer": "2/2"
+    },
+    "c1-log-bom-crlf": {
+     "qwen4": "2/2",
+     "glimmer": "2/2"
+    },
+    "c2-joborder-perf": {
+     "qwen4": "2/2",
+     "glimmer": "1/2"
+    }
+   },
+   "tag": "MEASURED",
+   "src": "lab notes"
+  },
+  "out_tokens_per_finished": {
+   "glimmer": 5522,
+   "qwen4": 3439,
+   "ratio": 1.593,
+   "tag": "MEASURED",
+   "src": "lab notes"
+  },
+  "wall_per_finished_s": {
+   "glimmer": 135.5,
+   "qwen4": 105.2,
+   "note": "c2's tool time dominates both means; the median per-task ratio Glimmer / Qwen4 is 5.62x base, 2.81x with DFlash-2 (lab notes vs)",
+   "tag": "MEASURED",
+   "src": "lab notes"
+  },
+  "levers": {
+   "g1": {
+    "engine": "llama",
+    "settings": "",
+    "decode_k1_k4": 52.2,
+    "decode_k5": 52.13,
+    "identity_vs_base": "reference",
+    "tag": "MEASURED",
+    "src": "lab notes"
+   },
+   "g2": {
+    "engine": "llama",
+    "settings": "",
+    "decode_k1_k4": 51.91,
+    "decode_k5": 52.29,
+    "identity_vs_base": {
+     "k1": "identical",
+     "k2": "identical",
+     "k3": "identical",
+     "k4": "identical"
+    },
+    "tag": "MEASURED",
+    "src": "lab notes"
+   },
+   "ld15": {
+    "engine": "llama",
+    "settings": "-md dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf --spec-type draft-dflash -ngld 999 --spec-draft-n-max 15",
+    "decode_k1_k4": 124.12,
+    "decode_k5": 122.82,
+    "identity_vs_base": {
+     "k1": "differs at char 996 of 3906 / 3914",
+     "k2": "differs at char 514 of 3506 / 3834",
+     "k3": "differs at char 308 of 4277 / 4404",
+     "k4": "differs at char 1098 of 4402 / 4476"
+    },
+    "agent": {
+     "runs": 8,
+     "finished": 8,
+     "passed": 8,
+     "wall_per_finished_s": 87.0,
+     "wall_ratio_lever_over_base": 0.581,
+     "out_ratio_lever_over_base": 1.043
+    },
+    "tag": "MEASURED",
+    "src": "lab notes"
+   },
+   "ld7": {
+    "engine": "llama",
+    "settings": "-md dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf --spec-type draft-dflash -ngld 999 --spec-draft-n-max 7",
+    "decode_k1_k4": 135.18,
+    "decode_k5": 127.46,
+    "identity_vs_base": {
+     "k1": "differs at char 597 of 3906 / 4673",
+     "k2": "differs at char 514 of 3506 / 4216",
+     "k3": "differs at char 219 of 4277 / 4013",
+     "k4": "differs at char 1098 of 4402 / 4549"
+    },
+    "tag": "MEASURED",
+    "src": "lab notes"
+   },
+   "ldp": {
+    "engine": "llama",
+    "settings": "-md dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf --spec-type draft-dflash -ngld 999 --spec-draft-n-max 15 --spec-draft-sampling probabilistic",
+    "decode_k1_k4": 119.47,
+    "decode_k5": 130.18,
+    "identity_vs_base": {
+     "k1": "differs at char 996 of 3906 / 3914",
+     "k2": "differs at char 514 of 3506 / 3834",
+     "k3": "differs at char 308 of 4277 / 4404",
+     "k4": "differs at char 1098 of 4402 / 4476"
+    },
+    "tag": "MEASURED",
+    "src": "lab notes"
+   },
+   "mi": {
+    "engine": "muse",
+    "settings": "{\"reasoning_effort\":\"high\"}",
+    "decode_k1_k4": 113.47,
+    "decode_k5": 91.43,
+    "identity_vs_base": {
+     "k1": "differs at char 18 of 3906 / 4677",
+     "k2": "differs at char 288 of 3506 / 4049",
+     "k3": "differs at char 108 of 4277 / 4205",
+     "k4": "differs at char 149 of 4402 / 4411"
+    },
+    "agent": {
+     "runs": 2,
+     "finished": 1,
+     "passed": 1,
+     "wall_per_finished_s": 61.5,
+     "wall_ratio_lever_over_base": 0.763,
+     "out_ratio_lever_over_base": 1.522
+    },
+    "tag": "MEASURED",
+    "src": "lab notes"
+   },
+   "mi0": {
+    "engine": "muse",
+    "settings": "{\"reasoning_effort\":\"high\"}",
+    "decode_k1_k4": 58.44,
+    "decode_k5": 58.04,
+    "identity_vs_base": {
+     "k1": "differs at char 181 of 3906 / 4630",
+     "k2": "differs at char 288 of 3506 / 3935",
+     "k3": "differs at char 17 of 4277 / 4062",
+     "k4": "differs at char 149 of 4402 / 4500"
+    },
+    "tag": "MEASURED",
+    "src": "lab notes"
+   }
+  }
  }
 }

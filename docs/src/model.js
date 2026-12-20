@@ -203,7 +203,7 @@
     const densePrec = kn.densePrec || 'q8_0';
     const denseGiB = denseGiBpre(E, m, data, kn);
     const split = eng === 'ik' && !!kn.perExpertTypes;
-    const mg = marginOf(data, eng, split);
+    const mg = marginOf(data, ownTerm(data, kn.rateOf, 'vram_margin') ? kn.rateOf : eng, split, llamaPinned(kn));
     const marginGiB = E.kv_includes_margin ? 0 : marginPick(mg, kn);
     // -ub auto: 4096 (prefill +45 %, E2 vs E1) when its compute buffer fits beside the non-expert weights + margin, else 512
     let ub = kn.ub || 'auto';
@@ -293,11 +293,20 @@
     if (tierId === 'nvme') return (box.nvme && box.nvme.kind) || 'unknown';
     return tierId; // a mount kind given directly (recipes)
   }
-  function marginOf(data, eng, split) {
+  // the checks.vram_peak.margin entry an engine keeps free: ik by GGUF kind; mainline llama.cpp llamacpp_ngl when its layers are
+  // pinned, else llamacpp_fit (--fit on); others by name. A MoE recipe places its experts itself (-ngl with -ot, --n-cpu-moe or
+  // -ts), so its layers are pinned unless it says fit on; the dense path plans llama-server's default (--fit on) unless -ngl or
+  // --fit off is given
+  const llamaPinned = kn => !kn || kn.fit !== 'on';
+  const densePinned = kn => kn.ngl !== undefined || kn.fit === 'off';
+  const marginKey = (eng, split, pinned) => eng === 'ik' ? (split ? 'ik_split' : 'ik_gguf') : eng === 'llamacpp' ? (pinned ? 'llamacpp_ngl' : 'llamacpp_fit') : eng;
+  function marginOf(data, eng, split, pinned) {
     const M = data.checks && data.checks.vram_peak && data.checks.vram_peak.margin;
     if (!M) return null;
-    return M[eng === 'ik' ? (split ? 'ik_split' : 'ik_gguf') : eng] || null;
+    return M[marginKey(eng, split, pinned)] || null;
   }
+  // a term an engine with no rate model of its own takes for itself instead of the lender's (build.py engines[e].rate_own)
+  const ownTerm = (data, rateOf, k) => { const o = rateOf && data.engines[rateOf] && data.engines[rateOf].rate_own; return o && o[k] ? o[k] : null; };
   function marginPick(mg, kn) {
     if (!mg) return 0;
     if (kn && kn.vramMargin === 'likely' && mg.candidate !== null && mg.candidate !== undefined) return mg.candidate;
@@ -1015,7 +1024,7 @@
     }
     // (b) VRAM peak = post-warm-up + transient margin
     {
-      const mg = marginOf(data, f.engine, f.split);
+      const mg = marginOf(data, f.engine, f.split, f.layers_pinned);
       let st = 'UNKNOWN', d = '';
       if (mg && mg.self_sizing) {
         // the engine fills VRAM itself: only a measured peak under a long prompt can be judged
@@ -1177,6 +1186,30 @@
     const g = y => (y === undefined || y === null || y === 0) ? null : y * k;
     return { post: g(x.post_warmup_gib), peak: g(x.peak_gib), total: g(x.gpu_total_gib), converted: k !== 1 };
   }
+  // the per-card placement of a borrowing engine's -sm layer recipe (rate_own.placement layer_split): llama.cpp puts block il on the
+  // first card whose cumulative -ts share exceeds il / (block_count + 1) (every layer offloaded; block_count counts the MTP blocks
+  // the file holds); knobs.split_ts names the shares, the cards in box order. null when the recipe records no split or the engine
+  // places no layers itself; { bad } for a split that does not match the box's cards or a model whose blocks are not its MoE layers
+  function layerSplit(data, r) {
+    const own = ownTerm(data, r.rate_of, 'placement'), ts = r.knobs && r.knobs.split_ts;
+    if (!own || v(own) !== 'layer_split' || !ts) return null;
+    const box = data.boxes[r.box], m = data.models[r.model], cards = box.gpus.filter(g => !(r.today && g.retired));
+    const w = String(ts).split('/').map(Number);
+    if (w.length !== cards.length || w.some(x => !(x >= 0)) || !(w.reduce((a, x) => a + x, 0) > 0))
+      return { bad: 'split_ts ' + ts + ' gives ' + w.length + ' shares for ' + cards.length + ' cards on ' + r.box + ' (' + cards.map(g => g.id).join(', ') + ')' };
+    const ly = m.layers ? v(m.layers) : null, mtp = m.mtp ? v(m.mtp) : null;
+    if (!ly || ly.main !== m.L || (ly.dense || []).length)
+      return { bad: 'split_ts on ' + r.model + ': its blocks are not its ' + m.L + ' MoE layers (layers.main ' + (ly ? ly.main : '?') + ', dense ' + (ly ? (ly.dense || []).length : '?') + '), so the layer split is not modelled' };
+    const blocks = m.L + (mtp && mtp.in_this_source ? mtp.layers_config || 0 : 0);
+    const S = w.reduce((a, x) => a + x, 0), cum = [];
+    w.reduce((a, x) => (cum.push((a + x) / S), a + x), 0);
+    const on = cards.map(() => []);
+    for (let l = 0; l < m.L; l++) on[cum.findIndex(s => s > l / (blocks + 1))].push(l);
+    const cardsOut = {};
+    cards.forEach((g, j) => { if (j > 0 && on[j].length) cardsOut[g.id] = on[j]; });
+    return { mode: 'gpu_layers', layers: on[0].length ? on[0] : undefined, cards: cardsOut, tag: own.tag,
+      src: 'llama.cpp -sm layer -ts ' + ts + ' (' + cards.map((g, j) => g.id + ' ' + on[j].length).join(', ') + ' of ' + m.L + ' MoE layers, ' + blocks + ' blocks): ' + own.src };
+  }
   // gpu_split: { banks_gib: [per usable GPU], fixed_share: [per usable GPU] } - an engine that splits the model by layer over
   // several cards (llama.cpp -sm layer). Each usable GPU (engine-capable, not banks-only, box order) holds its own reserves, fixed_share of the
   // fixed parts the single-GPU plan puts on g0 (dense, KV + compute buffers, draft), and its banks. Returns one row per card;
@@ -1306,7 +1339,7 @@
     const facts = { box: r.box, model: r.model, engine: r.engine, split: !!st.split, rtr: !!r.rtr, gpu_total: vr.total !== null ? vr.total : g0.total / GiB,
       post_gib: post, storage, lowbit_share: low.share, lowbit_why: low.why, decode_kl: r.decode_kl, lowbit_eff: eff,
       trim: !!r.trim, trim_kl: tk ? tk.kl : r.trim ? null : 0, trim_why: r.trim ? (tk ? tk.why : (predictFirst && predictFirst.why) || 'no prediction') : null, store_type: storeKnobs(r).storeType, numa: r.numa || null, system: r.system || null, banks_gib: r.banks_gib,
-      peak_gib: vr.peak, peak_src: r.vram && r.vram.src };
+      peak_gib: vr.peak, peak_src: r.vram && r.vram.src, layers_pinned: llamaPinned(kn) };
     const worst = inp.some(x => x[0] === 'FAIL') ? 'FAIL' : inp.length ? 'UNKNOWN' : 'PASS';
     const checks = [{ id: 'inputs', label: 'recipe inputs (box, engine, types, row limits, threads)', status: worst, detail: inp.length ? inp.map(x => x[0] + ': ' + x[1]).join('; ') : 'consistent' }].concat(runChecks(data, facts));
     checks.push(conditionsCheck(data, r, kn.draft));
@@ -1849,7 +1882,7 @@
     if (E.no_solver) return null;
     const nf = r.numa || {};
     const kn = Object.assign({}, data.knobs, r.knobs || {}, { ub: r.ub !== undefined ? String(r.ub) : 'auto', draft: !!r.draft, rtr: !!r.rtr, today: !!r.today,
-      perExpertTypes: r.engine === 'ik' && !!(r.store || {}).split, numaHeadroom: 0, threads: r.threads }, storeKnobs(r));
+      perExpertTypes: r.engine === 'ik' && !!(r.store || {}).split, numaHeadroom: 0, threads: r.threads, rateOf: r.rate_of || null }, storeKnobs(r));
     if (nf.headroom_gib !== undefined && nf.headroom_gib !== null) kn.numaHeadroom = nf.headroom_gib;
     if (nf.layout) kn.numaLayout = nf.layout;
     return { kn, ctx: prepare(context(data, r.box, r.model, r.engine, kn), (r.heat && r.heat.plan) || m.heat.plan_default, (r.heat && r.heat.score) || m.heat.score_default) };
@@ -2177,9 +2210,7 @@
   // the VRAM llama.cpp leaves free on a card for a dense model: -ngl pinned (or --fit off) keeps its compute buffers and context,
   // --fit on (llama-server's default) also its free-memory target and its own projection (checks.vram_peak.margin llamacpp_*)
   function denseFitMargin(data, kn) {
-    const M = data.checks && data.checks.vram_peak && data.checks.vram_peak.margin;
-    if (!M) return null;
-    return kn.ngl !== undefined || kn.fit === 'off' ? M.llamacpp_ngl : M.llamacpp_fit;
+    return marginOf(data, 'llamacpp', false, densePinned(kn));
   }
   // a resident on a test card is planned as stopped unless knobs.freeTestCards is false (dense-cal.json plan.free_test_cards);
   // context() and tools/harvest.py card_room apply the same rule
@@ -2198,7 +2229,8 @@
       const displaced = (g.other || []).filter(o => freed(o) && (v(o.gib) || 0) > 0).map(o => ({ what: o.service || o.what, gib: v(o.gib), test_card: !!o.test_card,
         src: o.test_card && freeTest ? (P.free_test_cards || {}).src || 'knobs.freeTestCards' : 'a knob (freeDesktop / freeHousehold)' }));
       const fm = eng === 'llamacpp' ? denseFitMargin(data, kn) : null;
-      const meng = fm ? Object.assign({}, fm, { hi: fm.v !== undefined ? fm.v : fm.hi }) : (g.engines || []).map(e => marginOf(data, e, false)).find(Boolean) || null;
+      // another engine on the dense path takes the first margin its card's engines name; llama.cpp's own is fm, never the fallback
+      const meng = fm ? Object.assign({}, fm, { hi: fm.v !== undefined ? fm.v : fm.hi }) : (g.engines || []).filter(e => e !== 'llamacpp').map(e => marginOf(data, e, false)).find(Boolean) || null;
       const ok = L && (L.vendors || []).includes(g.vendor) && v(L.eta) !== null && v(L.host_ms) !== null;
       return { id: g.id, name: g.name, vendor: g.vendor, backend: be || null, line: ok ? L : null, rate: ok ? v(L.eta) * v(g.bw) * 1e9 : null,
         vram: v(g.vram_gib), reserved: res, displaced, margin: meng ? (meng.hi || 0) : 0, marginTerm: meng, why: ok ? null : 'no ' + (be || '?') + ' bench line for ' + g.vendor + ' cards' };
@@ -3482,14 +3514,17 @@
       const p = predictRecipe(data, Object.assign({}, r, { engine: E.rate_from, rate_of: r.engine }));
       if (p.status !== 'PREDICTED') return p;
       p.rate_from = E.rate_from;
-      p.assumptions = [r.engine + ' has no rate model of its own: the ' + E.rate_from + ' model on the same placement times it (' + (E.rate_src || 'ESTIMATE') + ')'].concat(p.assumptions || []);
+      p.rate_own = Object.keys(E.rate_own || {});
+      p.assumptions = [r.engine + ' has no rate model of its own: the ' + E.rate_from + ' model on the same recipe times it for the shared terms (' + (E.rate_src || 'ESTIMATE') + ')' +
+        (p.rate_own.length ? '; its own: ' + p.rate_own.join(', ') : '')].concat(p.assumptions || []);
       return p;
     }
     if (E.no_solver) return un(E.unmodelled_why || (r.engine + ' has no planner model (it sizes and places its own caches)'));
     if (E.calibrated_builds && E.calibrated_builds.indexOf(r.engine_build) < 0)
       return un(r.engine + ' build ' + (r.engine_build || '(not given)') + ' is not a calibrated build (' + E.calibrated_builds.join(', ') + '): its host and lane rates are unmeasured');
     // a recorded recipe whose label alone states its per-card placement takes it from data.placements (the ledger stays as recorded)
-    const st = r.store || {}, pl = r.placement || (data.placements && data.placements[r.id]) || {};
+    const st = r.store || {}, pl = r.placement || (data.placements && data.placements[r.id]) || layerSplit(data, r) || {};
+    if (pl.bad) return un(pl.bad);
     if (pl.mode === 'none' || pl.mode === 'interleave') return un('no per-expert placement (' + pl.mode + (pl.note ? ': ' + pl.note : '') + '): the planner places whole experts, the kernel spread these pages');
     const hdd = (r.files || []).filter(fl => (fl.access === 'on_file' || fl.access === 'mmap') && mountKind(box, fl.path).kind === 'hdd');
     if (hdd.length) return un('tensors read while serving sit on a rotational disk (' + hdd.map(x => x.holds).join(', ') + '): the planner has no seek-bound read model');
@@ -3617,6 +3652,17 @@
     // a trimmed cache miss is not read: evaluate() read every GPU-tier pick's miss share from DRAM, so take the dropped part out
     let gpuT = ev.gpuT, cpuT = ev.cpuT - trimMissT, hostT = df.host ? df.host.v / 1000 : ctx.host;
     if (df.host) { out.decode_fit = { profile: r.decode_profile, host: df.host, draft: df.draft }; A.push('scoped residual replaces BOTH old host and split terms; placement/pinning remains confounded, not an identified host-compute penalty'); }
+    // a borrowing engine's own host (rate_own.host_ms bench_line): with every routed expert on a card, the bench line's intercept on
+    // the first card's backend; with experts on the CPU the lender's host stays
+    const oh = ownTerm(data, r.rate_of, 'host_ms');
+    if (oh && v(oh) === 'bench_line' && !df.host && !(ev.cpuT > 0) && !cacheGiB) {
+      const ln = ctx.g0.gpu && denseCardLine(data, r.box + '/' + ctx.g0.gpu.id);
+      if (ln && ln.host && v(ln.host) !== null) {
+        hostT = v(ln.host) / 1000;
+        out.host_term = Object.assign({}, ln.host, { src: r.rate_of + ' bench line ' + ln.backend + ' host_ms (' + ln.host.tag + ': ' + ln.host.src + '); ' + oh.src });
+        A.push('host ' + v(ln.host).toFixed(3) + ' ms/token: the ' + ln.backend + ' llama.cpp bench line on ' + ctx.g0.gpu.id + ' (' + r.rate_of + ' rate_own.host_ms), not the ' + r.engine + ' fit');
+      } else A.push(r.rate_of + ' rate_own.host_ms: no llama.cpp bench line for ' + r.box + ' ' + (ctx.g0.gpu ? ctx.g0.gpu.id : '?') + ', so the ' + r.engine + ' host stays');
+    }
     if (cacheGiB) {
       // every host-expert MUL_MAT_ID of a decode batch (<= 32 tokens) runs on the GPU: hits read the cache, misses are uploaded
       // first (PR #29887, READ); the cache holds the hottest host experts it can, realizing cache_realize of their heat (ESTIMATE)
@@ -3651,6 +3697,13 @@
     if (xd.length) {
       out.decode_tps = null;
       out.draft_why = 'the recipe serves an external draft (' + xd.map(x => x.holds).join(', ') + '); the planner draft of ' + m.short + ' is its own MTP head, so the speed-up of this draft is unmodelled (the no-draft prediction stands)';
+      A.push('draft: ' + out.draft_why);
+    }
+    // a borrowing engine with no draft fit of its own (rate_own.draft null): no draft-on prediction, the no-draft one stands
+    const od = ownTerm(data, r.rate_of, 'draft');
+    if (od && ctx.draftOn && v(od) === null) {
+      out.decode_tps = null;
+      out.draft_why = r.rate_of + ' rate_own.draft: ' + od.src;
       A.push('draft: ' + out.draft_why);
     }
     out.ms_per_token = { host: 1000 * hostT, gpu: 1000 * gpuT, cpu: 1000 * cpuT, total: 1000 * T };
@@ -3721,11 +3774,13 @@
     const spv = splitPosts(ctx, r);
     if (spv && !spv.bad) { post = spv.worst.post_gib; out.vram_per_card = spv.rows; }
     out.vram_post_gib = post;
-    const mg = marginOf(data, r.engine, split);
+    const mgE = ownTerm(data, r.rate_of, 'vram_margin') ? r.rate_of : r.engine, mgK = marginKey(mgE, split, llamaPinned(ctx.kn));
+    const mg = marginOf(data, mgE, split, llamaPinned(ctx.kn));
+    if (mg) out.vram_margin = { key: mgK, lo: mg.lo, hi: mg.hi, tag: mg.tag, src: mg.src };
     if (mg && !mg.self_sizing && mg.hi !== null && mg.hi !== undefined) {
       out.vram_peak_range_gib = [post + mg.lo, post + mg.hi];
       out.vram_peak_gib = post + (mg.candidate !== null && mg.candidate !== undefined ? mg.candidate : mg.hi);
-      A.push('VRAM peak = post-warm-up + margin ' + (mg.candidate !== null && mg.candidate !== undefined ? mg.candidate + ' (candidate; bounds ' + mg.lo + '-' + mg.hi + ')' : mg.hi + ' (upper bound)'));
+      A.push('VRAM peak = post-warm-up + margin ' + (mg.candidate !== null && mg.candidate !== undefined ? mg.candidate + ' (candidate; bounds ' + mg.lo + '-' + mg.hi + ')' : mg.hi + ' (upper bound)') + ' (checks.vram_peak.margin ' + mgK + ')');
     }
     // node MemFree: the numa check's own prediction, without the run's observations
     const nfp = Object.assign({}, nf); delete nfp.observed_memfree_gib; delete nfp.observed_clean;
@@ -3748,7 +3803,7 @@
       if (ctx.score[e] > 0) { used.add(t.id); if (t.kind !== 'gpu') cpuTypes.add(q); }
     }
     const gpuUsed = [...used].some(id => /^gpu/.test(id)), cpuUsed = cpuTypes.size > 0;
-    const D = [out.decode_fit ? T('scoped decode residual ms/token (placement/pinning confounded)', out.decode_fit.host) : T('host overhead ms/token', hostSrc(data, r.box, r.model, r.engine))];
+    const D = [out.decode_fit ? T('scoped decode residual ms/token (placement/pinning confounded)', out.decode_fit.host) : T('host overhead ms/token', out.host_term || hostSrc(data, r.box, r.model, r.engine))];
     const spT = !out.decode_fit && ctx.split ? splitSrc(data, r.box, r.model) : null;
     if (r.decode_reads) {
       Object.entries(r.decode_reads.shares).forEach(([id, share]) => D.push(T('all-read fraction on ' + id, { v: share, tag: r.decode_reads.tag, src: r.decode_reads.src })));
@@ -3758,7 +3813,7 @@
     D.push(T('GPU nameplate bandwidth GB/s (' + ctx.g0.name + ')', ctx.g0.gpu && ctx.g0.gpu.bw), T('GPU decode efficiency (share of nameplate)', data.assume.gpu_eta));
     ctx.tiers.filter(t => t.drive && used.has(t.id)).forEach(t => D.push(t.bwTerm ? T('GPU read rate GB/s (' + t.gpu.id + ', ' + t.drive.backend + ' bench line)', t.bwTerm) : T('GPU nameplate bandwidth GB/s (' + t.gpu.id + ')', t.gpu.bw),
       T('cross-backend hop ms per layer (' + t.gpu.id + ')', t.hopTerm)));
-    const pl = r.placement || (data.placements && data.placements[r.id]);
+    const pl = r.placement || (data.placements && data.placements[r.id]) || layerSplit(data, r);
     if (pl && pl.tag) D.push(T('per-card expert placement', { v: null, tag: pl.tag, src: pl.src }));
     D.push(T('non-expert GiB', denseSrc(E, m, ctx.kn)));
     [...allTypes].forEach(q => D.push(T('bits per weight ' + q, data.types[q].bpw)));
@@ -4129,7 +4184,8 @@
       const h = res.host[row.model], fx = data.boxes[row.box].host_fixed;
       if ((h && h.tag !== 'ESTIMATE') || (fx && fx[data.models[row.model].host_group || row.model] !== undefined)) return;
       const p = predictRecipe(data, r);
-      if (p.status !== 'PREDICTED' || !p.ms_per_token || p.cross_layers) return;
+      // a borrowed prediction (rate_from) never fits the lender's host: its run ran another engine
+      if (p.status !== 'PREDICTED' || !p.ms_per_token || p.cross_layers || p.rate_from) return;
       (by[row.box + '|' + row.model] = by[row.box + '|' + row.model] || []).push({ id: row.run_id, host: 1000 / m.off - (p.ms_per_token.total - p.ms_per_token.host), off: m.off, phase: m.off_phase });
     });
     Object.keys(by).forEach(k => {
@@ -4150,7 +4206,7 @@
       const m = row.measured, r = row.recipe || {}, res = data.cal.boxes[row.box];
       if (!m || m.bad || (m.caveat || []).length || m.holdout || !(m.off > 0) || ['dllm', 'network'].includes(r.kind) || r.decode_profile !== undefined || !res || !data.models[row.model]) return;
       const p = predictRecipe(data, r), ids = Object.keys((p && p.cross_layers) || {});
-      if (p.status !== 'PREDICTED' || ids.length !== 1) return;
+      if (p.status !== 'PREDICTED' || ids.length !== 1 || p.rate_from) return;
       const k = row.box + '|' + ids[0], x = p.cross_layers[ids[0]];
       (by[k] = by[k] || []).push({ id: row.run_id, hop: (1000 / m.off - p.ms_per_token.total) / x, layers: x, off: m.off, phase: m.off_phase });
     });

@@ -181,7 +181,7 @@
    "maker_card": "muse-glimmer-1.5",
    "path_family": "glimmer15"
   },
-  "note": "reference read = the BF16 release (text 49.4 GiB dense + vision 3.58 GiB). The quant Meta trained for (QAT INT4, group 256) ships as the Q4_K GGUF, card glimmer15_q4k (option_of). Recipe Maker entries from lead-scout harvest 12-19 15:09Z: hm-ab5f3b2a5c (release) and hm-23a4ae9c51 (unsloth GGUF). DFlash-2 drafter (~2.8B, 1.755 GiB as Q4_K_M) beside the model; mmproj 1.55 GiB (Q4_K_M).",
+  "note": "reference read = the BF16 release (text 49.4 GiB dense + vision 3.58 GiB). The quant Meta trained for (QAT INT4, group 256) ships as the Q4_K GGUF, card glimmer15_q4k (option_of). Recipe Maker entries from lead-scout harvest 12-19 15:09Z: hm-ab5f3b2a5c (release) and hm-23a4ae9c51 (unsloth GGUF). DFlash-2 drafter (~2.8B, 1.755 GiB as Q4_K_M) beside the model; mmproj 1.55 GiB (Q4_K_M). Paired against Qwen4 12-19: option glimmer15_q4k paired_qwen4 (lab notes). Eight tasks and levers 12-19: option glimmer15_q4k quality_levers (lab notes).",
   "options": [
    {
     "id": "ud-iq2xxs",

@@ -98,7 +98,7 @@ two columns score what the planner said when each run launched; the last replays
 | droopy, Ornith-1.5-122B, ik_llama.cpp (in sample: its host term is fitted on this one run) | 1.3 % (1 run, bias +1.3 %) | 0.4 % (1 run, bias -0.4 %) | 1.3 % (1 run, bias +1.3 %) |
 | lassie, DeepSeek V4.1 Flash, ik_llama.cpp | 15.7 % (22 runs, bias +3.7 %) | 9.9 % (21 runs, bias +6.0 %) | 19.4 % (23 runs, bias +3.8 %) |
 | lassie, Ornith-1.5-35B-A3B, ik_llama.cpp | 16.1 % (4 runs, bias +16.1 %) | 9.7 % (4 runs, bias -9.7 %) | 1.2 % (3 runs, bias +1.2 %) |
-| lassie, Ornith-1.5-35B-A3B, mainline llama.cpp (no own rate yet: the planner borrows ik_llama.cpp's, which predicts it far slower than it runs) | 56.8 % (22 runs, bias -56.8 %) | | 56.8 % (22 runs, bias -56.8 %) |
+| lassie, Ornith-1.5-35B-A3B, mainline llama.cpp (no own rate model: ik_llama.cpp's on llama.cpp's own -ts layer split, host and VRAM margin; splits with 16 or more layers on the GTX 1080 Ti and the MTP runs are not modelled) | 5.9 % (12 runs, bias +3.7 %) | | 5.9 % (12 runs, bias +3.7 %) |
 | odie, LLaDA2.1-mini (block diffusion), one Arc Pro B70 | 4.1 % (15 runs, bias -1.5 %) | | 4.1 % (15 runs, bias -1.5 %) |
 | odie / lassie, other block-diffusion models | 1.6-43.8 % (2-4 runs each) | | 1.6-43.8 % (2-4 runs each) |
 

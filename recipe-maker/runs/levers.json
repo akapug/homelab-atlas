@@ -6096,11 +6096,47 @@
    ],
    "engine": "xe-serve",
    "card": "b70"
+  },
+  {
+   "box": "snoopy",
+   "model": "glimmer15",
+   "lever": "DFlash-2 drafter (Meta's INT4 GGUF) in llama.cpp, --spec-type draft-dflash --spec-draft-n-max 15",
+   "node": "glimmer15-quality-levers-snoopy-3090ti",
+   "date": "2026-12-19",
+   "verdict": "kept",
+   "label": "MEASURED",
+   "note": "MEASURED: decode 124.1 tok/s at temperature 0 vs 52.2 plain (2.38x), 122.8 vs 52.1 at 1.0; agent requests median 226; eight battery tasks 8/8 at 87.0 s a finished task vs 135.5 plain (summed wall ratio 0.581); not token-identical (all four temperature-0 turns diverge; the plain server repeats exactly); n_max 7 decodes 135.2",
+   "src": "lab notes",
+   "class": "compute-slow-path",
+   "kind": [
+    "drafting"
+   ],
+   "engine": "llama.cpp",
+   "card": "3090ti"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "lever": "lever 12: the QSA prefill attention kernel (qwen4_qsa_xmx_prefill_v2_i4, 23.8 s of the 12-lane window), split by ISA and an L0 microbench, then rewritten exact (image q4t) and judged on the climb at 12 and 8 lanes against q4r2 kvreuse=1, spill tier on",
+   "node": "q4-35b-climb-b70-1217",
+   "date": "2026-12-19",
+   "verdict": "measured",
+   "label": "MEASURED",
+   "note": "MEASURED 12-19 on odie c1. The kernel is issue-bound, not byte-bound: with every DRAM read removed it still runs 0.61x of itself (ablation, M 2048). Split at M 2048 (5.78 ms): serial load waits 0.32, the loop copies of o 1.11, memory still exposed 0.81, INT4 dequant 0.58, the rest of the loop 2.96. The exact rewrite (unconditional clamped loads, dequant at the SLM store, the union entry a tile ahead, a branchless o rescale, 32-bit offsets) runs 0.723x over 58 recorded single-segment passes (weighted by recorded time), byte-identical at all 66 shapes tested; the bench at union ratio 4 reproduces the recorded kernel time in sum (1.001). Climb (spill tier on, c1's pool 32 GiB, 0 lost prompts in every arm): 12 lanes UNDO after 2 pairs, tune +0.39 %, held +0.60 %; 8 lanes UNDO after 4, tune +0.87 %, held +1.02 %; band tune 1.98 %, held 0.82 %. Same greedy tokens. Derived window gain 1.5 %, below what 4 pairs resolve. Not promoted; c0 untouched. Forecast 13 of 16 in; the misses are the kernel ratio at M >= 1024 (0.74-0.77 against [0.4, 0.75]), the no-DRAM ablation and the 12-lane tune gain. Calibration over levers 1-12: 91 of 115.",
+   "src": "lab notes",
+   "class": "compute-slow-path",
+   "kind": [
+    "kernel",
+    "kv-cache"
+   ],
+   "engine": "xe-serve",
+   "card": "b70"
   }
  ],
  "not_levers": {
   "q4-pool-drain-handoff-1213": "an ops record (the pool drain for the 12-13 hub move), its node says \"not a recipe\": no setting was tested",
-  "glimmer15-snoopy-3090ti-q4k-screen": "a model screen: the maker's file in its card settings on one card, no setting varied against a control, so no lever row"
+  "glimmer15-snoopy-3090ti-q4k-screen": "a model screen: the maker's file in its card settings on one card, no setting varied against a control, so no lever row",
+  "glimmer15-vs-qwen4-paired-snoopy-3090ti": "a model A/B on the same tasks and card, no setting varied against a control, so no lever row"
  },
  "about_next": "next: the planned next step per box and model (box-booking reads it into the box map as next_step / next_lever): step = what runs next, ref = its ledger row, blocker = what stops the lane today when no quality-gate FAIL says it. One entry per box and model; replace it when the step changes.",
  "next": [

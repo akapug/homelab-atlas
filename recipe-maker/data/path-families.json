@@ -8171,8 +8171,38 @@
               "short": "snoopy RTX 3090 Ti: Meta's INT4 QAT Q4_K GGUF all on the card, llama.cpp 858a5fe92c, 64K f16 KV, effort high, card sampling",
               "best": "MEASURED decode 52.5 tok/s one agent (frozen 44.6 [36, 49.1]), prefill 1640 / 1904 / 1979 at 620 / 2032 / 7871 tokens, card peak 16502 MiB, 4/4 ds41 tasks, 0 malformed tool calls in 70, 18513 output tokens on the 4 tasks",
               "state": "caveat",
-              "limit": "one window, load1 median 19.5; four ds41 tasks are a small battery; no Qwen4 run on the same tasks",
-              "next": "the paired tasks against qwen4svc (plan scout-1219 glimmer15-vs-qwen4-paired-tasks), then the DFlash-2 drafter; effort xhigh and 128K untried",
+              "limit": "one window, load1 median 19.5; four ds41 tasks are a small battery; the paired Qwen4 tasks ran 12-19 (node glimmer15-vs-qwen4-paired-snoopy-3090ti)",
+              "next": "paired against qwen4svc 12-19 (node glimmer15-vs-qwen4-paired-snoopy-3090ti): see there; DFlash-2, effort xhigh and 128K untried",
+              "date": "2026-12-19",
+              "box": "snoopy",
+              "src": "lab notes",
+              "variant": "glimmer15-int4-q4k-meta"
+            },
+            {
+              "id": "glimmer15-vs-qwen4-paired-snoopy-3090ti",
+              "parents": [
+                "glimmer15-snoopy-3090ti-q4k-screen"
+              ],
+              "short": "snoopy RTX 3090 Ti, pi on the 4 ds41 tasks, 2 runs each a model, effort high both: Glimmer INT4 Q4_K on llama.cpp 858a5fe92c; Qwen4-35B-A3B on qwen4svc's HyperQwen vLLM (MODE=conc, one 65,536 window: its c131 tier cut to stay inside the window's 1,280 MiB card floor)",
+              "best": "MEASURED Glimmer / Qwen4 output tokens a finished task 1.993 (noise band 0.057; Glimmer 4576, Qwen4 2296): the maker's third (0.323) does not reproduce; wall a finished task 100.2 s vs 14.2 s (7.06x); passes 8/8 vs 6/8 (Qwen4 failed b3 twice); malformed 0 of 126 vs 0 of 90",
+              "state": "caveat",
+              "limit": "four ds41 tasks, two runs each a model; Qwen4 ran a cut c131 config (same engine mode) after conc tripped the card floor; both at effort high, not the maker's xhigh",
+              "next": "widened 12-19 (node glimmer15-quality-levers-snoopy-3090ti): no quality edge on eight tasks; DFlash-2 halves the wall",
+              "date": "2026-12-19",
+              "box": "snoopy",
+              "src": "lab notes",
+              "variant": "glimmer15-int4-q4k-meta"
+            },
+            {
+              "id": "glimmer15-quality-levers-snoopy-3090ti",
+              "parents": [
+                "glimmer15-vs-qwen4-paired-snoopy-3090ti"
+              ],
+              "short": "snoopy RTX 3090 Ti, pi on agent-eval a1..c2 (8 tasks), 2 runs each a model, effort high both, windows Q G Q G: Glimmer INT4 Q4_K on llama.cpp 858a5fe92c; Qwen4-35B-A3B on qwen4svc's HyperQwen vLLM (the paired run's cut c131 config); then Glimmer's levers: DFlash-2 n_max 15 / 7 / probabilistic, muse-inference 0.1.0rc7 with and without DFlash",
+              "best": "MEASURED eight battery tasks a1..c2, 2 runs each: passes Qwen4 16/16 (Wilson 95 % 0.81-1.00), Glimmer 15/16 (Wilson 95 % 0.72-0.99) (its one miss c2, cut by the wall while it timed the slow code); call NONE or REVERSED; output tokens a finished task 5522 vs 3439 (ratio 1.593); Glimmer + DFlash-2 (llama.cpp, the maker's n_max 15) decodes 124.1 tok/s vs 52.2 at temperature 0 and 122.8 vs 52.1 at 1.0, not token-identical, and ran the eight tasks 8/8 at 87.0 s a finished task vs 135.5 (summed wall ratio 0.581, 0.640 without c2)",
+              "state": "caveat",
+              "limit": "battery a1..c2 is near its ceiling for both models (each passes everything it finishes); levers ld7, ldp and mi0 ran turns only, mi was cut by the card floor in its second task (prefix snapshots)",
+              "next": "serve Glimmer with DFlash-2 wherever it runs; n_max 7 and muse-inference with 2 prefix snapshots on the agent tasks; the e-tier battery before more Glimmer card time",
               "date": "2026-12-19",
               "box": "snoopy",
               "src": "lab notes",

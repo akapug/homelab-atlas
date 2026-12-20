@@ -756,7 +756,7 @@ class Scan(unittest.TestCase):
         d = tempfile.mkdtemp(prefix='no-private-commits-')
         self.addCleanup(shutil.rmtree, d)
         with open(os.path.join(d, 'none.json'), 'w') as f:
-            json.dump({'private': {}, 'public': {}}, f)
+            json.dump({'private': {}, 'public': {}, 'min_private': 0}, f)
         env = mock.patch.dict(os.environ, FITVIZ_PRIVATE_COMMITS=os.path.join(d, 'none.json'))
         env.start()
         self.addCleanup(env.stop)
