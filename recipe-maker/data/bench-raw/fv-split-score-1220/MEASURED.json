@@ -1,0 +1,8 @@
+{
+ "run_id": "droopy-orn35-q4km-1080ti-mi50-ts-sweep",
+ "src": "fit-viz data/bench-raw/fv-split-score-1220/r1 (droopy ~/q4suite/fv-split-score-1220/out-r1, 2026-12-20 13:53-13:54Z; llama-bench tg128 -r 3 -fa 1 -t 4 -sm layer -dev CUDA0/Vulkan0, llama.cpp 3a4d304 CUDA sm_61 + Vulkan, MI50 cap 110 W)",
+ "metrics": {
+  "tg128_ts_4_16": 73.16,
+  "tg128_ts_9_13": 51.64
+ }
+}

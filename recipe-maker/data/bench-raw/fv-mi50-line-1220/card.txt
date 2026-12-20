@@ -1,0 +1,28 @@
+2026-12-20T10:32:59Z start; cap at start 100 W; vbios 113-D3600200-106 link 8.0 GT/s PCIe x16
+2026-12-20T10:32:59Z cap set 110 W, reads 110 W
+2026-12-20T10:32:59Z cool junction 43
+2026-12-20T10:32:59Z vk-qwen25-3b-q4km start load 9.33 8.05 9.05
+2026-12-20T10:33:06Z vk-qwen25-3b-q4km exit 0 peak W 132 junction 68 mem 55 edge 50; {"arm":"qwen25-3b-q4km","kind":"dense","model":"/mnt/nvme-p4/models/fv-mi50-line-1220/qwen25-3b-q4km.gguf","rc":0,"bench":{"build_commit": "3a4d30417", "build_n
+2026-12-20T10:33:06Z cool junction 49
+2026-12-20T10:33:06Z vk-qwen25-7b-q4km start load 10.22 8.28 9.11
+2026-12-20T10:33:20Z vk-qwen25-7b-q4km exit 0 peak W 117 junction 73 mem 60 edge 55; {"arm":"qwen25-7b-q4km","kind":"dense","model":"/mnt/nvme-p4/models/fv-mi50-line-1220/qwen25-7b-q4km.gguf","rc":0,"bench":{"build_commit": "3a4d30417", "build_n
+2026-12-20T10:33:20Z cool junction 56
+2026-12-20T10:33:20Z vk-qwen25-14b-q4km start load 11.83 8.74 9.25
+2026-12-20T10:33:45Z vk-qwen25-14b-q4km exit 0 peak W 130 junction 80 mem 68 edge 62; {"arm":"qwen25-14b-q4km","kind":"dense","model":"/mnt/nvme-p4/models/fv-mi50-line-1220/qwen25-14b-q4km.gguf","rc":0,"bench":{"build_commit": "3a4d30417", "build
+2026-12-20T10:33:45Z cool junction 62
+2026-12-20T10:33:45Z vk-orn35-q2kl start load 13.49 9.36 9.44
+2026-12-20T10:34:03Z vk-orn35-q2kl exit 0 peak W 139 junction 87 mem 68 edge 66; {"arm":"orn35-q2kl","kind":"moe","model":"/mnt/nvme-p4/models/fv-mi50-line-1220/Ornith-1.5-35B-A3B-Q2_K_L.gguf","rc":0,"bench":{"build_commit": "3a4d30417", "bu
+2026-12-20T10:34:03Z cool junction 64
+2026-12-20T10:34:03Z hip-qwen25-3b-q4km start load 14.27 9.72 9.56
+2026-12-20T10:34:11Z hip-qwen25-3b-q4km exit 0 peak W 105 junction 85 mem 71 edge 67; {"arm":"qwen25-3b-q4km","kind":"dense","model":"/mnt/nvme-p4/models/fv-mi50-line-1220/qwen25-3b-q4km.gguf","rc":0,"bench":{"build_commit": "3a4d30417", "build_n
+2026-12-20T10:34:16Z cool junction 63
+2026-12-20T10:34:16Z hip-qwen25-7b-q4km start load 17.79 10.73 9.89
+2026-12-20T10:34:29Z hip-qwen25-7b-q4km exit 0 peak W 128 junction 87 mem 75 edge 69; {"arm":"qwen25-7b-q4km","kind":"dense","model":"/mnt/nvme-p4/models/fv-mi50-line-1220/qwen25-7b-q4km.gguf","rc":0,"bench":{"build_commit": "3a4d30417", "build_n
+2026-12-20T10:34:34Z cool junction 65
+2026-12-20T10:34:34Z hip-qwen25-14b-q4km start load 17.18 10.95 9.98
+2026-12-20T10:34:56Z hip-qwen25-14b-q4km exit 0 peak W 128 junction 92 mem 80 edge 74; {"arm":"qwen25-14b-q4km","kind":"dense","model":"/mnt/nvme-p4/models/fv-mi50-line-1220/qwen25-14b-q4km.gguf","rc":0,"bench":{"build_commit": "3a4d30417", "build
+2026-12-20T10:35:36Z cool junction 65
+2026-12-20T10:35:36Z hip-orn35-q2kl start load 18.49 12.67 10.65
+2026-12-20T10:35:50Z hip-orn35-q2kl exit 0 peak W 138 junction 91 mem 73 edge 71; {"arm":"orn35-q2kl","kind":"moe","model":"/mnt/nvme-p4/models/fv-mi50-line-1220/Ornith-1.5-35B-A3B-Q2_K_L.gguf","rc":0,"bench":{"build_commit": "3a4d30417", "bu
+2026-12-20T10:35:50Z cap set 100 W, reads 100 W
+2026-12-20T10:35:50Z end; cap restored

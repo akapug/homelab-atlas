@@ -38,6 +38,18 @@ function primaryPhase(run) {
   for (const k of draft ? ['n4', 'c1', 'all'] : ['n0', 'c1', 'all']) if (d[k] !== undefined) return k;
   return ks.find(k => (draft ? DRAFT_RX : OFF_RX).test(k)) || ks[0] || null;
 }
+// the recipe a ledger run is replayed with: its recorded recipe plus what the paired phase timed, when the run says it and the
+// recipe does not: decode_depth = the KV depth of the timed tokens (llama-bench tgN_dD: D + N / 2, tgN: N / 2; a stream curve's
+// nK phase: measured.depth_tokens_max.nK), decode_streams = K of a stream curve's nK phase. A planner term with no use for them
+// (every engine but a llama.cpp layer split today) reads neither, so its prediction is the recorded recipe's
+function replayRecipe(run) {
+  const r = run.recipe || {}, m = run.measured || {}, ph = primaryPhase(run), add = {};
+  const tg = ph && /^tg(\d+)(?:_d(\d+))?$/.exec(ph), nk = ph && /^n(\d+)(?:_min)?$/.exec(ph), dm = m.depth_tokens_max || {};
+  if (tg) add.decode_depth = Number(tg[2] || 0) + Number(tg[1]) / 2;
+  else if (nk && num(dm['n' + nk[1]])) { add.decode_depth = dm['n' + nk[1]]; add.decode_streams = Number(nk[1]); }
+  Object.keys(add).forEach(k => { if (r[k] !== undefined) delete add[k]; });
+  return Object.keys(add).length ? Object.assign({}, r, add) : r;
+}
 // a no-draft phase: n0 / m0, bare or inside a workload group name
 const isOff = k => NODRAFT.indexOf(k) >= 0 || OFF_RX.test(k);
 // the no-draft twin of a phase: n0 / m0, or the same workload group with its width set to n0 / m0 (std-n4 -> std-n0)
@@ -369,4 +381,4 @@ function decisions(rows) {
     why: cohorts.length ? null : 'no explicit prospective matched-alternative cohort capture; historicals are not decision trials' };
 }
 
-module.exports = { captureDecision, decisions, calibrationSplit, digest, frozenValid, taxonomy, median, draftN, draftRatios, causesOf, disturbed, wentBad, primaryPhase, pairs, summarize, verdicts, perCheck, bucketOf, slope, gapVerdict, trend, fmtPrediction };
+module.exports = { captureDecision, decisions, calibrationSplit, digest, frozenValid, taxonomy, median, draftN, draftRatios, causesOf, disturbed, wentBad, primaryPhase, replayRecipe, pairs, summarize, verdicts, perCheck, bucketOf, slope, gapVerdict, trend, fmtPrediction };

@@ -840,12 +840,14 @@ if (ai >= 0) {
   const rows = runs.map(run => {
     const launch = run.prediction && run.prediction.basis === 'launch';
     // today's gate as --check runs it (with the prediction, so mem_cap / ram_fit apply)
-    const now = FM.checkRecipe(data, run.recipe, null, { measured: run.measured }), today = now.checks;
-    const pred = launch ? run.prediction : now.prediction || FM.predictRecipe(data, run.recipe);
+    // the recorded recipe plus the depth and streams its timed phase ran at (ACC.replayRecipe)
+    const rec = ACC.replayRecipe(run);
+    const now = FM.checkRecipe(data, rec, null, { measured: run.measured }), today = now.checks;
+    const pred = launch ? run.prediction : now.prediction || FM.predictRecipe(data, rec);
     // a launch capture keeps its own verdicts; a check added after it (accuracy.replay_checks) is replayed post hoc and labelled
     const ck = run.check && Array.isArray(run.check.checks) ? run.check.checks.concat(today.filter(c => replay.indexOf(c.id) >= 0 && !run.check.checks.some(x => x.id === c.id)).map(c => Object.assign({ replayed: true }, c))) : today;
     const lab = labels[run.id], bad = ACC.wentBad(run, lab);
-    const predNow = now.prediction || FM.predictRecipe(data, run.recipe);
+    const predNow = now.prediction || FM.predictRecipe(data, rec);
     return { id: run.id, when: run.when, box: run.box, model: run.model, engine: run.engine, run, pred, pred_basis: launch ? 'launch' : 'post-hoc', pairs_now: ACC.pairs(run, predNow),
       checks: ck, today, post_run_fallback: today.find(c => c.id === 'fallback') || null,
       launch_checks: run.check ? run.check.checks : null, check_basis: run.check ? 'launch' : 'post-hoc', bad, scored: !bad.length && !LED.caveated(run).length, pairs: ACC.pairs(run, pred),

@@ -3197,7 +3197,7 @@
    "model": "inkling2mini",
    "lever": "D3: D1's mixed-step MoE NVFP4 grouped GEMM (128x256 tile, every thread loads + dequantizes + multiplies) with its 16-row blocks dealt alternately to the two row groups (D2's consumer deal without D2's producer split) and the e4m3 scale lines prefetched 8 k-tiles ahead (the one stream D1 never prefetched); same bits",
    "node": "ink-b70-moe-d3-deal-1207",
-   "date": "2026-12-07",
+   "date": "2026-12-08",
    "verdict": "ruled-out",
    "label": "MEASURED",
    "note": "MEASURED 12-08 on odie c0 (0000:23:00.0, unit stopped after a drain; d3run.sh, layer 20, median of 25): all 5 builds (camped D1, d1r, d3, d1s, d3s) bit-exact to fx6 policy 9 at 8 token counts x layers 1/12/20, tooth bites, 0 xe lines; none faster than D1 beyond noise: d3s / D1 0.969 / 1.029 / 1.026 at 938 / 1,561 / 2,048 (forecast 0.78 / 0.83 / 0.86), deal alone 0.991 at 1,561 (forecast 0.88), prefetch alone 0.994 (0.95); d1r (D1's split rebuilt from this source) spans 0.956-1.007 of the camped D1, the noise floor. Kill rule held (deal above 0.97): no ABBA",
@@ -5613,7 +5613,7 @@
    "model": "q4-35b",
    "lever": "qwengine fork 0003: prompt state on the card (persistent slots, in-place or device-to-device resume, linear cuts staged to pinned host off the prefill stream) for a 34-turn agent replay",
    "node": "q4-35b-qwengine-stage1-3090ti-1216",
-   "date": "2026-12-17",
+   "date": "2026-12-18",
    "verdict": "kept",
    "label": "MEASURED",
    "note": "MEASURED 12-18: 34/34 turns exact, fork 72.612 -> 65.475 s, 1.061x pooled / 1.058x held against the warm live-config vLLM (was 0.956x); single-row waves 0.79x -> 0.972x; reuse-check 7/7 in copy and in-place modes",
@@ -5630,7 +5630,7 @@
    "model": "q4-35b",
    "lever": "qwengine fork --stride 1024 (finer resume grid, 1024-token chunks) for single-row agent turns",
    "node": "q4-35b-qwengine-stage1-3090ti-1216",
-   "date": "2026-12-17",
+   "date": "2026-12-18",
    "verdict": "ruled-out",
    "label": "MEASURED",
    "note": "MEASURED 12-18: single rows 0.987x vs 0.972x at 2048, multi-row 1.070x vs 1.088x, cold 28K prefill +0.41 s; pooled 1.051x vs 1.061x, so 2048 kept",
@@ -5664,7 +5664,7 @@
    "model": "q4-35b",
    "lever": "qwengine dense FP8 prefill GEMM (fp8_a16_gemm_mma) toward 70 TFLOPS on sm_86",
    "node": "q4-35b-qwengine-stage1-3090ti-1216",
-   "date": "2026-12-17",
+   "date": "2026-12-18",
    "verdict": "kept",
    "label": "MEASURED",
    "note": "MEASURED 12-18 01:22-02:38Z on snoopy's RTX 3090 Ti (lab notes, patch 0004: 128x128x32 tiles, cp.async activation stages, grouped L2 swizzle, bit-exact against the stock kernel): prefill 20.057 -> 18.219 s (-1.837 s, -9.2%) against a same-compiler 0003 control, decode unchanged, 34/34 turns exact, least free 1,697 MiB; 1.065x pooled / 1.067x held against a same-window warm live-config vLLM (69.101 / 64.894 s), 1.101x on the 7 multi-row waves, 0.947x on the 14 single-row; wide shapes 124-133 TFLOPS in model, 86-92% of the hardware ceiling. Frozen forecast: prefill 1.8-3.2 s saved HIT, pooled 1.090-1.116x MISS, by the CUDA 12.8 build (+0.567 s) and host load (+0.637 s); about 1.09x DERIVED on a quiet CUDA 13.4 build",
@@ -5788,7 +5788,7 @@
    "model": "q4-35b",
    "lever": "qwengine fork built with CUDA 12.8 instead of 13.4 on sm_86 (nvcc codegen and L2 hints)",
    "node": "q4-35b-qwengine-stage1-3090ti-1216",
-   "date": "2026-12-17",
+   "date": "2026-12-18",
    "verdict": "measured",
    "label": "MEASURED",
    "note": "MEASURED 12-18 on snoopy's RTX 3090 Ti, same window, the same 0003 fork on the same 21 waves: CUDA 12.8 66.679 s against CUDA 13.4 66.112 s, +0.567 s (+0.439 s decode, +0.148 s prefill); forcing -DQWENGINE_L2_HINTS=1 on 12.8 made it worse (65.777 s for 0004, +0.883 s), so the gap is the compiler, and a 0004 rebuild on CUDA 13.4 is the next step",
@@ -5822,7 +5822,7 @@
    "model": "q4-35b",
    "lever": "lever 4: the MTP layer's K/V out of a drafting job's mid-prompt and end-of-decode prefix snapshots (image q4j, ctl mtpstore=0; a restore zeroes the MTP rows, a rebuild needs hidden rows no snapshot holds)",
    "node": "q4-35b-climb-b70-1217",
-   "date": "2026-12-17",
+   "date": "2026-12-18",
    "verdict": "ruled-out",
    "label": "MEASURED",
    "note": "MEASURED 12-18 on c1 (lab notes): 12 lanes prompt recompute 1.009M -> 0.860M tokens and evictions 1,238 -> 1,146 against q4h, but turns 0.850x / 0.858x f37 (q4h 0.888x): drafts kept 0.856 -> 0.82, the MTP draft pass 2.34 -> 3.99 ms a round (cause UNKNOWN). 8 lanes 0.992x / 1.004x f37 (spread 3 %). Forecast at 12 lanes [0.87, 0.97] missed low. Greedy parity holds alone 8/8; at once only the batch's own near ties",
@@ -5839,7 +5839,7 @@
    "model": "q4-35b",
    "lever": "lever 5: restores of a drafting engine on the upload worker again (ctl mtpup=1, image q4j2; f38 had turned q4u-upbg off for every engine with the MTP layer), stacked on lever 4",
    "node": "q4-35b-climb-b70-1217",
-   "date": "2026-12-17",
+   "date": "2026-12-18",
    "verdict": "open",
    "label": "MEASURED",
    "note": "MEASURED 12-18 on c1: restore uploads on the scheduler 70.4 s -> 29.3 s of the 12-lane window; turns 1.016x f37 at 8 lanes (inside f37's 3.2 % spread) and 0.941x at 12, the best drafted 12-lane result (q4g 0.84, L1 0.85-0.90). Not yet measured alone (mtpstore=1 mtpup=1), the next arm. Its first build (q4j) admitted a restored drafting job without its MTP layer; q4j2 fixed it",
@@ -5856,7 +5856,7 @@
    "model": "q4-35b",
    "lever": "lever 5 alone: q4h plus restores of the drafting engine on the upload worker, MTP buffers included (ctl mtpstore=1 mtpup=1, image q4j2)",
    "node": "q4-35b-climb-b70-1217",
-   "date": "2026-12-17",
+   "date": "2026-12-18",
    "verdict": "open",
    "label": "MEASURED",
    "note": "MEASURED 12-18 on c1, block f: q4h plus restores on the worker (q4j2 mtpstore=1 mtpup=1), 2,600 turns an hour at 8 lanes = 1.054x f37, above every f37 8-lane run (one run); at 12 lanes 0.896x = q4h's 0.888x: uploads on the scheduler 66.8 -> 35.4 s, but the window computed 1.176M prompt tokens against q4h's 1.009M with the same evictions (cause UNKNOWN, lead: a prefix whose upload is still in flight is not a hit). Clause 1 not met; greedy parity alone exact",
@@ -5873,7 +5873,7 @@
    "model": "q4-35b",
    "lever": "lever 5's 12-lane deficit: whole-conversation prefix misses from host-cache eviction of MTP entries (LRU and edom), not uploads in flight",
    "node": "q4-35b-climb-b70-1217",
-   "date": "2026-12-17",
+   "date": "2026-12-18",
    "verdict": "open",
    "label": "MEASURED",
    "note": "MEASURED 12-18 on c1 (image q4k, ctl admlog=1, one 12-lane window): every one of the 6 full misses of conversations with state had an evicted MTP entry holding 0.89-0.99 of its prompt (477,498 tokens prefilled), evicted 0.1-65.9 s before its next turn: 4 by LRU, 2 by edom's dominated rule (the longer entry did not serve the next turn); 0 tokens from an upload in flight. The 9.1-9.9 GB host cache holds about 10 % fewer MTP entries than f37's. Next: edom marks only entries the dominator serves, or a budget about 10 % larger",
@@ -5890,7 +5890,7 @@
    "model": "q4-35b",
    "lever": "lever 6: host cache 10 % larger (XMEM 35g) and edom's dominated victim only while covered (ctl domlive, image q4l), card-only (cores yielded to fab)",
    "node": "q4-35b-climb-b70-1217",
-   "date": "2026-12-17",
+   "date": "2026-12-18",
    "verdict": "measured",
    "label": "MEASURED",
    "note": "MEASURED 12-18 on c1, card-only (cores yielded to fab), f37-bracketed: AB (XMEM 35g = cache 9,860 -> 10,884 MiB, plus ctl domlive=1 on image q4l: edom evicts a dominated entry only while a resident entry covers it) cuts 12-lane window prompt to 0.70-0.78M against f37's 0.82M but turns are 1.037, 0.992, 0.982x f37 over three passes (8 lanes 1.024 noisy block, 1.063); B alone 0.956/1.017, A alone 0.971/0.956. Clause 1 not met: the 12-lane gap is now the drafted decode. Provisional until a block with cores",
@@ -5907,7 +5907,7 @@
    "model": "q4-35b",
    "lever": "syspin: the system-boundary head never marked dominated (ctl syspin, image q4m), card-only (cores yielded to fab)",
    "node": "q4-35b-climb-b70-1217",
-   "date": "2026-12-17",
+   "date": "2026-12-18",
    "verdict": "ruled-out",
    "label": "MEASURED",
    "note": "MEASURED 12-18 on c1, card-only: ctl syspin=1 (image q4m) keeps the 8,832-token system head out of dominated evictions (0 of 5 against 7 of 7), but plain LRU still evicts it; window prompt 0.784M against AB's 0.782M; ABS/AB 1.034 at 12 lanes, 0.999 at 8, inside AB's own pass-to-pass range. No effect at this budget",
@@ -6028,42 +6028,6 @@
   {
    "box": "z840",
    "model": "nemochonk-nano",
-   "lever": "NemoChonk Nano on z840's RTX 6000: our MXFP4 experts + Q8_0 dense GGUF, 9 of 28 expert layers on the card (--n-cpu-moe 26), the rest on node 1 DRAM, 12 threads",
-   "node": "nc-nano-z840-rtx6000-screen",
-   "date": "2026-12-19",
-   "verdict": "measured",
-   "label": "MEASURED",
-   "note": "MEASURED 24.1 tok/s decode one agent (PREDICTED 26.0 [16.6, 33.0], frozen; most requests 26-28, some turns 4-11, fab load the INFERRED cause, load1 median 56), prefill 476 at 1,916 tokens and 508 at 7,960 (inside), 167 at 488 (above the band), card peak 21,969 MiB, 4/4 ds41 agent tasks, 2/2 tool steps",
-   "src": "lab notes",
-   "class": "compute-slow-path",
-   "kind": [
-    "expert-placement",
-    "cpu-threads"
-   ],
-   "engine": "llama.cpp 858a5fe92c",
-   "card": "rtx6000"
-  },
-  {
-   "box": "snoopy",
-   "model": "nemochonk-nano",
-   "lever": "NemoChonk Nano on snoopy's RTX 3090 Ti: our MXFP4 experts + Q8_0 dense GGUF, 9 of 28 expert layers on the card (--n-cpu-moe 26), the rest in DDR5, 8 threads",
-   "node": "nc-nano-snoopy-3090ti-screen",
-   "date": "2026-12-19",
-   "verdict": "measured",
-   "label": "MEASURED",
-   "note": "MEASURED 35.4 tok/s decode one agent (PREDICTED 37.8 [29.1, 42.5], frozen; all 42 requests at 24 or more, median 36.4; load1 median 25), prefill 423 at 488 tokens, 1,082 at 1,916 and 1,147 at 7,960, card peak 22,118 of 24,564 MiB, 4/4 ds41 agent tasks, 2/2 tool steps",
-   "src": "lab notes",
-   "class": "compute-slow-path",
-   "kind": [
-    "expert-placement",
-    "cpu-threads"
-   ],
-   "engine": "llama.cpp 858a5fe92c",
-   "card": "3090ti"
-  },
-  {
-   "box": "z840",
-   "model": "nemochonk-nano",
    "lever": "NemoChonk Nano on z840's RTX 6000: unsloth UD-IQ2_XXS (IQ1_S..IQ2_S experts, Q4_K..Q6_K dense), 21 of 28 expert layers on the card (--n-cpu-moe 11), the rest on node 1 DRAM, 12 threads",
    "node": "nc-nano-z840-rtx6000-ud-iq2-tasks",
    "date": "2026-12-19",
@@ -6131,6 +6095,493 @@
    ],
    "engine": "xe-serve",
    "card": "b70"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "lever": "kvreuse re-judged with the spill tier on: kvreuse=1 against 0 on the climb's judge at c0's config (q4r2, NOMTP=1, XMEM 34g, RDMA_TIER=on, c1's pool 32 GiB), 12 and 8 lanes, with lever 11's tier-down KEEP refused by climb.py kept()",
+   "node": "q4-35b-climb-b70-1217",
+   "date": "2026-12-20",
+   "verdict": "measured",
+   "label": "MEASURED",
+   "note": "MEASURED 12-20 00:08-06:06Z on odie c1 through climb.py (4 ab/ba pairs a lane count, tune and held-out sets, f37's band carried: tune 1.98 %, held 0.82 %), kvreuse=1 against 0 on q4r2 with c0's env and words, spill tier on (droopy 18516, c1's pool 32 GiB; every counted round's container started connected). 12 lanes UNDO: tune +2.31 %, held +1.82 %, both above the band, but wait_max_s 2.611 s breaks the 2 s floor, and kvreuse=0 breaks it too (3.245 s). 8 lanes UNDO: tune +2.71 %, held +0.23 % inside its band. 0 lost prompts in every round; same greedy tokens (4,055 of 4,330 decided). The frozen load rule (kvt_load.py: a pair is disturbed when a round saw load5 >= 48 or load1 >= 64) found 4 of 4 and 3 of 4 pairs disturbed, so the record stands and load is unresolved at both. So lever 11's tier-down 12-lane KEEP does not stand with the tier on; climb.py kept() now refuses a KEEP judged on a tier other than c0's or not a KEEP at every lane count. Not promoted; c0 untouched. Forecast (unpublished) 10 of 10 ranges in; the 12-lane verdict (KEEP 0.6) missed, because the derivation never read the wait floor. droopy's 06:35-06:53Z power loss came after the last counted round (06:05:59Z). Calibration over levers 1-12 and this re-judge: 101 of 125. Homelab lab notes, merges unpublished and unpublished (12-20 07:40-07:44Z).",
+   "src": "lab notes",
+   "class": "scheduler-slot",
+   "kind": [
+    "kv-cache",
+    "prefix-reuse"
+   ],
+   "engine": "xe-serve",
+   "card": "b70"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "lever": "RDMA spill tier survives a link drop and a resized pool: rdma_kv_client finds its RoCE GID by value on every reconnect (never the start-time index), and engine patch q4x-retier (image f37r) drops spilled records and resizes its free map on a new tier generation",
+   "node": "q4-35b-climb-b70-1217",
+   "date": "2026-12-20",
+   "verdict": "cured",
+   "label": "MEASURED",
+   "note": "MEASURED 12-20 (homelab b70-q4-rdma-reconnect-1220, lab notes, merges unpublished, unpublished, unpublished; follow-up lab notes, unpublished). Cause: droopy's 06:33Z reboot dropped odie's link and moved odie's IPv4 RoCE GID from index 1 to 2; both cards reconnected on the stale index and droopy refused every try (modify_qp RTR: Invalid argument; c0 logged 271 'spill failed rc=-6' lines until a drained restart at 07:45Z, c1 failed until 07:50Z). A probe at each index against a scratch droopy server settled it (index 1 fails, 2 connects). Second mechanism: the engine sized its spill allocator once, so a pool restarted smaller gave out-of-bounds spills (rc=-2). Red/green on fab: client red a build-farm job, green a build-farm job; engine red a build-farm job, green a build-farm job. Live on real RoCE 08:07Z (RECONNECTED 1 s after the server listened, generation 2) and on c1 08:21-08:30Z with no card restart: pool 32 -> 24 -> 32 GiB, 'tier reconnected' each time, 51 and 46 spilled records dropped, restores 84.5 / 71.5 ms. No speed measured and no forecast frozen: a correctness repair (README Derived: none). spill-watch now judges each card's tier from its link lines, because sp_fail reads -1 on f33/f37/f37r. The client .so is the shared one (previous copy in rollback/); the cards' images stay f37 (c0) and f33 (c1).",
+   "src": "lab notes",
+   "class": "ops",
+   "kind": [
+    "kv-cache"
+   ],
+   "engine": "xe-serve",
+   "card": "b70"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "lever": "arm 0: where c0's 0.72 s per 100K first-token context term sits, timed by stage on c1 (render + tokenize via count_tokens, exact repeat, new turn, cold prefill, N at once)",
+   "node": "q4-35b-climb-b70-1217",
+   "date": "2026-12-20",
+   "verdict": "measured",
+   "label": "MEASURED",
+   "note": "MEASURED 12-20 07:21-07:52Z on odie c1 (f33, loopback; lab notes, merge unpublished; PREDICTION-arm0.json frozen). Render + tokenize alone is 0.10-0.15 s per 100K in all four passes, under the frozen rule's 0.29, so by the rule the term is not tokenize; on a new turn everything after it is at most 0.10, cold prefill 15.1 s per 100K, the tunnel 0. An exact repeat costs about 0.2 s per 100K more than a new turn (snapshot restore + upload against the live slot). Not forecast: render + tokenize queues on the container's --cpus 1.75 quota when requests overlap (0.39 / 0.78 s per 100K at 4 / 8 at once; --cpus 4 cuts it 2.5-2.6x), but c0's gate log shows tokenize rarely overlaps more than two, so XCPU 1.75 -> 4 is not recommended. Forecast: arm 0 is 6 of 9 (misses: an alone turn and an exact repeat each under half the forecast, turn less warm negative); the climb's calibration with arm 0 is 107 of 134. Runs 07:21-07:49Z had c1's spill tier down (droopy power loss); count, warm, turn and conc were retaken tier up at 07:50Z.",
+   "src": "lab notes section Arm 0",
+   "class": "prompt-read",
+   "kind": [
+    "prompt-read",
+    "prefix-reuse"
+   ],
+   "engine": "xe-serve",
+   "card": "b70"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "lever": "arm 1: a newcomer's first token at 29K / 101K / 201K tokens while 0 / 2 / 4 others decode, split by the engine's own admission log (q4r2 with c0's env and words, admlog=1)",
+   "node": "q4-35b-climb-b70-1217",
+   "date": "2026-12-20",
+   "verdict": "measured",
+   "label": "MEASURED",
+   "note": "MEASURED 12-20 08:09-08:20Z on odie c1 (lab notes, merge unpublished; PREDICTION-arm1-admlog.json frozen); 54 newcomers, each matched to its own [q4r-adm] line. Not reproduced by the frozen rule: the snapshot wall slope rose 0.083 s per 100K from 0 to 4 decoders (bar 0.15). Decoders add at most 12 ms of wait; a live admission costs about 1 ms; a snapshot admission 0.065-0.123 s per 100K of scheduler wall plus 0.10-0.11 of upload (idle-slot evictions once the 200K conversations fill the pool). The newcomer's own host part (wall less wait, adm and upl) is 0.14-0.25 s per 100K, does not rise with decoders, and tracks odie's load (count_tokens slope at 4 decoders 0.368 -> 0.200 at half the load, same --cpus). Named builds: token-id reuse in xe-serve's http_server and tokenizer (at most 0.14-0.25 of c0's 0.72), and the q4r-admt timing on c0's own image for the ~0.4 s per 100K not located on c1. Forecast misses: wait level at 4 decoders (low), snapshot adm at 4 decoders (high: evictions), turns admitted live 0.67 against >= 0.8; the rule's tok clause fired through a gap the freeze left. load1 72-124 during the frozen run.",
+   "src": "lab notes section Arm 1",
+   "class": "prompt-read",
+   "kind": [
+    "prompt-read",
+    "kv-cache"
+   ],
+   "engine": "xe-serve",
+   "card": "b70"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "lever": "arm 2: a CPU priority for c0's container (serving.slice at CPUWeight 10000 instead of system.slice) so fab load on odie stops stretching its first token",
+   "node": "q4-35b-climb-b70-1217",
+   "date": "2026-12-20",
+   "verdict": "ruled-out",
+   "label": "MEASURED",
+   "note": "MEASURED 12-20 (no card time; lab notes, merge unpublished): REFUTED for the cure it named; no priority set, c0 not restarted. Within one spill-tier regime (12-19 18:10Z to 12-20 06:30Z, 15,839 requests; loadfit.py over c0's gate log and odie's sar) the context x load term is 0.18 [-1.05, 1.11] s per 100K and the context term flat at 0.55-0.66; the 76 h fit's 1.18 comes from mixing regimes. c0's cgroup cpu.pressure was 7.63 s over 07:45-08:29Z against a 245.7 s fitted context term, so a perfect priority could take at most 3 % (DERIVED bound). schedstat over 180 s at load1 73 -> 64: the busy loop thread ran 46.65 s and waited 0.86 s on a run queue. Slice A/B (system.slice against serving.slice, 8 pairs at load1 18-45): 0.988, weak. The slowdown with load is host steps running slower, not later (SMT siblings, governor, memory bandwidth: INFERRED). No frozen forecast: the fit was read before any freeze. Agrees with b70-q4-cpu-1215 (serving.slice 0.999x on c1).",
+   "src": "lab notes section Arm 2",
+   "class": "scheduler-slot",
+   "kind": [
+    "cpu-threads"
+   ],
+   "engine": "xe-serve",
+   "card": "b70"
+  },
+  {
+   "box": "odie",
+   "model": "ds41",
+   "lever": "lock every xe host import before the driver sees it (gaps/xe/dsv41-import-mlock.patch, XE_IMPORT_MLOCK, image xeserve-ds41:mlock), against the 12-19 25-346 ms card commands presumed from unlocked userptr invalidations",
+   "node": "ds41-1214-b70-lamq-forecast-1217",
+   "date": "2026-12-20",
+   "verdict": "measured",
+   "label": "MEASURED",
+   "note": "MEASURED 12-20 09:00-09:20Z on odie c1 alone (lab notes built the patch and froze gaps/PREDICTION-mlock.json at unpublished; lab notes ran the control, merge unpublished, out/run-1220T0900). UNVERIFIED by the frozen rule: the 12-19 25-346 ms single card commands did not recur on any arm, locked or not, while the unlocked M arms took 109 xe userptr invalidations inside their traced decode calls (up to 34 a second), so an invalidation alone does not make those stalls; their cause stays UNKNOWN. Locking removed every pre-exit invalidation on the plain path (0 in 12 locked plain arms against 20 and 57 unlocked) but not on the drafted path (1-9 a locked arm, sized like the 102 MiB import the drafter frees mid-run). Plain N/M +3.3 % (the 2.0 ms is host:resid and host:sync; card kernel equal), drafted +2.4 %, tokens identical in all 26 arms. Forecast: F1, F4, F5, F6 hold; F2 fails (9 against 0); F3 vacuous; F7 misses high (band +-3 %). CPU guard 16 PASS (fab a build-farm job). Next: on the drafted path munlock only after the import is released and unbound.",
+   "src": "lab notes section 8",
+   "class": "memory-tier",
+   "kind": [
+    "expert-placement"
+   ],
+   "engine": "xe-serve",
+   "card": "b70"
+  },
+  {
+   "box": "odie",
+   "model": "ds41",
+   "lever": "MoE copy merge (gaps/xe/dsv41-moe-copies.patch, XE_DSV41_MERGE_COPIES: three host-card copies a MoE layer at 16 rows or fewer instead of seven) re-judged on the mlock image",
+   "node": "ds41-1214-b70-lamq-forecast-1217",
+   "date": "2026-12-20",
+   "verdict": "kept",
+   "label": "MEASURED",
+   "note": "MEASURED 12-20 09:00-09:20Z on odie c1 (lab notes, merge unpublished; frozen gaps/PREDICTION-gaps-mlock.json, re-frozen before card time; the cut itself is lab notes's, section 7: +1.7 % plain on 12-19). KEEP by its rule: C ahead in 3 of 4 plain pairs, tokens identical in all 26 arms. K1 reads +6.9 % but two pairs read +0.9 / -0.1 % and the rest is two slow B arms; the trace supports 0.41 ms of ccs-copy a plain token (about 0.8 %); drafted -0.2 % (inside). Copies a plain call 339 -> 201 (K4 above both bands; the switch took effect). K5 confounded by the take's order (X at ldavg 27-29 after N at 44). Stays default-on; the speed claim is about 0.8 % by trace, not the tok/s ratio.",
+   "src": "lab notes section 8",
+   "class": "compute-slow-path",
+   "kind": [
+    "kernel"
+   ],
+   "engine": "xe-serve",
+   "card": "b70"
+  },
+  {
+   "box": "droopy",
+   "model": "q4-35b",
+   "lever": "llama.cpp 3a4d304 HIP gfx906 build (ROCm 10.1 docker) with -ub 1024 in place of the stock Vulkan RADV build (-ub 512) on the MI50 at 110 W",
+   "node": "q4-35b-mi50-3620-1216",
+   "date": "2026-12-20",
+   "verdict": "kept",
+   "label": "MEASURED",
+   "note": "MEASURED 12-20 on droopy's MI50 at 110 W, Qwen4-35B-A3B GSQ-RCO IQ2_S (homelab mi50-climb-1220, lab notes, merge unpublished; frozen PREDICTION.json, BAND.json unpublished, PREDICTION-2 unpublished, PREDICTION-3 unpublished; run rows droopy-qwen4-35b-a3b-gsqrco-iq2s-mi50-hip-mtp1-ub1024-110w-20261220 and droopy-qwen4-35b-a3b-gsqrco-iq2s-mi50-vulkan-110w-20261220). Median paired ratios over the pairs the frozen pair rule keeps: server 4 agents total 1.208 (109.46 against 88.37-91.61 tok/s, 4 of 5 pairs) and batched 4 agents 1.209 (2 of 5), kept; server 1 agent 1.038 and batched 1 stream 1.042 (2 of 5 each), not kept alone. 3620 test-script form: 4 agents 128.35 against 99.07, 4K prefill 914.4 against 680.5; 16K with 4 agents 1.078x. -ub 2048 over 1024: 936.8 against 929.5 prefill for +1.2 GB VRAM, so 1024 kept; hip165 inside hip3a's band and token-identical. Forecasts (SCORE.json): PREDICTION 13 of 18, PREDICTION-2 17 of 20, PREDICTION-3 7 of 9, the 3620 node's forecast 3 of 3 for the items measured. Caveats: 10 of 20 control runs fell under 0.95 x BAND (stall cause UNKNOWN), so A3, B4 and N1 end on 2 valid pairs against the noise rule's 3; first.sh reached 104 C junction at 110 W on droopy's blower; the 3620 kit carries a Vulkan build only (ROCm userspace not yet in the network-boot image).",
+   "src": "lab notes",
+   "class": "compute-slow-path",
+   "kind": [
+    "kernel"
+   ],
+   "engine": "llamacpp",
+   "card": "mi50"
+  },
+  {
+   "box": "droopy",
+   "model": "q4-35b",
+   "lever": "MTP n-max 1 on the MI50 HIP stack (one llama-server, -c 16384 --parallel 4)",
+   "node": "q4-35b-mi50-3620-1216",
+   "date": "2026-12-20",
+   "verdict": "kept",
+   "label": "MEASURED",
+   "note": "MEASURED 12-20 on droopy's MI50 at 110 W (lab notes, merge unpublished; rule frozen in PREDICTION-3 unpublished). Over HIP alone: 1 agent median paired 1.148 over 5 pairs (1.176 over the Vulkan control: kept); 4 agents 1.019 over 5 pairs against the 1.05 bar, so by the frozen rule MTP is NOT kept at 4 agents (112.11 against 109.46 tok/s). Kept on as a named departure: 3a4d304 compiles the per-request speculative fields out (#if 0 in tools/server/server-schema.cpp), one server serves both loads, and the measured 4-agent cost is none (lowest pair 0.9965). Answers check 7 of 7 correct and the same on every arm, the exact stack recipe included; tokens differ from HIP alone at 88 / 50 (INFERRED: the 2-token verify batch rounds differently). Acceptance 0.81-0.94 at 1 agent.",
+   "src": "lab notes",
+   "class": "compute-slow-path",
+   "kind": [
+    "drafting"
+   ],
+   "engine": "llamacpp",
+   "card": "mi50"
+  },
+  {
+   "box": "droopy",
+   "model": "q4-35b",
+   "lever": "MTP on the stock Vulkan build on the MI50 (n-max 1, 2, 3)",
+   "node": "q4-35b-mi50-3620-1216",
+   "date": "2026-12-20",
+   "verdict": "ruled-out",
+   "label": "MEASURED",
+   "note": "MEASURED 12-20 (phase p2, lab notes, merge unpublished): n-max 1 server 1 agent 1.046x, 4 agents 0.67x (forecast interval 0.78-1.05: a miss; acceptance a draft 0.835 against 0.4-0.8); n-max 2 and 3 lose.",
+   "src": "lab notes",
+   "class": "compute-slow-path",
+   "kind": [
+    "drafting"
+   ],
+   "engine": "llamacpp",
+   "card": "mi50"
+  },
+  {
+   "box": "droopy",
+   "model": "q4-35b",
+   "lever": "llama.cpp 165d8a2 Vulkan (shaders compiled on demand by shaderc since d6d4bb970) against 3a4d304 Vulkan on the MI50",
+   "node": "q4-35b-mi50-3620-1216",
+   "date": "2026-12-20",
+   "verdict": "caveat",
+   "label": "MEASURED",
+   "note": "MEASURED 12-20 (phases p7, p8, lab notes, merge unpublished): the vk165 slowdown is on-demand shader compile inside the timed run (first case 0.452 of vk3a, 5 s GPU-idle gaps in the card samples). Warm, vk165 leads the batched form (A3 1.12x, B4 1.34x: 137.29 against 102.41) but the server form still trails the HIP stack (1 agent 60.16 against 66-71 HIP + MTP, 4 agents 102.5 against 108-110). Forecast misses: warm 1.146 over vk3a (intervals 0.95-1.12 and 0.93-1.08), warm B4 1.341 (0.98-1.2), vk165 + MTP N4 1.032 (0.6-0.95). Lead: vk165 on the HIP-free 3620 kit with a warm-up request covering each shape at server start.",
+   "src": "lab notes",
+   "class": "compute-slow-path",
+   "kind": [
+    "kernel"
+   ],
+   "engine": "llamacpp",
+   "card": "mi50"
+  },
+  {
+   "box": "snoopy",
+   "model": "q4-35b",
+   "lever": "qwengine fork 0016 (Window O): QSA and GDN aux_stream overlap, K8V4 compact-SMEM qsa_attention (19,152 B, 0 spills, 3 CTAs/SM), and multi-slot QSA/GDN batching on sm_86",
+   "node": "q4-35b-qwengine-stage1-3090ti-1216",
+   "date": "2026-12-20",
+   "verdict": "kept",
+   "label": "MEASURED",
+   "note": "MEASURED 2026-12-20 on snoopy RTX 3090 Ti (lab notes, patch 0016-qsa-gdn-overlap-batch.patch, binary f30b73b8 CUDA 12.8.93 offline build, same-binary ABBA vs 0015 --qsa-opt off; frozen PREDICTION.json): all exactness guards + --qsa-check (n=1,2,3,6, 0 bit diffs, 3/3 red controls DETECTED) + 7/7 SM86 fork_gate.py + 34/34 exact & rendercarry PASS (least free 1,797 MiB, STACK:0 0 spills on all new/modified kernels; RmProfilingAdminOnly=1). Same-binary 4-pair --wide-fused 8192 6 2048 ABBA (all 6 widths 4/4 < 0): w1 -0.0800 ms (4.9017 -> 4.8217 ms, 207.4 tok/s), w2 -0.4492 ms (352.4), w3 -0.7211 ms (-10.1%, 465.8), w4 -0.9945 ms (-12.2%, 561.5), w5 -1.4294 ms (-15.3%, 634.1), w6 -1.7734 ms (-17.0%, 694.8 tok/s). Same-binary 4-run --session ABBA vs warm live-config vLLM (base19 69.135 s): 1.2036x pooled vs 1.1694x for 0015 (fork 59.122 -> 57.439 s, -1.684 s, decode -1.667 s, +0.0343x; multi-row 1.233x vs 1.1905x, single-row 1.105x vs 1.096x; decode fit w1 4.966 -> 4.915, w2 6.260 -> 5.762, w3 7.552 -> 6.725 ms). nsys node trace confirms graph nodes/step cut 1,356 -> 756 (-600 at w6), qsa_core_u 1,669.9 -> 510.6 us (3.27x at w6; w3 839.1 -> 372.0 us), gdn_core_u 1,349.4 -> 929.1 us at w6 (w3 678.7 -> 461.6 us), w1 full attn-blocks -5.00 us/L QSA / -1.51 us/L GDN. Strict frozen gate verdict: PARTIAL (KEEP) — clears PASS on guards, --session (-1.684 s / +0.0343x) and w2..w6, missing only the --wide-fused w1 <= -0.10 ms sub-clause by 0.020 ms (-0.0800 ms).",
+   "src": "lab notes",
+   "class": "compute-slow-path",
+   "kind": [
+    "kernel",
+    "attention"
+   ],
+   "engine": "qwengine",
+   "card": "3090ti"
+  },
+  {
+   "box": "snoopy",
+   "model": "q4-35b",
+   "lever": "qwengine fork 0013 (Window L): host-gap removal via zero-copy GPU PLE gather (ple_gather_dequant_sharded over 2 MiB-aligned HostRegion) + on-device packet advance and burst decode graph (Batch2::step_many)",
+   "node": "q4-35b-qwengine-stage1-3090ti-1216",
+   "date": "2026-12-20",
+   "verdict": "kept",
+   "label": "MEASURED",
+   "note": "MEASURED 2026-12-20 05:16-06:02Z on snoopy RTX 3090 Ti (lab notes, lane/qwengine-hostgap-1220 tip unpublished, patch 0013-hostgap-zerocopy-ple.patch, CUDA 13.4 binary e42225e9, frozen PREDICTION.json, same-binary ABBA vs 0012 --hostgap off): all guards PASS with 0 bit diffs (--hostgap-check alignments 0..7 + widths 1..6 + 48x6 burst + 3/3 controls DETECTED, --route-check, --gr-check, --moe-check, --render-check 34/34 x2, --reuse-check 13/13 max_abs=0, fork_gate.py 7/7 recordings=6 updates=5, 34/34 session + rendercarry x4, reused 810,475, captures 104, pinned_cuts 100=100, least free 1,767 MiB; cudaHostRegisterReadOnly on file-backed mmap failed on NVIDIA 595, clean fallback to 2 MiB-aligned HostRegion ple_reg=huge: 3.6-3.9 s startup, +19.07 GiB host RAM, 38 MiB VRAM page tables). nsys graph trace proves inter-graph GPU gap cut 100.3 -> 3.1 us at w1 (-96.8%, p90 442.2 -> 3.2 us) and 128.2-268.5 -> 5.8-7.1 us at w2-w6 (-94.5% to -97.8%); nsys node trace measures +11.3 us/step added in-graph kernel work (ple_gather_dequant_sharded 10.18 vs 1.92 us, step_begin -1.2 us, step_end +4.3 us), and removing idle gaps raises sustained power (380 -> 412 W) nudging unlocked GPU Boost down 2040 -> 2025 MHz (+35 to +75 us/step). Same-binary 4-pair --wide-fused 8192 6 2048 ABBA: w1 4.998 -> 5.007 ms (+0.008 ms, 3/4 < 0: -0.023, -0.002, -0.036, +0.095; null at w1 by frozen <= -0.05 ms rule), w2 -0.008 (2/4), w3 -0.017 (3/4), w4 -0.023 (3/4), w5 -0.030 (4/4), w6 -0.032 ms (4/4; 14/16 w3-w6 < 0). Same-binary 4-run --session ABBA vs warm live-config vLLM (base17 69.207 s): beats 0012 on both pairs (pair a -0.072 s despite -15 MHz / +32 W; pair b -0.636 s / +0.0119x at matched 2025 MHz; ABBA mean 60.673 -> 60.318 s, -0.354 s, decode -0.351 s; 1.1474x vs 1.1407x pooled, +0.0066x; decode fit w1 5.053 -> 4.998 ms / -0.055 ms / 200.1 tok/s, w2 6.424 -> 6.415, w3 8.272 -> 8.254; max wave residual jitter 0.1116 -> 0.0461 s, -58.7% under load1 76-86). Frozen forecast: guards, prefill/rows, VRAM, and session w1 fit delta [-0.22, -0.11, -0.03] ms HIT; wide w1..w6, session fork s [58.6, 59.55, 60.2] (60.318 s), decode delta [-2.0, -1.05, -0.45] (-0.351 s raw, -0.606 s matched clock), and pooled [1.155, 1.163, 1.175] (1.1474x) MISS raw due to unpriced boost clock droop + 11.3 us/step kernel delta. Kept in series (bit-exact real session and jitter win; --hostgap off restores 0012).",
+   "src": "lab notes",
+   "class": "compute-slow-path",
+   "kind": [
+    "kernel"
+   ],
+   "engine": "qwengine",
+   "card": "3090ti"
+  },
+  {
+   "box": "snoopy",
+   "model": "q4-35b",
+   "lever": "qwengine fork 0014 (Window M): 1-layer persistent cooperative GDN+GR+MoE kernel (cudaLaunchCooperativeKernel, 10 phases / 9 grid barriers across 84 SM86 SMs) vs 15/16-node CUDA graph replay",
+   "node": "q4-35b-qwengine-stage1-3090ti-1216",
+   "date": "2026-12-20",
+   "verdict": "ruled-out",
+   "label": "MEASURED",
+   "note": "MEASURED 2026-12-20 07:32-08:25Z on snoopy RTX 3090 Ti (lab notes, lane/qwengine-persist1-1220 tip unpublished, patch 0014-persist1-gdn-coop.patch, frozen PREDICTION.json, same CUDA 12.8 binary b9d9e8e0, 4 interleaved 30-layer ABBA rounds): KILL (ruled out on SM86): coop1_30L 120.98 us/layer (v3: 252 CTAs, 80 regs, 0 B stack / 0 spills, 1 barrier) against graph15_30L 105.34 us/layer (-15.64 us/layer SLOWER; graph16_30L 106.08, -14.91 us/layer; coop30_30L single launch 119.36, -14.02 us/layer; v4 336 CTAs 64 regs 16 B stack 122.45 vs 105.47, -16.97 us/layer). Frozen forecast: saved_us_per_layer_30x [3.0, 10.5, 18.0] us/layer MISS low (KILL gate < 5 us/layer saved; PASS >= 12, PARTIAL 5-12); spills 0 B HIT; --persist1-check exactness HIT (0 bit diffs across all 29 pure GDN layers, chain_29, and all 248,320 logits; planted perturb_X0 control DETECTED; 0013 guards and wide-fused w1 48/48 exact PASS). Why it lost: %globaltimer splits coop1 into 100.05 us work + 18.30 us across 9 grid barriers (~1.0-1.3 us/barrier = ~10-11 us/layer structural floor on 84 SMs), while nsys node trace of stock 15-node GDN layer 2 (108.58 us) measures pure_idle_gap at only 0.32-0.61 us/layer; the ~36.5 us/layer above the 68.88 us DRAM floor (65.43 MB at 950 GB/s) is per-kernel low SoL (gr_norm_down 31%, moe_up+down 51-59%, gr_up 53%), not graph launch overhead.",
+   "src": "lab notes",
+   "class": "compute-slow-path",
+   "kind": [
+    "kernel"
+   ],
+   "engine": "qwengine",
+   "card": "3090ti"
+  },
+  {
+   "box": "snoopy",
+   "model": "q4-35b",
+   "lever": "qwengine fork 0015 (Window N): per-kernel decode BW efficiency (--gr-down split two-kernel GR norm/down for T=1..8 + --kbw on SM86 MoE aux_stream de-contention for T<=4)",
+   "node": "q4-35b-qwengine-stage1-3090ti-1216",
+   "date": "2026-12-20",
+   "verdict": "kept",
+   "label": "MEASURED",
+   "note": "MEASURED 2026-12-20 on snoopy RTX 3090 Ti (lab notes, lane/qwengine-kbw-1220 tip unpublished, patch 0015-kernel-bw-moe-gr.patch, frozen PREDICTION.json, same CUDA 12.8 binary 6ac95b5a, 0015 --kbw on --gr-down split vs 0013 --kbw off --gr-down mixed, 4 ABBA pairs): PARTIAL / KEEP: session ABBA vs warm live-config vLLM (base18 69.781 s) fork 60.772 -> 59.212 s (-1.559 s; decode 44.690 -> 43.119 s, -1.571 s; prefill 15.596 -> 15.593 s), pooled 1.1483x -> 1.1785x (+0.0302x; multi-row 1.1595x -> 1.1940x, single-row 1.1085x -> 1.1240x; pair A -1.119 s / +0.0218x, pair B -2.000 s / +0.0385x), session decode fit w1 5.075 -> 4.973 ms (-0.102 ms, 201.1 tok/s), w2 6.444 -> 6.268 (-0.176 ms), w3 8.246 -> 7.542 (-0.704 ms), max residual jitter 0.1026 -> 0.0131 s (-87.2%). Wide-fused ABBA (8192 6 2048): w1 4.9677 -> 4.9123 ms (-0.0554 ms, 3/4 < 0, 203.6 tok/s), w2 6.2985 -> 6.1372 (-0.1613 ms, 4/4), w3 7.9387 -> 7.1751 (-0.7636 ms, -9.6%, 4/4), w4 9.0670 -> 8.1400 (-0.9270 ms, -10.2%), w5 10.5548 -> 9.3342 (-1.2206 ms, -11.6%), w6 11.6909 -> 10.4249 (-1.2660 ms, -10.8%, 575.5 tok/s). All guards PASS with 0 bit diffs (--gr-check T=1..6, --route-check, --moe-check, --hostgap-check, --render-check 34/34 x2, --reuse-check 13/13 max_abs=0, fork_gate 7/7, 34/34 session + rendercarry, least free 1,795 MiB). Frozen forecast: session decode/fork delta [-4.2, -2.75, -1.3] s HIT (-1.571/-1.559 s), pooled delta [+0.025, +0.055, +0.088] HIT (+0.0302x), cu12.8 pooled ratio [1.162, 1.192, 1.225] HIT (1.1785x), wide w2..w6 all HIT; misses only wide w1 [-0.45, -0.25, -0.10] ms (-0.0554 ms, causing strict PARTIAL instead of PASS) and gr-check T=1 inject [-3.0, -2.0, -0.8] us (-0.73 us; T=3 -6.11 us HIT). nsys node trace confirms gr_tot 601.8 -> 485.6 us @ w1 and 1,130.7 -> 586.5 us @ w3 (up to -1,231.5 us @ w6) and moe_up 734.4 -> 565.0 us @ w1 by removing shared_down aux_stream contention; CUDA 13.4 rebuild on droopy pending (projected ~1.19x pooled).",
+   "src": "lab notes",
+   "class": "compute-slow-path",
+   "kind": [
+    "kernel"
+   ],
+   "engine": "qwengine",
+   "card": "3090ti"
+  },
+  {
+   "box": "droopy",
+   "model": "orn35",
+   "lever": "droopy's MI50 first light under a lowered power cap (250 W stock -> 150 / 100 W) on the prebuilt llama.cpp 9d77fa172 RADV Vulkan build, no ROCm",
+   "node": "q4-35b-mi50-3620-1216",
+   "date": "2026-12-18",
+   "verdict": "caveat",
+   "label": "MEASURED",
+   "note": "MEASURED 12-18 22:49-23:18Z on droopy's MI50 (results dir mi50-first-light-1218, lab notes, merges unpublished and unpublished; no forecast frozen: an owner-asked taste). README answer: the card works on RADV Vulkan with no ROCm, its blower cannot carry the heat, and power delivery shows no fault on the card. llama-bench pp512 / tg128: at 150 W AFM-4.5B Q4_K_M 1207.5 / 121.3, HybridAgent 8B Q4_K_M 745.9 / 88.8, Ornith-1.5-35B-A3B Q2_K_L 777.5 / 85.5 (lassie's MI25 serves the same Ornith file at 58.3 single stream, another tool); at 100 W 1043.3 / 101.8, 643.7 / 71.9, 672.7 / 78.8 (150 -> 100 W costs 8-19 % of decode, Ornith only 8 %: memory-bound). 200 W stopped by the 95 C guard within 4 s (junction 102 C); at 100 W a cold card reached 95 C after about 50 s of steady decode, edge rising without a plateau. Both bond NICs dropped link 3 s after the 200 W step (cause unresolved). Qwen4-35B-A3B GSQ-RCO IQ2_S failed to load on this build; no HIP arm (that came in mi50-climb-1220). Cap left at 100 W until reboot.",
+   "src": "lab notes",
+   "class": "ops",
+   "kind": [
+    "power"
+   ],
+   "engine": "llamacpp",
+   "card": "mi50"
+  },
+  {
+   "box": "z840",
+   "model": "nemochonk-nano",
+   "lever": "NemoChonk Nano on z840's RTX 6000: our MXFP4 experts + Q8_0 dense GGUF, 9 of 28 expert layers on the card (--n-cpu-moe 26), the rest on node 1 DRAM, 12 threads",
+   "node": "nc-nano-z840-rtx6000-screen",
+   "date": "2026-12-19",
+   "verdict": "measured",
+   "label": "MEASURED",
+   "note": "MEASURED 24.1 tok/s decode one agent (PREDICTED 26.0 [16.6, 33.0], frozen; most requests 26-28, some turns 4-11, fab load the INFERRED cause, load1 median 56), prefill 476 at 1,916 tokens and 508 at 7,960 (inside), 167 at 488 (above the band), card peak 21,969 MiB, 4/4 ds41 agent tasks, 2/2 tool steps. Lane nemochonk-gpu-1219 (bench unpublished, merges unpublished and unpublished); its two failed starts left guards in window.sh (an AVX-512 CPU backend on Broadwell, and --no-mmap gone from this llama.cpp), and --n-cpu-moe counts blocks (40), not MoE layers (28).",
+   "src": "lab notes",
+   "class": "compute-slow-path",
+   "kind": [
+    "expert-placement",
+    "cpu-threads"
+   ],
+   "engine": "llama.cpp 858a5fe92c",
+   "card": "rtx6000"
+  },
+  {
+   "box": "snoopy",
+   "model": "nemochonk-nano",
+   "lever": "NemoChonk Nano on snoopy's RTX 3090 Ti: our MXFP4 experts + Q8_0 dense GGUF, 9 of 28 expert layers on the card (--n-cpu-moe 26), the rest in DDR5, 8 threads",
+   "node": "nc-nano-snoopy-3090ti-screen",
+   "date": "2026-12-19",
+   "verdict": "measured",
+   "label": "MEASURED",
+   "note": "MEASURED 35.4 tok/s decode one agent (PREDICTED 37.8 [29.1, 42.5], frozen; all 42 requests at 24 or more, median 36.4; load1 median 25), prefill 423 at 488 tokens, 1,082 at 1,916 and 1,147 at 7,960, card peak 22,118 of 24,564 MiB, 4/4 ds41 agent tasks, 2/2 tool steps. Lane snoopy-replay-1219 (index line unpublished, merge unpublished); README: 'The 3090 Ti row holds its forecast'; below centre, the CPU expert reads or fab's load on the other cores, which is UNKNOWN.",
+   "src": "lab notes",
+   "class": "compute-slow-path",
+   "kind": [
+    "expert-placement",
+    "cpu-threads"
+   ],
+   "engine": "llama.cpp 858a5fe92c",
+   "card": "3090ti"
+  },
+  {
+   "box": "z840",
+   "model": "nemochonk-nano",
+   "lever": "2-bit expert builds to put most of NemoChonk Nano's 28 expert layers on z840's RTX 6000: ours (only the experts requantized MXFP4 -> IQ2_XXS with unsloth's imatrix, dense Q8_0, 19 layers on the card) and unsloth UD-IQ2_XXS as published (21 layers), gated by a frozen KL guard",
+   "node": "nc-nano-z840-rtx6000-llamacpp-ours-iq2xxs-q8dense",
+   "date": "2026-12-19",
+   "verdict": "ruled-out",
+   "label": "MEASURED",
+   "note": "MEASURED 12-19 on z840's CPU (lab notes; forecast and guard frozen at unpublished, bench unpublished, merge unpublished). Verdict by the frozen rule: neither arm qualified (bar mean KLD <= 0.30 and same top p >= 80 % against our MXFP4 GGUF, agent-long-16 holdout, 24 x 512): ours mean KLD 0.747, top-1 64.6 % (forecast 0.12 [0.05, 0.30], 89 [82, 94] %); UD 0.324, 77.1 % (forecast 0.18 [0.08, 0.40], 86 [78, 92] %). So no card window ran and the household assistant was never stopped; the speed forecasts (ours 33.3 [22.3, 43.8], UD 43.5 [28.6, 58.0] tok/s) stayed unmeasured. unsloth's per-layer split is 2.3x better on KLD than a flat IQ2_XXS; why is UNKNOWN. The guard's text was mostly the system prompt and tool schemas; a separate experiment with its own frozen task rule later passed UD (row nc-nano-z840-rtx6000-ud-iq2-tasks, kept, 40.1 tok/s); this guard verdict stands as recorded.",
+   "src": "lab notes section IQ2-class expert builds",
+   "class": "memory-tier",
+   "kind": [
+    "quant",
+    "expert-placement"
+   ],
+   "engine": "llama.cpp 858a5fe92c",
+   "card": "rtx6000"
+  },
+  {
+   "box": "snoopy",
+   "model": "q4-35b",
+   "lever": "qwengine fork 0004 (and the 0003 control) rebuilt with CUDA 13.4 in place of 12.8, replayed on the 3090 Ti (Window D)",
+   "node": "q4-35b-qwengine-stage1-3090ti-1216",
+   "date": "2026-12-19",
+   "verdict": "kept",
+   "label": "MEASURED",
+   "note": "MEASURED 12-19 12:17-12:43Z on snoopy's RTX 3090 Ti (lab notes, bench unpublished, fix unpublished, merge unpublished), ABBA against a same-window warm live-config vLLM (69.286 s), fab load1 median 22: 0004 cu13.4 64.382 s, 1.076x pooled, 1.114x multi-row; 0003 cu13.4 1.047x. cu13.4 gave back 0.512 s against window C's cu12.8 0004; the 0004 gain at a fixed compiler is 1.784 s (window C 1.785). Frozen amendment_cu134_rebuild (unpublished): every ABBA mean HIT (pooled 1.069-1.093; rep b 0.010 s over on fork seconds, 0.057 s over on decode); the original unpublished band (62.3-63.7 s, 1.090-1.116x) MISS. README: 'No falsifier tripped'; 'The 0004 gain holds on CUDA 13.4'. 34/34 exact on all four, reuse-check 7/7 max_abs 0, fork gate 7/7. The quiet-box ~1.09x projection is untested. Still under 1.10x pooled.",
+   "src": "lab notes section Window D",
+   "class": "compute-slow-path",
+   "kind": [
+    "prompt-read",
+    "kernel"
+   ],
+   "engine": "qwengine",
+   "card": "3090ti"
+  },
+  {
+   "box": "snoopy",
+   "model": "q4-35b",
+   "lever": "qwengine fork 0005 (Window E): prefill boundaries at 2048 multiples plus turn anchors (<|im_start|>assistant\\n<think>, 256 gap), resume at any position, against 0004",
+   "node": "q4-35b-qwengine-stage1-3090ti-1216",
+   "date": "2026-12-19",
+   "verdict": "kept",
+   "label": "MEASURED",
+   "note": "MEASURED 12-19 13:39-14:25Z on snoopy's RTX 3090 Ti (lab notes, bench unpublished, docs unpublished, merge unpublished; frozen amendment_0005_turn_anchor unpublished). Cause first: window D's single-row loss was resume granularity, not decode (96.5 us per token replayed beyond the server's 320-token cache; decode 5.19 vs 5.15 ms a step). Same-window ABBA, vLLM base 69.030 s, load1 median 30: 0005 62.648 s, 1.102x pooled (reps 1.099, 1.104), single-row 1.026x (0004 0.969x), multi-row 1.124x; 0004 1.080x. Reused 810,266 tokens, the frozen integer. README: 'No falsifier tripped on the scored ABBA mean'; 'The granularity loss is gone'. Every range HIT on the ABBA mean, at its shallow end; rep a alone falls outside on pooled, single-row and decode. 34/34 exact, reuse-check 10/10 max_abs 0 with 4 red controls detected, fork gate 7/7.",
+   "src": "lab notes section Window E",
+   "class": "compute-slow-path",
+   "kind": [
+    "prefix-reuse",
+    "prompt-read"
+   ],
+   "engine": "qwengine",
+   "card": "3090ti"
+  },
+  {
+   "box": "snoopy",
+   "model": "q4-35b",
+   "lever": "qwengine fork 0006 (Window F): the 2048 stride restarts at every boundary (108 prefill chunks instead of 128, 104 captures instead of 123), after splitting the ~25 ms fixed cost a chunk",
+   "node": "q4-35b-qwengine-stage1-3090ti-1216",
+   "date": "2026-12-19",
+   "verdict": "kept",
+   "label": "MEASURED",
+   "note": "MEASURED 12-19 14:49-15:50Z on snoopy's RTX 3090 Ti (lab notes, split unpublished, bench unpublished, merge unpublished; frozen amendment_0006_relative_stride unpublished). Split by a --chunk-cost microbench under nsys (the nsys session profiles died, exit 139, cause UNKNOWN): an extra 2 x 1024 span costs 23.96 ms, NVFP4 expert GEMM 19.12 (80 %), dense FP8 2.84, GPU idle 0.23 (1 %), so graphs would not pay and fewer chunks would. Same-window ABBA, vLLM base 70.425 s, load1 median 21.5: 0006 62.257 s, 1.131x pooled (reps 1.137, 1.126), single-row 1.058x, multi-row 1.152x, against 0005's 1.115x. Prefill -0.658 s in both reps, past the frozen range [-0.488, -0.195]: a MISS by a larger gain (README: 'The cure moved its number, by more than forecast'); the model misses 7-9 ms a capture that the microbench never makes (UNKNOWN then). Reuse 810,475, 34/34 exact, reuse-check 12/12 max_abs 0 incl. off-grid anchors 13311 and 14085, fork gate 7/7.",
+   "src": "lab notes section Window F",
+   "class": "compute-slow-path",
+   "kind": [
+    "kernel",
+    "prompt-read"
+   ],
+   "engine": "qwengine",
+   "card": "3090ti"
+  },
+  {
+   "box": "snoopy",
+   "model": "q4-35b",
+   "lever": "qwengine fork 0007 (Window G): a row no longer waits for its last cut's device-to-host copy (copy off the row), after splitting where a capture's time goes",
+   "node": "q4-35b-qwengine-stage1-3090ti-1216",
+   "date": "2026-12-19",
+   "verdict": "ruled-out",
+   "label": "MEASURED",
+   "note": "MEASURED 12-19 16:07-17:40Z on snoopy's RTX 3090 Ti (lab notes, bench unpublished, merge unpublished; frozen amendment_0007_copy_off_the_row unpublished). Split (prefill-only replay, CUDA events): spans 16.195 of 16.288 s, the row-end wait for the last 61.6 MiB copy 0.074 s, staging 0.019; copies beside spans cost 0 (serial arm), so PCIe contention is refuted; a capture costs 0.89 ms. README: '0007 is a null on the product path': prefill_s -0.089 s on the clean pair but the first-token step +0.081, rows_s -0.009; the frozen rows_s forecast [-0.100, -0.020] MISSES; '0007 stays in the series as tested' (its copy ordering is what a later deferral needs). Same-window base12 69.333 s: 0006 1.102x ABBA, 0007 1.108x. The first ABBA was void (PLE page cache cold). 34/34 exact in 8 sessions, reuse-check 13/13 max_abs 0, fork gate 7/7.",
+   "src": "lab notes section Window G",
+   "class": "compute-slow-path",
+   "kind": [
+    "kv-cache",
+    "prompt-read"
+   ],
+   "engine": "qwengine",
+   "card": "3090ti"
+  },
+  {
+   "box": "snoopy",
+   "model": "q4-35b",
+   "lever": "qwengine fork 0008 (Window H): grouped NVFP4 expert kernels on spans through 1024 tokens (moe_grouped_limit 1024, 32-row tiles; upstream 128), guarded by --moe-check",
+   "node": "q4-35b-qwengine-stage1-3090ti-1216",
+   "date": "2026-12-19",
+   "verdict": "kept",
+   "label": "MEASURED",
+   "note": "MEASURED 12-19 18:47-20:19Z on snoopy's RTX 3090 Ti (lab notes, bench unpublished, merge unpublished; frozen amendment_0008_grouped_experts_past_128 unpublished; PLE held by pagecache-hold.py). Split first: window G's span residual is the price model, not the engine (token content priced through expert tiles, the linear depth shape, the first span's warm-up), leaving 0.3-1.0 % of span time; render 0.303 s a session, first token 0.020. Same-window ABBA, vLLM base13 69.168 s: 0008 1.119x pooled against 0006's 1.116x; prefill -0.423 s, rows -0.364, replay spans -0.366 s, all inside the frozen ranges; fork -0.169 s (decode +0.19 noise). README: '0008 is a real prefill cut'. moe-check PASS (rel RMSE ~0.0017 both paths), 34/34 exact in 4 sessions, reuse-check 13/13 max_abs 0, fork gate 7/7.",
+   "src": "lab notes section Window H",
+   "class": "compute-slow-path",
+   "kind": [
+    "kernel"
+   ],
+   "engine": "qwengine",
+   "card": "3090ti"
+  },
+  {
+   "box": "snoopy",
+   "model": "q4-35b",
+   "lever": "qwengine fork 0009 (Window I): incremental prompt preparation, each message rendered and tokenized once as a block and reused by content up to the first unequal message, guarded by --render-check",
+   "node": "q4-35b-qwengine-stage1-3090ti-1216",
+   "date": "2026-12-19",
+   "verdict": "kept",
+   "label": "MEASURED",
+   "note": "MEASURED 12-19 21:26-21:57Z on snoopy's RTX 3090 Ti (lab notes, bench unpublished, docs unpublished, merge unpublished; frozen amendment_0009_incremental_render unpublished). Split first: every turn re-rendered its whole conversation (template 48-50 %, tokenizer 46-48 %); vLLM pays the same per request (at most 0.60 s a session through /tokenize, an upper bound). Same-window ABBA, vLLM base14 69.329 s: render 0.355 -> 0.094 s a session, rows_s -0.274, replay rows_s -0.311 (same binary); 1.131x pooled against 0008's 1.118x (render alone about +0.005x, decode noise about +0.008x). Every frozen range HIT on the means. README: '0009 is a real cut of the render part'. render-check 34/34 with both controls detected (it caught an out-of-order tool run, 27/34, before the fix), 34/34 exact in 4 sessions, reuse-check 13/13, fork gate 7/7, moe-check PASS.",
+   "src": "lab notes section Window I",
+   "class": "compute-slow-path",
+   "kind": [
+    "prompt-read"
+   ],
+   "engine": "qwengine",
+   "card": "3090ti"
+  },
+  {
+   "box": "odie",
+   "model": "ds41",
+   "lever": "KL check of the raulwesche EXL3 1.50 bpw pack against Mia-AiLab's 2.9 bpw on conversation-turn text, both on c1 alone (c0 untouched), with lever L (one-card card time) in the same take",
+   "node": "ds41-1214-b70-lamq-forecast-1217",
+   "date": "2026-12-19",
+   "verdict": "kept",
+   "label": "MEASURED",
+   "note": "MEASURED 12-19 17:28-18:07Z on odie c1 (lab notes, bench unpublished, read-after fixes unpublished and unpublished, merges unpublished and unpublished; frozen PREDICTION-conv-c1.json and PREDICTION-L-c1.json at unpublished). 24 chunks x 255 rows of nemochonk's conv_text.py text: mean KL 0.120 [0.090, 0.161] (frozen 0.08 [0.04, 0.15]), top-1 89.0 % (0.91 [0.87, 0.95]), PPL ratio 1.023 (1.05 [1.02, 1.10]), all inside; floor bit-identical, path check top-1 1.000 over 1,099 served rows. Verdict by the frozen rule: 'keep, with the caveat named' (KL 0.1201 is 0.0001 over the 0.12 keep bar; the CI spans it). io_guard cut the reference twice on odie's shared NVMe, so 24 of 48 chunks have reference rows; the second take was not in the freeze; the 12-18 code-window freeze is not scored. Lever L, one card: plain-token card time 28.1 ms (frozen 30 [22, 40]), 5.3 ms a row on 22.8 (frozen 3 [1, 6]), fixed share of a 6-row step 0.42; two-card plain about 80 % card-bound (INFERRED; nearer 70 % on the verify-only fit), drafted 85-89 % of its ~79 tok/s card-time ceiling.",
+   "src": "lab notes section 6 + ../README.md section 6",
+   "class": "memory-tier",
+   "kind": [
+    "quant"
+   ],
+   "engine": "xe-serve",
+   "card": "b70"
+  },
+  {
+   "box": "colab",
+   "model": "q4-35b",
+   "lever": "LoRA run 3 (q4lora-run3): DPO only from the base, one pass over all 451 habit loop pairs (oldest turns cut to fit 18,432 tokens), beta 0.1, no SFT, one arm",
+   "node": "q4-35b-fleet-lora-1217",
+   "date": "2026-12-20",
+   "verdict": "ruled-out",
+   "label": "MEASURED",
+   "note": "MEASURED 12-20 (campaign 12-19 21:01Z to 12-20 04:58Z on a Colab G4, RTX PRO 6000 Blackwell; lab notes, result unpublished, read-after unpublished, merges unpublished and unpublished, landed 12-20 about 07:44Z; frozen PREDICTION-3.json, code unpublished / unpublished / unpublished). Greedy loop repeats 6 of 30 against the base's 8; the bar was 4 or fewer: NOT met. Verdict: no serve path, not carried (guards a-d all pass). The preference moved far more than forecast: prefers-the-repeat 118 -> 37 of 142 (0.831 -> 0.261, forecast 0.55 [0.30, 0.75]), median margin change +40.5 nats (forecast 12 [6, 25]); the greedy first call barely moved (5 of 6 remaining repeats have a positive margin). PREDICTION-3 15 of 17 ranges in, both misses on the preference side; 451 DPO steps, 40.4 s median, peak 91.3 GB, 7.94 h, 98.74 Colab units (cap 110). README next lever: call-span margin check, then on-policy call-span preference (untested).",
+   "src": "lab notes section run 3",
+   "class": "harness",
+   "kind": [
+    "harness"
+   ],
+   "engine": "train.py DPO+RPO",
+   "card": "rtxpro6000"
+  },
+  {
+   "box": "snoopy",
+   "model": "q4-35b",
+   "lever": "qwengine fork 0016 CUDA 13.4 rebuild (Window P): nvcc 13.4.92 vs nvcc 12.8.93 on sm_86",
+   "node": "q4-35b-qwengine-stage1-3090ti-1216",
+   "date": "2026-12-20",
+   "verdict": "ruled-out",
+   "label": "MEASURED",
+   "note": "MEASURED 2026-12-20 on snoopy RTX 3090 Ti (lab notes, patch stack 0001..0016 rebuilt with nvcc 13.4.92 / GCC 13.3.0 / 86-real, binary fcbd43a0 vs Window O CUDA 12.8.93 binary f30b73b8; frozen PREDICTION.json): all exactness guards + --qsa-check + 7/7 SM86 fork_gate.py + 34/34 exact & rendercarry PASS (least free 1,901 MiB, LOCAL:0 and identical STACK profile to cu12.8; RmProfilingAdminOnly=0 live post-reboot). Quiet same-window 4-pair --wide-fused 8192 6 2048 ABBA (cu13.4 minus cu12.8): w1 -0.0021 ms (4.8215 -> 4.8194 ms, 2/4 < 0, null), w2 -0.0154 ms (4/4 < 0), w3 -0.0620 ms (-1.0%, 470.5 tok/s, 4/4 < 0), w4 -0.0424 ms (566.3 tok/s, 4/4 < 0), w5 +0.1075 ms (0/4 < 0, REGRESSION), w6 +0.2037 ms (8.6343 -> 8.8380 ms, 694.9 -> 678.9 tok/s, 0/4 < 0, REGRESSION). Quiet same-window 4-run --session ABBA vs warm live-config vLLM (base20 68.678 s, load1 med 3.0): 1.1994x pooled for cu13.4 vs 1.1987x for cu12.8 (fork 57.295 -> 57.260 s, -0.035 s, decode -0.047 s, prefill +0.013 s, +0.0007x; multi-row 1.2320x vs 1.2315x, single-row 1.0895x vs 1.0885x; decode fit w1 4.899 -> 4.898, w2 5.758 -> 5.771, w3 6.720 -> 6.686 ms). nsys node trace isolates the w6 regression to fp8_simt_kernel +207.5 us/step (2,805.1 -> 3,012.6 us, partially offset by bf16_gemv_kernel -61.0 us, gr_down_v2 -10.9 us, moe_down -8.8 us). Strict frozen gate verdict: KILL (NULL) — the old Window C/D +0.567 s CUDA 12.8 gap no longer exists on 0016 and cu13.4 regresses w5-w6; keep cu12.8 f30b73b8 as the faster wide binary.",
+   "src": "lab notes",
+   "class": "compute-slow-path",
+   "kind": [
+    "kernel"
+   ],
+   "engine": "qwengine",
+   "card": "3090ti"
   }
  ],
  "not_levers": {

@@ -1,0 +1,12 @@
+{
+ "run_id": "droopy-1080ti-cuda-layer-sweep-1220",
+ "src": "fit-viz data/bench-raw/fv-1080ti-layer-1220 (droopy ~/q4suite/fv-1080ti-layer-1220/out, 2026-12-20 09:42-09:54Z)",
+ "metrics": {
+  "line_rate_gbs": 285.1,
+  "line_host_ms": 5.41,
+  "tg128_qwen25_14b_q4km": 27.68,
+  "tg128_qwen25_7b_q4km": 53.47,
+  "tg128_qwen25_3b_q4km": 74.4,
+  "orn35_curvature_ratio": 0.457
+ }
+}

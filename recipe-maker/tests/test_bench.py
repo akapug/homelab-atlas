@@ -157,11 +157,12 @@ class ReadBytes(unittest.TestCase):
         self.assertEqual(self.m.read_bytes({'kv': {'general.architecture': 'x'}, 'tensors': [ts[0], ts[2]]})[:3], (150, 150, 0))
 
     def test_experts_count_k_of_e_and_moe_layers(self):
-        kv = {'general.architecture': 'a', 'a.expert_count': 8, 'a.expert_used_count': 2}
+        kv = {'general.architecture': 'a', 'a.expert_count': 8, 'a.expert_used_count': 2, 'a.block_count': 2}
         ts = [['token_embd.weight', [], 8, 10], ['output.weight', [], 8, 10], ['blk.0.ffn_up_exps.weight', [], 12, 80],
               ['blk.1.ffn_down_exps.weight', [], 12, 80], ['blk.1.ffn_gate_inp.weight', [], 0, 4]]
-        rd, total, L, E, k = self.m.read_bytes({'kv': kv, 'tensors': ts})
-        self.assertEqual((rd, total, L, E, k), (10 + 20 + 20 + 4, 184, 2, 8, 2))
+        # the sixth value is the GGUF block_count (902b07cb32: bench rows carry layers for the per-block line term)
+        rd, total, L, E, k, nb = self.m.read_bytes({'kv': kv, 'tensors': ts})
+        self.assertEqual((rd, total, L, E, k, nb), (10 + 20 + 20 + 4, 184, 2, 8, 2, 2))
 
     def test_decode_is_the_median_repetition(self):
         self.assertEqual(self.m.decode_tps({'samples_ts': [51.5, 115.8, 114.8], 'avg_ts': 94.0}), 114.8, 'a repetition still paying JIT is an outlier')

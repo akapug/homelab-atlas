@@ -27,6 +27,11 @@ o35state = o35linear * 4 * (o35g('ssm.state_size') * o35g('ssm.inner_size')
 o35vocab = next(t[1][1] for t in o35h['tensors'] if t[0] == 'output.weight')
 o35cb = GLM_CB4096_MIB * o35vocab / GLM_VOCAB
 o35kvbytes = (o35full + o35g('nextn_predict_layers')) * o35kvtok * ORN_CTX + o35state
+# per block: the non-expert bytes a layer split puts on the card that holds the block (llama.cpp -sm layer); the output head
+# goes with the output layer, the MTP block (non-experts + experts) with block o35main
+o35blk = [sum(t[3] for t in o35non if t[0].startswith('blk.%d.' % i)) for i in range(o35main)]
+o35head = sum(t[3] for t in o35non if not t[0].startswith('blk.'))
+o35fullat = [i for i in range(o35main) if (i + 1) % o35g('full_attention_interval') == 0]
 O35_KVSRC = ('ESTIMATE at ctx %d: %d full-attention + %d MTP layers x %d f16 B/token, '
              '%d B f32 recurrent/conv state; GLM CUDA context and vocab-scaled compute buffer borrowed, '
              'not measured on Pascal; shapes from %s' % (ORN_CTX, o35full, o35g('nextn_predict_layers'), o35kvtok, o35state, O35_SRC))
@@ -52,6 +57,14 @@ o35.update({
     'kv_gib': n((GLM_CTX_MIB + o35kvbytes / 2 ** 20 + o35cb) / 1024, E, O35_KVSRC + '; -ub 4096'),
     'kv_gib_ub512': n((GLM_CTX_MIB + o35kvbytes / 2 ** 20 + o35cb * 512 / 4096) / 1024, E, O35_KVSRC + '; -ub 512'),
     'layer_ids': sorted(o35down),
+    'layer_bytes': n({'blocks_gib': [round(b / GiB, 6) for b in o35blk], 'head_gib': round(o35head / GiB, 6), 'mtp_gib': round((o35ne + o35mtp), 6),
+                      'attn_layers': o35fullat, 'kv_bytes_per_token_layer': o35kvtok, 'kv_ctx': ORN_CTX, 'state_gib': round(o35state / GiB, 6),
+                      'logits_gib_ub4096': round(o35cb / 1024, 6),
+                      'types': sorted({GG.type_name(t[2]) for t in o35non})}, R,
+                     O35_SRC + ': non-expert bytes of each main block (attention or DeltaNet, shared expert, router, norms), the output head '
+                     '(output.weight + output_norm), the MTP block %d (non-experts + experts), the full-attention blocks (every %dth) and their '
+                     'f16 K+V bytes a token; the KV cache of kv_gib is sized at ctx %d; the recurrent state of the DeltaNet blocks; the '
+                     'vocab-scaled compute buffer of kv_gib at -ub 4096 (linear in -ub), which sits with the output layer' % (o35main, o35g('full_attention_interval'), ORN_CTX)),
     'quality_note': 'UNKNOWN on Lassie: B70 household/coding results are different hardware/engine conditions; no local KLD or Lassie agent eval',
     'heat': {'floor': common_heat_floor, 'anchor_score': 'glm_shape', 'anchor_sel': 'glm_shape', 'plan_default': 'glm_shape', 'score_default': 'glm_shape',
              'sets': {'glm_shape': {'label': 'synthetic GLM-shaped routing, not Ornith-35B counts', 'tag': E, 'src': 'ESTIMATE: routing unmeasured',

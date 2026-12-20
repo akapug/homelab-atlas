@@ -648,24 +648,60 @@ engines = {
                  'rate_from': 'ik',
                  'rate_src': 'ESTIMATE: ik_llama.cpp\'s rate model on the same recipe for the shared terms (ik is a fork of llama.cpp: same GGUF): model '
                              'geometry, routing heat and expert type bytes, the card read rates (bench lines, gpu_eta), the cost a layer pays on a '
-                             'second-backend card (cal hop, fitted on ik banks runs), every non-expert weight and the KV on the first card (mainline '
-                             'splits them by layer: the difference is not modelled) and the CPU expert lane (f, kappa); no mainline llama.cpp MoE run '
-                             'is fitted, so the stated band has no llama.cpp holdout (harvest moe_error)',
+                             'second-backend card (cal hop, fitted on ik banks runs; under -sm layer it stands for the per-layer cost of a layer the '
+                             'second card runs, the closest measured figure: ESTIMATE), the non-expert weights and KV a recipe with no layer split puts on '
+                             'the first card, and the CPU expert lane (f, kappa); no mainline llama.cpp MoE run is fitted for these terms, so the stated '
+                             'band has no llama.cpp holdout (harvest moe_error)',
                  'rate_own': {
                      'placement': n('layer_split', R, 'llama.cpp 7790a9231d src/llama-model.cpp:1683-1691 (load_tensors, get_layer_buft_list): with -sm layer, '
                                     'block il goes to the first device whose cumulative -ts share exceeds (il - i_gpu_start) / act_gpu_layers, '
                                     'act_gpu_layers = min(ngl, n_layer_all + 1) and n_layer_all = block_count (Ornith-35B: 41, the MTP block 40 '
-                                    'included), so each card holds whole layers with their routed experts; a recipe that records its split '
-                                    '(knobs.split_ts, cards in box order) is placed so, the MoE layers only (the output layer is not an expert tier)'),
+                                    'included), so each card holds whole blocks: their routed experts, their non-expert weights and the KV of their '
+                                    'attention layers; the output layer (il = block_count) goes to the last card with a share, with the output head. A '
+                                    'recipe that records its split (knobs.split_ts, cards in box order) is placed so: each card reads its own non-expert '
+                                    'bytes (models[m].layer_bytes, the GGUF header) at its own read rate, and a token crosses PCIe once per card boundary '
+                                    '(the hidden state, f32)'),
                      'host_ms': n('bench_line', M, 'with every routed expert on a card: the llama.cpp bench line\'s intercept on the first card\'s '
                                   'backend (bench.gpu[native backend].host_ms, fitted on llama.cpp rows), as predictExternal and predictDense read it; '
                                   'the ik host of a box x model is fitted on ik runs (lassie orn35: 6.9 ms on o1/o5, --cpu-moe, CPU-lane work in it). '
                                   'With experts on the CPU the ik host stays (shared, as predictExternal borrows a CPU host)'),
                      'vram_margin': n('llamacpp', M, 'checks.vram_peak.margin llamacpp_ngl: a MoE recipe places its experts itself (-ngl with -ot, '
                                       '--n-cpu-moe or -ts), so its layers are pinned; llamacpp_fit only for a recipe whose knobs say fit on; never ik_gguf'),
-                     'draft': n(None, 'UNKNOWN', 'UNKNOWN: no mainline llama.cpp draft fit: its native MTP on lassie (ml-mtp1..3, 34.5-41.5 tok/s) '
-                                'decoded slower than without (ml-mtp-n0 53.7), where the ik MTP fit speeds decode up, so a draft recipe gets no '
-                                'draft-on prediction'),
+                     'draft': n(None, 'UNKNOWN', 'UNKNOWN: no mainline llama.cpp draft fit. Its native MTP on lassie (ml-mtp1..3, 34.49 / 33.28 / '
+                                '41.48 tok/s at n_max 1 / 2 / 3, draft acceptance 0.903 / 0.77 / 0.591, server 4.3k depth) decoded slower than '
+                                'without (ml-mtp-n0 53.69). Tokens a step 1 + n x acceptance = 1.903 / 2.54 / 2.773 give a step of 55.2 / 76.3 / '
+                                '66.8 ms, against 18.6 ms with no draft: not monotone in n_max, so no step = a + b x n fits the three. Fitted on any '
+                                'two it misses the third by 25-36 % (n1+n2 -> n3 28.4 vs 41.48; n1+n3 -> n2 41.7 vs 33.28; n2+n3 -> n1 22.2 vs 34.49), '
+                                'so a draft recipe gets no draft-on prediction'),
+                     # KV read at depth: llama.cpp reads each attention layer's K and V at the decode depth on the card that holds the
+                     # layer; the rate is the card's read rate x kv_eff, fitted in src/model.js (llamaKvEff) on the in-run depth pairs
+                     # below (one run, one load: tgN at depth 0 and tgN_dD), as the dense path fits kv_eff (data/dense-cal.json)
+                     'kv_eff': dict(n(None, 'FIT', 'the KV read rate at depth over the card read rate, fitted on the in-run llama-bench depth '
+                                     'pairs of the run ledger (pairs: the same run at depth 0 and at depth D, f16 K and V): the decode time '
+                                     'added between them over the KV bytes added, each card at its own read rate; median over the pairs. A KV '
+                                     'type with no pair of its own reads at its bytes at the same rate (ESTIMATE); K and V of different types '
+                                     'are not modelled'), pairs=[]),
+                     # the cost a MoE block pays on a card beyond its bytes at the card's read rate (src/model.js llamaLayerMs): least
+                     # squares through the origin, over a card's -ts sweep (one model, one window, llama-bench tg128), of the measured
+                     # decode time minus the prediction without the term, over the MoE blocks the split puts on the card. Before it
+                     # (to fv-1080ti-layer-1220) the planner priced a 1080 Ti block at its bytes alone, so moving blocks from the
+                     # MI25 onto it predicted FASTER decode (4/16 -> 10/12: 58.9 -> 70.4 tok/s) where the sweep measured slower
+                     # (60.4 -> 46.8). The sweep is not linear in blocks (+0.10 ms a block moved from 9 to 16, +1.47 from 18 to 20):
+                     # one constant leaves a residual the points name; the cause is UNKNOWN (not VRAM fill alone: the Inkling GSQ
+                     # files ran flat at 33-35 tok/s from 7.5 to 9.8 GiB resident on the same card)
+                     'layer_ms': {'cards': {'1080ti': {
+                         'cards': ['lassie/1080ti', 'droopy/1080ti'], 'tag': 'FIT',
+                         'src': 'lassie R8 a-series (2026-10-25 10:13-10:15Z, one llama-bench window, mainline llama.cpp 7790a92, CUDA0 GTX '
+                                '1080 Ti + Vulkan RADV MI25, -ngl 99 -sm layer -fa 1, Ornith-1.5-35B-A3B Q4_K_M, tg128 x3): lab notes{4-16,8-14,9-13,10-12}.jsonl; '
+                                'the same physical card is droopy\'s 1080 Ti since 12-18 (DERIVED there: another host, PCIe slot and build). '
+                                'IN-SAMPLE: the four points are the fit itself (one term, four points, no holdout among them); the MI25 blocks of each point pay '
+                                'the MI25 line\'s own per-block and MoE terms (bench.gpu.vulkan-radv) before the residual is put on the 1080 Ti. Held out: '
+                                'lassie-orn35-q4km-ml-l616 (-ts 6/16, 59.5 tok/s tg128, the l window 12:34Z, same build and flags, MI25 at 94 C with 14 s '
+                                'throttled) and a leave-one-out over the four, both in tests/test_layer_cost.js',
+                         'points': [{'id': 'a-cuvk-4-16', 'base': 'lassie-orn35-q4km-ml-a416', 'split_ts': '4/16', 'tps': 60.36},
+                                    {'id': 'a-cuvk-8-14', 'base': 'lassie-orn35-q4km-ml-a416', 'split_ts': '8/14', 'tps': 57.87},
+                                    {'id': 'a-cuvk-9-13', 'base': 'lassie-orn35-q4km-ml-a416', 'split_ts': '9/13', 'tps': 54.31},
+                                    {'id': 'a-cuvk-10-12', 'base': 'lassie-orn35-q4km-ml-a416', 'split_ts': '10/12', 'tps': 46.81}]}}},
                  },
                  'overlap': n(0.0, E, 'ESTIMATE: GPU and CPU run one after the other, as ik')},
     # vLLM (CUDA on snoopy and droopy, XPU on the B70s: llm-scaler, exl3xpu, the Inkling cookbook wheel; the build is each
@@ -966,15 +1002,25 @@ boxes = {
                   'vram_gib': n(16368 / 1024, M, DROOPY_NOW + ' amdgpu VRAM total (16,368 MiB)'),
                   'bw': n(1024, R, 'AMD Instinct MI50 16 GB nameplate: 4096-bit HBM2 at 2.0 Gb/s = 1,024 GB/s (unmeasured on droopy)'),
                   'engines': ['llamacpp'], 'other': [],
-                  'note': MI50_HL + ': llama.cpp Vulkan RADV only (no ROCm); power cap 100 W (power limiter) because the blower cannot cool more '
+                  # llama.cpp reads it at its own lines, measured on this card (fv-mi50-line-1220): Vulkan RADV (bench.gpu.vulkan-radv-gfx906,
+                  # the backend a CUDA0 + Vulkan split drives it with) and HIP gfx906 (bench.gpu.rocm-gfx906: recorded; no recipe selects HIP yet),
+                  # not the MI25's vulkan-radv line and not nameplate x gpu_eta
+                  'llama_backend': 'vulkan-radv-gfx906',
+                  'note': MI50_HL + ': llama.cpp Vulkan RADV (HIP gfx906 since mi50-climb-1220, ROCm 10.1 in docker); power cap 100 W (power limiter) because the blower cannot cool more '
                           '(95 C junction after ~50 s of steady decode at 100 W); MEASURED at 100 W, Qwen4-35B-A3B GSQ-RCO IQ2_S whole on the card: '
-                          '55.6 tok/s one stream, 687 prefill at 4K; Ornith-35B Q2_K_L tg128 78.8 (85.5 at 150 W: memory-bound). NUMA node 1, socket 1'},
+                          '55.6 tok/s one stream, 687 prefill at 4K; Ornith-35B Q2_K_L tg128 78.8 (85.5 at 150 W: memory-bound). NUMA node 1, socket 1. '
+                          'MEASURED 12-20 at 110 W, llama.cpp 3a4d304 tg128 (fit-viz bench rows droopy-vulkan-radv-gfx906-* and droopy-rocm-gfx906-*): '
+                          'Qwen2.5 3B / 7B / 14B Q4_K_M Vulkan 127.1 / 68.1 / 36.3, HIP 139.0 / 75.9 / 41.3; Ornith-35B Q2_K_L Vulkan 77.9, HIP 95.5'},
                  {'id': '1080ti', 'pci': '0000:8d:00.0', 'vendor': 'nvidia', 'discrete': True, 'name': 'GTX 1080 Ti (sm_61, GP102, PCIe 3 x16)',
                   'vram_gib': n(11.0, M, DROOPY_NOW + ' nvidia-smi memory.total'),
                   'bw': n(484, R, 'GP102 GDDR5X 352-bit at 11 Gbps (484 GB/s nameplate)'), 'engines': ['ik', 'llamacpp'],
                   'driver': 'nvidia 580.159.03', 'other': [],
+                  # llama.cpp reads it at its own sm_61 CUDA line (bench.gpu.cuda-sm61, not the RTX 6000's cuda line); the lassie
+                  # runs of the same card (retired lassie 1080ti) fit its per-block cost (rate_own.layer_ms)
+                  'llama_backend': 'cuda-sm61', 'measured_as': ['lassie/1080ti', 'z840/1080ti'],
                   'note': 'moved from z840 12-18 (homelab lab notes droopy GTX 1080 Ti row); NUMA node 1 beside the MI50; MEASURED 12-18 Qwen2.5-14B Q4_K_M '
-                          '(Vulkan) 33 tok/s decode (lab notes). The sm_61 CUDA build is not on droopy yet'}],
+                          '(Vulkan) 33 tok/s decode (lab notes); MEASURED 12-20 CUDA sm_61 (~/apps/llama-4c73-sm61, llama.cpp 4c7344447): '
+                          'Qwen2.5-14B Q4_K_M 27.7, 7B 53.5, 3B 74.4 tok/s tg128, CUDA in P2 at memory clock 5005 MHz (fit-viz bench rows droopy-cuda-sm61-*)'}],
         # two DRAM eras: 'dram' is the set every droopy ledger run used (12 x 16 GB, 183 GiB; replays, calibration anchors, the
         # page read it), 'dram_today' the set since the owner's 12-18 swap (11 x 8 GB DDR4-2666, z840's former sticks; CPU1-DIMM12
         # empty after its failing stick was pulled): the probe overlays it, and harvest, fit_matrix and a plan for today read it
@@ -1050,7 +1096,11 @@ boxes = {
         # replays place on it); retired: a plan for today (harvest, the dense path: recipe.today) skips it
         # the card's last probe on lassie (2026-10-21T20:41:33Z, the fields the overlay gave it until the 12-09 re-probe found
         # it gone): the replays of the runs made on it keep the card they ran on, link and all
-        'gpus': [{'id': '1080ti', 'pci': '0000:31:00.0', 'vendor': 'nvidia', 'name': 'GTX 1080 Ti (sm_61, PCIe 3)', 'bw': n(484, R, 'lab notes (484 GB/s)'), 'engines': ['ik'],
+        'gpus': [{'id': '1080ti', 'pci': '0000:31:00.0', 'vendor': 'nvidia', 'name': 'GTX 1080 Ti (sm_61, PCIe 3)', 'bw': n(484, R, 'lab notes (484 GB/s)'), 'engines': ['ik', 'llamacpp'],
+                  # the same physical card as droopy's 1080 Ti (lassie -> z840 12-02 -> droopy 12-18): its own sm_61 CUDA line
+                  # (bench.gpu.cuda-sm61, measured on droopy) and its per-block cost (rate_own.layer_ms, fitted on the 22 lassie
+                  # ml- runs it made with mainline llama.cpp CUDA0 beside the MI25) follow it
+                  'llama_backend': 'cuda-sm61', 'measured_as': ['droopy/1080ti'],
                   'model': n('NVIDIA GeForce GTX 1080 Ti', M, 'probe lassie 2026-10-21T20:41:33Z nvidia-smi memory.total/free (MiB)'), 'driver': 'nvidia 580.178.04', 'discrete': True,
                   'vram_gib': n(11.0, M, 'probe lassie 2026-10-21T20:41:33Z nvidia-smi memory.total/free (MiB)'),
                   'vram_free_gib': n(6.05, M, 'probe lassie 2026-10-21T20:41:33Z nvidia-smi memory.total/free (MiB) (now)'),
@@ -1857,6 +1907,8 @@ checks['verdict_ready'] = {
 causes = {
     'interference': {'label': 'another process took CPU time during timed decode', 'decided_by': ['cpu_reserve'],
                      'src': 'runs rows q4l/q4i/q4j/q4t (droopy, 10-18/19): T40 stalls under any co-runner, T39 + a pinned reserve does not'},
+    'vram_spill_host': {'label': 'a full card spills VRAM to system RAM without an error (RADV GTT) and decode reads the spilled buffers over PCIe', 'decided_by': [],
+                        'src': 'runs row lassie-orn35-q4km-ml-j2416d32k (MI25 at 16,202 of 16,368 MiB with 661-693 MiB in GTT while it decoded at 32k depth, R8 2026-10-25 j2/calls.tsv + telemetry)'},
     'unexplained_slowdown': {'label': 'timed prompts read off-speed and the notes name no cause', 'decided_by': [],
                              'src': 'runs row droopy-glm-glm-be1q4c-1831 (2 of 15 prompts at half speed, cause UNKNOWN)'},
     # crash taxonomy (2026-10-19, from the crash rows' server logs and lab notes); decided_by = the check whose
@@ -1988,6 +2040,9 @@ bench = {
     # a line is a driver stack (backend x card vendor): it predicts rows on its own vendor's cards, or the vendor a borrow names
     'vendor_of_class': {'v': {'apple': 'apple', 'amd': 'amd', 'intel_arc': 'intel', 'nvidia_consumer': 'nvidia'}, 'src': 'the card vendor of each external hardware class'},
     'borrow_vendor': {'v': {'metal': 'apple', 'rocm': 'amd'}, 'src': 'the vendor a borrowed backend stands in for'},
+    'line_layer_term': {'v': ['cuda-sm61', 'vulkan-radv', 'vulkan-radv-gfx906', 'rocm-gfx906'], 'src': 'backends whose line also fits a per-block cost (bench rows carry layers, the GGUF block_count; a fit needs two block counts): the GTX 1080 Ti sm_61 CUDA rows of 12-20 put Qwen2.5 3B (36 blocks), 7B (28) and 14B (48) Q4_K_M off a bytes-only line by -2.0 to +1.3 ms (the 3B, more blocks on fewer bytes, slowest for its bytes). '
+                        'The MI50 lines (Vulkan RADV and HIP gfx906, the same three files at 110 W, 12-20) are fitted the same way: three rows for three terms, so the fit has no residual of its own; the two-term fit over the same rows is off by at most 0.31 ms (Vulkan) and 0.20 ms (HIP). '
+                        'The MI25 vulkan-radv line gets one from the same three files on lassie (12-20, the R8 sweep build 7790a92 at 110 W), so a lassie split charges its blocks too (Savant e0dbd41e3e84: the 1080 Ti term had absorbed the whole sweep); the older rows (a Qwen3-1.7B quant ladder at 28 blocks and one Llama-2-7B at 32) could not separate it: their free fit put the host at -61.6 ms. Every other backend keeps its two-term line'},
     'line_resid_max_ms': {'v': 1.0, 'src': 'a dense row off its line by more than this is a quant kernel, not bytes: the line is MEASURED, CONFOUNDED (odie Vulkan: Q8_0 and Q4_K_M read at 150-165 GB/s, Q4_0 at 190-200 GB/s)'},
     'min_dense': {'v': 2, 'src': 'a line needs dense models of two sizes on one card'},
     'numa_spread_max': {'v': 0.25, 'src': 'two rounds of one arm that differ by more than this share of their median are MEASURED, CONFOUNDED (lassie X8 arms: threads on node 0 share cores with the system)'},
@@ -1995,10 +2050,12 @@ bench = {
     # a line is one driver stack: rows carry their run conditions (record_bench.py --cond); rows recorded before that carry stack_of
     'stack_of': {'v': {'vulkan': {'stack': 'mesa-26.0.8', 'mmvq': 'on', 'fa': 'auto'}},
                  'src': 'conditions of rows recorded before row.conditions existed: the odie Vulkan sweeps 0915/0929 ran ghcr.io/ggml-org/llama.cpp:full-vulkan b11706 (Mesa 26.0.8 in the image, seen), GGML_VK_DISABLE_MMVQ unset, -fa unset (auto)'},
-    'line_stack': {'v': {'vulkan': {'stack': 'mesa-26.2.5', 'mmvq': 'on', 'fa': '1'}},
+    'line_stack': {'v': {'vulkan': {'stack': 'mesa-26.2.5', 'mmvq': 'on', 'fa': '1'}, 'vulkan-radv': {'stack': 'mesa-25.2.8', 'fa': '1'}},
                    'src': 'the conditions each backend line is fitted on; rows of other stacks stay in the ledger and in bench.stacks (one line per stack). '
                           'Vulkan = the B0 arm of the 2026-10-19 Mesa A/B on odie B70 #1: Mesa 26.2.5 (kisak) beat the image Mesa 26.0.8 on every dense model '
-                          '(gate: test-backend-ops MUL_MAT 5/5 clean per arm, llama2-7B Q4_0 perplexity bit-identical across arms); -fa 1 as llama-server runs it'},
+                          '(gate: test-backend-ops MUL_MAT 5/5 clean per arm, llama2-7B Q4_0 perplexity bit-identical across arms); -fa 1 as llama-server runs it. '
+                          'Vulkan RADV (the lassie MI25) = the -fa 1 rows: since fv-mi50-line-1220 the three Qwen2.5 Q4_K_M files of 12-20 on the R8 sweep build '
+                          '(7790a92) at its 110 W cap, and the gpt-oss-20b MoE rows; the R1/R3 Qwen3-1.7B quant ladder and Llama-2-7B rows (1d88cb0, no -fa) stay in bench.stacks'},
     'stack_keys': {'v': ['stack', 'mmvq', 'fa'], 'src': 'the conditions that make a stack (driver, kernel switch, flash attention); split mode, device pin and image are recorded, constant within a sweep'},
     'line_engines': {'v': ['llamacpp'],
                      'src': 'SEEN 2026-10-19 (B70 cookbook window, runs/bench-raw/odie-strata-*-1019.jsonl): XeStrata decodes Flash-Next at 80.9-92.7 tok/s on '
@@ -2021,8 +2078,13 @@ def moe_term(cards, B):
     per = sum((c['moe_all'] for c in cards), [])
     spread = (max(per) - min(per)) / abs(m) if m else 0
     tag = M if spread <= B['moe_spread_max']['v'] else 'MEASURED, CONFOUNDED'
-    return n(round(m, 4), tag, 'MEASURED: median per MoE layer of ' + ' | '.join(c['moe_src'] for c in cards) +
-             ('' if tag == M else ' (MoE rows spread %.0f %% > %.0f %%: the expert quant kernels differ)' % (100 * spread, 100 * B['moe_spread_max']['v'])))
+    src = 'MEASURED: median per MoE layer of ' + ' | '.join(c['moe_src'] for c in cards) + \
+        ('' if tag == M else ' (MoE rows spread %.0f %% > %.0f %%: the expert quant kernels differ)' % (100 * spread, 100 * B['moe_spread_max']['v']))
+    # MoE rows that read faster than the dense line (the lassie MI25's gpt-oss-20b MXFP4 rows against its Qwen2.5 Q4_K_M line, 12-20)
+    # say the expert kernels differ from the dense ones, not that a MoE layer saves time: held at 0, as host_ms is
+    if m < 0:
+        return n(0.0, tag, src + ' (the median %.4f ms is below zero, held at 0: no MoE layer is cheaper than its bytes)' % m)
+    return n(round(m, 4), tag, src)
 
 
 def row_stack(r, B):
@@ -2060,6 +2122,22 @@ def gpu_stacks(rows, boxes, B):
     return out
 
 
+def lsq3(xs, ls, ys, intercept=True):
+    """least squares y = a x + c l (+ h): (a, c, h), h = 0 without the intercept"""
+    cols = [xs, ls] + ([[1.0] * len(xs)] if intercept else [])
+    k = len(cols)
+    A = [[sum(p * q for p, q in zip(cols[i], cols[j])) for j in range(k)] + [sum(p * y for p, y in zip(cols[i], ys))] for i in range(k)]
+    for i in range(k):
+        piv = max(range(i, k), key=lambda r: abs(A[r][i]))
+        A[i], A[piv] = A[piv], A[i]
+        for r in range(k):
+            if r != i:
+                f = A[r][i] / A[i][i]
+                A[r] = [x - f * y for x, y in zip(A[r], A[i])]
+    sol = [A[i][k] / A[i][i] for i in range(k)]
+    return sol[0], sol[1], sol[2] if intercept else 0.0
+
+
 def gpu_lines(rows, boxes, B):
     """per backend: time per token (ms) = read GB x 1000 / rate + host, least squares over the dense rows of each card (the
     backend takes the median card); moe_layer_ms = median over its MoE rows of (measured - line at the active read) / MoE
@@ -2079,15 +2157,34 @@ def gpu_lines(rows, boxes, B):
             h = my - a * mx
             card = next(g for g in boxes[box]['gpus'] if g['id'] == gid)
             plate = card['bw']['v']
-            res = [y - a * x - h for x, y in zip(xs, ys)]
+            # a backend whose rows carry the block count (record_bench layers) and opt in (bench.line_layer_term) fits a per-block
+            # cost beside the bytes: time = read GB x 1000 / rate + blocks x layer_ms + host, least squares, the host held at 0
+            # when the free fit puts it below (a card that pays per kernel launch: the GTX 1080 Ti sm_61, no CUDA graphs)
+            lm = None
+            if be in B['line_layer_term']['v'] and all(r.get('layers') for r in D) and len({(r['read_gb'], r['layers']) for r in D}) >= 3 and len({r['layers'] for r in D}) >= 2:
+                Ls = [r['layers'] for r in D]
+                a3, lm, h3 = lsq3(xs, Ls, ys)
+                if h3 < 0:
+                    a3, lm, h3 = lsq3(xs, Ls, ys, intercept=False)
+                if a3 > 0 and lm >= 0:
+                    a, h = a3, h3
+                else:
+                    lm = None
+            res = [y - a * x - (lm or 0) * r.get('layers', 0) - h for x, y, r in zip(xs, ys, D)]
             line = 'least squares over %d dense rows on %s %s (%s): %s; residuals %s ms' % (
                 len(D), box, gid, ', '.join(r['id'] for r in D), ', '.join('%.2f GB %.1f tok/s' % (r['read_gb'], r['decode_tps']) for r in D),
                 ', '.join('%+.2f' % e for e in res))
             M_ = [r for r in R if r['model_kind'] == 'moe' and r['moe_layers']]
-            per = [(1000 / r['decode_tps'] - a * r['read_gb'] - h) / r['moe_layers'] for r in M_]
-            cards.append({'card': box + ' ' + gid, 'vendor': card['vendor'], 'resid': max(abs(e) for e in res), 'rate': 1000 / a, 'eta': 1000 / a / plate, 'host': h, 'plate': plate, 'line': line,
+            # the MoE extra is what the line (with its per-block term, on the row's block count) leaves over
+            on_ln = lambda r: a * r['read_gb'] + (lm or 0) * (r.get('layers') or 0) + h
+            if lm is not None and not all(r.get('layers') for r in M_):
+                M_ = [r for r in M_ if r.get('layers')]
+            per = [(1000 / r['decode_tps'] - on_ln(r)) / r['moe_layers'] for r in M_]
+            if lm is not None:
+                line += '; with %s ms a block (%s blocks)' % (round(lm, 4), ', '.join(str(r['layers']) for r in D))
+            cards.append({'card': box + ' ' + gid, 'vendor': card['vendor'], 'resid': max(abs(e) for e in res), 'rate': 1000 / a, 'eta': 1000 / a / plate, 'host': h, 'plate': plate, 'line': line, 'layer_ms': lm,
                           'moe': _med(per) if per else None, 'moe_all': per, 'moe_src': '; '.join('%s: %.2f ms measured vs %.2f on the line at %.2f GB active, %d MoE layers -> %.4f ms/layer' % (
-                              r['id'], 1000 / r['decode_tps'], a * r['read_gb'] + h, r['read_gb'], r['moe_layers'], p) for r, p in zip(M_, per)),
+                              r['id'], 1000 / r['decode_tps'], on_ln(r), r['read_gb'], r['moe_layers'], p) for r, p in zip(M_, per)),
                           'rows': [r['id'] for r in R]})
         if not cards:
             continue
@@ -2104,6 +2201,8 @@ def gpu_lines(rows, boxes, B):
                    'eta': n(round(pick('eta'), 3), lt, src + ' (rate / nameplate ' + ', '.join('%s %g GB/s' % (c['card'], c['plate']) for c in cards) + ')'),
                    'host_ms': n(round(max(h, 0), 3), lt, src + (' (the intercept)' if h >= 0 else ' (the intercept %.3f ms is below zero, held at 0: no host work is negative)' % h)),
                    'moe_layer_ms': moe_term(mo, B) if mo else n(None, 'UNKNOWN', 'UNKNOWN: no MoE row on a ' + be + ' card')}
+        if all(c['layer_ms'] is not None for c in cards):
+            out[be]['layer_ms'] = n(round(pick('layer_ms'), 4), lt, src + ' (the per-block term)')
     for be, frm in B['borrow']['v'].items():
         if be not in out and frm in out:
             out[be] = {'cards': [], 'rows': [], 'borrowed_from': frm, 'vendors': [B['borrow_vendor']['v'][be]]}
@@ -2239,6 +2338,17 @@ BATCH_ROWS = [
     {'id': 'odie-fnx-iq3xxs-1xb70-batch-262k-plain-1022', 'kv_resident': None, 'use': 'vram'},
 ]
 _bl = {r['id']: r for r in runs_tables.ledger.rows(os.path.join(HERE, 'runs', 'runs.jsonl'))}
+# mainline llama.cpp KV read at depth (engines.llamacpp.rate_own.kv_eff): the in-run llama-bench depth pairs of the ledger, one run
+# and one load timed at tgN (depth 0) and tgN_dD; a run that went bad or carries a caveat sets nothing
+for _r in _bl.values():
+    _d = (_r.get('measured') or {}).get('decode_tps') or {}
+    if _r.get('engine') != 'llamacpp' or not isinstance(_d, dict) or runs_tables.ledger.caveated(_r) or (_r.get('measured') or {}).get('outcome', 'ok') != 'ok':
+        continue
+    for _k, _x in sorted(_d.items()):
+        _mm = re.fullmatch(r'tg(\d+)_d(\d+)', _k)
+        if _mm and isinstance(_x, (int, float)) and isinstance(_d.get('tg' + _mm.group(1)), (int, float)):
+            engines['llamacpp']['rate_own']['kv_eff']['pairs'].append({'run': _r['id'], 'tokens': int(_mm.group(1)), 'depth': int(_mm.group(2)),
+                'tps0': _d['tg' + _mm.group(1)], 'tps': _x, 'phase0': 'tg' + _mm.group(1), 'phase': _k})
 _bfx = json.load(open(os.path.join(HERE, 'data', 'models', 'fnx.json')))
 # the Flash-Next config values the state and attention terms use (HF Qwen/Qwen3.8-Flash-Next config.json text_config; the
 # full config is the intake fixture tests/fixtures/hf-qfn.json, which a public copy does not ship)

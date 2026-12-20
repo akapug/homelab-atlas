@@ -31,6 +31,15 @@ GIT_FILE_LIMIT = 1 << 20          # no tracked file is larger than this (1 MiB)
 MAX_OPEN_BYTES = 512 << 10        # pack seals rows once the open file passes this
 KEEP_DAYS = 1                     # rows younger than this stay in the open file (they may still be corrected)
 SEGMENT_DIGITS = 4
+# A personal home path in a record: the shape tools/export_atlas.sh refuses and tools/curate.py writes as ~. The fab runner's
+# service account (~/) names no person and stays. Writers store the ~ form; tools/check.py refuses any other (12-20:
+# a hub home path sat in runs/bench.jsonl from 902b07cb32 on, and the never-track guard named it on every commit there).
+HOME_PATH = re.compile(r'/(?:home|Users)/(?!fab/)[A-Za-z][A-Za-z0-9._-]*(?=/)')
+
+
+def tilde(s):
+    """s with each personal home path written as ~ (a non-string is returned as it is)"""
+    return HOME_PATH.sub('~', s) if isinstance(s, str) else s
 
 
 def base(path):

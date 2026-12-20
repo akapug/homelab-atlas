@@ -287,5 +287,17 @@
     "src": "lab notes"
    }
   ]
+ },
+ "lassie-orn35-q4km-ml-j2416d32k": {
+  "causes": [
+   {
+    "class": "vram_spill_host",
+    "phases": [
+     "tg64_d32768"
+    ],
+    "evidence": "lab notes",
+    "src": "lab notes"
+   }
+  ]
  }
 }

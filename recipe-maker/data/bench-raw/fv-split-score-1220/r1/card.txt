@@ -1,0 +1,16 @@
+2026-12-20T13:53:29Z start; MI50 cap at start 100 W; vbios 113-D3600200-106 link 8.0 GT/s PCIe x16
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 11165 MiB):
+  Device 0: NVIDIA GeForce GTX 1080 Ti, compute capability 6.1, VMM: yes, VRAM: 11165 MiB
+ggml_vulkan: Found 1 Vulkan devices:
+ggml_vulkan: 0 = AMD Radeon VII (RADV VEGA20) (radv) | uma: 0 | rebar: 1 | fp16: 1 | bf16: 0 | fp4: 0 | warp size: 64 | shared memory: 65536 | int dot: 0 | matrix cores: none
+Available devices:
+  CUDA0: NVIDIA GeForce GTX 1080 Ti (11165 MiB, 11023 MiB free)
+  Vulkan0: AMD Radeon VII (RADV VEGA20) (16368 MiB, 16357 MiB free)
+2026-12-20T13:53:30Z cap set 110 W, reads 110 W
+2026-12-20T13:53:30Z cool junction 43
+2026-12-20T13:53:30Z ts4-16 start load 19.39 20.56 17.09
+2026-12-20T13:53:50Z ts4-16 exit 0 mi50 peak W 83 junction 63 mem 51 edge 47 ; 1080ti peak W 76.17 temp 44; {"arm":"orn35-q4km-ts4-16","kind":"moe","model":"/mnt/nvme-p4/models/fv-split-score-1220/Ornith-1.5-35B-Q4_K_M.gguf","rc":0,"bench":{"build_commit": "3a4d30417", "build_number": 13148, "cpu_info": "In
+2026-12-20T13:53:50Z cool junction 46
+2026-12-20T13:53:50Z ts9-13 start load 18.98 20.38 17.10
+2026-12-20T13:54:14Z ts9-13 exit 0 mi50 peak W 78 junction 51 mem 49 edge 46 ; 1080ti peak W 81.22 temp 46; {"arm":"orn35-q4km-ts9-13","kind":"moe","model":"/mnt/nvme-p4/models/fv-split-score-1220/Ornith-1.5-35B-Q4_K_M.gguf","rc":0,"bench":{"build_commit": "3a4d30417", "build_number": 13148, "cpu_info": "In
+2026-12-20T13:54:14Z end; cap restored, reads 100 W

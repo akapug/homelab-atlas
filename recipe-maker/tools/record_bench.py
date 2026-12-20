@@ -29,6 +29,8 @@ ROOT = os.path.dirname(HERE)
 BENCH = os.path.join(ROOT, 'runs', 'bench.jsonl')
 GGUF = os.path.join(ROOT, 'probe', 'gguf.py')
 NUMA_FT_SHARE = 0.05   # a first-touch node counts as holding weights above this share of the process pages
+sys.path.insert(0, os.path.join(ROOT, 'src'))
+import ledger as LEDGER  # noqa: E402   tilde: a personal home path is stored as ~ (tools/check.py private)
 EXPS = re.compile(r'^blk\.(\d+)\.ffn_(gate|up|down|gate_up)_exps\.')
 
 
@@ -39,7 +41,7 @@ def header(host, path):
 
 
 def read_bytes(h):
-    """(bytes one decode token reads, file bytes, moe layers, experts, experts used) from a gguf.py summary"""
+    """(bytes one decode token reads, file bytes, moe layers, experts, experts used, blocks) from a gguf.py summary"""
     kv, ts = h['kv'], h['tensors']
     arch = kv.get('general.architecture', '')
     E, k = kv.get(arch + '.expert_count') or 0, kv.get(arch + '.expert_used_count') or 0
@@ -48,7 +50,7 @@ def read_bytes(h):
     total = sum(t[3] for t in ts)
     rd = sum(t[3] * (k / E if E and EXPS.match(t[0]) else 1) for t in ts if t[0] != 'token_embd.weight' or tied)
     layers = {EXPS.match(t[0]).group(1) for t in ts if EXPS.match(t[0])}
-    return rd, total, len(layers), E, k
+    return rd, total, len(layers), E, k, kv.get(arch + '.block_count')
 
 
 def decode_tps(b):
@@ -107,15 +109,15 @@ def main():
         model = r.get('model') or b.get('model_filename')
         if model not in hdr:
             hdr[model] = read_bytes(header(a.header_host, model))
-        rd, total, L, E, k = hdr[model]
+        rd, total, L, E, k, nb = hdr[model]
         row = {'id': rid, 'when': a.when, 'kind': a.kind + '_decode', 'box': a.box, 'device': a.device or b.get('gpu_info') or b.get('cpu_info'),
                'gpu_id': a.gpu_id, 'round': a.round, 'backend': a.backend, 'engine': a.engine, 'engine_build': a.build, 'build_commit': b.get('build_commit'), 'arm': r['arm'],
-               'model_file': model, 'model_kind': r.get('kind') or ('moe' if E else 'dense'), 'read_gb': round(rd / 1e9, 4), 'file_gb': round(total / 1e9, 4),
-               'moe_layers': L, 'experts': E, 'experts_used': k, 'rc': r['rc'],
+               'model_file': LEDGER.tilde(model), 'model_kind': r.get('kind') or ('moe' if E else 'dense'), 'read_gb': round(rd / 1e9, 4), 'file_gb': round(total / 1e9, 4),
+               'moe_layers': L, 'experts': E, 'experts_used': k, 'layers': nb, 'rc': r['rc'],
                'decode_tps': decode_tps(b), 'decode_avg': b.get('avg_ts'), 'decode_sd': b.get('stddev_ts'), 'decode_samples': b.get('samples_ts'),
                'gen_tokens': b.get('n_gen'), 'reps': len(b.get('samples_ts') or []),
                'n_gpu_layers': b.get('n_gpu_layers'), 'flash_attn': b.get('flash_attn'),
-               'sources': ['%s (arm %s)' % (a.log, r['arm'])], 'tag': 'MEASURED', 'note': a.note}
+               'sources': [LEDGER.tilde('%s (arm %s)' % (a.log, r['arm']))], 'tag': 'MEASURED', 'note': a.note}
         if a.cond:
             row['conditions'] = dict(c.split('=', 1) for c in a.cond)
         if a.kind == 'numa':
