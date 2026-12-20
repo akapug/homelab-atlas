@@ -1720,6 +1720,36 @@
    "do_not_repeat": "fitting any edit to this contrast set (cross-family worked-review demonstrations) for this habit on this model: the teacher is the ceiling",
    "next": "a teacher that stops (a stronger demonstration set or a stop/budget rule outside the weights) before any further fit",
    "src": "lab notes"
-  }
+  },
+ {
+  "id": "qwen4-loop-repeat-dpo-whole-sequence-2026-12-20",
+  "habit": "agent loops: the first tool call of a turn repeats a call the conversation already made (DeLoop-style pairs from our own agent transcripts, 'habit' class)",
+  "kind": "lora-edit",
+  "method": "trained LoRA (rank 16 / alpha 32 on attention, DeltaNet and shared-expert projections), DPO+RPO only from the base, one pass over 451 loop pairs, beta 0.1; then a no-training token-by-token scoring of the adapter: the call-span margin (from the first token where the two calls differ through </tool_call>), the decision-token margin and the tail after </tool_call>",
+  "model": "Qwen/Qwen4-35B-A3B (BF16 weights)",
+  "engine": "transformers + PEFT (torch), BF16 experts",
+  "box": "Colab G4 (RTX PRO 6000 Blackwell, 96 GB)",
+  "date": "2026-12-20",
+  "gate": {
+   "loop_repeats_of_30": 6,
+   "base_of_30": 8,
+   "bar": "<= 4 of 30",
+   "decision_token_auc_pooled": 0.688,
+   "decision_token_bar": 0.7
+  },
+  "measured": {
+   "prefers_repeat": "118 -> 37 of 142 held-out pairs (83 % -> 26 %)",
+   "whole_margin_change_median_nats": 40.48,
+   "call_span_margin_change_median_nats": 1.76,
+   "decision_token_margin_change_median_nats": 0.24,
+   "tail_change_median_nats": 38.53,
+   "call_span_margin_auc_pooled": 0.759,
+   "whole_margin_auc_pooled": 0.461
+  },
+  "verdict": "NULL at the greedy call. The preference flipped on the whole sequence, but almost all of the move sat in the 7 shared template tokens after </tool_call> (a next-assistant header the chat template adds), which greedy decoding never writes; the call itself moved +1.76 nats and the first call repeated on 6 of 30 (base 8). With the tail out, the call-span margin does predict the greedy repeat (AUC 0.759; the whole margin 0.461). How robust the tail term is across kernels is unknown (one CPU-scored pair differs by 8-14 nats).",
+  "do_not_repeat": "whole-completion DPO on tool-call pairs whose rendered completion ends in shared template tokens: the loss can be satisfied off the call; more steps or a higher beta push the same tail",
+  "next": "run 4, frozen before any card time: the same run with the DPO+RPO loss and its reference ending at each side's </tool_call>; GO only if loop repeats <= 4 of 30, teacher-forced greedy matches the kept greedy call on >= 28 of 30, and the run-3 guards hold. Not yet run.",
+  "src": "lab notes:489 (run 3), README.md:676-713 (call-token scoring), PREDICTION-run4.json (run 4, lab notes)"
+ }
  ]
 }
