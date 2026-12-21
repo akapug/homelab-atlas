@@ -6773,6 +6773,24 @@
    ],
    "engine": "xe-serve",
    "card": "b70"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "lever": "QSA decode pack with a bounded spill queue (image f37e = f37d + ctl arq_mb=2048): a restore waits only for spill-queue bytes beyond 2 GiB, so snapshots stored during the wait no longer hold it",
+   "node": "q4-35b-climb-b70-1217",
+   "date": "2026-12-21",
+   "verdict": "kept",
+   "label": "MEASURED",
+   "note": "MEASURED 2026-12-21 on odie B70 c1 (climb.py, f37b vs f37e = f37d's QSA decode pack + ctl arq_mb=2048, c0's env and words, 4 ab/ba pairs a width, f37's band tune 1.98 % / held 0.82 %, frozen PREDICTION.json; verdict lines in the record's out/runs-qsawait.jsonl): 12 lanes (trial 288f85a45bf2) KEEP, turns/h +3.66 % tune / +4.16 % held, longest wait for host-cache room 0.886 s against f37b's 3.966 s (floor 2 s), lost 0, slowest lane 26.9 / 28.8 tok/s, tokens the champion's; 8 lanes (trial e41c05e5c9f9) KEEP, +4.48 % / +0.94 %, no waits in either arm. Forecasts: w12 speed 1.031 [1.012, 1.05] measured 1.039, wait 0.9 [0.4, 1.6] measured 0.886, w8 speed 1.022 [1.008, 1.035] measured 1.027, all hit; the w8 verdict was forecast UNDO (miss). f37d alone (b70-q4-qsapack-1221) was UNDO at 12 lanes on wait_max_s 2.75 s: 3 of its 4 waits over 2 s were snapshots stored during the restore's wait, the 4th a slow spill writer at odie load1 133 beside c0's writes into the same droopy modules. c0 on f37e with arq_mb=2048 since 14:16:42Z (promote.sh drop-in), its 30 min watch held: 313 requests, 0 lost, first token p90 0.82 s; c0's own restore wait on f37e UNKNOWN (no restore in the watch).",
+   "src": "lab notes",
+   "class": "memory-tier",
+   "kind": [
+    "kv-cache",
+    "prefix-reuse"
+   ],
+   "engine": "xe-serve",
+   "card": "b70"
   }
  ],
  "not_levers": {
