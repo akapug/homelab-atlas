@@ -6791,6 +6791,40 @@
    ],
    "engine": "xe-serve",
    "card": "b70"
+  },
+  {
+   "box": "colab",
+   "model": "q4-35b",
+   "lever": "LoRA run 4 (q4lora-run4): run 3 with the DPO+RPO loss and its reference ending at each side's </tool_call> (call-span loss, tail masked), one pass over the 451 habit loop pairs, one arm",
+   "node": "q4-35b-fleet-lora-1217",
+   "date": "2026-12-21",
+   "verdict": "ruled-out",
+   "label": "MEASURED",
+   "note": "MEASURED 12-21 (campaign 11:00:58Z to 18:53:19Z on a Colab G4, RTX PRO 6000 Blackwell, account 2; calltok and tail probe to 19:27:32Z; lane lora-run4-score, result unpublished, merge unpublished; frozen PREDICTION-run4.json, spend cap unpublished; code train.py / q4load.py at unpublished; data run 3's). NO-GO under the frozen rule. Loop leg met: greedy loop repeats 0 of 30 against the base's 8 (bar 4 or fewer). Greedy match 30 of 30 on both (bar 28); M_whole reproduced 142 of 142. Run 3's guard (a), parallel calls a tool turn >= base exact, fails: 30 calls on 30 parallel prompts against the base's 31, all on one prompt (a6d7add863c8f2b5), so carry is false and no serve path opens; guards b-d hold (turns 1.533 in 1.125..1.725, dup 0, already-made 0 against 3). Prefers the repeated call 118 -> 9 of 142 (0.831 -> 0.063, forecast 0.65 [0.45, 0.8]); median change M_call +67.9 nats, M_after +66.3, M_d +0.71, tail +7.4 with the tail out of the loss; every dpo first call is neither the rejected nor the chosen call. Forecasts 17 of 26 ranges in, every miss on the preference side or the training margins; the failure mode was forecast wrong (loop leg P 0.4 passed, a guard failed). Tail probe UNKNOWN by its frozen 2-nat rule (n = 1). Post-verdict note, not changing the verdict: on that prompt the base makes two calls reading one test file and the dpo arm one compound Bash call bundling two probes on another file, so the miss is call-splitting style, not lost parallel capacity (n = 1 of 30); a future frozen prediction may count probes or widen the parallel set; run 4b keeps guard (a) as frozen. 8.44 h session; adapter not carried.",
+   "src": "lab notes",
+   "class": "harness",
+   "kind": [
+    "harness"
+   ],
+   "engine": "train.py DPO+RPO",
+   "card": "rtxpro6000"
+  },
+  {
+   "box": "snoopy",
+   "model": "q4-35b",
+   "lever": "qwengine MoE grouped expert cost (moe-l2-1221): lean grouped kernels (0020), the weight-load L2 eviction hint, CTAs grouped by weight slice; all bit-exact on the live up<4>/down<4>",
+   "node": "q4-35b-qwengine-stage1-3090ti-1216",
+   "date": "2026-12-21",
+   "verdict": "ruled-out",
+   "label": "MEASURED",
+   "note": "MEASURED 12-21 on snoopy RTX 3090 Ti (lab notes, results unpublished, docs unpublished, merge unpublished; frozen PREDICTION.json with addenda unpublished and unpublished, PREDICTION-loadform.json; cards-only bookings, qwengine-snoopy.service stopped for each window and restored on the same binary and flags). DISCARD, no bit-exact cut found; live unchanged. ncu on the live grouped up<4>/down<4> at T 1024: latency bound, 4 CTAs per SM (122 / 114 registers), long-scoreboard stalls 57.5 / 50.4 %, DRAM 42.3 / 40.4 % of peak, L2 68.1 / 53.8 %, DRAM read 1.33x / 1.10x the read-once floor. Three cuts, all bit-exact (--moe-check 0 differing words over T 8/40/136/1024, planted one-bit control caught): lean grouped kernels (one weight word at a time, X quarter first): lean 1 (rolled, launch bound 5: up 93 / down 85 registers, no stack) +9.5 % slower cold in the sweep, no ABBA; lean 2 (unrolled, bound 4: 128 registers + 8 B stack) +8.4 % slower cold in ABBA (3.087 vs 2.847 s), parity 7 of 7; the weight-load L2 eviction hint in four forms inside noise (-0.32..+0.21 %); CTAs grouped by weight slice on the stock kernels (vLLM fused_moe's grouped ordering) +5.9 / +6.8 % slower. Forecasts 4 of 7 inside, the 3 misses the lean arms. Next arm: weight-load pipelining to hide the load latency the counters name.",
+   "src": "lab notes",
+   "class": "compute-slow-path",
+   "kind": [
+    "kernel"
+   ],
+   "engine": "qwengine",
+   "card": "3090ti"
   }
  ],
  "not_levers": {
