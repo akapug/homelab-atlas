@@ -835,13 +835,13 @@ if (args.includes('--batch')) {
 // card move or an experiment on the card (the same findings print as notes when --check places the card)
 const ki = args.indexOf('--card');
 if (ki >= 0) {
-  const gid = args[ki + 1], C = (data.gpu_findings.cards || {})[gid];
-  const where = Object.keys(data.boxes).flatMap(b => (data.boxes[b].gpus || []).filter(g => g.id === gid).map(g => b + (g.retired ? ' (retired ' + g.retired.at + ' -> ' + g.retired.to + ')' : '') + (g.measured_as ? ' measured as ' + g.measured_as.join(', ') : '')));
+  const gid = args[ki + 1], C = (data.gpu_findings.cards || {})[gid], own = (C && C.ids) || [gid];
+  const where = Object.keys(data.boxes).flatMap(b => (data.boxes[b].gpus || []).filter(g => own.indexOf(g.id) >= 0).map(g => b + (g.retired ? ' (retired ' + g.retired.at + ' -> ' + g.retired.to + ')' : '') + (g.measured_as ? ' measured as ' + g.measured_as.join(', ') : '')));
   const ramps = Object.entries(data.engines).flatMap(([e, E]) => { const D = E.rate_own && E.rate_own.dpm && E.rate_own.dpm.cards; return D && D[gid] ? Object.keys(D[gid]).map(g => e + ' governor ' + g + ' (measured on ' + D[gid][g].measured_on + ')') : []; });
   if (!C && !where.length) { console.error('no card ' + gid + ' (cards: ' + Object.keys(data.gpu_findings.cards).join(', ') + ')'); process.exit(2); }
   if (args.includes('--json')) { console.log(JSON.stringify({ card: gid, name: C && C.name, boxes: where, dpm_ramps: ramps, findings: C ? C.findings : [] }, null, 1)); process.exit(0); }
   console.log((C ? C.name : gid) + '\n  boxes: ' + (where.join('; ') || 'none') + '\n  DPM ramps: ' + (ramps.join('; ') || 'none (UNMEASURED: an AMD card pays nothing)'));
-  (C ? C.findings : []).forEach(f => console.log('\n- ' + f.id + ' (' + f.date + '): ' + f.fact + '\n  applies: ' + f.applies + '\n  priced: ' + (f.priced_by || 'no planner term') + '\n  src: ' + f.src));
+  (C ? C.findings : []).forEach(f => console.log('\n- ' + f.id + ' (' + f.date + '): ' + f.fact + '\n  applies: ' + f.applies + '\n  tag: ' + f.tag + (f.cause ? '; cause ' + f.cause.tag + ': ' + f.cause.text + ' (settles: ' + f.cause.settles + ')' : '') + '\n  priced: ' + (f.priced_by || 'no planner term') + '\n  src: ' + f.src + '\n  paths: ' + (f.paths || []).join(', ')));
   if (!C) console.log('\nno findings in data/gpu-findings.json');
   process.exit(0);
 }

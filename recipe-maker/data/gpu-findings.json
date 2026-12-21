@@ -1,5 +1,5 @@
 {
- "about": "What we know about each GPU card model wherever it sits, keyed by build.py gpus[].id (a card model: every MI50 is mi50). Read before planning a card move or a new experiment on a card: the planner prints a card's findings as notes whenever a recipe places it (node report.js --check), and node report.js --card ID prints them with the boxes that hold the model now. A finding is one measured fact with the conditions it holds under (applies), its source commit, lane or fab job (src), and priced_by: the data.json path of the planner term that prices it, or null when no term does yet. Moving a card: its DPM ramp (rate_own.dpm.cards[id]) and these findings travel by model with no edit, but its own llama.cpp read line (bench.gpu[backend].cards, box-keyed) travels only when the new box's gpus[] entry lists the old box/id in measured_as (the same physical card) or the card is re-measured there (another unit); without that the planner falls back to the nameplate. Box-specific state (power cap, cooler, slot) stays in the box's gpus[].note; add a finding here when a result is about the card model, and point priced_by at the term when one lands (build.py checks the path resolves).",
+ "about": "What we know about each GPU card model wherever it sits, keyed by build.py gpus[].id (a card model: every MI50 is mi50; a model whose units carry their own ids, the B70s b70_1 and b70_2, lists them in ids). Read before planning a card move or a new experiment on a card: the planner prints a card's findings as notes whenever a recipe places it (node report.js --check), node report.js --card ID prints them with the boxes that hold the model now, and tools/fit_matrix.py names on each cell the findings that priced it. A finding is one fact with the conditions it holds under (applies), tag (MEASURED, or INFERRED when the claim rests on a derivation; a cause not measured is its own cause entry with its tag and what would settle it), src (prose) and paths (evidence that exists: fit-viz:<path> in this repo, homelab@<sha>:<path> in the homelab repo; tests/test_fit_matrix.py checks them), and priced_by: the planner term that prices it, or null when no term does yet. priced_by is a data.json path (a src/model.js term; guard names the test that fails when the term stops moving the score) or fit_matrix.<kind> (tools/fit_matrix.py reads the finding's params; the test recomputes the matrix without it and requires a cell to move). Moving a card: its DPM ramp (rate_own.dpm.cards[id]) and these findings travel by model with no edit, but its own llama.cpp read line (bench.gpu[backend].cards, box-keyed) travels only when the new box's gpus[] entry lists the old box/id in measured_as (the same physical card) or the card is re-measured there (another unit); without that the planner falls back to the nameplate. Box-specific state (power cap, cooler, slot) stays in the box's gpus[].note; add a finding here when a result is about the card model, and point priced_by at the term when one lands (build.py checks the path resolves).",
  "cards": {
   "mi50": {
    "name": "AMD Instinct MI50 (gfx906 Vega20, 16 GB HBM2)",
@@ -10,7 +10,15 @@
      "fact": "On power_dpm_force_performance_level auto, in a llama.cpp -sm layer split where another card holds much of every token, the MI50 drops its memory clock (mclk 350 MHz on the slow arms only) and its share runs slow: Ornith-35B Q4_K_M beside a GTX 1080 Ti, -ts 9/13 55.0 tok/s on auto against 82.6 forced high, 8/14 52.1 against 79.2, 10/12 55.3 against 82.5 (12-20 repeat); at 4/16, busy most of the token, auto 76.6 and high 73.3. Forcing high or pinning the top sclk + mclk states removes it.",
      "applies": "MI50 idle for part of every token: a layer split beside another device (or CPU-held blocks), governor auto; not a whole-model-on-card recipe",
      "src": "fit-viz c728582f (fv-1080ti-moe-1220 run 3, rows f923b77e), dd5907ab (fv-split-score-1220); lab notes (10/12 repeat)",
-     "priced_by": "engines.llamacpp.rate_own.dpm.cards.mi50.auto"
+     "priced_by": "engines.llamacpp.rate_own.dpm.cards.mi50.auto",
+     "tag": "MEASURED",
+     "paths": [
+      "fit-viz:lab notes",
+      "fit-viz:lab notes",
+      "fit-viz:lab notes",
+      "homelab@unpublished:lab notes"
+     ],
+     "guard": "tests/test_layer_cost.js: droopy split, MI50 governor on auto"
     },
     {
      "id": "mi50-stack-level-high",
@@ -18,7 +26,11 @@
      "fact": "Whole model on the card (3620 stack: llama.cpp 3a4d304 HIP, Qwen4-35B-A3B IQ2_S -ngl 99, 110 W): level high over auto lifts batched 4-agent decode 1.069x and prefill 1.08-1.24x, server decode only 1.01-1.02x (auto already holds 1000 MHz HBM on most busy server samples); pinned (manual, top states) is not kept (N4 0.986). Answers 7 of 7 on high and pinned. Idle with the server loaded: auto 22.2 W, high 27.1, pinned 39.0; load junction ~+15 C under high on droopy's blower (103 C peak).",
      "applies": "MI50 with the whole model on the card, batched or prefill-heavy load; a household box pays +4.9 W idle under high and needs cooling under 100 C",
      "src": "lab notes (lab notes, SCORE.json; q4-mi50-3620-1216/first.sh LEVEL)",
-     "priced_by": null
+     "priced_by": null,
+     "tag": "MEASURED",
+     "paths": [
+      "homelab@unpublished:lab notes"
+     ]
     },
     {
      "id": "mi50-line",
@@ -26,9 +38,30 @@
      "fact": "llama.cpp 3a4d304 tg128 at 110 W: Qwen2.5 3B / 7B / 14B Q4_K_M Vulkan RADV 127.1 / 68.1 / 36.3, HIP gfx906 139.0 / 75.9 / 41.3; Ornith-35B Q2_K_L Vulkan 77.9, HIP 95.5; its MoE term over Ornith Q4_K_M cut files ~0.12 ms a block.",
      "applies": "the MI50's own llama.cpp read lines, any box",
      "src": "fit-viz 27a8e1ee (fv-mi50-line-1220), c728582f (fv-1080ti-moe-1220 run 1)",
-     "priced_by": "bench.gpu.vulkan-radv-gfx906"
+     "priced_by": "bench.gpu.vulkan-radv-gfx906",
+     "tag": "MEASURED",
+     "paths": [
+      "fit-viz:lab notes",
+      "fit-viz:lab notes"
+     ],
+     "guard": "tests/test_layer_cost.js: the MI50 has its own Vulkan and HIP llama.cpp lines"
+    },
+    {
+     "id": "mi50-high-idle-warm",
+     "date": "2026-12-20",
+     "fact": "Forced to power_dpm_force_performance_level high, the MI50 on droopy's blower holds its clocks while idle and stays warm between arms: run 3's first attempt set high at 14:40:11Z and had not started its next arm (the wait for a 65 C junction) when it was stopped at 14:45:09Z; with the wait raised to 75 C the high arm after ts4-16-auto still waited 3 minutes (14:48:13 -> 14:51:14Z). Auto arms start on a cooler card than high arms unless the wait is set for this.",
+     "applies": "any MI50 A/B that forces level high and waits for the card to cool between arms (droopy blower cooling)",
+     "tag": "MEASURED",
+     "src": "fit-viz f923b77e lab notes (run3.sh:49 COOL_MC note; r3-stopped/card.txt and r3/card.txt timings)",
+     "paths": [
+      "fit-viz:lab notes",
+      "fit-viz:lab notes",
+      "fit-viz:lab notes"
+     ],
+     "priced_by": null
     }
-   ]
+   ],
+   "arch": "gfx906"
   },
   "mi25": {
    "name": "AMD Radeon Instinct MI25 (gfx900 Vega10, 16 GB HBM2)",
@@ -39,7 +72,13 @@
      "fact": "On a fresh auto governor the MI25 parks HBM at 167/500 MHz on its busy samples when another device (here the CPU) holds part of every token, and runs 0.74-0.89 of pinned (manual, top sclk 1500 + mclk 945) at -ngl 33-40 (Ornith-35B Q2_K_L, cap 110 W); alone (-ngl 42) auto and pinned tie (58.25 / 58.36 tok/s). The same on the stock 110 W and the 300 W soft PowerPlay table. Prices lassie's two-card -ts 10/12 split: planner +22.9 % -> +4.3 % held out.",
      "applies": "MI25 idle for part of every token, governor auto, any box or partner device",
      "src": "fit-viz 111bd46b (fv-dpm-lassie-1220, raw lab notes); lab notes PREDICTION-2 (mi50-dpm-1220)",
-     "priced_by": "engines.llamacpp.rate_own.dpm.cards.mi25.auto"
+     "priced_by": "engines.llamacpp.rate_own.dpm.cards.mi25.auto",
+     "tag": "MEASURED",
+     "paths": [
+      "fit-viz:lab notes",
+      "homelab@unpublished:lab notes"
+     ],
+     "guard": "tests/test_layer_cost.js: lassie sweep held out"
     },
     {
      "id": "mi25-stuck-auto",
@@ -47,7 +86,12 @@
      "fact": "After level high or manual, writing level auto leaves the MI25 reading 'auto' with HBM held at 945 MHz and sclk 991 (no parking); level low or unmasking all states does not release it. Only a PowerPlay table rewrite with AVFS (bit 0x400) back on returns the parking governor: b70-rig/mi25/mi25-dpm.sh reset. An auto arm after a forced arm is not an auto arm without it. The MI50 returns to parking by itself.",
      "applies": "any MI25 A/B that changes the DPM level; Vega10 SMU firmware",
      "src": "lab notes (mi50-dpm-1220 kit: mi25-dpm.sh reset), lassie sweep 2 raw fit-viz 111bd46b lab notes*",
-     "priced_by": null
+     "priced_by": null,
+     "tag": "MEASURED",
+     "paths": [
+      "homelab@unpublished:b70-rig/mi25/mi25-dpm.sh",
+      "fit-viz:lab notes"
+     ]
     },
     {
      "id": "mi25-high-not-pinned",
@@ -55,9 +99,15 @@
      "fact": "Level high does not pin the MI25's memory clock: in the 10-25 R8 phase M runs HBM fell to 167-800 MHz on busy samples at level high, so the 6/16 high/auto A/B (59.4 against 59.5) tested no governor change. Pin with level manual and the top pp_dpm_sclk / pp_dpm_mclk index (mi25-dpm.sh pin).",
      "applies": "any MI25 run meant to hold clocks",
      "src": "fit-viz 111bd46b tests/test_layer_cost.js (the lassie held-out test comment); lab notes pin",
-     "priced_by": null
+     "priced_by": null,
+     "tag": "MEASURED",
+     "paths": [
+      "homelab@unpublished:b70-rig/mi25/mi25-dpm.sh",
+      "fit-viz:tests/test_layer_cost.js"
+     ]
     }
-   ]
+   ],
+   "arch": "gfx900"
   },
   "1080ti": {
    "name": "NVIDIA GTX 1080 Ti (sm_61 GP102, 11 GB)",
@@ -68,7 +118,105 @@
      "fact": "An Ornith-35B Q4_K_M block costs 0.286 ms a token measured whole on the card (its cuda-sm61 line gives 0.325); its MoE term over cut files is 0. Holding 20 blocks (-ts 10/12 beside the MI50, 10,327 MiB) it is not slow: 82.5 tok/s forced high against 82.6 at 9/13, so lassie's 10/12 shortfall was the MI25, not the 1080 Ti.",
      "applies": "the 1080 Ti in llama.cpp CUDA (sm_61), any box",
      "src": "fit-viz c728582f (fv-1080ti-moe-1220 runs 1-3); lab notes",
-     "priced_by": "bench.gpu.cuda-sm61"
+     "priced_by": "bench.gpu.cuda-sm61",
+     "tag": "MEASURED",
+     "paths": [
+      "fit-viz:lab notes",
+      "homelab@unpublished:lab notes"
+     ],
+     "guard": "tests/test_layer_cost.js: the 1080 Ti reads at its own sm_61 CUDA line"
+    }
+   ],
+   "arch": "sm_61"
+  },
+  "rtx6000": {
+   "name": "NVIDIA Quadro RTX 6000 (sm_75 Turing TU102, 24 GB GDDR6)",
+   "arch": "sm_75",
+   "findings": [
+    {
+     "id": "rtx6000-ud-iq-decode",
+     "date": "2026-12-21",
+     "fact": "Smaller unsloth IQ files decode slower, not faster, on this card: Muse Glimmer 1.5 30B (dense) whole on z840's RTX 6000, llama.cpp 858a5fe92c CUDA with Meta's DFlash-2 drafter (n_max 15), decode k1-k4 median 54.0 tok/s for Meta's INT4 Q4_K (15.69 GB), 45.2 for UD-IQ3_XXS (13.12 GB) and 39.1 for UD-IQ2_XXS (10.74 GB; repeat 40.2), the drafter accepting about the same (0.21 / 0.20 / 0.17), so the target's own step is slower. Per byte read: UD-IQ3_XXS costs 1.43x and UD-IQ2_XXS 2.02x a Q4_K byte on this card. Not a law for every file of the type: NemoChonk Nano's unsloth UD-IQ2_XXS (MoE, IQ1_S..IQ2_S experts, 21 of 28 expert layers on the card) decodes 40.1 tok/s on the same card with no drafter, above the 31.6 tok/s bound the per-byte cost would give it (61.0 without it).",
+     "applies": "Quadro RTX 6000 (sm_75), llama.cpp CUDA decode of Muse Glimmer 1.5 (params.models): the bytes of an option whose quant_type is UD-IQ3_XXS or UD-IQ2_XXS that sit on this card (bytes in DRAM are not touched). Another model of the type is UNKNOWN (NemoChonk Nano's own reading refutes the per-byte transfer); another Turing unit, the 3090 Ti (sm_86) and the B70s are UNKNOWN.",
+     "tag": "MEASURED",
+     "cause": {
+      "text": "IQ dequantization costs more compute on Turing than the bytes save",
+      "tag": "INFERRED",
+      "settles": "read the CUDA mmvq/mmq paths for IQ2_XXS / IQ3_XXS on sm_75 against Q4_K, or profile one decode step (nsys) of each file; then the same on the 3090 Ti and the B70s",
+      "src": "INFERRED from this finding's MEASURED decode table (lab notes): the drafter accepted about the same on all three files, so the slower decode is the target's own step; no kernel profile was taken"
+     },
+     "src": "lab notes (README decode table, MEASURED-levers.json); fit-viz 78ee2f92 (quality.tasks on glimmer15 ud-iq3xxs / ud-iq2xxs)",
+     "paths": [
+      "homelab@unpublished:lab notes",
+      "homelab@unpublished:lab notes",
+      "fit-viz:data/models/glimmer15.json",
+      "homelab@unpublished:lab notes"
+     ],
+     "priced_by": "fit_matrix.type_speed",
+     "params": {
+      "anchor": {
+       "quant_type": "Q4_K",
+       "tok_s": 54.0,
+       "file_gb": 15.69
+      },
+      "types": {
+       "UD-IQ3_XXS": {
+        "tok_s": 45.2,
+        "file_gb": 13.12
+       },
+       "UD-IQ2_XXS": {
+        "tok_s": 39.1,
+        "file_gb": 10.74
+       }
+      },
+      "models": [
+       "glimmer15"
+      ],
+      "how": "a byte of the type read from the card costs (anchor file_gb / type file_gb) / (type tok_s / anchor tok_s) anchor bytes: the card bandwidth the roofline reads that option at is divided by it"
+     }
+    }
+   ]
+  },
+  "b70": {
+   "name": "Intel Arc Pro B70 (Xe2)",
+   "arch": "xe2",
+   "ids": [
+    "b70_1",
+    "b70_2"
+   ],
+   "findings": [
+    {
+     "id": "b70-f37b-decode-step",
+     "date": "2026-12-20",
+     "fact": "xe-serve q4b f37b decode step on one B70 (odie c1, graph replay): 17.66 ms at 7.07 rows (position 100K, f37's 12-17 8-lane profile) and 24.31 ms at 10.93 rows (position 82K, 12 lanes: GPU 22.97 + host 1.35), 55 % and 51 % of the roofline floor. A line through the two points is 5.48 ms + 1.72 ms a row; the line is INFERRED: two points, and position (100K against 82K) is not separated from rows.",
+     "applies": "spill-watch and step-time thresholds for xe-serve q4b f37b on a B70 at 7-11 rows; no planner prices it (data.batch K.fixed / K.row is fitted on its own rows, not these)",
+     "tag": "INFERRED",
+     "src": "lab notes (README decode-step table; out/dec-w12.table.json)",
+     "paths": [
+      "homelab@unpublished:lab notes",
+      "homelab@unpublished:lab notes"
+     ],
+     "priced_by": null,
+     "params": {
+      "points": [
+       {
+        "rows": 7.07,
+        "ms": 17.66,
+        "position": 100000
+       },
+       {
+        "rows": 10.93,
+        "ms": 24.31,
+        "position": 82000
+       }
+      ],
+      "line": {
+       "fixed_ms": 5.48,
+       "row_ms": 1.72,
+       "tag": "INFERRED",
+       "src": "the straight line through this finding's two MEASURED points (17.66 ms at 7.07 rows, 24.31 ms at 10.93 rows; lab notes); rows and position are not separated, so the line is INFERRED"
+      }
+     }
     }
    ]
   }

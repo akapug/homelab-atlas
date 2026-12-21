@@ -2306,13 +2306,19 @@ def load_gpu_findings(path, boxes, engines, bench):
     roots = {'engines': engines, 'bench': bench}
     bad = []
     for gid, c in doc['cards'].items():
-        if gid not in ids:
-            bad.append('%s: no box holds a card with gpus[].id %s (ids: %s)' % (path, gid, ', '.join(sorted(ids))))
+        own = c.get('ids') or [gid]   # a card model whose units carry their own ids (the B70s: b70_1, b70_2)
+        if not set(own) & ids:
+            bad.append('%s: no box holds a card with gpus[].id %s (ids: %s)' % (path, '/'.join(own), ', '.join(sorted(ids))))
         for f in c['findings']:
-            miss = [k for k in ('id', 'fact', 'applies', 'src', 'date') if not f.get(k)]
+            miss = [k for k in ('id', 'fact', 'applies', 'src', 'date', 'paths') if not f.get(k)]
             if miss:
                 bad.append('%s: %s finding %s lacks %s' % (path, gid, f.get('id'), ', '.join(miss)))
-            if f.get('priced_by'):
+            if f.get('tag') not in ('MEASURED', 'INFERRED'):
+                bad.append('%s: %s finding %s tag %r is not MEASURED or INFERRED' % (path, gid, f.get('id'), f.get('tag')))
+            if (f.get('priced_by') or '').startswith('fit_matrix.'):   # tools/fit_matrix.py reads the finding's own params
+                if f['priced_by'] != 'fit_matrix.type_speed' or not (f.get('params') or {}).get('types'):
+                    bad.append('%s: %s finding %s priced_by %s: fit_matrix prices type_speed with params.types only' % (path, gid, f['id'], f['priced_by']))
+            elif f.get('priced_by'):
                 node, parts = roots, f['priced_by'].split('.')
                 for p in parts:
                     node = node.get(p) if isinstance(node, dict) else None

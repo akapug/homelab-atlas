@@ -1394,7 +1394,8 @@
   },
   "variants": [
    "nemochonk-nano-release",
-   "nemochonk-nano-mxfp4-q8-homelab"
+   "nemochonk-nano-mxfp4-q8-homelab",
+   "nemochonk-nano-ud-iq2xxs-unsloth"
   ],
   "options": [
    {
@@ -1431,8 +1432,31 @@
     "quality": {
      "kld": {
       "v": 0.747,
+      "tag": "INFERRED",
+      "src": "a floor, not a reading: option nc-iq2xxs-q8dense (the same IQ2_XXS experts with dense, head and embedding Q8_0) measured 0.747 against our MXFP4 GGUF; this build adds Q4_K dense on top, which is not expected to lower it; never measured on this build"
+     }
+    }
+   },
+   {
+    "id": "nc-iq2xxs-q8dense",
+    "label": "IQ2_XXS experts (imatrix), dense, head and embedding Q8_0 (the build the 12-19 KLD guard measured)",
+    "kind": "build",
+    "total_gib": {
+     "v": 26.75,
+     "tag": "MEASURED",
+     "src": "lab notes (quant.sh: llama-quantize --allow-requantize of ffn_up_exps/ffn_down_exps to IQ2_XXS from our MXFP4_MOE + Q8_0 GGUF, 28.72 GB = 26.75 GiB)"
+    },
+    "experts_gib": {
+     "v": 21.66,
+     "tag": "ESTIMATE",
+     "src": "lab notes bytes: experts 23.25 GB + dense q4_k + head and embedding Q8_0 (ESTIMATE; no vision, no MTP)"
+    },
+    "records": [],
+    "quality": {
+     "kld": {
+      "v": 0.747,
       "tag": "MEASURED",
-      "src": "runs/levers.json nemochonk-iq2-1219 (12-19, z840 CPU): mean KLD 0.747, same top p 64.6 % against our MXFP4 GGUF, agent-long-16 holdout 24 x 512"
+      "src": "runs/levers.json nemochonk-iq2-1219 (12-19, z840 CPU; arm ours: IQ2_XXS experts, dense Q8_0, 28.72 GB): mean KLD 0.747, same top p 64.6 % against our MXFP4 GGUF, agent-long-16 holdout 24 x 512"
      }
     }
    },

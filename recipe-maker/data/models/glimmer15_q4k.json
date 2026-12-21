@@ -210,7 +210,42 @@
     "measured": null,
     "note": "UNMEASURED on our boxes. Lead-scout 12-20 triage #8: a behaviour lever on this card; a loop direction (difference of means, looping vs clean agent turns) is the cheaper arm beside the Qwen4 LoRA (HYPOTHESIS); prior plan runtime-refusal-directions (12-07) was dead as a speed lever. Recipe Maker REFUSE of its header (0 layers) is correct: it is not a model"
    }
-  ]
+  ],
+  "quality": {
+   "kld": {
+    "v": 0.1738,
+    "tag": "MEASURED",
+    "src": "lab notes: mean KLD against unsloth BF16 GGUF (Muse-Glimmer-1.5-30B-GGUF@2f2d818a54) on the agent-long-16 holdout, 24 x 512 tokens (the text the 0.30 bar was frozen on), llama-perplexity 858a5fe92c CPU, a build-farm job; Meta's INT4 is QAT/QAD-distilled from that BF16, so this is its distance from the teacher, not a post-training-quant loss",
+    "job": "a build-farm job",
+    "p99": 2.1613,
+    "same_top_p_pct": 86.01,
+    "ppl_ratio": 1.0748,
+    "tool_text": {
+     "v": 0.0786,
+     "p99": 1.3029,
+     "same_top_p_pct": 93.59,
+     "ppl_ratio": 1.0582,
+     "src": "the same run on conv_text.py ds41 conversation turns (assistant text, tool calls as name + JSON, tool output): reported, gates nothing"
+    }
+   },
+   "tasks": {
+    "v": "8/8",
+    "wilson95": [
+     0.676,
+     1.0
+    ],
+    "wall_per_finished_s": 109.8,
+    "decode_k1_k4": 53.97,
+    "card_peak_mib": 19563,
+    "card_factor_over_snoopy_ld15": {
+     "summed": 1.262,
+     "median_per_task": 1.673
+    },
+    "over_qwen4_snoopy_median_per_task": 4.645,
+    "tag": "MEASURED",
+    "src": "lab notes, MEASURED-levers.json, MEASURED-card-factor.json: the same-card control of the quant battery (Meta's INT4 Q4_K + DFlash-2 n15 on z840's RTX 6000, eight battery tasks once each); the 12-19 reading on snoopy is quality_levers"
+   }
+  }
  },
  "screen": {
   "about": "the 12-19 screen of this file on snoopy's RTX 3090 Ti (lab notes, frozen)",
@@ -384,6 +419,7 @@
   "climb": false,
   "verdict": "no climb on quality (the call is NONE or REVERSED); DFlash-2 is the lever: no build, 2.38x decode, about half the wall a task; against Qwen4 still 2.81x the wall a task (median of the eight) and 1.59x the output tokens",
   "rule": "Quality, on the counted windows q1 g1 q2 g2 (score_paired.py 'passes'): per model the passes over its 16 runs with a Wilson 95 % interval (a run cut by its limit is not a pass and is flagged speed-confounded); per task the pass fraction of each model. The call: REAL (on this battery) if Glimmer is better on at least two tasks and Qwen4 on none; ONE TASK if Glimmer is better on exactly one task and Qwen4 on none; NONE or REVERSED if Qwen4 is better on as many tasks as Glimmer or more, with at least one; UNDETERMINED otherwise (both better on some; or no task differs, which is also reported as no edge on this battery). The exact sign-test p over the differing tasks is reported beside; with eight tasks it cannot reach 0.05 unless six tasks differ, so the call is the rule above, not a significance claim. A FAIL on a new task (a2 a3 c1 c2) counts only after its check_tail is read and the agent's edit replays to the same verdict on a fresh fixture. Validity: a Qwen4 run without thinking characters, or a run cut by a trip, is reported but not counted. Levers (lever_score.py): decode k1-k4 median and k5 a lever window against g1; token identity of k1-k4 against g1 (g2's identity to g1 is the bar); the agent wall ratio over the base windows' runs of the same four ds41 tasks. A lever is 'token-identical' only if all four turns match g1 when g2 does; 'distribution-preserving' for the drafters at the agent's sampling (the target samples every token; a greedy draft only proposes). Verdict: worth a climb if the quality call is REAL, or ONE TASK with the agent wall gap cut below 3x by a measured lever; the first lever is the one with the largest measured agent wall cut whose passes on the four tasks are no fewer than the base's; the forecast wall a finished task on the eight tasks is the base's measured wall there times that lever's measured agent wall ratio.",
+  "paths": "historical: each lever's settings name the 12-19 run's paths on snoopy (/scratch/glimmer-1219); on 12-20 those files moved to snoopy's cold archive (lab notes, Left), so the settings record what ran, not a path to run",
   "passes": {
    "qwen4": {
     "passed": 16,

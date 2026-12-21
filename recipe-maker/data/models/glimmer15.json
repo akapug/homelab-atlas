@@ -192,7 +192,45 @@
      "tag": "READ",
      "src": "HF unsloth/Muse-Glimmer-1.5-30B-GGUF@2f2d818a54 tree (2026-12-19)"
     },
-    "records": []
+    "records": [],
+    "quality": {
+     "kld": {
+      "v": 0.2121,
+      "tag": "MEASURED",
+      "src": "lab notes: mean KLD against unsloth BF16 GGUF (Muse-Glimmer-1.5-30B-GGUF@2f2d818a54) on the agent-long-16 holdout, 24 x 512 tokens (the text the 0.30 bar was frozen on), llama-perplexity 858a5fe92c CPU, a build-farm job",
+      "job": "a build-farm job",
+      "p99": 2.6303,
+      "same_top_p_pct": 82.5,
+      "ppl_ratio": 1.1198,
+      "tool_text": {
+       "v": 0.0602,
+       "p99": 0.8605,
+       "same_top_p_pct": 93.38,
+       "ppl_ratio": 1.0126,
+       "src": "the same run on conv_text.py ds41 conversation turns (assistant text, tool calls as name + JSON, tool output): reported, gates nothing"
+      }
+     },
+     "tasks": {
+      "v": "7/8",
+      "wilson95": [
+       0.529,
+       0.978
+      ],
+      "call": "KEEPS",
+      "vs_int4_same_card": "8/8",
+      "misses": [
+       "c2-joborder-perf (wall cut, speed-confounded)"
+      ],
+      "wall_per_finished_s": 150.4,
+      "wall_median_per_task_over_int4": 1.281,
+      "out_tokens_over_int4": 1.171,
+      "decode_k1_k4": 39.08,
+      "card_peak_mib": 15001,
+      "tag": "MEASURED",
+      "src": "lab notes and MEASURED-levers.json: eight agent-eval battery tasks a1..c2 once each (pi, 1,200 s wall, effort high), llama.cpp 858a5fe92c + Meta's DFlash-2 drafter n_max 15, z840 Quadro RTX 6000, against Meta's INT4 Q4_K in the same setting on the same card (frozen PREDICTION-battery.json); one run a task, so a one-task loss is below what it can see"
+     }
+    },
+    "quant_type": "UD-IQ2_XXS"
    },
    {
     "id": "ud-iq3xxs",
@@ -203,7 +241,42 @@
      "tag": "READ",
      "src": "HF unsloth/Muse-Glimmer-1.5-30B-GGUF@2f2d818a54 tree (2026-12-19)"
     },
-    "records": []
+    "records": [],
+    "quality": {
+     "kld": {
+      "v": 0.1424,
+      "tag": "MEASURED",
+      "src": "lab notes: mean KLD against unsloth BF16 GGUF (Muse-Glimmer-1.5-30B-GGUF@2f2d818a54) on the agent-long-16 holdout, 24 x 512 tokens (the text the 0.30 bar was frozen on), llama-perplexity 858a5fe92c CPU, a build-farm job",
+      "job": "a build-farm job",
+      "p99": 2.1015,
+      "same_top_p_pct": 87.5,
+      "ppl_ratio": 0.9597,
+      "tool_text": {
+       "v": 0.041,
+       "p99": 0.6508,
+       "same_top_p_pct": 95.23,
+       "ppl_ratio": 0.9857,
+       "src": "the same run on conv_text.py ds41 conversation turns (assistant text, tool calls as name + JSON, tool output): reported, gates nothing"
+      }
+     },
+     "tasks": {
+      "v": "8/8",
+      "wilson95": [
+       0.676,
+       1.0
+      ],
+      "call": "KEEPS",
+      "vs_int4_same_card": "8/8",
+      "wall_per_finished_s": 141.5,
+      "wall_median_per_task_over_int4": 1.252,
+      "out_tokens_over_int4": 1.118,
+      "decode_k1_k4": 45.16,
+      "card_peak_mib": 17105,
+      "tag": "MEASURED",
+      "src": "lab notes and MEASURED-levers.json: eight agent-eval battery tasks a1..c2 once each (pi, 1,200 s wall, effort high), llama.cpp 858a5fe92c + Meta's DFlash-2 drafter n_max 15, z840 Quadro RTX 6000, against Meta's INT4 Q4_K in the same setting on the same card (frozen PREDICTION-battery.json); one run a task, so a one-task loss is below what it can see"
+     }
+    },
+    "quant_type": "UD-IQ3_XXS"
    },
    {
     "id": "ud-q4kxl",
@@ -214,7 +287,25 @@
      "tag": "READ",
      "src": "HF unsloth/Muse-Glimmer-1.5-30B-GGUF@2f2d818a54 tree (2026-12-19)"
     },
-    "records": []
+    "records": [],
+    "quality": {
+     "kld": {
+      "v": 0.1749,
+      "tag": "MEASURED",
+      "src": "lab notes: mean KLD against unsloth BF16 GGUF (Muse-Glimmer-1.5-30B-GGUF@2f2d818a54) on the agent-long-16 holdout, 24 x 512 tokens (the text the 0.30 bar was frozen on), llama-perplexity 858a5fe92c CPU, a build-farm job; Meta's INT4 is QAT/QAD-distilled from that BF16, so this is its distance from the teacher, not a post-training-quant loss",
+      "job": "a build-farm job",
+      "p99": 2.1233,
+      "same_top_p_pct": 86.08,
+      "ppl_ratio": 1.0807,
+      "tool_text": {
+       "v": 0.0815,
+       "p99": 1.3636,
+       "same_top_p_pct": 93.5,
+       "ppl_ratio": 1.0621,
+       "src": "the same run on conv_text.py ds41 conversation turns (assistant text, tool calls as name + JSON, tool output): reported, gates nothing"
+      }
+     }
+    }
    },
    {
     "id": "q8_0",
@@ -225,7 +316,25 @@
      "tag": "READ",
      "src": "HF unsloth/Muse-Glimmer-1.5-30B-GGUF@2f2d818a54 tree (2026-12-19)"
     },
-    "records": []
+    "records": [],
+    "quality": {
+     "kld": {
+      "v": 0.0078,
+      "tag": "MEASURED",
+      "src": "lab notes: mean KLD against unsloth BF16 GGUF (Muse-Glimmer-1.5-30B-GGUF@2f2d818a54) on the agent-long-16 holdout, 24 x 512 tokens (the text the 0.30 bar was frozen on), llama-perplexity 858a5fe92c CPU, a build-farm job",
+      "job": "a build-farm job",
+      "p99": 0.071,
+      "same_top_p_pct": 97.73,
+      "ppl_ratio": 0.9958,
+      "tool_text": {
+       "v": 0.005,
+       "p99": 0.0549,
+       "same_top_p_pct": 99.05,
+       "ppl_ratio": 1.002,
+       "src": "the same run on conv_text.py ds41 conversation turns (assistant text, tool calls as name + JSON, tool output): reported, gates nothing"
+      }
+     }
+    }
    },
    {
     "id": "nvfp4-basalt",

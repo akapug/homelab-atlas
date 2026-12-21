@@ -142,6 +142,14 @@ test('current page replay and standalone recipes share operands without rewritin
   });
 });
 
+test('the envelope reads a home path in its recorded ~ form; any other file is still outside it', () => {
+  // 684cebe510 wrote the run records' home paths as ~; the recipe files keep them spelled out (fs1p went UNMODELLED)
+  assert(recipes.fs1c.files.some(f => /^\/home\/[^/]+\//.test(f.path)), 'the fixture still spells a home path out');
+  const tilded = change(r => r.files.forEach(f => { f.path = f.path.replace(/^\/home\/[^/]+\//, '~/'); }));
+  near(predict(tilded).decode_tps, predictions.fs1c.decode_tps);
+  unknown(change(r => { r.files[r.files.length - 1].path += '.other'; }));
+});
+
 test('legacy recipes and non-decode quantities keep their path; unsupported composed modes stay unknown', () => {
   const r = change(r => { delete r.decode_profile; delete r.decode_reads; });
   predicted(predict(r));

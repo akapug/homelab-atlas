@@ -6737,6 +6737,42 @@
    ],
    "engine": "llamacpp",
    "card": "mi50"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "lever": "c1 decode step split on f37b at 12 lanes (dec_table.py: one ctl tsprof=8 profile round by kernel class against roofline9 floors + a HOSTPROF=1 host phase round), arms forecast before any build: QSA mixed-bucket path, top-512, indexer, their stack, gate_up pre-pass, HC, launch batching, dispatch fusion, slot-free graph key, gather/submit overlap, batched MTP verify",
+   "node": "q4-35b-climb-b70-1217",
+   "date": "2026-12-20",
+   "verdict": "open",
+   "label": "MEASURED",
+   "note": "MEASURED 2026-12-20 on odie B70 c1 (f37b, 12 lanes, w12 traces): decode step 24.31 ms at 10.93 rows, position 82K, against a 12.47 ms floor (51 %); 8 lanes (f37 12-17 journal) 17.66 vs 9.66 ms (55 %). Seconds above floor over the 427 s round (trial c9c25f6e7a3d): experts gate_up 3-bit 35.1 (54.6 % of floor), QSA indexer + top-512 20.5 (36 %), QSA attention 19.1 (12 %), dense 16.3, host 16.3, HC 15.0, experts down 9.0 (76 %), MoE dispatch 8.9, bf16 8.4, LM head 1.1 (90 %); GDN floor over-counted. 9.9 % of 12-lane steps take the per-span attention loop (a row under position 2,051 beside sparse rows; 30.4 vs 22.2 ms GPU). Host split (trial 5a03c8b2d5f6, serve.sh HOSTPROF=1): gather 0.40 + submit 0.56 + graph records 0.16 ms a step. DERIVED forecasts frozen before any build (PREDICTION.json, PREDICTION-host.json): every single arm under f37's 1.98 % band at one width at least; batched MTP 1.011 at 12 lanes / 1.06 at 8 (STOP; f38mtp lost on speed, not acceptance 0.88 or token parity); only the stacked QSA decode pack clears both (1.038 / 1.035), the next build (days). No card time for any arm. f37b-w8 HOLDS (lanes 44.4 / 43.5 tok/s, 1,938 / 1,943 turns/h, p90 3.9 / 4.7 s; width forecast 8 of 8 inside); f37b-w32 cut twice by the window rule.",
+   "src": "lab notes",
+   "class": "compute-slow-path",
+   "kind": [
+    "kernel",
+    "drafting",
+    "batching-width"
+   ],
+   "engine": "xe-serve",
+   "card": "b70"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "lever": "a dispatch-only lead for the c0 team (second Qwen seat behind cc_gate): no Edit/Write/web/Skill/MCP tools on the lead's requests, a six-part Agent prompt, keep 16 lanes full (cc_gate.lead arm B)",
+   "node": "q4-35b-team-b70-1216",
+   "date": "2026-12-21",
+   "verdict": "ruled-out",
+   "label": "MEASURED",
+   "note": "MEASURED 2026-12-21 ABBA (order B A A B, 45 min windows, width 16, real lab-project rows): helpers alive B1 8.96, A1 3.20, A2 11.29, B2 7.07; lanes busy B/A 1.11 against a 1.2 bar and a forecast of 2.0; 0 rows landed in every window; door reds 0, 0, 10, 12. UNDO by the frozen rule. The arm reached the lead (17 tools against 23); the lead made no Edit or Write call under either arm and fewer Agent calls under B (9 against 20). Drift inside one arm exceeds the arm gap.",
+   "src": "lab notes",
+   "class": "harness",
+   "kind": [
+    "harness"
+   ],
+   "engine": "xe-serve",
+   "card": "b70"
   }
  ],
  "not_levers": {

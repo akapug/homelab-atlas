@@ -96,13 +96,19 @@ test('a -ts split with 20 layers on card 1 prices card 1\'s own non-expert bytes
   // the MI25 holds its experts, non-experts, KV, the MTP block and the logits buffer; the 1080 Ti its own share
   assert(p.vram_per_card && p.vram_per_card.length === 2 && p.vram_per_card.every(x => x.post_gib < x.total_gib), JSON.stringify(p.vram_per_card));
   // the step prices those bytes on the MI25: 0.1 GiB more output head (it sits on the MI25) adds 0.1 GiB at the MI25 line to the
-  // GPU time, not at the 1080 Ti rate
-  const d2 = data();
+  // GPU time, not at the 1080 Ti rate. Both arms run the MI25 pinned (mi25_dpm high, as the lassie R8 runs recorded): from 111bd46b
+  // the MI25 on its auto governor pays its own DPM ramp (rate_own.dpm, tests/test_layer_cost.js), and at this split its share sits
+  // mid-ramp (0.626 to 0.639 of the token), so the governor's factor falls as the head grows (x1.284 to x1.215, -0.62 ms) and hides
+  // the line this test reads (+0.013 ms in all on auto)
+  const pin = () => Object.assign(split1012(), { knobs: { draft: false, split_ts: '10/12', mi25_dpm: 'high' } });
+  const pp = FM.predictRecipe(d, pin()), d2 = data();
   d2.models.orn35.layer_bytes.v.head_gib += 0.1;
-  const p2 = FM.predictRecipe(d2, split1012());
+  const p2 = FM.predictRecipe(d2, pin());
+  assert.strictEqual(pp.status, 'PREDICTED', pp.why);
   assert.strictEqual(p2.status, 'PREDICTED', p2.why);
+  assert.strictEqual(pp.layer_split.dpm_ms, 0, 'the pinned MI25 pays no governor term');
   // the per-block terms of the split (layer_split.layer_ms) are taken out of both sides
-  const added = (p2.ms_per_token.gpu - p2.layer_split.layer_ms) - (p.ms_per_token.gpu - p.layer_split.layer_ms), atMi25 = 0.1 * 2 ** 30 / (mi25 * 1e9) * 1000;
+  const added = (p2.ms_per_token.gpu - p2.layer_split.layer_ms) - (pp.ms_per_token.gpu - pp.layer_split.layer_ms), atMi25 = 0.1 * 2 ** 30 / (mi25 * 1e9) * 1000;
   const g0 = d.boxes.lassie.gpus.find(g => g.id === '1080ti'), at1080 = 0.1 * 2 ** 30 / (g0.bw.v * d.assume.gpu_eta.v * 1e9) * 1000;
   assert(Math.abs(added - atMi25) < 1e-6, 'added ' + added.toFixed(4) + ' ms, the MI25 line gives ' + atMi25.toFixed(4) + ', the 1080 Ti ' + at1080.toFixed(4));
 });

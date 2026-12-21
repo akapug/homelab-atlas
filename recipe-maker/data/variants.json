@@ -2955,6 +2955,29 @@
       "metric": "decode tok/s, one agent, median of three temperature-0 256-token turns, llama.cpp 858a5fe92c, 21 of 28 expert layers on the card (--n-cpu-moe 11), 12 threads on node 1",
       "box": "z840 (Quadro RTX 6000 + 2 x E5-2687W v4)",
       "path": "lab notes"
+     },
+     "quality": {
+      "kld": {
+       "v": 0.3243,
+       "tag": "MEASURED",
+       "p99": 2.4413,
+       "same_top_p_pct": 77.141,
+       "ppl_ratio": 1.1667,
+       "src": "lab notes: mean KLD against our MXFP4_MOE + Q8_0 GGUF on the agent-long-16 holdout, 24 x 512 tokens (the text the 0.30 bar was frozen on), llama-perplexity 858a5fe92c, z840 CPU, 12-19; over the bar, yet its task screen passed (MEASURED-iq2-tasks-z840.json), so it serves",
+       "tool_text": {
+        "v": 0.0872,
+        "p99": 0.8457,
+        "same_top_p_pct": 90.31,
+        "ppl_ratio": 1.0627,
+        "src": "the same guard on the ds41 conversation turns (MEASURED-iq2-kl-conv.json): reported, gates nothing"
+       }
+      },
+      "tasks": {
+       "v": "4/4",
+       "call": "PASS",
+       "tag": "MEASURED",
+       "src": "lab notes verdict.pass: four ds41 agent tasks 4/4, malformed tool calls 0 (MXFP4 baseline 0), decode b1 40.1 tok/s over the frozen floor 28.6 (rule frozen in PREDICTION-iq2-tasks-z840.json), z840 Quadro RTX 6000, 21 of 28 expert layers on the card; serving on z840"
+      }
      }
     }
    ]

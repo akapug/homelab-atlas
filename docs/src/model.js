@@ -1373,7 +1373,9 @@
   // what we know about a card model wherever it sits (data/gpu-findings.json, keyed by gpus[].id): read when a card is placed so the
   // next experiment starts from it. Returns [] for a card with none
   function cardFindings(data, gid) {
-    const C = data.gpu_findings && data.gpu_findings.cards && data.gpu_findings.cards[gid];
+    const cards = (data.gpu_findings && data.gpu_findings.cards) || {};
+    // a card model keyed by gpus[].id, or one whose units carry their own ids (the B70s: ids b70_1, b70_2)
+    const C = cards[gid] || Object.values(cards).find(c => (c.ids || []).indexOf(gid) >= 0);
     return C ? C.findings : [];
   }
   function dpmOf(data, eng, r, g, share) {
@@ -3544,6 +3546,11 @@
   const ordered = x => Array.isArray(x) ? x.map(ordered) : x && typeof x === 'object'
     ? Object.fromEntries(Object.keys(x).sort().map(k => [k, ordered(x[k])])) : x;
   const sameValue = (a, b) => JSON.stringify(ordered(a)) === JSON.stringify(ordered(b));
+  // a recorded recipe has each personal home path written as ~ (src/ledger.py HOME_PATH and tilde: runs/*.jsonl refuse any other,
+  // 684cebe510), while the recipe file it was run from may still spell it out; the envelope compares both in the recorded form
+  const HOME_PATH = /\/(?:home|Users)\/(?!fab\/)[A-Za-z][A-Za-z0-9._-]*(?=\/)/g;
+  const tilde = x => typeof x === 'string' ? x.replace(HOME_PATH, '~') : Array.isArray(x) ? x.map(tilde)
+    : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, y]) => [k, tilde(y)])) : x;
   const hasValues = x => x && typeof x === 'object' ? Object.values(x).some(hasValues) : x !== undefined;
   const draftGroup = (spec, r) => JSON.stringify(spec.draft_group.map(k => ordered(k === 'mtp_experts' ? storeKnobs(r).mtpExperts : atPath(r, k))));
 
@@ -3554,7 +3561,7 @@
         !Object.prototype.hasOwnProperty.call(fits, r.decode_profile)) return { why: 'decode profile is unknown or not calibrated' };
     const spec = specs[r.decode_profile], fit = fits[r.decode_profile];
     if (!spec || !fit) return { why: 'decode profile is unknown or not calibrated' };
-    if (typeof r.draft !== 'boolean' || hasValues(data.overrides) || spec.same.some(k => !sameValue(atPath(r, k), atPath(fit.reference, k))) ||
+    if (typeof r.draft !== 'boolean' || hasValues(data.overrides) || spec.same.some(k => !sameValue(tilde(atPath(r, k)), tilde(atPath(fit.reference, k)))) ||
         (r.knobs && Object.keys(r.knobs).length) || !sameValue(data.knobs, fit.knobs) || !sameValue(data.overrides, fit.overrides))
       return { why: 'decode profile is outside its measured recipe/workload/knob envelope' };
     const group = draftGroup(spec, r), flag = atPath(r, spec.lever), flat = atPath(r, spec.flat_lever);
