@@ -2774,7 +2774,7 @@
               "best": "MEASURED 12-13 (before 17:02-18:02Z on XeBit4.9 + MTP layer, after 19:32-20:32Z): decode tok/s 377.7 -> 412.5 (1.092x), rows 19.5 -> 23.15, KV gate 0.952 -> 0.171, upload 6.8 -> 5.3 %, matched-rows step 1.022x, spill and parse failures 0. Forecast (frozen): tok/s 1.15 [1.0, 1.32] in band, rows in band, step 0.90 [0.85, 0.96] falsified, gate 0.02 missed",
               "state": "caveat",
               "limit": "the frozen quality rule fired: strict 1 of 21 drafts made after vs 47 of 139 before; the after drafts were all pool25's hard routes (same routes before: 2 of 13), so the read is route mix as much as tier and too small to call; the after window ran 23-24 rows at 1.18x the context, so the step compares more rows and longer contexts",
-              "next": "the card stays on XeBit3.6m by choice, for the pool's speed (recorded 12-15 in standing odie-b70-c0's chosen); still open: a route-matched quality read against XeBit4.9",
+              "next": "still open: a route-matched quality read against XeBit4.9. The card stays on XeBit3.6m for its speed; the no-draft form left c0 on 12-22 (q4-35b-c0-f44y-drafts-1222)",
               "date": "2026-12-13",
               "box": "odie",
               "recipe": "f10, XeBit3.6m + int8 PLE, --kv-quant int4 --no-mtp --max-seq 262144 --max-concurrent 24 --mtp-k 0, lassie RDMA tier; drop-ins zz-xebit-tier.conf + zz-roofline-nomtp.conf on xeserve-q4-c0 (lab notes)",
@@ -3678,6 +3678,23 @@
               "box": "droopy",
               "src": "lab notes",
               "variant_open": "measured on Qwen/Qwen3.5-0.8B @2fc06364 (the toolkit's own example), not on a Qwen4 file"
+            },
+            {
+              "id": "q4-35b-c0-f44y-drafts-1222",
+              "parents": [
+                "q4-35b-c0-36m-b70-1213",
+                "q4-35b-climb-b70-1217"
+              ],
+              "short": "odie c0 drafts one token a lane whenever 1 or 2 rows decode (image f44y: f44b's host code on the drafting stack, step width held at 24 rows)",
+              "best": "MEASURED 12-22 on c1 against f44b as c0 ran it, rules frozen before: the 8-lane mix (4.3 rows on average) 1.150x [1.141, 1.159] over six pairs, two more set aside for CPU pressure; the same text in every compared reply of gate44 (48 + 24 turns asked one at a time, 16 played again from the pool; and in company, the same arrivals with drafts and without, 64 of 64 on f49; a reply in company can differ from the same one alone, with and without drafts), 32 joins and 16 hang-ups with drafts pending without a fault. On f37x, the same kernels: 1.34x at 1 row, 1.33x at 2, 1.16x on a mix of 2.3. LIVE on c0 since 12-22 16:18:57Z, 22 s down. MEASURED on c0's first half hour (867 s busy, main nearly alone: 93 % of the steps at 1 or 2 rows, 75 % at one): 75,046 tokens drafted, 61,367 kept (82 %); a lane alone 135.6 -> 186.2 tok/s (1.37x), windows of 1 to 2 rows 179.8 -> 224.7 (1.25x). Its own tokens would have taken 1.29x as long to write without drafts, 1.245x with prompt time counted (DERIVED from c0's plain step times of the same day). On the wider mix of the 4.7 h before (half the steps at 1 or 2 rows) the same prices give 1.11x, on 24 h 1.14x",
+              "state": "live",
+              "limit": "gate8 ran with f38's attention words on in both arms and c0 has them off, so the speed there is not gated on f44y; over 2 rows nothing is drafted; the draft layer takes 0.55 GiB, so the K/V pool holds 13 % fewer tokens; the tier is XeBit3.6m, which picks XeBit6.1's token 94.4 % of the time, under our 97 % bar (XeBit4.9 97.1 %)",
+              "next": "drafts at 3 and 4 rows as well (mtpw=4): forecast 1.07x [1.05, 1.08] of c0's busy time on the 4.7 h mix, 1.05x [1.04, 1.06] on 24 h, over today; a second draft token for a lane alone 1.02x [1.00, 1.04]. First the 10-minute reading at 4 lanes (exact/run_gate44.sh width). And why steps of 4 to 5 rows in a burst of short requests took 16 ms, not 13",
+              "date": "2026-12-22",
+              "box": "odie",
+              "recipe": "Qwen4-35B-A3B XeBit3.6m on our xe-serve fork (f44y), one MTP draft a lane at 1 and 2 decode rows: xe-serve --model /m/Qwen4-35B-A3B-XeBit3.6m --ngram-table /m/Qwen4-35B-A3B-PLE/ngram_int8_row128.bin --kv-quant int4 --max-concurrent 24 --max-seq 262144 --prefix-cache-mb 9860 --no-vision --reasoning-effort high --mtp-k 1 --prefill-chunk 4096; ctl mtp=1 mtpx=16 mtpup=1 domlive=1 lazyc=1 mtplag=32 mtpw=2 tok=2 upov=65; droopy RDMA KV tier",
+              "src": "lab notes",
+              "variant": "qwen4-35b-xebit36m"
             }
           ],
           "lineage": {
@@ -8224,33 +8241,20 @@
         "metric": "strict passes per card-hour on the pool loop",
         "best": {
           "model": "q4-35b",
-          "node": "q4-35b-kvi4ms-b70-1213",
-          "recipe": "Qwen4-35B-A3B XeBit4.9 on our xe-serve fork (f10), int4 KV, MAXSEQ 262144, 24 lanes, lassie RDMA KV tier; NOMTP=1 from pool-x0's boundary (room only at MTPK 0)",
-          "value": "f10 int4: matched-rows step 0.888x, tok/s 1.082x of f9 (12-13); the quality best of the tiers this card serves: against XeBit6.1, mean KL 0.0075 and top-1 0.9713, XeBit3.6m 0.0284 and 0.9443 (b70-q4-xebit3-1212)",
-          "date": "2026-12-13",
+          "node": "q4-35b-c0-f44y-drafts-1222",
+          "recipe": "Qwen4-35B-A3B XeBit3.6m on our xe-serve fork (f44y), one MTP draft a lane at 1 and 2 decode rows: xe-serve --model /m/Qwen4-35B-A3B-XeBit3.6m --ngram-table /m/Qwen4-35B-A3B-PLE/ngram_int8_row128.bin --kv-quant int4 --max-concurrent 24 --max-seq 262144 --prefix-cache-mb 9860 --no-vision --reasoning-effort high --mtp-k 1 --prefill-chunk 4096; ctl mtp=1 mtpx=16 mtpup=1 domlive=1 lazyc=1 mtplag=32 mtpw=2 tok=2 upov=65; droopy RDMA KV tier",
+          "value": "MEASURED 12-22 on c1 against f44b as c0 ran it, rules frozen before: the 8-lane mix (4.3 rows on average) 1.150x [1.141, 1.159] over six pairs, two more set aside for CPU pressure; the same text in every compared reply of gate44 (48 + 24 turns asked one at a time, 16 played again from the pool; and in company, the same arrivals with drafts and without, 64 of 64 on f49; a reply in company can differ from the same one alone, with and without drafts), 32 joins and 16 hang-ups with drafts pending without a fault. On f37x, the same kernels: 1.34x at 1 row, 1.33x at 2, 1.16x on a mix of 2.3. Gives up quality for speed, as this card has since 12-13: XeBit3.6m picks XeBit6.1's token 94.4 % of the time, XeBit4.9 97.1 % (b70-q4-xebit3-1212)",
+          "date": "2026-12-22",
           "evidence": [
-            "fit-viz q4-35b-kvi4ms-b70-1213",
+            "fit-viz q4-35b-c0-f44y-drafts-1222",
             "fit-viz q4-35b-c0-36m-b70-1213"
           ],
           "src": "lab notes"
         },
         "live": {
           "host": "odie",
-          "running": "xe-serve --model /m/Qwen4-35B-A3B-XeBit4\\.9 .*--kv-quant int4 .*--port 8193\\b",
+          "running": "xe-serve --model /m/Qwen4-35B-A3B-XeBit3\\.6m .*--kv-quant int4 .*--port 8193\\b.*--mtp-k 1\\b",
           "card": "--port 8193\\b"
-        },
-        "chosen": {
-          "node": "q4-35b-c0-36m-b70-1213",
-          "recipe": "Qwen4-35B-A3B XeBit3.6m on our xe-serve fork, int4 KV, --no-mtp, MAXSEQ 262144, 24 slots",
-          "running": "xe-serve --model /m/Qwen4-35B-A3B-XeBit3\\.6m .*--kv-quant int4 .*--port 8193\\b.*--no-mtp",
-          "why": "the pool's speed: 409 tok/s of decode at 23.1 rows over ten hours of live pool work (image f10, 12-14 20:00 to 12-15 06:07Z), and 1.092x aggregate decode throughput on 12-13 switching from XeBit4.9 with the MTP layer loaded to XeBit3.6m without it (1.187x rows decoding; matched-row step time 1.022x)",
-          "gives_up": "quality: it picks the same token as XeBit6.1 94.4 % of the time, under our 97 % bar (XeBit4.9 97.1 %), and the switch's own frozen quality rule fired across different route mixes (same-route comparison inconclusive); XeBit4.9 stays the quality best",
-          "date": "2026-12-15",
-          "evidence": [
-            "fit-viz q4-35b-c0-36m-b70-1213",
-            "fit-viz q4-35b-cachewait-b70-1215"
-          ],
-          "src": "lab notes (the ten hours) + lab notes (the tiers against XeBit6.1)"
         }
       },
       {

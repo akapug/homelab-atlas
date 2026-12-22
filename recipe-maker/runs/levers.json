@@ -7377,7 +7377,43 @@
    "date": "2026-12-22",
    "verdict": "open",
    "label": "MEASURED",
-   "note": "VERDICT UNRESOLVED (the gate's own word, 13:32Z; not a pass, and the rule and the verdict stay). MEASURED 2026-12-22 on odie B70 c1, drafts on against off, same work: 1.34 [1.30, 1.38] at 1 row and 1.33 [1.31, 1.35] at 2 rows, four pairs each; 1.16 [1.14, 1.18] on the 3-lane mix (2.3 rows on average) and 1.12 [1.09, 1.16] on the 8-lane mix (4.3 rows on average), three pairs each; no pair was slower. The off arm's own noise on the 8-lane mix is 0.042, over the frozen limit of 0.030: that alone keeps it from a pass. Text: 48 of 48 replies the same with drafts and without, 5 of the prompt windows in the 25 to 32 rows that parted on f37w, 2,343 drafts (12:44Z). Not on c0. The same drafts on the code c0 runs are other images: f44x ended PATH at 13:44Z (41 of 48 turns read another way: its merge let a restored chat start without the draft layer), and f44y corrects that and has not been judged. Their verdicts get their own rows.",
+   "note": "VERDICT UNRESOLVED (the gate's own word, 13:32Z; not a pass, and the rule and the verdict stay). MEASURED 2026-12-22 on odie B70 c1, drafts on against off, same work: 1.34 [1.30, 1.38] at 1 row and 1.33 [1.31, 1.35] at 2 rows, four pairs each; 1.16 [1.14, 1.18] on the 3-lane mix (2.3 rows on average) and 1.12 [1.09, 1.16] on the 8-lane mix (4.3 rows on average), three pairs each; no pair was slower. The off arm's own noise on the 8-lane mix is 0.042, over the frozen limit of 0.030: that alone keeps it from a pass. Text: 48 of 48 replies the same with drafts and without, 5 of the prompt windows in the 25 to 32 rows that parted on f37w, 2,343 drafts (12:44Z). The same drafts on the code c0 runs are other images: f44x ended PATH at 13:44Z (41 of 48 turns read another way: its merge let a restored chat start without the draft layer), and f44y corrects that and passed its gates; it has its own rows.",
+   "src": "lab notes",
+   "class": "compute-slow-path",
+   "kind": [
+    "drafting",
+    "batching-width"
+   ],
+   "engine": "xe-serve",
+   "card": "b70"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "lever": "drafts at 1 and 2 decode rows beside f44b's host code (image f44y), its two frozen gates",
+   "node": "q4-35b-c0-f44y-drafts-1222",
+   "date": "2026-12-22",
+   "verdict": "kept",
+   "label": "MEASURED",
+   "note": "VERDICT PASS. MEASURED 12-22 on c1 against f44b as c0 ran it, rules frozen before: the 8-lane mix (4.3 rows on average) 1.150x [1.141, 1.159] over six pairs, two more set aside for CPU pressure; the same text in every compared reply of gate44 (48 + 24 turns asked one at a time, 16 played again from the pool; and in company, the same arrivals with drafts and without, 64 of 64 on f49; a reply in company can differ from the same one alone, with and without drafts), 32 joins and 16 hang-ups with drafts pending without a fault. On f37x, the same kernels: 1.34x at 1 row, 1.33x at 2, 1.16x on a mix of 2.3. Not gated: 12 rows, a full K/V pool, the speed with f38's words off.",
+   "src": "lab notes",
+   "class": "compute-slow-path",
+   "kind": [
+    "drafting",
+    "batching-width"
+   ],
+   "engine": "xe-serve",
+   "card": "b70"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "lever": "f44y with drafts live on odie's c0 since 12-22 16:18:57Z",
+   "node": "q4-35b-c0-f44y-drafts-1222",
+   "date": "2026-12-22",
+   "verdict": "kept",
+   "label": "MEASURED",
+   "note": "LIVE on c0 since 12-22 16:18:57Z, 22 s down. MEASURED on c0's first half hour (867 s busy, main nearly alone: 93 % of the steps at 1 or 2 rows, 75 % at one): 75,046 tokens drafted, 61,367 kept (82 %); a lane alone 135.6 -> 186.2 tok/s (1.37x), windows of 1 to 2 rows 179.8 -> 224.7 (1.25x). Its own tokens would have taken 1.29x as long to write without drafts, 1.245x with prompt time counted (DERIVED from c0's plain step times of the same day). On the wider mix of the 4.7 h before (half the steps at 1 or 2 rows) the same prices give 1.11x, on 24 h 1.14x",
    "src": "lab notes",
    "class": "compute-slow-path",
    "kind": [

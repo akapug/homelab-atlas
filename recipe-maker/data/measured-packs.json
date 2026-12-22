@@ -1,0 +1,188 @@
+{
+ "_doc": "Measured packs of a model the planner has no solver for, drawn in the Quality vs speed chart of their box (build.py measured_packs, src/app.js packLines). One entry a box and engine; a new pack is one row more in packs. top1 = agreement with the full model in %, the chart's axis. A pack without its own top1 gives kl_ref (our KL to the series' reference pack) and is placed between the two packs of quality_between by it (DERIVED). speeds = reply tok/s summed over the agents, over the wall, prompts included. A pack without a measured speed may give speed_ratio, its speed against speed_base (DERIVED); with neither it is listed, not drawn.",
+ "series": [
+  {
+   "id": "odie-qwen4-xeserve",
+   "box": "odie",
+   "model": "Qwen4-35B-A3B",
+   "engine": "xe-serve",
+   "where": "one Arc Pro B70, our build of xe-serve, int4 KV, no draft, 262,144 tokens a chat",
+   "why_no_curve": "the planner has no speed model of xe-serve and no KL for each tensor type of this model, so it cannot sweep layouts: these are whole packs as measured",
+   "quality_note": "The maker measured the published tiers against the full model on his own code text, so they do not compare exactly with the other models' axis. Placing XeBit4.3 by our KL the same way gives 91.0 % against his 90.8 %.",
+   "quality_between": [
+    "XeBit3.6m",
+    "XeBit4.9"
+   ],
+   "speed_base": "XeBit3.6m",
+   "packs": [
+    {
+     "pack": "XeBit3.6m",
+     "top1": {
+      "v": 89.92,
+      "tag": "MAKER-REPORTED",
+      "src": "xe-serve lab notes, code top-1 against BF16 over 2,048 positions, the maker's own test"
+     },
+     "kl_ref": {
+      "v": 0.0284,
+      "tag": "MEASURED",
+      "src": "lab notes: 50,615 positions of agent text, KL to XeBit6.1, not to the full model"
+     },
+     "speeds": {
+      "1": {
+       "v": 116.5,
+       "tag": "MEASURED",
+       "src": "lab notes: one agent, engine image f37f, trial dae8c949d771 (12-22)"
+      },
+      "12": {
+       "v": 312.1,
+       "tag": "MEASURED",
+       "src": "lab notes journal, trial e799ea03c083: 12 agents together, image f37f, mean of 16 rounds, 302 to 328 (12-22)"
+      }
+     }
+    },
+    {
+     "pack": "XeBit4.3",
+     "top1": {
+      "v": 90.82,
+      "tag": "MAKER-REPORTED",
+      "src": "xe-serve lab notes, code top-1 against BF16 over 2,048 positions, the maker's own test"
+     },
+     "kl_ref": {
+      "v": 0.0197,
+      "tag": "MEASURED",
+      "src": "lab notes: 50,615 positions of agent text, KL to XeBit6.1, not to the full model"
+     }
+    },
+    {
+     "pack": "MixGm20",
+     "top1": null,
+     "kl_ref": {
+      "v": 0.02027,
+      "tag": "MEASURED",
+      "src": "lab notes: 50,615 positions of agent text, KL to XeBit6.1, not to the full model [0.0183, 0.0222]; failed its bar"
+     },
+     "speed_ratio": {
+      "1": {
+       "v": 0.986,
+       "tag": "DERIVED",
+       "src": "lab notes frozen forecast: step 8.65 against 8.77 ms, at 2 rows"
+      },
+      "12": {
+       "v": 0.978,
+       "tag": "DERIVED",
+       "src": "lab notes frozen forecast: step 19.48 against 19.92 ms at 12 rows"
+      }
+     }
+    },
+    {
+     "pack": "MixGm20Q8",
+     "top1": null,
+     "kl_ref": {
+      "v": 0.01709,
+      "tag": "MEASURED",
+      "src": "lab notes: 50,615 positions of agent text, KL to XeBit6.1, not to the full model"
+     },
+     "speed_ratio": {
+      "1": {
+       "v": 0.96,
+       "tag": "DERIVED",
+       "src": "lab notes frozen forecast: step 8.65 against 9.01 ms, at 2 rows"
+      },
+      "12": {
+       "v": 0.966,
+       "tag": "DERIVED",
+       "src": "lab notes frozen forecast: step 19.48 against 20.16 ms at 12 rows"
+      }
+     }
+    },
+    {
+     "pack": "MixG40",
+     "top1": null,
+     "kl_ref": {
+      "v": 0.01643,
+      "tag": "MEASURED",
+      "src": "lab notes: 50,615 positions of agent text, KL to XeBit6.1, not to the full model"
+     },
+     "speed_ratio": {
+      "1": {
+       "v": 0.974,
+       "tag": "DERIVED",
+       "src": "lab notes frozen forecast: step 8.65 against 8.88 ms, at 2 rows"
+      },
+      "12": {
+       "v": 0.956,
+       "tag": "DERIVED",
+       "src": "lab notes frozen forecast: step 19.48 against 20.37 ms at 12 rows"
+      }
+     }
+    },
+    {
+     "pack": "XeBit4.9",
+     "top1": {
+      "v": 92.58,
+      "tag": "MAKER-REPORTED",
+      "src": "xe-serve lab notes, code top-1 against BF16 over 2,048 positions, the maker's own test"
+     },
+     "kl_ref": {
+      "v": 0.0075,
+      "tag": "MEASURED",
+      "src": "lab notes: 50,615 positions of agent text, KL to XeBit6.1, not to the full model"
+     },
+     "speed_ratio": {
+      "12": {
+       "v": 0.86,
+       "tag": "DERIVED",
+       "src": "lab notes: decode step of XeBit3.6m over XeBit4.9 at 12 to 15 rows, on an older image (f10)"
+      }
+     }
+    },
+    {
+     "pack": "XeBit6.1",
+     "top1": {
+      "v": 92.38,
+      "tag": "MAKER-REPORTED",
+      "src": "xe-serve lab notes, code top-1 against BF16 over 2,048 positions, the maker's own test"
+     },
+     "kl_ref": null
+    }
+   ]
+  },
+  {
+   "id": "snoopy-qwen4-cuda",
+   "box": "snoopy",
+   "model": "Qwen4-35B-A3B",
+   "engine": "our CUDA engine",
+   "where": "one RTX 3090 Ti, our own CUDA engine (qwengine 0025), DFlash2 draft, one server slot: agents take turns",
+   "why_no_curve": "the planner has no speed model of this engine: these are the served pack as measured",
+   "quality_note": "Nobody measured this pack against the full model. Its height is an estimate: that of XeBit4.9, the other pack with 4-bit experts and 8-bit dense layers.",
+   "packs": [
+    {
+     "pack": "NVFP4",
+     "top1": {
+      "v": 92.58,
+      "tag": "ESTIMATE",
+      "src": "taken from XeBit4.9 (4-bit experts, 8-bit dense layers alike); no KL or top-1 run of this pack"
+     },
+     "kl_ref": null,
+     "speeds": {
+      "1": {
+       "v": 73,
+       "tag": "MEASURED",
+       "src": "lab notes: recorded agent conversations, four turns, mean of two fresh servers (12-22; 65 before 0024)"
+      },
+      "6": {
+       "v": 122.9,
+       "tag": "MEASURED",
+       "src": "lab notes: six agents asking at once (12-22; 94 before 0024)"
+      },
+      "12": {
+       "v": 130.5,
+       "tag": "MEASURED",
+       "src": "lab notes: twelve agents asking at once (12-22; 46 before 0024)"
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

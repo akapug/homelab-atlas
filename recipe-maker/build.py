@@ -3076,6 +3076,39 @@ _cfr = next((c['frontier']['ledger']['id'] for c in window['configs'].values() i
 curves['default'] = next((c['key'] for c in curves['configs'] if _cfr in c['runs']), None) or max(curves['configs'], key=lambda c: max([p['tps']['v'] for p in c['points']] or [0]), default={'key': None})['key']
 
 
+def measured_packs(doc, boxes):
+    """data/measured-packs.json for the page: every pack with its top-1 and its speeds, each tagged. A top-1 the pack lacks is placed between
+    the two packs of quality_between by our KL, a speed it lacks is speed_base's times its speed_ratio: both DERIVED, both named as such"""
+    out = []
+    for s in doc['series']:
+        if s['box'] not in boxes:
+            raise ValueError('measured packs %s: no box %r' % (s['id'], s['box']))
+        raw = {p['pack']: p for p in s['packs']}
+        packs = []
+        for p in s['packs']:
+            top1 = p.get('top1')
+            if not top1 and s.get('quality_between') and p.get('kl_ref'):
+                a, b = (raw[k] for k in s['quality_between'])
+                f = (a['kl_ref']['v'] - p['kl_ref']['v']) / (a['kl_ref']['v'] - b['kl_ref']['v'])
+                top1 = {'v': round(a['top1']['v'] + f * (b['top1']['v'] - a['top1']['v']), 2), 'tag': 'DERIVED',
+                        'src': 'placed between %s and %s by our KL (%s)' % (a['pack'], b['pack'], p['kl_ref']['v'])}
+            if not top1:
+                raise ValueError('measured packs %s, %s: no top1 and nothing to place it by' % (s['id'], p['pack']))
+            speeds = dict(p.get('speeds') or {})
+            for agents, r in (p.get('speed_ratio') or {}).items():
+                if agents in speeds:
+                    raise ValueError('measured packs %s, %s: %s agents has a measured speed and a ratio' % (s['id'], p['pack'], agents))
+                speeds[agents] = {'v': round(raw[s['speed_base']]['speeds'][agents]['v'] * r['v'], 1), 'tag': 'DERIVED',
+                                  'src': '%s x %s, %s' % (s['speed_base'], r['v'], r['src'])}
+            packs.append({'pack': p['pack'], 'top1': _wtag(top1), 'kl_ref': _wtag(p.get('kl_ref')),
+                          'speeds': [dict(_wtag(speeds[a]), agents=int(a)) for a in sorted(speeds, key=int)]})
+        out.append(dict({k: s[k] for k in ('id', 'box', 'model', 'engine', 'where', 'why_no_curve', 'quality_note')}, packs=packs))
+    return out
+
+
+packs_measured = measured_packs(json.load(open(os.path.join(HERE, 'data', 'measured-packs.json'))), boxes)
+
+
 def external_rows(path, fields):
     """runs/external.jsonl rows, each tagged MEASURED-BY-THEM with src = its URL, and missing = the conditions fields (and core
     fields) the source does not declare"""
@@ -3106,7 +3139,7 @@ data = {
     'meta': {'built': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'by': 'fit-viz build.py', 'home': PUBLIC_HOME,
              'tags': {M: 'we ran it or read it live', R: 'read from a doc, file header or spec', P: 'community prior', E: 'our estimate', FIT: 'fitted to measured points'}, 'left_out': left_out},
     'gpu_findings': gpu_findings, 'types': types, 'engines': engines, 'models': models, 'boxes': boxes, 'b70move': b70move, 'anchors': anchors, 'assume': assume, 'knobs': knobs, 'conditions': conditions, 'accuracy': accuracy, 'causes': causes, 'external': external, 'bench': bench,
-    'checks': checks, 'cards': cards, 'screen': screen, 'levers': levers, 'behaviour_levers': behaviour_levers, 'paths': paths, 'recipes': recipes, 'placements': placements, 'draft_twins': draft_twins, 'decode_fits': decode_fits, 'prefill': prefill, 'dllm': dllm, 'batch': batch, 'window': window, 'network': network, 'multibox': MULTIBOX, 'variants': VARIANTS, 'curves': curves, 'workload': workload, 'task': task, 'priors': priors, 'dense_cal': dense_cal, 'moe_cal': moe_cal, 'layer_maps': layer_maps, 'upgrade': upgrade, 'roofline': roofline,
+    'checks': checks, 'cards': cards, 'screen': screen, 'levers': levers, 'behaviour_levers': behaviour_levers, 'paths': paths, 'recipes': recipes, 'placements': placements, 'draft_twins': draft_twins, 'decode_fits': decode_fits, 'prefill': prefill, 'dllm': dllm, 'batch': batch, 'window': window, 'network': network, 'multibox': MULTIBOX, 'variants': VARIANTS, 'curves': curves, 'measured_packs': packs_measured, 'workload': workload, 'task': task, 'priors': priors, 'dense_cal': dense_cal, 'moe_cal': moe_cal, 'layer_maps': layer_maps, 'upgrade': upgrade, 'roofline': roofline,
     'window_ops': json.load(open(os.path.join(HERE, 'data', 'window-ops.json'))),   # batch decode window cost per op class; tools/predict.py reads the same file
     'routing_skew': [HM.skew_evidence(HEAT_MAPS, spec) for spec in HM.jload(os.path.join(HERE, 'tools', 'heat_sources.json')).get('skew', [])],
     'alloc3': {'src': 'homelab dsv41/skew/results/2026-10-08-alloc-3bpw.json (' + alloc['rule'] + ')', 'layers': alloc_layers, 'count': sum(len(x) for x in alloc_layers)} if alloc else None,
