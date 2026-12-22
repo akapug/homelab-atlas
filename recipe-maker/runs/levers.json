@@ -6860,6 +6860,59 @@
    ],
    "engine": "xe-serve",
    "card": "b70"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "lever": "nb4: xe-serve v0.14.0's 4-block prefill QSA indexer score (qwen4_qsa_indexer_score_xmx_bf16_nb4, for launches over the decode batch width) on f37f (image f37g)",
+   "node": "q4-35b-climb-b70-1217",
+   "date": "2026-12-22",
+   "verdict": "ruled-out",
+   "label": "MEASURED",
+   "note": "MEASURED 2026-12-22 on odie B70 c1 (climb.py, f37f vs f37g, c0's env and words, 12 lanes, 4 ab/ba pairs, band tune 1.98 % / held 0.82 %, frozen PREDICTION-f37g.json): UNDO (trial 3af7acf3845e), turns/h +0.05 % tune / +0.36 % held, both inside the band; forecast 1.005 [0.998, 1.012] hit. Lost 0, wrong 0, slowest lane 28.5 / 29.3 tok/s, tokens the champion's (4055 of 4330 on the climb traces). Longest wait for host-cache room 2.078 s breaks the 2 s floor, and so did the champion's 2.047 s in the same pairs, with odie at load5 50 to 140 from builds; the gain alone already decides it. The kernel is exact (every score word byte-identical over 11 chunk shapes) and faster in its bench, but the old score is only about 7 s of a 414 s round, about 2 s of it saved over the whole journal and 1 s in the scored round (DERIVED). An UNDO here says under the band, not slower. 8 lanes not run (forecast 1.004). c0 stays on f37f.",
+   "src": "lab notes",
+   "class": "compute-slow-path",
+   "kind": [
+    "kernel",
+    "prompt-read"
+   ],
+   "engine": "xe-serve",
+   "card": "b70"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "lever": "pfpack: xe-serve v0.14.0's bit-exact prefill kernels beside f37f's (ctl pfpack=7 on image f37h: GDN WY recurrence v2, hyper-connection down v2 + up v3, fused XeBit3 gate_up + SiLU + FWHT + ActQ8)",
+   "node": "q4-35b-climb-b70-1217",
+   "date": "2026-12-22",
+   "verdict": "ruled-out",
+   "label": "MEASURED",
+   "note": "MEASURED 2026-12-22 on odie B70 c1: greedy probe SAME at pfpack 0, 1, 2, 4 and 7 (4055 of 4330 tokens the champion's, each); whether the new kernels engaged in those probes is being checked, so SAME is not yet proof they are exact; the image at pfpack=0 also ran two judged pairs at 8 lanes, inside the band (trial 8850b262d396, +1.12 % / -0.89 %). One profile round each at 12 lanes: wall 386.3 s at pfpack=0 (trial 30aeac4a7d28) against 390.5 s at pfpack=7 (trial d7d10bc27c6b), so no gain seen; the frozen forecast was 1.013 [1.004, 1.022], itself inside the 1.98 % tune band, so pfpack=7 got no judged pairs and was closed. In the pfpack=7 round the server's launch counters end at wy2 88,830, hc 269,920, w3gu 26,520, so the kernels ran there; split.py over the two journals: prefill forward fell 91.35 -> 89.55 s (167.9 -> 164.8 us a row), 1.8 s saved against a forecast of 5.16 [1.74, 8.59]; the rest of the round gave it back (decode-only 255.8 -> 257.8 s, admission 6.4 -> 8.6 s). One round each: a wall difference of 1.1 % is inside the noise, so this shows no gain, not a loss.",
+   "src": "lab notes",
+   "class": "compute-slow-path",
+   "kind": [
+    "kernel",
+    "prompt-read"
+   ],
+   "engine": "xe-serve",
+   "card": "b70"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "lever": "decode host pipe (ctl hpipe=3 on image f37i = f37h + the pipe): the next multi-lane decode step submitted behind a host gate while this one runs, a finished lane's GDN state saved and put back, and the n-gram gather kept on the scheduler thread to 32 rows",
+   "node": "q4-35b-climb-b70-1217",
+   "date": "2026-12-22",
+   "verdict": "ruled-out",
+   "label": "MEASURED",
+   "note": "MEASURED 2026-12-22 on odie B70 c1: hpipe=3 hung the server in 2 of 2 12-lane rounds (last trial 8f23478a6e84), both at the same request as the first step that could be pre-submitted came up: one thread spinning in the driver's host wait, /health still ok; cause UNKNOWN. No pipelined step has been timed. The SAME token verdicts at hpipe=3 (trials c2545446e527 and bbdf99a96ed0) prove nothing about the pipe: piped=0 and ghosts=0 over 566 and 565 steps, because the probe asks for logprobs, which the pipe refuses. The hpipe=0 round ran 386.7 s (trial 11330e4cc6fe) with a host gap of 1.328 ms a step. A repaired pipe is DERIVED at 1.008 [0.965, 1.042] at 12 lanes, under the 1.0198 bar. Closed, not queued. Before any more card time: two lanes at hpipe=3 without logprobs, then a token probe without logprobs that shows piped > 0.",
+   "src": "lab notes",
+   "class": "scheduler-slot",
+   "kind": [
+    "cpu-threads"
+   ],
+   "engine": "xe-serve",
+   "card": "b70"
   }
  ],
  "not_levers": {
