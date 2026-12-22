@@ -6887,7 +6887,7 @@
    "date": "2026-12-22",
    "verdict": "ruled-out",
    "label": "MEASURED",
-   "note": "MEASURED 2026-12-22 on odie B70 c1: greedy probe SAME at pfpack 0, 1, 2, 4 and 7 (4055 of 4330 tokens the champion's, each); whether the new kernels engaged in those probes is being checked, so SAME is not yet proof they are exact; the image at pfpack=0 also ran two judged pairs at 8 lanes, inside the band (trial 8850b262d396, +1.12 % / -0.89 %). One profile round each at 12 lanes: wall 386.3 s at pfpack=0 (trial 30aeac4a7d28) against 390.5 s at pfpack=7 (trial d7d10bc27c6b), so no gain seen; the frozen forecast was 1.013 [1.004, 1.022], itself inside the 1.98 % tune band, so pfpack=7 got no judged pairs and was closed. In the pfpack=7 round the server's launch counters end at wy2 88,830, hc 269,920, w3gu 26,520, so the kernels ran there; split.py over the two journals: prefill forward fell 91.35 -> 89.55 s (167.9 -> 164.8 us a row), 1.8 s saved against a forecast of 5.16 [1.74, 8.59]; the rest of the round gave it back (decode-only 255.8 -> 257.8 s, admission 6.4 -> 8.6 s). One round each: a wall difference of 1.1 % is inside the noise, so this shows no gain, not a loss.",
+   "note": "MEASURED 2026-12-22 on odie B70 c1: greedy probe SAME at pfpack 0, 1, 2, 4 and 7 (4055 of 4330 tokens the champion's, each); the launch counters of those probes were not read, so SAME alone does not prove the new kernels exact; the image at pfpack=0 also ran two judged pairs at 8 lanes, inside the band (trial 8850b262d396, +1.12 % / -0.89 %). One profile round each at 12 lanes: wall 386.3 s at pfpack=0 (trial 30aeac4a7d28) against 390.5 s at pfpack=7 (trial d7d10bc27c6b), so no gain seen; the frozen forecast was 1.013 [1.004, 1.022], itself inside the 1.98 % tune band, so pfpack=7 got no judged pairs and was closed. In the pfpack=7 round the server's launch counters end at wy2 88,830, hc 269,920, w3gu 26,520, so the kernels ran there, and read by kernel their own seconds fell by about 2.1 s (b70-q4-f38-prefill-1222); split.py over the two journals: prefill forward fell 91.35 -> 89.55 s (167.9 -> 164.8 us a row), 1.8 s saved against a forecast of 5.16 [1.74, 8.59]; the rest of the round gave it back (decode-only 255.8 -> 257.8 s, admission 6.4 -> 8.6 s). One round each: a wall difference of 1.1 % is inside the noise, so this shows no gain, not a loss.",
    "src": "lab notes",
    "class": "compute-slow-path",
    "kind": [
@@ -6913,6 +6913,285 @@
    ],
    "engine": "xe-serve",
    "card": "b70"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "lever": "decode QSA attention in fewer instructions a token (ctl attnpack=1), and independent launches of a step side by side (attnpack=2), on f37i",
+   "node": "q4-35b-climb-b70-1217",
+   "date": "2026-12-22",
+   "verdict": "measured",
+   "label": "MEASURED",
+   "note": "MEASURED 2026-12-22 on odie B70 c1, step only, 12 rows at 42K to 108K tokens, words interleaved on one server: step wall saved 0.501 ms (attention kernels), 0.902 ms (launches side by side), 1.171 ms (both); card busy time saved 0.475 / 0.868 / 1.367 ms. Exact: 0 words differ against the old kernels, 750 greedy tokens a row the same in 12 of 12 rows for each word. FORECAST, frozen before card time: 0.55 [0.3, 0.7], 0.9 [0.2, 1.4], 1.45 [0.5, 2.1] ms; all inside, each busy time under its central. DERIVED: both words 13.2 s of f37f's 397.9 s round by the wall, speed 1.034 to 1.040. NOT MEASURED: any judged round, and 8 rows or fewer as a fixed width. The kernels' word went into image f38; the launches are the same lever as dpar.",
+   "src": "lab notes",
+   "class": "compute-slow-path",
+   "kind": [
+    "kernel"
+   ],
+   "engine": "xe-serve",
+   "card": "b70"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "lever": "parallel launches (ctl dpar=1): the batched decode step recorded out of order, a barrier before every launch except the independent ones, on f37i",
+   "node": "q4-35b-climb-b70-1217",
+   "date": "2026-12-22",
+   "verdict": "measured",
+   "label": "MEASURED",
+   "note": "MEASURED 2026-12-22 on odie B70 c1, step only, 12 lanes, off and on interleaved: decode step 20.819 -> 19.920 ms, 0.90 ms saved, 0.957 [0.950, 0.964]; greedy tokens SAME over 24 turns (2,221 tokens). FORECAST, frozen: 0.7 [0.2, 1.2] ms, then 1.05 [0.6, 1.35] after the microbench; both hit. DERIVED: 10.1 s of f37f's 397.9 s round, 1.026 [1.012, 1.038]. NOT MEASURED: a judged round. The loss it cuts is many short launches each filling the card alone and draining. Tried on top and dropped, all byte-identical: weight prefetch launches, earlier or wider dense reads, hyper-connection weight lines asked for at the start (from noise to 22 us a layer slower). The hyper-connection chain, about 1.9 ms a step, is true dependencies and stays open.",
+   "src": "lab notes",
+   "class": "compute-slow-path",
+   "kind": [
+    "kernel"
+   ],
+   "engine": "xe-serve",
+   "card": "b70"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "lever": "decode 3-bit expert gate_up with a cheaper exact weight unpack and row sums made once (ctl x3u), on f37i",
+   "node": "q4-35b-climb-b70-1217",
+   "date": "2026-12-22",
+   "verdict": "measured",
+   "label": "MEASURED",
+   "note": "MEASURED 2026-12-22 on odie B70 c1, kernel bench only (random weights, routing drawn to the measured union), ms a step: 11 rows 5.947 -> 4.303 (1.644 and 1.608 saved in two runs), 12 rows 1.817 / 1.686 saved, 8 rows 0.448 / 0.477, 4 and 2 rows 0.04 or less. Every output equals the old kernel's. Cause, from the instruction listing and ablations: the kernel was bound by its weight unpack (432 -> 197 instructions an expert), not by bytes. FORECAST, frozen: 1.8 [0.9, 2.3] ms at 11 rows, hit. DERIVED: 1.048 [1.035, 1.057] at 12 lanes, 1.019 [1.004, 1.030] at 8. This record has no served run; its served step is image f38's. The same rewrite of the 4-bit down kernel was 0.13 to 0.20 ms slower at 11 to 16 rows (forecast 0.4 [0.1, 0.6] saved, missed) and is dropped: that kernel is byte or latency bound.",
+   "src": "lab notes",
+   "class": "compute-slow-path",
+   "kind": [
+    "kernel"
+   ],
+   "engine": "xe-serve",
+   "card": "b70"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "lever": "image f38 = f37i + three decode levers stacked: attnpack=1 (attention kernels), dpar=1 (parallel launches), x3u=3 (3-bit gate_up)",
+   "node": "q4-35b-climb-b70-1217",
+   "date": "2026-12-22",
+   "verdict": "open",
+   "label": "MEASURED",
+   "note": "MEASURED 2026-12-22 on odie B70 c1, decode step only, NOT judged: all three words on against all off, one server, interleaved, contexts of 42K to 108K tokens: 22.255 -> 19.477 ms at 12 rows (median pair 2.674 saved), 16.469 -> 15.06 at 8 (1.282), 9.18 -> 8.651 at 2 (0.484), nothing at 1 (a lone row does not take the batched step). Tokens on against off the same in 12 of 12 long rows and 4 of 4 short ones; off against off gave 11 of 12, so the base path does not always repeat itself. All three counters ran. The levers alone add up to about 3.1 ms at 12 rows; the stack gives 2.67. FORECAST, frozen before any judged row: 1.071 [1.057, 1.081] at 12 lanes, 1.049 [1.033, 1.06] at 8, both over the 1.98 % band. UNKNOWN: turns an hour, and steps with prefill mixed in. Trap found: a plain merge switches x3u off from 10 rows with tokens still the same, so only a launch counter shows it.",
+   "src": "lab notes",
+   "class": "compute-slow-path",
+   "kind": [
+    "kernel"
+   ],
+   "engine": "xe-serve",
+   "card": "b70"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "lever": "pfchain (ctl pfchain=3 on f37i): a prompt's snapshot-cut chunks run as segments of one prefill pass, the state at each cut banked on the card",
+   "node": "q4-35b-climb-b70-1217",
+   "date": "2026-12-22",
+   "verdict": "open",
+   "label": "MEASURED",
+   "note": "MEASURED 2026-12-22 on odie B70 c1, microbench of build 1, 11 rows decoding, one turn of about 1,450 rows at 65K: first token 523 -> 399 ms, prefill forward 221.55 -> 213.65 ms, 2 passes -> 1; bit-exact (0 state and 0 K/V differences, 0 of 32 greedy replies differ). OPEN, not judged, not to be shipped yet: build 2 has host tests only and no 12-lane round has run on either. FORECAST: 1.0305 [1.0193, 1.0458] at 12 lanes was refuted by the microbench (7.9 ms a removed pass against about 26 due); the second, 1.015 [1.006, 1.026], is untested and under the 1.98 % band. DERIVED from two profile rounds: one batched GDN/QSA launch over a merged pass's segments can save at most 1.4 to 1.9 s a round, so it was refuted before building.",
+   "src": "lab notes",
+   "class": "prompt-read",
+   "kind": [
+    "prompt-read",
+    "prefix-reuse"
+   ],
+   "engine": "xe-serve",
+   "card": "b70"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "lever": "drafts only at 1 and 2 decode rows (image f37w: ctl mtpw=N on f37f's levers), with the climb able to judge those widths",
+   "node": "q4-35b-climb-b70-1217",
+   "date": "2026-12-22",
+   "verdict": "open",
+   "label": "MEASURED",
+   "note": "MEASURED 2026-12-22 on odie B70 c1, the control only (f37f, one round each, no band yet, load5 57 to 74): 1 row 116.5 reply tok/s, decode step 7.6 ms (trial dae8c949d771); 2 rows 178.9 tok/s, 8.9 to 9.0 ms at a mean of 1.9 rows (trial 118d6ef74260). Drafting at 1 and 2 rows is NOT MEASURED: the first drafting round was cut by a power-off and f37w has never served a token. DERIVED, not a frozen forecast: whole-round speed 1.22 at 1 row and 1.19 at 2 for f37w against f37f; all three earlier draft forecasts came in 11 to 25 points low. The climb now ends a lever whose counter never moves as NOT-ENGAGED and a silent server as HUNG, and lets a lever declare its target widths if it is not behind at 8 and 12 lanes.",
+   "src": "lab notes",
+   "class": "compute-slow-path",
+   "kind": [
+    "drafting",
+    "batching-width"
+   ],
+   "engine": "xe-serve",
+   "card": "b70"
+  },
+  {
+   "box": "droopy",
+   "model": "q4-35b",
+   "lever": "own gfx906 kernels for the IQ2/IQ3 expert and short dense mat-vecs (patch on llama.cpp 3a4d304 HIP) on the MI50 at 110 W",
+   "node": "q4-35b-mi50-3620-1216",
+   "date": "2026-12-22",
+   "verdict": "kept",
+   "label": "MEASURED",
+   "note": "MEASURED 2026-12-22 on droopy's MI50 at 110 W, Qwen4-35B-A3B GSQ-RCO IQ2_S, stock llama.cpp 3a4d304 HIP against the patched build, 4 paired blocks, medians: batched 60.5 -> 75.0 tok/s for 1 stream (1.26x) and 122.8 -> 168.6 for 4 agents (1.37x); server with MTP 64.7 -> 75.9 for 1 agent (1.21x) and 98.2 -> 120.1 for 4 (1.20x). Answers 7 of 7; every tested call shape bit-identical; tokens the same with and without MTP on a fresh server (after earlier requests stock varies from itself, cause UNKNOWN). Prompt rate: no loss and no gain (876 against 838 tok/s at 1 agent, 810 against 808 at 4; the paired ratios over 1 come from slow stock runs). Decode passes the frozen rule; not deployed. Cause of the gain: the expert kernel was bound by its instructions (grid lookups through global memory, a quarter-rate multiply, idle lanes), not by memory: expert kernels 3960 -> about 1300 us a step at 1 stream. Next gap: about 2,000 dispatches a step.",
+   "src": "lab notes",
+   "class": "compute-slow-path",
+   "kind": [
+    "kernel"
+   ],
+   "engine": "llamacpp",
+   "card": "mi50"
+  },
+  {
+   "box": "droopy",
+   "model": "q4-35b",
+   "lever": "a Pascal port of our qwengine fork to the GTX 1080 Ti, with an expert cache on the card and the rest in RAM",
+   "node": "q4-35b-qwengine-stage1-3090ti-1216",
+   "date": "2026-12-22",
+   "verdict": "ruled-out",
+   "label": "DERIVED",
+   "note": "DERIVED 2026-12-22, no port, by the frozen rule: the fork's likely decode at 4 agents, 16K, is 84.3 tok/s with replayed expert misses and the card's MEASURED upload rate (7.5 GB/s one expert at a time, against 12 guessed; why so low is UNKNOWN), under 1.10x of the 93 tok/s MEASURED for llama.cpp's own expert cache there; it would need 103. The 84.3 flatters the fork: it assumes Pascal reaches the share of its byte floor that tensor cores reach on the 3090 Ti. MEASURED by compiling: 35 of 48 CUDA files refuse sm_61 and sm_60. No port was built. What would reopen it: real agent prompts on llama.cpp under 76.6 tok/s at 4 agents, or a P100 16 GB (likely 237, DERIVED).",
+   "src": "lab notes",
+   "class": "compute-slow-path",
+   "kind": [
+    "kernel",
+    "expert-placement"
+   ],
+   "engine": "qwengine",
+   "card": "1080ti"
+  },
+  {
+   "box": "droopy",
+   "model": "q4-35b",
+   "lever": "llama.cpp's expert cache on the GTX 1080 Ti: every expert in RAM (--n-cpu-moe 40) behind --moe-cache-mib 5000 to 7400",
+   "node": "q4-35b-qwengine-stage1-3090ti-1216",
+   "date": "2026-12-22",
+   "verdict": "measured",
+   "label": "MEASURED",
+   "note": "MEASURED 2026-12-22 on droopy's GTX 1080 Ti, Qwen4-35B-A3B GSQ-RCO IQ2_S, llama.cpp 3a4d304, 16K prompts, host shared at load 17 to 49: about 93 tok/s total decode at 4 agents (5 runs, 90 to 95) and 36.5 at 1 agent (one run); prompts 299 to 527 tok/s. With 9 expert layers on the CPU instead it made 57 to 64 at 4 agents, with 19 layers 38 to 42. Cache size between 5,000 and 7,400 MiB barely matters. FORECAST, frozen: 88 [55, 125] and 50 [35, 68], both inside. Limits: the bench feeds random tokens, so cache hits are not those of agent text, and the n-gram lookup file was warm in memory; no real prompt was run. VOID: the first run there waited on the hard disk (that 39 GB lookup file, disk 96 % busy, card at 0 %), so its rate says nothing about the card. A server needs that file on fast storage and warm.",
+   "src": "lab notes",
+   "class": "memory-tier",
+   "kind": [
+    "expert-placement"
+   ],
+   "engine": "llamacpp",
+   "card": "1080ti"
+  },
+  {
+   "box": "snoopy",
+   "model": "q4-35b",
+   "lever": "qwengine MoE grouped experts with a lean X ring (0021-moe-lean-ring, QWENGINE_MOE_XPIPE=2, or 3 with 48-row tiles)",
+   "node": "q4-35b-qwengine-stage1-3090ti-1216",
+   "date": "2026-12-22",
+   "verdict": "ruled-out",
+   "label": "MEASURED",
+   "note": "MEASURED 2026-12-22 on snoopy's RTX 3090 Ti: NO KEEP, slower. By the frozen rule cold prefill is +9.75 % for arm 2 and +7.93 % for arm 3 against the live 0020 kernels. FORECAST, frozen: -2.6 % [-8.1, +1.2] and -2.9 % [-8.7, +2.4]; both missed. The rule's figures understate the loss, because the first control run was disturbed by a disk read (3.623 s): against the clean one (2.774 s) the arms are about 27 % and 24 % slower, a comparison chosen after seeing the data. Kernel counters agree: the up kernel takes 1.90 and 1.82 times as long (820 us against 1,556 and 1,497), the down kernel 1.07 and 1.02. The static stall count fell as designed (74.2 -> 51.6 and 50.3 cycles per tensor multiply, up), but the kernel loads 1.75 times the sectors (arm 2) and waits on memory instructions. Cause, INFERRED (a count of sector and block pairs matches all eight L1 counters within 1.2 %): the new layout splits each 32-byte sector over two shared blocks, so the L1 is asked for it twice; the disassembly shows the same copies per tensor multiply as live. So a static stall count does not rank these kernels, and the script that ranked them is withdrawn. DERIVED ceiling for fewer loads in live's own up kernel: 1.6 % of a chunk, because a fixed time per tensor multiply (cause UNKNOWN) comes next. The word check was exact; greedy parity was not run. Live stays on 0020.",
+   "src": "lab notes",
+   "class": "compute-slow-path",
+   "kind": [
+    "kernel",
+    "prompt-read"
+   ],
+   "engine": "qwengine",
+   "card": "3090ti"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "lever": "fill c0's empty lanes with pool work held at 7 requests in all, standing aside when the live seat's requests come (card_fill.py)",
+   "node": "q4-35b-team-b70-1216",
+   "date": "2026-12-22",
+   "verdict": "open",
+   "label": "MEASURED",
+   "note": "MEASURED 2026-12-22 on odie B70 c0. Second run, cut at 9.5 min for a hot disk: 185.5 -> 355.0 tok/s for the card, 2.34 -> 7.02 rows a step, 0 of 217 requests lost, but the main conversation's first token p90 1.29 -> 2.33 s (floor 2 s) and its speed 95.8 -> 54.1 tok/s. First run, 36 min: 50.9 -> 354.5 tok/s, main p90 1.78 s over the window and 2.15 s over its last 30 min, which stopped it; the hour before had no helpers, so the two columns do not hold the same load. The filler is OFF and no watched hour is complete. Cause of the wait: not queueing (about 10 ms) but the decode steps run between main's own prefill passes (mean 117 -> 524 ms on turns with 3,000 or more new tokens), beside its own prefill (1331 -> 1509 ms). DERIVED by replaying the scheduler: main first takes the worst p90 to 1.73 / 1.94 s; holding back the filler's new requests changes nothing. FORECAST for the hour with main first, frozen: 1.7 s [0.9, 2.1], card 354 tok/s [335, 368]; built, not run. Image f39 (f38 with main first and pfchain) is frozen at 1.7 s [0.9, 2.1] and 380 tok/s [350, 398] for that hour, not run; its first check on c1 (MEASURED, 5 turns an arm, about 5,000 new tokens on 100K, seven rows decoding) FAILED its own rule: one reply differs with main first on (cause INFERRED: another number of rows beside it), one counter line was missing and the last words went unconfirmed (two faults of the check and its counter, cured, not rerun). First token there, off -> main first -> both: 1,271 -> 1,061 -> 1,052 ms alone, 2,020 -> 1,377 -> 1,348 ms beside a helper's 6,000-token prompt; the frozen levels missed low by about 200 ms, the savings hit. The first run also let a model-written test take about 61 GB of the box; every such run now has a 2 GB limit.",
+   "src": "lab notes",
+   "class": "scheduler-slot",
+   "kind": [
+    "batching-width",
+    "harness"
+   ],
+   "engine": "xe-serve",
+   "card": "b70"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "lever": "where the live seat's first token goes on a big turn (3,000 to 16,384 new tokens): keep token ids and upload the restored snapshot behind the first pass, not a faster prefill kernel",
+   "node": "q4-35b-team-b70-1216",
+   "date": "2026-12-22",
+   "verdict": "open",
+   "label": "DERIVED",
+   "note": "DERIVED 2026-12-22 from c0's journal (83 big turns, image f37f) and a fit of 101 passes profiled on c1; no new card run. PREFILL HEADROOM: about 2.5x (2.3x to 2.6x) on a full pass of 2,048 rows, not the 4x read from \"about 25 % of the card\": such a pass is at 38 % of its floor, or 44 % with this record's own floors (271.4 ms now, MEASURED fit, against 120.2, DERIVED); the 25 % is MEASURED over whole iterations, small passes with decode rows in them. A big turn's first token is 1,746 ms on average: own prefill 859 (DERIVED from the fit), other prompts and their decode steps 550 (DERIVED), read, render and tokenize 193, upload of the restored snapshot 108, queue and admission 37 (all three MEASURED). FORECAST, nothing built: main first with pfchain 250 ms [100, 450] saved; keeping token ids 100 [40, 150] on every turn; the upload behind the first pass 80 [30, 110]; any one kernel family 10 [0, 40]. They share the steps and do not add up.",
+   "src": "lab notes",
+   "class": "prompt-read",
+   "kind": [
+    "prompt-read",
+    "prefix-reuse"
+   ],
+   "engine": "xe-serve",
+   "card": "b70"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "lever": "cheaper launches in the decode step (image f39): merge the SiLU, rotation and reduce launches into their neighbours",
+   "node": "q4-35b-climb-b70-1217",
+   "date": "2026-12-22",
+   "verdict": "open",
+   "label": "DERIVED",
+   "note": "DERIVED 2026-12-22 from the source and served profiles; no card run. CEILING: a decode step has 1,077 launches at 2 rows and 1,209 at 12; a fixed price is at most 1.42 us each, so all launches together explain at most 1.53 ms (18 %) of the 2-row step and 1.72 ms (9 %) of the 12-row step. Merging every launch a fused kernel could absorb gives at most 0.40 ms (4.6 %) at 2 rows and 0.47 ms (2.4 %) at 12. Of the 1.20 ms that dense and hyper-connection launches cost at 2 rows, at least 0.51 is something else, UNKNOWN. A bench that tells the causes apart is built and tested without a card and has not run. FORECAST, frozen: nothing reaches 0.30 ms at 2 rows (P 0.75, a guess), and then nothing is built.",
+   "src": "lab notes",
+   "class": "compute-slow-path",
+   "kind": [
+    "kernel"
+   ],
+   "engine": "xe-serve",
+   "card": "b70"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "lever": "decode host pipe repaired (image f40 = f38 + ctl hpipe with two recorded lists a row set)",
+   "node": "q4-35b-climb-b70-1217",
+   "date": "2026-12-22",
+   "verdict": "open",
+   "label": "PREDICTED",
+   "note": "PREDICTED 2026-12-22: 1.014 [0.971, 1.057] at 12 lanes, centre under the 1.98 % band. Built as a patch and host-tested (314 checks); it has never run on a card and no image is built. The gap it goes for is MEASURED on f37i: 1.33 ms at 12 lanes from one step's end to the next launch, the largest single gap to a floor in f38's 19.48 ms step (then DERIVED: dense 1.24, hyper-connections 1.15, gate_up 0.89). Why f37i's pipe hung, INFERRED from the driver's source: the next step replayed the command list the card was still running, and each submit resets that list's counter. f40 records two lists a row set and refuses a running one.",
+   "src": "lab notes",
+   "class": "compute-slow-path",
+   "kind": [
+    "kernel"
+   ],
+   "engine": "xe-serve",
+   "card": "b70"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "lever": "the dense and hyper-connection gaps of the f38 decode step: no-launch reduce, and SiLU with rotation in one launch",
+   "node": "q4-35b-climb-b70-1217",
+   "date": "2026-12-22",
+   "verdict": "ruled-out",
+   "label": "DERIVED",
+   "note": "DERIVED 2026-12-22 from served profiles and the disassembly; no card run. The dense, hyper-connection and gate_up gaps (3.3 ms of the 12-row step) are real time, but only 0.29 ms at 12 rows, 0.27 at 8 and 0.23 at 2 has a known cure, under the record's 1 ms bar, so nothing was built. Instructions do not limit dense or hyper-connections at any width. At 2 rows most of the gap is each launch's own start and end (0.54 and 0.66 ms a step). What would reopen it: the launch bench of b70-q4-f42-ablate-1222.",
+   "src": "lab notes",
+   "class": "compute-slow-path",
+   "kind": [
+    "kernel"
+   ],
+   "engine": "xe-serve",
+   "card": "b70"
+  },
+  {
+   "box": "snoopy",
+   "model": "q4-35b",
+   "lever": "qwengine's fixed cost of a prefill chunk (22.5 ms) by cause on the RTX 3090 Ti, and the two cures left: 2,048-token chunks, anchor cuts in the server",
+   "node": "q4-35b-qwengine-stage1-3090ti-1216",
+   "date": "2026-12-22",
+   "verdict": "open",
+   "label": "MEASURED",
+   "note": "MEASURED from the recorded trace of live 0019 on snoopy's RTX 3090 Ti, read again by cause on 2026-12-22; no new card run. Of 22.5 ms a chunk (a line fitted over 341 to 1,024 tokens): dense kernels 10.90, expert kernels 7.58, attention and GDN 3.42, gaps between 1,139 launches 0.57; host scheduling, uploads, waits and snapshots 0. So 97 % is kernel time and nothing is left in the host or driver. DERIVED: about 5.4 of the experts' 7.58 is part-full tiles and padding, and 8.6 of the dense 10.90 is whole tiles run for part of one. Cures, neither built: 2,048-token chunks, MEASURED before at -14.6 % cold and -12.5 % warm but greedy parity 0 of 7 and 236 MiB more; FORECAST on 0020 -13 % [-15, -6] cold, -11 % [-14, -3] warm. Anchor cuts in the server: DERIVED by replay of 34 recorded turns 23.61 -> 21.11 s, FORECAST -10.6 % [-14, 0] warm, +1.5 % [0, +4] on one cold prompt.",
+   "src": "lab notes",
+   "class": "prompt-read",
+   "kind": [
+    "prompt-read",
+    "kernel"
+   ],
+   "engine": "qwengine",
+   "card": "3090ti"
   }
  ],
  "not_levers": {
