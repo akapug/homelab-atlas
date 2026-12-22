@@ -7264,24 +7264,6 @@
    "card": "rtx6000"
   },
   {
-   "box": "odie",
-   "model": "q4-35b",
-   "lever": "drafts only at 1 and 2 decode rows (image f37w: ctl mtpw=N on f37f's levers), with the climb able to judge those widths",
-   "node": "q4-35b-climb-b70-1217",
-   "date": "2026-12-22",
-   "verdict": "open",
-   "label": "MEASURED",
-   "note": "MEASURED 2026-12-22 on odie B70 c1, the control only (f37f, one round each, no band yet, load5 57 to 74): 1 row 116.5 reply tok/s, decode step 7.6 ms (trial dae8c949d771); 2 rows 178.9 tok/s, 8.9 to 9.0 ms at a mean of 1.9 rows (trial 118d6ef74260). Drafts on against off, 11:17Z, four pairs (MEASURED): 1.31 [1.17, 1.46] at 1 row (115.4 -> 150.6 tok/s) and 1.34 [1.18, 1.52] at 2 (187.8 -> 249.7), 0.80 of 36,169 drafts kept; forecast 1.30 and 1.22. VERDICT TOKENS: one row at a time the greedy text differs between drafts on and off, first at token 551 of one prompt, so THE SPEED DOES NOT COUNT. The drafts are not the reason: a walk on c1 at 12:05Z (MEASURED, 4 prompts) compared 204 drafts, 172 kept, none wrongly, no row of ten arms with other bits. The cause is in how the prompt is read, DERIVED from the code and the boot lines: the draft layer raises the engine's step width from 24 rows to 32, so prompt windows of 25 to 32 rows ran on other kernels, which round differently. Image f37x holds the width at 24; its gate is frozen and has not run. The climb now ends a lever whose counter never moves as NOT-ENGAGED and a silent server as HUNG, and lets a lever declare its target widths if it is not behind at 8 and 12 lanes.",
-   "src": "lab notes; lab notes (lane, not on master yet) lab notes",
-   "class": "compute-slow-path",
-   "kind": [
-    "drafting",
-    "batching-width"
-   ],
-   "engine": "xe-serve",
-   "card": "b70"
-  },
-  {
    "box": "snoopy",
    "model": "q4-35b",
    "lever": "qwengine 0022: a parked conversation keeps all its snapshots; 0023: the start reads the PLE table instead of faulting it in",
@@ -7365,6 +7347,42 @@
    "kind": [
     "kernel",
     "prompt-read"
+   ],
+   "engine": "xe-serve",
+   "card": "b70"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "lever": "drafts only at 1 and 2 decode rows (image f37w: ctl mtpw=N on f37f's levers), with the climb able to judge those widths",
+   "node": "q4-35b-climb-b70-1217",
+   "date": "2026-12-22",
+   "verdict": "caveat",
+   "label": "MEASURED",
+   "note": "MEASURED 2026-12-22 on odie B70 c1, the control only (f37f, one round each, no band yet, load5 57 to 74): 1 row 116.5 reply tok/s, decode step 7.6 ms (trial dae8c949d771); 2 rows 178.9 tok/s, 8.9 to 9.0 ms at a mean of 1.9 rows (trial 118d6ef74260). Drafts on against off, 11:17Z, four pairs (MEASURED): 1.31 [1.17, 1.46] at 1 row (115.4 -> 150.6 tok/s) and 1.34 [1.18, 1.52] at 2 (187.8 -> 249.7), 0.80 of 36,169 drafts kept; forecast 1.30 and 1.22. VERDICT TOKENS: one row at a time the greedy text differs between drafts on and off, first at character 551 of one prompt, so THE SPEED DOES NOT COUNT. The drafts are not the reason: a walk on c1 at 12:05Z (MEASURED, 4 prompts) compared 204 drafts, 172 kept, none wrongly, no row of ten arms with other bits. The cause is in how the prompt is read, DERIVED from the code and the boot lines: the draft layer raises the engine's step width from 24 rows to 32, so prompt windows of 25 to 32 rows ran on other kernels, which round differently. Image f37x holds the width at 24 and answers 48 of 48 turns with the same text (12:44Z), so the cause is tested; f37x has its own row. The climb now ends a lever whose counter never moves as NOT-ENGAGED and a silent server as HUNG, and lets a lever declare its target widths if it is not behind at 8 and 12 lanes.",
+   "src": "lab notes",
+   "class": "compute-slow-path",
+   "kind": [
+    "drafting",
+    "batching-width"
+   ],
+   "engine": "xe-serve",
+   "card": "b70"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "lever": "drafts only at 1 and 2 decode rows, engine step width held at 24 (image f37x: f37w with the width cure), its own frozen gate",
+   "node": "q4-35b-climb-b70-1217",
+   "date": "2026-12-22",
+   "verdict": "open",
+   "label": "MEASURED",
+   "note": "VERDICT UNRESOLVED (the gate's own word, 13:32Z; not a pass, and the rule and the verdict stay). MEASURED 2026-12-22 on odie B70 c1, drafts on against off, same work: 1.34 [1.30, 1.38] at 1 row and 1.33 [1.31, 1.35] at 2 rows, four pairs each; 1.16 [1.14, 1.18] on the 3-lane mix (2.3 rows on average) and 1.12 [1.09, 1.16] on the 8-lane mix (4.3 rows on average), three pairs each; no pair was slower. The off arm's own noise on the 8-lane mix is 0.042, over the frozen limit of 0.030: that alone keeps it from a pass. Text: 48 of 48 replies the same with drafts and without, 5 of the prompt windows in the 25 to 32 rows that parted on f37w, 2,343 drafts (12:44Z). Not on c0. The same drafts on the code c0 runs are other images: f44x ended PATH at 13:44Z (41 of 48 turns read another way: its merge let a restored chat start without the draft layer), and f44y corrects that and has not been judged. Their verdicts get their own rows.",
+   "src": "lab notes",
+   "class": "compute-slow-path",
+   "kind": [
+    "drafting",
+    "batching-width"
    ],
    "engine": "xe-serve",
    "card": "b70"

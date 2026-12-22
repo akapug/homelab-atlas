@@ -133,30 +133,58 @@
   // ---------- compute ----------
   const DEFAULT_MIN_RUNS = 2;   // measured runs on a box before its model is the page's first layout there
   let R = null;
+  // ---------- the default view, solved when the page is published ----------
+  // tools/page_start.js runs this page once for a new visitor's box and settings and stores what its first view took from the solver:
+  // the calibration (as the values it set in the data), each curve with its best layouts, the owner's layout and the predictions of the
+  // measured runs. It is used only for that build, box and settings; anything else is solved here, as before. No file: all solved here.
+  const startKey = () => JSON.stringify([data.meta.built, st.box, st.knobs, st.heat, data.overrides]);
+  // a layout's tier and type arrays as runs: value, length, value, length, ...
+  const packLay = lay => ['tier', 'type'].map(k => { const a = lay[k], out = []; for (let i = 0, j; i < a.length; i = j) { for (j = i + 1; j < a.length && a[j] === a[i]; j++); out.push(a[i], j - i); } return out; });
+  const openRuns = r => { let n = 0; for (let i = 1; i < r.length; i += 2) n += r[i]; const a = new Int8Array(n); for (let i = 0, at = 0; i < r.length; at += r[i + 1], i += 2) a.fill(r[i], at, at + r[i + 1]); return a; };
+  const openLay = p => ({ tier: openRuns(p[0]), type: openRuns(p[1]) });
+  function startView() {   // what page_start.js stores, next to the values compute() set in the data
+    const best = b => b && { lam: b.lam, ev: b.ev, lay: packLay(b.lay) };
+    return JSON.stringify({ curves: R.curves.map(c => ({ mk: c.mk, eng: c.eng, ei: c.ei, dash: c.dash, pts: c.pts, b20: best(c.b20), b25: best(c.b25), fast: best(c.fast) })),
+      owner: R.owner && { ev: R.owner.ev, lay: packLay(R.owner.lay) }, measured: measuredHere() }, (k, x) => ArrayBuffer.isView(x) ? Array.from(x) : x);
+  }
+  // a value worked out on first use: a layout's solver context is needed only when that layout is loaded
+  const lazy = (o, k, f) => { const set = value => Object.defineProperty(o, k, { value, writable: true, configurable: true, enumerable: true }); return Object.defineProperty(o, k, { configurable: true, enumerable: true, get() { const x = f(); set(x); return x; } }); };
+  function solved() {
+    const F = window.FIT_START;
+    if (!F || F.key !== startKey() || st.networkApplied) return null;
+    const S = JSON.parse(F.view), best = b => b && { lam: b.lam, ev: b.ev, lay: openLay(b.lay) };
+    JSON.parse(F.set).forEach(([at, x]) => { let o = data; at.slice(0, -1).forEach(k => { o = o[k]; }); o[at[at.length - 1]] = x; });
+    const curves = S.curves.map(c => lazy({ mk: c.mk, eng: c.eng, ei: c.ei, pts: c.pts, b20: best(c.b20), b25: best(c.b25), fast: best(c.fast), color: modelColor(c.mk, c.eng), dash: c.dash }, 'ctx', () => contextFor(c.mk, c.eng)));
+    return { curves, measured: S.measured, owner: S.owner && lazy({ lay: openLay(S.owner.lay), ev: S.owner.ev }, 'ctx', ownerContext) };
+  }
+  const contextFor = (mk, eng) => { const hs = heatFor(mk); return FM.prepare(FM.context(data, st.box, mk, eng, st.knobs), hs.plan, hs.score); };
+  const ownerContext = () => { const hs = heatFor('v41'); return FM.prepare(FM.context(data, 'droopy', 'v41', 'ik', Object.assign({}, st.knobs, { perExpertTypes: true })), hs.plan, hs.score); };
+  let fittedOn = null;   // what data.cal was worked out from
   function compute() {
     const t0 = performance.now();
-    FM.applyCal(data);
-    const curves = [];
-    MODELS.forEach(mk => {
+    const start = solved(), fitted = [JSON.stringify(data.overrides), data.network, data.window];
+    // the fit reads the data and the visitor's own numbers, never the box or the settings: another box needs no new one
+    if (!start && !(fittedOn && fittedOn.every((x, i) => x === fitted[i]))) FM.applyCal(data);
+    fittedOn = fitted;
+    const curves = start ? start.curves : [];
+    if (!start) MODELS.forEach(mk => {
       enginesFor(st.box, mk, st.knobs).forEach((eng, ei) => {
-        const hs = heatFor(mk);
-        const ctx = FM.prepare(FM.context(data, st.box, mk, eng, st.knobs), hs.plan, hs.score);
+        const ctx = contextFor(mk, eng);
         const pts = FM.frontier(ctx);
         const b20 = FM.bestAt(ctx, 20, pts), b25 = FM.bestAt(ctx, 25, pts);
         curves.push({ mk, eng, ei, ctx, pts, b20, b25, color: modelColor(mk, eng), dash: ei > 0 && eng !== 'glmlite' });
       });
     });
-    let owner = null;
-    if (st.box === 'droopy' && data.alloc3) {
+    let owner = start && start.owner;
+    if (!start && st.box === 'droopy' && data.alloc3) {
       const c = curves.find(c => c.mk === 'v41' && c.eng === 'ik');
       if (c) {
-        const kn = Object.assign({}, st.knobs, { perExpertTypes: true });
-        const ctx = FM.prepare(FM.context(data, 'droopy', 'v41', 'ik', kn), c.ctx.planName, c.ctx.scoreName);
+        const ctx = ownerContext();
         const lay = FM.ownerLayout(ctx, false);
         owner = { ctx, lay, ev: FM.evaluate(ctx, lay) };
       }
     }
-    R = { curves, owner, ms: performance.now() - t0 };
+    R = { curves, owner, measured: start && start.measured, ms: performance.now() - t0 };
     // keep the selection if it still exists, else the box's showcase model (data.boxes[box].showcase: the model it runs best,
     // with its source), else a model we measured on this box (DEFAULT_MIN_RUNS runs or more), then one that reaches 20 tok/s
     let pick = null;
@@ -191,7 +219,7 @@
     else if (s.kind === 'pt') { r = FM.bestAt(c.ctx, s.tokps * 0.995, c.pts); label = 'best quality at ' + f1(s.tokps) + ' tok/s'; }
     if (!r) {
       const fe = c.pts.filter(p => p.feasible);
-      if (fe.length) { const p = fe.reduce((a, b) => b.tokps > a.tokps ? b : a); r = FM.bestAt(c.ctx, p.tokps * 0.995, c.pts); label = 'fastest layout (' + f1(p.tokps) + ' tok/s)'; }
+      if (fe.length) { const p = fe.reduce((a, b) => b.tokps > a.tokps ? b : a); r = c.fast || (c.fast = FM.bestAt(c.ctx, p.tokps * 0.995, c.pts)); label = 'fastest layout (' + f1(p.tokps) + ' tok/s)'; }
     }
     if (!r) return;
     R.selected = { ctx: c.ctx, lay: r.lay, ev: r.ev, label: data.models[c.mk].short + ' / ' + engShort(c.eng) + ': ' + label, curve: c };
@@ -208,7 +236,9 @@
   // measured speed and at the projected quality of its stored types, with a line to what the model predicts for that run's
   // own settings. A draft run shows its faster arm (MTP or draft on, or off when the draft lost); a run that went bad or
   // carries a confounded caveat (src/ledger.py overlay) is listed in the table only.
-  function measuredHere() {
+  // worked out once a compute(): the chart, its notes, its table and the Trust tab all read it
+  function measuredHere() { return R.measured || (R.measured = predictMeasured()); }
+  function predictMeasured() {
     return (data.recipes || []).filter(r => r.box === st.box && r.measured && MODELS.indexOf(r.model) >= 0).map(r => {
       const m = r.measured, rec = r.recipe, q = FM.recipeQuality(data, rec);
       if (!q) return null;
@@ -686,9 +716,6 @@
   }
 
   function render() {
-    const sel = R.selected;
-    const box = data.boxes[st.box];
-    const kn = st.knobs;
     let h = '';
     const sub = `<p class="sub">Plan where each part of a big mixture-of-experts model lives on a box, and see the smartest layout it can run at 20+ or 25+ tok/s. Built ${esc(data.meta.built)} from measured runs and community priors.</p>`;
     const lead = `<p class="lead">The Dell 3620 compares single-slot scenarios. Other boxes show the quality and speed frontier. <b>To start:</b> pick a box below, then click a large marker on the chart; the layout card sums that layout up, and the tabs go one level deeper each: where every byte lives, how far to trust each number.${data.meta.home ? ` <b>For your own box:</b> clone the folder and run the probe, as in <a href="${esc(data.meta.home)}#with-your-own-boxes">With your own boxes</a>.` : ''}</p>`;
@@ -696,9 +723,33 @@
     const leg = `<div class="legend" style="margin-top:6px">${Object.keys(EV.classes).map(k => `<span>${gradeChip(k, EV.classes[k])} ${esc(EV.classes[k])} (${EV.counts[k] || 0} values)</span>`).join('')}</div>`;
     h += '<header class="top"><h1>Recipe Maker</h1>' + ((app.clientWidth || 720) < NARROW_PX ? introHTML('What this is and how to read it', sub + lead + leg) : sub + lead + leg + introHTML('How to read this page')) + '</header>';
     h += `<nav class="toc" aria-label="Pages"><ul>${PAGES.map(([id, t]) => `<li><a href="#${id}" ${id === st.page ? 'aria-current="page"' : ''}>${t}</a></li>`).join('')}</ul></nav><main id="main">`;
-    const page = id => `<div class="page" id="pg-${id}" ${id === st.page ? '' : 'hidden'}><p class="pagesum">${esc(PAGES.find(p => p[0] === id)[2])}</p>`;
-    // controls
-    h += page('box') + `<section class="card" id="box" aria-labelledby="box-h"><h2 id="box-h" class="sr-only">Box and routing data</h2><div class="row">`;
+    // only the open tab is worked out; another one is on its first showing (showPage)
+    drawn = new Set([st.page]);
+    h += PAGES.map(([id]) => `<div class="page" id="pg-${id}" ${id === st.page ? '' : 'hidden'}>${id === st.page ? tabHTML(id) : ''}</div>`).join('') + '</main>';
+    const fid = document.activeElement && document.activeElement.id;
+    app.innerHTML = h;
+    bind(app);
+    fitBarLabels();
+    syncURL();
+    const f = fid && document.getElementById(fid);
+    if (f) { f.focus({ preventScroll: true }); if (fid === 'plot') showCursor(); }
+  }
+  let drawn = new Set();   // the tabs whose cards are on the page
+  const tabHTML = id => `<p class="pagesum">${esc(PAGES.find(p => p[0] === id)[2])}</p>` + TABS[id]();
+  const card = (id, html) => `<section class="card" id="${id}" aria-labelledby="${id}-h">${html}</section>`;
+  const TABS = {
+    box: boxHTML,
+    network: () => card('network', networkHTML()),
+    agents: () => card('agents', curveHTML()),
+    task: () => card('task', taskHTML()),
+    paths: () => card('paths', window.FitPaths.html(data, { width: Math.round(Math.max(300, Math.min(760, (app.clientWidth || 720) - 40))) })),
+    bytes: bytesHTML,
+    trust: () => sec('trust', trustHTML()) + sec('checks', checksCardHTML()) + sec('screen', screenHTML()) + sec('calibration', calHTML()),
+    types: () => sec('types', tablesHTML()) + sec('idea', ideaHTML()),
+    sources: () => sec('sources', sourcesHTML()) };
+  function boxHTML() {
+    const sel = R.selected, box = data.boxes[st.box], kn = st.knobs;
+    let h = `<section class="card" id="box" aria-labelledby="box-h"><h2 id="box-h" class="sr-only">Box and routing data</h2><div class="row">`;
     h += `<label class="boxpick">Box <select id="c-box">${Object.keys(data.boxes).map(b => `<option value="${b}" ${b === st.box ? 'selected' : ''}>${esc(data.boxes[b].name)}${data.boxes[b].atlas ? ' = box ' + esc(data.boxes[b].atlas) : ''}</option>`).join('')}</select></label>`;
     h += `<span class="small" role="group" aria-label="Theme">Theme ${['auto', 'light', 'dark'].map(t => `<button id="t-${t}" data-theme-b="${t}" aria-pressed="${st.theme === t}" class="${st.theme === t ? 'on' : ''}">${t}</button>`).join(' ')}</span>`;
     h += `</div><p class="small muted" style="margin:6px 0 0">${esc(box.role)}.</p>`;
@@ -707,11 +758,10 @@
       h += `<div class="warnline">Runs from ${esc(condWindow(c))} had ${esc(c.short)}${chip(c)}: ${esc(c.what)}. ${nr} ledger run${nr === 1 ? '' : 's'} on this box ran under it (the chart table and each run's tooltip say so). ${esc(c.affects)}.</div>`;
     });
     const demo = st.box === 'dell-3620-1';
-    const fr = demo ? {anc: []} : frontierSVG();
-    if (demo) h += '</section>' + demoHTML(box) + '</div>';
-    else h += frontierHTML(box, kn, sel, fr);
-    function frontierHTML(box, kn, sel, fr) {
-    let h = `<details id="heatd" ${load('heatd', false) ? 'open' : ''}><summary>Routing data behind each model</summary><div class="small muted">Plan heat = the routing counts a layout is built from; scored on = the counts used to project its speed and quality (a held-out half avoids grading the plan on its own data).</div><div class="heatgrid">`;
+    const fr = demo ? { anc: [] } : frontierSVG();
+    R.anc = fr.anc;
+    if (demo) return h + '</section>' + demoHTML(box);
+    h += `<details id="heatd" ${load('heatd', false) ? 'open' : ''}><summary>Routing data behind each model</summary><div class="small muted">Plan heat = the routing counts a layout is built from; scored on = the counts used to project its speed and quality (a held-out half avoids grading the plan on its own data).</div><div class="heatgrid">`;
     MODELS.forEach(mk => {
       const m = data.models[mk], hs = heatFor(mk);
       const opts = n => Object.keys(m.heat.sets).map(k => `<option value="${k}" ${k === n ? 'selected' : ''}>${esc(m.heat.sets[k].label)}</option>`).join('');
@@ -750,27 +800,17 @@
     h += `<p class="sr-only" id="chart-sum">${esc(frontierSummary())}</p>`;
     h += `<p class="small muted" id="chart-keys">Each curve sweeps the speed target from slow to fast and keeps the best-quality layout. Large markers = best at 20 and at 25 tok/s; the ring marks the loaded layout. Diamonds are measured runs from the ledger, each with a line to what the model predicts for that run's own settings (dashed: part of the run is outside the model); the fastest per model is labelled with its gap. The curves use the page's default settings, so a run with other threads, page layout or draft can sit off its curve.${chartNotes()} Click a point to load it, or focus the chart: arrow keys move along a curve (up and down switch curves), Enter loads, Escape leaves.</p>`;
     h += `<details id="chart-table" ${st.table ? 'open' : ''}><summary>Chart as a table</summary>${frontierTable()}</details>`;
-    h += '</section><section class="card" id="layout" aria-labelledby="layout-h">' + selectionHTML(sel) + '</section></div></div>';
+    h += '</section><section class="card" id="layout" aria-labelledby="layout-h">' + selectionHTML(sel) + '</section></div>';
     return h;
-    }
-    h += page('network') + '<section class="card" id="network" aria-labelledby="network-h">' + networkHTML() + '</section></div>';
-    h += page('agents') + '<section class="card" id="agents" aria-labelledby="agents-h">' + curveHTML() + '</section></div>';
-    h += page('task') + '<section class="card" id="task" aria-labelledby="task-h">' + taskHTML() + '</section></div>';
-    h += page('paths') + '<section class="card" id="paths" aria-labelledby="paths-h">' + window.FitPaths.html(data, { width: Math.round(Math.max(300, Math.min(760, (app.clientWidth || 720) - 40))) }) + '</section></div>';
-    // waterfall
-    h += page('bytes') + '<section class="card" id="bytes" aria-labelledby="bytes-h"><h2 id="bytes-h">Where every byte sits</h2>' + (sel ? `<div class="sub">${esc(sel.label)}</div>` : '') + wfLegend(sel) + `<p class="small muted">One bar per memory tier, to scale within the tier. Hover a segment, or tab to a bar and use the arrow keys, for its full name and size.</p>` + waterfallHTML(sel) + '</section>';
+  }
+  function bytesHTML() {
+    const sel = R.selected;
+    let h = '<section class="card" id="bytes" aria-labelledby="bytes-h"><h2 id="bytes-h">Where every byte sits</h2>' + (sel ? `<div class="sub">${esc(sel.label)}</div>` : '') + wfLegend(sel) + `<p class="small muted">One bar per memory tier, to scale within the tier. Hover a segment, or tab to a bar and use the arrow keys, for its full name and size.</p>` + waterfallHTML(sel) + '</section>';
     if (sel) {
       const bh = bitsByHeatSVG(sel);
       h += `<section class="card" id="bits" aria-labelledby="bits-h"><h2 id="bits-h">Bits per weight by how often an expert is used</h2>${bh.leg}${bh.svg}<div class="callout small" id="bits-call">${bh.call}</div></section>`;
     }
-    h += '</div>' + page('trust') + sec('trust', trustHTML()) + sec('checks', checksCardHTML()) + sec('screen', screenHTML()) + sec('calibration', calHTML()) + '</div>' + page('types') + sec('types', tablesHTML()) + sec('idea', ideaHTML()) + '</div>' + page('sources') + sec('sources', sourcesHTML()) + '</div></main>';
-    const fid = document.activeElement && document.activeElement.id;
-    app.innerHTML = h;
-    bind(fr.anc);
-    fitBarLabels();
-    syncURL();
-    const f = fid && document.getElementById(fid);
-    if (f) { f.focus({ preventScroll: true }); if (fid === 'plot') showCursor(); }
+    return h;
   }
   // a #section link (tab, deep link, in-page link) shows that section's tab without a re-render; the tab's own link starts it
   // just under the sticky tabs, a link to a section further down scrolls to that section
@@ -778,6 +818,21 @@
     st.page = pageOf(id);
     PAGES.forEach(([p]) => { const x = document.getElementById('pg-' + p); if (x) x.hidden = p !== st.page; });
     app.querySelectorAll('nav.toc a').forEach(a => { if (a.getAttribute('href') === '#' + st.page) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    if (!drawn.has(st.page)) {   // first showing: say so, then work it out once the browser has drawn that
+      const x = document.getElementById('pg-' + st.page);
+      if (x) x.innerHTML = '<p class="muted" role="status">Computing this tab...</p>';
+      setTimeout(() => { if (drawTab(st.page)) toSection(id); }, 30);
+    } else toSection(id);
+  }
+  function drawTab(id) {
+    const x = document.getElementById('pg-' + id);
+    if (!x || drawn.has(id)) return false;
+    drawn.add(id);
+    try { x.innerHTML = tabHTML(id); } catch (e) { x.innerHTML = '<pre>' + esc(e.stack || e) + '</pre>'; throw e; }
+    bind(x);
+    return true;
+  }
+  function toSection(id) {
     fitBarLabels();
     const nav = app.querySelector('nav.toc'), t = document.getElementById(id);
     if (t && id !== st.page) t.scrollIntoView();
@@ -1042,8 +1097,8 @@
   function hideTip() { tip.style.display = 'none'; }
   let timer = null;
   function schedule() { const b = document.getElementById('busy'); if (b) b.textContent = 'computing...'; clearTimeout(timer); timer = setTimeout(() => { compute(); render(); }, 30); }
-  function bind(anc) {
-    const on = (id, ev, fn) => { const x = document.getElementById(id); if (x) x.addEventListener(ev, fn); };
+  function bind(root) {   // root: the app, or the one tab that was just worked out
+    const on = (id, ev, fn) => { const x = document.getElementById(id); if (x && (root === app || root.contains(x))) x.addEventListener(ev, fn); };
     on('network-window', 'change', e => { st.networkWindow = e.target.value; st.networkAgents = null; st.networkEditor = null; render(); });
     on('network-agents', 'change', e => { st.networkAgents = Number(e.target.value); render(); });
     on('network-editor', 'input', e => { st.networkEditor = e.target.value; });
@@ -1057,7 +1112,7 @@
       render();
     });
     on('network-reset', 'click', () => { data.network = networkOriginal.catalog; data.window = networkOriginal.window; st.networkEditor = null; st.networkApplied = false; st.networkError = ''; st.networkHandoff = ''; render(); });
-    app.querySelectorAll('[data-network-export]').forEach(b => b.addEventListener('click', () => {
+    root.querySelectorAll('[data-network-export]').forEach(b => b.addEventListener('click', () => {
       const report = window.FIT_NETWORK_REPORT, x = report.network.find(y => y.id === b.dataset.networkExport), W = data.window.configs[report.key];
       const recipe = { id: x.id, kind: 'network', box: W.box, model: W.model, engine: W.engine, network_window: report.key, network_recipe: x.id, network_prediction_identity: x.prediction_identity };
       st.networkHandoff = JSON.stringify({ recipe, check: FM.checkRecipe(data, recipe), measured_required: { network_identity: x.prediction_identity, src: { network_identity: 'replace with exact retained capture source' } }, attempt: { id: '', network_recipe: x.id, label: x.lever, mechanism: 'network:' + x.shape, action: x.lever, classes: ['*'], outcome: 'pending', scope: 'bundle_only', ledger: { id: '', tps: [] }, result: '' } }, null, 2);
@@ -1070,19 +1125,19 @@
       if (Number.isFinite(amount) && amount >= 0) st.demoBase = amount;
       schedule();
     });
-    app.querySelectorAll('[data-heat]').forEach(x => x.addEventListener('change', e => { const mk = x.dataset.heat; st.heat[mk] = st.heat[mk] || {}; st.heat[mk][x.dataset.w] = e.target.value; save('heat', st.heat); schedule(); }));
-    app.querySelectorAll('[data-theme-b]').forEach(x => x.addEventListener('click', () => { st.theme = x.dataset.themeB; save('theme', st.theme); applyTheme(); render(); }));
-    app.querySelectorAll('[data-knob]').forEach(x => x.addEventListener('change', () => { st.knobs[x.dataset.knob] = x.checked; save('knobs', st.knobs); schedule(); }));
-    app.querySelectorAll('[data-knob-s]').forEach(x => x.addEventListener('change', () => { st.knobs[x.dataset.knobS] = x.value; save('knobs', st.knobs); schedule(); }));
-    app.querySelectorAll('[data-knob-n]').forEach(x => x.addEventListener('change', () => { const n = parseFloat(x.value); st.knobs[x.dataset.knobN] = isFinite(n) && n > 0 ? n : null; save('knobs', st.knobs); schedule(); }));
+    root.querySelectorAll('[data-heat]').forEach(x => x.addEventListener('change', e => { const mk = x.dataset.heat; st.heat[mk] = st.heat[mk] || {}; st.heat[mk][x.dataset.w] = e.target.value; save('heat', st.heat); schedule(); }));
+    root.querySelectorAll('[data-theme-b]').forEach(x => x.addEventListener('click', () => { st.theme = x.dataset.themeB; save('theme', st.theme); applyTheme(); render(); }));
+    root.querySelectorAll('[data-knob]').forEach(x => x.addEventListener('change', () => { st.knobs[x.dataset.knob] = x.checked; save('knobs', st.knobs); schedule(); }));
+    root.querySelectorAll('[data-knob-s]').forEach(x => x.addEventListener('change', () => { st.knobs[x.dataset.knobS] = x.value; save('knobs', st.knobs); schedule(); }));
+    root.querySelectorAll('[data-knob-n]').forEach(x => x.addEventListener('change', () => { const n = parseFloat(x.value); st.knobs[x.dataset.knobN] = isFinite(n) && n > 0 ? n : null; save('knobs', st.knobs); schedule(); }));
     on('c-reset', 'click', () => { st.knobs = JSON.parse(JSON.stringify(defaults)); save('knobs', st.knobs); schedule(); });
     on('c-layout', 'change', e => { st.sel = parseSel(e.target.value); loadSelection(); render(); });
     on('c-curve', 'change', e => { st.curve = e.target.value; save('curve', st.curve); render(); });
     on('c-cmin', 'change', e => { const n = parseFloat(e.target.value); st.curveMin = isFinite(n) && n > 0 ? n : null; save('curveMin', st.curveMin); render(); });
     [['intro', o => save('intro', o)], ['heatd', o => save('heatd', o)], ['whatifd', o => save('whatifd', o)], ['chart-table', o => { st.table = o; }]].forEach(([id, fn]) => on(id, 'toggle', e => fn(e.target.open)));
-    bindKeys();
-    app.querySelectorAll('[data-kappa]').forEach(x => x.addEventListener('change', () => { const n = parseFloat(x.value); if (isFinite(n) && n > 0) data.overrides.kappa[x.dataset.kappa] = n; else delete data.overrides.kappa[x.dataset.kappa]; save('overrides', data.overrides); schedule(); }));
-    app.querySelectorAll('[data-kld]').forEach(x => x.addEventListener('change', () => { const n = parseFloat(x.value), fam = x.dataset.kld; data.overrides.kld[fam] = data.overrides.kld[fam] || {}; if (isFinite(n) && n >= 0) data.overrides.kld[fam][x.dataset.q] = n; else delete data.overrides.kld[fam][x.dataset.q]; save('overrides', data.overrides); schedule(); }));
+    bindKeys(root);
+    root.querySelectorAll('[data-kappa]').forEach(x => x.addEventListener('change', () => { const n = parseFloat(x.value); if (isFinite(n) && n > 0) data.overrides.kappa[x.dataset.kappa] = n; else delete data.overrides.kappa[x.dataset.kappa]; save('overrides', data.overrides); schedule(); }));
+    root.querySelectorAll('[data-kld]').forEach(x => x.addEventListener('change', () => { const n = parseFloat(x.value), fam = x.dataset.kld; data.overrides.kld[fam] = data.overrides.kld[fam] || {}; if (isFinite(n) && n >= 0) data.overrides.kld[fam][x.dataset.q] = n; else delete data.overrides.kld[fam][x.dataset.q]; save('overrides', data.overrides); schedule(); }));
     on('c-reset-ov', 'click', () => { data.overrides = { kappa: {}, kld: {} }; save('overrides', data.overrides); schedule(); });
     on('c-idea', 'input', e => save('idea', e.target.value));
     on('c-idea-dl', 'click', () => {
@@ -1093,12 +1148,12 @@
     });
     on('c-export', 'click', () => { const s = R.selected; if (!s) return; download('expert-map-' + s.ctx.mk + '-' + s.ctx.bk + '-' + stamp() + '.json', FM.exportMap(s.ctx, s.lay, s.ev, { created: new Date().toISOString(), label: s.label, data_built: data.meta.built })); });
     // chart interactions
-    app.querySelectorAll('[data-k]').forEach(n => {
+    root.querySelectorAll('[data-k]').forEach(n => {
       const k = n.dataset.k;
       n.addEventListener('mousemove', e => {
         if (k === 'pt') { const c = R.curves[+n.dataset.c]; showTip(e, `<b>${esc(data.models[c.mk].short + ' ' + engShort(c.eng))}</b><br>${f2(+n.dataset.x)} tok/s · top-1 ${f2(+n.dataset.q)} % · KLD ${(+n.dataset.kld).toFixed(4)}<br><span class="muted">click to load this layout</span>`); }
         else if (k === 't20' || k === 't25') { const c = R.curves[+n.dataset.c], b = c['b' + k.slice(1)]; showTip(e, `<b>Best at ${k.slice(1)} tok/s: ${esc(data.models[c.mk].short + ' ' + engShort(c.eng))}</b><br>${f2(b.ev.tokps)} tok/s · top-1 ${f2(b.ev.quality)} % · KLD ${b.ev.kld.toFixed(4)}`); }
-        else if (k === 'anc') { const a = anc[+n.dataset.a]; showTip(e, runTip(a)); }
+        else if (k === 'anc') { const a = R.anc[+n.dataset.a]; showTip(e, runTip(a)); }
         else if (k === 'owner') { const o = R.owner.ev; showTip(e, `<b>Our per-expert plan (droopy)</b><br>hottest coding experts MXFP4 in VRAM, other coding experts q3_K in DRAM, the rest MXFP4 in Optane<br>${f2(o.tokps)} tok/s · top-1 ${f2(o.quality)} %<br><span class="muted">needs per-expert types (split-expert build); click to load</span>`); }
         else if (k === 'seg') { const rows = tierRows(R.selected), g = rows[+n.dataset.tier].segs[+n.dataset.seg]; showTip(e, `<b>${esc(g.label)}</b><br>${f2(g.gib)} GiB${g.tag ? ' ' + tagChip(g.tag, g.src || '') : ''}${g.src ? '<br><span class="muted">' + esc(g.src) + '</span>' : ''}`); }
         else if (k === 'time') { const p = timeSplitHTML(R.selected).parts[+n.dataset.p]; showTip(e, `<b>${esc(p[0])}</b><br>${f1(p[1])} ms per token`); }
@@ -1141,9 +1196,9 @@
     showTip({ clientX: r.right, clientY: r.bottom }, `<b>${esc(cur.grp.name)}</b><br>${f2(p.tokps)} tok/s · top-1 ${f2(p.quality)} % · KLD ${p.kld.toFixed(4)}<br><span class="muted">Enter loads this layout</span>`);
     say(txt);
   }
-  function bindKeys() {
+  function bindKeys(root) {
     const plot = document.getElementById('plot');
-    if (plot) {
+    if (plot && (root === app || root.contains(plot))) {
       plot.addEventListener('focus', showCursor);
       plot.addEventListener('blur', () => { const r = document.getElementById('fcur'); if (r) r.setAttribute('visibility', 'hidden'); hideTip(); });
       plot.addEventListener('keydown', e => {
@@ -1167,13 +1222,13 @@
         showCursor();
       });
     }
-    app.querySelectorAll('.hbar > [role=listitem]:not([data-k])').forEach(n => {
+    root.querySelectorAll('.hbar > [role=listitem]:not([data-k])').forEach(n => {
       const t = () => '<b>' + esc(n.getAttribute('aria-label')) + '</b>';
       n.addEventListener('mousemove', e => showTip(e, t())); n.addEventListener('mouseleave', hideTip);
       n.addEventListener('focus', () => showTip(tipAt(n), t())); n.addEventListener('blur', hideTip);
     });
     // byte bars: one tab stop each, arrow keys move between segments
-    app.querySelectorAll('.hbar').forEach(bar => bar.addEventListener('keydown', e => {
+    root.querySelectorAll('.hbar').forEach(bar => bar.addEventListener('keydown', e => {
       const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
       if (!d) { if (e.key === 'Escape') hideTip(); return; }
       const items = [...bar.children], i = items.indexOf(document.activeElement), n = items[Math.max(0, Math.min(items.length - 1, i + d))];
@@ -1193,5 +1248,6 @@
   let rz = null, lastW = 0;
   window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (Math.abs(app.clientWidth - lastW) > 40) { lastW = app.clientWidth; render(); } else fitBarLabels(); }, 200); });
   try { compute(); render(); lastW = app.clientWidth; const t = location.hash.slice(1) !== st.page && document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); } catch (e) { app.innerHTML = '<pre>' + esc(e.stack || e) + '</pre>'; throw e; }
-  window.FIT_APP = { st, get R() { return R; }, compute, render };
+  // draw(id): work a tab out at once, open or not
+  window.FIT_APP = { st, get R() { return R; }, compute, render, draw: id => drawTab(pageOf(id)), startKey, startView };
 })();

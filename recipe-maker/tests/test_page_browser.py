@@ -117,7 +117,7 @@ g.observed={};
 if (state==='split') g.recipe.gpu_split={banks_gib:[1,1]};
 if (state==='single') g.recipe.gpu_split=null;
 return g;});
-data.recipes.push(r,...groups);window.FIT_APP.render();
+data.recipes.push(r,...groups);window.FIT_APP.render();window.FIT_APP.draw('trust');
 const table=document.querySelector('table[aria-label="Recorded run checks"]');
 const item=table && table.querySelector('tr[data-run-id="synthetic-browser-fallback"] [data-check-id="fallback"]');
 const audits=data.recipes.filter(x=>x.recipe_audit_src).map(x=>{
@@ -156,9 +156,9 @@ return {headers,failure:item && item.textContent,detail:item && item.title,audit
 const data=window.FIT_DATA, configs=Object.values((data.window||{}).configs||{});
 if (!configs.length || !data.network) return {missing:true};
 const saved=configs.flatMap(w=>w.points.filter(p=>p.use==='fit').map(p=>[p,p.tps]));
-saved.forEach(([p])=>{p.tps={v:null};});window.FIT_APP.render();
+saved.forEach(([p])=>{p.tps={v:null};});window.FIT_APP.render();window.FIT_APP.draw('network');
 const result={status:window.FIT_NETWORK_REPORT.status,text:document.getElementById('network-rank-summary').textContent};
-saved.forEach(([p,tps])=>{p.tps=tps;});window.FIT_APP.render();
+saved.forEach(([p,tps])=>{p.tps=tps;});window.FIT_APP.render();window.FIT_APP.draw('network');
 result.restored=window.FIT_NETWORK_REPORT.plan.total>0;return result;
 })()""", 'returnByValue': True,
                     }, session)

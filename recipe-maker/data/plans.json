@@ -5887,6 +5887,125 @@
      "note": "Not next: ranked third."
     }
    ]
+  },
+  {
+   "id": "b70-q4-upstream-1222",
+   "state": "open",
+   "goal": "Batched Qwen4-35B-A3B decode on one B70: three leads from a read of xe-serve v0.15.0 to main (579 commits by title, about 25 read) and of the forks around it, 12-22. All forecasts are INFERRED from our measured kernel times and not frozen; our draft forecasts came in 11 to 25 points too high. CLOSED by the same read: 'one kernel with register spills slows the B70's later kernels' (llama.cpp PR 35083, Mesa work item 17300) is a Mesa setting (OverDispatchControl=2, never reset); our Level Zero driver 26.05.37020.3 always turns overdispatch off (READ, not card-tested), and the 41 of 914 kernels of image f44y that spill (MEASURED from their zeinfo) are never fetched by its source. Record: lab notes b70-q4-upstream-read-1222",
+   "binds": {
+    "models": [
+     "q4-35b"
+    ]
+   },
+   "leads": [
+    {
+     "id": "q4-fewer-experts-topk-1222",
+     "url": "https://github.com/Niluthon/Xenithium/blob/main/CHANGES.md",
+     "claim": "The fork can route a token through fewer experts (XEN_MOE_TOPK, 1 to 16, marked for its qwen38 model), the weights rescaled: 1,040 against 866 tok/s at 16 users on one card at 4, thinking off and together with a second setting (token_alpha), with longer thinking and slightly lower accuracy (READ in its change log; its code and accuracy numbers were not read). So it is no evidence for Qwen4, which routes 8. INFERRED for us: k=6 1.04 to 1.07 at 5 rows and 1.05 to 1.09 at 12; k=4 1.10 to 1.17 and 1.12 to 1.22.",
+     "cost": "3 to 4 h for a quality probe with no speed kernels, then 8 to 12 h of kernels.",
+     "read_level": "highlights",
+     "fit": "LOSSY: it changes the text, so quality is judged first. Longer thinking could eat the gain, which a trace that replays recorded lengths cannot see.",
+     "origin": {
+      "run": "upstream read 12-22",
+      "saved_by": "local-ai",
+      "proposer": "local-ai upstream read 12-22"
+     },
+     "updated": "2026-12-22",
+     "status": "untested"
+    },
+    {
+     "id": "q4-lookup-drafts-fork-1222",
+     "url": "https://github.com/SergiioB/xe-serve",
+     "claim": "Drafts looked up in the conversation, with no draft-layer pass. It read 0.84x at 8 lanes on upstream v0.15.0, where a draft row cost 3.3 ms (MEASURED, b70-q4-drafts-1216); on our fork a draft row costs 1.00 ms (MEASURED, b70-q4-batchdraft-1218) and lookup was never run there. INFERRED: 1.00 to 1.12 at 5 rows, 0.95 to 1.04 at 12.",
+     "cost": "6 to 12 h, starting from our lookup test patch.",
+     "read_level": "highlights",
+     "fit": "Exact text by the verify step; must be gated by the number of rows, since 12 rows may lose. Upstream refuses more than one slot with its own version.",
+     "origin": {
+      "run": "upstream read 12-22",
+      "saved_by": "local-ai",
+      "proposer": "local-ai upstream read 12-22"
+     },
+     "updated": "2026-12-22",
+     "status": "untested"
+    },
+    {
+     "id": "q4-qsa-2bit-index-1222",
+     "url": "https://github.com/SergiioB/xe-serve",
+     "claim": "The sparse-attention index at 2 bits: 34 bytes a group instead of 256 (upstream commit 38ab797). INFERRED for us: 1.01 to 1.025 at 5 rows, 1.01 to 1.04 at 12, and about 9 % more K/V tokens.",
+     "cost": "14 to 20 h.",
+     "read_level": "highlights",
+     "fit": "Lossy in which groups are read. Upstream refuses snapshots and more than one slot with it, so both would be ours to build.",
+     "origin": {
+      "run": "upstream read 12-22",
+      "saved_by": "local-ai",
+      "proposer": "local-ai upstream read 12-22"
+     },
+     "updated": "2026-12-22",
+     "status": "untested"
+    }
+   ],
+   "steps": [
+    {
+     "id": "topk-quality-probe",
+     "state": "running",
+     "do": "Zero the weights of the dropped experts at k=6 and k=4, rescale the rest, and read quality against k=8; no speed kernels.",
+     "gate": "Go on to kernels only if KL is at most 0.0199 and tool-call top-1 at least 0.9865 (the numbers of the 12-22 read, to be frozen by the probe itself).",
+     "falsifier": "KL over 0.0199 or tool-call top-1 under 0.9865; after that, under 0.8 ms saved a step at 12 rows.",
+     "needs": [],
+     "leads": [
+      "q4-fewer-experts-topk-1222"
+     ],
+     "updated": "2026-12-22",
+     "origin": {
+      "unit": "local-ai",
+      "proposer": "local-ai upstream read 12-22",
+      "refuter": "none yet",
+      "run": "upstream read 12-22"
+     },
+     "evidence": [],
+     "note": "Running as b70-q4-topk-1222, by the coordinator on 12-22."
+    },
+    {
+     "id": "lookup-drafts-on-fork",
+     "state": "todo",
+     "do": "Run the lookup drafter on our fork, drafting only at or under a set number of rows, at 5 and at 12 rows against no drafts.",
+     "gate": "Proposed 12-22, to be frozen in a PREDICTION before the run: same greedy text, faster at 5 rows beyond the noise there, not slower at 12.",
+     "falsifier": "Verify and commit cost over 2.5 ms fixed, or under 60 % of the drafts are kept.",
+     "needs": [],
+     "leads": [
+      "q4-lookup-drafts-fork-1222"
+     ],
+     "updated": "2026-12-22",
+     "origin": {
+      "unit": "local-ai",
+      "proposer": "local-ai upstream read 12-22",
+      "refuter": "none yet",
+      "run": "upstream read 12-22"
+     },
+     "evidence": [],
+     "note": "No card booked."
+    },
+    {
+     "id": "index-2bit",
+     "state": "todo",
+     "do": "Build the 2-bit index score kernel with snapshots and many slots, and time it alone first.",
+     "gate": "Proposed 12-22, to be frozen in a PREDICTION before the build: the score kernel saves at least 0.3 ms a step at 12 rows and quality holds.",
+     "falsifier": "The score kernel saves under 0.3 ms at 12 rows, or KL fails.",
+     "needs": [],
+     "leads": [
+      "q4-qsa-2bit-index-1222"
+     ],
+     "updated": "2026-12-22",
+     "origin": {
+      "unit": "local-ai",
+      "proposer": "local-ai upstream read 12-22",
+      "refuter": "none yet",
+      "run": "upstream read 12-22"
+     },
+     "evidence": [],
+     "note": "Last of the three: most work, least gain. No card booked."
+    }
+   ]
   }
  ]
 }
