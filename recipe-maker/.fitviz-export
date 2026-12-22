@@ -1,7 +1,7 @@
 status=CLEAN
-source_commit=224282035d6dcc1c857b86f58db85c99817fc423
+source_commit=58dcd7e96c55cc2f38de748b5a3c698ad7fe2cd0
 source_tree=clean
-exported=2026-12-22T00:12Z
+exported=2026-12-22T01:18Z
 files=511
 built_files=16
 scan_hits=0
