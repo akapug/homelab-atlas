@@ -15,6 +15,29 @@ COPY = ['build.py', 'report.js', 'src', 'data', 'runs', 'probe', 'tools', 'quant
 
 
 class FreshClone(unittest.TestCase):
+    pristine = None   # (directory, stdout) of the one unchanged build; tests that only read it or edit after it take a copy
+
+    @classmethod
+    def tearDownClass(cls):
+        if cls.pristine:
+            shutil.rmtree(cls.pristine[0])
+            cls.pristine = None
+
+    def built(self):
+        """a private copy of the unchanged build, built once for the class: (stdout, data)"""
+        if FreshClone.pristine is None:
+            d = tempfile.mkdtemp(prefix='fitviz-pristine-')
+            FreshClone.pristine = (d, None)
+            out, _ = self.build()
+            shutil.copytree(self.directory, d, dirs_exist_ok=True)
+            FreshClone.pristine = (d, out)
+        d = tempfile.mkdtemp(prefix='fitviz-build-')
+        self.addCleanup(shutil.rmtree, d)
+        shutil.copytree(FreshClone.pristine[0], d, dirs_exist_ok=True)
+        self.directory = d
+        with open(os.path.join(d, 'data.json')) as f:
+            return FreshClone.pristine[1], json.load(f)
+
     def build(self, drop_snapshots=(), replacements=()):
         d = tempfile.mkdtemp(prefix='fitviz-build-')
         self.addCleanup(shutil.rmtree, d)
@@ -42,7 +65,7 @@ class FreshClone(unittest.TestCase):
             return p.stdout, json.load(f)
 
     def test_snapshots_build_without_live_sources(self):
-        out, data = self.build()
+        out, data = self.built()
         self.assertIn('live source not here', out)
         self.assertIn('imatrix', data['models']['v41']['heat']['sets'])
         self.assertIsNotNone(data['alloc3'])
@@ -56,7 +79,7 @@ class FreshClone(unittest.TestCase):
         self.assertEqual(q3['kld']['glm']['tag'], 'PRIOR')
 
     def test_built_identity_is_reproducible_sensitive_and_names_actual_splits(self):
-        _, data = self.build()
+        _, data = self.built()
         _, again = self.build()
         identity = data['meta']['calibration']
         self.assertEqual(identity['status'], 'FROZEN', identity)
@@ -105,7 +128,7 @@ class FreshClone(unittest.TestCase):
                             'changing outcome qualification must change evaluator identity even before any new cohort is measured')
 
     def prospective_cli(self):
-        _, data = self.build()
+        _, data = self.built()
         d = self.directory
         with open(os.path.join(ROOT, 'recipes', 'droopy-b1b-hot2p2-t20.json')) as f:
             base = json.load(f)

@@ -224,6 +224,7 @@
   }
 
   function all(data, runs) {
+    data = FM.fitPass(data);
     return { layer_maps: mapSummary(data), trim: trimProposals(data, runs), upgrades: upgradeAdvice(data, runs), frontier: frontierProposals(data, runs) };
   }
 

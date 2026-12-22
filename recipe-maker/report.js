@@ -857,12 +857,13 @@ if (ai >= 0) {
   // cause labels beside the ledger (runs/labels.json): read from each row's notes and logs, never guessed
   const lf = path.join(path.dirname(file), 'labels.json'), labels = fs.existsSync(lf) ? JSON.parse(fs.readFileSync(lf, 'utf8')) : {};
   const replay = data.accuracy.replay_checks.v;
+  const pass = FM.fitPass(data);
   const rows = runs.map(run => {
     const launch = run.prediction && run.prediction.basis === 'launch';
     // today's gate as --check runs it (with the prediction, so mem_cap / ram_fit apply)
     // the recorded recipe plus the depth and streams its timed phase ran at (ACC.replayRecipe)
     const rec = ACC.replayRecipe(run);
-    const now = FM.checkRecipe(data, rec, null, { measured: run.measured }), today = now.checks;
+    const now = FM.checkRecipe(pass, rec, null, { measured: run.measured }), today = now.checks;
     const pred = launch ? run.prediction : now.prediction || FM.predictRecipe(data, rec);
     // a launch capture keeps its own verdicts; a check added after it (accuracy.replay_checks) is replayed post hoc and labelled
     const ck = run.check && Array.isArray(run.check.checks) ? run.check.checks.concat(today.filter(c => replay.indexOf(c.id) >= 0 && !run.check.checks.some(x => x.id === c.id)).map(c => Object.assign({ replayed: true }, c))) : today;
