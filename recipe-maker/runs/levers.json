@@ -7087,24 +7087,6 @@
    "card": "b70"
   },
   {
-   "box": "odie",
-   "model": "q4-35b",
-   "lever": "pfpack: xe-serve v0.14.0's bit-exact prefill kernels beside f37f's (ctl pfpack=7 on image f37h: GDN WY recurrence v2, hyper-connection down v2 + up v3, fused XeBit3 gate_up + SiLU + FWHT + ActQ8)",
-   "node": "q4-35b-climb-b70-1217",
-   "date": "2026-12-22",
-   "verdict": "ruled-out",
-   "label": "MEASURED",
-   "note": "MEASURED 2026-12-22 on odie B70 c1: greedy probe SAME at pfpack 0, 1, 2, 4 and 7 (4055 of 4330 tokens the champion's, each); the launch counters of those probes were not read, so SAME alone does not prove the new kernels exact; the image at pfpack=0 also ran two judged pairs at 8 lanes, inside the band (trial 8850b262d396, +1.12 % / -0.89 %). One profile round each at 12 lanes: wall 386.3 s at pfpack=0 (trial 30aeac4a7d28) against 390.5 s at pfpack=7 (trial d7d10bc27c6b), so no gain seen; the frozen forecast was 1.013 [1.004, 1.022], itself inside the 1.98 % tune band, so pfpack=7 got no judged pairs and was closed. In the pfpack=7 round the server's launch counters end at wy2 88,830, hc 269,920, w3gu 26,520, so the kernels ran there, and read by kernel their own seconds fell by about 2.1 s (b70-q4-f38-prefill-1222); split.py over the two journals: prefill forward fell 91.35 -> 89.55 s (167.9 -> 164.8 us a row), 1.8 s saved against a forecast of 5.16 [1.74, 8.59]; the rest of the round gave it back (decode-only 255.8 -> 257.8 s, admission 6.4 -> 8.6 s). One round each: a wall difference of 1.1 % is inside the noise, so this shows no gain, not a loss.",
-   "src": "lab notes; homelab  lab notes; lab notes",
-   "class": "compute-slow-path",
-   "kind": [
-    "kernel",
-    "prompt-read"
-   ],
-   "engine": "xe-serve",
-   "card": "b70"
-  },
-  {
    "box": "droopy",
    "model": "q4-35b",
    "lever": "own gfx906 kernels for the IQ2/IQ3 expert and short dense mat-vecs (patch on llama.cpp 3a4d304 HIP) on the MI50 at 110 W",
@@ -7348,6 +7330,41 @@
    "class": "memory-tier",
    "kind": [
     "prefix-reuse"
+   ],
+   "engine": "xe-serve",
+   "card": "b70"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "lever": "odie's host settings under the two B70 servers: CPU limit, CPU weight, whole cores, boost",
+   "node": "q4-35b-climb-b70-1217",
+   "date": "2026-12-22",
+   "verdict": "open",
+   "label": "MEASURED",
+   "note": "MEASURED 2026-12-22 by reading a live box back, not a controlled test (50 s of the threads, 23.5 hours of journals; load and boost move together): each server hangs on one hot thread, 94-96 % of a CPU on c0 and 82-88 % on c1; it waits for a CPU 3-4 % and 8-14 % of the time, and the 1.75 CPU limit throttled 2 % and 17 % of the periods. 96 % of c0's hot thread is the wait for the card. Decode step with boost off against on: c0 +0.15 % [-0.51, +0.82], c1 +0.36 % [-0.63, +1.28], so no effect shown; boost was off 7.9 % of the time and is dropped. Also dropped by derivation, each under 1 %: energy preference, C-states, interrupts, huge pages, disk. FORECAST, frozen, both cards pooled: CPU limit 1.75 to 4 +0.7 % [0.2, 1.3] (first test), equal CPU weight +0.4 % [0, 1], three whole cores +1.0 % [0.3, 2], under the 2 % asked for them. No setting on odie was changed and none of the three tests has run.",
+   "src": "lab notes",
+   "class": "ops",
+   "kind": [
+    "cpu-threads"
+   ],
+   "engine": "xe-serve",
+   "card": "b70"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "lever": "pfpack: xe-serve v0.14.0's bit-exact prefill kernels beside f37f's (ctl pfpack=7 on image f37h: GDN WY recurrence v2, hyper-connection down v2 + up v3, fused XeBit3 gate_up + SiLU + FWHT + ActQ8)",
+   "node": "q4-35b-climb-b70-1217",
+   "date": "2026-12-22",
+   "verdict": "ruled-out",
+   "label": "MEASURED",
+   "note": "MEASURED 2026-12-22 on odie B70 c1: greedy probe SAME at pfpack 0, 1, 2, 4 and 7 (4055 of 4330 tokens the champion's, each); the launch counters of those probes were not read, so SAME alone does not prove the new kernels exact; the image at pfpack=0 also ran two judged pairs at 8 lanes, inside the band (trial 8850b262d396, +1.12 % / -0.89 %). One profile round each at 12 lanes: wall 386.3 s at pfpack=0 (trial 30aeac4a7d28) against 390.5 s at pfpack=7 (trial d7d10bc27c6b), so no gain seen; the frozen forecast was 1.013 [1.004, 1.022], itself inside the 1.98 % tune band, so pfpack=7 got no judged pairs and was closed. In the pfpack=7 round the server's launch counters end at wy2 88,830, hc 269,920, w3gu 26,520, so the kernels ran there, and read by kernel their own seconds fell by about 2.1 s (b70-q4-f38-prefill-1222); split.py over the two journals: prefill forward fell 91.35 -> 89.55 s (167.9 -> 164.8 us a row), 1.8 s saved against a forecast of 5.16 [1.74, 8.59]; the rest of the round gave it back (decode-only 255.8 -> 257.8 s, admission 6.4 -> 8.6 s). One round each: a wall difference of 1.1 % is inside the noise, so this shows no gain, not a loss.",
+   "src": "lab notes",
+   "class": "compute-slow-path",
+   "kind": [
+    "kernel",
+    "prompt-read"
    ],
    "engine": "xe-serve",
    "card": "b70"
