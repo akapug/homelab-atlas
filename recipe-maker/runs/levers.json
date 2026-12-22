@@ -6825,6 +6825,41 @@
    ],
    "engine": "qwengine",
    "card": "3090ti"
+  },
+  {
+   "box": "snoopy",
+   "model": "q4-35b",
+   "lever": "qwengine MoE grouped experts, X operand through a cp.async ring (0020-moe-xpipe, moe-pipe-1221), promoted to the live qwengine-snoopy.service (xpipe-promote-1221)",
+   "node": "q4-35b-qwengine-stage1-3090ti-1216",
+   "date": "2026-12-21",
+   "verdict": "kept",
+   "label": "MEASURED",
+   "note": "MEASURED 12-21 on snoopy RTX 3090 Ti (lab notes, merge lab notes; promotion lab notes, merge lab notes; frozen PREDICTION.json; cards-only bookings b1797884814-89cad3 and b1797894980-73e3e4). KEEP, small: 0020-moe-xpipe.patch stages each K-warp's X in a shared ring with cp.async, read by two 16-row weight slices (2 slices, 4 stages), on by default past 512 tokens, QWENGINE_MOE_XPIPE=0 restores 0019's kernels. ABBA against live 4e1d09fa: cold prefill -1.95 % (2.845/2.844 vs 2.790/2.788 s; A-A -0.04 %, B-B -0.07 %), warm -1.63 %; a clean pair of the series build -2.08 % cold. Bit-exact: --moe-check 0 differing words on every comparison, planted one-bit control caught; greedy parity 7/7 turns, 991/991 tokens. Prefill forecasts 3 of 5 inside; under ncu the kernels alone are not faster (up +1.3 / +4.9 %, down +1.1 / -1.3 %; long scoreboard 56 -> 15 %, time moved to barriers and issue), so the source of the gain is UNKNOWN. Live since 23:19Z: qwengine-snoopy.service on serve 249396d6 (series 0001..0020, SASS-identical kernels to the measured arm), same flags, chunk 1024; on the live unit /health 200, exe sha 249396d6, --moe-check 16/16 arms at 0 words with 16/16 controls caught, parity 7/7 and 991/991 against 4e1d09fa's trace, cold prefill 2.789 s (the ABBA's B mean; 2.860 s for 4e1d09fa on the unit minutes before).",
+   "src": "lab notes, lab notes",
+   "class": "compute-slow-path",
+   "kind": [
+    "kernel"
+   ],
+   "engine": "qwengine",
+   "card": "3090ti"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "lever": "two exact levers on f37e's round (image f37f): ctl kvreuse=1 on the admission part, and q4t (q4t-qsapf.patch in the qwen4_kv_int4 module) on the QSA prefill kernel",
+   "node": "q4-35b-climb-b70-1217",
+   "date": "2026-12-21",
+   "verdict": "kept",
+   "label": "MEASURED",
+   "note": "MEASURED 2026-12-21 on odie B70 c1 (climb.py, f37e vs f37f, c0's env and words, 4 ab/ba pairs a width, band tune 1.98 % / held 0.82 %, frozen PREDICTION unpublished): 12 lanes (trial 285792ee9c8a) KEEP, turns/h +4.27 % tune / +3.82 % held, lost 0, longest wait 1.842 s (floor 2 s), wrong 0, slowest lane 28.1 / 29.3 tok/s; 8 lanes (trial 99ef775f6fb4) KEEP, +2.89 % / +1.03 %, lost 0, no waits, slowest lane 43.1 / 24.5 tok/s, tokens the champion's (4055 of 4330 on the climb traces), forecast 1.017 [1.000, 1.040] hit. c0 on f37f since about 22:36Z, its 30 min watch held: 886 requests, 0 lost (4 at the restart counted apart), first token p90 1.10 s, longest wait 1.48 s. f37e's split at 12 lanes, for the next climb: decode 63.1 %, prefill forward 23.3 %, admission 6.6 %.",
+   "src": "lab notes",
+   "class": "memory-tier",
+   "kind": [
+    "kv-cache",
+    "prefix-reuse"
+   ],
+   "engine": "xe-serve",
+   "card": "b70"
   }
  ],
  "not_levers": {
