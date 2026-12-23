@@ -106,6 +106,8 @@
       const dist = (r, x, y) => Math.hypot(Math.max(r.x - x, 0, x - r.x - r.w), Math.max(r.y - y, 0, y - r.y - r.h));
       const amb = r => { const d = dist(r, lb.x, lb.y); return marks.filter(m => m.ser !== lb.ser && dist(r, m.x + m.w / 2, m.y + m.h / 2) < d).length ? 4 : 0; };
       let best = clear.map(r => Object.assign(r, { score: r.cost + 3 * cover(r) + amb(r) })).sort((a, b) => a.score - b.score)[0];
+      // no room near the mark: a must label goes further out before it covers another
+      if (!best && lb.must) for (let k = 8; k <= 16; k++) [-1, 1].forEach(sg => [g + 10, -g - 10 - w].forEach(dx => cands.push({ x: lb.x + dx, y: lb.y - h / 2 + sg * k * (h + 1), w, h, cost: 2 + k, lead: true })));
       if (!best && lb.must) best = cands.filter(free)[0] || Object.assign({}, cands[0], { x: Math.max(bx.x0, Math.min(bx.x1 - w, cands[0].x)), y: Math.max(bx.y0, Math.min(bx.y1 - h, cands[0].y)) });
       if (!best) { lb.dropped = true; return; }
       placed.push(best);
@@ -261,14 +263,18 @@
   // packs, or through the numbers of agents when a box has one pack. Filled = its speed was measured, hollow = worked out from another pack
   const agentsText = n => n === 1 ? '1 agent' : n + ' agents together';
   const packsHere = () => (data.measured_packs || []).filter(s => s.box === st.box);
+  const packName = p => p.pack + (p.form ? ', ' + p.form : '');
+  const formText = x => x.form ? ', ' + x.form : '';
+  const agentMark = p => p.agents + (p.agents > 1 ? ' agents ' : ' agent ') + f1(p.x) + formText(p.speed) + formText(p);
   function packLines() {
     return packsHere().flatMap(s => {
-      const all = s.packs.flatMap(p => p.speeds.map(x => ({ s, pack: p.pack, top1: p.top1, kl: p.kl_ref, agents: x.agents, speed: x, x: v(x), q: v(p.top1), seen: x.tag === 'MEASURED' })));
-      if (s.packs.length === 1) return [{ s, name: s.model + ' ' + s.engine, dash: false, pts: all, by: 'agents' }];
-      return [...new Set(all.map(p => p.agents))].map((n, i) => ({ s, name: s.model + ', ' + agentsText(n), dash: i > 0, by: 'pack', pts: all.filter(p => p.agents === n).sort((a, b) => a.q - b.q) }));
+      const all = s.packs.flatMap(p => p.speeds.map(x => ({ s, pack: packName(p), form: p.form, top1: p.top1, kl: p.kl_ref, agents: x.agents, speed: x, x: v(x), q: v(p.top1), seen: x.tag === 'MEASURED' })));
+      const plain = all.filter(p => !p.form), byAgents = s.packs.filter(p => !p.form).length === 1, widths = [...new Set(plain.map(p => p.agents))];
+      return (byAgents ? [{ s, name: s.model + ' ' + s.engine, dash: false, pts: plain, by: 'agents' }] : widths.map((n, i) => ({ s, name: s.model + ', ' + agentsText(n), dash: i > 0, by: i === widths.length - 1 ? 'pack' : '', pts: plain.filter(p => p.agents === n).sort((a, b) => a.q - b.q) })))
+        .concat(all.filter(p => p.form).map(p => ({ s, name: s.model + ', ' + agentsText(p.agents) + ', ' + p.form, label: byAgents && agentMark(p), by: '', pts: [p] })));
     });
   }
-  const packTip = p => `<b>${esc(p.s.model + ' ' + p.pack)}, ${agentsText(p.agents)}</b><br>${f1(p.x)} tok/s${p.agents > 1 ? ' summed over the agents' : ''}${chip(p.speed)} · top-1 ${f1(p.q)} %${chip(p.top1)}<br><span class="muted">${esc(p.speed.src)}<br>${esc(p.top1.src)}<br>${esc(p.s.where)}</span>`;
+  const packTip = p => `<b>${esc(p.s.model + ' ' + p.pack)}, ${agentsText(p.agents)}${esc(formText(p.speed))}</b><br>${f1(p.x)} tok/s${p.agents > 1 ? ' summed over the agents' : ''}${chip(p.speed)} · top-1 ${f1(p.q)} %${chip(p.top1)}<br><span class="muted">${esc(p.speed.src)}<br>${esc(p.top1.src)}<br>${esc(p.s.where)}</span>`;
   const armText = a => a.arm === 'on' ? 'MTP / draft on' : a.arm === 'off' ? 'no draft' : a.draftArm ? 'draft on' : 'no draft';
   // a dated box condition the run ran under (data.boxes[box].conditions), and how much of its modelled token read DRAM experts
   const condWindow = c => c.from.slice(5, 10) + ' ' + c.from.slice(11) + ' to ' + c.to.slice(5, 10) + ' ' + c.to.slice(11);
@@ -345,10 +351,10 @@
         const [x, y] = xy[pi];
         body += `<path d="${shapePath('hex', x, y, 6)}" fill="${p.seen ? col : 'var(--surface-1)'}" stroke="${p.seen ? 'var(--surface-1)' : col}" stroke-width="2" data-k="mp" data-n="${packPts.indexOf(p)}"/>`;
         mark(x, y, 6, 'm' + li + '-' + pi, 'm' + li);
-        if (l.by === 'agents' || li === packs.length - 1) labels.push({ text: l.by === 'pack' ? p.pack : agentsText(p.agents) + ' ' + f1(p.x), x, y, r: 6, pri: 3, own: 'm' + li + '-' + pi, ser: 'm' + li });
+        if (l.by) labels.push({ text: l.by === 'pack' ? p.pack : agentMark(p), x, y, r: 6, pri: l.by === 'pack' ? 3 : 2, must: l.by === 'agents', own: 'm' + li + '-' + pi, ser: 'm' + li });
       });
       const end = xy[xy.length - 1];
-      labels.push({ text: l.name, x: end[0], y: end[1], r: 6, pri: 1, must: true, own: 'm' + li + '-' + (xy.length - 1), ser: 'm' + li });
+      labels.push({ text: l.label || l.name, x: end[0], y: end[1], r: 6, pri: 1, must: true, own: 'm' + li + '-' + (xy.length - 1), ser: 'm' + li });
     });
     if (R.owner) {
       const x = X(R.owner.ev.tokps), y = Y(R.owner.ev.quality);
@@ -390,7 +396,7 @@
       const fast = env[env.length - 1];
       return nm + ': ' + (c.b20 ? 'best at 20 tok/s ' + f1(c.b20.ev.quality) + ' %' : 'does not reach 20 tok/s') + (c.b25 ? ', at 25 tok/s ' + f1(c.b25.ev.quality) + ' %' : '') + ', fastest ' + f1(fast.tokps) + ' tok/s at ' + f1(fast.quality) + ' %';
     };
-    const packs = packsHere().flatMap(s => s.packs.filter(p => p.speeds.length).map(p => s.model + ' ' + p.pack + ' at ' + f1(v(p.top1)) + ' %: ' + p.speeds.map(x => agentsText(x.agents) + ' ' + f1(v(x)) + ' tok/s' + (x.tag === 'MEASURED' ? '' : ' (worked out)')).join(', ')));
+    const packs = packsHere().flatMap(s => s.packs.filter(p => p.speeds.length).map(p => s.model + ' ' + packName(p) + ' at ' + f1(v(p.top1)) + ' %: ' + p.speeds.map(x => agentsText(x.agents) + formText(x) + ' ' + f1(v(x)) + ' tok/s' + (x.tag === 'MEASURED' ? '' : ' (worked out)')).join(', ')));
     return R.curves.map(part).concat(packs).join('. ') + '.';
   }
 
@@ -831,7 +837,7 @@
     h += '<div class="grid2"><section class="card" id="chart" aria-labelledby="chart-h"><h2 id="chart-h">Quality vs speed on ' + esc(box.name) + '</h2>';
     h += '<div class="legend">' + R.curves.map(c => `<span>${keySVG(c.color, modelShape(c.mk), c.dash)}${esc(data.models[c.mk].short + ' ' + engShort(c.eng))}</span>`).join('') +
       `<span>${keySVG('var(--text-secondary)', 'diamond')}measured run → model</span>` +
-      packLines().map(l => `<span>${keySVG(modelColor('qwen4'), 'hex', l.dash)}${esc(l.name)}</span>`).join('') + (R.owner ? `<span>${keySVG('var(--text-primary)', 'star')}our per-expert plan (needs a split-expert build)</span>` : '') + '</div>';
+      packLines().map(l => `<span>${keySVG(modelColor('qwen4'), 'hex', l.dash)}${esc(l.name + (l.s.state ? ' (' + l.s.state + ')' : ''))}</span>`).join('') + (R.owner ? `<span>${keySVG('var(--text-primary)', 'star')}our per-expert plan (needs a split-expert build)</span>` : '') + '</div>';
     h += `<div class="plot" id="plot" tabindex="0" role="group" aria-roledescription="interactive chart" aria-label="Quality against speed, one curve per model" aria-describedby="chart-sum chart-keys">${fr.svg}</div>`;
     h += `<p class="sr-only" id="chart-sum">${esc(frontierSummary())}</p>`;
     h += `<p class="small muted" id="chart-keys">Each curve sweeps the speed target from slow to fast and keeps the best-quality layout. Large markers = best at 20 and at 25 tok/s; the ring marks the loaded layout. Diamonds are measured runs from the ledger, each with a line to what the model predicts for that run's own settings (dashed: part of the run is outside the model); the fastest per model is labelled with its gap. The curves use the page's default settings, so a run with other threads, page layout or draft can sit off its curve.${chartNotes()} Click a point to load it, or focus the chart: arrow keys move along a curve (up and down switch curves), Enter loads, Escape leaves.</p>`;
@@ -1066,7 +1072,7 @@
     });
     measuredHere().forEach(a => { h += `<tr><td>${esc(a.label)}</td><td class="n">${f2(a.meas)} measured / ${a.pred ? f2(a.pred) + ' model' : 'not modelled'}</td><td class="n">${f2(a.quality)}</td><td></td><td>run ${esc(a.id)}, ${armText(a)}${a.bad ? ', went bad (not on the chart)' : a.caveat ? ', confounded: its phases are no clean measure of the recipe (not on the chart)' : a.guess ? ', per-prompt or per-pass phases only, no single served decode (not on the chart)' : ''}${a.pred ? ', ' + (a.gap >= 0 ? '+' : '') + (100 * a.gap).toFixed(1) + ' %' : ': ' + esc(a.why || '')}${a.waiver ? '; partly outside the model' : ''}${a.conds.length ? '; ' + esc(condText(a)) : ''}</td>${skew(a.model)}</tr>`; });
     packsHere().forEach(s => s.packs.forEach(p => (p.speeds.length ? p.speeds : [null]).forEach(x => {
-      h += `<tr><td>${esc(s.model + ' ' + p.pack + ', ' + s.engine)}</td><td class="n">${x ? f1(v(x)) + chip(x) : 'not measured'}</td><td class="n">${f1(v(p.top1))}${chip(p.top1)}</td><td class="n"></td><td>${x ? agentsText(x.agents) + (x.agents > 1 ? ', summed' : '') + '; ' : ''}${x ? esc(x.src) + '; ' : ''}top-1: ${esc(p.top1.src)}${p.kl_ref ? '; KL ' + v(p.kl_ref) + chip(p.kl_ref) : ''}</td><td>UNKNOWN</td></tr>`;
+      h += `<tr><td>${esc(s.model + ' ' + packName(p) + ', ' + s.engine)}</td><td class="n">${x ? f1(v(x)) + chip(x) : 'not measured'}</td><td class="n">${f1(v(p.top1))}${chip(p.top1)}</td><td class="n"></td><td>${x ? agentsText(x.agents) + (x.agents > 1 ? ', summed' : '') + esc(formText(x)) + '; ' : ''}${x ? esc(x.src) + '; ' : ''}top-1: ${esc(p.top1.src)}${p.kl_ref ? '; KL ' + v(p.kl_ref) + chip(p.kl_ref) : ''}</td><td>UNKNOWN</td></tr>`;
     })));
     (data.routing_skew || []).forEach(s => {
       h += `<tr><td>${esc(s.name)}</td><td>UNKNOWN</td><td>UNKNOWN</td><td>UNKNOWN</td><td>fixed workload routing only; no fit prediction</td><td>${skewHTML(s)}</td></tr>`;

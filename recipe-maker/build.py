@@ -3083,7 +3083,7 @@ def measured_packs(doc, boxes):
     for s in doc['series']:
         if s['box'] not in boxes:
             raise ValueError('measured packs %s: no box %r' % (s['id'], s['box']))
-        raw = {p['pack']: p for p in s['packs']}
+        raw = {p['pack']: p for p in s['packs'] if not p.get('form')}
         packs = []
         for p in s['packs']:
             top1 = p.get('top1')
@@ -3100,9 +3100,9 @@ def measured_packs(doc, boxes):
                     raise ValueError('measured packs %s, %s: %s agents has a measured speed and a ratio' % (s['id'], p['pack'], agents))
                 speeds[agents] = {'v': round(raw[s['speed_base']]['speeds'][agents]['v'] * r['v'], 1), 'tag': 'DERIVED',
                                   'src': '%s x %s, %s' % (s['speed_base'], r['v'], r['src'])}
-            packs.append({'pack': p['pack'], 'top1': _wtag(top1), 'kl_ref': _wtag(p.get('kl_ref')),
+            packs.append({'pack': p['pack'], 'form': p.get('form'), 'top1': _wtag(top1), 'kl_ref': _wtag(p.get('kl_ref')),
                           'speeds': [dict(_wtag(speeds[a]), agents=int(a)) for a in sorted(speeds, key=int)]})
-        out.append(dict({k: s[k] for k in ('id', 'box', 'model', 'engine', 'where', 'why_no_curve', 'quality_note')}, packs=packs))
+        out.append(dict({k: s[k] for k in ('id', 'box', 'model', 'engine', 'where', 'why_no_curve', 'quality_note')}, state=s.get('state'), packs=packs))
     return out
 
 

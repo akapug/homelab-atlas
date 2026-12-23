@@ -6295,7 +6295,7 @@
    "verdict": "kept",
    "label": "MEASURED",
    "note": "MEASURED 2026-12-20 on snoopy RTX 3090 Ti (lab notes, patch 0016-qsa-gdn-overlap-batch.patch, binary f30b73b8 CUDA 12.8.93 offline build, same-binary ABBA vs 0015 --qsa-opt off; frozen PREDICTION.json): all exactness guards + --qsa-check (n=1,2,3,6, 0 bit diffs, 3/3 red controls DETECTED) + 7/7 SM86 fork_gate.py + 34/34 exact & rendercarry PASS (least free 1,797 MiB, STACK:0 0 spills on all new/modified kernels; RmProfilingAdminOnly=1). Same-binary 4-pair --wide-fused 8192 6 2048 ABBA (all 6 widths 4/4 < 0): w1 -0.0800 ms (4.9017 -> 4.8217 ms, 207.4 tok/s), w2 -0.4492 ms (352.4), w3 -0.7211 ms (-10.1%, 465.8), w4 -0.9945 ms (-12.2%, 561.5), w5 -1.4294 ms (-15.3%, 634.1), w6 -1.7734 ms (-17.0%, 694.8 tok/s). Same-binary 4-run --session ABBA vs warm live-config vLLM (base19 69.135 s): 1.2036x pooled vs 1.1694x for 0015 (fork 59.122 -> 57.439 s, -1.684 s, decode -1.667 s, +0.0343x; multi-row 1.233x vs 1.1905x, single-row 1.105x vs 1.096x; decode fit w1 4.966 -> 4.915, w2 6.260 -> 5.762, w3 7.552 -> 6.725 ms). nsys node trace confirms graph nodes/step cut 1,356 -> 756 (-600 at w6), qsa_core_u 1,669.9 -> 510.6 us (3.27x at w6; w3 839.1 -> 372.0 us), gdn_core_u 1,349.4 -> 929.1 us at w6 (w3 678.7 -> 461.6 us), w1 full attn-blocks -5.00 us/L QSA / -1.51 us/L GDN. Strict frozen gate verdict: PARTIAL (KEEP) — clears PASS on guards, --session (-1.684 s / +0.0343x) and w2..w6, missing only the --wide-fused w1 <= -0.10 ms sub-clause by 0.020 ms (-0.0800 ms).",
-   "src": "lab notes",
+   "src": "lab notes (lab notes)",
    "class": "compute-slow-path",
    "kind": [
     "kernel",
@@ -6575,7 +6575,7 @@
    "verdict": "ruled-out",
    "label": "MEASURED",
    "note": "MEASURED 2026-12-20 on snoopy RTX 3090 Ti (lab notes, patch stack 0001..0016 rebuilt with nvcc 13.4.92 / GCC 13.3.0 / 86-real, binary fcbd43a0 vs Window O CUDA 12.8.93 binary f30b73b8; frozen PREDICTION.json): all exactness guards + --qsa-check + 7/7 SM86 fork_gate.py + 34/34 exact & rendercarry PASS (least free 1,901 MiB, LOCAL:0 and identical STACK profile to cu12.8; RmProfilingAdminOnly=0 live post-reboot). Quiet same-window 4-pair --wide-fused 8192 6 2048 ABBA (cu13.4 minus cu12.8): w1 -0.0021 ms (4.8215 -> 4.8194 ms, 2/4 < 0, null), w2 -0.0154 ms (4/4 < 0), w3 -0.0620 ms (-1.0%, 470.5 tok/s, 4/4 < 0), w4 -0.0424 ms (566.3 tok/s, 4/4 < 0), w5 +0.1075 ms (0/4 < 0, REGRESSION), w6 +0.2037 ms (8.6343 -> 8.8380 ms, 694.9 -> 678.9 tok/s, 0/4 < 0, REGRESSION). Quiet same-window 4-run --session ABBA vs warm live-config vLLM (base20 68.678 s, load1 med 3.0): 1.1994x pooled for cu13.4 vs 1.1987x for cu12.8 (fork 57.295 -> 57.260 s, -0.035 s, decode -0.047 s, prefill +0.013 s, +0.0007x; multi-row 1.2320x vs 1.2315x, single-row 1.0895x vs 1.0885x; decode fit w1 4.899 -> 4.898, w2 5.758 -> 5.771, w3 6.720 -> 6.686 ms). nsys node trace isolates the w6 regression to fp8_simt_kernel +207.5 us/step (2,805.1 -> 3,012.6 us, partially offset by bf16_gemv_kernel -61.0 us, gr_down_v2 -10.9 us, moe_down -8.8 us). Strict frozen gate verdict: KILL (NULL) — the old Window C/D +0.567 s CUDA 12.8 gap no longer exists on 0016 and cu13.4 regresses w5-w6; keep cu12.8 f30b73b8 as the faster wide binary.",
-   "src": "lab notes",
+   "src": "lab notes (lab notes)",
    "class": "compute-slow-path",
    "kind": [
     "kernel"
@@ -6783,7 +6783,7 @@
    "verdict": "kept",
    "label": "MEASURED",
    "note": "MEASURED 2026-12-21 on odie B70 c1 (climb.py, f37b vs f37e = f37d's QSA decode pack + ctl arq_mb=2048, c0's env and words, 4 ab/ba pairs a width, f37's band tune 1.98 % / held 0.82 %, frozen PREDICTION.json; verdict lines in the record's out/runs-qsawait.jsonl): 12 lanes (trial 288f85a45bf2) KEEP, turns/h +3.66 % tune / +4.16 % held, longest wait for host-cache room 0.886 s against f37b's 3.966 s (floor 2 s), lost 0, slowest lane 26.9 / 28.8 tok/s, tokens the champion's; 8 lanes (trial e41c05e5c9f9) KEEP, +4.48 % / +0.94 %, no waits in either arm. Forecasts: w12 speed 1.031 [1.012, 1.05] measured 1.039, wait 0.9 [0.4, 1.6] measured 0.886, w8 speed 1.022 [1.008, 1.035] measured 1.027, all hit; the w8 verdict was forecast UNDO (miss). f37d alone (b70-q4-qsapack-1221) was UNDO at 12 lanes on wait_max_s 2.75 s: 3 of its 4 waits over 2 s were snapshots stored during the restore's wait, the 4th a slow spill writer at odie load1 133 beside c0's writes into the same droopy modules. c0 on f37e with arq_mb=2048 since 14:16:42Z (promote.sh drop-in), its 30 min watch held: 313 requests, 0 lost, first token p90 0.82 s; c0's own restore wait on f37e UNKNOWN (no restore in the watch).",
-   "src": "lab notes",
+   "src": "lab notes (lab notes)",
    "class": "memory-tier",
    "kind": [
     "kv-cache",
@@ -6852,7 +6852,7 @@
    "verdict": "kept",
    "label": "MEASURED",
    "note": "MEASURED 2026-12-21 on odie B70 c1 (climb.py, f37e vs f37f, c0's env and words, 4 ab/ba pairs a width, band tune 1.98 % / held 0.82 %, frozen PREDICTION unpublished): 12 lanes (trial 285792ee9c8a) KEEP, turns/h +4.27 % tune / +3.82 % held, lost 0, longest wait 1.842 s (floor 2 s), wrong 0, slowest lane 28.1 / 29.3 tok/s; 8 lanes (trial 99ef775f6fb4) KEEP, +2.89 % / +1.03 %, lost 0, no waits, slowest lane 43.1 / 24.5 tok/s, tokens the champion's (4055 of 4330 on the climb traces), forecast 1.017 [1.000, 1.040] hit. c0 on f37f since about 22:36Z, its 30 min watch held: 886 requests, 0 lost (4 at the restart counted apart), first token p90 1.10 s, longest wait 1.48 s. f37e's split at 12 lanes, for the next climb: decode 63.1 %, prefill forward 23.3 %, admission 6.6 %.",
-   "src": "lab notes",
+   "src": "lab notes (lab notes)",
    "class": "memory-tier",
    "kind": [
     "kv-cache",
@@ -7422,6 +7422,416 @@
    ],
    "engine": "xe-serve",
    "card": "b70"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "lever": "drafts at 3 and 4 decode rows as well (ctl mtpw=4 on image f44y)",
+   "node": "q4-35b-c0-f44y-drafts-1222",
+   "date": "2026-12-22",
+   "verdict": "kept",
+   "label": "MEASURED",
+   "note": "MEASURED 12-22 on odie c1: 1.272x [1.244, 1.301] at 4 rows, no width slower. The first text run was UNDECIDED (it never had more than two rows writing); the second, with requests every 0.45 s, PASS: 160 replies, none new, 761 steps drafted at 3 and 4 rows. LIVE on c0 since 20:47:53Z, no restart; at 2 hours (1,142 requests, 151 of main) none was lost and every floor held: 1.41x [1.39, 1.43] at 3 and 4 rows, 0.822 of 111,153 drafts kept there. First tokens are slower than before the switch, main 1.115x and helpers 1.209x, close to the lines of 1.15x and 1.25x; more teams joined in the same hours. On and off in blocks of 8 minutes to 23:57Z: UNDECIDED; on like work the helpers' first token is 1.02x [0.96, 1.08], so most of the rise was more work. Way back: mtpw=2, within 5 s.",
+   "src": "lab notes",
+   "class": "compute-slow-path",
+   "kind": [
+    "drafting",
+    "batching-width"
+   ],
+   "engine": "xe-serve",
+   "card": "b70"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "lever": "the maker's 12-07 draft layer in place of the 12-04 one, with two drafts at 1 and 2 rows",
+   "node": "q4-35b-c0-f44y-drafts-1222",
+   "date": "2026-12-22",
+   "verdict": "open",
+   "label": "MEASURED",
+   "note": "MEASURED 12-22 20:44Z on odie c1: first draft kept 0.805 (old layer 0.802), second 0.738 (0.479). Two drafts against one: 1.148x at one row, 1.088x at two; at 3 rows 1.004 and at 4 rows 0.957, so one draft stays there. With one draft the new layer is no faster. Text PASS, 160 replies. LIVE on c0 since 12-23 00:34:18Z in image f50; its speed there is not read yet. +6.9 % work on c0's mix of the day (DERIVED), nothing near 16 rows. Training our own layer stays closed by its rule.",
+   "src": "lab notes",
+   "class": "compute-slow-path",
+   "kind": [
+    "drafting"
+   ],
+   "engine": "xe-serve",
+   "card": "b70"
+  },
+  {
+   "box": "droopy",
+   "model": "q4-35b",
+   "lever": "MI50: kernels for 9 to 16 tokens a step, and drafts only up to 3 agents (build k9)",
+   "node": "q4-35b-mi50-3620-1216",
+   "date": "2026-12-22",
+   "verdict": "kept",
+   "label": "MEASURED",
+   "note": "MEASURED 12-22 on droopy's MI50 at 110 W against k3, four pairs a form, same tokens, answers 7 of 7: server with MTP 1.13x at 1 agent (77.0 -> 87.6 tok/s), 1.31x at 4 (120.7 -> 156.9), 1.54x at 8 (122.2 -> 189.0); batched 1.37x at 8 streams, 1.48x at 16. Drafts pay up to 3 agents: 1.19x, 1.10x, 1.03x, then 0.99x at 4. These are short runs WHILE HEATING. Steady, four agents without a break: 110 W reaches 100 C in 41 s, 65 W in 295 s, only 50 W held ten minutes, at 51 tok/s. Not deployed. Cooling is the next lever, not a kernel.",
+   "src": "lab notes",
+   "class": "compute-slow-path",
+   "kind": [
+    "kernel",
+    "batching-width"
+   ],
+   "engine": "llama.cpp",
+   "card": "mi50"
+  },
+  {
+   "box": "snoopy",
+   "model": "q4-35b",
+   "lever": "several drafted rows a step on the RTX 3090 Ti (qwengine)",
+   "node": "q4-35b-qwengine-stage1-3090ti-1216",
+   "date": "2026-12-22",
+   "verdict": "ruled-out",
+   "label": "DERIVED",
+   "note": "DERIVED 12-22 from recorded turns and measured steps, nothing built: 1.11x [1.06, 1.14] at 2 rows and 1.17x [1.08, 1.21] at 4 with six agents, bar 1.5x. Prompts and copies are 27.2 of 43.1 s there; with answers free the run would be 1.59x as fast. Every lever on the prompts together forecasts 1.13x against a bar of 1.15x (q3090-prompts-1222). Which engine should serve a team on this card, ours or HyperQwen, has not been measured: one command waits for the card.",
+   "src": "lab notes",
+   "class": "scheduler-slot",
+   "kind": [
+    "batching-width",
+    "drafting"
+   ],
+   "engine": "qwengine",
+   "card": "3090ti"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "lever": "another card reads long prompts for c0 and hands the state over",
+   "node": "q4-35b-climb-b70-1217",
+   "date": "2026-12-22",
+   "verdict": "ruled-out",
+   "label": "DERIVED",
+   "note": "DERIVED 12-22 from 58 h of c0's journal, no card time: +3.0 % [2.0, 4.4] written tokens at 12 to 20 agents, +5.3 % at 7 to 12, bar 8 %; first token of a 40K start 0.72x, bar 0.5. Reading takes 24 % of c0's time there (MEASURED), but 73 % of what it reads is new text on chats it already holds. The 3090 Ti reads no faster than c0, about 7,900 tokens a second.",
+   "src": "lab notes",
+   "class": "prompt-read",
+   "kind": [
+    "prompt-read"
+   ],
+   "engine": "xe-serve",
+   "card": "b70"
+  },
+  {
+   "box": "snoopy",
+   "model": "q4-35b",
+   "lever": "hardware counters on qwengine 0016's dense kernels at 1 and 6 rows (Window Q): do six rows read the weights six times?",
+   "node": "q4-35b-qwengine-stage1-3090ti-1216",
+   "date": "2026-12-20",
+   "verdict": "measured",
+   "label": "MEASURED",
+   "note": "MEASURED 12-20 on the RTX 3090 Ti: at 6 rows the dense kernel reads its weights 1.0115x, so nothing is read six times. The headroom named there, 745 to 840 us a step at one row and 1,218 to 1,316 at six, is in the dense FP8 products.",
+   "src": "lab notes section Window Q (lab notes)",
+   "class": "compute-slow-path",
+   "kind": [
+    "kernel"
+   ],
+   "engine": "qwengine",
+   "card": "3090ti"
+  },
+  {
+   "box": "snoopy",
+   "model": "q4-35b",
+   "lever": "tensor-core dense product in qwengine's decode step, and 512 thread blocks for the mid widths (Window R)",
+   "node": "q4-35b-qwengine-stage1-3090ti-1216",
+   "date": "2026-12-20",
+   "verdict": "ruled-out",
+   "label": "MEASURED",
+   "note": "MEASURED 12-20 on the RTX 3090 Ti, KILL: at 3 to 6 rows it changes the tokens (138 of 144 first choices); used at every width it is exact again but slower at each, 36 to 106 us a step. 512 blocks save 10 to 22 us a step in the profile and nothing on the wall at one row.",
+   "src": "lab notes section Window R (lab notes)",
+   "class": "compute-slow-path",
+   "kind": [
+    "kernel"
+   ],
+   "engine": "qwengine",
+   "card": "3090ti"
+  },
+  {
+   "box": "snoopy",
+   "model": "q4-35b",
+   "lever": "one or two kernels in place of three for the hyper-connection block (Window S)",
+   "node": "q4-35b-qwengine-stage1-3090ti-1216",
+   "date": "2026-12-20",
+   "verdict": "ruled-out",
+   "label": "MEASURED",
+   "note": "MEASURED 12-20 on the RTX 3090 Ti, KILL: exact in 288 of 288, but slower at every width from 1 to 6 rows, by 0.12 to 1.52 ms. The three kernels already run at 89.8 % of what the card can do on so small a load.",
+   "src": "lab notes section Window S (lab notes)",
+   "class": "compute-slow-path",
+   "kind": [
+    "kernel"
+   ],
+   "engine": "qwengine",
+   "card": "3090ti"
+  },
+  {
+   "box": "snoopy",
+   "model": "q4-35b",
+   "lever": "the floor of qwengine 0016's whole decode step, kernel by kernel (Window T)",
+   "node": "q4-35b-qwengine-stage1-3090ti-1216",
+   "date": "2026-12-20",
+   "verdict": "measured",
+   "label": "MEASURED",
+   "note": "MEASURED 12-20 on the RTX 3090 Ti: 4,882 us a step at 1 row (204.8 tok/s), 6,498 at 3 (461.7), 8,658 at 6 (693.0). No single kernel is 5 % over its floor at any width, so kernels are spent there; only more tokens a step, drafts, clear 5 %.",
+   "src": "lab notes (lab notes)",
+   "class": "compute-slow-path",
+   "kind": [
+    "kernel"
+   ],
+   "engine": "qwengine",
+   "card": "3090ti"
+  },
+  {
+   "box": "snoopy",
+   "model": "q4-35b",
+   "lever": "qwengine 0026: a recorded graph for each kind of drafted step",
+   "node": "q4-35b-qwengine-stage1-3090ti-1216",
+   "date": "2026-12-22",
+   "verdict": "cured",
+   "label": "MEASURED",
+   "note": "MEASURED 12-22 on the RTX 3090 Ti: greedy and sampled requests in turn ended 0025 with an HTTP 500; 0026 answers all five of the test and stays up, same tokens in all 48 recorded turns. Speed 1.000x with one agent, 0.994x with twelve. LIVE since 18:30Z as 9896ec01.",
+   "src": "lab notes",
+   "class": "compute-slow-path",
+   "kind": [
+    "drafting"
+   ],
+   "engine": "qwengine",
+   "card": "3090ti"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "lever": "main first on c0: the main chat's prompt goes ahead of the helpers' and is read alone (ctl mfirst + pfsolo, image f49)",
+   "node": "q4-35b-climb-b70-1217",
+   "date": "2026-12-22",
+   "verdict": "ruled-out",
+   "label": "MEASURED",
+   "note": "MEASURED 12-22 22:08Z on odie c1, 25 pairs, NO by its rule: main's first token at the p90 0.706x [0.650, 0.760] and total speed 0.996x, but the helpers' first token 1.167x in the mean (limit 1.15) and 1.269x at the p90 (limit 1.25). 71 % of that is two requests whose last 32 tokens waited for a whole big turn of main. Text PASS with f38's words on, UNDECIDED with exactly c0's words. A milder form that lets short remainders go first is a forecast only.",
+   "src": "lab notes",
+   "class": "scheduler-slot",
+   "kind": [
+    "prompt-read"
+   ],
+   "engine": "xe-serve",
+   "card": "b70"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "lever": "another tool text in the prompt so that c0 calls a tool where it now answers in prose",
+   "node": "q4-35b-c0-f44y-drafts-1222",
+   "date": "2026-12-22",
+   "verdict": "ruled-out",
+   "label": "MEASURED",
+   "note": "No speed was measured here. MEASURED 12-22: c0 answers in prose where a tool is needed in 1 household question of 10 (149 of 165 called, bar 0.95). Four forms of the tool text over 40 questions: each moves some up and others down, none is a gain, so nothing changed. Coding agents: 1 of 77 real turns where c0 talks and the 3090 Ti calls, 3 the other way. The cause, c0's pack or its engine, is open.",
+   "src": "lab notes",
+   "class": "config-sampler",
+   "kind": [
+    "harness"
+   ],
+   "engine": "xe-serve",
+   "card": "b70"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "lever": "XeBit4.9 against XeBit3.6m in finished agent work, 24 tasks chosen on a third engine",
+   "node": "q4-35b-climb-b70-1217",
+   "date": "2026-12-22",
+   "verdict": "open",
+   "label": "DERIVED",
+   "note": "No pack has been played yet. DERIVED 12-22 from the steps c0 really ran: 4.9 makes its busy time 14 % [9, 17] longer, so it must pass 71 % of the tasks where 3.6m passes 62 %. The rule is frozen: looks at 48, 96, 144 and 192 pairs, about 3.4 h of c1 for 96.",
+   "src": "lab notes",
+   "class": "config-sampler",
+   "kind": [
+    "quant"
+   ],
+   "engine": "xe-serve",
+   "card": "b70"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "lever": "the run-4 adapter that ends repeated tool calls, a larger exam on the pack we would serve",
+   "node": "q4-35b-climb-b70-1217",
+   "date": "2026-12-22",
+   "verdict": "open",
+   "label": "MEASURED",
+   "note": "No speed verdict and no exam run yet: rule, forecast and 1,380 prompts are frozen. MEASURED 12-22 on c1: the merged pack boots (17.08 GiB of weights against 15.16) and repeats the call on 0 of 10 known prompts where the base does on 9; those ten were picked for showing it, so that is no estimate of the cure.",
+   "src": "lab notes",
+   "class": "config-sampler",
+   "kind": [
+    "harness"
+   ],
+   "engine": "xe-serve",
+   "card": "b70"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "lever": "more memory for parked chats: 96 GiB in place of 64 on droopy, and a rule that always parks short shared beginnings (ctl spsmall)",
+   "node": "q4-35b-climb-b70-1217",
+   "date": "2026-12-22",
+   "verdict": "open",
+   "label": "DERIVED",
+   "note": "DERIVED 12-22 by a replay of 2.28 days of c0's journal for three teams, not in use yet: 3.3 % [2.4, 4.2] fewer tokens read again at 96 GiB, 6.9 % [4.0, 8.5] with the rule beside it; 256 GiB on z840 adds 2.6 % more. The rule is on at c0 since 12-23 00:34Z, the 96 GiB is not. MEASURED 12-22 23:07Z on c1, the rule alone: 15 of 15 shared beginnings came back from the pool against 0 of 15 without it, and a new helper's first token fell from 0.92 to 0.24 s at the median; 45 replies, none changed.",
+   "src": "lab notes",
+   "class": "memory-tier",
+   "kind": [
+    "prefix-reuse"
+   ],
+   "engine": "xe-serve",
+   "card": "b70"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "lever": "take a helper's thinking out of the prompt at once, not one turn late (a gate setting)",
+   "node": "q4-35b-climb-b70-1217",
+   "date": "2026-12-22",
+   "verdict": "open",
+   "label": "DERIVED",
+   "note": "MEASURED 12-22 at the three-team load: 27 % of c0's new tokens are text read again because a thought was taken out behind the newest exchange. Taking it out at once reads 20 % fewer tokens, 3.5 % [2.2, 4.4] more work (DERIVED). Built and OFF: it changes what the model sees, so 24 paired tasks decide first.",
+   "src": "lab notes",
+   "class": "prompt-read",
+   "kind": [
+    "prefix-reuse"
+   ],
+   "engine": "xe-serve",
+   "card": "b70"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "lever": "write the recurrent state back every N-th step (ctl gdnl)",
+   "node": "q4-35b-climb-b70-1217",
+   "date": "2026-12-22",
+   "verdict": "open",
+   "label": "MEASURED",
+   "note": "MEASURED 12-22 22:57Z on odie c1, a kernel bench only: writing the state every fourth step saves 1.021 ms a step at 16 rows, 0.714 at 12, 0.426 at 8, every byte the same as the served kernel's. The line was 1.0 ms, so it passes by 2 %. Forecast for c0: 1.033x [1.01, 1.05] at 16 rows. Not served: the token check and the step time on an image come next.",
+   "src": "lab notes",
+   "class": "compute-slow-path",
+   "kind": [
+    "kernel",
+    "batching-width"
+   ],
+   "engine": "xe-serve",
+   "card": "b70"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "lever": "a window past 262,144 tokens on one B70 (the server's own setting)",
+   "node": "q4-35b-climb-b70-1217",
+   "date": "2026-12-22",
+   "verdict": "measured",
+   "label": "MEASURED",
+   "note": "MEASURED 12-22 on odie c1, one run, one chat: 10 of 10 hidden codes found at 512K and at 1,029,502 tokens, 133.5 and 104.9 tok/s, eight short chats at 0.994x beside the longer window; only the window setting changed. GO by its rule (9 codes, 20 tok/s) for 524,288 tokens; c0 serves that window since 12-23 00:34Z. It shows finding a code asked for by name, not reasoning over the whole. The model is made for 1,048,576. A far K/V memory for running chats is not built: 5.6 % slower steps at 1.5x the chats (DERIVED), over its 5 % bar, and no request waited for room.",
+   "src": "lab notes",
+   "class": "memory-tier",
+   "kind": [
+    "kv-cache"
+   ],
+   "engine": "xe-serve",
+   "card": "b70"
+  },
+  {
+   "box": "odie",
+   "model": "ds41",
+   "lever": "DeepSeek V4.1 Flash on one B70 as the reviewer of the Qwen helpers' drafts",
+   "node": "ds41-1214-b70-lamq-forecast-1217",
+   "date": "2026-12-22",
+   "verdict": "open",
+   "label": "MEASURED",
+   "note": "MEASURED 12-19 (summed 12-22): 70.0 tok/s over 71 requests and 34,277 tokens of real agent turns, prompt reading included, one agent, 29 GiB of odie's memory. PREDICTED: 74 [58, 95] with 50 GB, 47 [30, 65] in all for four agents without drafts; InfiniBand adds nothing, 1.00x [0.95, 1.05]. Whether it reviews better than Qwen4 is not tested: rule frozen, one hour of c1.",
+   "src": "lab notes",
+   "class": "memory-tier",
+   "kind": [
+    "expert-placement"
+   ],
+   "engine": "xe-serve",
+   "card": "b70"
+  },
+  {
+   "box": "snoopy",
+   "model": "q4-35b",
+   "lever": "qwengine as the live server of the RTX 3090 Ti: DFlash2 with three drafts, one slot, 1,024-token chunks (0018 + 0019)",
+   "node": "q4-35b-qwengine-stage1-3090ti-1216",
+   "date": "2026-12-21",
+   "verdict": "kept",
+   "label": "MEASURED",
+   "note": "MEASURED 12-21 on the live door :8200: 351.2 tok/s decode over 7 recorded greedy turns (302.0 to 423.5), 1.730x the same engine without drafts, 202.9 sampled; the same 991 tokens in all 7. 97.1 % of a parked chat is reused after a helper came between, 1,406 MiB free beside the desktop, and the card is given back in 2 s when somebody sits down.",
+   "src": "lab notes",
+   "class": "compute-slow-path",
+   "kind": [
+    "drafting"
+   ],
+   "engine": "qwengine",
+   "card": "3090ti"
+  },
+  {
+   "box": "snoopy",
+   "model": "q4-35b",
+   "lever": "2,048-token prompt chunks and exact mid-size tiles against the fixed cost of a chunk (qwengine 0020)",
+   "node": "q4-35b-qwengine-stage1-3090ti-1216",
+   "date": "2026-12-21",
+   "verdict": "caveat",
+   "label": "MEASURED",
+   "note": "MEASURED 12-21 on the RTX 3090 Ti, no KEEP: a chunk costs 22.50 ms fixed and 104.67 us a token. The exact tiles were slower. 2,048-token chunks take 14.6 % off a cold prompt, but 0 of 7 greedy turns keep their text and too little memory stays free beside the desktop.",
+   "src": "lab notes",
+   "class": "prompt-read",
+   "kind": [
+    "prompt-read"
+   ],
+   "engine": "qwengine",
+   "card": "3090ti"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "lever": "every known arm of the B70 climb ranked by expected gain a card hour, against f37f",
+   "node": "q4-35b-climb-b70-1217",
+   "date": "2026-12-21",
+   "verdict": "measured",
+   "label": "DERIVED",
+   "note": "DERIVED 12-21, no card time: no arm's forecast at 12 agents clears the bar of 4.46 %, so none was queued. The largest gaps at 12 rows were the experts' gate and up, 2.94 ms a step, and the host's 1.78 ms.",
+   "src": "lab notes",
+   "class": "compute-slow-path",
+   "kind": [
+    "kernel"
+   ],
+   "engine": "xe-serve",
+   "card": "b70"
+  },
+  {
+   "box": "lassie",
+   "model": "q4-35b",
+   "lever": "the MI50 kernels ported to the MI25 (llama.cpp HIP) against Vulkan",
+   "node": "q4-35b-mi25-vulkan-1209",
+   "date": "2026-12-22",
+   "verdict": "caveat",
+   "label": "MEASURED",
+   "note": "MEASURED 12-22 at 180 W on a busy host, each reading with its Vulkan control beside it: writing 1.26x, 1.51x and 2.30x at 1, 4 and 8 agents (57, 124, 151 tok/s), prompts 0.90x to 0.95x, one commit read (3,300 tokens in, 150 out) 0.84x to 0.95x. Both frozen rules say no; Vulkan stays and nothing was put in service. Sixteen commit reads in a row reached 93 C at the junction and were stopped.",
+   "src": "lab notes",
+   "class": "compute-slow-path",
+   "kind": [
+    "kernel"
+   ],
+   "engine": "llama.cpp",
+   "card": "mi25"
+  },
+  {
+   "box": "droopy",
+   "model": "Qwen3-Embedding-0.6B Q8_0",
+   "lever": "the fleet's embedder on the GTX 1080 Ti instead of odie's processor",
+   "node": "assistant-ear-1080ti-1217",
+   "date": "2026-12-22",
+   "verdict": "kept",
+   "label": "MEASURED",
+   "note": "MEASURED 12-22, live since 23:01:50Z: one of our notes takes 32 ms at the median (1,383 on odie's processor), dropped scores went from 14.7 to 9.9 %, and 240 texts match the processor's copy (cosine 0.99934 at least). Its frozen line was 5 % dropped, so that rule was NOT MET: notes that arrive together find one place in the caller. No speed in tok/s: an embedder writes no tokens.",
+   "src": "lab notes",
+   "class": "ops",
+   "kind": [],
+   "engine": "llama.cpp",
+   "card": "1080ti"
   }
  ],
  "not_levers": {

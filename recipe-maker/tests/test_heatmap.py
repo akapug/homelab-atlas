@@ -276,10 +276,10 @@ assert.ok(start >= 0 && end > start);
 const esc = x => String(x).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ev = {tokps: 21, quality: 98, kld: .01};
 const R = {curves: [{mk:'glm', eng:'ik', pts:[ev], b20:{ev}, b25:{ev}}, {mk:'other', eng:'ik', pts:[ev]}]};
-const render = new Function('data', 'FM', 'R', 'esc', 'tagChip', 'engShort', 'envelope', 'f2', 'measuredHere', 'armText', 'condText',
+const render = new Function('data', 'FM', 'R', 'esc', 'tagChip', 'engShort', 'envelope', 'f2', 'measuredHere', 'armText', 'condText', 'packsHere',
   src.slice(start, end) + '; return {table: frontierTable(), cell: skewHTML};');
 const f = render(data, FM, R, esc, () => '', x => x, x => x, x => x.toFixed(2),
-  () => [{label:'run', model:'glm', id:'r', meas:20, pred:21, quality:98, gap:.05, conds:[]}], () => 'clean', () => '');
+  () => [{label:'run', model:'glm', id:'r', meas:20, pred:21, quality:98, gap:.05, conds:[]}], () => 'clean', () => '', () => []);
 assert.match(f.table, /Expert skew \(fixed workload\)/);
 assert.match(f.table, /37\.82%/); assert.match(f.table, /62\.66%/);
 assert.match(f.table, /72 of 72 prompts captured/); assert.match(f.table, /10 of 72 prompts captured/);

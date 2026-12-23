@@ -1,12 +1,12 @@
 {
- "_doc": "Measured packs of a model the planner has no solver for, drawn in the Quality vs speed chart of their box (build.py measured_packs, src/app.js packLines). One entry a box and engine; a new pack is one row more in packs. top1 = agreement with the full model in %, the chart's axis. A pack without its own top1 gives kl_ref (our KL to the series' reference pack) and is placed between the two packs of quality_between by it (DERIVED). speeds = reply tok/s summed over the agents, over the wall, prompts included. A pack without a measured speed may give speed_ratio, its speed against speed_base (DERIVED); with neither it is listed, not drawn.",
+ "_doc": "Measured packs of a model the planner has no solver for, drawn in the Quality vs speed chart of their box (build.py measured_packs, src/app.js packLines). One entry a box and engine; a new pack is one row more in packs. form = the same pack run another way (drafts on): a line of its own, never part of the line through the packs. top1 = agreement with the full model in %, the chart's axis. A pack without its own top1 gives kl_ref (our KL to the series' reference pack) and is placed between the two packs of quality_between by it (DERIVED). speeds = reply tok/s summed over the agents, over the wall, prompts included. state goes into the legend. A speed may name its form (MTP), shown on its mark. A pack without a measured speed may give speed_ratio, its speed against speed_base (DERIVED); with neither it is listed, not drawn.",
  "series": [
   {
    "id": "odie-qwen4-xeserve",
    "box": "odie",
    "model": "Qwen4-35B-A3B",
    "engine": "xe-serve",
-   "where": "one Arc Pro B70, our build of xe-serve, int4 KV, no draft, 262,144 tokens a chat",
+   "where": "one Arc Pro B70, our build of xe-serve, int4 KV, 262,144 tokens a chat, no drafts unless a mark says so",
    "why_no_curve": "the planner has no speed model of xe-serve and no KL for each tensor type of this model, so it cannot sweep layouts: these are whole packs as measured",
    "quality_note": "The maker measured the published tiers against the full model on his own code text, so they do not compare exactly with the other models' axis. Placing XeBit4.3 by our KL the same way gives 91.0 % against his 90.8 %.",
    "quality_between": [
@@ -31,12 +31,29 @@
       "1": {
        "v": 116.5,
        "tag": "MEASURED",
-       "src": "lab notes: one agent, engine image f37f, trial dae8c949d771 (12-22)"
+       "src": "lab notes: one agent, 14 recorded turns, drafts off, image f37f, trial dae8c949d771 (12-22)"
       },
       "12": {
        "v": 312.1,
        "tag": "MEASURED",
-       "src": "lab notes journal, trial e799ea03c083: 12 agents together, image f37f, mean of 16 rounds, 302 to 328 (12-22)"
+       "src": "lab notes journal: 12 agents together, drafts off, image f37f, trial e799ea03c083: mean of 16 rounds, 302 to 328 (12-22). Drafts would hardly change it: the served card drafts only while 1 to 4 agents write"
+      }
+     }
+    },
+    {
+     "pack": "XeBit3.6m",
+     "form": "drafts on",
+     "top1": {
+      "v": 89.92,
+      "tag": "MAKER-REPORTED",
+      "src": "xe-serve lab notes, code top-1 against BF16 over 2,048 positions, the maker's own test; the same weights, and drafts gave the same text in every compared reply"
+     },
+     "kl_ref": null,
+     "speeds": {
+      "1": {
+       "v": 152.6,
+       "tag": "MEASURED",
+       "src": "lab notes: one draft token a step, the same 14 turns as the mark without drafts, image f37x: mean of 4 gate runs, 149 to 155; the four runs without drafts beside them gave 114.0, so 1.34x (12-22). Served from 12-22 on image f44y and since 12-23 00:34Z on f50 with two drafts; neither was read here at one agent"
       }
      }
     },
@@ -152,7 +169,7 @@
    "box": "snoopy",
    "model": "Qwen4-35B-A3B",
    "engine": "our CUDA engine",
-   "where": "one RTX 3090 Ti, our own CUDA engine (qwengine 0025), DFlash2 draft, one server slot: agents take turns",
+   "where": "one RTX 3090 Ti, our own CUDA engine (qwengine 0026; the marks were read on 0025, and 0026 gives the same tokens at 1.000x with one agent and 0.994x with twelve), DFlash2 draft, one server slot: agents take turns",
    "why_no_curve": "the planner has no speed model of this engine: these are the served pack as measured",
    "quality_note": "Nobody measured this pack against the full model. Its height is an estimate: that of XeBit4.9, the other pack with 4-bit experts and 8-bit dense layers.",
    "packs": [
@@ -179,6 +196,64 @@
        "v": 130.5,
        "tag": "MEASURED",
        "src": "lab notes: twelve agents asking at once (12-22; 46 before 0024)"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "droopy-qwen4-mi50",
+   "box": "droopy",
+   "model": "Qwen4-35B-A3B",
+   "engine": "llama.cpp HIP with our kernels",
+   "state": "measured, not deployed",
+   "where": "one Instinct MI50 16 GB, measured, not deployed: nothing serves from it. The marks at 110 W are short runs while the card heats up: under a steady load it reaches 100 C in 41 seconds. With the air it has now only 50 W held for ten minutes",
+   "why_no_curve": "the planner has no speed model of this card with this engine: this is one pack as measured",
+   "quality_note": "Nobody measured this pack's agreement with the full model. Its height is an estimate from another model's 2-bit file by the same method; its maker reports 95.3 % of the full model's task average.",
+   "packs": [
+    {
+     "pack": "GSQ-RCO IQ2_S",
+     "top1": {
+      "v": 88.7,
+      "tag": "ESTIMATE",
+      "src": "the page's quality curve at KL 0.107, a reader's value for DeepSeek V4.1's 2.19-bit file by the same method; no KL or top-1 run of this 2.75-bit pack"
+     },
+     "kl_ref": null,
+     "speeds": {
+      "1": {
+       "v": 87.6,
+       "form": "MTP, while heating",
+       "tag": "MEASURED",
+       "src": "lab notes: llama.cpp HIP with our kernels (k9), server, with MTP, card at 110 W, short runs that start at 66 C, median of 4 pairs; 77.0 with the kernels before (12-22)"
+      },
+      "4": {
+       "v": 164.7,
+       "form": "no MTP, while heating",
+       "tag": "MEASURED",
+       "src": "lab notes: llama.cpp HIP with our kernels (k7), server, without MTP, card at 110 W, short runs, median of 3 pairs; 136.0 before. Not run again with the last build k9, whose steps at this width take the same kernels; k9 with MTP gave 156.9 (12-22)"
+      },
+      "8": {
+       "v": 189.0,
+       "form": "MTP, while heating",
+       "tag": "MEASURED",
+       "src": "lab notes: llama.cpp HIP with our kernels (k9), server, with MTP, card at 110 W, short runs that start at 66 C, median of 4 pairs; 122.2 with the kernels before; the build k7 without MTP gave 188.9 (12-22)"
+      }
+     }
+    },
+    {
+     "pack": "GSQ-RCO IQ2_S",
+     "form": "50 W, held ten minutes",
+     "top1": {
+      "v": 88.7,
+      "tag": "ESTIMATE",
+      "src": "the page's quality curve at KL 0.107, a reader's value for DeepSeek V4.1's 2.19-bit file by the same method; no KL or top-1 run of this 2.75-bit pack"
+     },
+     "kl_ref": null,
+     "speeds": {
+      "4": {
+       "v": 51,
+       "tag": "MEASURED",
+       "src": "lab notes: k9, four agents without a break for ten minutes at a 50 W cap: 48 W, junction 88 to 91 C, 51 tok/s in all. 65 W reached 100 C after 295 seconds, 100 W after 45 (12-22)"
       }
      }
     }
