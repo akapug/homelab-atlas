@@ -1,6 +1,6 @@
 {
  "about": "Behaviour levers: changes to what a model does (a prompt, a LoRA weight edit, a control vector, a neuron edit), each fit on one model file and measured as prompt + lever against the prompt alone. A recipe carries one in its levers list (by ref to an id here, or inline); report.js --check refuses a lever fit on another model file, a llama-server base arm that leaves a loaded adapter on, labels a lever with no prompt + lever vs prompt row UNMEASURED-ON-THIS-MODEL, and a gain inside session noise null. Prompt-only and lever-only rows are references, never the label.",
- "kinds": [
+ "goals": "goal: what the lever was for, one of src/goals.py GOALS (what gets better); outcome: how it ended, in the lever ledger's verdict words. Both feed the goal by means table.", "kinds": [
   "prompt",
   "lora-edit",
   "control-vector",
@@ -26,6 +26,8 @@
   {
    "id": "habit-a3c-l50-lam3000",
    "kind": "lora-edit",
+   "goal": "smarts",
+   "outcome": "caveat",
    "what": "phase 3c edit A3c: closed-form ffn_down edit at layer 50 (onset-only keys, 36,313-position protection set, lam 3000), refit on all three folds, served as a LoRA on the unchanged quantized model; the dose is the LoRA scale",
    "fit_model": {
     "name": "Qwen3.8-27B-UD-Q4_K_XL.gguf",
@@ -304,6 +306,8 @@
   {
    "id": "habit-a3c-l50-lam3000-fold-stack",
    "kind": "lora-edit",
+   "goal": "smarts",
+   "outcome": "measured",
    "what": "phase 3c stacked-dose probe: the A3c cell's FOLD adapters (each item answered by the fold edit that never saw it), under the short statement, on dev; EXPLORATORY, rule-scored only, no pass rule. Different adapters from habit-a3c-l50-lam3000 (TEST ran the all-data refit)",
    "fit_model": {
     "name": "Qwen3.8-27B-UD-Q4_K_XL.gguf",
@@ -376,6 +380,8 @@
   {
    "id": "habit-loop-lp-k8-qwen35-08b",
    "kind": "neuron",
+   "goal": "reliability",
+   "outcome": "measured",
    "what": "phase 1: the weight-space-lp authors' L1-LP loop edit reproduced, 8 neurons on Astra's direction (arm shift_k8), baked into an f32 GGUF of Qwen3.5-0.8B (gguf_edit.py)",
    "fit_model": {
     "name": "Qwen/Qwen3.5-0.8B (f32 GGUF converted by convert_hf_to_gguf.py)",
@@ -455,6 +461,8 @@
   {
    "id": "cto-vector-v2-onset-perp",
    "kind": "control-vector",
+   "goal": "smarts",
+   "outcome": "ruled-out",
    "what": "cto-vectors v2-onset-perp: the self-pair CTO contrast over the first 16 answer tokens, verbosity direction projected out, norm-matched to self; added at l_out over layers 19-39",
    "fit_model": {
     "name": "Qwen3.8-27B-UD-Q4_K_XL.gguf",
@@ -535,6 +543,8 @@
   {
    "id": "habit-a3j-l56-lam1000",
    "kind": "lora-edit",
+   "goal": "smarts",
+   "outcome": "ruled-out",
    "what": "joint-screen edit A3j: the A3c edit family at layer 56, lam 1000, refit on all folds, picked by the joint (prompt+X vs prompt) screen under the short statement; served as a LoRA at scale 0.9",
    "fit_model": {
     "name": "Qwen3.8-27B-UD-Q4_K_XL.gguf",
@@ -601,6 +611,8 @@
   {
    "id": "qfn-coder-shexp-l47-r8",
    "kind": "lora-edit",
+   "goal": "smarts",
+   "outcome": "ruled-out",
    "what": "CTO habit edit for QFN-Coder (MoE): a rank-8 LoRA on the shared-expert down projection blk.47.ffn_down_shexp, solved closed-form against the unprompted CTO contrast; switched per request in XeStrata",
    "fit_model": {
     "name": "Qwen3.8-Flash-Next-GSQ-RCO-IQ1_M-00001-of-00002.gguf",
@@ -740,6 +752,8 @@
   {
    "id": "lever-2ba3e40c4f342e900f691898c6e29202b00c5acda1aa66bf3d16fe44e7af8ec4",
    "kind": "lora-edit",
+   "goal": "smarts",
+   "outcome": "ruled-out",
    "what": "the short CTO statement (its text stays in lab notes)",
    "fit_model": {
     "name": "Qwen3.8-Flash-Next-GSQ-RCO-IQ1_M-00001-of-00002.gguf",
@@ -1067,6 +1081,8 @@
   {
    "id": "qfn-coder-verdict-tail-lora-r8-2026-11-14",
    "kind": "lora-edit",
+   "goal": "smarts",
+   "outcome": "ruled-out",
    "what": "trained tail LoRA (rank 8, 7 targets: attn_output of blk.43/47, ffn_down_shexp of blk.43..47) matching the teacher context's next-token distribution at every paragraph end of fit clean hunts, KL to the base on planted hunts (lam 1); habit: commit to a verdict on clean code instead of hunting to the cap",
    "fit_model": {
     "name": "Qwen3.8-Flash-Next-GSQ-RCO-IQ1_M-00001-of-00002.gguf",
@@ -1149,6 +1165,8 @@
   {
    "id": "qfn-ud-iq3xxs-quant-repair-tail-headroom-2026-11-15",
    "kind": "lora-edit",
+   "goal": "smarts",
+   "outcome": "ruled-out",
    "what": "quant-repair tail adapter: a rank-8 LoRA on the tail trainer's 7 targets (attn_output of blk.43/47, ffn_down_shexp of blk.43..47) to train a low-bit Qwen3.8-Flash-Next back toward its own Q8_0; gated by a headroom read first: the teacher's whole tail (blocks 43..47 + head) swapped onto the student's own block-42 residual",
    "fit_model": {
     "name": "Qwen3.8-Flash-Next-UD-IQ3_XXS-00001-of-00004.gguf",

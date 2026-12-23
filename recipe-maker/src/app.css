@@ -140,3 +140,13 @@ button[aria-pressed="true"] { outline: 2px solid var(--s1); }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
 @media (max-width: 520px) { .viz-root { padding: 0 8px 20px; } .card { padding: 10px; } h1 { font-size: 22px; } }
+/* goal by means: the empty cells are the point, so they read as empty, not as missing data */
+.goalmap { table-layout: fixed; min-width: 1080px; }
+.goalmap th:first-child { width: 128px; }
+.goalmap th, .goalmap td { border: 1px solid var(--border); padding: 6px; overflow-wrap: break-word; }
+.goalmap tr:first-child th { background: var(--surface-2); font-size: 14px; }
+.goalmap .gm-what { font-weight: 400; font-size: 11px; color: var(--text-secondary); }
+.goalmap .gm-all > * { background: var(--surface-2); }
+.goalmap .gm-none { color: var(--text-muted); font-style: italic; background: repeating-linear-gradient(135deg, transparent 0 7px, var(--grid) 7px 8px); }
+.goalmap .gm-gain { color: var(--good-text); }
+.goalmap ul { margin: 4px 0; padding-left: 14px; }

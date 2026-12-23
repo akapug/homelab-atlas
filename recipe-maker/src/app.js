@@ -718,6 +718,7 @@
     ['agents', 'Agents at once', 'How many agents one box can serve at the same time, and how fast each one goes. The curves are decode speed on a synthetic load from measured runs; real coding agents also read new prompt text every turn and get less (see the note under the headline).', ['agents']],
     ['task', 'Time per task', 'Setups ranked by the time one passing task takes (a valid pool draft, say): turns a task x (prefill + tokens x seconds a token + tool wait) / the pass rate, not tok/s alone. An edited setup borrows its base\'s speed; with no turns measured it is listed by tok/s alone, marked TOK_S_ONLY.', ['task']],
     ['paths', 'Summit paths', 'Each target we climb toward (a model, an agent count, a speed each agent must get) as a lineage of layouts: what each one composed, where it landed on tok/s each against tok/s in total, and which pairs of levers were never tried together.', ['paths']],
+    ['goals', 'What we improve', 'Every change we have tried on these models and boxes: what it was for, where it was made, and what the best one won.', ['goals']],
     ['bytes', 'Where it lives', 'The loaded layout, byte by byte: one bar per memory tier, then how many bits each expert gets by how often it is used.', ['bytes', 'bits']],
     ['trust', 'Trust', 'How far each number goes: its evidence class, the hard checks each recorded run met or failed, whether each screening round may give a verdict, and how close the model came to every measured run. Each card opens one level deeper.', ['trust', 'checks', 'screen', 'calibration']],
     ['types', 'Edit', 'Change the quant type numbers the model uses, and write down an idea to download with the current view.', ['types', 'idea']],
@@ -786,6 +787,7 @@
     paths: () => card('paths', window.FitPaths.html(data, { width: Math.round(Math.max(300, Math.min(760, (app.clientWidth || 720) - 40))) })),
     bytes: bytesHTML,
     trust: () => sec('trust', trustHTML()) + sec('checks', checksCardHTML()) + sec('screen', screenHTML()) + sec('calibration', calHTML()),
+    goals: () => sec('goals', goalsHTML()),
     types: () => sec('types', tablesHTML()) + sec('idea', ideaHTML()),
     sources: () => sec('sources', sourcesHTML()) };
   function boxHTML() {
@@ -1006,6 +1008,31 @@
     if (!p || p.verdict !== 'FALLBACK') return '';
     const why = (p.fallbacks || []).map(f => f.class + ': ' + f.detail).join('\n');
     return ` <span class="small" data-placement="FALLBACK" title="${esc(why)}" style="color:#fff;background:${CHKTXT.FAIL};border-radius:3px;padding:0 4px">FALLBACK</span>`;
+  }
+  // goal by means (data.goal_map, src/goals.py): what each lever was for against where the change was made, so an empty cell shows
+  function goalsHTML() {
+    const M = data.goal_map; if (!M) return '';
+    const rows = (data.levers || []).concat(M.extra), tot = Object.fromEntries(M.goals.map(g => [g.id, { n: 0, kept: 0, open: 0 }]));
+    Object.entries(M.cells).forEach(([k, c]) => { const t = tot[k.split('|')[0]]; t.n += c.n; t.kept += c.kept; t.open += c.open.length; });
+    const day = d => d ? 'last ' + d : 'last: no date kept';
+    const cell = (g, m) => {
+      const c = M.cells[g.id + '|' + m.id];
+      if (!c) return `<td class="gm-none" data-goal="${g.id}" data-means="${m.id}">none recorded</td>`;
+      const b = c.best === null ? null : rows[c.best];
+      return `<td data-goal="${g.id}" data-means="${m.id}" data-n="${c.n}"><b>${c.n}</b> tried, ${c.kept} kept` +
+        (b ? `<div title="${esc(b.lever)}"><b class="gm-gain">${b.gain.gone ? 'fault gone' : esc(String(+b.gain.x.toPrecision(3))) + 'x'}</b> ${esc(b.gain.text)}${chip({ tag: 'MEASURED', src: b.src || '' })}</div>`
+          : `<div class="muted">${c.kept ? 'kept, no single gain to quote' : 'no gain kept'}</div>`) +
+        `<div class="muted">${day(c.last)}</div>` +
+        (c.open.length ? `<details><summary>${c.open.length} open</summary><ul>${c.open.map(i => `<li>${esc(rows[i].lever)}</li>`).join('')}</ul></details>` : '') + '</td>';
+    };
+    let h = `<div class="card"><h2>What we try to make better, and how</h2><p class="small">Every one of our ${M.total} recorded changes, once: across, what it was for; down, where we made it. The gain is the best one we kept, as measured on whole replies, turns or loads. Numbers in one column are not on one scale: they come from different models, cards and tests.</p>`;
+    h += `<div class="scroll"><table class="goalmap" aria-label="Goal by means"><tr><th>where we change it</th>${M.goals.map(g => `<th scope="col">${esc(g.label)}<div class="gm-what">${esc(g.what)}</div></th>`).join('')}</tr>`;
+    h += `<tr class="gm-all"><th scope="row">All</th>${M.goals.map(g => { const t = tot[g.id], also = rows.filter(r => r.also.indexOf(g.id) >= 0).length; return `<td><b>${t.n}</b> tried, ${t.kept} kept, ${t.open} open${also ? `<div class="muted">${also} others read a number for it too</div>` : ''}</td>`; }).join('')}</tr>`;
+    M.means.forEach(m => { h += `<tr><th scope="row">${esc(m.label)}</th>${M.goals.map(g => cell(g, m)).join('')}</tr>`; });
+    h += '</table></div>';
+    h += '<h3>How we read smarts</h3><p class="small">Speed has a meter. Smarts has these three tests of our own, and what each last read:</p><div class="scroll"><table aria-label="Yardsticks for smarts"><tr><th>test</th><th>what it asks</th><th>last read</th><th>its weakness</th></tr>';
+    M.yardsticks.forEach(y => { h += `<tr><td><b>${esc(y.name)}</b></td><td>${esc(y.what)}</td><td>${esc(y.last)}, ${esc(y.date)}${chip(y)}</td><td>${esc(y.note)}</td></tr>`; });
+    return h + `</table></div><p class="small muted">A change can move more than one thing; it is counted under its main goal. ${M.by_hand} of the ${M.total} goals were set by hand, the rest read from the change's own words and numbers (src/goals.py).</p></div>`;
   }
   function checksCardHTML() {
     let h = '<div class="card"><h2>Hard checks on every recorded run</h2><div class="small muted">Each recipe is checked for: storage tier of on-file tensors (never a rotational disk), VRAM peak (post-warm-up + transient margin, not the warm-up reading), the -rtr prefill penalty on split models, DRAM headroom per NUMA node (node MemFree after experts + non-expert interleave + host buffers + page cache must stay >= 3 GiB), the box P0 settings (numa_balancing, demotion, swap), the 2-bit read-share quality gate, expert RAM residency, and declared memory/compute fallback paths. Missing placement/dispatch proof stays UNKNOWN. Maintained intent is labelled post-hoc and never rewrites a captured launch. Recorded windows show what a run cost.</div>';

@@ -1878,6 +1878,15 @@ def load_behaviour_levers(path):
 
 
 behaviour_levers = load_behaviour_levers(os.path.join(HERE, BL_SRC))
+# what each lever was for and where it changed something (src/goals.py): the goal by means table over both lever files
+import goals as GOALS  # noqa: E402  (src/ is on sys.path above)
+_kinds = json.load(open(os.path.join(HERE, 'tools', 'lever_conditions.json')))['kinds']
+_when = {r['id']: str(r.get('when') or '')[:10] for r in RUNS}
+_defs = json.load(open(os.path.join(HERE, 'runs', 'levers.json')))['levers']
+for _d, _row in zip(_defs, levers):
+    _row.update(GOALS.mark(_d, _kinds, bool(_row['runs']), _d.get('date') or max((_when.get(x, '') for x in _row['runs']), default='')))
+_extra = GOALS.behaviour_rows(behaviour_levers)
+goal_map = dict(GOALS.table(levers + _extra), extra=_extra, yardsticks=json.load(open(os.path.join(HERE, 'data', 'goals.json')))['yardsticks'])
 import paths as PATHS  # noqa: E402  (src/ is on sys.path above)
 # summit paths per target (data/paths): lineage, composed serving levers, tagged points, verdicts (src/paths.py)
 paths = PATHS.load_paths(HERE, {r['id'] for r in RUNS})
@@ -3139,7 +3148,7 @@ data = {
     'meta': {'built': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'by': 'fit-viz build.py', 'home': PUBLIC_HOME,
              'tags': {M: 'we ran it or read it live', R: 'read from a doc, file header or spec', P: 'community prior', E: 'our estimate', FIT: 'fitted to measured points'}, 'left_out': left_out},
     'gpu_findings': gpu_findings, 'types': types, 'engines': engines, 'models': models, 'boxes': boxes, 'b70move': b70move, 'anchors': anchors, 'assume': assume, 'knobs': knobs, 'conditions': conditions, 'accuracy': accuracy, 'causes': causes, 'external': external, 'bench': bench,
-    'checks': checks, 'cards': cards, 'screen': screen, 'levers': levers, 'behaviour_levers': behaviour_levers, 'paths': paths, 'recipes': recipes, 'placements': placements, 'draft_twins': draft_twins, 'decode_fits': decode_fits, 'prefill': prefill, 'dllm': dllm, 'batch': batch, 'window': window, 'network': network, 'multibox': MULTIBOX, 'variants': VARIANTS, 'curves': curves, 'measured_packs': packs_measured, 'workload': workload, 'task': task, 'priors': priors, 'dense_cal': dense_cal, 'moe_cal': moe_cal, 'layer_maps': layer_maps, 'upgrade': upgrade, 'roofline': roofline,
+    'checks': checks, 'cards': cards, 'screen': screen, 'levers': levers, 'goal_map': goal_map, 'behaviour_levers': behaviour_levers, 'paths': paths, 'recipes': recipes, 'placements': placements, 'draft_twins': draft_twins, 'decode_fits': decode_fits, 'prefill': prefill, 'dllm': dllm, 'batch': batch, 'window': window, 'network': network, 'multibox': MULTIBOX, 'variants': VARIANTS, 'curves': curves, 'measured_packs': packs_measured, 'workload': workload, 'task': task, 'priors': priors, 'dense_cal': dense_cal, 'moe_cal': moe_cal, 'layer_maps': layer_maps, 'upgrade': upgrade, 'roofline': roofline,
     'window_ops': json.load(open(os.path.join(HERE, 'data', 'window-ops.json'))),   # batch decode window cost per op class; tools/predict.py reads the same file
     'routing_skew': [HM.skew_evidence(HEAT_MAPS, spec) for spec in HM.jload(os.path.join(HERE, 'tools', 'heat_sources.json')).get('skew', [])],
     'alloc3': {'src': 'homelab dsv41/skew/results/2026-10-08-alloc-3bpw.json (' + alloc['rule'] + ')', 'layers': alloc_layers, 'count': sum(len(x) for x in alloc_layers)} if alloc else None,

@@ -1,0 +1,193 @@
+{
+ "_doc": "tools/levers.py: how a runs/levers.json row's conditions are read for the transfer query (model lineage, card, engine) and which path-tracker nodes owe a lever row. models: a row's model key -> the path-families model id it is (ids already in data/path-families.json need no entry). near_families: path-family ids whose models share an architecture line closely enough to transfer (Ornith is the Qwen3.5 fine-tune family, data/path-families.json family name). boxes: the cards a box holds (data/boxes/*.json gpus; 'cpu' = a CPU or PMem lane on that box). cards: vendor, arch, the regex a row's text names it by. engines: family + the regex a row's text names it by; a row's own 'engine', then its ledger runs' recipe.engine, then its node's recipe, then this text match, else UNKNOWN. kinds: a lever's mechanism family by regex over the row's lever text (a row's own 'kind' list overrides): it decides 'tried on the target' across rows whose words differ. lag: path-tracker nodes dated on or after since in one of result_states that cite a src owe a lever row (a row whose node names it) or a not_levers entry in runs/levers.json.",
+ "lag": {
+  "since": "2026-11-24",
+  "result_states": [
+   "kept",
+   "dead",
+   "caveat",
+   "live"
+  ]
+ },
+ "models": {
+  "fnx": "qfn",
+  "fnxc": "eqfnc",
+  "v41": "ds41",
+  "v40": "ds40",
+  "glm": "glm53",
+  "qwen3_8b": "memorilla",
+  "q4": "q4-35b",
+  "qwen4_35b": "q4-35b",
+  "orn122": "orn122",
+  "bonsai2": "bonsai",
+  "bonsai25": "bonsai"
+ },
+ "near_families": [
+  [
+   "qwen",
+   "ornith"
+  ]
+ ],
+ "boxes": {
+  "snoopy": [
+   "3090ti",
+   "cpu"
+  ],
+  "odie": [
+   "b70",
+   "cpu"
+  ],
+  "droopy": [
+   "rtx6000",
+   "mi50",
+   "cpu"
+  ],
+  "lassie": [
+   "mi25",
+   "cpu"
+  ],
+  "z840": [
+   "1080ti",
+   "cpu"
+  ],
+  "dell-3620-1": [
+   "cpu"
+  ],
+  "external": [
+   "rtx5090",
+   "cpu"
+  ]
+ },
+ "box_default_card": {
+  "snoopy": "3090ti",
+  "odie": "b70"
+ },
+ "cards": {
+  "3090ti": {
+   "name": "RTX 3090 Ti",
+   "vendor": "nvidia",
+   "arch": "sm_86",
+   "match": "3090|sm_?86"
+  },
+  "b70": {
+   "name": "Arc Pro B70",
+   "vendor": "intel",
+   "arch": "xe2",
+   "match": "\\bb70|b60|\\bxpu\\b|sycl"
+  },
+  "rtx6000": {
+   "name": "Quadro RTX 6000",
+   "vendor": "nvidia",
+   "arch": "sm_75",
+   "match": "rtx 6000|rtx6000|sm_?75"
+  },
+  "mi25": {
+   "name": "Radeon Instinct MI25",
+   "vendor": "amd",
+   "arch": "gfx900",
+   "match": "mi25|gfx900"
+  },
+  "mi50": {
+   "name": "Radeon Instinct MI50",
+   "vendor": "amd",
+   "arch": "gfx906",
+   "match": "mi50|gfx906"
+  },
+  "1080ti": {
+   "name": "GTX 1080 Ti",
+   "vendor": "nvidia",
+   "arch": "sm_61",
+   "match": "1080 ?ti|sm_?61"
+  },
+  "cpu": {
+   "name": "CPU / PMem lane",
+   "vendor": "cpu",
+   "arch": "cpu",
+   "match": "cpu lane|cpu-only|on (the )?cpu|cpu side|pmem|tmpfs"
+  },
+  "rtx5090": {
+   "name": "RTX 5090 (+ RTX 5060 Ti), a maker's box, not ours",
+   "vendor": "nvidia",
+   "arch": "sm_120",
+   "match": "5090"
+  }
+ },
+ "engines": {
+  "qwengine": {
+   "family": "qwengine",
+   "match": "qwengine"
+  },
+  "hyperqwen": {
+   "family": "hyperqwen",
+   "match": "hyperqwen"
+  },
+  "maya": {
+   "family": "llamacpp",
+   "match": "maya",
+   "why": "LOCAL-AI-INDEX 2026-11-26 names the Inkling fork maya-ik2 (ik_llama.cpp lineage); the 12-17 lever-ledger brief calls maya-ds4 a llama.cpp-family engine"
+  },
+  "ik": {
+   "family": "llamacpp",
+   "match": "ik_llama|\\bik\\b|-rtr\\b"
+  },
+  "llamacpp": {
+   "family": "llamacpp",
+   "match": "llama\\.cpp|llama-server|llamacpp|gguf"
+  },
+  "glmlite": {
+   "family": "glmlite",
+   "match": "glmlite"
+  },
+  "xe-serve": {
+   "family": "xe-serve",
+   "match": "xe-serve|xeserve"
+  },
+  "xestrata": {
+   "family": "strata",
+   "match": "xestrata"
+  },
+  "betelgeuse": {
+   "family": "strata",
+   "match": "betelgeuse|bel-server"
+  },
+  "basalt": {
+   "family": "strata",
+   "match": "basalt"
+  },
+  "strata": {
+   "family": "strata",
+   "match": "strata"
+  },
+  "vllm": {
+   "family": "vllm",
+   "match": "vllm"
+  },
+  "ninfer": {
+   "family": "ninfer",
+   "match": "ninfer"
+  },
+  "tensorfold": {
+   "family": "tensorfold",
+   "match": "tensorfold"
+  },
+  "torch": {
+   "family": "torch",
+   "match": "\\btorch\\b|pytorch"
+  }
+ },
+ "kinds": {
+  "drafting": "draft|dflash|\\bmtp\\b|dspark|speculat|acceptance|lookup",
+  "prefix-reuse": "prefix|cache hit|billing|cached",
+  "page-cache-disk": "page cache|page-cache|evict|kswapd|\\busb\\b|\\bhdd\\b|tmpfs|nvme|o_direct",
+  "prompt-read": "prefill|prompt (read|speed|token|rate)|prompt-read|chunk|-ub\\b|ubatch",
+  "batching-width": "batch|width|slots|max-num-seqs|concurren|streams|agents at once",
+  "kv-cache": "\\bkv\\b|k8v4|kv pool|context cap|-cs\\b|kvpark|kv tier",
+  "expert-placement": "expert|cpu lane|\\btier\\b|pmem|offload|banks|dram-fill",
+  "quant": "quant|bpw|\\biq\\d|nvfp4|exl3|q4_k|q8_0|bf16|fp16|int4|fp8|2-bit|ternary",
+  "kernel": "kernel|gemm|graphs?\\b|forms\\b|avx|dpas|fused|repack",
+  "cpu-threads": "thread|numa|cpu-?shares|cpuquota|cores",
+  "sampler-thinking": "sampler|top[-_ ]?k|min[-_ ]?p|temperature|thinking|effort|forced close",
+  "harness": "harness|\\bpi\\b|compaction|tool[- ]result|\\bseats?\\b|tool calls",
+  "layer-split": "layer split|tensor split|split \\d|\\bstage|pipeline|two cards|2xb70|2 cards"
+ }
+}

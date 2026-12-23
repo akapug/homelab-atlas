@@ -635,6 +635,13 @@ as history, not another authored order. Other unmigrated `next` notes remain unc
 permission and store no private task bindings or filesystem locations. The planner adds no timer or resident:
 one invocation is one Python process with O(catalog bytes + steps + dependency edges) work and zero idle cost.
 
+### What we improve (goal by means)
+
+The "What we improve" tab counts every lever (`runs/levers.json` and `data/behaviour-levers.json`) once: what it was for (speed, room, smarts,
+reliability, reach, cost) against where the change was made (drafting, kernels, harness, training ...), with the best gain kept, the last date and the
+open climbs. `src/goals.py` reads the goal from the lever's own words and numbers; a row it cannot tell carries `goal`, and `tools/check.py --quick`
+refuses a lever with neither. `gain` on a kept row is what it won on a whole reply, turn or load. The tests that read smarts are in `data/goals.json`.
+
 ### Summit paths (`--paths`)
 
 A summit path is the climb toward one target: a model, an agent band and the speed each agent must get (GLM-5.3-Flash at

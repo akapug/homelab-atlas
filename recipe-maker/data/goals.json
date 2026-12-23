@@ -1,0 +1,35 @@
+{
+ "about": "The yardsticks behind the goal by means table (src/goals.py): for smarts there is no speedometer, so the page names what we own to read it with and what each last read. A new reading replaces last, date and src in the same commit as its lever row.",
+ "yardsticks": [
+  {
+   "goal": "smarts",
+   "name": "Real changes with hidden tests",
+   "what": "12 changes that landed in our own fleet code, redone from their brief; hidden tests judge",
+   "last": "2 of 12 solved in a run (1 to 3 in the runs before it)",
+   "date": "2026-12-16",
+   "note": "9 of the 12 are almost never solved, so it cannot show a small gain",
+   "tag": "MEASURED",
+   "src": "lab notes; lab notes"
+  },
+  {
+   "goal": "smarts",
+   "name": "Scenario routes",
+   "what": "write a test scenario for one fleet command; the release itself judges it in about a minute",
+   "last": "62 % of plays pass on the 24 routes chosen (another engine and pack; the packs we serve are not played yet)",
+   "date": "2026-12-22",
+   "note": "14 of 36 routes played twice or more went both ways, so it needs many pairs",
+   "tag": "MEASURED",
+   "src": "lab notes"
+  },
+  {
+   "goal": "smarts",
+   "name": "Reading commits",
+   "what": "57 commits by the Qwen helpers, 26 of them judged wrong by another model family; find the fault",
+   "last": "6 of 26 faults named, 2 false alarms on 31 good commits; 20 of 26 wrong ones passed as OK",
+   "date": "2026-12-22",
+   "note": "thinking to 16,000 tokens in place of 6,000 found the same six",
+   "tag": "MEASURED",
+   "src": "lab notes"
+  }
+ ]
+}
