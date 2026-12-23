@@ -7713,10 +7713,10 @@
    "lever": "a Qwen4 pack mixed from the published tiers: 4-bit gate_up in the middle 20 layers and int8 QSA over XeBit3.6m",
    "goal": "smarts",
    "node": "q4-35b-team-b70-1216",
-   "date": "2026-12-22",
-   "verdict": "open",
-   "label": "PREDICTED",
-   "note": "PREDICTED 2026-12-22: 1.37 GiB more, a step 3 to 4 % longer; P 0.35 that no mix passes the rule. Seven mixes are built. MEASURED on c1: MixGm20 failed its bar (KL 0.0203), MixGm20Q8 read 0.0171, MixG40 0.0164; MixG40 called 152 of 165 tools (12-23), under the 157 a pass needs. None is served. From saved readings, 4-bit gate_up accounts for 94 of the 122 tool-call top-1 flips between XeBit3.6m and XeBit4.9 (DERIVED).",
+   "date": "2026-12-23",
+   "verdict": "ruled-out",
+   "label": "MEASURED",
+   "note": "PREDICTED 2026-12-22: 1.37 GiB more, a step 3 to 4 % longer; P 0.35 that no mix passes the rule. Seven mixes are built. MEASURED on c1: MixGm20 failed its bar (KL 0.0203), MixGm20Q8 read 0.0171, MixG40 0.0164; MixG40 called 152 of 165 tools (12-23), under the 157 a pass needs. None is served. The exam, 12-23, 512 pairs of exact questions on c1: MixGm20Q8 is 3.1 points behind XeBit3.6m [-7.8, +1.6] with 40 % less KL; +4.6 [0.5, 9] was forecast. Less weight error does not bring points on this exam. From saved readings, 4-bit gate_up accounts for 94 of the 122 tool-call top-1 flips between XeBit3.6m and XeBit4.9 (DERIVED).",
    "src": "lab notes",
    "class": "config-sampler",
    "kind": [
@@ -9056,7 +9056,7 @@
    "goal": "smarts",
    "verdict": "ruled-out",
    "label": "DERIVED",
-   "note": "DERIVED 12-23 from c0's own five busy hours, by a rule frozen before: the main chat's turn takes 1.21x as long [1.15, 1.25] against a bar of 1.10x, helpers get 0.76x the turns [0.73, 0.82] against 0.90x, and 571 of 16,774 prompts wait over 10 s longer. Room for chats falls from 1,616,000 to 1,142,000 tokens. The larger file is 9.8 points better on 32 exact questions. The forecast was 1.07x, 0.93x and none held. A mix of the two that fits is built and has had no exam.",
+   "note": "DERIVED 12-23 from c0's own five busy hours, by a rule frozen before: the main chat's turn takes 1.21x as long [1.15, 1.25] against a bar of 1.10x, helpers get 0.76x the turns [0.73, 0.82] against 0.90x, and 571 of 16,774 prompts wait over 10 s longer. Room for chats falls from 1,616,000 to 1,142,000 tokens. The larger file is 9.8 points better on 32 exact questions. The forecast was 1.07x, 0.93x and none held. A mix of the two that fits lost its exam, see its own row.",
    "src": "lab notes",
    "kind": [
     "quant"
@@ -9071,15 +9071,19 @@
    "card": "b70",
    "lever": "drafts for up to 10 writing chats in place of 4 (ctl mtpw=10)",
    "goal": "speed",
-   "verdict": "open",
+   "verdict": "kept",
    "label": "MEASURED",
-   "note": "MEASURED 12-23 on c1, 13 to 15 pairs a width, chats that only write: 1.229x [1.219, 1.239] at 5, 1.206x at 6, 1.199x at 8, 1.062x at 10, and 1.169x [1.161, 1.178] by c0's own mix of steps. GO on speed by the frozen rule; the forecast for 5 to 8 chats was 1.08x [0.97, 1.20]. The text check on c1 passed as well: 160 replies, none new. Not live. Still owed by the same rule: blocks on c0, because a prompt waits longer between its passes when steps are longer. It stays only with helpers' first token under 1.10x and main's under 1.05x.",
+   "note": "MEASURED 12-23 on c1, 13 to 15 pairs a width, chats that only write: 1.229x [1.219, 1.239] at 5, 1.206x at 6, 1.199x at 8, 1.062x at 10, and 1.169x [1.161, 1.178] by c0's own mix of steps. GO on speed by the frozen rule; the forecast for 5 to 8 chats was 1.08x [0.97, 1.20]. The text check on c1 passed as well: 160 replies, none new. KEEP and live on c0 since 12-23 21:33Z, after sixteen blocks of 8 minutes there, 4 against 10, 4,885 requests: 1.344x the tokens a second [1.219, 1.482], helpers' first token 1.042x (bar 1.10x), main's 0.994x (bar 1.05x). Why live traffic gains more than c1 said is UNKNOWN.",
    "src": "lab notes",
    "kind": [
     "drafting",
     "batching-width"
    ],
-   "class": "compute-slow-path"
+   "class": "compute-slow-path",
+   "gain": {
+    "x": 1.344,
+    "text": "1.34 times the tokens a second on live traffic"
+   }
   },
   {
    "box": "snoopy",
@@ -9143,7 +9147,7 @@
    "goal": "speed",
    "verdict": "open",
    "label": "DERIVED",
-   "note": "DERIVED 12-23 by replaying 11.4 hours of c0: main chats save 0.24 M tokens and 63 s of waiting an hour, helpers lose 0.014 M and 4 s. This form was chosen after two others had been read, so it has no forecast of its own. The newest record is the wrong one to keep: it ends after the last answer's thinking, which the next prompt drops. On 3.9 hours after the choice: 73 s an hour saved, helpers lose nothing. 35 minutes in place of 30 give main chats nothing more. Built, off, not on c0; its check on c1 is UNDECIDED (12-23): both main chats came back while the engine ran, neither after a stop, so it does not go on c0 yet. Forecast there: tokens of main chats that waited fall from 15.6 % of all new ones to 10 % [6, 14].",
+   "note": "DERIVED 12-23 by replaying 11.4 hours of c0: main chats save 0.24 M tokens and 63 s of waiting an hour, helpers lose 0.014 M and 4 s. This form was chosen after two others had been read, so it has no forecast of its own. The newest record is the wrong one to keep: it ends after the last answer's thinking, which the next prompt drops. On 3.9 hours after the choice: 73 s an hour saved, helpers lose nothing. 35 minutes in place of 30 give main chats nothing more. Its check on c1 passed on the second play (12-23): both main chats came back after the pool was turned over and after a stop; the first play had a fault of the test. On c0 since 21:33Z, its first two hours are not read. Forecast there: tokens of main chats that waited fall from 15.6 % of all new ones to 10 % [6, 14].",
    "src": "lab notes",
    "kind": [
     "kv-cache",
@@ -9198,9 +9202,9 @@
    "card": "mi25",
    "lever": "thinking at low effort in place of off, so that a tool is called when it is needed",
    "goal": "smarts",
-   "verdict": "measured",
+   "verdict": "kept",
    "label": "MEASURED",
-   "note": "CURED by the frozen rule in round 1, 12-23: 160 questions that need a tool, three draws, called in 0.973 [0.952, 0.990] against 0.827 with thinking off; needless calls 3 of 200 against 1; 1.6 s more an answer (forecast 4). Win was given 0.25. On a second, harder set (0.774 with thinking off) it is being played; until then this stands for one set. IQ2_S pack on a 16 GB card.",
+   "note": "CURED by the frozen rule in round 1, 12-23: 160 questions that need a tool, three draws, called in 0.973 [0.952, 0.990] against 0.827 with thinking off; needless calls 3 of 200 against 1; 1.6 s more an answer (forecast 4). Win was given 0.25. On 115 harder questions 0.939 [0.896, 0.974] against 0.774: a win again, but under the bar of 0.95, so cured on one set of two. Leave it on for the whole chat: a change of mode reads the whole prompt again, 18 s. With it on, 126 minutes offline: 1,840 requests, no error. IQ2_S pack on a 16 GB card.",
    "src": "lab notes",
    "kind": [
     "sampler-thinking"
@@ -9285,12 +9289,64 @@
    "goal": "smarts",
    "verdict": "open",
    "label": "MEASURED",
-   "note": "MEASURED 12-23 on one layer, 32 of its 256 experts, on a processor: 48 % less squared error on chats no solve had seen than with the maker's recipe on code and prose (rule 25 %, forecast 14 % [4, 28]). The kind of text counts, more of it hardly. The whole pack is not solved. Its forecast: 3.5 points [0.5, 6.5] on 512 exact questions towards 4.9's weights, 5 [1.5, 8.5] towards the published ones, after a gate on the first choices.",
+   "note": "MEASURED 12-23 on one layer, 32 of its 256 experts, on a processor: 48 % less squared error on chats no solve had seen than with the maker's recipe on code and prose (rule 25 %, forecast 14 % [4, 28]). The kind of text counts, more of it hardly. The whole pack is being solved. Its forecast went down after a finer mix lost its exam: 1.5 points [-2.5, 6] on 512 exact questions with every tensor, 0.8 [-3, 5] with gate_up alone.",
    "src": "lab notes",
    "kind": [
     "quant"
    ],
    "class": "config-sampler"
+  },
+  {
+   "box": "snoopy",
+   "model": "q4-35b",
+   "date": "2026-12-23",
+   "engine": "qwengine",
+   "card": "3090ti",
+   "lever": "real work in the chat in front of a question, 65,000 tokens of it",
+   "goal": "smarts",
+   "verdict": "measured",
+   "label": "MEASURED",
+   "note": "MEASURED 12-23, 12 exact questions, 288 plays an arm side by side: right in 74.7 % behind a real chat of our own work, 57.6 % alone, 49.0 % behind a made-up chat of the same length. Real less alone +17.0 points [11.5, 22.6], where -4 [-15, 3] was forecast; made-up less alone -8.7 [-14.2, -2.4]. Behind real work the model thinks longer; that this is the cause is INFERRED. So at this length what stands in the chat decides, not its length. One chat of one seat; longer chats and jobs with tools are still to play.",
+   "src": "lab notes",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness"
+  },
+  {
+   "box": "snoopy",
+   "model": "q4-35b",
+   "date": "2026-12-23",
+   "engine": "qwengine",
+   "card": "3090ti",
+   "lever": "one line that asks for a thought when the step before had none",
+   "goal": "smarts",
+   "verdict": "open",
+   "label": "MEASURED",
+   "note": "MEASURED 12-23 in ten of our own exam chats, 60 samples a cell: at 90,000 tokens a tool step begins with a thought in 93 % when the step before did and in 7 % when it did not, because the seats' gate shows older steps without their thinking. No fade with length. With the line 100 % think. A thought is not a right answer: in another play of ours, behind a real chat, the line brought no more right acts and cost seconds. Off; an exam decides.",
+   "src": "lab notes",
+   "kind": [
+    "sampler-thinking",
+    "harness"
+   ],
+   "class": "harness"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "date": "2026-12-23",
+   "engine": "xe-serve",
+   "card": "b70",
+   "lever": "start the summary of a compaction earlier, at a quarter of the window left in place of 15 %",
+   "goal": "speed",
+   "verdict": "open",
+   "label": "DERIVED",
+   "note": "A seat waits at a compaction because the summary made ahead starts 16,410 tokens before it is due at a window of 216,064 tokens, whatever the card does, and takes some 300 s on a busy c0: 16 of 36 compactions of 12-23 waited over 5 s (MEASURED). DERIVED by replay of 133 compactions: with the earlier start one waits over 5 s, not 22. Proven on the program with a planted engine; set for the Qwen seats, its effect not read yet.",
+   "src": "lab notes",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness"
   }
  ],
  "not_levers": {
