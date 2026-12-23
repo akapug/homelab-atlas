@@ -7443,7 +7443,7 @@
    "date": "2026-12-23",
    "verdict": "kept",
    "label": "MEASURED",
-   "note": "KEEP by its frozen rule, MEASURED 12-22 15:00Z to 12-23 04:16Z on c1, five valid pairs at 12 agents with parked chats on (verdict on homelab lane f38-judge-1222): +7.67 % on tune, +9.48 % on held (one more pair void for CPU pressure). Quality: 2 of 12 tasks, the same two as f37f; that excludes only a near-total loss. Not on c0: beside two drafts and main first the 12-row reading is OPEN, 1.094x [0.912, 1.313]. Before: MEASURED 2026-12-22 on odie B70 c1, decode step only, NOT judged: all three words on against all off, one server, interleaved, contexts of 42K to 108K tokens: 22.255 -> 19.477 ms at 12 rows (median pair 2.674 saved), 16.469 -> 15.06 at 8 (1.282), 9.18 -> 8.651 at 2 (0.484), nothing at 1 (a lone row does not take the batched step). Tokens on against off the same in 12 of 12 long rows and 4 of 4 short ones; off against off gave 11 of 12, so the base path does not always repeat itself. All three counters ran. The levers alone add up to about 3.1 ms at 12 rows; the stack gives 2.67. FORECAST, frozen before any judged row: 1.071 [1.057, 1.081] at 12 lanes, 1.049 [1.033, 1.06] at 8, both over the 1.98 % band. Judged pairs at 12 agents: four valid, 1.082x on average, the fifth void, so NO VERDICT. Quality check 12-23 02:30Z PASS: 2 of 12 tasks, the same two as f37f, which excludes only a near-total loss. Trap found: a plain merge switches x3u off from 10 rows with tokens still the same, so only a launch counter shows it.",
+   "note": "KEEP by its frozen rule, MEASURED 12-22 15:00Z to 12-23 04:16Z on c1, five valid pairs at 12 agents with parked chats on (verdict on homelab lane f38-judge-1222): +7.67 % on tune, +9.48 % on held (one more pair void for CPU pressure). Quality: 2 of 12 tasks, the same two as f37f; that excludes only a near-total loss. Beside c0's other changes PASS (12-23 05:52Z): 12 rows 1.128x [1.026, 1.240] over 16 rounds, 160 of 160 replies the same. Live on c0 since 05:55Z and staying: 7.4 % less busy time [6.4, 8.2] over 80 one-minute blocks in turns with off, forecast 5.0 [3.0, 6.5]. By c0's journal: 1.45 ms a step less at 8 chats, 0.46 more for each chat past it. Before: MEASURED 2026-12-22 on odie B70 c1, decode step only, NOT judged: all three words on against all off, one server, interleaved, contexts of 42K to 108K tokens: 22.255 -> 19.477 ms at 12 rows (median pair 2.674 saved), 16.469 -> 15.06 at 8 (1.282), 9.18 -> 8.651 at 2 (0.484), nothing at 1 (a lone row does not take the batched step). Tokens on against off the same in 12 of 12 long rows and 4 of 4 short ones; off against off gave 11 of 12, so the base path does not always repeat itself. All three counters ran. The levers alone add up to about 3.1 ms at 12 rows; the stack gives 2.67. FORECAST, frozen before any judged row: 1.071 [1.057, 1.081] at 12 lanes, 1.049 [1.033, 1.06] at 8, both over the 1.98 % band. Judged pairs at 12 agents: four valid, 1.082x on average, the fifth void, so NO VERDICT. Quality check 12-23 02:30Z PASS: 2 of 12 tasks, the same two as f37f, which excludes only a near-total loss. Trap found: a plain merge switches x3u off from 10 rows with tokens still the same, so only a launch counter shows it.",
    "src": "lab notes",
    "class": "compute-slow-path",
    "kind": [
@@ -8130,17 +8130,21 @@
    "model": "q4-35b",
    "lever": "main first on c0: the main chat's prompt goes ahead of the helpers' and is read alone (ctl mfirst + pfsolo, image f49)",
    "node": "q4-35b-climb-b70-1217",
-   "date": "2026-12-22",
-   "verdict": "open",
+   "date": "2026-12-23",
+   "verdict": "kept",
    "label": "MEASURED",
-   "note": "MEASURED 12-22 22:08Z on odie c1, 25 pairs, NO by its rule: main's first token at the p90 0.706x [0.650, 0.760] and total speed 0.996x, but the helpers' first token 1.167x in the mean (limit 1.15) and 1.269x at the p90 (limit 1.25). 71 % of that is two requests whose last 32 tokens waited for a whole big turn of main. Text PASS with f38's words on, UNDECIDED with exactly c0's words. A milder form that lets short remainders go first is in image f51 (lab notes), on c1 12-23: text PASS, 160 replies; GO as read from 11 saved pairs (the script broke before its verdict; a repeat runs): main's first token at the p90 0.696x [0.641, 0.835], helpers 0.994x in the mean and 0.888x at the p90, tok/s 0.996x. Not on c0. The repeat of 12-23 03:33Z says GO: p90 0.787x [0.606, 0.803], helpers 0.982x in the mean, 0.971x at the p90, tok/s 0.988x. The milder form is live on c0 with image f51 since 12-23 03:50:54Z; 1,181 requests in the first 30 minutes, none lost; its worth on c0 is not judged yet.",
+   "note": "KEPT, live on c0 since 12-23 03:50:54Z. MEASURED there at two hours, 4,546 requests, none lost, against like turns: main's first token 0.73x [0.63, 0.82] at the median, 0.66x [0.61, 0.72] at the slowest tenth, helpers 1.03x and 0.92x; at equal load 0.60x and 0.69x. It shares the image with gdnl and the host pipe. Before: MEASURED 12-22 22:08Z on odie c1, 25 pairs, NO by its rule: main's first token at the p90 0.706x [0.650, 0.760] and total speed 0.996x, but the helpers' first token 1.167x in the mean (limit 1.15) and 1.269x at the p90 (limit 1.25). 71 % of that is two requests whose last 32 tokens waited for a whole big turn of main. Text PASS with f38's words on, UNDECIDED with exactly c0's words. A milder form that lets short remainders go first is in image f51 (lab notes), on c1 12-23: text PASS, 160 replies; GO as read from 11 saved pairs (the script broke before its verdict; a repeat runs): main's first token at the p90 0.696x [0.641, 0.835], helpers 0.994x in the mean and 0.888x at the p90, tok/s 0.996x. Not on c0. The repeat of 12-23 03:33Z says GO: p90 0.787x [0.606, 0.803], helpers 0.982x in the mean, 0.971x at the p90, tok/s 0.988x. The milder form is live on c0 with image f51 since 12-23 03:50:54Z; 1,181 requests in the first 30 minutes, none lost; the two-hour check stands first here.",
    "src": "lab notes",
    "class": "scheduler-slot",
    "kind": [
     "prompt-read"
    ],
    "engine": "xe-serve",
-   "card": "b70"
+   "card": "b70",
+   "gain": {
+    "x": 1.37,
+    "text": "main's first token 0.43 to 0.31 s at the median, on live c0"
+   }
   },
   {
    "box": "odie",
@@ -8567,13 +8571,207 @@
    ],
    "engine": "xe-serve",
    "card": "b70"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "date": "2026-12-23",
+   "engine": "xe-serve",
+   "card": "b70",
+   "lever": "let long chats leave the pool of parked chats last (64 GiB)",
+   "goal": "speed",
+   "verdict": "ruled-out",
+   "label": "DERIVED",
+   "note": "Replay of 14.2 h of c0's own traffic, 12-23: the best of the orders tried saves 33 card seconds in 2.7 h where 90 were asked and 21 % of the whole reads where 40 were; 96 GiB with today's order saves 99. A long chat held longer drops another that comes back sooner. A rule for chats that go back two turns (covkeep) is written, not compiled, not run.",
+   "src": "lab notes",
+   "kind": [
+    "kv-cache"
+   ],
+   "class": "memory-tier"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "date": "2026-12-23",
+   "engine": "xe-serve",
+   "card": "b70",
+   "lever": "exact-width kernels for decode steps of 9 to 12 rows",
+   "goal": "speed",
+   "verdict": "ruled-out",
+   "label": "DERIVED",
+   "note": "c0's step jumps once by 1.42 ms at 9 rows (MEASURED, its journal, 12-23). Exact kernels there would save 0.6 % of its busy time with f38's words on, 1.3 % at the most; the bar was 3 %. Not built.",
+   "src": "lab notes",
+   "kind": [
+    "kernel"
+   ],
+   "class": "compute-slow-path"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "date": "2026-12-23",
+   "engine": "xe-serve",
+   "card": "b70",
+   "lever": "thinking at effort high in place of low for the seats c0 serves",
+   "goal": "smarts",
+   "verdict": "ruled-out",
+   "label": "MEASURED",
+   "note": "MEASURED 12-23 on the MI25, twelve exact questions, 108 pairs: 79 of 108 right on both sides, 0 points [-9, 9], high wrote 1.47 times the tokens. Forecast was +10 [-4, 24]. Low stays; the longer exam on the B70 is ready and by the rule not started. READ 12-23 in the engine: a thinking budget under 8,192 tokens becomes effort low, and the seats' gate caps it at 4,096, so every seat on c0 thinks at low, while our own quality cases ran at high. Forecast, frozen: high better by 10 points [-4, 24] on twelve exact questions.",
+   "src": "lab notes",
+   "kind": [
+    "sampler-thinking"
+   ],
+   "class": "config-sampler"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "date": "2026-12-23",
+   "engine": "xe-serve",
+   "card": "b70",
+   "lever": "several drafts of one code change, the best one kept",
+   "goal": "smarts",
+   "verdict": "ruled-out",
+   "label": "MEASURED",
+   "note": "MEASURED on recorded plays, 12-23: 58 of 82 wrong drafts of real changes pass our check, so nothing can pick the right one. With an oracle one try solves 22 %, eight 32 % [8, 57]. Closed without a run. A reader that writes a red test is the successor: its player works, its case is not run.",
+   "src": "lab notes",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "date": "2026-12-23",
+   "engine": "xe-serve",
+   "card": "b70",
+   "lever": "3 CPUs in place of 1.75 for c0's container",
+   "goal": "speed",
+   "verdict": "caveat",
+   "label": "MEASURED",
+   "note": "MEASURED on live c0 12-23, 80 one-minute blocks in turns: the step 0.1 % shorter [-0.7, 1.0], a chat back on the card 10.1 % sooner [1.9, 17.7], both first tokens lean the other way. One sign of four; the frozen rule names 2.75, 1.75 was kept until a test of the processor weight, crossed with this limit, is read.",
+   "src": "lab notes",
+   "kind": [
+    "cpu-threads"
+   ],
+   "class": "ops"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "date": "2026-12-23",
+   "engine": "xe-serve",
+   "card": "b70",
+   "lever": "send all old thinking back to Qwen between tool calls, as its maker's template does",
+   "goal": "smarts",
+   "verdict": "open",
+   "label": "PREDICTED",
+   "note": "The seats' gate drops all but the newest reply's thinking; 15.3 % of one seat's new tokens are read twice for it (MEASURED 12-23). As a speed lever keeping it is forecast at 0.9 % [0, 1.8]: none. Whether dropping it costs right answers: forecast 6 points lost [-7, 19], an exam of 96 pairs is prepared, not played.",
+   "src": "lab notes; lab notes",
+   "kind": [
+    "sampler-thinking"
+   ],
+   "class": "harness"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "date": "2026-12-23",
+   "engine": "xe-serve",
+   "card": "b70",
+   "lever": "a newer base: xe-serve v0.19.0 in place of v0.15.0-rc.3 (reported on an Arc B580 12 GB)",
+   "goal": "speed",
+   "verdict": "open",
+   "label": "READ",
+   "note": "REPORTED BY OTHERS, not measured by us, not our machine (xe-serve issue 425, 12-23, no answer yet): Qwen4-35B-A3B 4.17 bpw with the Glimpse drafter, one chat, two passes each: v0.15.0-rc.3 101.7 and 102.2 tok/s, v0.19.0 72.5 and 77.3. XE_MOE_UNION=0, XE_HC_G32=0 and int8 K/V do not bring it back; quality not compared. Our B70 engine stands on 0.15: before any move to a newer base, play old against new on our own load.",
+   "src": "lab notes",
+   "kind": [
+    "kernel"
+   ],
+   "class": "compute-slow-path"
+  },
+  {
+   "box": "droopy",
+   "model": "q4-35b",
+   "engine": "llamacpp",
+   "card": "mi50",
+   "date": "2026-12-23",
+   "lever": "MI50: prompts read in batches of 2,048 in place of 512 (-ub)",
+   "goal": "speed",
+   "verdict": "measured",
+   "label": "MEASURED",
+   "note": "MEASURED 12-23 at 50 W, a 2,048-token prompt, build k10, three pairs: 539, 541 and 551 tok/s against 468, 466 and 473, 1.15 to 1.17x; 1,024 gives 1.12x. It takes 1.6 GB more card memory (0.5 at 1,024). Texts were not compared; a new batch split alone changes the stock engine's text.",
+   "src": "lab notes",
+   "kind": [
+    "prompt-read"
+   ],
+   "class": "prompt-read",
+   "node": "q4-35b-mi50-3620-1216"
+  },
+  {
+   "box": "snoopy",
+   "model": "q4-35b",
+   "date": "2026-12-23",
+   "engine": "vllm",
+   "card": "3090ti",
+   "lever": "HyperQwen (vLLM) in place of our qwengine for a team on the 3090 Ti",
+   "goal": "speed",
+   "verdict": "measured",
+   "label": "MEASURED",
+   "note": "MEASURED 12-23, one night, two plays each: UNDECIDED by the frozen rule (1.10x ahead in tokens and turns at 6 and at 12 agents). HyperQwen over ours with first prompts counted: 0.86x, 1.07x and 0.99x in tokens at 1, 6 and 12 agents, turns 0.92x at 6 and 12; with prompts already read 0.69x, 1.70x and 1.32x.",
+   "src": "homelab lane q3090-mtp-match-1223 lab notes",
+   "kind": [
+    "batching-width"
+   ],
+   "class": "scheduler-slot",
+   "node": "q4-35b-qwengine-stage1-3090ti-1216"
+  },
+  {
+   "box": "snoopy",
+   "model": "q4-35b",
+   "date": "2026-12-23",
+   "engine": "vllm",
+   "card": "3090ti",
+   "lever": "HyperQwen (vLLM) with its own draft heads in place of our qwengine for a team on the 3090 Ti",
+   "goal": "speed",
+   "verdict": "caveat",
+   "label": "MEASURED",
+   "note": "MEASURED 12-23 08:50Z to 09:26Z, two plays each, 0 errors: UNDECIDED by the frozen rule, so our engine stays. Over ours in tokens and turns: prompts already read 2.02x and 1.88x at 6 agents, 2.04x and 2.29x at 12; with first prompts counted 1.19x and 1.04x at 6, 1.03x and 0.97x at 12. The 0.97 missed the rule, in one slow run on a box busy with builds. It leaves 403 MiB free on the card against 2,151, too little beside a desktop. Quality: 17 of 20 problems against 17 and 18, no difference that 20 can show. Forecast at 6 agents, prompts read: 2.45x [2.1, 2.8], missed.",
+   "src": "lab notes",
+   "class": "scheduler-slot",
+   "kind": [
+    "batching-width",
+    "drafting"
+   ],
+   "node": "q4-35b-qwengine-stage1-3090ti-1216"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "date": "2026-12-23",
+   "engine": "xe-serve",
+   "card": "b70",
+   "lever": "another engine and weight file for exact questions about code: c0's xe-serve against vLLM and qwengine on the 3090 Ti",
+   "goal": "smarts",
+   "verdict": "measured",
+   "label": "MEASURED",
+   "note": "MEASURED 12-23, 16 questions that no engine's answers had chosen, 4 plays each: c0 47 of 64, qwengine 44, vLLM 40: no gap to c0. On the twelve questions kept because c0 missed them c0 reads 96 of 180, the MI25 79 of 108, qwengine 71, vLLM 65, so most of that gap can come from the choice of questions. One evening, one kind of question; engine and weights change together.",
+   "src": "lab notes (lab notes) lab notes",
+   "class": "config-sampler",
+   "kind": [
+    "quant"
+   ]
   }
  ],
  "not_levers": {
   "q4-pool-drain-handoff-1213": "an ops record (the pool drain for the 12-13 hub move), its node says \"not a recipe\": no setting was tested",
   "glimmer15-snoopy-3090ti-q4k-screen": "a model screen: the maker's file in its card settings on one card, no setting varied against a control, so no lever row",
   "glimmer15-vs-qwen4-paired-snoopy-3090ti": "a model A/B on the same tasks and card, no setting varied against a control, so no lever row",
-  "qwen-census-1223": "a count, no setting tested (lab notes): 408 building jobs of the Qwen helpers sorted; 35 % had nothing to do or a brief that could not be done, 33 % (half of the work) were finished and then stopped, 7 % cut off or wrong"
+  "qwen-census-1223": "a count, no setting tested (lab notes): 408 building jobs of the Qwen helpers sorted; 35 % had nothing to do or a brief that could not be done, 33 % (half of the work) were finished and then stopped, 7 % cut off or wrong",
+  "c0-busy-1223": "a price list, no setting tested (lab notes): of c0's wall at 99 % busy and 8 chats, 38 % is what each chat adds to a step, 29 % what every step costs, 22 % prompt passes, 4 % waiting for the host",
+  "mi25-screen-1223": "fitness of a card as a screen, no setting tested (lab notes): Qwen4 IQ2_S on the MI25 read 109 of 120 questions right against c0's 104 of 120, the same five weak ones; ideas are tried there first",
+  "qwen-causes-1223": "a count over records (lab notes): finished commits without a next owner, work nobody shows is needed, and a named test that stands for the whole promise"
  },
  "about_next": "next: the planned next step per box and model (box-booking reads it into the box map as next_step / next_lever): step = what runs next, ref = its ledger row, blocker = what stops the lane today when no quality-gate FAIL says it. One entry per box and model; replace it when the step changes.",
  "next": [
