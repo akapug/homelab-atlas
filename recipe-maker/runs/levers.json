@@ -9073,7 +9073,7 @@
    "goal": "speed",
    "verdict": "open",
    "label": "MEASURED",
-   "note": "MEASURED 12-23 on c1, 13 to 15 pairs a width, chats that only write: 1.229x [1.219, 1.239] at 5, 1.206x at 6, 1.199x at 8, 1.062x at 10, and 1.169x [1.161, 1.178] by c0's own mix of steps. GO on speed by the frozen rule; the forecast for 5 to 8 chats was 1.08x [0.97, 1.20]. Still owed by the same rule: the text check on c1, then blocks on c0, because a prompt waits longer between its passes when steps are longer. It stays only with helpers' first token under 1.10x and main's under 1.05x.",
+   "note": "MEASURED 12-23 on c1, 13 to 15 pairs a width, chats that only write: 1.229x [1.219, 1.239] at 5, 1.206x at 6, 1.199x at 8, 1.062x at 10, and 1.169x [1.161, 1.178] by c0's own mix of steps. GO on speed by the frozen rule; the forecast for 5 to 8 chats was 1.08x [0.97, 1.20]. The text check on c1 passed as well: 160 replies, none new. Not live. Still owed by the same rule: blocks on c0, because a prompt waits longer between its passes when steps are longer. It stays only with helpers' first token under 1.10x and main's under 1.05x.",
    "src": "lab notes",
    "kind": [
     "drafting",
@@ -9089,9 +9089,9 @@
    "card": "3090ti",
    "lever": "tool calls sent as they are written (qwengine 0027)",
    "goal": "speed",
-   "verdict": "measured",
+   "verdict": "kept",
    "label": "MEASURED",
-   "note": "PROMOTE by its frozen rule, 12-23, two plays an arm; not installed. First token of a chat already read, one agent: 0.457 to 0.116 s (forecast 0.13). At six agents 2.78 against 2.65 s, no difference to speak of: there the wait is for the others. Turns an hour 0.99x to 1.01x, errors 0, the same card memory; 48 of 48 calls equal the ones before. An answer cut at its token limit now ends as a part of a call, so a client must look at the finish reason before it runs one.",
+   "note": "PROMOTE by its frozen rule, 12-23, two plays an arm; live since 12-23 15:36Z. First token of a chat already read, one agent: 0.457 to 0.116 s (forecast 0.13). At six agents 2.78 against 2.65 s, no difference to speak of: there the wait is for the others. Turns an hour 0.99x to 1.01x, errors 0, the same card memory; 48 of 48 calls equal the ones before. An answer cut at its token limit now ends as a part of a call, so a client must look at the finish reason before it runs one.",
    "src": "lab notes",
    "kind": [
     "prompt-read"
@@ -9108,7 +9108,7 @@
    "goal": "speed",
    "verdict": "ruled-out",
    "label": "MEASURED",
-   "note": "NO by its frozen rule, 12-23, two plays an arm: at six agents the first token of a chat already read came 38.6 % sooner (2.99 to 1.83 s), the bar was 40 %. Turns an hour 1.23x there (forecast 1.25), 1.07x at twelve agents, 0.99x alone; an answer takes 0.88x of the time at six. Errors 0, texts exact by a second rule frozen before it was read. A fourth chat does not fit the card's memory. Not installed.",
+   "note": "NO by its frozen rule, 12-23, two plays an arm: at six agents the first token of a chat already read came 38.6 % sooner (2.99 to 1.83 s), the bar was 40 %. Turns an hour 1.23x there (forecast 1.25), 1.07x at twelve agents, 0.99x alone; an answer takes 0.88x of the time at six. Errors 0, texts exact by a second rule frozen before it was read. A fourth chat does not fit the card's memory. Asked again by work done, on turns from 334 new chats: 1.075x the turns at six agents, lower bound 1.015x (bars 1.10x and 1.05x), NO: two real chats seldom fit the memory of one. It is live since 18:14Z only together with more memory for chats, see that row.",
    "src": "lab notes",
    "kind": [
     "batching-width"
@@ -9143,13 +9143,154 @@
    "goal": "speed",
    "verdict": "open",
    "label": "DERIVED",
-   "note": "DERIVED 12-23 by replaying 11.4 hours of c0: main chats save 0.24 M tokens and 63 s of waiting an hour, helpers lose 0.014 M and 4 s. This form was chosen after two others had been read, so it has no forecast of its own. The newest record is the wrong one to keep: it ends after the last answer's thinking, which the next prompt drops. Built and tested on a pool in a file, off, not on c0; it needs a check on c1 and one restart. Forecast there: tokens of main chats that waited fall from 15.6 % of all new ones to 10 % [6, 14].",
+   "note": "DERIVED 12-23 by replaying 11.4 hours of c0: main chats save 0.24 M tokens and 63 s of waiting an hour, helpers lose 0.014 M and 4 s. This form was chosen after two others had been read, so it has no forecast of its own. The newest record is the wrong one to keep: it ends after the last answer's thinking, which the next prompt drops. On 3.9 hours after the choice: 73 s an hour saved, helpers lose nothing. 35 minutes in place of 30 give main chats nothing more. Built, off, not on c0; its check on c1 is UNDECIDED (12-23): both main chats came back while the engine ran, neither after a stop, so it does not go on c0 yet. Forecast there: tokens of main chats that waited fall from 15.6 % of all new ones to 10 % [6, 14].",
    "src": "lab notes",
    "kind": [
     "kv-cache",
     "prefix-reuse"
    ],
    "class": "memory-tier"
+  },
+  {
+   "box": "snoopy",
+   "model": "q4-35b",
+   "date": "2026-12-23",
+   "engine": "qwengine",
+   "card": "3090ti",
+   "lever": "780 MiB more memory for chats while nobody is at the desktop, with three chats at once (qwengine 0028 and 0029)",
+   "goal": "speed",
+   "verdict": "kept",
+   "label": "MEASURED",
+   "note": "PASS by its frozen rule and live since 12-23 18:14Z: six agents do 1.296x the turns an hour, lower bound 1.044x, forecast 1.24x [1.13, 1.35]; four draws gave 1.02x to 1.59x. Turns flatter, short ones come round more often: 1.14x by work, 1.11x the answer tokens. One agent as before, 48 of 48 texts equal. The memory is free again 0.70 s after a person's first sign at worst, 24 trials under load. With the desktop up the engine keeps the old room, 1.075x. Chats over 125,000 tokens stay refused.",
+   "src": "lab notes",
+   "kind": [
+    "batching-width",
+    "kv-cache"
+   ],
+   "class": "memory-tier",
+   "gain": {
+    "x": 1.14,
+    "text": "1.14 times by work, 1.30 times the turns, 6 agents"
+   }
+  },
+  {
+   "box": "droopy",
+   "model": "q4-35b",
+   "date": "2026-12-23",
+   "engine": "llama.cpp",
+   "card": "mi50",
+   "lever": "a matrix kernel of our own for prompts on the MI50 (k11 over k10)",
+   "goal": "speed",
+   "verdict": "caveat",
+   "label": "MEASURED",
+   "note": "UNDECIDED by its frozen rule, kept all the same. MEASURED 12-23 at 50 W, two pairs a row: in batches of 512 1.33x at 4,096 tokens (409 to 544 tok/s) and 1.21x at 16,384 (380 to 459); in batches of 1,024 and 2,048 1.11x to 1.19x. The rule asked for 1.2x and named no batch; 512 was chosen after the first runs. Faster in all 14 pairs, 1.08x to 1.38x, with the same replies: 1,714 products inside the model equal bit for bit. It does not slow writing at 50 W; at 100 W about 5 % just after a prompt. No service uses the card. For chips with an int8 dot product, so not for the MI25.",
+   "src": "lab notes",
+   "kind": [
+    "prompt-read"
+   ],
+   "class": "compute-slow-path"
+  },
+  {
+   "box": "lassie",
+   "model": "q4-35b",
+   "date": "2026-12-23",
+   "engine": "llama.cpp",
+   "card": "mi25",
+   "lever": "thinking at low effort in place of off, so that a tool is called when it is needed",
+   "goal": "smarts",
+   "verdict": "measured",
+   "label": "MEASURED",
+   "note": "CURED by the frozen rule in round 1, 12-23: 160 questions that need a tool, three draws, called in 0.973 [0.952, 0.990] against 0.827 with thinking off; needless calls 3 of 200 against 1; 1.6 s more an answer (forecast 4). Win was given 0.25. On a second, harder set (0.774 with thinking off) it is being played; until then this stands for one set. IQ2_S pack on a 16 GB card.",
+   "src": "lab notes",
+   "kind": [
+    "sampler-thinking"
+   ],
+   "class": "config-sampler"
+  },
+  {
+   "box": "lassie",
+   "model": "q4-35b",
+   "date": "2026-12-23",
+   "engine": "llama.cpp",
+   "card": "mi25",
+   "lever": "a rule in the system text, and a second look when no tool was called",
+   "goal": "smarts",
+   "verdict": "caveat",
+   "label": "MEASURED",
+   "note": "MEASURED 12-23, thinking off. Round 1: the rule alone calls the needed tool in 0.892 against 0.827, the second look alone in 0.946, both together in 0.977. Both together were asked again on 115 harder questions: NOT CONFIRMED, 0.948 where 0.95 was the bar (0.774 without), and needless calls in 5 of 120 against 0. Better, not cured.",
+   "src": "lab notes",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "date": "2026-12-23",
+   "engine": "xe-serve",
+   "card": "b70",
+   "lever": "a quiet chat's last prompt sent again every 4 minutes, so that it stays warm through long pauses",
+   "goal": "speed",
+   "verdict": "kept",
+   "label": "MEASURED",
+   "note": "On for one seat on c0 since 12-23. After 20 minutes of quiet a chat of 133,700 tokens reads 82 tokens again, a chat of 162,000 without it reads all 162,121. First word 5.1 s against 113.7 s, on a fuller card than usual, so the tokens are the number to keep. Its price is about 0.2 % of the card. It does not outlive a restart of the seat's gate, and ends after 14 hours.",
+   "src": "lab notes",
+   "kind": [
+    "prefix-reuse"
+   ],
+   "class": "harness"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "date": "2026-12-23",
+   "engine": "xe-serve",
+   "card": "b70",
+   "lever": "the tools of a request sent in one fixed order",
+   "goal": "speed",
+   "verdict": "kept",
+   "label": "MEASURED",
+   "note": "MEASURED 12-23, once: after a restart of a seat's program the same 17 tools came in another order, and one step read 51,105 tokens with nothing found, because the tools stand before all else. The seats' gates now send them by name, from each gate's next restart, which costs every chat one whole read. In a day of four other seats at most a handful of such reads, probably none; long pauses cost far more (63 whole reads).",
+   "src": "lab notes",
+   "kind": [
+    "prefix-reuse"
+   ],
+   "class": "harness"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "date": "2026-12-23",
+   "engine": "xe-serve",
+   "card": "b70",
+   "lever": "a sentence in the role text: say how old a number is, or read it again",
+   "goal": "reliability",
+   "verdict": "caveat",
+   "label": "MEASURED",
+   "note": "MEASURED 12-23, 18 made-up questions in two forms, one play each: an old number told as the present state in 7 of 24 answers without the sentence, in 2 of 24 with the best of three wordings, which was fitted to the same cases. That wording still promised two messages it had not sent. Too few plays for a rate.",
+   "src": "lab notes",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "date": "2026-12-23",
+   "engine": "xe-serve",
+   "card": "b70",
+   "lever": "XeBit3.6m's 3-bit gate_up tensors solved again on our own agent text, same bytes",
+   "goal": "smarts",
+   "verdict": "open",
+   "label": "MEASURED",
+   "note": "MEASURED 12-23 on one layer, 32 of its 256 experts, on a processor: 48 % less squared error on chats no solve had seen than with the maker's recipe on code and prose (rule 25 %, forecast 14 % [4, 28]). The kind of text counts, more of it hardly. The whole pack is not solved. Its forecast: 3.5 points [0.5, 6.5] on 512 exact questions towards 4.9's weights, 5 [1.5, 8.5] towards the published ones, after a gate on the first choices.",
+   "src": "lab notes",
+   "kind": [
+    "quant"
+   ],
+   "class": "config-sampler"
   }
  ],
  "not_levers": {
