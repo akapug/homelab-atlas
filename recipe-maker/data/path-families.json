@@ -7097,7 +7097,7 @@
               "next": "run the reach step before any draft on the next crate, and reach the 61 const/type rows through find_refs (plan step const-type-mutant-reach-1204)",
               "date": "2026-12-04",
               "box": "odie",
-              "recipe": "reach_dry.py over hooks_survivors_reach.json (polyana call_hierarchy reach lists), 3 fab shards (snoopy, odie, snoopy); verify_new_tests.py dual receipts with pin screen v2; pool drafts on the odie B70s",
+              "recipe": "reach_dry.py over hooks_survivors_reach.json (our code tool call_hierarchy reach lists), 3 fab shards (snoopy, odie, snoopy); verify_new_tests.py dual receipts with pin screen v2; pool drafts on the odie B70s",
               "src": "lab notes",
               "variant": "inkling2-mini-nvfp4-l2023"
             },

@@ -1401,8 +1401,8 @@
     {
      "id": "survivor-step-reaching-tests-1204",
      "url": "https://rust-analyzer.github.io/",
-     "claim": "A mutant the one LLM-bound test misses is not a survivor: run every existing test that reaches the mutated fn (polyana call_hierarchy over rust-analyzer) before any new test is drafted for it.",
-     "cost": "Internal lead (measured 12-04 on the gen5 teeth sweep, fleetd-hooks); the url is the language server under polyana's call hierarchy, since a lead needs an https source. One reach run a mutant, three fab shards for 91 rows.",
+     "claim": "A mutant the one LLM-bound test misses is not a survivor: run every existing test that reaches the mutated fn (our code tool call_hierarchy over rust-analyzer) before any new test is drafted for it.",
+     "cost": "Internal lead (measured 12-04 on the gen5 teeth sweep, fleetd-hooks); the url is the language server under our code tool's call hierarchy, since a lead needs an https source. One reach run a mutant, three fab shards for 91 rows.",
      "read_level": "full",
      "fit": "Measured 12-04: of 91 fleetd-hooks one-test survivors with reaching tests, 56 were killed by another existing test, 34 survived, 1 timed out; for 44 of the 91 the bound test is not among the tests that reach the mutated fn.",
      "origin": {
@@ -1423,7 +1423,7 @@
      "id": "const-type-mutant-reach-find-refs-1204",
      "url": "https://rust-analyzer.github.io/",
      "claim": "Const and type mutants have no enclosing fn, so call_hierarchy cannot reach them; find_refs on the const or type gives the fns that read it, and call_hierarchy from those fns gives the reaching tests.",
-     "cost": "Internal lead (12-04); the url is the language server polyana's find_refs reads. One find_refs a mutant plus the existing reach run.",
+     "cost": "Internal lead (12-04); the url is the language server our code tool's find_refs reads. One find_refs a mutant plus the existing reach run.",
      "read_level": "full",
      "fit": "61 of 205 fleetd-hooks one-test survivors (51 const items, 10 type items) got no reach verdict on 12-04, the largest class still unread; 18 more need their mutant text regenerated against the current tree.",
      "origin": {
@@ -2913,7 +2913,7 @@
     {
      "id": "teeth-sweep-survivor-reach-1204",
      "state": "passed",
-     "do": "Before a pool agent drafts a test for a mutation survivor, rerun the mutant against every existing test that reaches the mutated fn (polyana call_hierarchy over rust-analyzer), not only the one test the model bound to it; fleetd-hooks first, 91 rows with reaching tests.",
+     "do": "Before a pool agent drafts a test for a mutation survivor, rerun the mutant against every existing test that reaches the mutated fn (our code tool call_hierarchy over rust-analyzer), not only the one test the model bound to it; fleetd-hooks first, 91 rows with reaching tests.",
      "gate": "A measured share of one-test survivors killed by other existing tests, from a reach run that applied each mutant and ran its reaching tests.",
      "falsifier": "Fewer than 10 % of the one-test survivors are killed by another existing test (then the bound test was already the right check).",
      "leads": [
