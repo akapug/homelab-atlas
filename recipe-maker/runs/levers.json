@@ -8403,10 +8403,10 @@
    "lever": "which pack calls a tool when one is needed: MixG40 and XeBit4.9 against XeBit3.6m",
    "goal": "reliability",
    "means": "quant",
-   "verdict": "open",
+   "verdict": "measured",
    "label": "MEASURED",
-   "note": "MEASURED on c1 12-23 03:21Z, one engine, one run, the same words: right calls XeBit3.6m 134 of 165, MixG40 152, XeBit4.9 157; the bar, 0.95, asks 157, so only 4.9 passes, by one call. XeBit3.6m read 149 of 165 on 12-22, and 138 again on live c0 at 04:56Z; XeBit4.9 read 157, 157 and 158. The gap over all readings is 0.11 [0.04, 0.20]. Which bytes of 4.9 bring it (lab notes) is frozen, not run. The better packs leave less room for conversations: 10.85 GiB on 3.6m, 8.35 on MixG40, 7.67 on 4.9. c0 still serves 3.6m.",
-   "src": "homelab lab notes",
+   "note": "MEASURED on c1 12-23, 100 new household questions, 4 draws each: the needed tool called in 0.738 on XeBit3.6m, 0.792 on 4.3, 0.853 on 4.9; 4.9 over 3.6m by 0.115 [0.062, 0.168]. No pack reaches the frozen 0.94. c0 keeps 3.6m: 4.9 costs 29 % of the room for chats and 4 to 12 % of a step, and in 192,821 replies of our own seats an announced call was left out 4 times. All forecasts were too high (0.86, 0.895, 0.94). Earlier, on 33 questions: MEASURED on c1 12-23 03:21Z, one engine, one run, the same words: right calls XeBit3.6m 134 of 165, MixG40 152, XeBit4.9 157; the bar, 0.95, asks 157, so only 4.9 passes, by one call. XeBit3.6m read 149 of 165 on 12-22, and 138 again on live c0 at 04:56Z; XeBit4.9 read 157, 157 and 158. The gap over all readings is 0.11 [0.04, 0.20]. Which bytes of 4.9 bring it (lab notes) is frozen, not run. The better packs leave less room for conversations: 10.85 GiB on 3.6m, 8.35 on MixG40, 7.67 on 4.9. c0 still serves 3.6m.",
+   "src": "lab notes",
    "class": "config-sampler",
    "kind": [
     "quant"
@@ -8648,14 +8648,18 @@
    "card": "b70",
    "lever": "3 CPUs in place of 1.75 for c0's container",
    "goal": "speed",
-   "verdict": "caveat",
+   "verdict": "kept",
    "label": "MEASURED",
-   "note": "MEASURED on live c0 12-23, 80 one-minute blocks in turns: the step 0.1 % shorter [-0.7, 1.0], a chat back on the card 10.1 % sooner [1.9, 17.7], both first tokens lean the other way. One sign of four; the frozen rule names 2.75, 1.75 was kept until a test of the processor weight, crossed with this limit, is read.",
+   "note": "KEPT by the frozen rule in its second run, 12-23 09:18Z to 10:38Z, 80 one-minute blocks on live c0: a step 0.92 % shorter [0.35, 1.46], a chat back on the card 10.8 % sooner [1.1, 19.6]. The first run showed only the second sign (10.1 %; step 0.1 % [-0.7, 1.0]). Goes live at c0's next start, not on yet.",
    "src": "lab notes",
    "kind": [
     "cpu-threads"
    ],
-   "class": "ops"
+   "class": "ops",
+   "gain": {
+    "x": 1.009,
+    "text": "a decode step 0.92 % shorter on live c0"
+   }
   },
   {
    "box": "odie",
@@ -8762,6 +8766,114 @@
    "kind": [
     "quant"
    ]
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "date": "2026-12-23",
+   "engine": "xe-serve",
+   "card": "b70",
+   "lever": "the engine's processor weight raised to the builds' own, 10,000 for 1,000",
+   "goal": "speed",
+   "verdict": "kept",
+   "label": "MEASURED",
+   "note": "KEPT, narrowly, by the frozen rule: MEASURED on live c0 12-23, 80 one-minute blocks beside builds on 35 cores: the engine thread waits for a core 1.91 % of the time in place of 3.93, a step is 0.65 % shorter [0.06, 1.19], no first token gains. Forecast 0.4 % [0, 1]. Goes live at c0's next start, not on yet.",
+   "src": "lab notes",
+   "kind": [
+    "cpu-threads"
+   ],
+   "class": "ops",
+   "gain": {
+    "x": 1.007,
+    "text": "a decode step 0.65 % shorter on live c0"
+   }
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "date": "2026-12-23",
+   "engine": "xe-serve",
+   "card": "b70",
+   "lever": "a cleverer order for c0's pool of parked chats: keep the newest snapshot of each chat whose turn has ended",
+   "goal": "speed",
+   "verdict": "ruled-out",
+   "label": "DERIVED",
+   "note": "Replay, 12-23: it saved 0.24 M tokens an hour on the night it was found, then +0.05 at best and -0.07 at worst on four windows not used before; the bar was nowhere under -0.05. Not built.",
+   "src": "lab notes",
+   "kind": [
+    "kv-cache"
+   ],
+   "class": "memory-tier"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "date": "2026-12-23",
+   "engine": "xe-serve",
+   "card": "b70",
+   "lever": "96 GiB in place of 64 for c0's pool of parked chats",
+   "goal": "speed",
+   "verdict": "open",
+   "label": "DERIVED",
+   "note": "Replay: 0.03 to 0.10 M tokens an hour saved on four windows and 0.21 M on the night of 12-23. Why it matters, MEASURED: 75 % of the tokens in reads over 40,000 belong to chats that waited longer than the 6 to 8 minutes a parked chat lasts at 64 GiB. The pool ran at 96 for two minutes and is back at 64; no measured gain yet.",
+   "src": "lab notes; lab notes",
+   "kind": [
+    "kv-cache"
+   ],
+   "class": "memory-tier"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "date": "2026-12-23",
+   "engine": "xe-serve",
+   "card": "b70",
+   "lever": "one in 16 of the main chat's first places goes to the prompt that waited longest (ctl mfair), and the 17th writing row keeps its drafts",
+   "goal": "speed",
+   "verdict": "open",
+   "label": "PREDICTED",
+   "note": "Built into image f52, tests on processors green, never on a card, not live. Its first check: main's first token at most 3 % later.",
+   "src": "lab notes",
+   "kind": [
+    "prompt-read"
+   ],
+   "class": "scheduler-slot"
+  },
+  {
+   "box": "snoopy",
+   "model": "q4-35b",
+   "date": "2026-12-23",
+   "engine": "vllm",
+   "card": "3090ti",
+   "lever": "search tools over a small window in place of one big read of a whole code base",
+   "goal": "smarts",
+   "verdict": "caveat",
+   "label": "MEASURED",
+   "note": "MEASURED 12-23, three runs on a 3090 Ti against one big read on a B70: NO WIN by the frozen rule. 10 true findings (9, 10, 11) against 12, 2 of 8 known faults on both sides, 0.46 of the tokens, an eighth of the window. Still the way to do it for a seat. About one claim in three holds, so each needs a check.",
+   "src": "lab notes",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness",
+   "node": "q4-35b-qwengine-stage1-3090ti-1216"
+  },
+  {
+   "box": "snoopy",
+   "model": "q4-35b",
+   "date": "2026-12-23",
+   "engine": "vllm",
+   "card": "3090ti",
+   "lever": "a fresh Qwen as checker of another Qwen's claims about code",
+   "goal": "reliability",
+   "verdict": "ruled-out",
+   "label": "MEASURED",
+   "note": "MEASURED 12-23, 96 marked claims, three votes each: it drops 84 % of the wrong ones but keeps only 50 % of the true ones (80 % asked). Three votes are no better than one. It is good at one kind, \"nothing reads this\": 13 of 15 wrong ones dropped. An added line in the brief did not help either: 3 true of 14 against 6 of 12.",
+   "src": "lab notes",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness",
+   "node": "q4-35b-qwengine-stage1-3090ti-1216"
   }
  ],
  "not_levers": {
