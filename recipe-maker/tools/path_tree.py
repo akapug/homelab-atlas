@@ -14,6 +14,8 @@ flip) and passed/failed steps whose evidence names no path node."""
 import argparse, json, os, re, sys, traceback
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'src'))
+import goals as GOALS   # what a path is for: the lever ledger's six goals, one list for both
 # the node states the page draws (src/path-tree.html STATES gives each its glyph; tests/test_path_tree.py holds the two equal):
 # a state outside this set is a build flag, never a page that throws in render
 STATES = ('live', 'open', 'caveat', 'config-suspect', 'kept', 'blocked', 'parked', 'planned', 'dead', 'untested')
@@ -95,6 +97,8 @@ def model_nodes(model, rm_dir, flags=None):
                           # an engine-only step (no quant lever) takes its variant from this model's overlay: one RM path can
                           # back several models (qfn and eqfnc share qfn-odie-agents), so the RM node itself names none
                           'variant': o.get('variant'),
+                          # a Recipe Maker path ranks its nodes by tokens a second: speed, unless the overlay says otherwise
+                          'goal': o.get('goal', 'speed'),
                           'from_rm': model['rm_path']})
     for e in model.get('extra', []):
         nodes.append(dict({'parents': [], 'best': '', 'limit': '', 'next': '', 'detail': '', 'src': ''}, **e))
@@ -112,7 +116,7 @@ def model_nodes(model, rm_dir, flags=None):
             raise ValueError('%s node %s: a parked node names who parked it, when, its source and what resumes it: parked {by, when, src, resume}' % (model['id'], n['id']))
     for i, u in enumerate(model.get('untested', [])):
         nodes.append({'id': f'{model["id"]}-u{i}', 'parents': [], 'short': u['short'], 'best': '', 'state': 'untested',
-                      'limit': u.get('note', ''), 'next': '', 'detail': '', 'src': '', **{k: u[k] for k in ('variant', 'variant_open') if u.get(k)}})
+                      'limit': u.get('note', ''), 'next': '', 'detail': '', 'src': '', **{k: u[k] for k in ('variant', 'variant_open', 'goal') if u.get(k)}})
     for n in nodes:   # owner 2026-11-15: a negative is a lead until its confounders are ruled out
         # A PATH IS DROPPED ONLY WITH EVIDENCE. "dead" needs the named cause WITH ITS COUNTS (mechanism), a non-empty
         # ruled_out list, and NO untried lever left - or a superseded_by. Anything else is "blocked", because a negative
@@ -123,6 +127,9 @@ def model_nodes(model, rm_dir, flags=None):
             if not (has_evidence or n.get('superseded_by')):
                 n['state'] = 'blocked'
                 n['next'] = n.get('next') or 'unproven negative: record the mechanism with its counts, what was ruled out, and the lever to try next'
+    for n in nodes:
+        if n.get('goal') not in GOALS.GOAL_IDS:
+            flags.append(f"{model['id']}/{n['id']}: goal {n.get('goal')!r} is not one of {', '.join(GOALS.GOAL_IDS)} (what gets better)")
     ids = {n['id'] for n in nodes}
     for n in nodes:
         n['parents'] = [p for p in n['parents'] if p in ids]
@@ -184,7 +191,7 @@ def build(fam_file, rm_dir, variants_file=None, predict=True, plans_file=None, t
     reg = V.load(variants_file or os.path.join(rm_dir, 'data', 'variants.json'))
     idx, owners = V.index(reg), V.lever_owners(reg)
     pred = V.predictions(rm_dir) if predict else None
-    out = {'about': data['about'], 'families': [], 'flags': V.validate(reg)}
+    out = {'about': data['about'], 'goals': [{'id': a, 'label': b, 'what': c} for a, b, c in GOALS.GOALS], 'families': [], 'flags': V.validate(reg)}
     out['standing'], sflags = standing_table(fam_file, live_file)
     out['flags'] += sflags
     used = {}

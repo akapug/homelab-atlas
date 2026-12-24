@@ -640,7 +640,7 @@ one invocation is one Python process with O(catalog bytes + steps + dependency e
 The "What we improve" tab counts every lever (`runs/levers.json` and `data/behaviour-levers.json`) once: what it was for (speed, room, smarts,
 reliability, reach, cost) against where the change was made (drafting, kernels, harness, training ...), with the best gain kept, the last date and the
 open climbs. `src/goals.py` reads the goal from the lever's own words and numbers; a row it cannot tell carries `goal`, and `tools/check.py --quick`
-refuses a lever with neither. `gain` on a kept row is what it won on a whole reply, turn or load. The tests that read smarts are in `data/goals.json`.
+refuses a lever with neither. Every path of the path tracker carries the same `goal`, and its page picks by it ("All goals" beside the search box). `gain` on a kept row is what it won on a whole reply, turn or load. The tests that read smarts are in `data/goals.json`.
 
 ### Summit paths (`--paths`)
 

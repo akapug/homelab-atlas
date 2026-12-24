@@ -63,6 +63,7 @@
           "extra": [
             {
               "id": "xe-parity",
+              "goal": "speed",
               "parents": [],
               "short": "XeStrata GLM bring-up",
               "best": "KL 0.0139 vs llama.cpp's 0.0152 floor; long-context E4 pass (5 blocks)",
@@ -74,6 +75,7 @@
             },
             {
               "id": "d3-iq2",
+              "goal": "speed",
               "parents": [
                 "d3"
               ],
@@ -92,6 +94,7 @@
             },
             {
               "id": "d3-mixed",
+              "goal": "smarts",
               "parents": [
                 "d3"
               ],
@@ -104,6 +107,7 @@
             },
             {
               "id": "harness-pi",
+              "goal": "speed",
               "parents": [
                 "glmlite-snoopy"
               ],
@@ -118,6 +122,7 @@
             },
             {
               "id": "glm53-reap50-iq4xs",
+              "goal": "reach",
               "parents": [],
               "short": "REAP-50 IQ4_XS 4.27 bpw, 88 GB, lassie 1080 Ti + RAM",
               "best": "no answer on any of the three screen items",
@@ -133,6 +138,7 @@
             },
             {
               "id": "glm-cpu-expert-tier-lassie",
+              "goal": "reach",
               "parents": [],
               "short": "UD-Q4_K_XL, routed experts in lassie DRAM (CPU), attention on the 1080 Ti, batch 1-16",
               "best": "10.7 tok/s total at 16 streams (0.67 a stream); 2.4-3.8 at 1",
@@ -152,6 +158,7 @@
             },
             {
               "id": "glm-cpu-expert-tier-lassie-mi25",
+              "goal": "reach",
               "parents": [
                 "glm-cpu-expert-tier-lassie"
               ],
@@ -176,6 +183,7 @@
             },
             {
               "id": "glm-maya-prefetch-3090ti-1130",
+              "goal": "speed",
               "parents": [],
               "short": "GLM-5.3-Flash Maya-XS on Maya 1.1.70 on snoopy's RTX 3090 Ti + CPU lane: the engine's next-layer expert prefetch (MAYA_GLM_PREFETCH_N=1 AT=fetch BLOCKS=4 RANK=2) on vs off, one agent, 2 x 10 min",
               "best": "MEASURED 11-30: on/off 0.955x client decode paired by request (engine stat medians 0.96x: 29.33 -> 28.17 tok/s); VRAM hit +4.82 points (64.46 -> 69.28 %), CPU-lane ms a token 15.22 -> 11.41, RAM fetches a token 57.3 -> 62.25; forecast 1.03 [0.95, 1.10], 3 of 3 in band; the reopen bar (>= 1.08) not met",
@@ -191,6 +199,7 @@
             },
             {
               "id": "glm53-llamacpp-moe-cache-replay-1207",
+              "goal": "speed",
               "parents": [
                 "A0"
               ],
@@ -205,6 +214,7 @@
             },
             {
               "id": "glm53-mia-exl3-233-snoopy-lead-1207",
+              "goal": "reach",
               "parents": [
                 "glmlite-snoopy"
               ],
@@ -219,6 +229,7 @@
             },
             {
               "id": "glm53-llamacpp-moe-cache-promote-1207",
+              "goal": "speed",
               "parents": [
                 "glm53-llamacpp-moe-cache-replay-1207"
               ],
@@ -234,11 +245,13 @@
           ],
           "untested": [
             {
+              "goal": "smarts",
               "short": "GLM-5.4",
               "note": "rumoured; Manifold 96 % before 12-01",
               "variant_open": "a different base model (rumoured); no file exists yet"
             },
             {
+              "goal": "smarts",
               "short": "UD-Q4_K_XL (downloaded)",
               "note": "186 GB; larger than snoopy RAM, fits only spread over IB",
               "variant": "glm53-ud-q4kxl"
@@ -333,6 +346,7 @@
           },
           "untested": [
             {
+              "goal": "smarts",
               "short": "new DS4.1F quants / abliterations",
               "note": "watch list (owner 11-15)",
               "variant_open": "watch list: no file named yet"
@@ -359,6 +373,7 @@
           "extra": [
             {
               "id": "tail-trainer",
+              "goal": "smarts",
               "parents": [],
               "short": "LoRA tail trainer: block 39 MoE + head on the RTX 6000",
               "best": "gate top-1 1.000, KL 4.8e-6 vs the ik engine; 4.3 s a 1024-token step, 3.06 GiB card, 28.5 GiB host",
@@ -372,6 +387,7 @@
             },
             {
               "id": "ds41-lead-1214-weight-swap",
+              "goal": "speed",
               "parents": [],
               "short": "Proposed swap to DeepSeek V4.1 Flash 1214. DeepSeek reports less waiting with parallel tool calls at similar output length in its coding-agent evaluation. Not measured here on 1214. Our 1017 baselines: snoopy Maya-XS v2 on maya-ds4 1.1.70 (RM node snoopy-maya, 31.2 tok/s agent median, 4/4) and ISTA-DASLab GSQ-RCO IQ2_XS on Strata (snoopy-iq2xs, 27.4 tok/s, 13 of 15 agent tasks)",
               "best": "none yet: the 1214 Maya-XS pack is out and the run is prepared (RM node snoopy-maya-1214: frozen forecast 31 tok/s with the lookup tables on NVMe; the first run reads them from the USB disk, DERIVED about 27 tok/s)",
@@ -384,6 +400,7 @@
             },
             {
               "id": "ds41-1214-climb-3090ti-1217",
+              "goal": "speed",
               "candidates": "From tools/levers.py transfer --model ds41 --card 3090ti --engine maya (fit-viz afef628, 12-17). Already run on this target (3 rows): the shipped DSpark drafter lost on 11-20 (MEASURED: 31.2 tok/s without it, 14-23 with it; the loss is expert room on the card, 882-902 experts in VRAM against 2,195, while its drafts were kept 61-100 % at position 1); 8 threads instead of 16 cost 11 % of decode and nothing on prompts (MEASURED 12-17). The USB table copy is a DERIVED forecast that has never run, and its no-copy baseline was already beaten on 12-17 (prompts 110 tok/s at 2K and 220.6 at 8K against a forecast of at most about 100; decode 32.4 and 30.6 against about 27), so the disk does not explain the prompt speed and the copy's gain is unpriced. Basalt's 91 / 99 / 80 % acceptance is READ from a maker's RTX 5090 + 5060 Ti at full precision: a hint that acceptance differs by request type, not a number for this card. Candidates never run here, closest evidence first: (1) page cache on snoopy: files on its USB disk do not stay cached (MEASURED 12-17 for qwengine on the same box: 24.8-28.3 GB resident after a full read, kswapd 50.4 GB), which touches the Engram tables too, so re-read prompts once the box fix lands; (2) prompt batch size: on droopy with ik_llama.cpp (10-17) -ub 4096 -b 4096 cured prefill at about 4 GiB more VRAM, and -rtr CPU repack helped there, neither run with Maya on this card; (3) prefix reuse: the Claude Code billing-header line is stripped by vLLM (TRACED), whether maya-ds4 strips it is not read; (4) drafting gated by request type only if it does not cost expert room: the same memory trade shows on this card for Ornith DFlash (KV pool 65,536 to 4,312 tokens at K=8, 11-24). Ruled out nearby, so not first: Maya's next-layer expert prefetch for GLM on this card (0.955x, 11-30).",
               "parents": [
                 "ds41-lead-1214-weight-swap"
@@ -400,6 +417,7 @@
             },
             {
               "id": "ds41-1214-b70-lamq-forecast-1217",
+              "goal": "speed",
               "parents": [
                 "ds41-lead-1214-weight-swap"
               ],
@@ -424,6 +442,7 @@
           "extra": [
             {
               "id": "lassie-cpu",
+              "goal": "reach",
               "parents": [],
               "short": "lassie CPU + DSpark",
               "best": "7.73 tok/s",
@@ -474,6 +493,7 @@
           "extra": [
             {
               "id": "b70-tail-smoke",
+              "goal": "smarts",
               "parents": [],
               "short": "QFN-Coder tail trainer (blocks 43..47 + head) on one B70 under torch 2.15.0+xpu",
               "best": "gate PASS (top-1 0.995, KL 0.00035); 6.76 s a step on 8.1k-14.1k tokens, 21.1 GiB card, 13.4 GiB host; overfit smoke closure 0.686 on 2 trained sequences",
@@ -487,6 +507,7 @@
             },
             {
               "id": "eqfnc-anticipate-baseline-1120",
+              "goal": "smarts",
               "parents": [],
               "short": "post-train baseline: does QFN-Coder's own plan after its report already avoid the owner's pushback, with and without a playbook in the system message (eval_anticipate.py, 300 held records, labeller predicts the next owner turn)",
               "best": "MEASURED, 300 held records (100 per real H label, 141 sessions). Predicted pushback: base 0.280, playbook (AGENTS.md as system message) 0.290, paired McNemar p 0.82; lab notes control 0.300 on 100 (p 0.82 against base); report alone 0.313; the accepted revised plan 0.410 (paired against report p 0.009). Report against the real H's label: precision 0.777, recall 0.365; on 21 hand labels 0/6.",
@@ -500,6 +521,7 @@
             },
             {
               "id": "eqfnc-anticipate-judge-1120",
+              "goal": "smarts",
               "parents": [
                 "eqfnc-anticipate-baseline-1120"
               ],
@@ -515,6 +537,7 @@
             },
             {
               "id": "eqfnc-adapter-judge-1121",
+              "goal": "smarts",
               "parents": [
                 "eqfnc-anticipate-judge-1120"
               ],
@@ -603,6 +626,7 @@
           "extra": [
             {
               "id": "r8-synthetic",
+              "goal": "speed",
               "parents": [
                 "comp1"
               ],
@@ -614,6 +638,7 @@
             },
             {
               "id": "r8-kv-all-vram",
+              "goal": "speed",
               "parents": [
                 "r8-synthetic"
               ],
@@ -628,6 +653,7 @@
             },
             {
               "id": "qfn-odie-mixed-coder",
+              "goal": "speed",
               "parents": [
                 "r8-synthetic"
               ],
@@ -642,6 +668,7 @@
             },
             {
               "id": "qfn-coder-tracer-1117",
+              "goal": "smarts",
               "parents": [
                 "qfn-odie-mixed-coder"
               ],
@@ -656,6 +683,7 @@
             },
             {
               "id": "coder-verdict-steer",
+              "goal": "smarts",
               "parents": [
                 "qfn-coder-tracer-1117"
               ],
@@ -678,6 +706,7 @@
             },
             {
               "id": "coder-verdict-readout",
+              "goal": "smarts",
               "parents": [
                 "qfn-coder-tracer-1117"
               ],
@@ -692,6 +721,7 @@
             },
             {
               "id": "xstack-nonintel-experts",
+              "goal": "reach",
               "parents": [
                 "qfn-odie-mixed-coder"
               ],
@@ -706,6 +736,7 @@
             },
             {
               "id": "xstack-mi25-dead",
+              "goal": "reach",
               "parents": [
                 "xstack-nonintel-experts"
               ],
@@ -720,6 +751,7 @@
             },
             {
               "id": "xstack-mi25-wave64",
+              "goal": "reach",
               "parents": [
                 "xstack-nonintel-experts"
               ],
@@ -734,6 +766,7 @@
             },
             {
               "id": "xstack-rtx6000-stage",
+              "goal": "reach",
               "parents": [
                 "xstack-nonintel-experts"
               ],
@@ -748,6 +781,7 @@
             },
             {
               "id": "xstack-3090ti-reference",
+              "goal": "reach",
               "parents": [
                 "xstack-nonintel-experts"
               ],
@@ -762,6 +796,7 @@
             },
             {
               "id": "qfn-third-stage-h1-1118",
+              "goal": "speed",
               "parents": [
                 "qfn-odie-mixed-coder"
               ],
@@ -779,6 +814,7 @@
             },
             {
               "id": "qfn-mi25-cold-tier-1118",
+              "goal": "reach",
               "parents": [
                 "qfn-odie-mixed-coder"
               ],
@@ -799,6 +835,7 @@
             },
             {
               "id": "qfn-clean-code-false-alarm-1118",
+              "goal": "smarts",
               "parents": [
                 "qfn-odie-mixed-coder"
               ],
@@ -811,6 +848,7 @@
             },
             {
               "id": "qfn-group-count-trace-1118",
+              "goal": "speed",
               "parents": [
                 "qfn-odie-mixed-coder"
               ],
@@ -825,6 +863,7 @@
             },
             {
               "id": "qfn-checkpoint-publish-move-1118",
+              "goal": "speed",
               "parents": [
                 "qfn-group-count-trace-1118"
               ],
@@ -839,6 +878,7 @@
             },
             {
               "id": "qfn-four-groups-fixed-1118",
+              "goal": "speed",
               "parents": [
                 "qfn-checkpoint-publish-move-1118"
               ],
@@ -853,6 +893,7 @@
             },
             {
               "id": "qfn-prompt-limit-128-fixed-1118",
+              "goal": "speed",
               "parents": [
                 "qfn-checkpoint-publish-move-1118"
               ],
@@ -867,6 +908,7 @@
             },
             {
               "id": "qfn-stage-launch-fixed-1118",
+              "goal": "speed",
               "parents": [
                 "qfn-checkpoint-publish-move-1118"
               ],
@@ -890,6 +932,7 @@
             },
             {
               "id": "qfn-turnaround-split-diag-1118",
+              "goal": "speed",
               "parents": [
                 "qfn-checkpoint-publish-move-1118"
               ],
@@ -904,6 +947,7 @@
             },
             {
               "id": "qfn-three-groups-30-slots-1118",
+              "goal": "speed",
               "parents": [
                 "qfn-turnaround-split-diag-1118"
               ],
@@ -918,6 +962,7 @@
             },
             {
               "id": "qfn-prompt-token-launch-settings-1118",
+              "goal": "speed",
               "parents": [
                 "qfn-turnaround-split-diag-1118"
               ],
@@ -932,6 +977,7 @@
             },
             {
               "id": "qfn-stage-layers-sampler-cache-1118",
+              "goal": "speed",
               "parents": [
                 "qfn-prompt-token-launch-settings-1118"
               ],
@@ -946,6 +992,7 @@
             },
             {
               "id": "qfn-pool-ceiling-window15-1119",
+              "goal": "speed",
               "parents": [
                 "qfn-stage-layers-sampler-cache-1118"
               ],
@@ -960,6 +1007,7 @@
             },
             {
               "id": "qfn-pool-ceiling-window16-1119",
+              "goal": "speed",
               "parents": [
                 "qfn-pool-ceiling-window15-1119"
               ],
@@ -974,6 +1022,7 @@
             },
             {
               "id": "qfn-pool-ceiling-window17-1119",
+              "goal": "speed",
               "parents": [
                 "qfn-pool-ceiling-window16-1119"
               ],
@@ -988,6 +1037,7 @@
             },
             {
               "id": "qfn-pool-ceiling-window18-1119",
+              "goal": "speed",
               "parents": [
                 "qfn-pool-ceiling-window17-1119"
               ],
@@ -1002,6 +1052,7 @@
             },
             {
               "id": "qfn-pool-ceiling-window19-1119",
+              "goal": "speed",
               "parents": [
                 "qfn-pool-ceiling-window18-1119"
               ],
@@ -1016,6 +1067,7 @@
             },
             {
               "id": "qfn-pool-ceiling-window20-1119",
+              "goal": "speed",
               "parents": [
                 "qfn-pool-ceiling-window19-1119"
               ],
@@ -1030,6 +1082,7 @@
             },
             {
               "id": "qfn-pool-ceiling-window21-1120",
+              "goal": "speed",
               "parents": [
                 "qfn-pool-ceiling-window20-1119"
               ],
@@ -1044,6 +1097,7 @@
             },
             {
               "id": "qfn-pool-ceiling-window22-1120",
+              "goal": "speed",
               "parents": [
                 "qfn-pool-ceiling-window21-1120"
               ],
@@ -1058,6 +1112,7 @@
             },
             {
               "id": "qfn-pool-roofline-1120",
+              "goal": "speed",
               "parents": [
                 "qfn-pool-ceiling-window22-1120"
               ],
@@ -1072,6 +1127,7 @@
             },
             {
               "id": "qfn-host-kv-mirror-1120",
+              "goal": "speed",
               "parents": [
                 "qfn-pool-roofline-1120"
               ],
@@ -1092,6 +1148,7 @@
             },
             {
               "id": "qfn-pool-ceiling-window23-1121",
+              "goal": "speed",
               "parents": [
                 "qfn-pool-roofline-1120"
               ],
@@ -1106,6 +1163,7 @@
             },
             {
               "id": "qfn-pool-ceiling-window24-1122",
+              "goal": "speed",
               "parents": [
                 "qfn-pool-ceiling-window23-1121"
               ],
@@ -1120,6 +1178,7 @@
             },
             {
               "id": "qfn-pool-ceiling-window25-1122",
+              "goal": "speed",
               "parents": [
                 "qfn-pool-ceiling-window23-1121"
               ],
@@ -1134,6 +1193,7 @@
             },
             {
               "id": "qfn-pool-ceiling-window26-1123",
+              "goal": "speed",
               "parents": [
                 "qfn-pool-ceiling-window25-1122"
               ],
@@ -1148,6 +1208,7 @@
             },
             {
               "id": "qfn-pool-ceiling-window35-1125",
+              "goal": "speed",
               "parents": [
                 "qfn-pool-ceiling-window26-1123"
               ],
@@ -1163,6 +1224,7 @@
             },
             {
               "id": "qfn-slotfill-aux-cpus-1125",
+              "goal": "speed",
               "parents": [
                 "qfn-pool-ceiling-window35-1125"
               ],
@@ -1183,6 +1245,7 @@
             },
             {
               "id": "qfn-expert-grid-iq3s-lean-1125",
+              "goal": "speed",
               "parents": [
                 "qfn-pool-ceiling-window35-1125"
               ],
@@ -1204,6 +1267,7 @@
             },
             {
               "id": "qfn-gdn-step-form-1125",
+              "goal": "speed",
               "parents": [
                 "qfn-pool-ceiling-window35-1125"
               ],
@@ -1224,6 +1288,7 @@
             },
             {
               "id": "qfn-expert-keep-inkernel-b70-1125",
+              "goal": "speed",
               "parents": [
                 "qfn-pool-ceiling-window35-1125"
               ],
@@ -1246,6 +1311,7 @@
             },
             {
               "id": "qfn-expert-keep-premask-b70-1126",
+              "goal": "speed",
               "parents": [
                 "qfn-expert-keep-inkernel-b70-1125"
               ],
@@ -1262,6 +1328,7 @@
             },
             {
               "id": "qfn-expert-keep-physical192-1126",
+              "goal": "room",
               "parents": [
                 "qfn-expert-keep-premask-b70-1126"
               ],
@@ -1278,6 +1345,7 @@
             },
             {
               "id": "qfn-64rows-1126",
+              "goal": "room",
               "parents": [
                 "qfn-pool-ceiling-window35-1125"
               ],
@@ -1294,6 +1362,7 @@
             },
             {
               "id": "qfn-kv-q4-0-1126",
+              "goal": "room",
               "parents": [
                 "qfn-64rows-1126"
               ],
@@ -1310,6 +1379,7 @@
             },
             {
               "id": "qfn-n64-stack-1126",
+              "goal": "speed",
               "parents": [
                 "qfn-64rows-1126",
                 "qfn-kv-q4-0-1126",
@@ -1329,6 +1399,7 @@
             },
             {
               "id": "qfn-n64-layer24-gemm-restore-1126",
+              "goal": "speed",
               "parents": [
                 "qfn-n64-stack-1126"
               ],
@@ -1352,6 +1423,7 @@
             },
             {
               "id": "qfn-graph-cap32-1125",
+              "goal": "speed",
               "parents": [
                 "qfn-pool-ceiling-window35-1125"
               ],
@@ -1373,6 +1445,7 @@
             },
             {
               "id": "qfn-graph-key-canonical-1126",
+              "goal": "speed",
               "parents": [
                 "qfn-graph-cap32-1125"
               ],
@@ -1397,6 +1470,7 @@
             },
             {
               "id": "qfn-vllm-lumnus-w4a16-2xb70-1122",
+              "goal": "speed",
               "parents": [
                 "qfn-pool-ceiling-window23-1121"
               ],
@@ -1412,6 +1486,7 @@
             },
             {
               "id": "qfn-team-v1-1123",
+              "goal": "speed",
               "parents": [
                 "qfn-pool-ceiling-window25-1122"
               ],
@@ -1427,6 +1502,7 @@
             },
             {
               "id": "qfn-team-v2-1123",
+              "goal": "speed",
               "parents": [
                 "qfn-team-v1-1123"
               ],
@@ -1441,6 +1517,7 @@
             },
             {
               "id": "qfn-pool-drafter-gdn-replay-1124",
+              "goal": "speed",
               "parents": [
                 "qfn-pool-ceiling-window26-1123"
               ],
@@ -1461,6 +1538,7 @@
             },
             {
               "id": "qfn-llamacpp-sycl-gdn-replay-1124",
+              "goal": "speed",
               "parents": [
                 "sycl-layer"
               ],
@@ -1481,6 +1559,7 @@
             },
             {
               "id": "qfn-strata-upstream-0169-1xb70-1126",
+              "goal": "speed",
               "parents": [
                 "sycl-layer"
               ],
@@ -1523,6 +1602,7 @@
           "extra": [
             {
               "id": "q27-cuda",
+              "goal": "speed",
               "parents": [],
               "short": "3090 Ti, vLLM CUDA",
               "best": "103-105 tok/s",
@@ -1534,6 +1614,7 @@
             },
             {
               "id": "q27-harness-adapters",
+              "goal": "smarts",
               "parents": [],
               "short": "public pi and opencode harness LoRA adapters (r 32) on the 27B base, served as per-request LoRA on llama.cpp: 3090 Ti UD-Q4_K_XL (pi harness, cross cell, batching), RTX 6000 UD-IQ4_XS (opencode harness)",
               "best": "MEASURED 11-18: pi harness n = 10 an arm, passes 8 / 8 / 8 (base, pi adapter, opencode adapter); opencode adapter -51 % tool calls under pi and -76 % under opencode; pi adapter -32 % calls in total but fewer on only 5 of 10 tasks; 8 pi agents at once on one 3090 Ti: 20.9 tok/s per stream (p10 14.9), 47.5 generated tok/s over the wall; MEASURED 11-19 (RTX 6000 IQ4_XS, 6 tasks x 3 attempts): opencode adapter 15 / 15 passes with 0.84x calls (90 % 0.69-1.14) and 0.74x tokens on the short tasks; pi adapter merged at Unsloth's IQ4_XS recipe decodes like base (-0.2 %, +14.6 % over runtime LoRA) and cuts no calls (0.94x)",
@@ -1551,6 +1632,7 @@
             },
             {
               "id": "q27-b70-dspine-b16",
+              "goal": "speed",
               "parents": [
                 "q27-cuda"
               ],
@@ -1565,6 +1647,7 @@
             },
             {
               "id": "q27-b70-trellis-serve-exl3",
+              "goal": "speed",
               "parents": [
                 "q27-b70-dspine-b16"
               ],
@@ -1585,6 +1668,7 @@
             },
             {
               "id": "q27-lcb-hard40-3090ti-1130",
+              "goal": "smarts",
               "parents": [
                 "q27-cuda"
               ],
@@ -1628,6 +1712,7 @@
           "extra": [
             {
               "id": "q36-b70",
+              "goal": "speed",
               "parents": [],
               "short": "B70 vLLM, MTP 3",
               "best": "183-190 tok/s",
@@ -1653,6 +1738,7 @@
           "extra": [
             {
               "id": "q4-35b-strata-3090ti-1204",
+              "goal": "speed",
               "parents": [],
               "short": "one RTX 3090 Ti, Strata qwen4-opt (the tweet launch: UD-IQ4_XS, 256K int8 KV, native MTP spec 4, all experts resident, n-gram table in host RAM)",
               "best": "MEASURED: 284.8 code / 258.1 prose tok/s (tweet 319.6 / 289), T=1 197.1, pp2048 3,484, pp8192 3,421 (5,600 --prefill auto), 23,982 MiB; MTP 2.00 tokens a round on code (1.45x vs tweet 1.76x). Frozen forecast 10 of 11 in band.",
@@ -1666,6 +1752,7 @@
             },
             {
               "id": "q4-35b-single-stream-max-3090ti-1209",
+              "goal": "speed",
               "parents": [
                 "q4-35b-strata-3090ti-1204"
               ],
@@ -1681,6 +1768,7 @@
             },
             {
               "id": "q4-35b-llamacpp-3090ti-1204",
+              "goal": "speed",
               "parents": [],
               "short": "one RTX 3090 Ti, upstream llama.cpp b12992 CUDA, same UD-IQ4_XS file, n-gram table on CPU",
               "best": "MEASURED: tg128 124.2, pp2048 1,231, pp8192 1,321; served 119.6 code / 116.8 prose, with MTP 3: 124.4 / 106.7 (41 / 32 % accepted). Strata is 1.59x at T=1 and 2.38x served.",
@@ -1694,6 +1782,7 @@
             },
             {
               "id": "q4-35b-lcb-hard40-3090ti-1204",
+              "goal": "smarts",
               "parents": [
                 "q4-35b-strata-3090ti-1204"
               ],
@@ -1709,6 +1798,7 @@
             },
             {
               "id": "q4-35b-lcb-hard40-xhigh-nocap-3090ti-1204",
+              "goal": "smarts",
               "parents": [
                 "q4-35b-lcb-hard40-3090ti-1204"
               ],
@@ -1724,6 +1814,7 @@
             },
             {
               "id": "q4-35b-strata-loop2-lcb-subset-3090ti-1205",
+              "goal": "smarts",
               "parents": [
                 "q4-35b-lcb-hard40-xhigh-nocap-3090ti-1204"
               ],
@@ -1739,6 +1830,7 @@
             },
             {
               "id": "q4-35b-concurrency-strata-3090ti-1207",
+              "goal": "room",
               "parents": [
                 "q4-35b-strata-3090ti-1204"
               ],
@@ -1754,6 +1846,7 @@
             },
             {
               "id": "q4-35b-pi-adapter-screen-rtx6000-1207",
+              "goal": "smarts",
               "parents": [
                 "q4-35b-concurrency-strata-3090ti-1207"
               ],
@@ -1778,6 +1871,7 @@
             },
             {
               "id": "q4-35b-lead-u1-vllm-xpu-backport",
+              "goal": "reach",
               "parents": [
                 "q4-35b-strata-3090ti-1204"
               ],
@@ -1792,6 +1886,7 @@
             },
             {
               "id": "q4-35b-lead-u2-int4-megamoe",
+              "goal": "speed",
               "parents": [
                 "q4-35b-lead-u1-vllm-xpu-backport"
               ],
@@ -1806,6 +1901,7 @@
             },
             {
               "id": "q4-35b-lead-u3-autoround-int4",
+              "goal": "speed",
               "parents": [],
               "short": "U3: Qwen4-35B-A3B int4 AutoRound GPTQ-XPU checkpoint (the Ornith wiesion recipe re-run)",
               "best": "none yet",
@@ -1818,6 +1914,7 @@
             },
             {
               "id": "q4-35b-lead-u4-draft-vocab",
+              "goal": "speed",
               "parents": [],
               "short": "U4: Ornith's 67k trimmed draft vocabulary for Qwen4 MTP (identical 248,320-token vocabulary, sha256 f307bf31f9c6130c)",
               "best": "none yet: Strata's 40.5K EN head used in the run",
@@ -1830,6 +1927,7 @@
             },
             {
               "id": "q4-35b-lead-u5-dflash-drafter",
+              "goal": "speed",
               "parents": [],
               "short": "U5: a Qwen4 DFlash / DFlash2 block drafter (Ornith's K=7 drafter gave 2.11x on one B70; Qwen4 native MTP gives 1.45x here)",
               "best": "none yet",
@@ -1842,6 +1940,7 @@
             },
             {
               "id": "q4-35b-lead-u6-odie-cpu",
+              "goal": "reach",
               "parents": [],
               "short": "U6: Qwen4 on odie CPU llama.cpp (the the household assistant failover recipe), b12992 CPU has every qwen4exp op",
               "best": "droopy CPU (12-09, q4-35b-cpu-droopy-1209): ik_llama.cpp UD-IQ4_XS 17.92 tok/s T18, 2.15x llama.cpp; odie not run",
@@ -1854,6 +1953,7 @@
             },
             {
               "id": "q4-35b-cpu-droopy-1209",
+              "goal": "reach",
               "parents": [
                 "q4-35b-lead-u6-odie-cpu"
               ],
@@ -1869,6 +1969,7 @@
             },
             {
               "id": "q4-35b-cpu-lassie-1210",
+              "goal": "reach",
               "parents": [
                 "q4-35b-cpu-droopy-1209"
               ],
@@ -1888,6 +1989,7 @@
             },
             {
               "id": "q4-35b-mi25-vulkan-1209",
+              "goal": "reach",
               "parents": [],
               "short": "Qwen4-35B-A3B GSQ-RCO IQ2_S whole on lassie's MI25 (Vega10 gfx900, 16 GB HBM2, 180 W soft PowerPlay table from mi25-power-sweep-1209), upstream llama.cpp 3a4d304 Vulkan (RADV): 42/42 layers on the card, the 39 GiB n-gram table read lazily from host RAM, 2 graph splits (input lookups only)",
               "best": "MEASURED 12-09 (clean runs): decode 44.4 tok/s near depth 0, 42.4 at 16K, 35.3 at 32K, 34.6 at 64K; prefill 580 / 550 / 492 / 411 / 316 at 4K / 8K / 16K / 32K / 64K; 4 / 8 agents at 16K 75.2 / 50.7 aggregate; through llama-server (4 x 48K) 44.2 single, 15.7 a stream at 4 agents (2K prompts), the same at fab load 98-195",
@@ -1908,6 +2010,7 @@
             },
             {
               "id": "q4-35b-lead-u7-mi25-3bit",
+              "goal": "reach",
               "parents": [],
               "short": "U7: a Qwen4 mixed 3-bit GGUF under 16 GB for the MI25 (the Ornith mixed 3-bit recipe re-run), n-gram table on lassie host",
               "best": "none yet",
@@ -1920,6 +2023,7 @@
             },
             {
               "id": "q4-35b-lead-u8-vulkan-gfx900",
+              "goal": "reach",
               "parents": [
                 "q4-35b-lead-u7-mi25-3bit"
               ],
@@ -1934,6 +2038,7 @@
             },
             {
               "id": "q4-35b-lead-u9-assistant-rtx6000",
+              "goal": "smarts",
               "parents": [],
               "short": "U9: the household assistant role eval of Qwen4 on droopy's RTX 6000 (llama.cpp CUDA vs Strata CUDA)",
               "best": "none yet: Strata priced 150 [90, 220]",
@@ -1946,6 +2051,7 @@
             },
             {
               "id": "q4-35b-lead-betelgeuse-v010-1213",
+              "goal": "speed",
               "parents": [],
               "short": "Betelgeuse v0.10.0 (Strata-lineage llama.cpp fork, RTX 3060 12 GB): Qwen4 with a VRAM expert cache over pinned host experts, BasinKV host NVFP4 KV, layer-streamed prefill, Sagittarius-A DFlash2 drafter with a per-round adaptive verify width; read at source, derive only",
               "best": "DEAD on the 3090 Ti (MEASURED 12-14, homelab q4-3090ti-betelgeuse-1214, c1s greedy 1,024 / set12 replay): bel-server plain 127.4 code / 131.2 prose; Sagittarius-A adaptive batched 135.8 / 108.8 (greedy text changes, not reproducible run to run); sequential n_max 7 117.7 / 117.1 (lossless, 0.92x of plain); qwen4svc live c131 199.0 / 201.3 (MTP main 357.6). -np 6 x set12 (9.7-54.9K): 74.4 tok/s plain, 40.2 drafted (0.13x / 0.07x of hq-a6h 559.0). 16 GB shape (UD-IQ4_XS, 14 host layers behind a 1 GiB cache, PCIe 4): 0.743x of whole-on-card, 3.08 ms a token of misses. frozen B1-B4 and unpublished N1/C1/C2 all missed low (C2 high)",
@@ -1970,6 +2076,7 @@
             },
             {
               "id": "q4-35b-lead-xpuserve-1213",
+              "goal": "speed",
               "parents": [],
               "short": "xpu-serve (v1k22, SYCL + Xenithium-derived kernels, Arc Pro B60): Qwen4 q4 pack 119 plain / 190.9 MTP k=2 at 512t on a B60 ('69 to 191' compares two packs); read at source, derive only",
               "best": "none of ours: forecast one B70 plain 121 [98, 159] vs xe-serve 125.3, MTP k=2 165 vs 193.3; pool shape refused (24 x 131K int8 = 42.8 GB billed at load)",
@@ -1982,6 +2089,7 @@
             },
             {
               "id": "q4-35b-lead-ornith-on-qwen4",
+              "goal": "smarts",
               "parents": [],
               "short": "watch: an Ornith fine-tune on Qwen4 by ornith-ai (active 12-01; ships every Qwen3.5 size with GGUF and a DFlash drafter; no Qwen4 repo on 12-04)",
               "best": "none yet",
@@ -1994,6 +2102,7 @@
             },
             {
               "id": "q4-35b-lead-community-lowbit-prune",
+              "goal": "smarts",
               "parents": [],
               "short": "watch: GSQ-RCO-style 2-3 bit (ISTA-DASLab did QFN), expert pruning (128 of 256), abliteration, Strata .strata tiers",
               "best": "GSQ-RCO IQ3_S (ISTA-DASLab, 3.50 bpw, 12-08): holds quality vs the live UD-IQ4_XS on llama.cpp (LCB 43 vs 44 of 54 paired, PPL ratio 1.009, strict screen 3/6 vs 3/6), see q4-35b-gsqrco-iq3s-arm2-gate-3090ti-1208; IQ2_S (2.75 bpw, 12-06): 11/40 vs parent 16/40 on LCB hard 40 (p 0.23), thinks as long as the parent; Apprentice-19B-A3B (Chantless prune) 9/40, thinks longer",
@@ -2006,6 +2115,7 @@
             },
             {
               "id": "q4-35b-apprentice-19b-lcb-hard40-3090ti-1206",
+              "goal": "smarts",
               "parents": [
                 "q4-35b-lead-community-lowbit-prune",
                 "q4-35b-lcb-hard40-xhigh-nocap-3090ti-1204"
@@ -2022,6 +2132,7 @@
             },
             {
               "id": "q4-35b-gsqrco-iq2s-lcb-hard40-3090ti-1206",
+              "goal": "smarts",
               "parents": [
                 "q4-35b-lead-community-lowbit-prune",
                 "q4-35b-lcb-hard40-xhigh-nocap-3090ti-1204"
@@ -2038,6 +2149,7 @@
             },
             {
               "id": "q4-35b-gsqrco-iq3s-arm2-gate-3090ti-1208",
+              "goal": "smarts",
               "parents": [
                 "q4-35b-lead-community-lowbit-prune",
                 "q4-35b-gsqrco-iq2s-lcb-hard40-3090ti-1206"
@@ -2054,6 +2166,7 @@
             },
             {
               "id": "q4-35b-gsqrco-iq2s-lcb-hard40-b70-1206",
+              "goal": "speed",
               "parents": [
                 "q4-35b-gsqrco-iq2s-lcb-hard40-3090ti-1206",
                 "q4-35b-lcb-hard40-xhigh-nocap-3090ti-1204"
@@ -2070,6 +2183,7 @@
             },
             {
               "id": "q4-35b-vllm-b70-alias-1204",
+              "goal": "speed",
               "parents": [
                 "q4-35b-strata-3090ti-1204"
               ],
@@ -2085,6 +2199,7 @@
             },
             {
               "id": "q4-35b-lcb-hard40-b70-1205",
+              "goal": "smarts",
               "parents": [
                 "q4-35b-vllm-b70-alias-1204"
               ],
@@ -2100,6 +2215,7 @@
             },
             {
               "id": "q4-35b-b70-length-probe-1205",
+              "goal": "smarts",
               "parents": [
                 "q4-35b-lcb-hard40-b70-1205"
               ],
@@ -2115,6 +2231,7 @@
             },
             {
               "id": "q4-35b-strata-sycl-b70-1204",
+              "goal": "speed",
               "parents": [
                 "q4-35b-strata-3090ti-1204"
               ],
@@ -2130,6 +2247,7 @@
             },
             {
               "id": "q4-35b-pool-duty8-strata-3090ti-1204",
+              "goal": "smarts",
               "parents": [
                 "q4-35b-lcb-hard40-xhigh-nocap-3090ti-1204"
               ],
@@ -2145,6 +2263,7 @@
             },
             {
               "id": "q4-35b-assistant-strata-3090ti-1204",
+              "goal": "speed",
               "parents": [
                 "q4-35b-lead-u9-assistant-rtx6000"
               ],
@@ -2160,6 +2279,7 @@
             },
             {
               "id": "q4-35b-tournament-coach-b70-vllm-1205",
+              "goal": "smarts",
               "parents": [
                 "q4-35b-vllm-b70-alias-1204"
               ],
@@ -2179,6 +2299,7 @@
             },
             {
               "id": "q4-35b-tournament-coach-strata-3090ti-1205",
+              "goal": "smarts",
               "parents": [
                 "q4-35b-tournament-coach-b70-vllm-1205"
               ],
@@ -2199,6 +2320,7 @@
             },
             {
               "id": "q4-35b-card-config-3090ti-1205",
+              "goal": "smarts",
               "parents": [
                 "q4-35b-lcb-hard40-3090ti-1204",
                 "q4-35b-pool-duty8-strata-3090ti-1204"
@@ -2215,6 +2337,7 @@
             },
             {
               "id": "q4-35b-tournament-judge-strata-3090ti-1205",
+              "goal": "smarts",
               "parents": [
                 "q4-35b-card-config-3090ti-1205"
               ],
@@ -2230,6 +2353,7 @@
             },
             {
               "id": "q4-35b-assistant-strata-rtx6000-1204",
+              "goal": "reach",
               "parents": [
                 "q4-35b-lead-u9-assistant-rtx6000"
               ],
@@ -2244,6 +2368,7 @@
             },
             {
               "id": "q4-35b-assistant-ninfer-rtx6000-1209",
+              "goal": "speed",
               "parents": [
                 "q4-35b-assistant-strata-rtx6000-1204"
               ],
@@ -2266,6 +2391,7 @@
             },
             {
               "id": "q4-35b-batched-rtx6000-1210",
+              "goal": "room",
               "parents": [
                 "q4-35b-assistant-ninfer-rtx6000-1209"
               ],
@@ -2285,6 +2411,7 @@
             },
             {
               "id": "q4-35b-fast-v2-replay-1211",
+              "goal": "smarts",
               "parents": [
                 "q4-35b-assistant-ninfer-rtx6000-1209"
               ],
@@ -2304,6 +2431,7 @@
             },
             {
               "id": "q4-35b-pool-fair-b70-1204",
+              "goal": "speed",
               "parents": [
                 "q4-35b-vllm-b70-alias-1204"
               ],
@@ -2319,6 +2447,7 @@
             },
             {
               "id": "q4-35b-batch24-b70-1209",
+              "goal": "speed",
               "parents": [
                 "q4-35b-pool-fair-b70-1204"
               ],
@@ -2335,6 +2464,7 @@
             },
             {
               "id": "q4-35b-batch24-tail-b70-1210",
+              "goal": "speed",
               "parents": [
                 "q4-35b-batch24-b70-1209"
               ],
@@ -2352,6 +2482,7 @@
             },
             {
               "id": "q4-35b-batch24-kvgate-b70-1210",
+              "goal": "speed",
               "parents": [
                 "q4-35b-batch24-tail-b70-1210"
               ],
@@ -2369,6 +2500,7 @@
             },
             {
               "id": "q4-35b-batch24-rdma-b70-1210",
+              "goal": "speed",
               "parents": [
                 "q4-35b-batch24-kvgate-b70-1210"
               ],
@@ -2386,6 +2518,7 @@
             },
             {
               "id": "q4-35b-pool-model-ab-b70-1212",
+              "goal": "speed",
               "parents": [
                 "q4-35b-batch24-rdma-b70-1210"
               ],
@@ -2402,6 +2535,7 @@
             },
             {
               "id": "q4-35b-roofline-b70-1212",
+              "goal": "speed",
               "parents": [
                 "q4-35b-pool-model-ab-b70-1212"
               ],
@@ -2418,6 +2552,7 @@
             },
             {
               "id": "q4-35b-decode-kernels-b70-1214",
+              "goal": "speed",
               "parents": [
                 "q4-35b-roofline-b70-1212"
               ],
@@ -2434,6 +2569,7 @@
             },
             {
               "id": "q4-35b-decode-kernels-2-b70-1214",
+              "goal": "speed",
               "parents": [
                 "q4-35b-decode-kernels-b70-1214"
               ],
@@ -2450,6 +2586,7 @@
             },
             {
               "id": "q4-35b-hostcopy-b70-1215",
+              "goal": "speed",
               "parents": [
                 "q4-35b-decode-kernels-2-b70-1214"
               ],
@@ -2467,6 +2604,7 @@
             },
             {
               "id": "q4-35b-cachewait-b70-1215",
+              "goal": "reliability",
               "parents": [
                 "q4-35b-hostcopy-b70-1215"
               ],
@@ -2483,6 +2621,7 @@
             },
             {
               "id": "q4-35b-slottable-b70-1216",
+              "goal": "speed",
               "parents": [
                 "q4-35b-cachewait-b70-1215"
               ],
@@ -2499,6 +2638,7 @@
             },
             {
               "id": "q4-35b-kvpark-b70-1216",
+              "goal": "reliability",
               "parents": [
                 "q4-35b-slottable-b70-1216"
               ],
@@ -2515,6 +2655,7 @@
             },
             {
               "id": "q4-35b-upstream-v15-b70-1215",
+              "goal": "speed",
               "parents": [
                 "q4-35b-hostcopy-b70-1215"
               ],
@@ -2531,6 +2672,7 @@
             },
             {
               "id": "q4-35b-cpu4-b70-1215",
+              "goal": "speed",
               "parents": [
                 "q4-35b-cachewait-b70-1215"
               ],
@@ -2547,6 +2689,7 @@
             },
             {
               "id": "q4-35b-team-b70-1216",
+              "goal": "speed",
               "parents": [
                 "q4-35b-kvpark-b70-1216"
               ],
@@ -2563,6 +2706,7 @@
             },
             {
               "id": "q4-35b-climb-b70-1217",
+              "goal": "speed",
               "parents": [
                 "q4-35b-team-b70-1216"
               ],
@@ -2579,6 +2723,7 @@
             },
             {
               "id": "q4-35b-team-step-b70-1216",
+              "goal": "speed",
               "parents": [
                 "q4-35b-team-b70-1216"
               ],
@@ -2595,6 +2740,7 @@
             },
             {
               "id": "q4-35b-team-mtp-b70-1216",
+              "goal": "speed",
               "parents": [
                 "q4-35b-team-step-b70-1216"
               ],
@@ -2614,6 +2760,7 @@
             },
             {
               "id": "q4-35b-team-lookup-b70-1216",
+              "goal": "speed",
               "parents": [
                 "q4-35b-team-step-b70-1216"
               ],
@@ -2629,6 +2776,7 @@
             },
             {
               "id": "q4-35b-team-smallkernels-b70-1216",
+              "goal": "speed",
               "parents": [
                 "q4-35b-team-step-b70-1216"
               ],
@@ -2644,6 +2792,7 @@
             },
             {
               "id": "q4-35b-gdn-bf16-b70-1215",
+              "goal": "speed",
               "parents": [
                 "q4-35b-hostcopy-b70-1215"
               ],
@@ -2666,6 +2815,7 @@
             },
             {
               "id": "q4-35b-xebit36m-b70-1212",
+              "goal": "room",
               "parents": [
                 "q4-35b-roofline-b70-1212"
               ],
@@ -2686,6 +2836,7 @@
             },
             {
               "id": "q4-35b-kvfmt-b70-1212",
+              "goal": "room",
               "parents": [
                 "q4-35b-roofline-b70-1212"
               ],
@@ -2702,6 +2853,7 @@
             },
             {
               "id": "q4-35b-kvi4ms-b70-1213",
+              "goal": "speed",
               "parents": [
                 "q4-35b-kvfmt-b70-1212"
               ],
@@ -2718,6 +2870,7 @@
             },
             {
               "id": "q4-35b-c1-36m-b70-1213",
+              "goal": "room",
               "parents": [
                 "q4-35b-xebit36m-b70-1212",
                 "q4-35b-kvi4ms-b70-1213"
@@ -2735,6 +2888,7 @@
             },
             {
               "id": "b70-q4-kv-tier-hosts-1214",
+              "goal": "reliability",
               "parents": [
                 "q4-35b-c1-36m-b70-1213"
               ],
@@ -2751,6 +2905,7 @@
             },
             {
               "id": "q4-pool-drain-handoff-1213",
+              "goal": "reliability",
               "parents": [
                 "q4-35b-c1-36m-b70-1213"
               ],
@@ -2767,6 +2922,7 @@
             },
             {
               "id": "q4-35b-c0-36m-b70-1213",
+              "goal": "room",
               "parents": [
                 "q4-35b-c1-36m-b70-1213"
               ],
@@ -2783,6 +2939,7 @@
             },
             {
               "id": "q4-35b-c0-36m-b70-1214",
+              "goal": "smarts",
               "parents": [
                 "q4-35b-c0-36m-b70-1213"
               ],
@@ -2799,6 +2956,7 @@
             },
             {
               "id": "q4-35b-df2-sycl-b70-1207",
+              "goal": "speed",
               "parents": [
                 "q4-35b-strata-sycl-b70-1204",
                 "q4-35b-lead-u5-dflash-drafter"
@@ -2822,6 +2980,7 @@
             },
             {
               "id": "q4-35b-qsa-kv-tier-trace-cpu-1207",
+              "goal": "room",
               "parents": [
                 "q4-35b-gsqrco-iq2s-lcb-hard40-3090ti-1206"
               ],
@@ -2836,6 +2995,7 @@
             },
             {
               "id": "q4-35b-qsa-kv-tier-trace-131k-cuda-1208",
+              "goal": "room",
               "parents": [
                 "q4-35b-qsa-kv-tier-trace-cpu-1207"
               ],
@@ -2850,6 +3010,7 @@
             },
             {
               "id": "q4-35b-qsa-host-tier-cuda-1208",
+              "goal": "room",
               "parents": [
                 "q4-35b-qsa-kv-tier-trace-131k-cuda-1208"
               ],
@@ -2871,6 +3032,7 @@
             },
             {
               "id": "q4-35b-qsa-kvstream-batched-3090ti-1209",
+              "goal": "room",
               "parents": [
                 "q4-35b-qsa-host-tier-cuda-1208"
               ],
@@ -2892,6 +3054,7 @@
             },
             {
               "id": "q4-35b-hyperqwen-3090ti-1211",
+              "goal": "speed",
               "parents": [
                 "q4-35b-qsa-kvstream-batched-3090ti-1209"
               ],
@@ -2914,6 +3077,7 @@
             },
             {
               "id": "q4-35b-seats-3090ti-1212",
+              "goal": "reliability",
               "parents": [
                 "q4-35b-hyperqwen-3090ti-1211"
               ],
@@ -2933,6 +3097,7 @@
             },
             {
               "id": "q4-35b-seat-ceiling-3090ti-1212",
+              "goal": "room",
               "parents": [
                 "q4-35b-seats-3090ti-1212"
               ],
@@ -2950,6 +3115,7 @@
             },
             {
               "id": "q4-35b-mtp-1207-head-lead",
+              "goal": "speed",
               "parents": [
                 "q4-35b-assistant-strata-rtx6000-1204"
               ],
@@ -2964,6 +3130,7 @@
             },
             {
               "id": "q4-35b-df2-ubtree-3090ti-1207",
+              "goal": "speed",
               "parents": [
                 "q4-35b-concurrency-strata-3090ti-1207",
                 "q4-35b-lead-u5-dflash-drafter"
@@ -2986,6 +3153,7 @@
             },
             {
               "id": "q4-35b-strata-main-nodraft-3090ti-1207",
+              "goal": "speed",
               "parents": [
                 "q4-35b-concurrency-strata-3090ti-1207"
               ],
@@ -3002,6 +3170,7 @@
             },
             {
               "id": "q4-35b-6x64k-iq3s-allres-3090ti-1209",
+              "goal": "speed",
               "parents": [
                 "q4-35b-gsqrco-iq3s-arm2-gate-3090ti-1208",
                 "q4-35b-strata-main-nodraft-3090ti-1207"
@@ -3022,6 +3191,7 @@
             },
             {
               "id": "q4-35b-ninfer-batched-6x64k-3090ti-1210",
+              "goal": "speed",
               "parents": [
                 "q4-35b-6x64k-iq3s-allres-3090ti-1209"
               ],
@@ -3042,6 +3212,7 @@
             },
             {
               "id": "q4-35b-ninfer-batched-6x256k-3090ti-1210",
+              "goal": "room",
               "parents": [
                 "q4-35b-ninfer-batched-6x64k-3090ti-1210",
                 "q4-35b-qsa-kvstream-batched-3090ti-1209"
@@ -3064,6 +3235,7 @@
             },
             {
               "id": "q4-35b-ple-nvme-3090ti-1209",
+              "goal": "cost",
               "parents": [
                 "q4-35b-strata-main-nodraft-3090ti-1207"
               ],
@@ -3083,6 +3255,7 @@
             },
             {
               "id": "q4-35b-ple-hot-remote-3090ti-1209",
+              "goal": "cost",
               "parents": [
                 "q4-35b-ple-nvme-3090ti-1209"
               ],
@@ -3104,6 +3277,7 @@
             },
             {
               "id": "q4-35b-longctx-kvgrow-3090ti-1209",
+              "goal": "room",
               "parents": [
                 "q4-35b-concurrency-strata-3090ti-1207",
                 "q4-35b-qsa-host-tier-cuda-1208"
@@ -3127,6 +3301,7 @@
             },
             {
               "id": "q4-35b-kvgrow-vramfirst-3090ti-1210",
+              "goal": "room",
               "parents": [
                 "q4-35b-longctx-kvgrow-3090ti-1209"
               ],
@@ -3147,6 +3322,7 @@
             },
             {
               "id": "q4-35b-6x128k-q4kv-live-3090ti-1210",
+              "goal": "room",
               "parents": [
                 "q4-35b-kvgrow-vramfirst-3090ti-1210"
               ],
@@ -3168,6 +3344,7 @@
             },
             {
               "id": "q4-35b-dflash2-077-seppia064-3090ti-1210",
+              "goal": "speed",
               "parents": [
                 "q4-35b-single-stream-max-3090ti-1209"
               ],
@@ -3188,6 +3365,7 @@
             },
             {
               "id": "q4-35b-router-steer-rtx6000-1210",
+              "goal": "smarts",
               "parents": [
                 "q4-35b-assistant-ninfer-rtx6000-1209"
               ],
@@ -3208,6 +3386,7 @@
             },
             {
               "id": "q4-35b-router-steer-judge-rtx6000-1214",
+              "goal": "smarts",
               "parents": [
                 "q4-35b-router-steer-rtx6000-1210"
               ],
@@ -3233,6 +3412,7 @@
             },
             {
               "id": "q4-35b-lead-tandem-vram-expert-cache",
+              "goal": "speed",
               "parents": [
                 "q4-35b-lead-betelgeuse-v010-1213"
               ],
@@ -3247,6 +3427,7 @@
             },
             {
               "id": "q4-35b-parallel-tools-rtx6000-1215",
+              "goal": "speed",
               "parents": [
                 "q4-35b-fast-v2-replay-1211"
               ],
@@ -3268,6 +3449,7 @@
             },
             {
               "id": "q4-35b-multipath-read-rtx6000-1215",
+              "goal": "speed",
               "parents": [
                 "q4-35b-parallel-tools-rtx6000-1215"
               ],
@@ -3289,6 +3471,7 @@
             },
             {
               "id": "q4-35b-lane-caps-rtx6000-1215",
+              "goal": "speed",
               "parents": [
                 "q4-35b-fast-v2-replay-1211"
               ],
@@ -3305,6 +3488,7 @@
             },
             {
               "id": "q4-35b-draftcheck-rtx6000-1216",
+              "goal": "speed",
               "parents": [
                 "q4-35b-lane-caps-rtx6000-1215"
               ],
@@ -3321,6 +3505,7 @@
             },
             {
               "id": "q4-35b-wide-effort-rtx6000-1215",
+              "goal": "smarts",
               "parents": [
                 "q4-35b-lane-caps-rtx6000-1215"
               ],
@@ -3336,6 +3521,7 @@
             },
             {
               "id": "q4-35b-loop-adapter-rtx6000-1216",
+              "goal": "smarts",
               "parents": [
                 "q4-35b-strata-loop2-lcb-subset-3090ti-1205"
               ],
@@ -3351,6 +3537,7 @@
             },
             {
               "id": "q4-35b-helpers-b70-1215",
+              "goal": "room",
               "parents": [
                 "q4-35b-kvpark-b70-1216"
               ],
@@ -3367,6 +3554,7 @@
             },
             {
               "id": "q4-35b-helpers-rtx6000-1216",
+              "goal": "room",
               "parents": [
                 "q4-35b-loop-adapter-rtx6000-1216"
               ],
@@ -3383,6 +3571,7 @@
             },
             {
               "id": "q4-35b-seat-compaction-1216",
+              "goal": "speed",
               "parents": [
                 "q4-35b-seats-3090ti-1212"
               ],
@@ -3399,6 +3588,7 @@
             },
             {
               "id": "q4-35b-seat-bash-cap-1216",
+              "goal": "smarts",
               "parents": [
                 "q4-35b-seats-3090ti-1212"
               ],
@@ -3415,6 +3605,7 @@
             },
             {
               "id": "q4-35b-cpu-3620-1216",
+              "goal": "reach",
               "parents": [
                 "q4-35b-cpu-lassie-1210"
               ],
@@ -3430,6 +3621,7 @@
             },
             {
               "id": "q4-35b-mi50-3620-1216",
+              "goal": "speed",
               "parents": [
                 "q4-35b-mi25-vulkan-1209",
                 "q4-35b-cpu-3620-1216"
@@ -3452,6 +3644,7 @@
             },
             {
               "id": "q4-35b-mi25-mi50-link-1223",
+              "goal": "speed",
               "parents": [
                 "q4-35b-mi25-vulkan-1209",
                 "q4-35b-mi50-3620-1216"
@@ -3469,6 +3662,7 @@
             },
             {
               "id": "q4-35b-demo-box-1216",
+              "goal": "reach",
               "parents": [
                 "q4-35b-mi50-3620-1216"
               ],
@@ -3490,6 +3684,7 @@
             },
             {
               "id": "q4-35b-turnsnap-b70-1217",
+              "goal": "speed",
               "parents": [
                 "q4-35b-team-b70-1216"
               ],
@@ -3506,6 +3701,7 @@
             },
             {
               "id": "q4-35b-tier-droopy-b70-1216",
+              "goal": "room",
               "parents": [
                 "q4-35b-team-b70-1216"
               ],
@@ -3522,6 +3718,7 @@
             },
             {
               "id": "q4-35b-think-limit-b70-1216",
+              "goal": "reliability",
               "parents": [
                 "q4-35b-team-b70-1216"
               ],
@@ -3538,6 +3735,7 @@
             },
             {
               "id": "q4-35b-turn-cost-1216",
+              "goal": "speed",
               "parents": [
                 "q4-35b-think-limit-b70-1216"
               ],
@@ -3553,6 +3751,7 @@
             },
             {
               "id": "q4-35b-characters-1216",
+              "goal": "smarts",
               "parents": [
                 "q4-35b-team-b70-1216"
               ],
@@ -3568,6 +3767,7 @@
             },
             {
               "id": "q4-35b-qwengine-stage1-3090ti-1216",
+              "goal": "speed",
               "parents": [
                 "q4-35b-hyperqwen-3090ti-1211"
               ],
@@ -3584,6 +3784,7 @@
             },
             {
               "id": "q4-35b-qwengine-batch-3090ti-1217",
+              "goal": "speed",
               "candidates": "From tools/levers.py transfer --model q4-35b --card 3090ti --engine qwengine (fit-viz afef628, 12-17). Already run with qwengine on this card (4 rows): the batching fork (0.951x pooled, FAIL), the SM86 combine fix (cured: chunk 512 NaN to finite), prefill chunk 2048 against 512 (MEASURED 8,146 to 8,317 tok/s against 6,022 at 8.7K), and the page cache (MEASURED: model files not resident). Measured on this card under another engine and never run with qwengine: (1) prefix reuse, the largest lever against a cached server and absent from the cold gate: the live HyperQwen server caches prefixes, and the Claude Code billing-header line it strips (TRACED, vLLM chat_message.py:648-649) is kept by the fork, so every agent prefix differs; (2) drafts: Strata's MTP gave 1.45x a token on our prompts and HyperQwen MODE=mtp serves 357.6 tok/s on one code stream; decode is only 18 to 35 % of the fork's wall, so 1.06x to 1.12x on it (DERIVED), and a drafted fork must face the drafted baseline; (3) larger prefill chunks, 4,096 and 8,192: at most 1.05x and 1.07x on the wall (DERIVED from a two-point fit, never run on this card). From other cards, by mechanism only: the B70 prefill attention prefetch (1.03x, a forecast), and the expert GEMM path, whose sm_86 dispatch was not read (UNKNOWN; possibly the largest, needs one per-kernel profile of a 30K prefill first). Kinds never run on this target that do not apply to one card: layer split, CPU threads.",
               "parents": [
                 "q4-35b-hyperqwen-3090ti-1211"
@@ -3601,6 +3802,7 @@
             },
             {
               "id": "q4-35b-ninfer-onepass-rtx6000-1216",
+              "goal": "room",
               "parents": [
                 "q4-35b-batched-rtx6000-1210",
                 "q4-35b-helpers-rtx6000-1216"
@@ -3618,6 +3820,7 @@
             },
             {
               "id": "q4-35b-assistant-fastlane-rtx6000-1217",
+              "goal": "speed",
               "parents": [
                 "q4-35b-ninfer-onepass-rtx6000-1216"
               ],
@@ -3640,6 +3843,7 @@
             },
             {
               "id": "q4-35b-see-click-rtx6000-1217",
+              "goal": "smarts",
               "parents": [
                 "q4-35b-ninfer-onepass-rtx6000-1216"
               ],
@@ -3655,6 +3859,7 @@
             },
             {
               "id": "q4-35b-say-do-rtx6000-1217",
+              "goal": "smarts",
               "parents": [
                 "q4-35b-ninfer-onepass-rtx6000-1216"
               ],
@@ -3670,6 +3875,7 @@
             },
             {
               "id": "q4-35b-fleet-lora-1217",
+              "goal": "reliability",
               "parents": [
                 "q4-35b-climb-b70-1217"
               ],
@@ -3685,6 +3891,7 @@
             },
             {
               "id": "q4-35b-lead-wsp-toolkit-1219",
+              "goal": "reliability",
               "parents": [],
               "short": "lead: wsp-toolkit (Exorust/wsp-toolkit, MIT; arXiv 2612.22773), a weight-space toolkit whose loop recipe is a closed-form rank-1 W_up edit aimed at the </think> unembedding row; reproduced on its own example (WeightBench TR02-LOOP-003, Qwen3.5-0.8B) and read for Qwen4-35B-A3B",
               "best": "MEASURED 12-19 (droopy GTX 1080 Ti, fp32, WeightBench 8b6c717, 60 IFEval items + 200 MMLU): base acc 0.000, loop rate 0.933, MMLU 0.560 (theirs exactly); the published three commands acc 0.200, loop rate 0.933 unchanged (thinking closes at once, then the answer repeats </think>), MMLU 0.500; one dose round on calibration items picked A x 1/4: acc 0.300, loop rate 0.733, MMLU 0.555, S_WB 0.308, 18 fixed / 0 broken; a norm-matched random rank-1 control acc 0.017, loop rate 0.900. About half the paper's tuned 0.534-0.551 (acc 0.52-0.53, loop rate 0.33-0.42); misses the run-2 bar (loop rate <= 0.5x base).",
@@ -3698,6 +3905,7 @@
             },
             {
               "id": "q4-35b-c0-f44y-drafts-1222",
+              "goal": "speed",
               "parents": [
                 "q4-35b-c0-36m-b70-1213",
                 "q4-35b-climb-b70-1217"
@@ -4501,6 +4709,7 @@
           "extra": [
             {
               "id": "orn35-b70",
+              "goal": "speed",
               "parents": [],
               "short": "one B70, vLLM, MTP 3",
               "best": "198 tok/s, 290 at 2 streams",
@@ -4511,6 +4720,7 @@
             },
             {
               "id": "orn35-b70-single-agent-dflash7-1125",
+              "goal": "speed",
               "parents": [
                 "orn35-b70",
                 "orn35-3090ti-single-agent-dflash7-1125"
@@ -4527,6 +4737,7 @@
             },
             {
               "id": "orn35-pi-seat",
+              "goal": "reliability",
               "parents": [
                 "orn35-b70"
               ],
@@ -4539,6 +4750,7 @@
             },
             {
               "id": "orn35-3090ti-vllm",
+              "goal": "speed",
               "parents": [],
               "short": "snoopy RTX 3090 Ti, vLLM 0.33.0, GPTQ int4, 32k window",
               "best": "the reference serving path for Ornith on the 3090 Ti; 9 measured rows",
@@ -4551,6 +4763,7 @@
             },
             {
               "id": "orn35-3090ti-single-agent-dflash7-1125",
+              "goal": "speed",
               "parents": [
                 "orn35-3090ti-vllm"
               ],
@@ -4566,6 +4779,7 @@
             },
             {
               "id": "orn35-3090ti-verify-flashinfer-1125",
+              "goal": "speed",
               "parents": [
                 "orn35-3090ti-single-agent-dflash7-1125"
               ],
@@ -4581,6 +4795,7 @@
             },
             {
               "id": "orn35-3090ti-dflash-depth-1126",
+              "goal": "speed",
               "parents": [
                 "orn35-3090ti-verify-flashinfer-1125"
               ],
@@ -4596,6 +4811,7 @@
             },
             {
               "id": "orn35-b70-xestrata-batch",
+              "goal": "speed",
               "parents": [],
               "short": "one B70, XeStrata plain batch + levers (L1 prompt slices, L2 k8v4, L3 GDN rows, mixer dense XMX), every expert resident",
               "best": "40k engine windows 133 tok/s at 4 rows, 193 at 13 (fp16, mixer dense XMX on), 214 at 24 (k8v4, XMX on; 193 off); 64-token contexts 427 at 24 rows (369 off); 100k k8v4 108.5 at 12; real ~30k-token text through server.py 4 x 18.5 tok/s; attention as lanes (STRATA_QSA_ATTN_LANES=1): 233.5 at 24 rows and 40k k8v4 (+8.3 %; outputs equal to knobs off on 65 gate positions)",
@@ -4608,6 +4824,7 @@
             },
             {
               "id": "orn35-attn-mass",
+              "goal": "room",
               "parents": [
                 "orn35-b70-xestrata-batch"
               ],
@@ -4622,6 +4839,7 @@
             },
             {
               "id": "orn35-dflash-drafter-pilot-1124",
+              "goal": "speed",
               "parents": [
                 "orn35-3090ti-vllm"
               ],
@@ -4648,6 +4866,7 @@
             },
             {
               "id": "orn35-mtp-replayssm-b70",
+              "goal": "speed",
               "parents": [
                 "orn35-b70"
               ],
@@ -4668,6 +4887,7 @@
             },
             {
               "id": "orn35-assistant-rtx6000-fit-1125",
+              "goal": "speed",
               "parents": [],
               "short": "the household assistant's Ornith Q4_K_M on droopy's RTX 6000 (64k x 2, q8_0 KV, projector, beside homelab-embed): no drafter pays, so the embedder shrinks and the experts move onto the card",
               "best": "MEASURED, live since 17:49Z (assistant-droopy-refit): embedder -c 4096 -ub 1024 (5,004 -> 1,842 MiB), the household assistant at --n-cpu-moe 5 (was 12): 75.8 tok/s at c1 (before 50.4 at load 73; the drafter lane's controls 58.2 pooled), c2 43.4 a stream / 78.1 aggregate (28.0 / 49.7); role eval think 9.15 (9.2 at 12 layers, exact 12/12, honesty fails 0/11); cold start 15.7-22.5 s from NVMe with dio (20+ min from the HDD). The drafter lane before it: MTP 2 63.2 against AR 58.2 at c1, a loss at c2; embedder off 108.2.",
@@ -4682,6 +4902,7 @@
             },
             {
               "id": "assistant-helper-sysreplay-1127",
+              "goal": "smarts",
               "parents": [
                 "orn35-assistant-rtx6000-fit-1125"
               ],
@@ -4702,6 +4923,7 @@
             },
             {
               "id": "assistant-helper-verify-first-1127",
+              "goal": "smarts",
               "parents": [
                 "assistant-helper-sysreplay-1127"
               ],
@@ -4722,6 +4944,7 @@
             },
             {
               "id": "orn35-mi25-q2kl-assistant-1126",
+              "goal": "reach",
               "parents": [],
               "short": "Ornith Q2_K_L (bartowski, 13.6 GB) whole on lassie's MI25 alone (Vulkan, mainline llama.cpp 7790a92): a the household assistant/classifier host that leaves the GTX 1080 Ti free, 12.2-13.5 GB of 16",
               "best": "MEASURED 11-26: tg128 58.3, pp512 461 (prefill 447 at 2k); batched decode 55.3 / 82.1 / 82.0 at B = 1 / 4 / 8; llama-server np 1 cold 27.1 tok/s (TTFT 4.6 s for 2k), np 8 27.4 cold / 35.7 warm (prefix cache reused 24k tokens); role eval thinking on 8.72 (exact 12/12, honesty fails 0/11) against the int4 8.95 and Q4_K_M 9.15. Fans at Full: guard paused 0 % at np 1, 10-16 % at np 4-8, 12 % in the role eval. Forecast hw-orn35-mi25-q2kl-1126: 15 of 16 in band (VRAM 12,976 MiB under its band).",
@@ -4739,6 +4962,7 @@
             },
             {
               "id": "orn35-mi25-build-ab-1126",
+              "goal": "speed",
               "parents": [
                 "orn35-mi25-q2kl-assistant-1126"
               ],
@@ -4756,6 +4980,7 @@
             },
             {
               "id": "orn35-mi25-mix3-1126",
+              "goal": "smarts",
               "parents": [
                 "orn35-mi25-build-ab-1126"
               ],
@@ -4775,6 +5000,7 @@
             },
             {
               "id": "orn35-mi25-mix3b-1126",
+              "goal": "smarts",
               "parents": [
                 "orn35-mi25-mix3-1126"
               ],
@@ -4817,6 +5043,7 @@
           "extra": [
             {
               "id": "orn122-rtx6000",
+              "goal": "speed",
               "parents": [],
               "short": "droopy RTX 6000, ik_llama.cpp, Q4_K_M",
               "best": "31.6 tok/s with MTP (27.2 without)",
@@ -4827,6 +5054,7 @@
             },
             {
               "id": "orn122-b70-layer",
+              "goal": "speed",
               "parents": [],
               "short": "odie 2x B70, layer split",
               "best": "36.0 tok/s",
@@ -4838,6 +5066,7 @@
             },
             {
               "id": "orn122-b70-lg",
+              "goal": "speed",
               "parents": [
                 "orn122-b70-layer"
               ],
@@ -4851,6 +5080,7 @@
             },
             {
               "id": "orn122-b70-tg",
+              "goal": "speed",
               "parents": [
                 "orn122-b70-layer"
               ],
@@ -4864,6 +5094,7 @@
             },
             {
               "id": "orn122-allvram",
+              "goal": "speed",
               "parents": [
                 "orn122-b70-tg"
               ],
@@ -4875,6 +5106,7 @@
             },
             {
               "id": "orn122-b70-allvram-tg",
+              "goal": "speed",
               "parents": [
                 "orn122-b70-tg"
               ],
@@ -4890,6 +5122,7 @@
             },
             {
               "id": "orn122-ib-rpc-split-1129",
+              "goal": "speed",
               "parents": [
                 "orn122-rtx6000"
               ],
@@ -4946,6 +5179,7 @@
           "extra": [
             {
               "id": "nc-nano-droopy-llamacpp-mxfp4-q8",
+              "goal": "reach",
               "parents": [],
               "short": "droopy: llama.cpp 858a5fe92c, dense q8_0, experts mxfp4, hybrid-cpu",
               "best": "PREDICTED one agent 27.3 [22.6, 31.0] tok/s, 5.391 GB a token",
@@ -4960,6 +5194,7 @@
             },
             {
               "id": "nc-nano-droopy-llamacpp-mxfp4-q4dense",
+              "goal": "reach",
               "parents": [],
               "short": "droopy: llama.cpp 858a5fe92c, dense q4_k, experts mxfp4, hybrid-cpu",
               "best": "PREDICTED one agent 31.4 [25.8, 35.8] tok/s, 3.697 GB a token",
@@ -4971,6 +5206,7 @@
             },
             {
               "id": "nc-nano-droopy-llamacpp-iq2",
+              "goal": "reach",
               "parents": [],
               "short": "droopy: llama.cpp 858a5fe92c, dense q4_k, experts iq2_xxs, hybrid-cpu",
               "best": "PREDICTED one agent 72.5 [54.3, 85.5] tok/s, 3.215 GB a token",
@@ -4982,6 +5218,7 @@
             },
             {
               "id": "nc-nano-snoopy-llamacpp-mxfp4-q8",
+              "goal": "reach",
               "parents": [],
               "short": "snoopy: llama.cpp 858a5fe92c, dense q8_0, experts mxfp4, hybrid-cpu",
               "best": "PREDICTED one agent 33.1 [24.8, 41.1] tok/s, 5.391 GB a token",
@@ -4993,6 +5230,7 @@
             },
             {
               "id": "nc-nano-snoopy-llamacpp-iq2",
+              "goal": "reach",
               "parents": [],
               "short": "snoopy: llama.cpp 858a5fe92c, dense q4_k, experts iq2_xxs, hybrid-cpu",
               "best": "PREDICTED one agent 94.7 [65.7, 118.2] tok/s, 3.215 GB a token",
@@ -5004,6 +5242,7 @@
             },
             {
               "id": "nc-nano-snoopy-ninfer-mxfp4-c12",
+              "goal": "reach",
               "parents": [],
               "short": "snoopy: NInfer-all 2026-12-17.4, dense c12, experts mxfp4, hybrid-dma",
               "best": "PREDICTED one agent 50.8 [35.6, 68.3] tok/s, 6.873 GB a token",
@@ -5015,6 +5254,7 @@
             },
             {
               "id": "nc-nano-odie-2xb70-mxfp4-q8-allvram",
+              "goal": "reach",
               "parents": [],
               "short": "odie: llama.cpp SYCL or Vulkan layer split, dense q8_0, experts mxfp4, gpu-all",
               "best": "PREDICTED one agent 43.9 [28.6, 60.7] tok/s, 5.391 GB a token",
@@ -5026,6 +5266,7 @@
             },
             {
               "id": "nc-nano-odie-2xb70-xebit36",
+              "goal": "reach",
               "parents": [],
               "short": "odie: llama.cpp SYCL or Vulkan layer split, dense xebit36, experts xebit36, gpu-all",
               "best": "PREDICTED one agent 57.0 [34.7, 85.1] tok/s, 3.173 GB a token",
@@ -5037,6 +5278,7 @@
             },
             {
               "id": "nc-nano-z840-llamacpp-iq2",
+              "goal": "reach",
               "parents": [],
               "short": "z840: llama.cpp 858a5fe92c, dense q4_k, experts iq2_xxs, hybrid-cpu",
               "best": "PREDICTED one agent 34.2 [25.2, 41.9] tok/s, 3.215 GB a token",
@@ -5051,6 +5293,7 @@
             },
             {
               "id": "nc-nano-odie-cpu-q8",
+              "goal": "reach",
               "parents": [],
               "short": "odie: llama.cpp CPU, dense q8_0, experts mxfp4, cpu",
               "best": "PREDICTED one agent 6.1 [5.4, 7.2] tok/s, 5.391 GB a token",
@@ -5062,6 +5305,7 @@
             },
             {
               "id": "nc-nano-snoopy-cpu-q8",
+              "goal": "reach",
               "parents": [],
               "short": "snoopy: llama.cpp CPU, dense q8_0, experts mxfp4, cpu",
               "best": "PREDICTED one agent 5.7 [4.3, 7.1] tok/s, 5.391 GB a token",
@@ -5073,6 +5317,7 @@
             },
             {
               "id": "nc-nano-droopy-cpu-q8",
+              "goal": "reach",
               "parents": [],
               "short": "droopy: llama.cpp CPU, dense q8_0, experts mxfp4, cpu",
               "best": "PREDICTED one agent 4.9 [4.3, 5.5] tok/s, 5.391 GB a token",
@@ -5084,6 +5329,7 @@
             },
             {
               "id": "nc-nano-lassie-cpu-q8",
+              "goal": "reach",
               "parents": [],
               "short": "lassie: llama.cpp CPU, dense q8_0, experts mxfp4, cpu",
               "best": "PREDICTED one agent 10.4 [7.9, 11.8] tok/s, 5.391 GB a token",
@@ -5095,6 +5341,7 @@
             },
             {
               "id": "nc-nano-lassie-cpu-q4dense",
+              "goal": "reach",
               "parents": [],
               "short": "lassie: llama.cpp CPU, dense q4_k, experts mxfp4, cpu",
               "best": "PREDICTED one agent 15.0 [11.3, 17.0] tok/s, 3.697 GB a token",
@@ -5106,6 +5353,7 @@
             },
             {
               "id": "nc-nano-z840-cpu-iq2",
+              "goal": "reach",
               "parents": [],
               "short": "z840: llama.cpp CPU, dense q4_k, experts iq2_xxs, cpu",
               "best": "PREDICTED one agent 6.1 [4.5, 7.7] tok/s, 3.215 GB a token",
@@ -5120,6 +5368,7 @@
             },
             {
               "id": "nc-nano-z840-rtx6000-llamacpp-mxfp4-q8",
+              "goal": "reach",
               "parents": [],
               "short": "z840: llama.cpp 858a5fe92c, dense q8_0, experts mxfp4, hybrid-cpu",
               "best": "PREDICTED one agent 26.0 [16.6, 33.0] tok/s, 5.391 GB a token",
@@ -5131,6 +5380,7 @@
             },
             {
               "id": "nc-nano-snoopy-3090ti-llamacpp-mxfp4-q8",
+              "goal": "reach",
               "parents": [],
               "short": "snoopy: llama.cpp 858a5fe92c, dense q8_0, experts mxfp4, hybrid-cpu",
               "best": "PREDICTED one agent 37.8 [29.1, 42.5] tok/s, 5.391 GB a token",
@@ -5142,6 +5392,7 @@
             },
             {
               "id": "nc-nano-z840-rtx6000-llamacpp-ours-iq2xxs-q8dense",
+              "goal": "speed",
               "parents": [],
               "short": "z840: llama.cpp 858a5fe92c, dense q8_0, experts iq2_xxs, hybrid-cpu",
               "best": "PREDICTED one agent 33.3 [22.3, 43.8] tok/s, 5.046 GB a token",
@@ -5156,6 +5407,7 @@
             },
             {
               "id": "nc-nano-z840-rtx6000-llamacpp-ud-iq2xxs",
+              "goal": "reach",
               "parents": [],
               "short": "z840: llama.cpp 858a5fe92c, dense q4_k-q6_k, experts iq1_s-iq2_s, hybrid-cpu",
               "best": "PREDICTED one agent 43.5 [28.6, 58.0] tok/s, 3.439 GB a token",
@@ -5167,6 +5419,7 @@
             },
             {
               "id": "nc-nano-droopy-cpu-q8-smoke",
+              "goal": "reach",
               "parents": [
                 "nc-nano-droopy-cpu-q8"
               ],
@@ -5182,6 +5435,7 @@
             },
             {
               "id": "nc-nano-z840-rtx6000-screen",
+              "goal": "reach",
               "parents": [
                 "nc-nano-z840-rtx6000-llamacpp-mxfp4-q8"
               ],
@@ -5197,6 +5451,7 @@
             },
             {
               "id": "nc-nano-snoopy-3090ti-screen",
+              "goal": "reach",
               "parents": [
                 "nc-nano-snoopy-3090ti-llamacpp-mxfp4-q8"
               ],
@@ -5212,6 +5467,7 @@
             },
             {
               "id": "nc-nano-z840-rtx6000-ud-iq2-tasks",
+              "goal": "reach",
               "parents": [
                 "nc-nano-z840-rtx6000-llamacpp-ud-iq2xxs",
                 "nc-nano-z840-rtx6000-screen"
@@ -5237,6 +5493,7 @@
           "extra": [
             {
               "id": "nc-flash-lassie-cpu-q4dense",
+              "goal": "reach",
               "parents": [],
               "short": "lassie: llama.cpp CPU, dense q4_k, experts mxfp4, cpu",
               "best": "PREDICTED one agent 4.3 [3.3, 4.8] tok/s, 13.322 GB a token",
@@ -5248,6 +5505,7 @@
             },
             {
               "id": "nc-flash-droopy-llamacpp-q4dense-mxfp4",
+              "goal": "reach",
               "parents": [],
               "short": "droopy: llama.cpp 858a5fe92c, dense q4_k, experts mxfp4, hybrid-cpu",
               "best": "PREDICTED one agent 4.6 [4.2, 5.0] tok/s, 13.322 GB a token",
@@ -5259,6 +5517,7 @@
             },
             {
               "id": "nc-flash-droopy-llamacpp-iq2",
+              "goal": "reach",
               "parents": [],
               "short": "droopy: llama.cpp 858a5fe92c, dense q4_k, experts iq2_xxs, hybrid-cpu",
               "best": "PREDICTED one agent 11.1 [9.5, 12.4] tok/s, 11.154 GB a token",
@@ -5270,6 +5529,7 @@
             },
             {
               "id": "nc-flash-snoopy-llamacpp-iq2",
+              "goal": "reach",
               "parents": [],
               "short": "snoopy: llama.cpp 858a5fe92c, dense q4_k, experts iq2_xxs, hybrid-cpu",
               "best": "PREDICTED one agent 13.4 [10.3, 16.5] tok/s, 11.154 GB a token",
@@ -5281,6 +5541,7 @@
             },
             {
               "id": "nc-flash-odie-2xb70-iq2",
+              "goal": "reach",
               "parents": [],
               "short": "odie: llama.cpp 858a5fe92c, dense q4_k, experts iq2_xxs, hybrid-cpu",
               "best": "PREDICTED one agent 15.9 [12.4, 19.6] tok/s, 11.154 GB a token",
@@ -5292,6 +5553,7 @@
             },
             {
               "id": "nc-flash-z840-any",
+              "goal": "reach",
               "parents": [],
               "short": "z840: llama.cpp 858a5fe92c, dense q4_k, experts iq2_xxs, hybrid-cpu",
               "best": "no fit: dense + head 9.1 GB > usable VRAM 7.8 GB",
@@ -5321,6 +5583,7 @@
           "extra": [
             {
               "id": "bonsai-b70",
+              "goal": "speed",
               "parents": [],
               "short": "one B70, SYCL PTQ1_0, MTP 2",
               "best": "67.2 tok/s",
@@ -5338,6 +5601,7 @@
             },
             {
               "id": "bonsai25-b70-mtp2-1125",
+              "goal": "speed",
               "parents": [
                 "bonsai-b70"
               ],
@@ -5353,6 +5617,7 @@
             },
             {
               "id": "bonsai-2-2b-algebraic-distill-1213",
+              "goal": "smarts",
               "parents": [
                 "bonsai25-b70-mtp2-1125"
               ],
@@ -5369,6 +5634,7 @@
             },
             {
               "id": "bonsai-2-2b-stage1-arms-1217",
+              "goal": "smarts",
               "parents": [
                 "bonsai-2-2b-algebraic-distill-1213"
               ],
@@ -5385,6 +5651,7 @@
             },
             {
               "id": "bonsai25-lcb-hard40-3090ti-1130",
+              "goal": "smarts",
               "parents": [
                 "bonsai25-b70-mtp2-1125"
               ],
@@ -5406,6 +5673,7 @@
             },
             {
               "id": "bonsai25-exact-width-1215",
+              "goal": "reliability",
               "parents": [
                 "bonsai25-b70-mtp2-1125"
               ],
@@ -5421,6 +5689,7 @@
             },
             {
               "id": "bonsai25-exact-node-cpu-1216",
+              "goal": "reliability",
               "parents": [
                 "bonsai25-exact-width-1215"
               ],
@@ -5436,6 +5705,7 @@
             },
             {
               "id": "bonsai25-exact-cuda-rtx6000-1216",
+              "goal": "speed",
               "parents": [
                 "bonsai25-exact-node-cpu-1216"
               ],
@@ -5452,6 +5722,7 @@
             },
             {
               "id": "bonsai-lead-loyal-6gb-1216",
+              "goal": "reach",
               "parents": [
                 "bonsai25-b70-mtp2-1125"
               ],
@@ -5485,6 +5756,7 @@
           "extra": [
             {
               "id": "flint-3090",
+              "goal": "speed",
               "parents": [],
               "short": "3090 Ti, UD-Q3_K_XL",
               "best": "148.9 tok/s",
@@ -5549,6 +5821,7 @@
           "extra": [
             {
               "id": "memorilla-screen-1117",
+              "goal": "room",
               "parents": [],
               "short": "released stage3 module, RTX 6000, vLLM float16",
               "best": "FactKG 84.0 % on 200 rows (paper 84.33 %); 1.23 s an answer against 8.30 s for a 17.5k-token re-read",
@@ -5600,6 +5873,7 @@
           "extra": [
             {
               "id": "lfm25-pi-adapter-screen",
+              "goal": "smarts",
               "parents": [],
               "date": "2026-11-19",
               "short": "LFM2.5-24B-A2B base and its harness-hub pi-v2 adapter merged before quantising (Q4_K_M, one quantiser), droopy Quadro RTX 6000 beside embed, llama.cpp b12521, screen first",
@@ -5624,6 +5898,7 @@
           "extra": [
             {
               "id": "inkling2mini-b70-pool-hour-1122",
+              "goal": "speed",
               "parents": [],
               "short": "llama.cpp SYCL e58e0c7f7 (ESIMD grouped MoE GEMM, fusions, IQ4_NL reorder), IQ4_NL, two llama-server replicas (one a B70, 16 slots each, q4_0 KV), 32 real Pi agents for 3,600 s against QFN window 23",
               "best": "MEASURED: 76.50 server tok/s (38.30 + 38.19 a replica), prefill 214.05 tok/s, 1,810 agent turns, no crash, OOM or guard abort. The same cards' bench: 146.04 tok/s a B70 at 16x28k, 365.8 on one B70 at 32x512.",
@@ -5637,6 +5912,7 @@
             },
             {
               "id": "inkling2mini-3090ti-calibration-1122",
+              "goal": "speed",
               "parents": [
                 "inkling2mini-b70-pool-hour-1122"
               ],
@@ -5651,6 +5927,7 @@
             },
             {
               "id": "inkling2mini-strata-1122",
+              "goal": "speed",
               "parents": [
                 "inkling2mini-3090ti-calibration-1122"
               ],
@@ -5665,6 +5942,7 @@
             },
             {
               "id": "ink-b70-vllm-xpu-cookbook",
+              "goal": "speed",
               "parents": [],
               "short": "1x Arc Pro B70, SergiioB cookbook PR #95 route: vLLM 0.34.0rc1 XPU + vllm-inkling2-xpu 2e9d28b + PR #69186, stock kernels, DSpark k=7, BF16 KV, native NVFP4/MXFP8 checkpoint",
               "best": "MEASURED 11-24 (B70 #2): c1 53.9 tok/s (cookbook stock+DSpark 57.2); 16 x 2k 395 best 30 s / 236 over the pass, 12 resident; one cold 30k prompt prefilled at 758 tok/s, decoded at 80.5",
@@ -5678,6 +5956,7 @@
             },
             {
               "id": "ink-atomic-engine-old-cards",
+              "goal": "reach",
               "parents": [],
               "short": "Atomic Engine e110381 (llama.cpp fork with DSpark) on old cards, one stream: GTX 1080 Ti (CUDA), MI25 (Vulkan), one B70 (SYCL); AtomicChat AD-IQ1_M / AD-IQ2_M / AD-IQ3_S, every weight on the card",
               "best": "MEASURED 11-24: GTX 1080 Ti AD-IQ2_M 27 tok/s plain, 42 with DSpark 3 (70 % accepted), prefill 439; MI25 AD-IQ2_M 20 tok/s with the Vulkan strided SCALE patch (10.4 as shipped), AD-IQ3_S 19.2; B70 AD-IQ2_M 20.4 bench with the SYCL SCALE patch (our llama.cpp baseline ~21-23)",
@@ -5691,6 +5970,7 @@
             },
             {
               "id": "inkling2mini-assistant-rtx6000-1123",
+              "goal": "smarts",
               "parents": [],
               "short": "the household assistant bake-off on droopy's Quadro RTX 6000 beside the 5,008 MiB embedder at the household assistant's settings (64k, 2 slots, q8_0 KV): Inkling (llama.cpp 212c547fe, 6 CPU expert layers, -ub 128) against the live Ornith-1.5-35B-A3B (b11175, 12 CPU expert layers)",
               "best": "MEASURED: Inkling 28.0 tok/s on a short ask, 26.5 after an 8k prompt, 8k prefill 144 tok/s (57.9 s), cold the household assistant turn 24.1 s; Ornith 48.4 / 58.5 tok/s, 822 tok/s (9.7 s), 4.1 s. Under 2 / 4 users Inkling 20.1 / 32.0 output tok/s, Ornith 37.5 / 44.1. Both pass assistant-check's four fatal checks (Inkling's vision answer needs reasoning_effort none).",
@@ -5704,6 +5984,7 @@
             },
             {
               "id": "ink-multik-plan-1125",
+              "goal": "speed",
               "parents": [
                 "ink-b70-vllm-xpu-cookbook"
               ],
@@ -5719,6 +6000,7 @@
             },
             {
               "id": "ink-b70-vllm-xpu-apply2345-1125",
+              "goal": "speed",
               "parents": [
                 "ink-b70-vllm-xpu-cookbook"
               ],
@@ -5735,6 +6017,7 @@
             },
             {
               "id": "ink-b70-batched-dspark-1125",
+              "goal": "speed",
               "parents": [
                 "ink-b70-vllm-xpu-apply2345-1125"
               ],
@@ -5756,6 +6039,7 @@
             },
             {
               "id": "ink-b70-prefill-isolation-1126",
+              "goal": "speed",
               "parents": [
                 "ink-b70-vllm-xpu-apply2345-1125"
               ],
@@ -5773,6 +6057,7 @@
             },
             {
               "id": "ink-lassie-mi25-replica-1126",
+              "goal": "reach",
               "parents": [
                 "ink-atomic-engine-old-cards"
               ],
@@ -5793,6 +6078,7 @@
             },
             {
               "id": "ink-droopy-replica-rtx6000-1125",
+              "goal": "speed",
               "parents": [],
               "short": "droopy's Quadro RTX 6000 (sm_75) as an Inkling pool replica, the household assistant and the embedder moved: llama.cpp CUDA 212c547fe IQ4_NL at 24 slots against atlas-ingine fa4ecb9 NVFP4 (plan rung 10)",
               "best": "MEASURED 11-25: llama.cpp c24 48.8 tok/s with cold 2k prompts, 68.3 warm from a fresh server (94.0 pre-warmed), 227 decode-only at 24 sequences, prefill 690 tok/s at 2k, 37.3 a single stream; planted-defect screen 5/5. atlas-ingine builds on sm_75 but decodes 70 / 102 at 8 / 16 (0.52x llama.cpp), holds 16 sequences and fails its own batch-parity bar (93.4 %)",
@@ -5812,6 +6098,7 @@
             },
             {
               "id": "ink-loopcd-3090ti-1126",
+              "goal": "smarts",
               "parents": [
                 "inkling2mini-3090ti-calibration-1122"
               ],
@@ -5833,6 +6120,7 @@
             },
             {
               "id": "ink-maya-3090ti-1126",
+              "goal": "speed",
               "parents": [
                 "inkling2mini-3090ti-calibration-1122"
               ],
@@ -5854,6 +6142,7 @@
             },
             {
               "id": "ink-maya-dspark-agent-3090ti-1126",
+              "goal": "speed",
               "parents": [
                 "ink-maya-3090ti-1126"
               ],
@@ -5875,6 +6164,7 @@
             },
             {
               "id": "ink-maya-role-eval-3090ti-1126",
+              "goal": "smarts",
               "parents": [
                 "ink-maya-dspark-agent-3090ti-1126"
               ],
@@ -5894,6 +6184,7 @@
             },
             {
               "id": "ink-df2-role-eval-3090ti-1128",
+              "goal": "speed",
               "parents": [
                 "ink-maya-role-eval-3090ti-1126",
                 "ink-single-agent-hard-3090ti-1127"
@@ -5916,6 +6207,7 @@
             },
             {
               "id": "ink-mi25-role-eval-1126",
+              "goal": "reach",
               "parents": [
                 "ink-lassie-mi25-replica-1126"
               ],
@@ -5936,6 +6228,7 @@
             },
             {
               "id": "ink-mi25-effort0-1126",
+              "goal": "smarts",
               "parents": [
                 "ink-mi25-role-eval-1126"
               ],
@@ -5956,6 +6249,7 @@
             },
             {
               "id": "ink-mi25-think-budget-1126",
+              "goal": "smarts",
               "parents": [
                 "ink-mi25-effort0-1126"
               ],
@@ -5975,6 +6269,7 @@
             },
             {
               "id": "ink-mi25-lowconc-1127",
+              "goal": "speed",
               "parents": [
                 "ink-mi25-think-budget-1126"
               ],
@@ -5996,6 +6291,7 @@
             },
             {
               "id": "mi25-preblower-baseline-1203",
+              "goal": "cost",
               "parents": [
                 "ink-mi25-lowconc-1127"
               ],
@@ -6013,6 +6309,7 @@
             },
             {
               "id": "mi25-postblower-1209",
+              "goal": "cost",
               "parents": [
                 "mi25-preblower-baseline-1203"
               ],
@@ -6030,6 +6327,7 @@
             },
             {
               "id": "mi25-power-sweep-1209",
+              "goal": "speed",
               "parents": [
                 "mi25-postblower-1209"
               ],
@@ -6051,6 +6349,7 @@
             },
             {
               "id": "ink-loopcd-q8-b70-1126",
+              "goal": "smarts",
               "parents": [
                 "ink-loopcd-3090ti-1126"
               ],
@@ -6071,6 +6370,7 @@
             },
             {
               "id": "ink-codingbag-rtx6000-1127",
+              "goal": "speed",
               "parents": [
                 "ink-multik-plan-1125"
               ],
@@ -6091,6 +6391,7 @@
             },
             {
               "id": "ink-rtx6000-newllama-1127",
+              "goal": "speed",
               "parents": [
                 "ink-codingbag-rtx6000-1127"
               ],
@@ -6111,6 +6412,7 @@
             },
             {
               "id": "ink-rtx6000-n16-1127",
+              "goal": "speed",
               "parents": [
                 "ink-rtx6000-newllama-1127"
               ],
@@ -6132,6 +6434,7 @@
             },
             {
               "id": "ink-n16-codingbag-3090ti-1127",
+              "goal": "speed",
               "parents": [
                 "ink-multik-plan-1125"
               ],
@@ -6151,6 +6454,7 @@
             },
             {
               "id": "ink-n16-requant-3090ti-1127",
+              "goal": "speed",
               "parents": [
                 "ink-n16-codingbag-3090ti-1127"
               ],
@@ -6171,6 +6475,7 @@
             },
             {
               "id": "ink-n16-kvshape-3090ti-1127",
+              "goal": "speed",
               "parents": [
                 "ink-n16-requant-3090ti-1127"
               ],
@@ -6191,6 +6496,7 @@
             },
             {
               "id": "inkblot-graft-3090ti-1127",
+              "goal": "smarts",
               "parents": [
                 "ink-n16-kvshape-3090ti-1127"
               ],
@@ -6212,6 +6518,7 @@
             },
             {
               "id": "ink-2xb70-codingbag-1127",
+              "goal": "speed",
               "parents": [
                 "ink-multik-plan-1125"
               ],
@@ -6258,6 +6565,7 @@
             },
             {
               "id": "ink-inkblot-paths-1127",
+              "goal": "smarts",
               "parents": [
                 "ink-multik-plan-1125",
                 "inkblot-graft-3090ti-1127"
@@ -6280,6 +6588,7 @@
             },
             {
               "id": "ink-inkblot-maya-single-3090ti-1127",
+              "goal": "smarts",
               "parents": [
                 "ink-inkblot-paths-1127",
                 "ink-maya-dspark-agent-3090ti-1126"
@@ -6301,6 +6610,7 @@
             },
             {
               "id": "ink-inkblot-4pass-1127",
+              "goal": "smarts",
               "parents": [
                 "ink-inkblot-paths-1127"
               ],
@@ -6321,6 +6631,7 @@
             },
             {
               "id": "ink-inkblot-household-ad-1127",
+              "goal": "smarts",
               "parents": [
                 "ink-inkblot-paths-1127",
                 "ink-mi25-lowconc-1127"
@@ -6341,6 +6652,7 @@
             },
             {
               "id": "ink-inkblot-transfer-1127",
+              "goal": "smarts",
               "parents": [
                 "ink-inkblot-paths-1127"
               ],
@@ -6361,6 +6673,7 @@
             },
             {
               "id": "ink-gsq-rco-kld-3090ti-1127",
+              "goal": "smarts",
               "parents": [
                 "ink-mi25-lowconc-1127",
                 "inkling2mini-3090ti-calibration-1122"
@@ -6383,6 +6696,7 @@
             },
             {
               "id": "ink-gsq-1080ti-1127",
+              "goal": "reach",
               "parents": [
                 "ink-gsq-rco-kld-3090ti-1127"
               ],
@@ -6403,6 +6717,7 @@
             },
             {
               "id": "ink-nvfp4-loop-scale-fix-1127",
+              "goal": "smarts",
               "parents": [
                 "ink-inkblot-paths-1127"
               ],
@@ -6422,6 +6737,7 @@
             },
             {
               "id": "ink-dflash2-vllm-3090ti-1127",
+              "goal": "speed",
               "parents": [
                 "ink-n16-kvshape-3090ti-1127"
               ],
@@ -6442,6 +6758,7 @@
             },
             {
               "id": "ink-single-agent-hard-3090ti-1127",
+              "goal": "smarts",
               "parents": [
                 "ink-dflash2-vllm-3090ti-1127",
                 "ink-maya-dspark-agent-3090ti-1126"
@@ -6463,6 +6780,7 @@
             },
             {
               "id": "ink-lucebox-fast-1127",
+              "goal": "speed",
               "parents": [
                 "ink-inkblot-paths-1127"
               ],
@@ -6482,6 +6800,7 @@
             },
             {
               "id": "ink-wide-context-b70-1129",
+              "goal": "room",
               "parents": [
                 "ink-2xb70-codingbag-1127"
               ],
@@ -6502,6 +6821,7 @@
             },
             {
               "id": "ink-pool-16-per-b70-1129",
+              "goal": "speed",
               "parents": [
                 "ink-wide-context-b70-1129"
               ],
@@ -6523,6 +6843,7 @@
             },
             {
               "id": "ink-drain-parity-1-1129",
+              "goal": "speed",
               "parents": [
                 "ink-pool-16-per-b70-1129"
               ],
@@ -6545,6 +6866,7 @@
             },
             {
               "id": "ink-drain-parity-2-1129",
+              "goal": "speed",
               "parents": [
                 "ink-drain-parity-1-1129"
               ],
@@ -6566,6 +6888,7 @@
             },
             {
               "id": "ink-luceloop-3090ti-1128",
+              "goal": "smarts",
               "parents": [
                 "ink-lucebox-fast-1127"
               ],
@@ -6586,6 +6909,7 @@
             },
             {
               "id": "ink-luceloop-graft-2xb70-1129",
+              "goal": "speed",
               "parents": [
                 "ink-luceloop-3090ti-1128",
                 "ink-pool-16-per-b70-1129"
@@ -6607,6 +6931,7 @@
             },
             {
               "id": "ink-ib-prefill-offload-derive-1129",
+              "goal": "speed",
               "parents": [
                 "ink-2xb70-codingbag-1127"
               ],
@@ -6633,6 +6958,7 @@
             },
             {
               "id": "ink-fix-drafts-1-1129",
+              "goal": "smarts",
               "parents": [
                 "ink-drain-parity-2-1129"
               ],
@@ -6654,6 +6980,7 @@
             },
             {
               "id": "ink-fix-drafts-2-1129",
+              "goal": "smarts",
               "parents": [
                 "ink-fix-drafts-1-1129",
                 "ink-luceloop-graft-2xb70-1129"
@@ -6676,6 +7003,7 @@
             },
             {
               "id": "ink-3card-graft-1129",
+              "goal": "speed",
               "parents": [
                 "ink-luceloop-graft-2xb70-1129",
                 "ink-2xb70-codingbag-1127"
@@ -6697,6 +7025,7 @@
             },
             {
               "id": "ink-4card-graft-1129",
+              "goal": "speed",
               "parents": [
                 "ink-3card-graft-1129",
                 "ink-rtx6000-newllama-1127"
@@ -6718,6 +7047,7 @@
             },
             {
               "id": "ink-toolresult-cap-1129",
+              "goal": "speed",
               "parents": [
                 "ink-ib-prefill-offload-derive-1129",
                 "ink-luceloop-graft-2xb70-1129"
@@ -6740,6 +7070,7 @@
             },
             {
               "id": "ink-local-reviewer-1129",
+              "goal": "smarts",
               "parents": [
                 "ink-fix-drafts-2-1129"
               ],
@@ -6761,6 +7092,7 @@
             },
             {
               "id": "ink-local-crosscheck-reviewer-1129",
+              "goal": "smarts",
               "parents": [
                 "ink-local-reviewer-1129"
               ],
@@ -6782,6 +7114,7 @@
             },
             {
               "id": "ink-xc-fix-drafts-shadow-1130",
+              "goal": "smarts",
               "parents": [
                 "ink-local-crosscheck-reviewer-1129"
               ],
@@ -6803,6 +7136,7 @@
             },
             {
               "id": "ink-b70-decode-headroom-1129",
+              "goal": "speed",
               "parents": [
                 "ink-toolresult-cap-1129",
                 "ink-luceloop-graft-2xb70-1129"
@@ -6826,6 +7160,7 @@
             },
             {
               "id": "ink-b70-int4-kv-group32-1202",
+              "goal": "room",
               "parents": [
                 "ink-b70-decode-headroom-1129"
               ],
@@ -6843,6 +7178,7 @@
             },
             {
               "id": "ink-b70-mixed-step-kernels-1129",
+              "goal": "speed",
               "parents": [
                 "ink-b70-decode-headroom-1129"
               ],
@@ -6864,6 +7200,7 @@
             },
             {
               "id": "ink-b70-nvfp4-scale-acc-1130",
+              "goal": "speed",
               "parents": [
                 "ink-b70-mixed-step-kernels-1129"
               ],
@@ -6886,6 +7223,7 @@
             },
             {
               "id": "ink-b70-relbias-prefill-attn-1130",
+              "goal": "speed",
               "parents": [
                 "ink-b70-nvfp4-scale-acc-1130"
               ],
@@ -6907,6 +7245,7 @@
             },
             {
               "id": "ink-ib-kv-tier-a1-1129",
+              "goal": "room",
               "parents": [
                 "ink-fix-drafts-2-1129",
                 "ink-ib-prefill-offload-derive-1129"
@@ -6929,6 +7268,7 @@
             },
             {
               "id": "ink-ib-kv-tier-2-1129",
+              "goal": "room",
               "parents": [
                 "ink-ib-kv-tier-a1-1129"
               ],
@@ -6950,6 +7290,7 @@
             },
             {
               "id": "ink-ib-kv-tier-3-1130",
+              "goal": "room",
               "parents": [
                 "ink-ib-kv-tier-2-1129"
               ],
@@ -6971,6 +7312,7 @@
             },
             {
               "id": "ink-pool-check-latency-1130",
+              "goal": "speed",
               "parents": [
                 "ink-ib-kv-tier-3-1130"
               ],
@@ -6992,6 +7334,7 @@
             },
             {
               "id": "ink-b70-rdma-kv-tier-lassie-1202",
+              "goal": "room",
               "parents": [
                 "ink-ib-kv-tier-3-1130"
               ],
@@ -7013,6 +7356,7 @@
             },
             {
               "id": "ink-betelgeuse-oracle-derive-1130",
+              "goal": "speed",
               "parents": [
                 "ink-gsq-1080ti-1127",
                 "ink-maya-3090ti-1126"
@@ -7035,6 +7379,7 @@
             },
             {
               "id": "ink-lcb-hard40-all-local-1130",
+              "goal": "smarts",
               "parents": [
                 "ink-single-agent-hard-3090ti-1127",
                 "ink-luceloop-3090ti-1128",
@@ -7058,6 +7403,7 @@
             },
             {
               "id": "ink-dflash2-ft850-3090ti-1203",
+              "goal": "speed",
               "parents": [
                 "ink-dflash2-vllm-3090ti-1127"
               ],
@@ -7079,6 +7425,7 @@
             },
             {
               "id": "ink-b70-width-bound-real-work-1203",
+              "goal": "room",
               "parents": [
                 "ink-b70-decode-headroom-1129",
                 "ink-pool-16-per-b70-1129"
@@ -7099,6 +7446,7 @@
             },
             {
               "id": "ink-pool-teeth-sweep-gen5-1204",
+              "goal": "reliability",
               "parents": [
                 "ink-xc-fix-drafts-shadow-1130"
               ],
@@ -7120,6 +7468,7 @@
             },
             {
               "id": "ink-b70-step-width-derive-1204",
+              "goal": "speed",
               "parents": [
                 "ink-b70-width-bound-real-work-1203"
               ],
@@ -7141,6 +7490,7 @@
             },
             {
               "id": "ink-b70-width-past-36-1205",
+              "goal": "room",
               "parents": [
                 "ink-b70-step-width-derive-1204"
               ],
@@ -7161,6 +7511,7 @@
             },
             {
               "id": "ink-b70-prefill-kernel-roofline-1205",
+              "goal": "speed",
               "parents": [
                 "ink-b70-width-past-36-1205"
               ],
@@ -7181,6 +7532,7 @@
             },
             {
               "id": "ink-b70-int4-esimd-prefill-1205",
+              "goal": "speed",
               "parents": [
                 "ink-b70-prefill-kernel-roofline-1205"
               ],
@@ -7202,6 +7554,7 @@
             },
             {
               "id": "ink-b70-moe-gemm-tiles-1206",
+              "goal": "speed",
               "parents": [
                 "ink-b70-int4-esimd-prefill-1205"
               ],
@@ -7223,6 +7576,7 @@
             },
             {
               "id": "ink-kv-offload-block-batching-1207",
+              "goal": "speed",
               "parents": [
                 "ink-b70-width-past-36-1205"
               ],
@@ -7243,6 +7597,7 @@
             },
             {
               "id": "ink-b70-bashcap1000-36w-1204",
+              "goal": "speed",
               "parents": [
                 "ink-b70-width-bound-real-work-1203"
               ],
@@ -7258,6 +7613,7 @@
             },
             {
               "id": "ink-b70-bashcap1000-paired-abba-1204",
+              "goal": "speed",
               "parents": [
                 "ink-b70-bashcap1000-36w-1204"
               ],
@@ -7279,6 +7635,7 @@
             },
             {
               "id": "ink-b70-step-time-36w-capture-1204",
+              "goal": "speed",
               "parents": [
                 "ink-b70-width-bound-real-work-1203"
               ],
@@ -7293,6 +7650,7 @@
             },
             {
               "id": "ink-b70-moe-d1-tiles-1206",
+              "goal": "speed",
               "parents": [
                 "ink-b70-moe-gemm-tiles-1206"
               ],
@@ -7308,6 +7666,7 @@
             },
             {
               "id": "ink-b70-pool-stack-e2e-1207",
+              "goal": "speed",
               "parents": [
                 "ink-b70-moe-d1-tiles-1206"
               ],
@@ -7329,6 +7688,7 @@
             },
             {
               "id": "ink-b70-site-d1-profile-1207",
+              "goal": "speed",
               "parents": [
                 "ink-b70-pool-stack-e2e-1207"
               ],
@@ -7349,6 +7709,7 @@
             },
             {
               "id": "ink-b70-swa-verify-1207",
+              "goal": "speed",
               "parents": [
                 "ink-b70-site-d1-profile-1207"
               ],
@@ -7369,6 +7730,7 @@
             },
             {
               "id": "ink-b70-swa-graph-cold-1207",
+              "goal": "speed",
               "parents": [
                 "ink-b70-swa-verify-1207"
               ],
@@ -7390,6 +7752,7 @@
             },
             {
               "id": "ink-b70-grf-switch-1208",
+              "goal": "speed",
               "parents": [
                 "ink-b70-swa-graph-cold-1207"
               ],
@@ -7407,6 +7770,7 @@
             },
             {
               "id": "ink-b70-moe-d2-split-1207",
+              "goal": "speed",
               "parents": [
                 "ink-b70-site-d1-profile-1207",
                 "ink-b70-moe-d1-tiles-1206"
@@ -7429,6 +7793,7 @@
             },
             {
               "id": "ink-b70-moe-d3-deal-1207",
+              "goal": "speed",
               "parents": [
                 "ink-b70-moe-d2-split-1207",
                 "ink-b70-moe-d1-tiles-1206"
@@ -7450,6 +7815,7 @@
             },
             {
               "id": "ink-b70-moe-d3w-wideb-1208",
+              "goal": "speed",
               "parents": [
                 "ink-b70-moe-d3-deal-1207"
               ],
@@ -7476,6 +7842,7 @@
             },
             {
               "id": "ink-b70-moe-d4-swsb-1208",
+              "goal": "speed",
               "parents": [
                 "ink-b70-moe-d3w-wideb-1208"
               ],
@@ -7496,6 +7863,7 @@
             },
             {
               "id": "ink-b70-moe-blay-d3w-1208",
+              "goal": "speed",
               "parents": [
                 "ink-b70-moe-d4-swsb-1208"
               ],
@@ -7522,6 +7890,7 @@
             },
             {
               "id": "ink-b70-moe-d5-adirect-1208",
+              "goal": "speed",
               "parents": [
                 "ink-b70-moe-blay-d3w-1208"
               ],
@@ -7542,6 +7911,7 @@
             },
             {
               "id": "ink-b70-moe-d6-splitbar-1208",
+              "goal": "speed",
               "parents": [
                 "ink-b70-moe-d5-adirect-1208"
               ],
@@ -7568,6 +7938,7 @@
             },
             {
               "id": "ink-b70-moe-r256-1208",
+              "goal": "speed",
               "parents": [
                 "ink-b70-moe-d5-adirect-1208"
               ],
@@ -7585,6 +7956,7 @@
             },
             {
               "id": "ink-b70-selfspec-copy-1207",
+              "goal": "speed",
               "parents": [
                 "ink-b70-site-d1-profile-1207"
               ],
@@ -7605,6 +7977,7 @@
             },
             {
               "id": "ink-b70-spec-k-sweep-1207",
+              "goal": "speed",
               "parents": [
                 "ink-b70-site-d1-profile-1207"
               ],
@@ -7625,6 +7998,7 @@
             },
             {
               "id": "ink-b70-df2-block16-pool-1207",
+              "goal": "speed",
               "parents": [
                 "ink-b70-spec-k-sweep-1207"
               ],
@@ -7645,6 +8019,7 @@
             },
             {
               "id": "ink-b70-df2-gap-1207",
+              "goal": "speed",
               "parents": [
                 "ink-b70-spec-k-sweep-1207"
               ],
@@ -7666,6 +8041,7 @@
             },
             {
               "id": "ink-b70-selfspec-1loop-1207",
+              "goal": "speed",
               "parents": [
                 "ink-b70-selfspec-copy-1207"
               ],
@@ -7685,6 +8061,7 @@
             },
             {
               "id": "ink-b70-selfspec-llamacpp-1208",
+              "goal": "speed",
               "parents": [
                 "ink-b70-selfspec-1loop-1207"
               ],
@@ -7705,6 +8082,7 @@
             },
             {
               "id": "ink-mi25-strata-vulkan-lead-1207",
+              "goal": "reach",
               "parents": [
                 "ink-mi25-effort0-1126"
               ],
@@ -7719,6 +8097,7 @@
             },
             {
               "id": "gtx1080ti-placement-1207",
+              "goal": "reach",
               "parents": [
                 "ink-gsq-1080ti-1127"
               ],
@@ -7737,6 +8116,7 @@
             },
             {
               "id": "ink-kvq-500k-droopy-lead-1207",
+              "goal": "room",
               "parents": [
                 "ink-codingbag-rtx6000-1127"
               ],
@@ -7751,6 +8131,7 @@
             },
             {
               "id": "ink-posttrain-decision-row-reach-1206",
+              "goal": "smarts",
               "parents": [],
               "short": "Can the decision-row KL objective reach judged behaviour on Inkling 2 Mini? A desk derive from the QFN adapter-00974 null (eqfnc-adapter-judge-1121), no card time",
               "best": "DERIVED 12-06 from recorded runs: at 200 held critical records a decision-row adapter must close 12-25 % of the teacher gap for the binary verdict to show at 80 % power (5.1 % for the dense expected score); the best measured adapter closed 3.6 % of the KL (90 % 2.7-4.5) and 0.2 % of the argmax gap (90 % -1.7 to +2.0), unchanged with 4.9x the data or two epochs",
@@ -7765,6 +8146,7 @@
             },
             {
               "id": "ink-pi-adapter-gen5-b70-1208",
+              "goal": "smarts",
               "parents": [
                 "ink-b70-pool-stack-e2e-1207"
               ],
@@ -7788,6 +8170,7 @@
             },
             {
               "id": "ink-pool-gen5-strict-screen-calibration-1210",
+              "goal": "reliability",
               "parents": [
                 "ink-pool-teeth-sweep-gen5-1204"
               ],
@@ -8133,6 +8516,7 @@
           "extra": [
             {
               "id": "assistant-stt-transcribe2-nano-lead-1207",
+              "goal": "speed",
               "parents": [],
               "short": "Cohere Transcribe 2 Nano (450M, Apache-2.0, 12-07) against Parakeet TDT 0.6B v3 int8 on CPU for the household assistant dictation and call mode",
               "best": "MEASURED 12-08 odie, 200 LibriSpeech clips: WER 3.40 % vs Parakeet 4.66 %; p50 1.01 s vs 0.59 at 8 CPUs, 1.19 vs 0.95 at 2 CPUs (Parakeet now runs 2 threads in its 2 CPUs; it was 8 threads, 2.40 s)",
@@ -8145,6 +8529,7 @@
             },
             {
               "id": "assistant-ear-1217",
+              "goal": "speed",
               "parents": [],
               "short": "speech to words and an action started on a bet after 0.12 s of silence, thrown away when the person goes on",
               "best": "MEASURED 12-17, 20 sentences in three made voices played in real time: last sound to released action 0.80 s median, nine of ten within 1.14 s, 54 of 60 right (Parakeet on 2 CPUs 0.48 s, Qwen4 on the RTX 6000 0.14 s)",
@@ -8157,6 +8542,7 @@
             },
             {
               "id": "assistant-ear-1080ti-1217",
+              "goal": "speed",
               "parents": [
                 "assistant-ear-1217"
               ],
@@ -8171,6 +8557,7 @@
             },
             {
               "id": "assistant-ear-ft-1080ti-1217",
+              "goal": "speed",
               "parents": [
                 "assistant-ear-1080ti-1217"
               ],
@@ -8201,6 +8588,7 @@
           "extra": [
             {
               "id": "glimmer15-snoopy-3090ti-q4k-screen",
+              "goal": "smarts",
               "parents": [],
               "short": "snoopy RTX 3090 Ti: Meta's INT4 QAT Q4_K GGUF all on the card, llama.cpp 858a5fe92c, 64K f16 KV, effort high, card sampling",
               "best": "MEASURED decode 52.5 tok/s one agent (frozen 44.6 [36, 49.1]), prefill 1640 / 1904 / 1979 at 620 / 2032 / 7871 tokens, card peak 16502 MiB, 4/4 ds41 tasks, 0 malformed tool calls in 70, 18513 output tokens on the 4 tasks",
@@ -8214,6 +8602,7 @@
             },
             {
               "id": "glimmer15-vs-qwen4-paired-snoopy-3090ti",
+              "goal": "smarts",
               "parents": [
                 "glimmer15-snoopy-3090ti-q4k-screen"
               ],
@@ -8229,6 +8618,7 @@
             },
             {
               "id": "glimmer15-quality-levers-snoopy-3090ti",
+              "goal": "smarts",
               "parents": [
                 "glimmer15-vs-qwen4-paired-snoopy-3090ti"
               ],

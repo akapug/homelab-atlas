@@ -78,6 +78,7 @@ mark{background:var(--warnbg);color:inherit}
   where headroom is left (<span class="g-open">&#9670; next test</span>), or that the owner parked it (<span class="g-parked">&#9208; parked</span>: a decision, not a result; no runs until it resumes). Click a recipe for its full record and sources.</div>
  <div class="controls">
   <input type="search" id="q" placeholder="Search (e.g. B70, 2-bit, prefill)">
+  <select id="goal" aria-label="What a path is for" title="fades every path that is for something else"></select>
   <span id="chips"></span>
   <button id="expand">Expand all</button><button id="collapse">Collapse all</button>
  </div>
@@ -94,7 +95,8 @@ const stored=(key,fallback)=>{try{const raw=localStorage.getItem(LS+key);if(Arra
 const dimStates=new Set(stored('dim',[]));
 const collapsed=new Set(stored('collapsed',[]));
 let focus=stored('focus','');
-const save=()=>{try{localStorage.setItem(LS+'dim',JSON.stringify([...dimStates]));localStorage.setItem(LS+'collapsed',JSON.stringify([...collapsed]));localStorage.setItem(LS+'focus',focus)}catch{/* Folding still works in this page when browser storage is unavailable. */}};
+let goal=stored('goal','');
+const save=()=>{try{localStorage.setItem(LS+'dim',JSON.stringify([...dimStates]));localStorage.setItem(LS+'collapsed',JSON.stringify([...collapsed]));localStorage.setItem(LS+'focus',focus);localStorage.setItem(LS+'goal',goal)}catch{/* Folding still works in this page when browser storage is unavailable. */}};
 const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const linkHtml=([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`;
@@ -132,6 +134,7 @@ function showDrawer(m,n){
  const [note]=noteOf(n);
  document.getElementById('dbody').innerHTML=[`<h3><span class="g-${n.state}">${STATES[n.state][0]}</span> ${esc(n.short)}</h3>`,
   `<div><b>Model:</b> ${esc(m.name)} &middot; <b>State:</b> ${esc(STATES[n.state][1])}${n.date?' &middot; '+esc(n.date):''}</div>`,
+  `<div><b>For:</b> ${esc((DATA.goals.find(g=>g.id===n.goal)||{label:'not said'}).label)}</div>`,
   (n.variant||n.variant_open)&&`<div><b>Variant:</b> ${n.variant?esc(n.variant_label)+' <code>'+esc(n.variant)+'</code>':'none yet: '+esc(n.variant_open)}</div>`,
   n.best&&`<div><b>Best:</b> ${esc(n.best)}${n.tag&&n.tag!=='MEASURED'?' ('+esc(n.tag.toLowerCase())+')':''}</div>`,
   n.limit&&`<div><b>${n.state==='dead'?'Why it ended':'Limit'}:</b> ${esc(n.limit)}</div>`,
@@ -226,7 +229,7 @@ function render(){
     for(const n of m.nodes){if(!L.pos[n.id])continue;
      const [x,y]=xy(n.id);const [note,cls]=noteOf(n);
      const text=[n.variant_label,n.variant,n.short,n.best,n.limit,n.suspect,n.control,n.next,n.detail,n.verdict,n.box,(n.levers||[]).join(' '),m.name].join(' ').toLowerCase();
-     const dim=dimStates.has(n.state)||(q&&!text.includes(q));
+     const dim=dimStates.has(n.state)||(goal&&n.goal!==goal)||(q&&!text.includes(q));
      const N=el('div',`node b-${n.state} s-${n.state}${dim?' dim':''}`);N.style.left=x+'px';N.style.top=y+'px';
      const hasKids=L.kids[n.id].length>0,folded=collapsed.has('n:'+m.id+':'+n.id);
      N.innerHTML=`<div class="t"><span class="g-${n.state}">${STATES[n.state][0]}</span> ${n.variant_label?`<span class="tag vt" title="variant ${esc(n.variant)}">${esc(n.variant_label)}</span>`:''}${hl(n.short)}${n.date?` <span class="tag">${esc(n.date)}</span>`:''}</div>
@@ -254,6 +257,13 @@ function render(){
  document.getElementById('focusbar').classList.toggle('on',!!focus);
  const fm=DATA.families.flatMap(f=>f.models).find(m=>m.id===focus);document.getElementById('focusname').textContent=fm?fm.name:'';
 }
+// what a path is for (src/goals.py, the same six goals as the lever table on the main page), with how its paths stand
+const goalSel=document.getElementById('goal');
+{const all=DATA.families.flatMap(f=>f.models).flatMap(m=>m.nodes),count=(ns,...s)=>ns.filter(n=>s.includes(n.state)).length;
+ const tally=ns=>`${ns.length} paths: ${count(ns,'live')} live, ${count(ns,'kept')} proven, ${count(ns,'open','caveat','config-suspect','blocked','planned','untested')} open, ${count(ns,'parked','dead')} dropped or parked`;
+ if(!DATA.goals.some(g=>g.id===goal))goal='';
+ goalSel.innerHTML=`<option value="">All goals (${tally(all)})</option>`+DATA.goals.map(g=>`<option value="${esc(g.id)}"${g.id===goal?' selected':''}>${esc(g.label)} (${tally(all.filter(n=>n.goal===g.id))})</option>`).join('');
+ goalSel.onchange=()=>{goal=goalSel.value;save();render()}}
 const chips=document.getElementById('chips');
 for(const [s,[g,t]] of Object.entries(STATES)){const c=el('span','chip'+(dimStates.has(s)?' off':''),`<span class="g-${s}">${g}</span>${t}`);
  c.title='fade these out';c.onclick=()=>{dimStates.has(s)?dimStates.delete(s):dimStates.add(s);c.classList.toggle('off');save();render()};chips.appendChild(c)}
