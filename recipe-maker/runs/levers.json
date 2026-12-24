@@ -7717,7 +7717,7 @@
    "verdict": "ruled-out",
    "label": "MEASURED",
    "note": "PREDICTED 2026-12-22: 1.37 GiB more, a step 3 to 4 % longer; P 0.35 that no mix passes the rule. Seven mixes are built. MEASURED on c1: MixGm20 failed its bar (KL 0.0203), MixGm20Q8 read 0.0171, MixG40 0.0164; MixG40 called 152 of 165 tools (12-23), under the 157 a pass needs. None is served. The exam, 12-23, 512 pairs of exact questions on c1: MixGm20Q8 is 3.1 points behind XeBit3.6m [-7.8, +1.6] with 40 % less KL; +4.6 [0.5, 9] was forecast. Less weight error does not bring points on this exam. From saved readings, 4-bit gate_up accounts for 94 of the 122 tool-call top-1 flips between XeBit3.6m and XeBit4.9 (DERIVED).",
-   "src": "lab notes",
+   "src": "lab notes; lab notes",
    "class": "config-sampler",
    "kind": [
     "quant"
@@ -9238,7 +9238,7 @@
    "goal": "speed",
    "verdict": "kept",
    "label": "MEASURED",
-   "note": "On for one seat on c0 since 12-23. After 20 minutes of quiet a chat of 133,700 tokens reads 82 tokens again, a chat of 162,000 without it reads all 162,121. First word 5.1 s against 113.7 s, on a fuller card than usual, so the tokens are the number to keep. Its price is about 0.2 % of the card. It does not outlive a restart of the seat's gate, and ends after 14 hours.",
+   "note": "On for one seat on c0 since 12-23. After 20 minutes of quiet a chat of 133,700 tokens reads 82 tokens again, a chat of 162,000 without it reads all 162,121. First word 5.1 s against 113.7 s, on a fuller card than usual, so the tokens are the number to keep. Its price is about 0.2 % of the card. It does not outlive a restart of the seat's gate, and ends after 14 hours. CORRECTED 2026-12-24: for a while it kept the wrong prompt. After every turn Claude Code asks for a guess at the next prompt; that request was taken for the chat's last one, and the engine goes on only from where a stored record ends, so the next word still read the whole chat: 48,625, 49,722 and 55,256 tokens anew after 16 quiet minutes. Kept is now what the next prompt begins with, without the guess and without old thinking: 40, 56 and 74 tokens, whole answers in 0.6 to 0.9 s against 7.5 to 10.9 (MEASURED, three pairs of test chats of 47,000 to 55,000 tokens). Leaving the guess out as well adds nothing.",
    "src": "lab notes",
    "kind": [
     "prefix-reuse"
@@ -9341,7 +9341,7 @@
    "goal": "speed",
    "verdict": "open",
    "label": "DERIVED",
-   "note": "A seat waits at a compaction because the summary made ahead starts 16,410 tokens before it is due at a window of 216,064 tokens, whatever the card does, and takes some 300 s on a busy c0: 16 of 36 compactions of 12-23 waited over 5 s (MEASURED). DERIVED by replay of 133 compactions: with the earlier start one waits over 5 s, not 22. Proven on the program with a planted engine; set for the Qwen seats since 12-23 21:14Z: of the first ten swaps nine waited 0.4 to 1.0 s and one 53.9 s, its summary not made ahead (MEASURED, 12-24 01:22Z). Its count of 50 is not full, so it stays open. Price: 31,000 to 41,000 tokens stand word for word after a compaction, 14,000 to 16,410 before.",
+   "note": "A seat waits at a compaction because the summary made ahead starts 16,410 tokens before it is due at a window of 216,064 tokens, whatever the card does, and takes some 300 s on a busy c0: 16 of 36 compactions of 12-23 waited over 5 s (MEASURED). DERIVED by replay of 133 compactions: with the earlier start one waits over 5 s, not 22. Proven on the program with a planted engine; set for the Qwen seats since 12-23 21:14Z: of the first 19 swaps 2 waited over 5 s (MEASURED, 12-24 03:22Z), both in helper runs started with one prompt: the client never makes a summary ahead there and no setting opens it; of the other 17 none. Its count of 50 is not full, so it stays open. Price: 31,000 to 41,000 tokens stand word for word after a compaction, 14,000 to 16,410 before.",
    "src": "lab notes",
    "kind": [
     "harness"
@@ -9509,6 +9509,93 @@
     "kv-cache"
    ],
    "class": "memory-tier"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "engine": "xe-serve",
+   "card": "b70",
+   "date": "2026-12-24",
+   "goal": "smarts",
+   "means": "prompt",
+   "verdict": "open",
+   "label": "PREDICTED",
+   "lever": "one system line that asks for open working, in whole agent tasks",
+   "note": "Frozen, not played: pairs side by side through the live gate, eight hours of one B70 on 12-24. Forecast +3 points [-8, 14] at 1.05 times the minutes a solved task [0.75, 1.5]; a pass is given 25 %. The +8.8 points behind it were won on single questions of code reading, not on work. One rehearsal pair went through and does not count.",
+   "src": "lab notes",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "engine": "xe-serve",
+   "card": "b70",
+   "date": "2026-12-24",
+   "goal": "smarts",
+   "verdict": "open",
+   "label": "PREDICTED",
+   "lever": "XeBit3.6m's tensors solved again on our own agent chats, same bytes",
+   "note": "Built 12-24, not played: two packs of the size of XeBit3.6m, one with the 3-bit gate_up alone, one with every 4-bit tensor too. MEASURED on one layer: 48 % less squared error on chats no solve saw than with the maker's recipe on code and prose; the kind of text counts, more of it hardly. Forecast on 512 pairs of exact questions: 1.5 points [-2.5, 6] with every tensor, 0.8 [-3, 5] with gate_up alone; a finer mix with 40 % less error had won nothing.",
+   "src": "lab notes",
+   "kind": [
+    "quant"
+   ],
+   "class": "config-sampler"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "engine": "xe-serve",
+   "card": "b70",
+   "date": "2026-12-23",
+   "goal": "room",
+   "verdict": "ruled-out",
+   "label": "DERIVED",
+   "lever": "one copy in card memory of the beginning that chats share",
+   "note": "No build, by its frozen rule. MEASURED on 286 new helper chats: second copies are 3.7 % of the tokens of the running chats at the median, 7.8 % in the busiest tenth, because a running chat holds 87,000 tokens and shares about 13,500. On XeBit3.6m no prompt waits for room, so it gains nothing. On the larger XeBit4.9 it would take 571 held prompts to 18 (DERIVED), but the speed of that file stays the no; one card test of it is open.",
+   "src": "lab notes",
+   "kind": [
+    "kv-cache",
+    "prefix-reuse"
+   ],
+   "class": "memory-tier"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "engine": "xe-serve",
+   "card": "b70",
+   "date": "2026-12-24",
+   "goal": "reliability",
+   "verdict": "open",
+   "label": "PREDICTED",
+   "lever": "how much of a person's words stands word for word in a chat after a compaction, when older ones can be searched",
+   "note": "Frozen, not played: seven arms, 32 made-up asks. MEASURED beside it: 10,000 more tokens carried cost 1.6 to 1.9 s at the swap, nothing a written token, and 7 % of the room before the next compaction.",
+   "src": "lab notes",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "engine": "xe-serve",
+   "card": "b70",
+   "date": "2026-12-24",
+   "goal": "reliability",
+   "verdict": "open",
+   "label": "MEASURED",
+   "lever": "a red test after a landing cured by the local model, its patch proven by a test run before anybody reads it",
+   "note": "One case, no rate yet. MEASURED 12-23: the change was taken out of the main branch for a red test; the local model wrote a patch in 4 steps, a test run showed the test red without it and green with it, and the author was told 2 min 45 s after the take-out. A reader changed half a sentence, and the change was back after 6 min 38 s.",
+   "src": "homelab lab notes",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness"
   }
  ],
  "not_levers": {
