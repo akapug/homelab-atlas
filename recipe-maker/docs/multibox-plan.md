@@ -104,7 +104,9 @@ Every RM output is an ESTIMATE. The RM inputs carry their own tags in `data/mult
   - The `serial` mode is upstream llama.cpp: step = Σ stages + Σ hops. The `ring` mode is the overlapped arm (K = number of
     stages microbatches in flight, as in prima.cpp's piped ring). Upstream llama.cpp does not ship it.
 - **`pipelinePrefill`**: per 512-token ubatch, every stage runs in turn (RPC copies block), plus the hops at the ubatch
-  payload.
+  payload. **Corrected 2026-12-23 (MEASURED): too slow for two boxes or more.** Upstream's boxes do read at the same time: the
+  copy waits for the first card only, which then starts the next ubatch. Two 16 GB cards in two boxes read 60,000 tokens in 0.68
+  of the better card's time (`data/box-splits.json`). The formula is unchanged, so read its prefill as a lower end. Decode is serial.
 - **`pipelineLandscape`**: decode at every B, serial and ring, with the hop share and the slowest stage. It also runs the
   agent duty cycle at the plan's own rates (below).
 - **`agentLandscape`**, the duty cycle (asked for by the R8 sweep's B=1 miss):
@@ -222,7 +224,7 @@ fastest row, is not ranked, and why the fallback is the highest-fidelity store t
   B ≈ capacity + 8 in every row. A unified KV pool (`-kvu`) holding actual depths, instead of the mean, would soften the
   edge. It is not priced.
 - **Serial vs ring.** The ring arm doubles the aggregate at B=16-32 (361 vs 184 for #1). That is the size of the prize
-  for an overlapped RPC, which upstream lacks: a candidate engine change. It is not a recipe tonight.
+  for an overlapped decode over RPC, which upstream lacks (its prefill overlaps, measured 2026-12-23): a candidate engine change. It is not a recipe tonight.
 
 ## The B landscape of the top plan (#1, UD-Q4_K_XL, 4 cards; ESTIMATE)
 

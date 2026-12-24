@@ -6118,7 +6118,7 @@
       uncalibrated: rows.filter(r => r.calibration === 'UNCALIBRATED').map(r => r.anchor + ' B ' + r.B) };
   }
   // prefill of T fresh tokens at depth 0 in ubatches: per ubatch every stage in turn (the RPC copy blocks: multibox README a.2
-  // correction), each at max(compute at its tensor ceiling x eta, its weight read) + its intercept, plus the hops at the ubatch
+  // correction; 2026-12-23 MEASURED: boxes do overlap in prefill, 0.68 of the better card's time, so this is a lower end), each at max(compute at its tensor ceiling x eta, its weight read) + its intercept, plus the hops at the ubatch
   // payload. Attention over earlier keys is not priced (named)
   function pipelinePrefill(data, plan, T) {
     const set = data.multibox.settings, M = plan.model, S = plan.store, ub = mbV(set.ubatch), eta = mbV(set.prefill_eta), act = mbV(M.hidden_stream) * mbV(set.act_bytes_per_value);

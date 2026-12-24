@@ -3968,7 +3968,7 @@
    "lever": "qwen4svc's lane shape on one RTX 3090 Ti: 6 x 128K q4_0 K/V instead of 6 x 64K int8 (same fork 18e64e5, GSQ-RCO IQ3_S, --batch 6), by real-session replay ABBA + LCB-20 before a live switch",
    "goal": "room",
    "gain": {
-    "x": 2.0,
+    "x": 2,
     "text": "64K to 128K tokens an agent, 6 agents, 1.08 times the speed"
    },
    "node": "q4-35b-6x128k-q4kv-live-3090ti-1210",
@@ -4190,7 +4190,7 @@
    "lever": "the QSA host tier live in Strata (KV streaming, --kv-resident 32768) on qwen4svc's fork binary: batched long-context Qwen4 agents, 6 x 256K / 2 x 512K on snoopy's 3090 Ti, 2 x 256K / 4 x 128K on droopy's RTX 6000 (the household assistant engine)",
    "goal": "room",
    "gain": {
-    "x": 2.0,
+    "x": 2,
     "text": "128K to 256K tokens an agent, 6 agents, 0.99 times the speed"
    },
    "node": "q4-35b-qsa-kvstream-batched-3090ti-1209",
@@ -8671,8 +8671,8 @@
    "goal": "smarts",
    "verdict": "open",
    "label": "PREDICTED",
-   "note": "The seats' gate drops all but the newest reply's thinking; 15.3 % of one seat's new tokens are read twice for it (MEASURED 12-23). As a speed lever keeping it is forecast at 0.9 % [0, 1.8]: none. Whether dropping it costs right answers: forecast 6 points lost [-7, 19], an exam of 96 pairs has a frozen rule and no verdict yet. A small form on the MI25 lost 2.8 points [-9.5, 3.9], see its own row.",
-   "src": "lab notes; lab notes",
+   "note": "The seats' gate drops all but the newest reply's thinking; 15.3 % of one seat's new tokens are read twice for it (MEASURED 12-23). As a speed lever keeping it is forecast at 0.9 % [0, 1.8]: none. Whether dropping it costs right answers: forecast 6 points lost [-7, 19]. The exam of 96 pairs is played (12-23) and has NO verdict by its frozen rule: 7 of the 48 plays of its last dropped half met the two-hour limit. Its longest dropped plays were loops of one call, which the seats' loop guard stops, so it says little of a live seat. A round with that guard is frozen and not played: forecast +10 points for keeping up to 85,000 characters [-4, 22], 0.7x the minutes a solved task [0.45, 1.05]. A small form on the MI25 lost 2.8 points [-9.5, 3.9], see its own row.",
+   "src": "lab notes; lab notes; lab notes",
    "kind": [
     "sampler-thinking"
    ],
@@ -9073,7 +9073,7 @@
    "goal": "speed",
    "verdict": "kept",
    "label": "MEASURED",
-   "note": "MEASURED 12-23 on c1, 13 to 15 pairs a width, chats that only write: 1.229x [1.219, 1.239] at 5, 1.206x at 6, 1.199x at 8, 1.062x at 10, and 1.169x [1.161, 1.178] by c0's own mix of steps. GO on speed by the frozen rule; the forecast for 5 to 8 chats was 1.08x [0.97, 1.20]. The text check on c1 passed as well: 160 replies, none new. KEEP and live on c0 since 12-23 21:33Z, after sixteen blocks of 8 minutes there, 4 against 10, 4,885 requests: 1.344x the tokens a second [1.219, 1.482], helpers' first token 1.042x (bar 1.10x), main's 0.994x (bar 1.05x). Why live traffic gains more than c1 said is UNKNOWN.",
+   "note": "MEASURED 12-23 on c1, 13 to 15 pairs a width, chats that only write: 1.229x [1.219, 1.239] at 5, 1.206x at 6, 1.199x at 8, 1.062x at 10, and 1.169x [1.161, 1.178] by c0's own mix of steps. GO on speed by the frozen rule; the forecast for 5 to 8 chats was 1.08x [0.97, 1.20]. The text check on c1 passed as well: 160 replies, none new. KEEP and live on c0 since 12-23 21:33Z, after sixteen blocks of 8 minutes there, 4 against 10, 4,885 requests: helpers' first token 1.042x (bar 1.10x), main's 0.994x (bar 1.05x), no fault. CORRECTED 2026-12-23: this row first gave 1.344x as the gain. The gain is the controlled 1.169x. On live traffic the block test kept it, but cannot size the gain: 1.344x [1.219, 1.482] after weighing for unlike load, 1.041x [0.748, 1.448] in the plain means (330 and 344 tokens a second).",
    "src": "lab notes",
    "kind": [
     "drafting",
@@ -9081,8 +9081,8 @@
    ],
    "class": "compute-slow-path",
    "gain": {
-    "x": 1.344,
-    "text": "1.34 times the tokens a second on live traffic"
+    "x": 1.169,
+    "text": "1.17x [1.16, 1.18] in the controlled test on the second card; on live traffic the block test kept it, but cannot size the gain: 1.34x after weighing for unlike load, 1.04x [0.75, 1.45] in the plain means (corrected 2026-12-23: 1.34x stood here as the gain)"
    }
   },
   {
@@ -9341,12 +9341,122 @@
    "goal": "speed",
    "verdict": "open",
    "label": "DERIVED",
-   "note": "A seat waits at a compaction because the summary made ahead starts 16,410 tokens before it is due at a window of 216,064 tokens, whatever the card does, and takes some 300 s on a busy c0: 16 of 36 compactions of 12-23 waited over 5 s (MEASURED). DERIVED by replay of 133 compactions: with the earlier start one waits over 5 s, not 22. Proven on the program with a planted engine; set for the Qwen seats, its effect not read yet.",
+   "note": "A seat waits at a compaction because the summary made ahead starts 16,410 tokens before it is due at a window of 216,064 tokens, whatever the card does, and takes some 300 s on a busy c0: 16 of 36 compactions of 12-23 waited over 5 s (MEASURED). DERIVED by replay of 133 compactions: with the earlier start one waits over 5 s, not 22. Proven on the program with a planted engine; set for the Qwen seats since 12-23 21:14Z: the first three swaps waited 0.5 to 0.6 s (MEASURED). Its count of 50 is not full, so it stays open. Price: 31,000 to 41,000 tokens stand word for word after a compaction, 14,000 to 16,410 before.",
    "src": "lab notes",
    "kind": [
     "harness"
    ],
    "class": "harness"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "date": "2026-12-23",
+   "engine": "xe-serve",
+   "card": "b70",
+   "lever": "more room to think (8,192 tokens in place of 1,024), or a line that says to tell what was not checked",
+   "goal": "reliability",
+   "verdict": "ruled-out",
+   "label": "MEASURED",
+   "note": "MEASURED 12-23, 45 plays of five questions, marked blind: causes told as fact that nobody had read, 0 of 15 as it is, 3 of 15 with 8,192 tokens, 2 of 15 with the line; first line after 8.0, 12.4 and 19.8 s. No arm wins by the frozen rule. That the two are worse is not shown either, chance has that size. Forecast 3, 2 and 2. A mended role text is the likelier cure, not proven.",
+   "src": "lab notes",
+   "kind": [
+    "sampler-thinking",
+    "harness"
+   ],
+   "class": "config-sampler"
+  },
+  {
+   "box": "lassie + droopy",
+   "model": "q4-35b",
+   "date": "2026-12-23",
+   "engine": "llama.cpp",
+   "card": [
+    "mi25",
+    "mi50"
+   ],
+   "lever": "one model over two boxes: 18 layers on the MI50, 23 on the MI25 across a 56 Gb/s InfiniBand link, for a file neither card holds (Q4_K_M, 22 GB)",
+   "goal": "reach",
+   "verdict": "kept",
+   "label": "MEASURED",
+   "note": "MEASURED 12-23, one agent, a 16K prompt: 28.3 tok/s (28.3, 27.1, 29.0) against 10.8 on the MI50 and 11.3 on the MI25 (one reading), each with the experts that do not fit in main memory. YES by the frozen rule (25 tok/s and twice one card). Forecast 32 [22, 40]. The first tokens differ between the cards' kernels; quality was not measured. MI50 at 45 W, MI25 at 120 W.",
+   "src": "lab notes",
+   "kind": [
+    "layer-split"
+   ],
+   "class": "scheduler-slot",
+   "node": "q4-35b-mi25-mi50-link-1223",
+   "gain": {
+    "x": 2.5,
+    "text": "28.3 tok/s over two boxes against 10.8 and 11.3 on one card with the rest in memory"
+   }
+  },
+  {
+   "box": "lassie + droopy",
+   "model": "q4-35b",
+   "date": "2026-12-23",
+   "engine": "llama.cpp",
+   "card": [
+    "mi25",
+    "mi50"
+   ],
+   "lever": "one long prompt read by two cards in two boxes at the same time over the 56 Gb/s link",
+   "goal": "speed",
+   "verdict": "kept",
+   "label": "MEASURED",
+   "note": "MEASURED 12-23, 60,000 tokens, medians of two prompts: first token in 127.6 s against 188.6 s on the better card alone at the same 45 W, 0.68; against its best single run at 50 W (165 s) 0.77. Both cards busy 80 % of the time. CORRECTS our 11-11 record of no overlap across boxes: that test compared llama.cpp's switch on and off, and off overlaps too (122.4 s). Writing is slower on the pair for a file that fits one card: 31 against 39 tok/s.",
+   "src": "lab notes",
+   "kind": [
+    "layer-split"
+   ],
+   "class": "scheduler-slot",
+   "node": "q4-35b-mi25-mi50-link-1223",
+   "gain": {
+    "x": 1.48,
+    "text": "60,000 tokens read in 128 s against 189 s on the better card at the same power (0.68); 0.77 against its best single run at 50 W"
+   }
+  },
+  {
+   "box": "lassie + droopy",
+   "model": "q4-35b",
+   "date": "2026-12-23",
+   "engine": "llama.cpp",
+   "card": [
+    "mi25",
+    "mi50"
+   ],
+   "lever": "the 1 Gb/s house network in place of the 56 Gb/s link under a model split over two boxes",
+   "goal": "cost",
+   "verdict": "ruled-out",
+   "label": "MEASURED",
+   "note": "MEASURED 12-23, same cards and split: first token 1.40x the time of the fast link and writing 0.77x its speed; with the cards in the other order 1.63x and 0.89x. The rule asked for 1.10x and 0.90x.",
+   "src": "lab notes",
+   "kind": [
+    "layer-split"
+   ],
+   "class": "scheduler-slot",
+   "node": "q4-35b-mi25-mi50-link-1223"
+  },
+  {
+   "box": "lassie + droopy",
+   "model": "q4-35b",
+   "date": "2026-12-23",
+   "engine": "llama.cpp",
+   "card": [
+    "mi25",
+    "mi50"
+   ],
+   "lever": "four agents on one model split over two boxes, in place of a server in each box, for a file that fits one card",
+   "goal": "speed",
+   "verdict": "ruled-out",
+   "label": "MEASURED",
+   "note": "MEASURED 12-23, all four writing: 56.8 tok/s on the pair against 49.5 + 53.7 = 103 from two separate servers, 0.55. Forecast 0.50 [0.42, 0.60].",
+   "src": "lab notes",
+   "kind": [
+    "layer-split"
+   ],
+   "class": "scheduler-slot",
+   "node": "q4-35b-mi25-mi50-link-1223"
   }
  ],
  "not_levers": {

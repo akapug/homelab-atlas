@@ -3451,6 +3451,23 @@
               "src": "lab notes"
             },
             {
+              "id": "q4-35b-mi25-mi50-link-1223",
+              "parents": [
+                "q4-35b-mi25-vulkan-1209",
+                "q4-35b-mi50-3620-1216"
+              ],
+              "short": "Qwen4-35B-A3B Q4_K_M, which no 16 GB card holds, over an MI25 and an MI50 in two boxes joined by a 56 Gb/s InfiniBand link, upstream llama.cpp RPC",
+              "best": "MEASURED 12-23: 28.3 tok/s for one agent after a 16K prompt, against 10.8 and 11.3 on one card with the rest in memory; a 60,000-token prompt on the smaller IQ2_S file in 128 s against 189 s (0.68; 0.77 against the best single run at 50 W); the 1 Gb/s house network costs 1.40x the first token and leaves 0.77x the writing; four agents on a file that fits want two separate servers, 103 against 57 tok/s",
+              "recipe": "llama.cpp 3a4d304: on the far box: ggml-rpc-server -H <link address> -p 50052 -d Vulkan0; on the near box: llama-server -m Qwen4-35B-A3B-Q4_K_M.gguf --rpc <link address>:50052 --device ROCm0,RPC0 -ts 18,23",
+              "state": "kept",
+              "limit": "writing visits one card after the other; the MI50 was held at 45 W for heat; quality of the pair not measured",
+              "next": "none planned: the cards go back to their own work",
+              "date": "2026-12-23",
+              "box": "lassie + droopy",
+              "variant": "qwen4-35b-lms-q4km",
+              "src": "lab notes"
+            },
+            {
               "id": "q4-35b-demo-box-1216",
               "parents": [
                 "q4-35b-mi50-3620-1216"

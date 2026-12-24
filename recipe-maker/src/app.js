@@ -688,6 +688,15 @@
     return h;
   }
 
+  // ---------- one model over two boxes, against the same cards apart (data/box-splits.json) ----------
+  function splitsHTML() {
+    const B = data.box_splits;
+    let h = `<h2 id="splits-h">One model over two boxes: when does it pay?</h2><p><b>${esc(B.rule)}</b></p><p class="small">${esc(B.held)}</p>`;
+    h += '<div class="scroll"><table aria-label="Two boxes as one against the same cards apart"><tr><th>question</th><th>what changed</th><th>link</th><th>split and file</th><th>load</th><th>two boxes, or the first named</th><th>against</th><th>ratio</th><th>answer</th></tr>';
+    B.rows.forEach(r => { h += `<tr><td><b>${esc(r.question)}</b></td><td>${esc(r.changed)}</td><td>${esc(r.link)}</td><td>${esc(r.split)}<br>${esc(r.file)}</td><td>${esc(r.load)}</td><td>${esc(r.together)}</td><td>${esc(r.apart)}</td><td><b>${f2(r.ratio)}x</b>${chip(r)}<div class="muted">${esc(r.better)} is better${r.ratio_note ? '; ' + esc(r.ratio_note) : ''}</div></td><td><b>${esc(r.answer)}</b></td></tr>`; });
+    return h + `</table></div><h3>${esc(B.recipe.title)}</h3><p>${esc(B.recipe.text)}${chip(B.recipe)}</p><pre>${esc(B.recipe.command)}</pre><p class="small">${esc(B.recipe.quality)}</p><p class="small muted">${esc(B.corrected)}</p>`;
+  }
+
   // ---------- time per task (data.task, src/model.js taskRank; node report.js --task) ----------
   function taskHTML() {
     const R = FM.taskRank(data);
@@ -714,6 +723,7 @@
   // the page in tabs: [id = its first section, tab name, the one-line summary first, every section on it]; a link to any section opens its tab
   const PAGES = [
     ['box', 'Plan', 'Pick a box, then a large marker on the chart. The layout card sums that layout up.', ['box', 'whatif', 'chart', 'layout']],
+    ['splits', 'Several boxes', 'One model over two boxes, measured against the same cards apart: the link and the split are what changes, everything else is held.', ['splits']],
     ['network', 'Kernel + network', 'What a kernel rewrite or a plan that spans boxes would pay, from the same batch-window report. Needs measured links between your boxes; anything unmeasured is listed but not ranked.', ['network']],
     ['agents', 'Agents at once', 'How many agents one box can serve at the same time, and how fast each one goes. The curves are decode speed on a synthetic load from measured runs; real coding agents also read new prompt text every turn and get less (see the note under the headline).', ['agents']],
     ['task', 'Time per task', 'Setups ranked by the time one passing task takes (a valid pool draft, say): turns a task x (prefill + tokens x seconds a token + tool wait) / the pass rate, not tok/s alone. An edited setup borrows its base\'s speed; with no turns measured it is listed by tok/s alone, marked TOK_S_ONLY.', ['task']],
@@ -781,6 +791,7 @@
   const card = (id, html) => `<section class="card" id="${id}" aria-labelledby="${id}-h">${html}</section>`;
   const TABS = {
     box: boxHTML,
+    splits: () => card('splits', splitsHTML()),
     network: () => card('network', networkHTML()),
     agents: () => card('agents', curveHTML()),
     task: () => card('task', taskHTML()),

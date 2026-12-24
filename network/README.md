@@ -5,8 +5,9 @@ ends. Ours cost **about $136 for three boxes**: three used Mellanox ConnectX-3 c
 copper cables for $105.19 with shipping. Each pair of boxes gets its own cable, so there is no switch. Each link moves
 **52.3 to 52.7 Gb/s** of RDMA traffic and about 50 Gb/s of parallel TCP.
 
-Measured 2026-10-23 and 2026-10-24 (UTC). The model-split work these links were bought for has not run yet: see the
-last section.
+The links were measured 2026-10-23 and 2026-10-24 (UTC). The first model split over one of them ran on 2026-12-23: two
+16 GB cards in two boxes write **28.3 tok/s with a model neither card holds**, 2.5x what one card does with the rest in main
+memory. [What the link buys](#what-the-link-buys-one-model-over-two-boxes-2026-12-23) says when that pays and when it does not.
 
 ## Box
 
@@ -36,6 +37,37 @@ lassie p2 === link A ===== droopy p1
 | firmware | each card cross-flashed to the FCBT image, FW 2.42.5000, which unlocks 56 Gb/s (FDR InfiniBand, 56GbE) |
 | result | RDMA (RoCE, 1 MiB writes, 4 queue pairs): **52.56 / 52.36 / 52.30 Gb/s** on links A / B / C; TCP, 8 streams: about 50 Gb/s |
 | mode now | 56GbE Ethernet on all six ports, MTU 9000 |
+
+## What the link buys: one model over two boxes (2026-12-23)
+
+**A model that fits one card goes on one card in each box. Two boxes as one are for a model that fits neither card, and for
+one long prompt that somebody waits for.** Both need the fast link.
+
+Everything but the named thing was held: Qwen4-35B-A3B on llama.cpp 3a4d304, an AMD MI25 (120 W, Vulkan) in lassie and an
+MI50 (45 W, HIP with our own kernels, not published) in droopy, link A, 18 layers on the MI50 and 23 on the MI25. All
+MEASURED. Build jobs ran on both boxes.
+
+| what changed | load | one way | the other way | ratio | use |
+|---|---|---:|---:|---:|---|
+| one box or two, Q4_K_M (22 GB, neither card holds it) | one agent writes after a 16K prompt | two boxes: **28.3 tok/s** | one card, the rest in memory: 10.8 (MI50), 11.3 (MI25, one reading) | 2.5x | two boxes |
+| one box or two, IQ2_S (13.4 GB) | 60,000 tokens, time to the first word | two boxes: 128 s | MI50 alone at the same 45 W: 189 s | 0.68 | two boxes |
+| the same, against the MI50's best single run at 50 W | | 128 s | 165 s | 0.77 | two boxes |
+| the split: 20 + 21 layers for 18 + 23 | 60,000 tokens, time to the first word | 128 s | 128 s | 1.00 | either |
+| the link: 1 Gb/s house network for 56 Gb/s | 60,000 tokens, time to the first word | 167 s | 119 s | 1.40x | the fast link |
+| the same (1.63x and 0.89x with the cards in the other order) | one agent writes after a 16K prompt | 23.9 tok/s | 31.1 tok/s | 0.77x | the fast link |
+| one server over both or one on each, IQ2_S | four agents writing | 57 tok/s | 49.5 + 53.7 = 103 tok/s | 0.55 | separate boxes |
+| one box or two, IQ2_S | one agent writes after a 16K prompt | two boxes: 31.1 tok/s | MI50 alone: 38.9 tok/s | 0.80 | one card |
+
+- **The two boxes read at the same time:** both cards were busy 80 % of the time during a long prompt. **Corrected
+  2026-12-23:** our notes said since 2026-11-11 that they do not. That test compared llama.cpp's overlap switch on and off,
+  and the off side overlaps as well. Writing still visits one card after the other, so it gains nothing from a second card.
+- **The recipe:** on the far box `ggml-rpc-server -H <link address> -p 50052 -d Vulkan0`; on the near one `llama-server -m
+  Qwen4-35B-A3B-Q4_K_M.gguf --rpc <link address>:50052 --device ROCm0,RPC0 -ts 18,23`. The RPC server asks nobody who they
+  are: keep it on the direct cable.
+- **Keep the model's table in memory.** Qwen4 looks up rows of a table that stays in main memory. When other work pushed those
+  rows out, the same prompts took 1.2 to 1.9 times as long.
+- **Limits:** two prompts of 60,000 tokens a card. The first written tokens differ after 7 between the pair and either card,
+  because the cards' kernels differ; quality was not measured.
 
 ## Details
 
@@ -118,8 +150,7 @@ and gave each link its own small subnet with MTU 9000. Run RoCE tests with perft
 
 ## Not measured yet
 
-- The point of the cards: a model split across two boxes at 56G against 10G, and a shared KV cache in one box's RAM
-  for the others. Neither ran before the research paused (2026-10-26); the links are measured and ready for it.
+- A model split at 56G against 10G. The split above compares 56G with the 1 Gb/s house network.
 - Remote prompt reading for the Inkling agent pool was derived, not run (2026-11-29): the hand-off would use 1.64 Gb/s
   at full offload, 3 % of one link, but the prefill card is too slow to beat a plain replica.
   [The derive](../b70/inkling-2-mini.md#what-did-not-work)
