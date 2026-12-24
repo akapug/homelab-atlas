@@ -8616,7 +8616,7 @@
    "goal": "smarts",
    "verdict": "ruled-out",
    "label": "MEASURED",
-   "note": "MEASURED 12-23 on the MI25, twelve exact questions, 108 pairs: 79 of 108 right on both sides, 0 points [-9, 9], high wrote 1.47 times the tokens. Forecast was +10 [-4, 24]. Low stays; the longer exam on the B70 is ready and by the rule not started. READ 12-23 in the engine: a thinking budget under 8,192 tokens becomes effort low, and the seats' gate caps it at 4,096, so every seat on c0 thinks at low, while our own quality cases ran at high. Forecast, frozen: high better by 10 points [-4, 24] on twelve exact questions.",
+   "note": "MEASURED 12-23 on the MI25, twelve exact questions, 108 pairs: 79 of 108 right on both sides, 0 points [-9, 9], high wrote 1.47 times the tokens. Forecast was +10 [-4, 24]. Low stays; the longer exam on the B70 is ready and by the rule not started. READ 12-23 in the engine: a thinking budget under 8,192 tokens becomes effort low, and the seats' gate caps it at 4,096, so every seat on c0 thinks at low, while our own quality cases ran at high. Forecast, frozen: high better by 10 points [-4, 24] on twelve exact questions. On c0's own pack a longer exam of 12-24 says otherwise: see the row on 512 pairs.",
    "src": "lab notes",
    "kind": [
     "sampler-thinking"
@@ -9147,7 +9147,7 @@
    "goal": "speed",
    "verdict": "open",
    "label": "DERIVED",
-   "note": "DERIVED 12-23 by replaying 11.4 hours of c0: main chats save 0.24 M tokens and 63 s of waiting an hour, helpers lose 0.014 M and 4 s. This form was chosen after two others had been read, so it has no forecast of its own. The newest record is the wrong one to keep: it ends after the last answer's thinking, which the next prompt drops. On 3.9 hours after the choice: 73 s an hour saved, helpers lose nothing. 35 minutes in place of 30 give main chats nothing more. Its check on c1 passed on the second play (12-23): both main chats came back after the pool was turned over and after a stop; the first play had a fault of the test. On c0 since 21:33Z, its first two hours are not read. Forecast there: tokens of main chats that waited fall from 15.6 % of all new ones to 10 % [6, 14].",
+   "note": "FAILED its rule in its first two hours on live c0, 12-23 (MEASURED): text of lost chats 20.5 % of new tokens, where 10 % [6, 14] was forecast; 3 of 5 waiting main chats still lost. Off since 23:40Z. The engine's table held 16 entries under a cache mark that moves, so waiting chats were forgotten in minutes. A form with one entry a chat passes on paper with a store of 96 GiB (DERIVED); its first exam on c1 is UNDECIDED (12-24): with the word both waiting chats came back, without it one did as well, the test's fill was too small. A second play is frozen. DERIVED 12-23 by replaying 11.4 hours of c0: main chats save 0.24 M tokens and 63 s of waiting an hour, helpers lose 0.014 M and 4 s. This form was chosen after two others had been read, so it has no forecast of its own. The newest record is the wrong one to keep: it ends after the last answer's thinking, which the next prompt drops. On 3.9 hours after the choice: 73 s an hour saved, helpers lose nothing. 35 minutes in place of 30 give main chats nothing more. Its check on c1 passed on the second play (12-23): both main chats came back after the pool was turned over and after a stop; the first play had a fault of the test. On c0 since 21:33Z, its first two hours are not read. Forecast there: tokens of main chats that waited fall from 15.6 % of all new ones to 10 % [6, 14].",
    "src": "lab notes",
    "kind": [
     "kv-cache",
@@ -9341,7 +9341,7 @@
    "goal": "speed",
    "verdict": "open",
    "label": "DERIVED",
-   "note": "A seat waits at a compaction because the summary made ahead starts 16,410 tokens before it is due at a window of 216,064 tokens, whatever the card does, and takes some 300 s on a busy c0: 16 of 36 compactions of 12-23 waited over 5 s (MEASURED). DERIVED by replay of 133 compactions: with the earlier start one waits over 5 s, not 22. Proven on the program with a planted engine; set for the Qwen seats since 12-23 21:14Z: the first three swaps waited 0.5 to 0.6 s (MEASURED). Its count of 50 is not full, so it stays open. Price: 31,000 to 41,000 tokens stand word for word after a compaction, 14,000 to 16,410 before.",
+   "note": "A seat waits at a compaction because the summary made ahead starts 16,410 tokens before it is due at a window of 216,064 tokens, whatever the card does, and takes some 300 s on a busy c0: 16 of 36 compactions of 12-23 waited over 5 s (MEASURED). DERIVED by replay of 133 compactions: with the earlier start one waits over 5 s, not 22. Proven on the program with a planted engine; set for the Qwen seats since 12-23 21:14Z: of the first ten swaps nine waited 0.4 to 1.0 s and one 53.9 s, its summary not made ahead (MEASURED, 12-24 01:22Z). Its count of 50 is not full, so it stays open. Price: 31,000 to 41,000 tokens stand word for word after a compaction, 14,000 to 16,410 before.",
    "src": "lab notes",
    "kind": [
     "harness"
@@ -9457,6 +9457,58 @@
    ],
    "class": "scheduler-slot",
    "node": "q4-35b-mi25-mi50-link-1223"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "engine": "xe-serve",
+   "card": "b70",
+   "goal": "smarts",
+   "verdict": "measured",
+   "label": "MEASURED",
+   "src": "lab notes",
+   "kind": [
+    "sampler-thinking"
+   ],
+   "class": "config-sampler",
+   "date": "2026-12-24",
+   "lever": "thinking at effort high (a budget of 8,192 tokens) in place of low (4,096), 512 pairs of exact code reading on XeBit3.6m",
+   "note": "BETTER BUT DEAR by its frozen rule. MEASURED 12-24 on c1: 394 of 512 right against 334, +11.7 points [7.3, 16.1], for 2.62 times the tokens and 29.3 s a reply against 11.1. The forecast was wrong on both: 3 points [-2.5, 8.5] and 1.3 times [1.05, 1.8]; the MI25 had shown no difference on twelve questions with another pack. Single questions of code reading, not work; no seat was changed."
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "engine": "xe-serve",
+   "card": "b70",
+   "goal": "smarts",
+   "verdict": "measured",
+   "label": "MEASURED",
+   "src": "lab notes",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness",
+   "date": "2026-12-23",
+   "means": "prompt",
+   "lever": "one system line that asks for open working, 512 pairs of exact code reading on XeBit3.6m",
+   "note": "BETTER BUT DEAR by its frozen rule. MEASURED 12-23 on c1: +8.8 points [4.3, 13.3] at 1.99 times the tokens. Single questions, not work; a round of whole tasks is frozen and not played. Not played against effort high."
+  },
+  {
+   "box": "snoopy",
+   "model": "q4-35b",
+   "date": "2026-12-24",
+   "engine": "qwengine",
+   "card": "3090ti",
+   "lever": "a parked chat's copy in main memory that grows, in place of a whole copy each time (qwengine 0030)",
+   "goal": "speed",
+   "verdict": "measured",
+   "label": "MEASURED",
+   "note": "PASS by its frozen rule, not installed yet. MEASURED 12-24, four draws of real turns, both with 780 MiB more for chats: six agents 1.231x the turns an hour over 0029, lower bound 1.153x (forecast 1.21x [1.10, 1.32]), 1.288x the answer tokens; one agent 0.995x. 176 grown copies the same byte for byte as whole ones, 8 of 8 spoilt ones found, 48 of 48 texts equal. 5 to 12 % of the parked tokens are copied, all of them before.",
+   "src": "lab notes",
+   "kind": [
+    "kv-cache"
+   ],
+   "class": "memory-tier"
   }
  ],
  "not_levers": {
