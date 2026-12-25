@@ -14,12 +14,13 @@
   }
   // the KL / top-1 gate a run stands on (as the box map reads it): its own measured gate, else the newest gate measured on the
   // same store (model, engine and recipe.store equal) with the same arithmetic, else today's planner quality check on its recipe.
-  // The arithmetic (PR 1 of the Atlas): route trim, runtime repack, and the build, patches, KV type, quant and attention mode
+  // The arithmetic (PR 1 of the Atlas): route trim, runtime repack, and the build, patches, expert chunking, KV type, quant and attention mode
   // where both runs declare one. A field only one side declares cannot refuse; the basis names it
   function arithmetic(run) {
     const r = run.recipe || {}, c = r.conditions || {}, sv = r.serving || {}, s = x => (x === undefined || x === null ? null : JSON.stringify(x));
     return { trim: s(r.trim || []), rtr: s(!!r.rtr), commit: s(run.commit || run.engine_commit || r.commit || r.engine_commit || c.commit || c.engine_commit),
       build: s(run.build || r.engine_build || r.engine_pkg || c.package || (run.measured || {}).build), patches: s(run.patches || r.patches || c.patches),
+      chunking: s(r.expert_chunking || (c.levers || {}).expert_chunking),
       kv_type: s(r.kv_type || sv.kv || c.kv_type || c.kv), quant: s(r.quant || r.quant_mode || c.quant_mode), attention: s(r.attn_mode || c.attn_mode) };
   }
   function ownGate(m) {

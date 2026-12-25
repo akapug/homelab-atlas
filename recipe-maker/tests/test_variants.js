@@ -75,4 +75,10 @@ test('a layout naming a candidate the multibox data lacks is refused with that n
   assert.strictEqual(p.status, 'NOT PRICED'); assert(/no-such-candidate/.test(p.why));
 });
 
+test('a layout whose hop has no measured round trip is NOT PRICED, never DOES NOT FIT (the public copy holds no hop times)', () => {
+  const d = JSON.parse(JSON.stringify(data)); d.network.hop_rtt = [];
+  const p = at(row(rep(d), 'qfn', 'qfn-ud-q4kxl'), 'cards-3');
+  assert.strictEqual(p.status, 'NOT PRICED', p.why); assert(/no measured round trip/.test(p.why));
+});
+
 console.log(passed + ' tests passed');

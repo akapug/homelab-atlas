@@ -240,6 +240,7 @@ t('a KL gate is borrowed only from a run with the same arithmetic, and says whic
   assert.ok(!/gated/.test(basis({ trim: [{ layers: [20, 40], keep: 6 }] })), 'a route trim changes the arithmetic');
   assert.ok(!/gated/.test(basis({ kv_type: 'q8_0' })) && !/gated/.test(basis({ rtr: true })));
   assert.ok(/same store \(gated; declared by one run only: build\)/.test(basis({ engine_build: 'x' })), basis({ engine_build: 'x' }));
+  assert.ok(/declared by one run only: chunking\)/.test(basis({ expert_chunking: 'off' })), basis({ expert_chunking: 'off' }));
 });
 
 console.log(n + ' tests passed');

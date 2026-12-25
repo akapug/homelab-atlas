@@ -10474,6 +10474,23 @@
    ],
    "class": "config-sampler",
    "plain": "A model retrained to think less: playing now, no result"
+  },
+  {
+   "box": "none",
+   "model": "v41, glm",
+   "engine": "planner",
+   "date": "2026-12-25",
+   "goal": "speed",
+   "verdict": "open",
+   "label": "DERIVED",
+   "kind": [
+    "other"
+   ],
+   "class": "harness",
+   "lever": "distinct experts from measured routing counts, not uniform routing (idea: emberian, pull request 4 of the Atlas)",
+   "note": "The planner takes E(1-(1-k/E)^n) distinct experts a layer for n tokens; a skewed router reads fewer: sum over experts of 1-(1-p)^n. From the two measured counts (V4.1 coding_odd, 384 experts; GLM code, 288), tokens taken as independent: 0.81 and 0.76 of the uniform number at n 16, 0.79 and 0.82 at n 512, the same at n 1. Would change the CPU-expert decode and prefill bytes of those two models (decodeRoofCpu, prefillRoofCpu: fewer distinct experts read, so a higher batched bound and a refit of their fitted factors). The batched-pool term (data.batch) has no measured count. Not built.",
+   "src": "data/heat counts of the two models; src/model.js batchDistinct",
+   "plain": "Real routing reads about a fifth fewer distinct experts than assumed"
   }
  ],
  "not_levers": {

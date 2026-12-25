@@ -5898,7 +5898,8 @@
       const s = stages[i];
       if (s.box !== spec.client) {
         const tr = (spec.transport_by_box || {})[s.box] || spec.transport || 'tcp', probe = mbHop(data, spec.client, s.box, tr, 64);
-        if (!probe) return un('no measured round trip between ' + spec.client + ' and ' + s.box + ' over ' + tr + ' in data/interconnects.json hop_rtt: a hop the data does not hold is not priced');
+        // unpriced: the cards hold the plan (the memory checks are above); only the clock of this hop is missing
+        if (!probe) return Object.assign(un('no measured round trip between ' + spec.client + ' and ' + s.box + ' over ' + tr + ' in data/interconnects.json hop_rtt: a hop the data does not hold is not priced'), { unpriced: true });
         hops.push({ stage: i, kind: 'rpc', a: spec.client, b: s.box, transport: tr });
       } else if (i > 0 && stages[i - 1].box === spec.client && stages[i - 1].gpu !== s.gpu) hops.push({ stage: i, kind: 'pcie', a: s.box, b: s.box, g: s.g });
     }
@@ -6049,7 +6050,7 @@
     const spec = { id: 'variant ' + v.id + ' ' + layout.id, model: st.key, store: v.id, client: c.client, cards: c.cards, ctx: c.ctx || S.ctx || 32768, streams: S.streams || 1,
       kv_type: c.kv_type || S.kv_type || 'q8_0', split: 'memory', transport: c.transport || 'tcp', transport_by_box: c.transport_by_box || {}, displace: c.displace || [], mode: 'serial' };
     const plan = pipelinePlan(d2, spec);
-    if (plan.status !== 'OK') return { status: 'DOES NOT FIT', why: plan.why };
+    if (plan.status !== 'OK') return { status: plan.unpriced ? 'NOT PRICED' : 'DOES NOT FIT', why: plan.why };
     const r = pipelineRoof(d2, plan, 1, { consts: consts || cardConsts(data) });
     return { status: 'PREDICTED', tag: 'PREDICTED', tok_s: r.per_stream_tps, step_ms: 1e3 * r.step_s, weights_gb: plan.weights_gb, capacity_streams: plan.capacity_streams, slowest: r.slowest, calibration: r.calibration, parent: st.parent, experts_kept: st.experts_kept };
   }
@@ -6664,6 +6665,9 @@
     // n rows = s1 + lambda x (n / curve(n) - s1), s1 = 1 / curve(1) (the served build's per-row cost against the curve's build,
     // whose one-agent decode matched the served one: 68.8 vs 70.6 MEASURED). Solved from a named calibration point
     // (agentPointRescore), never from the point it is scored on
+    // A new prediction may not scale a step by a factor solved after the fact: only a replay of a frozen calibration passes it
+    // (frozen_calibration_replay, the guard of PR 4 of the Atlas)
+    if (o.decode_step_increment && !o.frozen_calibration_replay) return un('decode_step_increment is for replaying a frozen calibration only (opts.frozen_calibration_replay)');
     const lam = o.decode_step_increment ? v(o.decode_step_increment) : 1;
     const inc = agg => n => { if (lam === 1 || n <= 1) return agg(n); const s1 = 1 / agg(1); return n / (s1 + lam * (n / agg(n) - s1)); };
     const curveAgg = inc(curveAt);
@@ -6726,7 +6730,7 @@
     const run = (x, ov) => {
       const rec = P.find(r => r.id === x.opts_from);
       if (!rec) return { L: { why: 'no prediction record ' + x.opts_from }, r: null };
-      const L = agentLandscape(data, rec.query, Object.assign({}, rec.agents, x.override || {}, ov || {}, { batches: [x.B] }));
+      const L = agentLandscape(data, rec.query, Object.assign({}, rec.agents, x.override || {}, ov || {}, { batches: [x.B], frozen_calibration_replay: true }));
       return { L, r: L.status === 'OK' ? L.rows[0] : null };
     };
     // the step-increment arm: one factor on the batched part of the frozen curve's step (decode_step_increment), solved (bisection)
