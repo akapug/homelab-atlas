@@ -10491,6 +10491,163 @@
    "note": "The planner takes E(1-(1-k/E)^n) distinct experts a layer for n tokens; a skewed router reads fewer: sum over experts of 1-(1-p)^n. From the two measured counts (V4.1 coding_odd, 384 experts; GLM code, 288), tokens taken as independent: 0.81 and 0.76 of the uniform number at n 16, 0.79 and 0.82 at n 512, the same at n 1. Would change the CPU-expert decode and prefill bytes of those two models (decodeRoofCpu, prefillRoofCpu: fewer distinct experts read, so a higher batched bound and a refit of their fitted factors). The batched-pool term (data.batch) has no measured count. Not built.",
    "src": "data/heat counts of the two models; src/model.js batchDistinct",
    "plain": "Real routing reads about a fifth fewer distinct experts than assumed"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "engine": "xe-serve",
+   "goal": "speed",
+   "verdict": "kept",
+   "label": "MEASURED",
+   "kind": [
+    "scheduler"
+   ],
+   "class": "scheduler-slot",
+   "lever": "a helper whose card is full goes to the B70 with room",
+   "note": "Both B70s in real work: 571 tok/s from 11:54 AM to 12:01 PM PT (c1 had one request), 862 from 1:01 to 1:11 PM; nobody waited over 25 s; two chats moved. Ten minutes each, not the same work.",
+   "src": "lab notes",
+   "plain": "Helpers go to the card with room: 571 to 862 tok/s",
+   "date": "2026-12-25"
+  },
+  {
+   "box": "droopy",
+   "model": "q4-35b, inkling-2-mini, q38_27b",
+   "engine": "llama.cpp",
+   "card": "mi50",
+   "goal": "reach",
+   "verdict": "open",
+   "label": "MEASURED",
+   "kind": [
+    "hardware"
+   ],
+   "class": "config-sampler",
+   "lever": "Hillclimb forecast for a card nobody had measured: MI50 held to 12 GB, 120 W, Vulkan",
+   "note": "One card, not the one forecast for. Measured against forecast (80 % range), tok/s: Qwen4 55 against 106 (61 to 184); Inkling-2-Mini 29 against 73; Qwen3.8-27B 20.5 against 70. All three below the range. An NVIDIA check on a rented card comes tonight. Numbers as the lane lead gave them; only the 55 is also in our own record.",
+   "src": "fit-viz 3dab444a (the played first line)",
+   "plain": "Three forecasts for an unmeasured card were all too high",
+   "date": "2026-12-25"
+  },
+  {
+   "box": "none",
+   "model": "leanqwen-35b",
+   "engine": "xe-serve",
+   "goal": "smarts",
+   "verdict": "open",
+   "label": "DERIVED",
+   "kind": [
+    "quant"
+   ],
+   "class": "config-sampler",
+   "lever": "LeanQwen: the change its makers did not publish, read back from their 8-bit file",
+   "note": "Planned try. 98.3 % of their codes come out again. Rounding is 4 to 27 times the change, so a pack must start from full weights. The first stop rule asked the wrong question and was replaced before any score. No pack built, nothing played; test on a rented card and on our own box.",
+   "src": "lab notes lab notes",
+   "plain": "A trained change recovered from public files; not yet tried",
+   "date": "2026-12-25"
+  },
+  {
+   "box": "snoopy",
+   "model": "agent-venus-35b",
+   "engine": "llama.cpp",
+   "card": "3090ti",
+   "goal": "smarts",
+   "verdict": "open",
+   "label": "DERIVED",
+   "kind": [
+    "quant"
+   ],
+   "class": "config-sampler",
+   "lever": "Agent-Venus beside its base on whole tasks, both as 3-bit files",
+   "note": "Planned try, rule and forecast frozen: +5 points (-5 to 15) on 87 SkillsBench tasks, 35 % for a GO. A two-task rehearsal is ready and waits for a quiet desk; one round of both sides takes 18 hours (12 to 32). Outside number so far: below the base on Terminal-Bench.",
+   "src": "lab notes, lab notes",
+   "plain": "An agent-trained Qwen4: whole-task test ready, not played",
+   "date": "2026-12-25"
+  },
+  {
+   "box": "lassie",
+   "model": "qwen4",
+   "engine": "llama.cpp",
+   "card": "mi25",
+   "goal": "reliability",
+   "verdict": "ruled-out",
+   "label": "MEASURED",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness",
+   "lever": "strike sentences without a source after a dead look-up (last play)",
+   "note": "Made up 6 of 112 against 17 without it (8 allowed), 0 of 74 right ones touched, but 1 of 20 struck answers was left as a stump (0 allowed): not taken, both settings stay off. A cure for the stump is frozen on a lane, not played.",
+   "src": "lab notes",
+   "plain": "Fewer invented facts, but one broken answer: not taken",
+   "date": "2026-12-25"
+  },
+  {
+   "box": "droopy",
+   "model": "any",
+   "engine": "any",
+   "card": "mi50",
+   "goal": "reliability",
+   "verdict": "cured",
+   "label": "MEASURED",
+   "kind": [
+    "harness"
+   ],
+   "class": "ops",
+   "lever": "every run on an AMD card brings its heat stop, and it kills the whole unit",
+   "note": "The old stop read right and killed nothing. Seen to fire on a made-up 90 C.",
+   "src": "lab notes",
+   "plain": "A card heat stop that now really ends the run",
+   "date": "2026-12-25"
+  },
+  {
+   "box": "none",
+   "model": "any",
+   "engine": "fleet",
+   "goal": "reliability",
+   "verdict": "cured",
+   "label": "MEASURED",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness",
+   "lever": "a helper keeps its lead's whole brief and later words past a compaction",
+   "note": "Count corrected: 24 of 64 briefs cut before the release (19 of 58 in the first reading), not 38 of 116. First 72 minutes after: 0 of 21 cut.",
+   "src": "lab notes",
+   "plain": "Helpers no longer lose their instructions when their chat is shortened",
+   "date": "2026-12-25"
+  },
+  {
+   "box": "none",
+   "model": "any",
+   "engine": "voice-applet",
+   "goal": "reach",
+   "verdict": "open",
+   "label": "MEASURED",
+   "kind": [
+    "other"
+   ],
+   "class": "harness",
+   "lever": "who listens at the talk key is one setting: ours, theirs or none",
+   "note": "For a user beside another voice program: Voice then takes no key and opens no microphone. Built and landed; not used by anybody else yet.",
+   "src": "lab notes harness voice applet",
+   "plain": "Voice can sit beside another voice program without taking its key",
+   "date": "2026-12-25"
+  },
+  {
+   "box": "none",
+   "model": "qwen4",
+   "engine": "page-hands",
+   "goal": "reliability",
+   "verdict": "open",
+   "label": "DERIVED",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness",
+   "lever": "computer use: a page as text, a wall that only reads, a gate on each step",
+   "note": "Interface version 1 frozen; on a lane, not landed. No score yet.",
+   "src": "lab notes (lab notes)",
+   "plain": "Web page actions for our model, read-only by default; no score yet",
+   "date": "2026-12-25"
   }
  ],
  "not_levers": {
