@@ -1,5 +1,5 @@
 {
- "_doc": "Measured packs of a model the planner has no solver for, drawn in the Quality vs speed chart of their box (build.py measured_packs, src/app.js packLines). One entry a box and engine; a new pack is one row more in packs. form = the same pack run another way (drafts on): a line of its own, never part of the line through the packs. top1 = agreement with the full model in %, the chart's axis. A pack without its own top1 gives kl_ref (our KL to the series' reference pack) and is placed between the two packs of quality_between by it (DERIVED). speeds = reply tok/s summed over the agents, over the wall, prompts included unless where says otherwise. state goes into the legend. A speed may name its form (MTP), shown on its mark. A pack without a measured speed may give speed_ratio, its speed against speed_base (DERIVED); with neither it is listed, not drawn.",
+ "_doc": "Written by tools/hillclimb.py packs from runs/pack-series.json and runs/speeds.jsonl: change it there. Measured packs of a model the planner has no solver for, drawn in the Quality vs speed chart of their box (build.py measured_packs, src/app.js packLines). One entry a box and engine; a new pack is one row more in packs. form = the same pack run another way (drafts on): a line of its own, never part of the line through the packs. top1 = agreement with the full model in %, the chart's axis. A pack without its own top1 gives kl_ref (our KL to the series' reference pack) and is placed between the two packs of quality_between by it (DERIVED). speeds = reply tok/s summed over the agents, over the wall, prompts included unless where says otherwise. state goes into the legend. A speed may name its form (MTP), shown on its mark. A pack without a measured speed may give speed_ratio, its speed against speed_base (DERIVED); with neither it is listed, not drawn.",
  "series": [
   {
    "id": "odie-qwen4-xeserve",
@@ -207,7 +207,7 @@
    "model": "Qwen4-35B-A3B",
    "engine": "llama.cpp HIP with our kernels",
    "state": "measured, not deployed",
-   "where": "one Instinct MI50 16 GB, measured, not deployed: nothing serves from it. The marks at 110 W count writing only (their clock starts after the prompts are read) and are short runs while the card heats up: under a steady load it reaches 100 C in 41 seconds. With the air it has now, 50 W held for ten minutes but does not hold steady: on 12-24 one agent at 16K reached 92 C and was stopped after 25 min 45 s, still rising; what it carries for hours is UNKNOWN",
+   "where": "one Instinct MI50 16 GB, measured, not deployed: nothing serves from it. The marks count writing only, after prompts of 512 tokens. Its blower holds 45 W: 25 minutes at up to four agents, 91 C, still rising about a degree in six minutes. At 50 W it has to pause 12 % of the time; above that it takes only short loads from a cooled card, until a stronger blower is shown to hold more",
    "why_no_curve": "the planner has no speed model of this card with this engine: this is one pack as measured",
    "quality_note": "Nobody measured this pack's agreement with the full model. Its height is an estimate from another model's 2-bit file by the same method; its maker reports 95.3 % of the full model's task average.",
    "packs": [
@@ -221,28 +221,21 @@
      "kl_ref": null,
      "speeds": {
       "1": {
-       "v": 87.6,
-       "form": "MTP, while heating",
+       "v": 43.9,
+       "form": "45 W, held 25 minutes",
        "tag": "MEASURED",
-       "src": "lab notes: llama.cpp HIP with our kernels (k9), server, with MTP, card at 110 W, short runs that start at 66 C, median of 4 pairs; 77.0 with the kernels before (12-22)"
+       "src": "lab notes: Our kernels k11, prompts of 512 before each reply, 45 W for 25.2 minutes (12-25)"
       },
       "4": {
-       "v": 164.7,
-       "form": "no MTP, while heating",
+       "v": 95.06,
+       "form": "45 W, held 25 minutes",
        "tag": "MEASURED",
-       "src": "lab notes: llama.cpp HIP with our kernels (k7), server, without MTP, card at 110 W, short runs, median of 3 pairs; 136.0 before. Not run again with the last build k9, whose steps at this width take the same kernels; k9 with MTP gave 156.9 (12-22)"
-      },
-      "8": {
-       "v": 189.0,
-       "form": "MTP, while heating",
-       "tag": "MEASURED",
-       "src": "lab notes: llama.cpp HIP with our kernels (k9), server, with MTP, card at 110 W, short runs that start at 66 C, median of 4 pairs; 122.2 with the kernels before; the build k7 without MTP gave 188.9 (12-22)"
+       "src": "lab notes: Our kernels k11, prompts of 512 before each reply, 45 W for 25.2 minutes (12-25)"
       }
      }
     },
     {
      "pack": "GSQ-RCO IQ2_S",
-     "form": "50 W, held ten minutes",
      "top1": {
       "v": 88.7,
       "tag": "ESTIMATE",
@@ -250,12 +243,18 @@
      },
      "kl_ref": null,
      "speeds": {
-      "4": {
-       "v": 51,
+      "1": {
+       "v": 88.12,
        "tag": "MEASURED",
-       "src": "lab notes: k9, four agents without a break for ten minutes at a 50 W cap: 48 W, junction 88 to 91 C, 51 tok/s in all. 65 W reached 100 C after 295 seconds, 100 W after 45 (12-22). CORRECTED 12-24 (lab notes): 50 W does not hold for good with this blower either — one agent at 16K reached 92 C and was stopped after 25 min 45 s, still rising; what it carries for hours is UNKNOWN"
+       "src": "lab notes: Our kernels k11, prompts of 512 before each reply; one short load at a time from a cooled card, 100 W for 0.3 minutes (12-25)"
+      },
+      "4": {
+       "v": 186.54,
+       "tag": "MEASURED",
+       "src": "lab notes: Our kernels k11, prompts of 512 before each reply; one short load at a time from a cooled card, 100 W for 0.3 minutes (12-25)"
       }
-     }
+     },
+     "form": "100 W, 18 s at a time"
     }
    ]
   }

@@ -44,14 +44,15 @@ class MeasuredPacks(unittest.TestCase):
 
     def test_the_mi50_names_the_form_of_each_speed(self):
         s = next(s for s in self.page if s['id'] == 'droopy-qwen4-mi50')
-        self.assertEqual([(x['agents'], x['v'], x['form']) for x in s['packs'][0]['speeds']], [(1, 87.6, 'MTP, while heating'), (4, 164.7, 'no MTP, while heating'), (8, 189.0, 'MTP, while heating')])
-        self.assertEqual([(p['form'], x['agents'], x['v']) for p in s['packs'][1:] for x in p['speeds']], [('50 W, held ten minutes', 4, 51)])   # held ten minutes (stops from heat after 25 min 45 s)
+        self.assertEqual([(x['agents'], x['v'], x['form']) for x in s['packs'][0]['speeds']], [(1, 43.9, '45 W, held 25 minutes'), (4, 95.06, '45 W, held 25 minutes')])
+        self.assertEqual([(p['form'], x['agents'], x['v']) for p in s['packs'][1:] for x in p['speeds']],
+                         [('100 W, 18 s at a time', 1, 88.12), ('100 W, 18 s at a time', 4, 186.54)])
         self.assertEqual(s['state'], 'measured, not deployed')
 
     @unittest.skipUnless(shutil.which('node') and os.path.exists(os.path.join(ROOT, 'tools', 'page_vm.js')), 'node not installed, or the public copy')
     def test_the_chart_says_which_speeds_do_not_last(self):
         code = ("const N=require('./tools/page_vm.js').openDir('.');N.app.st.box='droopy';N.app.st.sel=null;N.app.compute();N.app.render();N.open('box');"
-                "const h=N.tab('box');console.log(JSON.stringify(['1 agent 87.6, MTP, while heating','4 agents 164.7, no MTP, while heating','8 agents 189.0, MTP, while heating','4 agents 51.0, 50 W, held ten minutes'].map(t=>h.includes('>'+t+'</text>'))));")
+                "const h=N.tab('box');console.log(JSON.stringify(['1 agent 43.9, 45 W, held 25 minutes','4 agents 95.1, 45 W, held 25 minutes','1 agent 88.1, 100 W, 18 s at a time','4 agents 186.5, 100 W, 18 s at a time'].map(t=>h.includes('>'+t+'</text>'))));")
         p = subprocess.run(['node', '-e', code], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(p.returncode, 0, p.stderr[-800:])
         self.assertEqual(json.loads(p.stdout), [True] * 4)
