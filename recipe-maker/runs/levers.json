@@ -7016,7 +7016,7 @@
   {
    "box": "colab",
    "model": "q4-35b",
-   "lever": "LoRA run 3 (q4lora-run3): DPO only from the base, one pass over all 451 habit loop pairs (oldest turns cut to fit 18,432 tokens), beta 0.1, no SFT, one arm",
+   "lever": "LoRA run 3: DPO only from the base, one pass over all 451 habit loop pairs (oldest turns cut to fit 18,432 tokens), beta 0.1, no SFT, one arm",
    "node": "q4-35b-fleet-lora-1217",
    "date": "2026-12-20",
    "verdict": "ruled-out",
@@ -7282,7 +7282,7 @@
   {
    "box": "colab",
    "model": "q4-35b",
-   "lever": "LoRA run 4 (q4lora-run4): run 3 with the DPO+RPO loss and its reference ending at each side's </tool_call> (call-span loss, tail masked), one pass over the 451 habit loop pairs, one arm",
+   "lever": "LoRA run 4: run 3 with the DPO+RPO loss and its reference ending at each side's </tool_call> (call-span loss, tail masked), one pass over the 451 habit loop pairs, one arm",
    "node": "q4-35b-fleet-lora-1217",
    "date": "2026-12-21",
    "verdict": "ruled-out",
@@ -10206,6 +10206,24 @@
    ],
    "class": "harness",
    "plain": "Our own card judges a step-in yes or no, not which kind"
+  },
+  {
+   "box": "snoopy",
+   "model": "nemochonk-nano",
+   "engine": "llama.cpp 858a5fe92c",
+   "card": "3090ti",
+   "date": "2026-12-25",
+   "goal": "smarts",
+   "verdict": "ruled-out",
+   "label": "MEASURED",
+   "lever": "NemoChonk Nano 95B in place of Qwen4 as the reviewer of drafts, effort low",
+   "note": "MEASURED 12-25 on 13 of 17 reviews, ended by its rule: 4 of 5 good drafts held back, 3 allowed (Qwen4 on the same: 3), 7 of 8 bad ones stopped (Qwen4: 8), 476 s a review against 36. Effort high gave no verdict in 16,384 tokens. The 40.6 GB build for a B70 is not fetched. Not shown: whether it names the right fault, work with tools.",
+   "src": "lab notes",
+   "kind": [
+    "sampler-thinking"
+   ],
+   "class": "config-sampler",
+   "plain": "A smarter model as our reviewer: held back 4 of 5 good drafts"
   }
  ],
  "not_levers": {
@@ -10215,7 +10233,14 @@
   "qwen-census-1223": "a count, no setting tested (lab notes): 408 building jobs of the Qwen helpers sorted; 35 % had nothing to do or a brief that could not be done, 33 % (half of the work) were finished and then stopped, 7 % cut off or wrong",
   "c0-busy-1223": "a price list, no setting tested (lab notes): of c0's wall at 99 % busy and 8 chats, 38 % is what each chat adds to a step, 29 % what every step costs, 22 % prompt passes, 4 % waiting for the host",
   "mi25-screen-1223": "fitness of a card as a screen, no setting tested (lab notes): Qwen4 IQ2_S on the MI25 read 109 of 120 questions right against c0's 104 of 120, the same five weak ones; ideas are tried there first",
-  "qwen-causes-1223": "a count over records (lab notes): finished commits without a next owner, work nobody shows is needed, and a named test that stands for the whole promise"
+  "qwen-causes-1223": "a count over records (lab notes): finished commits without a next owner, work nobody shows is needed, and a named test that stands for the whole promise",
+  "q4-lora-run5-1225": "dropped before training, no unit spent: hardly any lost work is training's to move (lab notes)",
+  "q4-nv4-check-1224": "a fault found in the solve runs' inputs, no setting tried (lab notes)",
+  "c1-room-1225": "room on the second card: armed, its plays are not all read; the lever row comes with the verdict (lab notes)",
+  "c0-clause9-1224": "one list of the numbers stated for c0; its two gate switches are built and off, not played (lab notes)",
+  "hq-hard40-1225": "an exam armed, not played: no result yet (lab notes)",
+  "skydive-touches-1224": "findings from outside reading, links and unconfirmed marks, no setting tried (lab notes)",
+  "q4-hard40-1225": "an exam of two packs, armed and not read: the lever row comes with the result (lab notes)"
  },
  "about_next": "next: the planned next step per box and model (box-booking reads it into the box map as next_step / next_lever): step = what runs next, ref = its ledger row, blocker = what stops the lane today when no quality-gate FAIL says it. One entry per box and model; replace it when the step changes.",
  "next": [
