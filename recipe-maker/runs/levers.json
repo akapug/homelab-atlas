@@ -10092,12 +10092,12 @@
    ],
    "class": "harness",
    "date": "2026-12-25",
-   "verdict": "open",
+   "verdict": "ruled-out",
    "label": "PREDICTED",
    "lever": "without a net the box reads its finished answer and asks once more when it names a place that stands neither in the question nor in the calendar",
-   "note": "Not run. The second day left 5 of 152 made-up answers, 3 of them without any tool call, where the tool's own words cannot reach.",
-   "src": "lab notes",
-   "plain": "The box reads its own answer again before it names a place"
+   "note": "The second day left 5 of 152 made-up answers, 3 of them without any tool call, where the tool's own words cannot reach. CLOSED 2026-12-25: the second look takes 5.7 s an answer (2 allowed); a check by code is free and leaves 8 of 12 hard ones (4 allowed); bar frozen before the play No number: counts made-up answers of 152 (3 without, 1 with the second look), not a speed on an atlas job",
+   "src": "lab notes; household-calls-1223 unpublished",
+   "plain": "The box finds most of its own made-up names, but needs 6 seconds an answer"
   },
   {
    "box": "odie",

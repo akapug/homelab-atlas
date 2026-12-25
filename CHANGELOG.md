@@ -6,6 +6,10 @@ day). Results that change a headline number say so.
 
 ## [Unreleased]
 
+- 2026-12-25: results of 12-20 to 12-25: a Qwen4 file larger than an 11 GB card (30.4 tok/s with an expert cache), one
+  model over an MI50 and an MI25 in two boxes (28.3 tok/s), 40 hard problems for three smaller files (16, 16, 12), many
+  agents on the 3090 Ti, drafts for ten writing chats on a B70, tool calling at low effort, the MI50's heat at 50 W.
+
 - Recipe Maker updated to fit-viz `5a33b3f4f8`; rebuilt the planner and checked its accuracy table.
 
 - Recipe Maker updated to fit-viz `c26d56bd00`; rebuilt the planner and checked its accuracy table.

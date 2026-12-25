@@ -373,6 +373,35 @@ the slot the eviction would empty, keep its pages mapped and map only the growth
   has to recompute; at 8 lanes level to 1.054x (one run).
 - **MTP challengers in the loop,** three of them: 7 % to 22 % fewer turns an hour after one pair each.
 
+## Ten writing chats with drafts, and three more changes on one card (2026-12-21 to 12-24)
+
+One Arc Pro B70, Qwen4-35B-A3B at 3.6 bits a weight, on our build of xe-serve (**not published**).
+
+- **Drafts for up to 10 writing chats in place of 4:** on chats that only write, 1.229x as fast at 5 chats, 1.206x at 6,
+  1.199x at 8 and 1.062x at 10 (13 to 15 alternating pairs a width); 1.169x [1.161, 1.178] by the mix of steps the card
+  had in service. 160 of 160 replies brought no new text.
+- **Three decode changes together** (attention kernels, parallel kernel launches, the 3-bit up-projection): 12 agents
+  with parked conversations took 7.67 % and, on the held-out set, 9.48 % more turns an hour (five valid pairs); in
+  service the engine was 7.4 % less busy [6.4, 8.2]. The quality check, 2 of 12 tasks before and after, excludes only a
+  near-total loss.
+- **First token of a long prompt 1,366.9 to 1,187.3 ms,** by keeping token ids between turns and uploading a restored
+  snapshot behind the first prefill pass (median of 6, every reply and snapshot hash equal).
+- **Parked conversations live through an engine restart:** 99 of 99 were found after one.
+
+## Forty hard problems for three smaller Qwen4-35B-A3B files (2026-12-25)
+
+40 hard LiveCodeBench problems, one round each, effort xhigh, no thinking budget, a 65,536-token cap. Engines, cards
+and the number of chats at once differ, so no speed here compares the files.
+
+| file | engine and card | right of 40 | cut at the cap | tokens a reply |
+|---|---|---:|---:|---:|
+| GSQ-RCO IQ3_S (16.6 GB) | llama.cpp with a DFlash2 drafter, RTX 3090 Ti | 16 | 14 | 36,940 |
+| our 3.6-bit int pack | our build of xe-serve, B70 | 16 | 17 | 42,543 |
+| our 3.3-bit int pack | our build of xe-serve, B70 | 12 | 18 | 41,697 |
+
+The 3.3-bit pack scored 10 points under the 3.6-bit one, paired (-19.9 to -0.1). IQ3_S and the 3.6-bit pack tie at 16
+(-13 to +13, 90 % range): one round cannot tell them apart. Neither pack is published.
+
 ## Reproduce
 
 Build llama.cpp `59b716523f` with SYCL (oneAPI 2026.1) after `git apply sycl-small-k-batched-mul-mat.patch`. One server

@@ -191,6 +191,37 @@ With heat out of the way the 110 W cap became the limit (loaded median draw 113 
 above then lifted. At 180 W running Qwen4 the junction peaks at 90 C, so the blower matters: do not run this on a
 passive card in a case without airflow through the fins.
 
+## One model over two cards in two boxes (2026-12-23)
+
+An MI25 (120 W, upstream Vulkan, in the box above) and a 16 GB AMD Instinct MI50 (45 W, llama.cpp 3a4d304 HIP with our
+own unpublished kernels, in box B) over a 56 Gb/s InfiniBand link, 4 cores a box. The model is Qwen4-35B-A3B at
+Q4_K_M (22.0 GB), which neither card holds: 18 layers on the MI50, 23 on the MI25.
+
+| one agent, 16K prompt | tok/s written |
+|---|---:|
+| the two cards | **28.3** (28.3, 27.1, 29.0) |
+| MI50 alone, experts of 17 layers in memory | 10.8 |
+| MI25 alone, experts of 15 layers in memory (one reading) | 11.3 |
+
+On a file that fits one card (IQ2_S) the two cards read one 60,000-token prompt at the same time: first token in 127.6 s
+against 188.6 s on the MI50 alone at the same 45 W (0.68; 0.77 against its one reading at 50 W). They write slower than
+one card does (31 against 39 tok/s), and four agents did better on two separate cards. Over the house network the first
+token took 1.40x as long, so the fast link is needed. The first tokens differ between the two cards' kernels; quality
+was not measured. Lookup-table rows pushed out of memory by builds had to be held in place for these readings.
+
+## Thinking at low effort calls the tool when it is needed (2026-12-23)
+
+Qwen4-35B-A3B IQ2_S on the MI25 as a small household assistant, llama.cpp. With thinking off the model often answered
+from memory. At low thinking effort, over 160 questions that need a tool (three draws), it called the tool in 97.3 % of
+cases [95.2, 99.0] against 82.7 %; needless calls 3 of 200 against 1; about 1.6 s more an answer. On 115 harder questions
+93.9 % against 77.4 %, which is under the 95 % bar we had set.
+
+## An MI50 on 50 W: fast enough, too hot to keep at it (2026-12-24)
+
+A 16 GB MI50 held at 50 W, which is what a PCIe slot alone gives, with a blower and our unpublished kernels, in a test box limited to the 4 cores
+of a small office machine: one agent wrote 38.2 tok/s at 16K with 28 GB of memory, but heat ended a half-hour run after
+25 minutes 45 seconds (92 C junction). Ten minutes hold. A real case and its air were not tried.
+
 ## Limits
 
 - **One card, one model.** Everything here is one MI25 serving one model. We have not split a model over two MI25s.

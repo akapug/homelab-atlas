@@ -77,6 +77,22 @@ merged. A consumer card from 2017, one kernel:
   `LLAMA_FA_DEC_MAX_Q_SPARSE` (8), `LLAMA_FA_DEC_SPLITS` (0 = from the SM count). Ledger ids `lassie-v41-q8-fs3dec` and
   `lassie-v41-q8-fs3hybc`.
 
+## Qwen4-35B-A3B, a file larger than the card: an expert cache doubles writing (2026-12-25)
+
+The same card, now in box B (HP Z8 G4, 2x Xeon Gold 5215), 4 threads, builds running on the box. GSQ-RCO IQ3_S
+(16.6 GB) on upstream llama.cpp 3a4d304, -ub 512. The experts that are not on the card are in memory.
+
+| on the card | one short chat, tok/s | four chats together, tok/s | reading, tok/s |
+|---|---:|---:|---:|
+| 19 of 40 expert layers, as many as fit | 14.2 | 18.1 | 190 |
+| 10 expert layers | 10.0 | 12.7 | 141 |
+| no expert layer, a 5,500 MiB cache of busy experts (--moe-cache-mib, --moe-cache-cpu-share 0) | 30.4 (26.8 and 34.1) | 35.3 | 179 |
+
+One pass for each fixed split and two for the cache; the two cache passes lie a quarter apart and we found no cause.
+Every expert layer left in memory costs about 3.3 ms a token (two points, so no proof of a line). Only passes that did
+not stream weights from disk are counted. The first word of four long chats at once takes minutes: 525 s for the last
+one with the cache. Quality was not measured on this run.
+
 ## Reproduce
 
 - The Ornith-1.5-35B-A3B layout, with every command and switch: [the MI25 entry, To run it](../mi25/#to-run-it).

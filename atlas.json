@@ -1,6 +1,6 @@
 {
   "schema": "homelab-atlas/1",
-  "updated": "2026-12-19",
+  "updated": "2026-12-25",
   "notes": "Mirrors the card pages; if they disagree the card page wins. decode_tps/prefill_tps are tokens per second for one request unless streams>1 (then summed). status: measured | unpublished-code (the build includes changes not in public branches). quality_on_this_build: false marks a result whose quality check ran on another build, card or configuration than the speed figure (its conditions and quality text say which); absent means the check ran on the configuration the result names. A result that needs several cards lists them all in cards; card is the one whose page it cites. workload: bench (fixed prompts, one request at a time), agent-served (per-request decode measured while serving a coding agent; the agent's wall time also holds prompt reading and tool time), synthetic-many-agents (every agent reads one prompt once, then writes: decode capacity, not what agents doing real work get), agent-pool (live coding agents, each its own session, working a task set with a grader; decode_tps is the server's generated tokens summed over agents over the window, prompt reading and tool time included in the window), agent-replay (recorded coding-agent sessions replayed with their own prompts, outputs and tool time; agent_useful_tps is output tokens over the measured window, summed over agents). agent_useful_tps: what agents got, prompt reading and tool time included.",
   "boxes": [
     {
@@ -113,6 +113,15 @@
       "vram_gb": 0,
       "arch": "Zen 1, AVX2",
       "page": "epyc-cpu/"
+    },
+    {
+      "id": "mi50",
+      "box": "B",
+      "model": "AMD Radeon Instinct MI50 (16 GB)",
+      "vram_gb": 16,
+      "arch": "Vega 20 gfx906, HBM2",
+      "bus": "PCIe 3 x16",
+      "page": "mi25/"
     }
   ],
   "results": [
@@ -867,6 +876,56 @@
       "status": "measured",
       "source": "b70/deepseek-v41-flash-1214.md#at-a-glance",
       "workload": "bench"
+    },
+    {
+      "card": "gtx-1080-ti",
+      "model": "Qwen4-35B-A3B",
+      "weights": "GSQ-RCO IQ3_S GGUF (16.6 GB)",
+      "engine": "llama.cpp 3a4d304",
+      "decode_tps": [
+        26.8,
+        34.1
+      ],
+      "prefill_tps": 179,
+      "streams": 1,
+      "conditions": "no expert layer fixed on the card, --moe-cache-mib 5500, --moe-cache-cpu-share 0, the other experts in memory, 4 threads, -ub 512, box B with builds running; two passes",
+      "quality": "not measured on this run",
+      "date": "2026-12-25",
+      "status": "measured",
+      "source": "1080-ti/#qwen4-35b-a3b-a-file-larger-than-the-card-an-expert-cache-doubles-writing-2026-12-25",
+      "workload": "bench"
+    },
+    {
+      "card": "mi25",
+      "cards": [
+        "mi25",
+        "mi50"
+      ],
+      "model": "Qwen4-35B-A3B",
+      "weights": "Q4_K_M GGUF (22.0 GB)",
+      "engine": "llama.cpp 3a4d304, MI25 stock Vulkan, MI50 HIP with our kernels",
+      "decode_tps": 28.3,
+      "streams": 1,
+      "conditions": "16K prompt, 23 layers on the MI25 at 120 W and 18 on the MI50 at 45 W, two boxes over 56 Gb/s InfiniBand, 4 cores a box",
+      "quality": "not measured",
+      "date": "2026-12-23",
+      "status": "unpublished-code",
+      "source": "mi25/qwen4-35b-a3b.md#one-model-over-two-cards-in-two-boxes-2026-12-23",
+      "workload": "bench"
+    },
+    {
+      "card": "rtx-3090-ti",
+      "model": "Qwen4-35B-A3B",
+      "weights": "3.6-bit int pack",
+      "engine": "our batching fork of qwengine",
+      "decode_tps": 124,
+      "streams": 12,
+      "conditions": "recorded agent conversations, four turns an agent, all asking at once, temperature 1; output tokens over the whole run (46 before)",
+      "quality": "24 of 24 sampled turns give the same tokens at the same seed",
+      "date": "2026-12-22",
+      "status": "unpublished-code",
+      "source": "3090-ti/#many-agents-on-our-own-engine-parked-chats-drafts-streamed-tool-calls-2026-12-22-to-12-24",
+      "workload": "agent-replay"
     }
   ]
 }

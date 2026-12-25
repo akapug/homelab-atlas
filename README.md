@@ -16,9 +16,28 @@ were measured in tokens per second, and some in pages of confident garbage text.
 Pick one of our four boxes and see which layouts of a big MoE model fit it, how fast each should run, and how
 the predictions compare with our measured runs. Nothing to install.
 
-## Where it stands (2026-12-19)
+## Where it stands (2026-12-25)
 
 The target since 11-10: many coding agents at once from the boxes that run around the clock. Newest first:
+
+- **A file larger than the card: 30.4 tok/s from an 11 GB GTX 1080 Ti** (two passes, 26.8 and 34.1) for Qwen4-35B-A3B
+  at 16.6 GB, with a 5,500 MiB cache of the busy experts and the rest in memory; 14.2 with fixed layers. One short chat,
+  4 threads, box busy with builds; quality not measured. [1080 Ti](1080-ti/#qwen4-35b-a3b-a-file-larger-than-the-card-an-expert-cache-doubles-writing-2026-12-25)
+- **One 22 GB model over two 16 GB cards in two boxes: 28.3 tok/s,** against 10.8 and 11.3 on either card with experts
+  in memory (AMD MI50 and MI25, 56 Gb/s InfiniBand, one agent at 16K). The pair also reads one long prompt in 0.68 of the
+  MI50's time. [MI25](mi25/qwen4-35b-a3b.md#one-model-over-two-cards-in-two-boxes-2026-12-23)
+- **40 hard LiveCodeBench problems on smaller files: 16, 16 and 12,** one round each at a 65,536-token cap: GSQ-RCO IQ3_S
+  on the 3090 Ti, and our 3.6-bit and 3.3-bit packs (not published) on a B70. [B70 entry](b70/qwen4-35b-a3b.md#forty-hard-problems-for-three-smaller-qwen4-35b-a3b-files-2026-12-25)
+- **Many agents on our own engine on the 3090 Ti (not published):** twelve agents' output went from 46 to 124 tok/s over
+  a whole replay, and six agents taking turns finished in 41 s in place of 156. [3090 Ti](3090-ti/#many-agents-on-our-own-engine-parked-chats-drafts-streamed-tool-calls-2026-12-22-to-12-24)
+- **One B70, our build of xe-serve (not published):** drafts for up to 10 writing chats in place of 4 are 1.169x as fast
+  by the mix of steps in service, and parked conversations live through a restart. [B70 entry](b70/qwen4-35b-a3b.md#ten-writing-chats-with-drafts-and-three-more-changes-on-one-card-2026-12-21-to-12-24)
+- **A small assistant that calls its tool:** low thinking effort in place of none, 97.3 % against 82.7 % of questions that
+  need one (Qwen4-35B-A3B on an MI25). [MI25](mi25/qwen4-35b-a3b.md#thinking-at-low-effort-calls-the-tool-when-it-is-needed-2026-12-23)
+- **Losers this week.** An MI50 held at 50 W overheats after 26 minutes of unbroken work
+  ([MI25 page](mi25/qwen4-35b-a3b.md#an-mi50-on-50-w-fast-enough-too-hot-to-keep-at-it-2026-12-24)). On the 40 problems our 3.3-bit pack lost 10 points to the 3.6-bit one.
+
+Earlier, up to 12-19:
 
 - **Qwen4-35B-A3B on our own engine: 1.131x a warm vLLM server on the RTX 3090 Ti.** Our batching fork of qwengine (not
   published) replays 34 recorded agent turns 1.131x as fast as HyperQwen (vLLM) as this card serves it, 1.058x on

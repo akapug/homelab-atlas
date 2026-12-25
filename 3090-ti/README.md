@@ -479,6 +479,21 @@ hang and a power cut) were resumed from the last answered question, discarding t
   thorough reader and the most expensive. Sage-A1.5 is thrilling to watch at 160 tok/s and calm on clean code, but
   not reliable enough to be the reviewer.
 
+## Many agents on our own engine: parked chats, drafts, streamed tool calls (2026-12-22 to 12-24)
+
+Qwen4-35B-A3B on our batching fork of qwengine (**not published**), replaying recorded agent conversations.
+
+- **Every snapshot of a parked conversation is kept:** six agents taking turns strictly in rotation needed 41.0 s for
+  30 turns, 156.0 s before; 12 of 12 turns gave the same tokens as a resume in place.
+- **Drafts for sampled requests, room for 24 parked conversations and a queue of 32:** four turns an agent, all asking
+  at once, temperature 1, output tok/s over the whole run: 65 to 74 for one agent, 94 to 117 for six, 46 to 124 for
+  twelve.
+- **Tool calls sent as they are written:** first token of a conversation already read, one agent, 0.457 to 0.116 s. With
+  six agents no difference: there the wait is for the others.
+- **780 MiB more for conversations while nobody is at the desktop:** six agents did 1.296x the turns an hour (lower
+  bound 1.044x). A parked copy that grows, in place of a whole copy each time, added 1.231x on top (lower bound 1.153x);
+  one agent 0.995x.
+
 ## What did not work
 
 Banked with their conditions, because a loser on this box can be the right answer on another.
