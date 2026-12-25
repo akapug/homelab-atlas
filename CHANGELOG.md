@@ -6,6 +6,8 @@ day). Results that change a headline number say so.
 
 ## [Unreleased]
 
+- Recipe Maker updated to fit-viz `83e31d8f19`; rebuilt the planner and checked its accuracy table.
+
 - Recipe Maker updated to fit-viz `64eb38939d`; rebuilt the planner and checked its accuracy table.
 
 - 2026-12-25: results of 12-20 to 12-25: a Qwen4 file larger than an 11 GB card (30.4 tok/s with an expert cache), one

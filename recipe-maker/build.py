@@ -1261,10 +1261,12 @@ for bk, kind in (('droopy', 'nvme'), ('snoopy', 'nvme'), ('odie', 'nvme'), ('las
 # One SLOT1, five alternatives. Only gpus participates in probe matching and installed-card planning.
 _DELL = 'data/boxes/dell-3620-1.json 2026-12-16'
 _SLOT1 = 'Dell Precision 3620 Technical Guidebook p.17, SLOT1 (slot capability, not a negotiated link)'
-_PAID = 'used price seen 2026-12, rounded to $5; excludes host, power and cooling upgrades'
+_PRICES = json.load(open(os.path.join(HERE, 'data', 'card-prices.json')))
 
 
-def _slot_option(key, name, gib, bw, watts, price):
+def _slot_option(key, name, gib, bw, watts):
+    p = _PRICES['cards'][key]
+    price = n(p['usd'], {'REPORTED': R, 'ESTIMATE': E}[p['tag']], p.get('src') or _PRICES['note'])
     spec = 'Qwen4 card suite recipes.json: ' + key + ' nameplate (not measured in this box)'
     if key == 'p40':
         spec = 'ESTIMATE: Tesla P40 nominal 24 GiB, 384-bit GDDR5 at 7 Gbit/s, 250 W board; not in the card suite'
@@ -1290,12 +1292,11 @@ boxes['dell-3620-1'] = {
     'note': 'Every option exceeds the stock 150 W graphics limit. Check power, clearance, cooling and firmware before assuming fit.',
     'gpus': [],
     'slot_options': [
-        _slot_option('mi50', 'AMD Instinct MI50', 16, 1024, 300, n(275, R, _PAID)),
-        _slot_option('mi25', 'AMD Instinct MI25', 16, 484, 300, n(140, R, _PAID)),
-        _slot_option('p100', 'NVIDIA Tesla P100 PCIe', 16, 732, 250, n(205, R, _PAID)),
-        _slot_option('m60', 'NVIDIA Tesla M60 (2 separate 8 GiB GPUs, not pooled)', 8, 160, 300, n(45, R, _PAID)),
-        _slot_option('p40', 'NVIDIA Tesla P40', 24, 336, 250,
-                     n(175, E, 'ESTIMATE: midpoint of $150-200 in lab notes (2026-05-18); no purchase or current quote')),
+        _slot_option('mi50', 'AMD Instinct MI50', 16, 1024, 300),
+        _slot_option('mi25', 'AMD Instinct MI25', 16, 484, 300),
+        _slot_option('p100', 'NVIDIA Tesla P100 PCIe', 16, 732, 250),
+        _slot_option('m60', 'NVIDIA Tesla M60 (2 separate 8 GiB GPUs, not pooled)', 8, 160, 300),
+        _slot_option('p40', 'NVIDIA Tesla P40', 24, 336, 250),
     ],
 }
 

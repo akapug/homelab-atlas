@@ -1,0 +1,30 @@
+{
+ "_doc": "What a used card costs, in dollars: the card alone, without host, power and cooling. Read by build.py (the Dell 3620 comparison) and tools/hillclimb.py (which card for a model). A new price goes here and nowhere else.",
+ "note": "used price seen 2026-12, rounded to $5; excludes host, power and cooling upgrades",
+ "cards": {
+  "mi50": {
+   "usd": 275,
+   "tag": "REPORTED"
+  },
+  "mi25": {
+   "usd": 140,
+   "tag": "REPORTED"
+  },
+  "p100": {
+   "usd": 205,
+   "tag": "REPORTED",
+   "name": "Tesla P100"
+  },
+  "m60": {
+   "usd": 45,
+   "tag": "REPORTED",
+   "name": "Tesla M60"
+  },
+  "p40": {
+   "usd": 175,
+   "tag": "ESTIMATE",
+   "name": "Tesla P40",
+   "src": "ESTIMATE: midpoint of $150-200 in lab notes (2026-05-18); no purchase or current quote"
+  }
+ }
+}

@@ -10276,6 +10276,114 @@
    ],
    "class": "harness",
    "plain": "The loop cure folded into the 4-bit pack: built, not yet played"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "engine": "ninfer",
+   "card": "rtx6000",
+   "date": "2026-12-25",
+   "goal": "speed",
+   "verdict": "kept",
+   "label": "MEASURED",
+   "lever": "a voice call: work inside the speaker's silence, cut the first sentence early, more processor cores for speech",
+   "note": "From the last word to the first sound, 20 made turns in a real browser: 2.57 to 1.54 s in the middle, 15 of 20 under 1.8 s. Forecast 1.45 s held on a quiet box, not at load 80. Not shown: a real person's call.",
+   "src": "lab notes",
+   "kind": [
+    "latency"
+   ],
+   "class": "harness",
+   "plain": "Voice answers start sooner: 2.57 to 1.54 seconds in the middle"
+  },
+  {
+   "box": "z840",
+   "model": "q4-35b",
+   "engine": "ninfer",
+   "card": "rtx6000",
+   "date": "2026-12-25",
+   "goal": "speed",
+   "verdict": "kept",
+   "label": "MEASURED",
+   "lever": "one chunk at a time of a neighbour's long prompt (--peer-prefill-span-chunks 1)",
+   "note": "First word while others send 23,600 to 28,000 token prompts without a break: 8.5 to 1.4 s in the middle, a long prompt alone 0.5 percent slower. With all four places taken the patch that cures it (13.6 to 0.69 s) is not live: forecast 19 of 20 under 0.5 s, got 7 of 18.",
+   "src": "lab notes",
+   "kind": [
+    "latency"
+   ],
+   "class": "scheduler-slot",
+   "plain": "A short question no longer waits behind long prompts: 8.5 to 1.4 seconds"
+  },
+  {
+   "box": "lassie",
+   "model": "kokoro",
+   "engine": "kokoro",
+   "card": "mi25",
+   "date": "2026-12-25",
+   "goal": "speed",
+   "verdict": "measured",
+   "label": "MEASURED",
+   "lever": "the speaking voice on a card instead of processor cores",
+   "note": "Twenty first pieces, spoken on an MI25 and brought over the network: speaking 0.79 to 0.28 s, first sound 1.54 to 1.09 s, 19 of 20 under 1.8 s (forecast 1.0 s, 19). 1.5 GB of the card. Not live.",
+   "src": "lab notes",
+   "kind": [
+    "latency"
+   ],
+   "class": "harness",
+   "plain": "The voice speaks from a card: first sound 1.09 seconds, not 1.54"
+  },
+  {
+   "box": "droopy",
+   "model": "q4-35b",
+   "engine": "llama.cpp",
+   "card": "mi50",
+   "date": "2026-12-25",
+   "goal": "cost",
+   "verdict": "measured",
+   "label": "MEASURED",
+   "lever": "an MI50 16 GB beside an MI25, at the same watts, with our own kernels",
+   "note": "Four jobs at once (3,300 tokens in, 150 out): 2.6 to 3.0 times the jobs and 2.6 to 2.9 times the jobs a joule. With stock kernels on both only 1.5 to 1.6 times. The blower here holds 45 W for 25 minutes. 36 of 40 forecast cells inside their 80 percent range.",
+   "src": "lab notes",
+   "kind": [
+    "hardware"
+   ],
+   "class": "compute-slow-path",
+   "plain": "At equal watts an MI50 does about three times the work of an MI25"
+  },
+  {
+   "box": "lassie",
+   "model": "q4-35b",
+   "engine": "llama.cpp",
+   "card": "mi25",
+   "date": "2026-12-25",
+   "goal": "smarts",
+   "verdict": "ruled-out",
+   "label": "MEASURED",
+   "lever": "a small box without a network opens the look-up that the model did not open",
+   "note": "Free and harmless, but 12 of 56 hard answers still named something made up; 4 were allowed, 15 without it. Not taken.",
+   "src": "lab notes",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness",
+   "plain": "Opening the look-up for the model: still 12 of 56 answers made up"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "engine": "xe-serve",
+   "card": "b70",
+   "date": "2026-12-25",
+   "goal": "cost",
+   "verdict": "open",
+   "label": "DERIVED",
+   "lever": "keep each thought for the short-lived agents too, as the helpers' seats do",
+   "note": "Guessed 1.10x [0.9, 1.4] on card work a finished job; on recorded tasks kept thinking needed 0.40 [0.31, 0.51] times the lane minutes. Not played for these agents. From a review of where ten times could come from: no single part gives it.",
+   "src": "lab notes",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness",
+   "plain": "Keeping thoughts for short-lived agents too: not yet played"
   }
  ],
  "not_levers": {
@@ -10295,7 +10403,8 @@
   "q4-hard40-1225": "an exam of two packs, armed and not read: the lever row comes with the result (lab notes)",
   "ib-one-use-1225": "ten uses of the InfiniBand ring priced, one test not run yet (lab notes)",
   "mi50-cooling-z6-1225": "a cooling test with script and forecast ready, not run (lab notes)",
-  "iq3s-hard40-1225": "an exam of one file, not graded yet (lab notes)"
+  "iq3s-hard40-1225": "an exam of one file, not graded yet (lab notes)",
+  "think-test-1225": "armed for 12-25 11 PM PT, no result: short thoughts with a test after each against one long thought"
  },
  "about_next": "next: the planned next step per box and model (box-booking reads it into the box map as next_step / next_lever): step = what runs next, ref = its ledger row, blocker = what stops the lane today when no quality-gate FAIL says it. One entry per box and model; replace it when the step changes.",
  "next": [
