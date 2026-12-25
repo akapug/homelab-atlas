@@ -5962,7 +5962,7 @@
    "steps": [
     {
      "id": "topk-quality-probe",
-     "state": "running",
+     "state": "failed",
      "do": "Zero the weights of the dropped experts at k=6 and k=4, rescale the rest, and read quality against k=8; no speed kernels.",
      "gate": "Go on to kernels only if KL is at most 0.0199 and tool-call top-1 at least 0.9865 (the numbers of the 12-22 read, to be frozen by the probe itself).",
      "falsifier": "KL over 0.0199 or tool-call top-1 under 0.9865; after that, under 0.8 ms saved a step at 12 rows.",
@@ -5977,8 +5977,14 @@
       "refuter": "none yet",
       "run": "upstream read 12-22"
      },
-     "evidence": [],
-     "note": "Running as b70-q4-topk-1222, by the coordinator on 12-22."
+     "evidence": [
+      {
+       "src": "lab notes b70-q4-topk-1222",
+       "verdict": "NOT-WORTH",
+       "date": "2026-12-22"
+      }
+     ],
+     "note": "NOT-WORTH (12-22): six experts in place of eight miss both quality bars, KL 0.0297 against 0.0199. Record: lab notes b70-q4-topk-1222."
     },
     {
      "id": "lookup-drafts-on-fork",

@@ -8,6 +8,10 @@ fitviz.local.json
 /tps.html
 /page/
 /path-tree.html
+/hill*.html
+/atlas/
+/atlas.old/
+/.atlas-*/
 /data/predictions-ledger.jsonl.lock
 homelab-map.json
 .homelab-map-state.json
