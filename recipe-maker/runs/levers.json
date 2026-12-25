@@ -10377,13 +10377,103 @@
    "verdict": "open",
    "label": "DERIVED",
    "lever": "keep each thought for the short-lived agents too, as the helpers' seats do",
-   "note": "Guessed 1.10x [0.9, 1.4] on card work a finished job; on recorded tasks kept thinking needed 0.40 [0.31, 0.51] times the lane minutes. Not played for these agents. From a review of where ten times could come from: no single part gives it.",
+   "note": "Live for half of one seat's short-lived agents since 12-25 11:04:47 AM PT, up to 40,000 characters, rule frozen before the switch; not read yet. Guessed 1.10x [0.9, 1.4] on card work a finished job; on recorded tasks kept thinking needed 0.40 [0.31, 0.51] times the lane minutes.",
    "src": "lab notes",
    "kind": [
     "harness"
    ],
    "class": "harness",
-   "plain": "Keeping thoughts for short-lived agents too: not yet played"
+   "plain": "Keeping thoughts for short-lived agents too: live on half, not read"
+  },
+  {
+   "box": "lassie",
+   "model": "q4-35b",
+   "engine": "llama.cpp",
+   "card": "mi25",
+   "date": "2026-12-25",
+   "goal": "cost",
+   "verdict": "kept",
+   "label": "MEASURED",
+   "lever": "the MI25 at an 80 W cap for one chat",
+   "note": "Measured by nlhr: 37.7 tok/s over 11 clean minutes, 77 to 83 W drawn, junction 71 C, against 37.3 at 120 W: for one chat the cap is not the brake. 75, 60 and 50 W only beside builds there, not counted. Ours at 75 W with our kernels: 45.1.",
+   "src": "nlhr handover card-experiments.md row c105 (12-25)",
+   "kind": [
+    "config"
+   ],
+   "class": "config-sampler",
+   "plain": "An MI25 at 80 watts writes as fast for one chat as at 120"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "engine": "xe-serve",
+   "card": "b70",
+   "date": "2026-12-25",
+   "goal": "speed",
+   "verdict": "kept",
+   "label": "MEASURED",
+   "lever": "an index for the card's 4-bit attention (ctl idx4), in drafted steps too: image f57",
+   "note": "On c1, image f54w: 0.74 ms of a 19.3 ms step saved at 12 chats, 1.01 of 23.3 at 16. That form works only in plain steps, about 0.4 percent of real work. f57 has it in drafted steps too: forecast 1.028 [1.015, 1.04], not read.",
+   "src": "lab notes",
+   "kind": [
+    "kernel"
+   ],
+   "class": "compute-slow-path",
+   "plain": "A faster attention index: 0.4 percent on real work, f57 forecast 1.028"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "engine": "xe-serve",
+   "card": "b70",
+   "date": "2026-12-25",
+   "goal": "speed",
+   "verdict": "open",
+   "label": "DERIVED",
+   "lever": "one rule for who may use a card: a person, a booked test, main chats, then agents",
+   "note": "Live since 12-25 11:04:47 AM PT, no hours any more. A chat leaves its card only when that card is shut to it or the wait is longer than reading it anew. Not read yet: what it gives over the hours.",
+   "src": "lab notes",
+   "kind": [
+    "scheduler"
+   ],
+   "class": "scheduler-slot",
+   "plain": "Cards open and shut by booking, not by the clock: live, not read"
+  },
+  {
+   "box": "odie",
+   "model": "kokoro",
+   "engine": "kokoro",
+   "card": "1080ti",
+   "date": "2026-12-25",
+   "goal": "speed",
+   "verdict": "measured",
+   "label": "MEASURED",
+   "lever": "the speaking voice on a GTX 1080 Ti beside the embedder",
+   "note": "Twenty turns in a real browser: first sound 1.05 s in the middle, 19 of 20 under 1.8 s, against 1.48 s and 14 of 20 on processor cores. Not live.",
+   "src": "lab notes",
+   "kind": [
+    "latency"
+   ],
+   "class": "harness",
+   "plain": "Voice from a spare 1080 Ti: first sound 1.05 seconds, not live"
+  },
+  {
+   "box": "snoopy",
+   "model": "q4-35b",
+   "engine": "llama.cpp",
+   "card": "3090ti",
+   "date": "2026-12-25",
+   "goal": "smarts",
+   "verdict": "open",
+   "label": "DERIVED",
+   "lever": "Swift-Qwen4, the base retrained to think less, as the same file type",
+   "note": "Playing on the 40 hard problems beside the base's file; rule and forecast frozen. Makers' own numbers: thinking tokens -48 percent. 0 of 4 so far, too few to read.",
+   "src": "lab notes",
+   "kind": [
+    "quant"
+   ],
+   "class": "config-sampler",
+   "plain": "A model retrained to think less: playing now, no result"
   }
  ],
  "not_levers": {
