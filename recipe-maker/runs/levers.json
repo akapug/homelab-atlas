@@ -10240,6 +10240,42 @@
    "note": "The planner has one run of a file that only partly fits; three splits and the expert cache give it a curve. KEPT 2026-12-25: Every expert layer kept in memory costs about 3.3 ms a word with four cores, so half the file beside the card leaves 14 tok/s. With all experts in memory and a 5,500 MiB cache of the busy ones on the card one chat writes 26.8 and 34.1. From passes that did not stream weights from disk; without experts on the card there is no clean pass.",
    "src": "lab notes",
    "class": "memory-tier"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "engine": "xe-serve",
+   "card": "b70",
+   "date": "2026-12-25",
+   "goal": "speed",
+   "verdict": "measured",
+   "label": "MEASURED",
+   "lever": "the engine counts a card's open tokens in its own queue and a gate only says who asks",
+   "note": "Decides on the second card since 3:45 AM PT, in shadow on the first since 4:52. Waiting, pings and hang-ups passed a live check. Not shown: two gates at the last place; any gain in speed.",
+   "src": "lab notes",
+   "kind": [
+    "batching-width"
+   ],
+   "class": "scheduler-slot",
+   "plain": "The card itself counts who may start, so no two take the last place"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "engine": "xe-serve",
+   "card": "b70",
+   "date": "2026-12-25",
+   "goal": "smarts",
+   "verdict": "open",
+   "label": "DERIVED",
+   "lever": "move the loop-cure adapter's change into the pack's own 4-bit codes, with no extra step time",
+   "note": "The change arrives whole with 0.15 to 0.6 % of the codes moved. Pack built, not played.",
+   "src": "lab notes",
+   "kind": [
+    "quant"
+   ],
+   "class": "harness",
+   "plain": "The loop cure folded into the 4-bit pack: built, not yet played"
   }
  ],
  "not_levers": {
@@ -10256,7 +10292,10 @@
   "c0-clause9-1224": "one list of the numbers stated for c0; its two gate switches are built and off, not played (lab notes)",
   "hq-hard40-1225": "an exam armed, not played: no result yet (lab notes)",
   "skydive-touches-1224": "findings from outside reading, links and unconfirmed marks, no setting tried (lab notes)",
-  "q4-hard40-1225": "an exam of two packs, armed and not read: the lever row comes with the result (lab notes)"
+  "q4-hard40-1225": "an exam of two packs, armed and not read: the lever row comes with the result (lab notes)",
+  "ib-one-use-1225": "ten uses of the InfiniBand ring priced, one test not run yet (lab notes)",
+  "mi50-cooling-z6-1225": "a cooling test with script and forecast ready, not run (lab notes)",
+  "iq3s-hard40-1225": "an exam of one file, not graded yet (lab notes)"
  },
  "about_next": "next: the planned next step per box and model (box-booking reads it into the box map as next_step / next_lever): step = what runs next, ref = its ledger row, blocker = what stops the lane today when no quality-gate FAIL says it. One entry per box and model; replace it when the step changes.",
  "next": [
