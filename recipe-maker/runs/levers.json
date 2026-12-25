@@ -10224,6 +10224,22 @@
    ],
    "class": "config-sampler",
    "plain": "A smarter model as our reviewer: held back 4 of 5 good drafts"
+  },
+  {
+   "box": "droopy",
+   "model": "Qwen4-35B-A3B",
+   "engine": "llamacpp",
+   "card": "1080ti",
+   "date": "2026-12-25",
+   "goal": "reach",
+   "means": "expert-placement",
+   "verdict": "kept",
+   "label": "MEASURED",
+   "lever": "Qwen4-35B-A3B GSQ-RCO IQ3_S (16.6 GB) on the 11 GB GTX 1080 Ti, the experts beyond the card in memory, 4 cores: how speed falls with each layer that stays off the card",
+   "plain": "An expert cache on the card doubles writing for a file larger than the card",
+   "note": "The planner has one run of a file that only partly fits; three splits and the expert cache give it a curve. KEPT 2026-12-25: Every expert layer kept in memory costs about 3.3 ms a word with four cores, so half the file beside the card leaves 14 tok/s. With all experts in memory and a 5,500 MiB cache of the busy ones on the card one chat writes 26.8 and 34.1. From passes that did not stream weights from disk; without experts on the card there is no clean pass.",
+   "src": "lab notes",
+   "class": "memory-tier"
   }
  ],
  "not_levers": {
