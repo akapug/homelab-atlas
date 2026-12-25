@@ -21,9 +21,12 @@ import json
 import os
 import re
 import sys
+import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+sys.path.insert(0, os.path.join(ROOT, 'src'))
+import ledger  # noqa: E402
 LEDGER = os.path.join(ROOT, 'runs', 'screen.jsonl')
 ID_RE = re.compile(r'^[a-z0-9][a-z0-9._-]*$')
 PURPOSES = ('verdict', 'sweep')
@@ -209,15 +212,30 @@ def validate(row):
 
 
 def write(rows, path, replace):
+    with ledger.lock(path):   # one writer at a time: the read, the check and the replacement
+        return _write(rows, path, replace)
+
+
+def _write(rows, path, replace):
     old = [json.loads(x) for x in read(path).splitlines() if x.strip()] if os.path.exists(path) else []
     ids = {r['id'] for r in rows}
     clash = sorted(ids & {r['id'] for r in old})
     if clash and not replace:
         raise SystemExit('already in %s: %s (--replace to rewrite them)' % (path, ', '.join(clash)))
     keep = [r for r in old if r['id'] not in ids]
-    with open(path, 'w') as f:
-        for r in keep + rows:
-            f.write(json.dumps(r, sort_keys=True) + '\n')
+    # whole beside it, then swapped in: a stop half way leaves the old rows
+    fd, tmp = tempfile.mkstemp(prefix='.screen-', dir=os.path.dirname(os.path.abspath(path)))
+    try:
+        with os.fdopen(fd, 'w') as f:
+            for r in keep + rows:
+                f.write(json.dumps(r, sort_keys=True) + '\n')
+            f.flush()
+            os.fsync(f.fileno())
+        os.chmod(tmp, 0o644)
+        os.replace(tmp, path)
+    except BaseException:
+        os.unlink(tmp)
+        raise
     return len(keep), len(rows)
 
 

@@ -12,7 +12,8 @@ SHAPE_SRC = ('ESTIMATE: synthetic heat, cumulative share = x^%.3f over the exper
              'routing on snoopy (lab notes 13:47Z rs-1340: top2000 0.391 / top3000 0.501 / top4000 0.597 of 12,096)' % SHAPE_A)
 
 
-def synth_heat(L, E, frac_of=1.0, seed=17):
+def synth_heat(L, E, seed=17):
+    # the hottest part of an x^a law, renormalized, is the same x^a law: a pruned model takes the whole model's shape
     out, st = [], seed
     for l in range(L):
         perm = list(range(E))
@@ -20,7 +21,7 @@ def synth_heat(L, E, frac_of=1.0, seed=17):
             st = (st * 1103515245 + 12345) % 2 ** 31
             j = st % (i + 1)
             perm[i], perm[j] = perm[j], perm[i]
-        C = lambda x: (x * frac_of) ** SHAPE_A / frac_of ** SHAPE_A
+        C = lambda x: x ** SHAPE_A
         row = [0.0] * E
         for r in range(E):
             row[perm[r]] = round(1e6 * (C((r + 1) / E) - C(r / E)), 3)

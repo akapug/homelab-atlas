@@ -13,7 +13,15 @@
     return require('./ledger.js').rows(file);
   }
   // the KL / top-1 gate a run stands on (as the box map reads it): its own measured gate, else the newest gate measured on the
-  // same store (model, engine and recipe.store equal), else today's planner quality check on its recipe
+  // same store (model, engine and recipe.store equal) with the same arithmetic, else today's planner quality check on its recipe.
+  // The arithmetic (PR 1 of the Atlas): route trim, runtime repack, and the build, patches, KV type, quant and attention mode
+  // where both runs declare one. A field only one side declares cannot refuse; the basis names it
+  function arithmetic(run) {
+    const r = run.recipe || {}, c = r.conditions || {}, sv = r.serving || {}, s = x => (x === undefined || x === null ? null : JSON.stringify(x));
+    return { trim: s(r.trim || []), rtr: s(!!r.rtr), commit: s(run.commit || run.engine_commit || r.commit || r.engine_commit || c.commit || c.engine_commit),
+      build: s(run.build || r.engine_build || r.engine_pkg || c.package || (run.measured || {}).build), patches: s(run.patches || r.patches || c.patches),
+      kv_type: s(r.kv_type || sv.kv || c.kv_type || c.kv), quant: s(r.quant || r.quant_mode || c.quant_mode), attention: s(r.attn_mode || c.attn_mode) };
+  }
   function ownGate(m) {
     const g = m.kl_gate || {}, x = String(m.kl_verdict || g.verdict || '');
     return x ? { status: x.startsWith('PASS') ? 'PASS' : x.startsWith('FAIL') ? 'FAIL' : 'UNKNOWN', kl: m.kl !== undefined ? m.kl : g.kl_mean, top1: m.top1 !== undefined ? m.top1 : g.top1 } : null;
@@ -21,9 +29,13 @@
   function runQuality(data, run, runs) {
     const own = ownGate(run.measured || {});
     if (own) return Object.assign({ basis: "this run's KL / top-1 gate (" + run.id + ')' }, own);
+    const mine = arithmetic(run), differs = (a, b) => Object.keys(a).some(k => a[k] !== null && b[k] !== null && a[k] !== b[k]);
     const same = runs.filter(x => x.id !== run.id && x.model === run.model && x.engine === run.engine && ownGate(x.measured || {}) &&
-      JSON.stringify((x.recipe || {}).store) === JSON.stringify((run.recipe || {}).store)).sort((a, b) => String(b.when).localeCompare(String(a.when)))[0];
-    if (same) return Object.assign({ basis: 'KL / top-1 gate of the same store (' + same.id + ')' }, ownGate(same.measured));
+      JSON.stringify((x.recipe || {}).store) === JSON.stringify((run.recipe || {}).store) && !differs(mine, arithmetic(x))).sort((a, b) => String(b.when).localeCompare(String(a.when)))[0];
+    if (same) {
+      const theirs = arithmetic(same), open = Object.keys(mine).filter(k => (mine[k] === null) !== (theirs[k] === null));
+      return Object.assign({ basis: 'KL / top-1 gate of the same store (' + same.id + (open.length ? '; declared by one run only: ' + open.join(', ') : '') + ')' }, ownGate(same.measured));
+    }
     const c = FM.checkRecipe(data, run.recipe, null, { predict: false }).checks.find(x => x.id === 'quality');
     return { status: c ? c.status : 'UNKNOWN', kl: null, top1: null, basis: 'planner quality check: ' + (c ? c.detail : 'none') };
   }
@@ -155,9 +167,9 @@
       usd_per_tok_s: price && Math.max.apply(null, d) > 0 ? [price[0] / Math.max.apply(null, d), Math.min.apply(null, d) > 0 ? price[1] / Math.min.apply(null, d) : null] : null,
       bracket: br ? br.src : null, caveat: part.caveat || null };
   }
-  function upgradeAdvice(data, runs) {
+  function upgradeAdvice(data, runs, passing) {
     const U = data.upgrade, S = U.settings, min = S.suggest_min_gain, P = S.probe_scale;
-    const B = bestPassing(data, runs), boxes = {};
+    const B = passing || bestPassing(data, runs), boxes = {};
     Object.keys(data.boxes).forEach(bk => boxes[bk] = { box: bk, models: [], suggestions: [], unpriced: [] });
     B.best.forEach(b => {
       const r = b.recipe, one = l => {
@@ -181,8 +193,8 @@
     const all = [].concat.apply([], Object.values(boxes).map(x => x.suggestions));
     return { settings: S, built: data.meta.built, boxes, suggestions: all, skipped: B.skipped };
   }
-  function trimProposals(data, runs) {
-    return bestPassing(data, runs).best.map(b => proposeTrim(data, b)).filter(x => x.status !== 'none');
+  function trimProposals(data, runs, passing) {
+    return (passing || bestPassing(data, runs)).best.map(b => proposeTrim(data, b)).filter(x => x.status !== 'none');
   }
   // The all-in-VRAM frontier, MEASURED on odie's two B70s (window 4, 2026-11-18): the largest context that keeps every
   // cell in VRAM at each slot count. A recipe above it for its slot count spills; one below it leaves capacity unused.
@@ -219,13 +231,14 @@
     return Object.assign(out, { status: 'AT', why: slots + ' slots x ' + (ctx || limit) + ' is at the measured frontier (' + at + ' x ' + limit + ')' });
   }
 
-  function frontierProposals(data, runs) {
-    return bestPassing(data, runs).best.map(b => proposeFrontier(data, b)).filter(x => x.status !== 'none');
+  function frontierProposals(data, runs, passing) {
+    return (passing || bestPassing(data, runs)).best.map(b => proposeFrontier(data, b)).filter(x => x.status !== 'none');
   }
 
   function all(data, runs) {
     data = FM.fitPass(data);
-    return { layer_maps: mapSummary(data), trim: trimProposals(data, runs), upgrades: upgradeAdvice(data, runs), frontier: frontierProposals(data, runs) };
+    const passing = bestPassing(data, runs);   // one sweep for the three lists
+    return { layer_maps: mapSummary(data), trim: trimProposals(data, runs, passing), upgrades: upgradeAdvice(data, runs, passing), frontier: frontierProposals(data, runs, passing) };
   }
 
   const api = { ledger, runQuality, bestPassing, mapSummary, recipeEff, keepBands, proposeTrim, probe, partEffect, upgradeAdvice, trimProposals, proposeFrontier, frontierProposals, all, LANES, FRONTIER, IDLE_VRAM_BAR_GIB };

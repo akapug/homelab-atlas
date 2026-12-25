@@ -136,6 +136,15 @@ class Ledger(unittest.TestCase):
             self.assertEqual(S.write([dict(row, x=2)], p, True), (0, 1))
             self.assertEqual([json.loads(x)['x'] for x in S.read(p).splitlines()], [2])
 
+    def test_a_write_that_stops_half_way_keeps_the_old_rows(self):
+        with tempfile.TemporaryDirectory() as td:
+            p = os.path.join(td, 'screen.jsonl')
+            S.write([{'id': 'screen-a', 'x': 1}], p, False)
+            with self.assertRaises(TypeError):
+                S.write([{'id': 'screen-b', 'x': 1}, {'id': 'screen-c', 'x': object()}], p, False)
+            self.assertEqual([json.loads(x)['id'] for x in S.read(p).splitlines()], ['screen-a'])
+            self.assertEqual(os.listdir(td), ['screen.jsonl'])
+
     def test_validate_sweep_needs_best(self):
         r = {'id': 'screen-a', 'round': 'r', 'card': 'c', 'box': 'b', 'engine': 'e', 'settings': {'t': 1}, 'settings_src': {'t': 's'},
              'requests': [], 'shapes': {'requests': 0}, 'sources': [], 'purpose': 'sweep'}

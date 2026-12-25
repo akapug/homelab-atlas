@@ -207,7 +207,7 @@
    "model": "Qwen4-35B-A3B",
    "engine": "llama.cpp HIP with our kernels",
    "state": "measured, not deployed",
-   "where": "one Instinct MI50 16 GB, measured, not deployed: nothing serves from it. The marks at 110 W are short runs while the card heats up: under a steady load it reaches 100 C in 41 seconds. With the air it has now only 50 W held for ten minutes",
+   "where": "one Instinct MI50 16 GB, measured, not deployed: nothing serves from it. The marks at 110 W are short runs while the card heats up: under a steady load it reaches 100 C in 41 seconds. With the air it has now, 50 W held for ten minutes but does not hold steady: on 12-24 one agent at 16K reached 92 C and was stopped after 25 min 45 s, still rising; what it carries for hours is UNKNOWN",
    "why_no_curve": "the planner has no speed model of this card with this engine: this is one pack as measured",
    "quality_note": "Nobody measured this pack's agreement with the full model. Its height is an estimate from another model's 2-bit file by the same method; its maker reports 95.3 % of the full model's task average.",
    "packs": [
@@ -253,7 +253,7 @@
       "4": {
        "v": 51,
        "tag": "MEASURED",
-       "src": "lab notes: k9, four agents without a break for ten minutes at a 50 W cap: 48 W, junction 88 to 91 C, 51 tok/s in all. 65 W reached 100 C after 295 seconds, 100 W after 45 (12-22)"
+       "src": "lab notes: k9, four agents without a break for ten minutes at a 50 W cap: 48 W, junction 88 to 91 C, 51 tok/s in all. 65 W reached 100 C after 295 seconds, 100 W after 45 (12-22). CORRECTED 12-24 (lab notes): 50 W does not hold for good with this blower either — one agent at 16K reached 92 C and was stopped after 25 min 45 s, still rising; what it carries for hours is UNKNOWN"
       }
      }
     }

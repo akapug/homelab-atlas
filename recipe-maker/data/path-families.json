@@ -469,7 +469,7 @@
       "models": [
         {
           "id": "eqfnc",
-          "name": "Emberian Qwen Flash-Next Coder",
+          "name": "Post-trained Qwen Flash-Next Coder",
           "size": "125B MoE, 6B active (the served QFN-Coder quant family)",
           "state": "planned",
           "role": "Post-train (low-rank adapters on the served quantized model) so the pool's coder plans like a systems engineer when asked in goal language. Nothing measured.",
@@ -3627,7 +3627,7 @@
                 "q4-35b-cpu-3620-1216"
               ],
               "short": "Instinct MI50 16 GB in the Dell 3620 (not run there yet), the model whole on the card (GSQ-RCO IQ2_S), upstream llama.cpp 3a4d304 Vulkan, the monitors on the board's own graphics; top speed at the power the supply allows first, then the cap down to the sweet spot",
-              "best": "none yet in the 3620. The card itself ran in droopy, MEASURED 12-22 at 110 W with llama.cpp 3a4d304 HIP, stock then our kernels: 60.5 -> 75.0 tok/s for one stream, 122.8 -> 168.6 for 4 agents (lab notes). Again with fewer launches (build k9), same tokens, at 110 W in short runs while the card heats: 87.6 tok/s with one agent, 164.7 with 4 (build k7, no MTP), 189.0 with 8 (lab notes). Steady, in droopy's air: only a 50 W cap held for ten minutes, 51 tok/s with 4 agents. Forecast for the 3620 frozen 12-17 00:23Z: 62 tok/s [40, 90] for one stream, 700 [450, 1100] on a 4K prompt, 110 [70, 170] for 4 agents, 0.85 [0.6, 1.0] of that speed at 110 W",
+              "best": "none yet in the 3620. The card itself ran in a server, MEASURED 12-22 at 110 W with llama.cpp 3a4d304 HIP, stock then our kernels: 60.5 -> 75.0 tok/s for one stream, 122.8 -> 168.6 for 4 agents (lab notes). Again with fewer launches (build k9), same tokens, at 110 W in short runs while the card heats: 87.6 tok/s with one agent, 164.7 with 4 (build k7, no MTP), 189.0 with 8 (lab notes). In that server's air, a 50 W cap held for ten minutes (51 tok/s with 4 agents), but does not hold steady: on 12-24 one agent at 16K reached 92 C and was stopped after 25 min 45 s, still rising; what it carries for hours is UNKNOWN. Forecast for the 3620 frozen 12-17 00:23Z: 62 tok/s [40, 90] for one stream, 700 [450, 1100] on a 4K prompt, 110 [70, 170] for 4 agents, 0.85 [0.6, 1.0] of that speed at 110 W",
               "state": "planned",
               "limit": "the box's 365 W supply: no arm past 110 W until an ATX supply is in; 16 GB holds only the 2.75-bit file",
               "gates": [
@@ -5621,11 +5621,11 @@
               "parents": [
                 "bonsai25-b70-mtp2-1125"
               ],
-              "short": "Ember's Bonsai algebraic self-distill (dregg-winter-workshop hfhss/distill-bonsai-algebraic @13d1a69e) on our cards: teacher Ternary-Bonsai-2-2B PTQ1_0 (2.5-2B intended, no public file), the multi-turn agentic trajectory mixture, recipe read at source before any run",
+              "short": "Upstream Bonsai algebraic self-distill (dregg-winter-workshop hfhss/distill-bonsai-algebraic @13d1a69e) on our cards: teacher Ternary-Bonsai-2-2B PTQ1_0 (2.5-2B intended, no public file), the multi-turn agentic trajectory mixture, recipe read at source before any run",
               "best": "MEASURED 12-13 02:55Z droopy CPU: synthetic parity PASS (max_abs_diff 2.8e-6); real 2-2B GGUF hidden diff 3.05e-5 = one fp32 ulp at |h| in [256,512) against an absolute 1e-5 tol, logits agree to 3.8e-6; six recipe mismatches read at source (teacher name/size, tokenizer default, --skip-rust argparse, bf16 on Turing/XPU, eval qat flag)",
               "state": "open",
-              "limit": "no GPU step time yet (no card free that night); bf16 is emulated on the RTX 6000 and a no-op on XPU as shipped; the full-precision AdamW state the recipe uses is what Ember and the owner asked us to drop; the variant names the 27B PTQ1_0 target the distill is for (Ember: 2B first, then 27B); the measured teacher is Ternary-Bonsai-2-2B PTQ1_0, which the registry does not list",
-              "next": "fork the trainer: Stage 1 trains only the group-128 scales + norm gains with ternary codes fixed; codes that must move use a flip optimizer or bf16 + stochastic rounding + AdamW8bit; first arm = scales-only vs full-QAT at equal tokens on the KLD gate, then 27B; changes go upstream to Ember as PRs",
+              "limit": "no GPU step time yet (no card free that night); bf16 is emulated on the RTX 6000 and a no-op on XPU as shipped; the full-precision AdamW state the recipe uses is what upstream and the owner asked us to drop; the variant names the 27B PTQ1_0 target the distill is for (upstream: 2B first, then 27B); the measured teacher is Ternary-Bonsai-2-2B PTQ1_0, which the registry does not list",
+              "next": "fork the trainer: Stage 1 trains only the group-128 scales + norm gains with ternary codes fixed; codes that must move use a flip optimizer or bf16 + stochastic rounding + AdamW8bit; first arm = scales-only vs full-QAT at equal tokens on the KLD gate, then 27B; changes go upstream as PRs",
               "date": "2026-12-13",
               "box": "droopy",
               "recipe": "droopy:/work/bonsai-alg-1213 (venv torch 2.14.1+cu126), CPU parity only; lab notes (unpublished)",
@@ -5638,7 +5638,7 @@
               "parents": [
                 "bonsai-2-2b-algebraic-distill-1213"
               ],
-              "short": "Ember's Stage 1 (tapernorm-bilinear, recipe 48991912 at head 2acc3809) on droopy's RTX 6000: scales only (ternary codes fixed, group-128 scales + float tensors train) against full QAT (every latent, AdamW on the CPU) at equal tokens, same rows, upstream schedule and loss",
+              "short": "Upstream Stage 1 (tapernorm-bilinear, recipe 48991912 at head 2acc3809) on an RTX 6000: scales only (ternary codes fixed, group-128 scales + float tensors train) against full QAT (every latent, AdamW on the CPU) at equal tokens, same rows, upstream schedule and loss",
               "best": "MEASURED 12-17: on the bilinear half of Stage 1 (norms held, beta 1 -> 0), 196,608 tokens per arm: scales only KL(teacher||student) 2.044, top-1 agreement 0.489; full QAT 4.680 / 0.279; no training 10.474 / 0.156 (65,466 held-out positions, 70 documents). The norm taper itself goes non-finite: upstream alone at g=0.7 overflows by layer 11 (values square per layer from position 0), so the zero floor of full Stage 1 is NaN.",
               "limit": "0.4 % of the recipe's Stage 1 tokens at 8,192 tokens per step; one lr (1.5e-4) for both arms; the bilinear-half end is evaluated in memory (the fold refuses g > 0); step time on a loaded box (load 19-32): scales 101 s, full 118 s per 8,192 tokens, set by upstream's token-by-token GatedDeltaNet loop, not by precision",
               "state": "open",

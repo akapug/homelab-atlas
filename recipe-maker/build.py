@@ -938,7 +938,7 @@ models['fnxc'].update({
     'experts_gib': n(round(_fnxc_ex / GiB, 2), E, 'arithmetic: 256 x 48 x 4.915M x 3.5 bpw'),
     'quality_note': 'pruned: SWE-bench Verified 75.6 vs base 82.8 (91.3 %), LCB v6 86.3 vs 87.4 (M-ext ISTA card); the prune cost is NOT in the KLD column (only the 3.5-bpw quant cost is); UNKNOWN in our gate until measured',
     'heat': {'floor': common_heat_floor, 'anchor_score': 'glm_shape', 'anchor_sel': 'glm_shape', 'plan_default': 'glm_shape', 'score_default': 'glm_shape',
-             'sets': {'glm_shape': {'label': 'synthetic: the hottest half of the Flash-Next shape (prune keeps the most-used experts)', 'tag': E, 'src': FNXH + '; Coder = top 256 of 512 renormalized', 'layers': synth_heat(48, 256, 0.5, 29)}}},
+             'sets': {'glm_shape': {'label': 'synthetic: the hottest half of the Flash-Next shape (prune keeps the most-used experts)', 'tag': E, 'src': FNXH + '; Coder = top 256 of 512 renormalized', 'layers': synth_heat(48, 256, seed=29)}}},
 })
 
 # ---------------- model families in families/*.py ----------------
@@ -3157,10 +3157,6 @@ data = {
     'siblings': {'quant_priors': sibling('quant-priors.json'), 'quant_recipes': sibling('quant-recipes.json'),
                  'quant_priors_md': sibling_md('QUANT-PRIORS.md'), 'quant_recipes_md': sibling_md('QUANT-RECIPES.md')},
 }
-
-# apply quant priors (if the sibling file has per-type KLD priors) -- see apply_priors()
-exec(open(os.path.join(SRC, 'priors_adapter.py')).read())
-apply_priors(data)
 
 
 

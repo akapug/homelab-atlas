@@ -127,7 +127,7 @@
     "value": "split of a plain token (33.98 ms wall): card kernel 26.71, NVMe-cold resid 2.69, kernel bubbles 1.56, copy-engine wait 0.75, compute-list copy wait 0.69, launch 0.11: 79-81 % card-bound, no-gap ceiling 37.4 tok/s plain, so half the wall is not in the gaps. The cut merges 7 compute-list copies a MoE layer into 3: copies 294 -> 137 a call, copy wait 0.69 -> 0.45 ms, card kernel unchanged, tokens identical (33/33 CLI arms); plain +1.7 % in 4/4 ABBA pairs (trace supports ~0.7 %), drafted unresolved (+1.9 / -1.6 % on the clean pairs); open until drafted is judged on a quiet odie (the served mode is --dspark 5)",
     "tag": "MEASURED",
     "src": "lab notes:121 (section 7, 12-19; freezes unpublished, unpublished)",
-    "run": "ds41-lever-a-1218 run-1219T2254, run-1219T2314, run-1219T2325, run-1219T2334"
+    "run": "ds41-lever-a-1218 run-1219T2254, run-1219T2314, run-1219T2325 (run-1219T2334, its served judge, was another model at the same port)"
    }
   ]
  }

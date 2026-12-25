@@ -45,7 +45,7 @@ class MeasuredPacks(unittest.TestCase):
     def test_the_mi50_names_the_form_of_each_speed(self):
         s = next(s for s in self.page if s['id'] == 'droopy-qwen4-mi50')
         self.assertEqual([(x['agents'], x['v'], x['form']) for x in s['packs'][0]['speeds']], [(1, 87.6, 'MTP, while heating'), (4, 164.7, 'no MTP, while heating'), (8, 189.0, 'MTP, while heating')])
-        self.assertEqual([(p['form'], x['agents'], x['v']) for p in s['packs'][1:] for x in p['speeds']], [('50 W, held ten minutes', 4, 51)])   # the one speed that lasts
+        self.assertEqual([(p['form'], x['agents'], x['v']) for p in s['packs'][1:] for x in p['speeds']], [('50 W, held ten minutes', 4, 51)])   # held ten minutes (stops from heat after 25 min 45 s)
         self.assertEqual(s['state'], 'measured, not deployed')
 
     @unittest.skipUnless(shutil.which('node') and os.path.exists(os.path.join(ROOT, 'tools', 'page_vm.js')), 'node not installed, or the public copy')

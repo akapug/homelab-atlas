@@ -52,7 +52,7 @@
      "fact": "Forced to power_dpm_force_performance_level high, the MI50 on droopy's blower holds its clocks while idle and stays warm between arms: run 3's first attempt set high at 14:40:11Z and had not started its next arm (the wait for a 65 C junction) when it was stopped at 14:45:09Z; with the wait raised to 75 C the high arm after ts4-16-auto still waited 3 minutes (14:48:13 -> 14:51:14Z). Auto arms start on a cooler card than high arms unless the wait is set for this.",
      "applies": "any MI50 A/B that forces level high and waits for the card to cool between arms (droopy blower cooling)",
      "tag": "MEASURED",
-     "src": "fit-viz f923b77e lab notes (run3.sh:49 COOL_MC note; r3-stopped/card.txt and r3/card.txt timings)",
+     "src": "fit-viz f923b77e lab notes (run3.sh:49 COOL_MILLIC note; r3-stopped/card.txt and r3/card.txt timings)",
      "paths": [
       "fit-viz:lab notes",
       "fit-viz:lab notes",

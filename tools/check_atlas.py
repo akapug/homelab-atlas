@@ -52,8 +52,18 @@ def shown(n):
     return f'{n:,}' if isinstance(n, int) else f'{n:,.2f}'.rstrip('0').rstrip('.')
 
 
+def once(pairs):
+    """a JSON object whose keys are all different: json.load keeps the last of two and drops the first unsaid"""
+    out = {}
+    for k, v in pairs:
+        if k in out:
+            sys.exit(f'atlas.json: key "{k}" stands twice in one object')
+        out[k] = v
+    return out
+
+
 misses = []
-atlas = json.load(open(os.path.join(ROOT, 'atlas.json')))
+atlas = json.load(open(os.path.join(ROOT, 'atlas.json')), object_pairs_hook=once)
 covered = {c for r in atlas['results'] for c in r.get('cards', [r['card']])}
 misses += [f"card {c['id']}: no result names it (card or cards)" for c in atlas['cards'] if c['id'] not in covered]
 misses += [f"{r['model']}: card {r['card']} is not listed in its cards" for r in atlas['results'] if r['card'] not in r.get('cards', [r['card']])]
@@ -89,12 +99,19 @@ for d, dirs, files in os.walk(ROOT):
                 misses.append(f'{os.path.relpath(md, ROOT)}: no heading for {link}')
 
 # --accuracy: the planner accuracy table in recipe-maker/README.md against what `node report.js --accuracy` prints
-# (builds data.json first if it is missing). Each cell "P % (N runs, bias B %)" must be a line of the matching section
+# (builds data.json first if it is missing or older than any other file of recipe-maker/). Each cell "P % (N runs, bias B %)" must be a line of the matching section
 # for the row's box: column 1 the launch-time decode lines, 2 the no-draft lines, 3 the replay with today's planner.
 if '--accuracy' in sys.argv:
     import subprocess
     rm = os.path.join(ROOT, 'recipe-maker')
-    if not os.path.exists(os.path.join(rm, 'data.json')):
+    data, made = os.path.join(rm, 'data.json'), {'data.json', 'index.html', 'page', '__pycache__', '.git'}   # what build.py writes
+    def newest(top):
+        times = [0]
+        for d, dirs, files in os.walk(top):
+            dirs[:] = [x for x in dirs if x not in made]
+            times += [os.path.getmtime(os.path.join(d, x)) for x in files if x not in made and os.path.exists(os.path.join(d, x))]
+        return max(times)
+    if not os.path.exists(data) or os.path.getmtime(data) < newest(rm):
         subprocess.run([sys.executable, 'build.py'], cwd=rm, check=True, capture_output=True)
     out = subprocess.run(['node', 'report.js', '--accuracy'], cwd=rm, check=True, capture_output=True, text=True).stdout
     head, _, replay = out.partition("-- the same with today's planner")

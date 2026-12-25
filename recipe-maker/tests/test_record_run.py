@@ -457,6 +457,18 @@ class KitLog(unittest.TestCase):
         self.assertEqual(R._ts(t0, '23:34:30Z'), R.datetime.datetime(2026, 10, 21, 23, 34, 30, tzinfo=utc), 'a late watch line stays on its date')
         self.assertEqual(R._ts(t0, '23:50:00Z'), R.datetime.datetime(2026, 10, 21, 23, 50, 0, tzinfo=utc))
 
+    def test_an_arm_that_died_before_its_line_gets_no_other_arms_numbers(self):
+        # the shape of PR 2 of the Atlas: the last line of another arm was taken for the dead one
+        log = ('== k start 2026-10-21T10:00:00Z\n'
+               '{"arm": "other", "decode_tps": [42.0], "prefill_tps": [50.0]}\n'
+               'Segmentation fault\n'
+               '== dead rc=139 10:20:00Z\n'
+               '{"decode_tps": [11.0], "prefill_tps": [50.0]}\n'
+               '== old rc=0 10:40:00Z\n')
+        dead, old = R.parse_kit(log, 'kit.log')
+        self.assertNotIn(42.0, (dead['measured'].get('decode_tps') or {}).values())
+        self.assertEqual(list(old['measured']['decode_tps'].values()), [11.0], 'a line that names no arm is still read')
+
     def test_oom_arm_and_refused_arm(self):
         arms = R.parse_kit(fx('kit-b1-oom-refused.log'), 'kit-b1.log')
         self.assertEqual([a['arm'] for a in arms], ['b1-hot3p9-t40', 'b1-hot3p6-t20'])

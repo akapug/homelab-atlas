@@ -155,6 +155,10 @@ function tests() {
     render({ attempts: [network] }, {}, { log: x => networkOnly.push(x) });
     assert.deepStrictEqual(networkOnly, []);
   });
+  test('a value that was never computed does not match an empty one', () => {
+    assert.strictEqual(FM.networkSame({ b: [1, null], a: 'x' }, { a: 'x', b: [1, null] }), true);
+    for (const bad of [NaN, Infinity]) { assert.strictEqual(FM.networkSame({ x: bad }, { x: null }), false); assert.strictEqual(FM.networkSame({ x: bad }, { x: bad }), false); }
+  });
   test('unrecognized evidence and forgotten participants cannot buy frontier eligibility', () => {
     for (const evidence of ['MADE_UP', 'toString']) { const d = fixture(); d.network.recipes[0].params.eta = tag(1, evidence); assert.strictEqual(result(d).eligible, false); }
     const protocol = fixture(); delete protocol.network.observations[0].protocol; assert.strictEqual(result(protocol).eligible, false);

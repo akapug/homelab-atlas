@@ -5384,7 +5384,7 @@
   },
   {
    "id": "lead-scout-1216",
-   "state": "open",
+   "state": "closed",
    "goal": "Two leads of lead-scout 12-16, each read at its source for its mechanism and for what it changes here; nothing measured by us yet.",
    "binds": {
     "models": [
@@ -5427,7 +5427,7 @@
    "steps": [
     {
      "id": "loyal-vs-bonsai-tool-tasks",
-     "state": "todo",
+     "state": "dropped",
      "do": "Our own held-out tool tasks, never published, one agent, on the RTX 6000: loyal-6gb on the maker's build against Ternary Bonsai 2.5 on its maker's build, the same tasks, harness and time limit, in alternating order. Each model at its maker's sampling, then both at presence penalty 0. Print the differences beside the score: two engine builds, drafts off for both. Started 12-16, speeds measured and 1 of 24 tasks done (lab notes loyal-vs-bonsai-1216).",
      "gate": "Proposed 12-16, to be frozen with the task list before the run: go on to the file rewrite only if loyal-6gb solves at least 4 more of 24 tasks than Bonsai 2.5, paired, and no more of its tool calls are malformed.",
      "falsifier": "Fewer than 4 more tasks, or the lead is gone at presence penalty 0: the proposed advantage did not hold on our tasks under both settings; that does not identify the cause.",
@@ -5446,7 +5446,7 @@
     },
     {
      "id": "loyal-rewrite-for-our-kernels",
-     "state": "todo",
+     "state": "dropped",
      "do": "Rewrite the file once: fold the signs into the ternary columns, TQ1_0 to PTQ1_0 blocks, sign mode identity. Compare 8 logit rows with the maker's build on one prompt, then time it on a B70 and on the RTX 6000 beside Bonsai 2.5.",
      "gate": "Frozen 12-16: every ternary matrix times 16 test vectors gives the same integers before and after the rewrite, and plain decode is at least 0.90x of Bonsai 2.5 without drafts on the same card (0.95x by bytes read).",
      "falsifier": "A product differs, or the Q3_K head or the rotation costs more than the 5 % of extra bytes explains.",
@@ -5467,7 +5467,7 @@
     },
     {
      "id": "same-bits-at-any-width",
-     "state": "todo",
+     "state": "dropped",
      "do": "For the next batched kernel of the exact mode: run T rows in one call and T calls with one row, T from 1 to 40, and compare bits, as Basalt's parity test does, and compare with the CPU definition as well.",
      "gate": "Frozen 12-16: 0 differing bits at every T, against the single rows and against the CPU. One differing bit stops the kernel.",
      "falsifier": "A width where the two disagree: check summation order and other width-dependent arithmetic before attributing the difference.",
@@ -5484,11 +5484,16 @@
      },
      "evidence": []
     }
-   ]
+   ],
+   "closed": {
+    "when": "2026-12-24",
+    "why": "stale: no step moved since 12-16 (8 days, past settings.stale_after_days 7). loyal-vs-bonsai stopped after 1 of 24 tasks and neither step had a seat or a card window since. Closed, not refreshed: a date moved without work would hide that",
+    "reopen": "a seat takes the 24 tool tasks or the Basalt forecast: set this plan open and that step back to todo with that day's date"
+   }
   },
   {
    "id": "ninfer-onepass-1216",
-   "state": "open",
+   "state": "closed",
    "goal": "Three leads from the NInfer-all release of 12-16, which serves Qwen4-35B-A3B on our RTX 6000 since that day: sealed K/V pages, the same release on the 3090 Ti, and the BF16 n-gram table.",
    "binds": {
     "models": [
@@ -5527,7 +5532,7 @@
    "steps": [
     {
      "id": "sealed-kv-bytes",
-     "state": "todo",
+     "state": "dropped",
      "do": "Read the design note, the paper and the decode kernel. Count the bytes a token of the B70 engine's present K/V format beside sk4v4 and sk4v2 for Qwen4-35B-A3B, and the extra operations a decode step needs.",
      "gate": "Frozen 12-16: sk4v4 holds at least 1.25x the conversations of the present format in the same card memory, and the counted decode cost is under 5 % of a step at 8 lanes.",
      "falsifier": "The present format is already as small, or the code must be undone by a serial loop the B70 runs badly.",
@@ -5546,7 +5551,7 @@
     },
     {
      "id": "ninfer-1216-on-3090ti",
-     "state": "todo",
+     "state": "dropped",
      "do": "Run the release on the 3090 Ti against the live server in one window: 4, 6 and 8 slots at 128K, the same agent lanes and helper rounds, text checked alone against together.",
      "gate": "Frozen 12-16: 1.10x or more of the live server's agent turns an hour, first token within 1.10x, no request error, the same greedy text.",
      "falsifier": "Below 1.10x, or prompts take the time that the wide decode pass saves.",
@@ -5565,7 +5570,7 @@
     },
     {
      "id": "bf16-table-agent-check",
-     "state": "todo",
+     "state": "dropped",
      "do": "Serve the IQ3_S weights once with each table and grade the same agent or coding tasks blind, settings equal.",
      "gate": "Frozen 12-16: switch to BF16 if it solves more tasks by a margin outside the paired noise, or at equal quality if the first token and the turns an hour stay within 2 %.",
      "falsifier": "At equal solve rates, if time to first token rises by more than 2 % or turns per hour fall by more than 2 %, Q8_0 stays.",
@@ -5582,11 +5587,16 @@
      },
      "evidence": []
     }
-   ]
+   ],
+   "closed": {
+    "when": "2026-12-24",
+    "why": "stale: no step moved since 12-16 (8 days, past settings.stale_after_days 7) and none of the three steps had a seat or a card window. Closed, not refreshed: a date moved without work would hide that",
+    "reopen": "a seat takes the sealed K/V byte count, the 3090 Ti window or the table check: set this plan open and that step back to todo with that day's date"
+   }
   },
   {
    "id": "lead-scout-1218",
-   "state": "open",
+   "state": "closed",
    "goal": "Lead-scout 12-18 read at its source commits for the batched Qwen4-35B-A3B climb on the B70s and for the model screen. Kept as leads: xe-serve v0.16.1's lineage prefix cache (one eviction rule transfers to our fork) and Swift Qwen4-35B-A3B with its GSQ-RCO GGUF (fewer thinking tokens a task). DROPPED at triage (no plan step): TensorFold afe712a245 (its B70 ablation removed three stages that lost wall-clock tok/s in its flashnext family (zig/src/families/flashnext, separate from its qwen4 family): a prefix-safe verify cutoff that skips routed experts for draft rows past a unique-expert budget, a 2-bit LM-head sketch for greedy argmax, and a knapsack draft-depth scheduler; a measured negative prior for capping our verify rows by expert count; noted on lineage node q4-fork-tensorfold-tolewis); ik_llama.cpp d3d432da88 (Pascal head-size-256 flash attention for q4_0, iq4_nl and q6_0/q5_0 KV when built with GGML_CUDA_FA_ALL_QUANTS=ON; Qwen4's head size is 256, so it fits Qwen4 on a 1080 Ti or P100 with a quantized KV, which no lane runs today: set that flag when one does; our ik builds set only GGML_IQK_FA_ALL_QUANTS); Xolotl 53af1e422b (changelog for PRs 209-211: sm_75 whole-tree build, Q2_K Engram reader, ROUTE_FUSE softplus fix; our DS4.1 lane runs xe-serve on the B70s now with the FP8 Engram, we never set STRATA_ROUTE_FUSE, and a Q2_K Engram's quality is unmeasured; our droopy build of Xolotl (upstream revision c17cddad) builds only the ds41 targets for sm_75, which already built, so 209 adds the EXL3, dense and Inkling kernels and retires nothing of ours); Basalt (sm_120 only, no Blackwell card here; noted on lineage node q4-eng-basalt); llm.asm 3aa1d9f978 (an SM86 emulator with a scoreboard audit for its dense prompt kernels: test tooling, no speed claim; its SM86 engine runs dense Qwen3 with 128-dim attention heads (00-engine/kernels/sm86/dense README and ENGINEERING.md), so not Qwen4, which is MoE with 256-dim heads); project-maya 63f431a866 (Mistral 5 Nano speed tables, folded into the nemochonk-nano card).",
    "binds": {
     "models": [
@@ -5628,7 +5638,7 @@
    "steps": [
     {
      "id": "q4-system-split-pin-arm",
-     "state": "todo",
+     "state": "dropped",
      "do": "Add ctl syspin=1 to the q4l image: a host entry whose length equals its split_len (the system+tools boundary snapshot) is never marked dominated and goes by plain LRU only, and [q4k-ev] says when a split entry is evicted. CPU test red on q4l, green on the patch. Then one 12-lane block on c1: f37, lever 6's best arm, that arm + syspin, f37, admlog on.",
      "gate": "Proposed 12-18, to be frozen in a PREDICTION before the run: with syspin the window's full misses of conversations with state restore at their shared head, cutting their prefill by at least 40,000 tokens against the same arm without it, and turns an hour are not lower.",
      "falsifier": "The full misses still restore nothing at the shared head (the split entry was never stored, or another rule drops it), or the pinned entries' bytes cause more evictions than the restores save.",
@@ -5648,7 +5658,7 @@
     },
     {
      "id": "swift-vs-base-paired-tasks",
-     "state": "todo",
+     "state": "dropped",
      "do": "On one card with the llama.cpp build of lineage q4-gsqrco-iq3s: Swift GSQ-RCO IQ3_S against the base GSQ-RCO IQ3_S on our held-out agent tasks and LCB-40, the same harness, reasoning_effort high then xhigh, in alternating order. Record tasks passed, generated tokens a finished task, turns a task, and MTP draft acceptance with each file's own head.",
      "gate": "Proposed 12-18, to be frozen in a PREDICTION before the run: go on to an XeBit3.6m conversion for the B70 only if Swift passes at least as many tasks as the base, paired, and generates at least 20 % fewer tokens a finished task at high.",
      "falsifier": "Fewer tasks passed, or under 20 % fewer tokens at high (the maker's gains are at xhigh), or draft acceptance falls far enough that tokens a second drop by more than the tokens saved.",
@@ -5666,7 +5676,12 @@
      "evidence": [],
      "note": "The download waits for owner approval. No card booked."
     }
-   ]
+   ],
+   "closed": {
+    "when": "2026-12-25",
+    "why": "stale: no step moved since 12-18 (7 days, settings.stale_after_days 7). 2 steps had no card booked. Closed, not refreshed: a date moved without work would hide that",
+    "reopen": "a seat takes the syspin block or the Swift paired tasks: set this plan open and that step back to todo with that day's date"
+   }
   },
   {
    "id": "hydra-1218",

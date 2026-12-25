@@ -180,7 +180,7 @@
       const bwTerm = !up ? box.pmem.bw : sc ? { v: v(box.pmem.bw) * sc, tag: 'ESTIMATE', evidence: 'inferred', src: 'upgrade ' + up.what + ': ' + v(box.pmem.bw).toFixed(1) + ' GB/s now x ' + sc + (kn.optaneBwScale ? ' (knob optaneBwScale)' : ' (' + up.bw_scale.src + ')') } : up.bw;
       tiers.push({ id: 'pmem', kind: 'cpu', name: 'Optane PMem', total: ((up ? v(up.gib) : v(box.pmem.gib)) + (LA.pmem || 0)) * GiB, bw: v(bwTerm) * 1e9 * ls('pmem_bw'), bwTerm, reserves: [] });
     }
-    tiers.push({ id: 'nvme', kind: 'disk', name: 'NVMe', total: v(box.nvme.gib) * GiB, bw: v(box.nvme.bw) * 1e9 * ls('nvme_bw'), reserves: [] });
+    tiers.push({ id: 'nvme', kind: 'disk', name: 'NVMe (not run: read while it answers)', total: v(box.nvme.gib) * GiB, bw: v(box.nvme.bw) * 1e9 * ls('nvme_bw'), reserves: [] });
 
     // CPU expert-kernel rate for a type (bytes of that type per second); a box's own measured table wins over the type prior
     const kappa = q => kappaOf(data, bk, q);
@@ -3237,6 +3237,13 @@
     return { eligible: !why.length, why, mode: v(p.mode) || null, evidence_config: v(p.evidence_config) || null, metric: v(p.metric) || null };
   }
   const networkCanonical = x => Array.isArray(x) ? x.map(networkCanonical) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().map(k => [k, networkCanonical(x[k])])) : x;
+  // the same priced identity. JSON writes NaN and the infinities as null, so a value that was never computed would match an empty
+  // one: an identity holding such a number matches nothing
+  function networkSame(a, b) {
+    let finite = true;
+    const text = x => JSON.stringify(networkCanonical(x), (k, y) => { if (typeof y === 'number' && !Number.isFinite(y)) finite = false; return y; });
+    return text(a) === text(b) && finite;
+  }
   // The browser may edit assumptions, never the measured baseline or the profile's captured costs.
   function networkAssumptions(data, key, x) {
     const W = data.window && data.window.configs[key], fields = ['mode', 'evidence_config', 'metric'];
@@ -3252,7 +3259,7 @@
     if (!basis || !Number.isInteger(basis.agents) || basis.agents < 1 || !['profile', 'ubench'].includes(basis.profile_source)) return { checks: [{ id: 'network_basis', status: 'FAIL', detail: 'priced positive integer agents and profile/ubench source required' }], facts: null, notes: [], bad_input: true, prediction: null };
     const candidate = winNetwork(data, r.network_window, { agents: basis.agents, source: basis.profile_source }).find(x => x.id === r.network_recipe);
     if (!candidate || r.box !== W.box || r.model !== W.model || r.engine !== W.engine) return { checks: [{ id: 'network_recipe', status: 'FAIL', detail: 'network recipe/window box, model and engine must match' }], facts: null, notes: [], bad_input: true, prediction: null };
-    const equal = r.network_prediction_identity && JSON.stringify(networkCanonical(r.network_prediction_identity)) === JSON.stringify(networkCanonical(candidate.prediction_identity));
+    const equal = !!r.network_prediction_identity && networkSame(r.network_prediction_identity, candidate.prediction_identity);
     const checks = candidate.checks.concat([{ id: 'network_identity', status: equal ? 'PASS' : 'FAIL', detail: equal ? 'exact priced identity retained' : 'reprice after any input, source, mode or transfer change' }]);
     checks.push({ id: 'network_comparison', status: candidate.comparison.eligible ? 'PASS' : 'UNKNOWN', detail: candidate.comparison.why.join('; ') || 'same mode, metric and evidence configuration' });
     return { checks, facts: { box: r.box, model: r.model, engine: r.engine, kind: 'network' }, notes: ['Modeled network recipe; this gate does not run or qualify any remote engine.'], bad_input: false,
@@ -3426,9 +3433,8 @@
         frontier_identity: Object.fromEntries(['mode', 'evidence_config', 'metric'].map(k => [k, (W.frontier || {})[k] || null])), frontier: (W.frontier || {}).ledger, baseline_tps: base,
         backend_supported: r.backend_supported, fidelity: r.fidelity, boxes: r.boxes, stage_boxes: r.stage_boxes || null, remote_box: r.remote_box || null,
         transfers: (r.transfers || []).map((t, i) => ({ recipe: t, observation: transfers[i].observation || null, inputs: transfers[i].inputs })), inputs: r.params, resources: r.resources, resource_plans: resources.plans, power: r.power };
-      const canonical = x => JSON.stringify(networkCanonical(x));
       const attempts = (W.attempts || []).filter(a => a.network_recipe === r.id).map(a => {
-        const receipt = a.network_receipt, matches = !!(receipt && receipt.recipe === r.id && canonical(receipt.identity) === canonical(identity) && canonical(receipt.measured_identity) === canonical(identity));
+        const receipt = a.network_receipt, matches = !!(receipt && receipt.recipe === r.id && networkSame(receipt.identity, identity) && networkSame(receipt.measured_identity, identity));
         return Object.assign({}, a, { matches_priced_identity: matches, measurement_status: matches ? 'same priced identity' : 'historical or unqualified identity; no current recipe credit' });
       });
       return { id: r.id, lever: r.label, kind: 'network', shape: r.shape, boxes: r.boxes, status, checks, resources, inputs, transfers, metrics, power, comparison: compare, eligible,
@@ -5300,7 +5306,7 @@
     const u = g && g.firmware_unlock;
     if (q && q.unlock) return q.unlock;
     if (!u) return 'stock';
-    if (q && q.at && u.since && String(q.at) < String(u.since)) return 'stock';
+    if (q && q.at && u.since && Date.parse(q.at) < Date.parse(u.since)) return 'stock';   // instants: a time may carry an offset
     return v(u) || 'stock';
   }
   // one ceiling of a card or CPU (ceil = {class, values, unlock}): the unlock state's value, else the stock value, else the
@@ -6069,27 +6075,32 @@
     return { engine_line: S.engine_line || null, quality_line: S.quality_line || null, families: out };
   }
   // ---------- solving the card-curve constants from their named calibration points, and the hold-out rescore ----------
-  // card_curves.anchors, in list order: each point marked use 'calibrates' names ONE constant; with every constant solved before
-  // it held, the constant is set so the anchor's predicted step equals its measured step (bisection: col, mmq, grp, overhead
+  // card_curves.anchors: each point marked use 'calibrates' names ONE constant; with every other constant held, the constant is set so the anchor's predicted step equals its measured step (bisection: col, mmq, grp, overhead
   // raise the step, a rate lowers it). A point whose step the model reaches with the constant at 0 leaves it 0 (AT_FLOOR: the
-  // class is read-bound there). Nothing else is fitted; every other point is scored, never absorbed
+  // class is read-bound there). The list is solved again until no constant moves, so its order decides nothing. Nothing else is
+  // fitted; every other point is scored, never absorbed
   const CC_RANGE = { col: [0, 50], mmq: [0, 200], grp: [0, 200], rate: [5, 5000], overhead: [0, 20] };
   function cardCurveFit(data) {
-    const CCs = (data.multibox || {}).card_curves, consts = {}, solved = [];
+    const CCs = (data.multibox || {}).card_curves, consts = {};
+    let solved = [];
     if (!CCs) return { consts, solved };
-    for (const a of CCs.anchors || []) for (const p of a.points) {
-      if (p.use !== 'calibrates') continue;
-      const plan = pipelinePlan(data, a.plan);
-      if (plan.status !== 'OK') { solved.push({ anchor: a.id, B: p.B, constant: p.constant, status: 'REFUSED', why: plan.why }); continue; }
-      const term = p.constant.split('.').pop(), [lo0, hi0] = CC_RANGE[/^overhead/.test(p.constant) ? 'overhead' : term], want = p.B / p.tps;
-      const at = x => { consts[p.constant] = x; return pipelineRoof(data, plan, p.B, { ctx: a.ctx_read, consts }).step_s; };
-      const down = term === 'rate', fLo = at(lo0), fHi = at(hi0);
-      let status = 'SOLVED', x;
-      if (down ? want >= fLo : want <= fLo) { x = lo0; status = down ? 'AT_FLOOR (the anchor is slower than the slowest rate searched)' : 'AT_FLOOR (the model reaches the measured step with the constant at 0)'; }
-      else if (down ? want <= fHi : want >= fHi) { x = hi0; status = 'AT_CEILING'; }
-      else { let lo = lo0, hi = hi0; for (let i = 0; i < 100; i++) { const mid = (lo + hi) / 2, f = at(mid); if ((f < want) !== down) lo = mid; else hi = mid; } x = (lo + hi) / 2; }
-      consts[p.constant] = x;
-      solved.push({ anchor: a.id, arm: a.arm, B: p.B, measured_tps: p.tps, constant: p.constant, value: x, status, unit: (CCs.units || {})[/^overhead/.test(p.constant) ? 'overhead' : term] || null });
+    for (let pass = 0, moved = true; moved && pass < 20; pass++) {
+      moved = false; solved = [];
+      for (const a of CCs.anchors || []) for (const p of a.points) {
+        if (p.use !== 'calibrates') continue;
+        const plan = pipelinePlan(data, a.plan);
+        if (plan.status !== 'OK') { solved.push({ anchor: a.id, B: p.B, constant: p.constant, status: 'REFUSED', why: plan.why }); continue; }
+        const term = p.constant.split('.').pop(), [lo0, hi0] = CC_RANGE[/^overhead/.test(p.constant) ? 'overhead' : term], want = p.B / p.tps, was = consts[p.constant];
+        const at = x => { consts[p.constant] = x; return pipelineRoof(data, plan, p.B, { ctx: a.ctx_read, consts }).step_s; };
+        const down = term === 'rate', fLo = at(lo0), fHi = at(hi0);
+        let status = 'SOLVED', x;
+        if (down ? want >= fLo : want <= fLo) { x = lo0; status = down ? 'AT_FLOOR (the anchor is slower than the slowest rate searched)' : 'AT_FLOOR (the model reaches the measured step with the constant at 0)'; }
+        else if (down ? want <= fHi : want >= fHi) { x = hi0; status = 'AT_CEILING'; }
+        else { let lo = lo0, hi = hi0; for (let i = 0; i < 100; i++) { const mid = (lo + hi) / 2, f = at(mid); if ((f < want) !== down) lo = mid; else hi = mid; } x = (lo + hi) / 2; }
+        consts[p.constant] = x;
+        if (!(Math.abs(x - was) <= 1e-9 * Math.max(1, Math.abs(x)))) moved = true;
+        solved.push({ anchor: a.id, arm: a.arm, B: p.B, measured_tps: p.tps, constant: p.constant, value: x, status, unit: (CCs.units || {})[/^overhead/.test(p.constant) ? 'overhead' : term] || null });
+      }
     }
     return { consts, solved };
   }
@@ -7195,6 +7206,6 @@
     return { status: 'OK', workload: w, label: W.label, agentic: !!W.agentic, about: T.about, pass: T.settings.pass, fallback_label: FB, samples };
   }
 
-  const api = { fitPass, cardFindings, demoBox, taskEntry, taskSubject, taskSpeed, taskEdit, taskTime, taskRank, rlEta, rlPlacement, shapeRate, shapeTime, rooflinePredict, rooflineScore, rooflineAttribute, rooflineAttributeFrozen, rlInstant, rlAfterRecord, rooflineRearrange, rooflineExplain, decodeFit, batchLandscape, agentLandscape, batchModeStep, pipelinePlan, pipelineRoof, variantFind, variantReadings, variantStore, variantPredict, variantReport, pipelinePrefill, pipelineLandscape, xePlan, xePlans, xeAt, xeRescore, xeEfficiency, xeFrontier, xeRowTable, xeRowPick, replicaRecipes, replicaBaseline, replicaGate, replicaMeasured, replicaRank, cardStage, cardConsts, cardCurveFit, cardCurveRescore, agentPointRescore, batchCurveOf, ceilingOf, unlockState, prefillRoof, decodeRoof, rooflineFit, phaseBound, rooflineChecks, recipeRoofQuery, phaseBoundCheck, RL_SHAPE_A, RESIDENT_LEVERS, residentTerms, residentAgentPlan, agentTurns, agentReplaySim, agentEngineSim, agentTurnPredict, agentTurnRescore, prefillPass, prefillFit, prefillPassChecks, chunksPerRead, predictionFirstCheck, priorFacts, priorsFor, priorValue, fmtPrior, freshReference, replayArtifactCheck, steadyStateCheck, replayChecks, agentThroughput, agentReference, agentEvidence, agentProfile, agentPlan, agentPlans, agentWorkloadCheck, cpuPoolCheck, buildKey, fallbackCheck, expertResidencyCheck, networkAssumptions, networkCanonical, networkCheck, networkTransfer, networkPower, networkResources, winComparison, winNetwork, hostPinnedBudget, curveFit, curveHost, curveWatts, curveReport, curveReports, winInterp, winClassMs, winFloorMs, winLayerMs, winStageMs, winPointSplit, winLaw, winStep, winRebalance, winFit, winAnchor, winLevers, winProfCompile, winProfFit, winProfLevers, winEvidence, winFrontier, winProposals, winProposalTemplate, winReport, batchDistinct, batchWeights, batchRowGiB, batchStep, batchFit, batchTable, verdictReady, screenChecks, layerMap, layerWeights, layerDamage, recipeDamage, trimKl, trimKeeps, trimSupport, mapQuality, lsq, dllmTerms, dllmValidation, predictDllm, dllmCheck, dllmCover, dllmLine, evidenceOf, term, rollup, fmtRollup, predictionEvidence, predictExternal, predictDense, predictDenseAll, addModels, denseCards, denseCal, denseCalReport, densePointMs, numaGain, externalSummary, externalDerived, fmtExternal, quantType, hostSrc, draftSrc, splitSrc, kappaSrc, checkRecipe, cpuReserveCheck, leverChecks, leverLabel, behaviourCheck, servingOf, kvHostPlan, kvHostCheck, hostPinnedPlan, hostPinnedCheck, placeCheck, predictRecipe, prefillModel, heatCite, storeTypes, recipeLowShare, recipeQuality, mountKind, vramGiB, kappaOf, marginOf, lowShare, gateOf, gateRepair, layoutFacts, runChecks, checksFor, checkRecipes, GiB, v, qualityOf, heatSet, typeBytes, typeKld, context, prepare, solveLambda, expand, evaluate, fill, frontier, bestAt, layoutAt, calibrate, applyCal, anchorBytes, anchorTime, ownerLayout, routingSkew, exportMap, LAMS };
+  const api = { fitPass, cardFindings, demoBox, taskEntry, taskSubject, taskSpeed, taskEdit, taskTime, taskRank, rlEta, rlPlacement, shapeRate, shapeTime, rooflinePredict, rooflineScore, rooflineAttribute, rooflineAttributeFrozen, rlInstant, rlAfterRecord, rooflineRearrange, rooflineExplain, decodeFit, batchLandscape, agentLandscape, batchModeStep, pipelinePlan, pipelineRoof, variantFind, variantReadings, variantStore, variantPredict, variantReport, pipelinePrefill, pipelineLandscape, xePlan, xePlans, xeAt, xeRescore, xeEfficiency, xeFrontier, xeRowTable, xeRowPick, replicaRecipes, replicaBaseline, replicaGate, replicaMeasured, replicaRank, cardStage, cardConsts, cardCurveFit, cardCurveRescore, agentPointRescore, batchCurveOf, ceilingOf, unlockState, prefillRoof, decodeRoof, rooflineFit, phaseBound, rooflineChecks, recipeRoofQuery, phaseBoundCheck, RL_SHAPE_A, RESIDENT_LEVERS, residentTerms, residentAgentPlan, agentTurns, agentReplaySim, agentEngineSim, agentTurnPredict, agentTurnRescore, prefillPass, prefillFit, prefillPassChecks, chunksPerRead, predictionFirstCheck, priorFacts, priorsFor, priorValue, fmtPrior, freshReference, replayArtifactCheck, steadyStateCheck, replayChecks, agentThroughput, agentReference, agentEvidence, agentProfile, agentPlan, agentPlans, agentWorkloadCheck, cpuPoolCheck, buildKey, fallbackCheck, expertResidencyCheck, networkAssumptions, networkCanonical, networkSame, networkCheck, networkTransfer, networkPower, networkResources, winComparison, winNetwork, hostPinnedBudget, curveFit, curveHost, curveWatts, curveReport, curveReports, winInterp, winClassMs, winFloorMs, winLayerMs, winStageMs, winPointSplit, winLaw, winStep, winRebalance, winFit, winAnchor, winLevers, winProfCompile, winProfFit, winProfLevers, winEvidence, winFrontier, winProposals, winProposalTemplate, winReport, batchDistinct, batchWeights, batchRowGiB, batchStep, batchFit, batchTable, verdictReady, screenChecks, layerMap, layerWeights, layerDamage, recipeDamage, trimKl, trimKeeps, trimSupport, mapQuality, lsq, dllmTerms, dllmValidation, predictDllm, dllmCheck, dllmCover, dllmLine, evidenceOf, term, rollup, fmtRollup, predictionEvidence, predictExternal, predictDense, predictDenseAll, addModels, denseCards, denseCal, denseCalReport, densePointMs, numaGain, externalSummary, externalDerived, fmtExternal, quantType, hostSrc, draftSrc, splitSrc, kappaSrc, checkRecipe, cpuReserveCheck, leverChecks, leverLabel, behaviourCheck, servingOf, kvHostPlan, kvHostCheck, hostPinnedPlan, hostPinnedCheck, placeCheck, predictRecipe, prefillModel, heatCite, storeTypes, recipeLowShare, recipeQuality, mountKind, vramGiB, kappaOf, marginOf, lowShare, gateOf, gateRepair, layoutFacts, runChecks, checksFor, checkRecipes, GiB, v, qualityOf, heatSet, typeBytes, typeKld, context, prepare, solveLambda, expand, evaluate, fill, frontier, bestAt, layoutAt, calibrate, applyCal, anchorBytes, anchorTime, ownerLayout, routingSkew, exportMap, LAMS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.FitModel = api;
 })(this);

@@ -757,7 +757,9 @@ class Scan(unittest.TestCase):
         self.addCleanup(shutil.rmtree, d)
         with open(os.path.join(d, 'none.json'), 'w') as f:
             json.dump({'private': {}, 'public': {}, 'min_private': 0}, f)
-        env = mock.patch.dict(os.environ, FITVIZ_PRIVATE_COMMITS=os.path.join(d, 'none.json'))
+        with open(os.path.join(d, 'no-names.json'), 'w') as f:
+            f.write('[]')
+        env = mock.patch.dict(os.environ, FITVIZ_PRIVATE_COMMITS=os.path.join(d, 'none.json'), FITVIZ_PRIVATE_NAMES=os.path.join(d, 'no-names.json'))
         env.start()
         self.addCleanup(env.stop)
 

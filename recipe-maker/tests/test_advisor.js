@@ -231,4 +231,15 @@ t('frontier: an unmeasured slot count rounds DOWN to the nearest measured point'
   assert.strictEqual(ADV.proposeFrontier(data, fbest('odie', 40, 65536)).frontier_slots, 32);
 });
 
+t('a KL gate is borrowed only from a run with the same arithmetic, and says which fields one run alone declares', () => {
+  const base = { model: 'glm', engine: 'ik', box: 'a-box', when: '2026-10-20', recipe: { store: { types: ['q3e'] }, trim: [], kv_type: 'f16' }, measured: {} };
+  const gate = Object.assign(JSON.parse(JSON.stringify(base)), { id: 'gated', measured: { kl_gate: { verdict: 'PASS', kl_mean: 0.01, top1: 0.98 } } });
+  const run = x => Object.assign(JSON.parse(JSON.stringify(base)), { id: 'r', recipe: Object.assign({}, base.recipe, x) });
+  const basis = x => ADV.runQuality(data, run(x), [gate]).basis;
+  assert.ok(/same store \(gated\)/.test(basis({})), basis({}));
+  assert.ok(!/gated/.test(basis({ trim: [{ layers: [20, 40], keep: 6 }] })), 'a route trim changes the arithmetic');
+  assert.ok(!/gated/.test(basis({ kv_type: 'q8_0' })) && !/gated/.test(basis({ rtr: true })));
+  assert.ok(/same store \(gated; declared by one run only: build\)/.test(basis({ engine_build: 'x' })), basis({ engine_build: 'x' }));
+});
+
 console.log(n + ' tests passed');
