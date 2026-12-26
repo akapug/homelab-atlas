@@ -10465,15 +10465,15 @@
    "date": "2026-12-25",
    "goal": "smarts",
    "verdict": "open",
-   "label": "DERIVED",
+   "label": "MEASURED",
    "lever": "Swift-Qwen4, the base retrained to think less, as the same file type",
-   "note": "Playing on the 40 hard problems beside the base's file; rule and forecast frozen. Makers' own numbers: thinking tokens -48 percent. 0 of 4 so far, too few to read.",
+   "note": "Stopped at 13 of the 40 hard problems: 3 solved, the base's file 10 of the same 13, and fewer solved per 100,000 tokens (1.37 against 3.13). Stopped outside its frozen rule, so not scored (forecast 20 [15, 25] of 40). Not shown: the full weights; the two 3-bit files were made with other importance data. Makers' own numbers: thinking tokens -48 percent.",
    "src": "lab notes",
    "kind": [
     "quant"
    ],
    "class": "config-sampler",
-   "plain": "A model retrained to think less: playing now, no result"
+   "plain": "Think-less retrain: 3 of the first 13 hard problems, base 10; stopped"
   },
   {
    "box": "none",
@@ -10638,16 +10638,124 @@
    "engine": "page-hands",
    "goal": "reliability",
    "verdict": "open",
-   "label": "DERIVED",
+   "label": "MEASURED",
    "kind": [
     "harness"
    ],
    "class": "harness",
    "lever": "computer use: a page as text, a wall that only reads, a gate on each step",
-   "note": "Interface version 1 frozen; on a lane, not landed. No score yet.",
-   "src": "lab notes (lab notes)",
-   "plain": "Web page actions for our model, read-only by default; no score yet",
+   "note": "Landed. On a frozen draw of 90 public web tries: 61 done at 0.74 s a step without thinking, 70 at 1.93 s with thinking; no forecast was written for it. Not shown: a trial against open desktop agents.",
+   "src": "lab notes",
+   "plain": "Web page actions for our model: 61 of 90 tries, 70 with thinking",
    "date": "2026-12-25"
+  },
+  {
+   "box": "lassie",
+   "model": "q4-35b",
+   "engine": "llama.cpp",
+   "card": "mi25",
+   "date": "2026-12-25",
+   "goal": "reliability",
+   "verdict": "kept",
+   "label": "MEASURED",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness",
+   "lever": "without a network, an answer that names a place from memory gives way as a whole to one fixed answer",
+   "note": "Made up 5 of 112 hard answers against 15 without it, 1 of 74 right answers lost, nothing broken, no added time; on by default. One reader. The bar for lost answers was set anew after the count: by the bar frozen before, it would not have been built.",
+   "src": "lab notes",
+   "plain": "Offline box: invented places 5 of 112 against 15, on by default"
+  },
+  {
+   "box": "snoopy",
+   "model": "q4-35b",
+   "engine": "qwengine",
+   "card": "3090ti",
+   "date": "2026-12-25",
+   "goal": "room",
+   "verdict": "kept",
+   "label": "MEASURED",
+   "kind": [
+    "harness"
+   ],
+   "class": "scheduler-slot",
+   "lever": "a small form of the server that fits beside a desktop in use; only a game stops it",
+   "note": "Recorded agent turns: three at once 117 tok/s written with reading counted (forecast 130 [80, 180]), 3.3 GB of the card free, no failed turn; six sharing three places 65 tok/s and 10 s for a later turn.",
+   "src": "lab notes",
+   "plain": "Three agents beside a desktop in use, 117 tokens a second"
+  },
+  {
+   "box": "snoopy",
+   "model": "q4-35b",
+   "engine": "qwengine",
+   "card": "3090ti",
+   "date": "2026-12-25",
+   "goal": "speed",
+   "verdict": "ruled-out",
+   "label": "MEASURED",
+   "kind": [
+    "spec-decode"
+   ],
+   "class": "config-sampler",
+   "lever": "the small drafter on the small form, on recorded agent turns",
+   "note": "1 of 10 guessed tokens was right on agent turns (3 to 5 of 10 on long coding answers): one chat wrote 74 tokens a second with it and 135 without, and it holds 1.2 GB of the card. Off.",
+   "src": "lab notes",
+   "plain": "Drafter off on agent turns: one chat 135 tokens a second, not 74"
+  },
+  {
+   "box": "snoopy",
+   "model": "q4-35b",
+   "engine": "qwengine",
+   "card": "3090ti",
+   "date": "2026-12-25",
+   "goal": "speed",
+   "verdict": "cured",
+   "label": "MEASURED",
+   "kind": [
+    "harness"
+   ],
+   "class": "prompt-read",
+   "lever": "the model's 41 GB word table locked in memory instead of read from disk",
+   "note": "Read from disk, a prompt went in at 24 tokens a second; from memory about 3,400. The server waits 4 to 6 minutes for it after a cold start.",
+   "src": "lab notes",
+   "plain": "Word table in memory: prompts read at 3,400 tokens a second, not 24"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "engine": "xe-serve",
+   "card": "b70",
+   "date": "2026-12-25",
+   "goal": "reliability",
+   "verdict": "kept",
+   "label": "MEASURED",
+   "kind": [
+    "harness"
+   ],
+   "class": "scheduler-slot",
+   "lever": "each card counts its own open tokens, so every front door sees what all the others let in",
+   "note": "Live on both cards since the morning of 12-25; before, five doors each guessed what the others held and two could take the last place at once. Not shown: two doors at the last place.",
+   "src": "lab notes",
+   "plain": "Each card counts its own work; doors no longer guess each other's"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "engine": "xe-serve",
+   "card": "b70",
+   "date": "2026-12-25",
+   "goal": "reliability",
+   "verdict": "open",
+   "label": "MEASURED",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness",
+   "lever": "the question-answering front seat reads live facts at each question and gets each as a sentence ready to be said",
+   "note": "Played on a copy, not live: first line under 4 s in 15 of 15 against 10 of 15, purchases passed on 0 of 6 against 6 of 6. The live page was judged 2 of 5 right (forecast 3 [1, 4]). One judge; the older answers were read by the cure's maker.",
+   "src": "lab notes",
+   "plain": "Front seat with live facts: faster first line, on a copy only"
   }
  ],
  "not_levers": {

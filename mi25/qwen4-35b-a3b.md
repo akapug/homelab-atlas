@@ -110,6 +110,15 @@ GGML_VK_VISIBLE_DEVICES=0 llama-server -m Qwen4-35B-A3B-GSQ-RCO-IQ2_S-00001-of-0
 **Power.** The card's vBIOS caps it at 110 W. [`pptable.sh`](qwen4-35b-a3b/pptable.sh) raises the cap to 180 W
 without a flash ([next section](#180-w-without-a-flash)). All the numbers above are at 180 W.
 
+**Which cap to set depends on how many are waiting.**
+
+- **One chat: 80 W is enough.** Another team measured one chat of this model at 37.7 tok/s at 80 W over 11 minutes
+  on the same card and box (llama.cpp 3a4d304 Vulkan, junction 71 C, memory 72 C at most), against 37.3 tok/s at
+  120 W (2026-12-25). Their run is shorter in scope than the tables above and not comparable with them. Caps under
+  80 W are not measured.
+- **Many chats at once: 180 W.** Batched decode at 8 agents was 58.5 tok/s at 180 W against 50.2 at 110 W (the sweep
+  below, run with another model).
+
 ## 180 W without a flash
 
 **A soft PowerPlay table lifts the MI25's 110 W cap, and AVFS must be turned back on after it.**
