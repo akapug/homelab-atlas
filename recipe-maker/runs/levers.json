@@ -10782,16 +10782,16 @@
    "card": "rtx6000",
    "date": "2026-12-25",
    "goal": "speed",
-   "verdict": "open",
+   "verdict": "kept",
    "label": "MEASURED",
    "kind": [
     "harness"
    ],
    "class": "scheduler-slot",
-   "lever": "while a person speaks, nobody else's prompt starts a step until the answer's first word",
-   "note": "A running step cannot be interrupted, so a voice turn waited 0.4 to 1.7 s behind other prompts. Built with its test, not live; no gain measured on the live server.",
+   "lever": "one of four places kept for a person, and nobody else's prompt starts a step while they speak",
+   "note": "Live. Beside three readers on the live server: first sound under 1.8 s in 16 of 20 (the forecast and the bar were 19), 1.23 s in the middle; a marked ask has its first word after 0.12 s, against 20 to 97 s without the mark. Three of the four misses were the judge of the turn's end.",
    "src": "lab notes",
-   "plain": "Hold other prompts while someone speaks: built, not live"
+   "plain": "A place kept for a person: first word 0.12 s; 16 of 20"
   },
   {
    "box": "odie",
@@ -10800,16 +10800,16 @@
    "card": "b70",
    "date": "2026-12-25",
    "goal": "reliability",
-   "verdict": "open",
+   "verdict": "kept",
    "label": "MEASURED",
    "kind": [
     "harness"
    ],
    "class": "harness",
    "lever": "kept thinking sent back without the lines that only announce a step, and a reply ended after twelve of them",
-   "note": "Share of such lines by hour: 0 to 4 in 100 while thinking was not kept, 54 to 91 once it was. In replay no helper block of 23,901 is cut, 480 of 1,778 main-chat blocks would be. Live for one seat; the count of loops after is not read.",
+   "note": "Share of such lines by hour: 0 to 4 in 100 while thinking was not kept, 54 to 91 once it was. In replay no helper block of 23,901 is cut, 480 of 1,778 main-chat blocks would be.  Two hours live on one seat: main chat cuts 0 against 3 in the two hours before, announcing lines 3 in 100; then on for three more.",
    "src": "unpublished harness/pi-local/loop_guard.ts",
-   "plain": "Kept thinking drums; dropping the announcing lines, not yet counted"
+   "plain": "Kept thinking without its drumming: cuts 0 against 3, two hours"
   },
   {
    "box": "snoopy",
@@ -10825,9 +10825,9 @@
    ],
    "class": "memory-tier",
    "lever": "room in main memory for 40 GB of waiting chats in place of 16",
-   "note": "With fourteen short-lived agents taking turns, 57 percent of what the card read was read again, against 11 percent with six chats. Read six minutes after the change: not proven.",
+   "note": "With thirteen short-lived agents taking turns, 57 percent of what the card read was read again; 21 percent in the first minutes after the change. Six chats alone read 11 percent again. A longer reading is not in a record yet.",
    "src": "unpublished serving/qwen4svc",
-   "plain": "3090 keeps 40 GB of waiting chats, not 16; gain not proven"
+   "plain": "3090 keeps 40 GB of waiting chats: read again 57, then 21 percent"
   },
   {
    "box": "odie",
