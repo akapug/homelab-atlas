@@ -1,5 +1,5 @@
 {
- "_doc": "What a used card costs, in dollars: the card alone, without host, power and cooling. Read by build.py (the Dell 3620 comparison) and tools/hillclimb.py (which card for a model). A new price goes here and nowhere else.",
+ "_doc": "What a used card costs, in dollars: the card alone, without host, power and cooling. Read by build.py (the Dell 3620 comparison) and by the question which card for a model. A new price goes here and nowhere else.",
  "note": "used price seen 2026-12, rounded to $5; excludes host, power and cooling upgrades",
  "cards": {
   "mi50": {

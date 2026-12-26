@@ -8668,24 +8668,23 @@
         "id": "odie-b70-c1",
         "card": "odie Arc Pro B70 #2 (pool c1, xeserve-q4-c1 :8198)",
         "box": "odie",
-        "role": "batched agent pool (gen5 port lanes)",
+        "role": "runners first, research windows by booking; c0's settings since 12-25 (lab notes)",
         "metric": "strict passes per card-hour on the pool loop",
         "best": {
           "model": "q4-35b",
-          "node": "q4-35b-c1-36m-b70-1213",
-          "recipe": "Qwen4-35B-A3B XeBit3.6m on our xe-serve fork, int4 KV, --no-mtp, MAXSEQ 262144, 24 lanes. As read on the card 12-16 17:41Z: image f32 (since 12:40Z), ctl lmh1p=1 x3g=5 hc16=3 snapinc=2 upbg=1 arbp=3, kvpark at its default 1; prompts spill to 96 GiB of droopy's Optane memory over RDMA. Image f33 with a new write path ran on c0 only",
-          "value": "matched-rows decode step 0.901x of c0's XeBit4.9 int4 under pool load, KV gate 0 vs 0.92 (12-13); Qwen4 on xe-serve 3.75 vs Inkling 2.68 accepted a card-hour (b70-pool-model-ab-1212)",
-          "date": "2026-12-13",
+          "node": "q4-35b-c0-f44y-drafts-1222",
+          "recipe": "c0's settings on c1: XeBit3.6m on our xe-serve fork, int4 KV, MTP drafts, 24 lanes, MAXSEQ 524288, image as images.conf card 1 names it",
+          "value": "MEASURED 12-22 on c1 against f44b as c0 ran it, rules frozen before: the 8-lane mix (4.3 rows on average) 1.150x [1.141, 1.159] over six pairs, two more set aside for CPU pressure; the same text in every compared reply of gate44 (48 + 24 turns asked one at a time, 16 played again from the pool; and in company, the same arrivals with drafts and without, 64 of 64 on f49; a reply in company can differ from the same one alone, with and without drafts), 32 joins and 16 hang-ups with drafts pending without a fault. On f37x, the same kernels: 1.34x at 1 row, 1.33x at 2, 1.16x on a mix of 2.3. With drafts at 3 and 4 rows too: 1.272x at 4 rows, text PASS. Gives up quality for speed, as this card has since 12-13: XeBit3.6m picks XeBit6.1's token 94.4 % of the time, XeBit4.9 97.1 % (b70-q4-xebit3-1212)",
+          "date": "2026-12-25",
           "evidence": [
-            "fit-viz q4-35b-c1-36m-b70-1213",
-            "fit-viz q4-35b-hostcopy-b70-1215",
-            "fit-viz q4-35b-cachewait-b70-1215"
+            "fit-viz q4-35b-c0-f44y-drafts-1222",
+            "fit-viz q4-35b-c0-36m-b70-1213"
           ],
           "src": "lab notes"
         },
         "live": {
           "host": "odie",
-          "running": "xe-serve --model /m/Qwen4-35B-A3B-XeBit3\\.6m .*--kv-quant int4 .*--port 8198\\b.*--no-mtp",
+          "running": "xe-serve --model /m/Qwen4-35B-A3B-XeBit3\\.6m .*--kv-quant int4 .*--port 8198\\b.*--mtp-k 1",
           "card": "--port 8198\\b"
         }
       },
@@ -8694,23 +8693,34 @@
         "card": "snoopy RTX 3090 Ti (qwen4svc :8200)",
         "box": "snoopy",
         "role": "seat and q4 pool engine (6 long lanes)",
-        "metric": "tok/s at 6 real sessions ~128K, LCB-20 gate",
+        "metric": "tok/s, all, on recorded agent turns; the form that fits beside what else holds the card",
         "best": {
           "model": "q4-35b",
-          "node": "q4-35b-hyperqwen-3090ti-1211",
-          "recipe": "HyperQwen MODE=mtp nvfp4 KV, LM screen off, native CPU offload 16 GiB, 6 x 216,064",
-          "value": "324.2 vs 190.9 tok/s (1.70x), LCB-20 35/40 vs 18/20. 324.2 is the mean of the rounds whose prompts were cached already; with the round that read them the run made 13 (lab notes)",
-          "date": "2026-12-11",
+          "node": "q4-35b-qwengine-batch-3090ti-1217",
+          "recipe": "qwengine (our batching fork), NVFP4, three drafts, up to three chats at once; the form with no desktop on the card",
+          "value": "MEASURED 12-25, 24 recorded agent turns: 216 to 240 tok/s all at three asked at once (q3090-chats-1223, section The keeper)",
+          "date": "2026-12-25",
           "evidence": [
-            "runs/runs.jsonl#snoopy-qwen4-35b-a3b-hyperqwen-nvfp4-3090ti-vllm-mtp-qwen4svc-6x216k-offload16-1211",
-            "runs/runs.jsonl#snoopy-qwen4-35b-a3b-hyperqwen-nvfp4-3090ti-vllm-mtp-l1-6x196k-offload16-1211"
+            "fit-viz q4-35b-qwengine-batch-3090ti-1217"
           ],
-          "src": "lab notes:94"
+          "src": "lab notes"
         },
         "live": {
           "host": "snoopy",
-          "running": "vllm serve /models/Qwen4-35B-A3B-HyperQwen\\b",
-          "card": "vllm serve|strata|ninfer-serve|exllama|sglang|llama-server(?!.*--embedding)"
+          "running": "qwengine-serve --model-dir /mnt/models-cache/Qwen4-35B-A3B-NVFP4",
+          "card": "vllm serve|qwengine-serve --model-dir|strata|ninfer-serve|exllama|sglang|llama-server(?!.*--embedding)"
+        },
+        "chosen": {
+          "node": "q4-35b-gsqrco-iq3s-arm2-gate-3090ti-1208",
+          "recipe": "llama.cpp GSQ-RCO IQ3_S, no drafter, three chats in one room of 188,416 tokens (the form beside a desktop in use)",
+          "running": "llama-server -m /scratch/qwen4svc/iq3s/Qwen4-35B-A3B-GSQ-RCO-IQ3_S-",
+          "why": "beside a desktop in use the NVFP4 form would not leave 1.5 GB of the card free; the keeper starts this form then",
+          "gives_up": "speed: 117 tok/s all at three agents beside the desktop (MEASURED 12-25), and no drafts",
+          "date": "2026-12-25",
+          "evidence": [
+            "fit-viz q4-35b-gsqrco-iq3s-arm2-gate-3090ti-1208"
+          ],
+          "src": "lab notes"
         }
       },
       {

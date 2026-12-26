@@ -10515,16 +10515,16 @@
    "engine": "llama.cpp",
    "card": "mi50",
    "goal": "reach",
-   "verdict": "open",
+   "verdict": "cured",
    "label": "MEASURED",
    "kind": [
     "hardware"
    ],
    "class": "config-sampler",
-   "lever": "Hillclimb forecast for a card nobody had measured: MI50 held to 12 GB, 120 W, Vulkan",
-   "note": "One card, not the one forecast for. Measured against forecast (80 % range), tok/s: Qwen4 55 against 106 (61 to 184); Inkling-2-Mini 29 against 73; Qwen3.8-27B 20.5 against 70. All three below the range. An NVIDIA check on a rented card comes tonight. Numbers as the lane lead gave them; only the 55 is also in our own record.",
-   "src": "fit-viz 3dab444a (the played first line)",
-   "plain": "Three forecasts for an unmeasured card were all too high",
+   "lever": "Forecast for a card nobody had measured: MI50 held to 12 GB, 120 W, Vulkan",
+   "note": "The MI50 three (55 of 106, 29 of 73, 20.5 of 70) were low on one card. Rented cards the same day against the frozen first forecast: all ten printed lines inside the 80 percent range (L4 five, all low; T4 five, mostly high). The wrong term was the work a card does beside reading for a model nobody had measured (Qwen3.8-27B 2.0 assumed, now 8.0). A second T4 forecast after the L4 had only one of four inside: too narrow. The range now says 1.49 times for a measured model, 2.32 for one nobody has run.",
+   "src": "fit-viz cf92e871",
+   "plain": "Forecast corrected on rented L4 and T4: ten of ten lines in range",
    "date": "2026-12-25"
   },
   {
@@ -10644,9 +10644,9 @@
    ],
    "class": "harness",
    "lever": "computer use: a page as text, a wall that only reads, a gate on each step",
-   "note": "Landed. On a frozen draw of 90 public web tries: 61 done at 0.74 s a step without thinking, 70 at 1.93 s with thinking; no forecast was written for it. Not shown: a trial against open desktop agents.",
+   "note": "Landed. On a frozen draw of 90 public web tries: 61 done at 0.74 s a step without thinking, 70 at 1.93 s with thinking; no forecast was written for it. Ten jobs on a toy desktop, three rounds: ours with Hush 27 of 30, Hush alone 23, an open desktop agent 3 of 10 in one round. The jobs were frozen first, then the hands were cured on them: can do, not a forecast. Three more frozen sets of ten: 18, 24 and 27 of 30 on first play, with 3, 0 and 3 said done that were not; the first set again after the cures 30 of 30.",
    "src": "lab notes",
-   "plain": "Web page actions for our model: 61 of 90 tries, 70 with thinking",
+   "plain": "Desktop jobs, first play of four sets: 27, 18, 24, 27 of 30",
    "date": "2026-12-25"
   },
   {
@@ -10746,16 +10746,161 @@
    "card": "b70",
    "date": "2026-12-25",
    "goal": "reliability",
-   "verdict": "open",
+   "verdict": "kept",
    "label": "MEASURED",
    "kind": [
     "harness"
    ],
    "class": "harness",
    "lever": "the question-answering front seat reads live facts at each question and gets each as a sentence ready to be said",
-   "note": "Played on a copy, not live: first line under 4 s in 15 of 15 against 10 of 15, purchases passed on 0 of 6 against 6 of 6. The live page was judged 2 of 5 right (forecast 3 [1, 4]). One judge; the older answers were read by the cure's maker.",
+   "note": "Live since 4:41 PM PT for the one seat, judged yes on five of five by one judge first. Typed answers beginning with the seat's talk to itself 0 of 122 against 2 of 27; lines from the phone left unanswered 0 of 80 against 9 of 64; typed first line 1.3 s in the middle. The older questions' answers were read by the cure's maker.",
    "src": "lab notes",
-   "plain": "Front seat with live facts: faster first line, on a copy only"
+   "plain": "Front seat with live facts: live, first line 1.3 s in the middle"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "engine": "xe-serve",
+   "card": "b70",
+   "date": "2026-12-25",
+   "goal": "room",
+   "verdict": "open",
+   "label": "MEASURED",
+   "kind": [
+    "kv-cache"
+   ],
+   "class": "memory-tier",
+   "lever": "the second card's parked chats in a pool of its own in another box's main memory, 64 GiB",
+   "note": "The pool server runs; the card takes it at its next start and keeps the older pool as the way back. Not shown: any gain.",
+   "src": "lab notes",
+   "plain": "Second memory pool for card two: running, taken at its next start"
+  },
+  {
+   "box": "z840",
+   "model": "q4-35b",
+   "engine": "ninfer",
+   "card": "rtx6000",
+   "date": "2026-12-25",
+   "goal": "speed",
+   "verdict": "open",
+   "label": "MEASURED",
+   "kind": [
+    "harness"
+   ],
+   "class": "scheduler-slot",
+   "lever": "while a person speaks, nobody else's prompt starts a step until the answer's first word",
+   "note": "A running step cannot be interrupted, so a voice turn waited 0.4 to 1.7 s behind other prompts. Built with its test, not live; no gain measured on the live server.",
+   "src": "lab notes",
+   "plain": "Hold other prompts while someone speaks: built, not live"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "engine": "xe-serve",
+   "card": "b70",
+   "date": "2026-12-25",
+   "goal": "reliability",
+   "verdict": "open",
+   "label": "MEASURED",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness",
+   "lever": "kept thinking sent back without the lines that only announce a step, and a reply ended after twelve of them",
+   "note": "Share of such lines by hour: 0 to 4 in 100 while thinking was not kept, 54 to 91 once it was. In replay no helper block of 23,901 is cut, 480 of 1,778 main-chat blocks would be. Live for one seat; the count of loops after is not read.",
+   "src": "unpublished harness/pi-local/loop_guard.ts",
+   "plain": "Kept thinking drums; dropping the announcing lines, not yet counted"
+  },
+  {
+   "box": "snoopy",
+   "model": "q4-35b",
+   "engine": "llama.cpp",
+   "card": "3090ti",
+   "date": "2026-12-25",
+   "goal": "speed",
+   "verdict": "open",
+   "label": "MEASURED",
+   "kind": [
+    "kv-cache"
+   ],
+   "class": "memory-tier",
+   "lever": "room in main memory for 40 GB of waiting chats in place of 16",
+   "note": "With fourteen short-lived agents taking turns, 57 percent of what the card read was read again, against 11 percent with six chats. Read six minutes after the change: not proven.",
+   "src": "unpublished serving/qwen4svc",
+   "plain": "3090 keeps 40 GB of waiting chats, not 16; gain not proven"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "engine": "xe-serve",
+   "card": "b70",
+   "date": "2026-12-25",
+   "goal": "speed",
+   "verdict": "kept",
+   "label": "MEASURED",
+   "kind": [
+    "harness"
+   ],
+   "class": "scheduler-slot",
+   "lever": "limits on the first card go by how many chats write at once, not by their open tokens",
+   "note": "A main chat writes 71 tokens a second beside 6 to 8 open chats, 49 at 9 to 10, 36 at 12 to 14 (middle). Short-lived agents start no turn from eight open requests; at that limit the main chat held 40 in its slowest tenth.",
+   "src": "lab notes",
+   "plain": "Main chat speed follows chats writing at once: 71 at 6, 36 at 13"
+  },
+  {
+   "box": "none",
+   "model": "silero-vad",
+   "engine": "browser",
+   "card": "none",
+   "date": "2026-12-25",
+   "goal": "reliability",
+   "verdict": "kept",
+   "label": "MEASURED",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness",
+   "lever": "a small speech detector in the call page ends a spoken turn through road noise",
+   "note": "Made voices over made car noise at four levels: 40 of 40 turns end by themselves, against 0 to 40 of 40 for loudness alone; noise alone opens no turn. Not shown: a real call from a car.",
+   "src": "lab notes",
+   "plain": "Speech net in the page: 40 of 40 turns end in car noise"
+  },
+  {
+   "box": "odie",
+   "model": "v41",
+   "card": "b70",
+   "engine": "xe-serve",
+   "lever": "DeepSeek V4.1 Flash 1214 on one B70: experts pinned in the box's memory, its two lookup tables in two neighbours' memory over the 56 Gb/s ring and 10 Gb Ethernet",
+   "class": "memory-tier",
+   "kind": [
+    "expert-placement",
+    "page-cache-disk"
+   ],
+   "verdict": "ruled-out",
+   "label": "MEASURED",
+   "date": "2026-12-25",
+   "note": "MEASURED 12-25, one run: 116 GB of weights read from a neighbour's memory in 61 s; an 8K prompt read at 666 tok/s (bar 300), writing 21.0 tok/s over 152 tokens (bar 25, forecast 31 [24, 42]), one agent task passed. NO by the bar frozen before it. Over the whole stay 28.4 tok/s (1,664 tokens). Table rows of a step came in 1 to 3 ms, so the link did not hold it back; nothing was read from a disk after the load. The 200K chat was not asked.",
+   "src": "lab notes",
+   "checked": "numbers read by hand from the README section 4 and its out/ file, 12-25",
+   "plain": "DeepSeek with its tables in other boxes: runs, 21 tokens a second, 25 asked"
+  },
+  {
+   "box": "odie",
+   "model": "v41",
+   "card": "b70",
+   "engine": "xe-serve",
+   "lever": "Engram row cache full after 21,845 prompt tokens: the search for a row to drop went through all 1,048,576 for each new row",
+   "class": "compute-slow-path",
+   "kind": [
+    "prompt-read"
+   ],
+   "verdict": "open",
+   "label": "MEASURED",
+   "date": "2026-12-25",
+   "note": "MEASURED 12-25: the same 16K prompt takes 53.5 s with the cache filling up and 21.0 s when its rows are in it (780 tok/s); a 40K prompt took about 13.6 minutes with the card idle and one CPU thread at 100 %, 99.6 % of it in take_slot. The 12-24 reviews had it too: 296 tok/s for the first 12,302 prompt tokens, 57 for the next 48,510, 692 s lost of 36 minutes that were put down to the disk. Upstream's cure of the same day (issue 491, 4a7e41b2d4) is built into our image, its CPU test red without it and green with it; not yet run on a card.",
+   "src": "lab notes",
+   "checked": "numbers read by hand from the README section 4 and its out/ file, 12-25",
+   "plain": "DeepSeek stalled on long prompts: cause found, cure built, not yet run"
   }
  ],
  "not_levers": {
