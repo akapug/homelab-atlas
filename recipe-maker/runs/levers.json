@@ -9921,10 +9921,10 @@
    "plain": "A check that guesses the answer, asked for last: fewer tasks solved, slower"
   },
   {
-   "box": "odie",
+   "box": "snoopy",
    "model": "q4-35b",
-   "engine": "xe-serve",
-   "card": "b70",
+   "engine": "qwengine",
+   "card": "3090ti",
    "date": "2026-12-24",
    "goal": "speed",
    "verdict": "ruled-out",
@@ -9994,14 +9994,14 @@
   {
    "box": "snoopy + lassie",
    "model": "ds41",
-   "engine": "llama.cpp",
+   "engine": null,
    "card": "3090ti",
    "date": "2026-12-24",
    "goal": "speed",
    "verdict": "open",
    "label": "MEASURED",
    "lever": "no weights read off a disk: lookup-table rows out of a neighbour box's memory, and a run that does not fit does not start",
-   "note": "MEASURED 12-24: 101,866 random rows a second out of the other box's memory (forecast 45,000, bar 20,000; a USB disk gives 4,805). No model run has used it yet. A guard refuses a run that does not fit in card and memory.",
+   "note": "MEASURED 12-24: 101,866 random rows a second out of the other box's memory (forecast 45,000, bar 20,000; a USB disk gives 4,805). No model run has used it yet. A guard refuses a run that does not fit in card and memory. The rows were read by a probe script, no model engine; the run it is for uses Maya.",
    "src": "lab notes",
    "kind": [
     "harness"
@@ -10278,7 +10278,7 @@
    "plain": "The loop cure folded into the 4-bit pack: built, not yet played"
   },
   {
-   "box": "odie",
+   "box": "z840",
    "model": "q4-35b",
    "engine": "ninfer",
    "card": "rtx6000",
@@ -10440,7 +10440,7 @@
    "plain": "Cards open and shut by booking, not by the clock: live, not read"
   },
   {
-   "box": "odie",
+   "box": "droopy",
    "model": "kokoro",
    "engine": "kokoro",
    "card": "1080ti",
@@ -10670,7 +10670,7 @@
   {
    "box": "snoopy",
    "model": "q4-35b",
-   "engine": "qwengine",
+   "engine": "llama.cpp",
    "card": "3090ti",
    "date": "2026-12-25",
    "goal": "room",
@@ -10681,14 +10681,14 @@
    ],
    "class": "scheduler-slot",
    "lever": "a small form of the server that fits beside a desktop in use; only a game stops it",
-   "note": "Recorded agent turns: three at once 117 tok/s written with reading counted (forecast 130 [80, 180]), 3.3 GB of the card free, no failed turn; six sharing three places 65 tok/s and 10 s for a later turn.",
+   "note": "Recorded agent turns: three at once 117 tok/s written with reading counted (forecast 130 [80, 180]), 3.3 GB of the card free, no failed turn; six sharing three places 65 tok/s and 10 s for a later turn. Run on the small form: IQ3_S under llama.cpp, beside the desktop.",
    "src": "lab notes",
    "plain": "Three agents beside a desktop in use, 117 tokens a second"
   },
   {
    "box": "snoopy",
    "model": "q4-35b",
-   "engine": "qwengine",
+   "engine": "llama.cpp",
    "card": "3090ti",
    "date": "2026-12-25",
    "goal": "speed",
@@ -10699,14 +10699,14 @@
    ],
    "class": "config-sampler",
    "lever": "the small drafter on the small form, on recorded agent turns",
-   "note": "1 of 10 guessed tokens was right on agent turns (3 to 5 of 10 on long coding answers): one chat wrote 74 tokens a second with it and 135 without, and it holds 1.2 GB of the card. Off.",
+   "note": "1 of 10 guessed tokens was right on agent turns (3 to 5 of 10 on long coding answers): one chat wrote 74 tokens a second with it and 135 without, and it holds 1.2 GB of the card. Off. Run on the small form: IQ3_S under llama.cpp, beside the desktop.",
    "src": "lab notes",
    "plain": "Drafter off on agent turns: one chat 135 tokens a second, not 74"
   },
   {
    "box": "snoopy",
    "model": "q4-35b",
-   "engine": "qwengine",
+   "engine": "llama.cpp",
    "card": "3090ti",
    "date": "2026-12-25",
    "goal": "speed",
@@ -10717,7 +10717,7 @@
    ],
    "class": "prompt-read",
    "lever": "the model's 41 GB word table locked in memory instead of read from disk",
-   "note": "Read from disk, a prompt went in at 24 tokens a second; from memory about 3,400. The server waits 4 to 6 minutes for it after a cold start.",
+   "note": "Read from disk, a prompt went in at 24 tokens a second; from memory about 3,400. The server waits 4 to 6 minutes for it after a cold start. Run on the small form: IQ3_S under llama.cpp, beside the desktop.",
    "src": "lab notes",
    "plain": "Word table in memory: prompts read at 3,400 tokens a second, not 24"
   },
@@ -10825,7 +10825,7 @@
    ],
    "class": "memory-tier",
    "lever": "room in main memory for 40 GB of waiting chats in place of 16",
-   "note": "With thirteen short-lived agents taking turns, 57 percent of what the card read was read again; 21 percent in the first minutes after the change. Six chats alone read 11 percent again. A longer reading is not in a record yet.",
+   "note": "With thirteen short-lived agents taking turns, 57 percent of what the card read was read again; 21 percent in the first minutes after the change. Six chats alone read 11 percent again. A longer reading is not in a record yet. The setting is the small form's: IQ3_S under llama.cpp.",
    "src": "unpublished serving/qwen4svc",
    "plain": "3090 keeps 40 GB of waiting chats: read again 57, then 21 percent"
   },
@@ -10973,6 +10973,60 @@
    "note": "Keep, with a caveat: 5 of 5 planted defects found; on clean code it does not finish within 32,768 tokens of thought, so no answer must read as not reviewed.",
    "src": "lab notes",
    "plain": "Small pack finds 5 of 5 defects; never settles on clean code"
+  },
+  {
+   "box": "z840",
+   "model": "q4-35b",
+   "engine": "ninfer",
+   "card": "rtx6000",
+   "date": "2026-12-25",
+   "goal": "smarts",
+   "verdict": "kept",
+   "label": "MEASURED",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness",
+   "lever": "agents read each other once before their final answer",
+   "note": "Two blind readers: with the others against a second look alone, +14.3 [8.9, 19.9] and +11.9 [6.4, 17.7] points of 100. A second look alone and a tone of voice added nothing. Not shown: agents of several model families.",
+   "src": "lab notes",
+   "plain": "Agents reading each other once: about 12 points better; tone adds nothing"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "engine": "xe-serve",
+   "card": "b70",
+   "date": "2026-12-25",
+   "goal": "speed",
+   "verdict": "measured",
+   "label": "MEASURED",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness",
+   "lever": "compare two cards on agent work inside the same job, not by tokens a job",
+   "note": "Same model on two cards over 33 hours: sorted by where a job gave most turns, one card wrote 3.05 times the tokens a job, which measures the long jobs moving. Inside one job: tokens a turn 0.94 times [0.84, 1.06].",
+   "src": "lab notes",
+   "plain": "Compare cards inside one job; tokens per job mislead"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "engine": "xe-serve",
+   "card": "b70",
+   "date": "2026-12-26",
+   "goal": "reach",
+   "verdict": "measured",
+   "label": "MEASURED",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness",
+   "lever": "a stranger with only the public README installs and reaches a first finished task",
+   "note": "10 min 13 s and 9 min 23 s, no hint, 5 and 6 guesses; forecast 60 minutes [30, 130]. Two runs, a house model on one B70; a person will be slower.",
+   "src": "lab notes",
+   "plain": "A newcomer finishes a first task in about ten minutes, unhelped"
   }
  ],
  "not_levers": {

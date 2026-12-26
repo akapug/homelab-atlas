@@ -28,6 +28,9 @@
    "ornith"
   ]
  ],
+ "placement_since": "2026-12-23",
+ "engine_cannot": [{"engine": "qwengine", "card": "3090ti", "words": "IQ3_S|small form|llama-server"}],
+ "engine_left": [{"engine": "vllm", "card": "b70", "since": "2026-12-13"}],
  "boxes": {
   "snoopy": [
    "3090ti",
@@ -39,6 +42,7 @@
   ],
   "droopy": [
    "rtx6000",
+   "1080ti",
    "mi50",
    "cpu"
   ],
@@ -48,6 +52,7 @@
   ],
   "z840": [
    "1080ti",
+   "rtx6000",
    "cpu"
   ],
   "dell-3620-1": [
