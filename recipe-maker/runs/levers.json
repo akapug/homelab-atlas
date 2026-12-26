@@ -10789,9 +10789,9 @@
    ],
    "class": "scheduler-slot",
    "lever": "one of four places kept for a person, and nobody else's prompt starts a step while they speak",
-   "note": "Live. Beside three readers on the live server: first sound under 1.8 s in 16 of 20 (the forecast and the bar were 19), 1.23 s in the middle; a marked ask has its first word after 0.12 s, against 20 to 97 s without the mark. Three of the four misses were the judge of the turn's end.",
+   "note": "Live. Beside three readers on the live server: first sound under 1.8 s in 16 of 20 (the forecast and the bar were 19), 1.23 s in the middle; a marked ask has its first word after 0.12 s, against 20 to 97 s without the mark. Three of the four misses were the judge of the turn's end. Later the same night, with his first sentence written alone on the card: 20 of 20 under 1.8 s (bar 19), 0.96 s in the middle, worst 1.44 s. Not shown: a real call.",
    "src": "lab notes",
-   "plain": "A place kept for a person: first word 0.12 s; 16 of 20"
+   "plain": "A place and the card kept for a person: 20 of 20 under 1.8 s"
   },
   {
    "box": "odie",
@@ -10901,6 +10901,78 @@
    "src": "lab notes",
    "checked": "numbers read by hand from the README section 4 and its out/ file, 12-25",
    "plain": "DeepSeek stalled on long prompts: cause found, cure built, not yet run"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "engine": "harness",
+   "card": "b70",
+   "date": "2026-12-25",
+   "goal": "speed",
+   "verdict": "kept",
+   "label": "MEASURED",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness",
+   "lever": "file reads go whole up to 16,384 tokens instead of being cut in the middle at 2,048",
+   "note": "Counted over 41 hours: a cut read of text was asked for again in 45 to 74 of 100 cases, a cut read of source in 24 to 59. Priced, whole reads cost 698 to 1,141 s against 1,352 to 1,556. Command output stays cut at 2,048: no clear result there.",
+   "src": "lab notes",
+   "plain": "Reads whole up to 16,384 tokens: fewer second calls"
+  },
+  {
+   "box": "colab",
+   "model": "q4-35b",
+   "engine": "llama.cpp",
+   "card": "l4",
+   "date": "2026-12-25",
+   "goal": "speed",
+   "verdict": "cured",
+   "label": "MEASURED",
+   "kind": [
+    "harness"
+   ],
+   "class": "prompt-read",
+   "lever": "llama.cpp's word table kept in memory on a rented card instead of read row by row from disk",
+   "note": "By default a table over 4 GiB is read from the disk: 22 to 63 tokens a second with stalls up to 36 s; kept in memory 103.",
+   "src": "lab notes",
+   "plain": "Word table in memory on a rented card: 103 tokens a second, not 22-63"
+  },
+  {
+   "box": "snoopy",
+   "model": "v41",
+   "engine": "ik_llama.cpp",
+   "card": "3090ti",
+   "date": "2026-11-15",
+   "goal": "speed",
+   "verdict": "measured",
+   "label": "MEASURED",
+   "kind": [
+    "harness"
+   ],
+   "class": "prompt-read",
+   "lever": "the second half of the layers reads only the last 128 rows of each block of the prompt",
+   "note": "First word 1.74 and 1.75 times sooner on two prompts, inside the quality band; decode unchanged. The recipe is not in use: this card does not serve this model (12-25).",
+   "src": "lab notes",
+   "plain": "Half the layers read less: first word 1.7 times sooner, not in use"
+  },
+  {
+   "box": "snoopy",
+   "model": "v41",
+   "engine": "maya-ds4",
+   "card": "3090ti",
+   "date": "2026-11-21",
+   "goal": "smarts",
+   "verdict": "measured",
+   "label": "MEASURED",
+   "kind": [
+    "quant"
+   ],
+   "class": "config-sampler",
+   "lever": "a smaller pack of the model's weights, checked for what it costs in quality",
+   "note": "Keep, with a caveat: 5 of 5 planted defects found; on clean code it does not finish within 32,768 tokens of thought, so no answer must read as not reviewed.",
+   "src": "lab notes",
+   "plain": "Small pack finds 5 of 5 defects; never settles on clean code"
   }
  ],
  "not_levers": {
