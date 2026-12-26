@@ -10266,10 +10266,10 @@
    "card": "b70",
    "date": "2026-12-25",
    "goal": "smarts",
-   "verdict": "open",
-   "label": "DERIVED",
+   "verdict": "measured",
+   "label": "MEASURED",
    "lever": "move the loop-cure adapter's change into the pack's own 4-bit codes, with no extra step time",
-   "note": "The change arrives whole with 0.15 to 0.6 % of the codes moved. Pack built, not played.",
+   "note": "The change arrives whole with 0.15 to 0.6 % of the codes moved. Pack built, not played. 12-26, on real repeat points with one card closed: the same call again 25 -> 4 of 80, team reports 98 against 95 of 150, 0 of 41 changed between two plays of the old pack. About 8 of 1,000 calls are at stake. No task was finished in this test. Not published.",
    "src": "lab notes",
    "kind": [
     "quant"
@@ -10413,7 +10413,7 @@
    "verdict": "kept",
    "label": "MEASURED",
    "lever": "an index for the card's 4-bit attention (ctl idx4), in drafted steps too: image f57",
-   "note": "On c1, image f54w: 0.74 ms of a 19.3 ms step saved at 12 chats, 1.01 of 23.3 at 16. That form works only in plain steps, about 0.4 percent of real work. f57 has it in drafted steps too: forecast 1.028 [1.015, 1.04], not read.",
+   "note": "On c1, image f54w: 0.74 ms of a 19.3 ms step saved at 12 chats, 1.01 of 23.3 at 16. That form works only in plain steps, about 0.4 percent of real work. f57 has it in drafted steps too: forecast 1.028 [1.015, 1.04], not read. 12-26, beside real work: -0.60 and -0.51 ms a step (forecast -0.75 [-1.05, -0.45]); kept.",
    "src": "lab notes",
    "kind": [
     "kernel"
@@ -10825,8 +10825,8 @@
    ],
    "class": "memory-tier",
    "lever": "room in main memory for 40 GB of waiting chats in place of 16",
-   "note": "With thirteen short-lived agents taking turns, 57 percent of what the card read was read again; 21 percent in the first minutes after the change. Six chats alone read 11 percent again. A longer reading is not in a record yet. The setting is the small form's: IQ3_S under llama.cpp.",
-   "src": "unpublished serving/qwen4svc",
+   "note": "With thirteen short-lived agents taking turns, 57 percent of what the card read was read again; 21 percent in the first minutes after the change. Six chats alone read 11 percent again. A longer reading is not in a record yet. The setting is the small form's: IQ3_S under llama.cpp. 12-26: those two shares may hold cut replies. A counter that leaves them out reads 59 of 66 turns read again before and 44 of 178 after, over windows chosen afterwards.",
+   "src": "lab notes serving/qwen4svc",
    "plain": "3090 keeps 40 GB of waiting chats: read again 57, then 21 percent"
   },
   {
@@ -11024,9 +11024,99 @@
    ],
    "class": "harness",
    "lever": "a stranger with only the public README installs and reaches a first finished task",
-   "note": "10 min 13 s and 9 min 23 s, no hint, 5 and 6 guesses; forecast 60 minutes [30, 130]. Two runs, a house model on one B70; a person will be slower.",
+   "note": "10 min 13 s and 9 min 23 s, no hint; forecast 60 minutes [30, 130]. Two runs, Qwen4-35B on one B70; a person will be slower.",
    "src": "lab notes",
    "plain": "A newcomer finishes a first task in about ten minutes, unhelped"
+  },
+  {
+   "box": "lassie",
+   "model": "q4-35b",
+   "engine": "llama.cpp",
+   "card": "mi25",
+   "date": "2026-12-26",
+   "goal": "speed",
+   "verdict": "measured",
+   "label": "MEASURED",
+   "kind": [
+    "harness"
+   ],
+   "class": "compute-slow-path",
+   "lever": "a repeat of the MI25 table at 75 W with other builds beside it lighter",
+   "note": "Read by another team with our engine, four rounds beside one build: one agent 45.5 tokens a second (our table 45.13), four agents 83.6 (76.33), a job 14.8 s (15.8), 68 C. That builds slowed our four-agent number is likely, not proven. Frozen forecast for four agents, 70: under by a sixth.",
+   "src": "lab notes",
+   "plain": "MI25 at 75 W, repeated: four agents 83.6 tokens a second, not 76"
+  },
+  {
+   "box": "snoopy",
+   "model": "q4-35b",
+   "engine": "llama.cpp",
+   "card": "3090ti",
+   "date": "2026-12-26",
+   "goal": "speed",
+   "verdict": "kept",
+   "label": "MEASURED",
+   "kind": [
+    "kv-cache"
+   ],
+   "class": "prompt-read",
+   "lever": "one more kept point at the start of the last reply, so a chat whose old thinking is dropped is not read again",
+   "note": "Small form, IQ3_S under llama.cpp: re-reads 259 of 938 turns before, 13 of 228 after (28 % to 5.7 %), forecast 7 % [4, 12]; tokens read a turn 5,805 to 2,519. Before and after are different hours.",
+   "src": "lab notes",
+   "plain": "Chats read again: 28 of 100 turns before, 6 after"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "engine": "xe-serve",
+   "card": "b70",
+   "date": "2026-12-26",
+   "goal": "speed",
+   "verdict": "open",
+   "label": "MEASURED",
+   "kind": [
+    "harness"
+   ],
+   "class": "compute-slow-path",
+   "lever": "kernels of one drafted step run beside each other where their memory allows (bfree=2)",
+   "note": "Beside real work: -0.70 ms a step, inside forecast; no text changed over 12,522 drafted steps on a closed card. Off again: 4 loop cuts in 1,921 answers of that hour against 0.19 of 1,000 before; a cause is not shown.",
+   "src": "lab notes",
+   "plain": "Independent kernels side by side: 0.7 ms a step, held back"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "engine": "xe-serve",
+   "card": "b70",
+   "date": "2026-12-26",
+   "goal": "speed",
+   "verdict": "measured",
+   "label": "MEASURED",
+   "kind": [
+    "harness"
+   ],
+   "class": "compute-slow-path",
+   "lever": "one kernel for drafted steps of 17 to 32 rows",
+   "note": "Bit for bit on the bench. Beside real work: -0.02 ms (se 0.08), nothing seen; only 4 to 6 chats came, so 17 rows or more in 5 of 70 windows. Forecast 1.03 to 1.06 at 10 to 20 chats: not tested as said.",
+   "src": "lab notes",
+   "plain": "Kernel for wide drafted steps: exact, no gain seen yet"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "engine": "xe-serve",
+   "card": "b70",
+   "date": "2026-12-26",
+   "goal": "speed",
+   "verdict": "open",
+   "label": "MEASURED",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness",
+   "lever": "short-lived agents on one row keep their old thinking, half of them, side by side",
+   "note": "61 kept against 49 dropped: engine seconds a run 1.38 [0.92, 2.10] (forecast 0.8 [0.5, 1.25], missed), minutes 0.83 [0.48, 1.46], stopped for a loop 0 of 61 against 6 of 49. By its rule it stays half on; no gain in engine seconds shown.",
+   "src": "lab notes",
+   "plain": "Kept thinking for short-lived agents: fewer loops, no speed gain shown"
   }
  ],
  "not_levers": {
