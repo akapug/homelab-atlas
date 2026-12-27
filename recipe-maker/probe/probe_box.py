@@ -704,7 +704,7 @@ def main(argv=None):
     ap.add_argument('--raw-out', help='also save the collector output (for fixtures)')
     ap.add_argument('--from-raw', help='parse a saved collector output instead of probing')
     ap.add_argument('--diff', help='compare with boxes[<name>] of this data.json (a build without overlays: FITVIZ_OVERLAYS=0)')
-    ap.add_argument('--vitals', default=None, help='optional homelab vitals.json to cross-check disk kinds (adapter; ignored when absent or stale)')
+    ap.add_argument('--vitals', default=None, help='optional lab notes to cross-check disk kinds (adapter; ignored when absent or stale)')
     a = ap.parse_args(argv)
     text = Path(a.from_raw).read_text() if a.from_raw else collect(a.ssh)
     if a.raw_out:

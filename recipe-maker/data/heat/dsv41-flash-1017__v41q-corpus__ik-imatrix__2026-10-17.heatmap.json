@@ -32,7 +32,7 @@
  },
  "provenance": {
   "tag": "MEASURED",
-  "src": "run-imat-1017-droopy.sh imatrix.dat.expert-counts.tsv (rebuild-1017/counts/a5v41-1017-q512-expert-counts.tsv)",
+  "src": "run-imat-1017-droopy.sh imatrix.dat.expert-counts.tsv (lab notes)",
   "converted_from": {
    "path": "lab notes",
    "sha256": "462f82ed9efaabf9457bee5336832a90a46b0de39b199d8a6a7af73cbe6467fd",

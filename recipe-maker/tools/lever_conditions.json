@@ -29,6 +29,8 @@
   ]
  ],
  "placement_since": "2026-12-23",
+ "forms": {"_": "the 3090 has two served forms since 12-25: desk = llama.cpp IQ3_S, the small one; night = qwengine 4-bit, the big one; own = a test server of its own; none = a rule about the card, no engine ran",
+  "card": "3090ti", "since": "2026-12-25", "engine": {"desk": "llama.cpp", "night": "qwengine", "own": "any", "none": null}},
  "engine_cannot": [{"engine": "qwengine", "card": "3090ti", "words": "IQ3_S|small form|llama-server"}],
  "engine_left": [{"engine": "vllm", "card": "b70", "since": "2026-12-13"}],
  "boxes": {

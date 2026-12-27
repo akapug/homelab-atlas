@@ -11,7 +11,7 @@
    "src": "ESTIMATE: no SYCL decode kernel of these grid types is measured; they decode through the same codebook-grid lookup as IQ3_S (homelab lab notes: 'the same class of cost as the IQ4 table lookup measured on the B70s'), so they borrow its rate"},
   {"backend": "sycl", "cards": ["odie/b70_1", "odie/b70_2"], "ref_gbs": 571, "per": "byte",
    "gbs": {"PTQ1_0": 486.7}, "tag": "MEASURED",
-   "src": "lab notes step 5 (lab notes; chain-bench, B70 #1, every weight from DRAM, one token): a 17,408 x 5,120 PTQ1_0 weight (19,496,960 B) in 40.06 us on our base-3 reorder kernel (arm B, b70-rig/bonsai-sycl/patches-rebased 0001-0019) = 486.7 GB/s, against the Q4_K control (50,135,040 B) in 87.8 us = 571 GB/s (ref). This is the build our B70 recipe runs (atlas/drafts/b70-llamacpp-sycl-bonsai.md); PTQ1_0 has no mainline llama.cpp kernel, so every PTQ1_0 run is a fork. The prism fork's own paths on the same weight: MMVQ (arm A-278) 88.83 us = 219.5 GB/s, PR #294's DPAS path (arm A-xmx, merged into prism 2026-10-02) 63.96 us = 304.8 GB/s of file bytes. Arm B's whole-model tg64 (53.31) also carries 15 non-mat-vec patches, so it is the holdout that tests this rate with the rest of the step"}
+   "src": "lab notes step 5 (lab notes; chain-bench, B70 #1, every weight from DRAM, one token): a 17,408 x 5,120 PTQ1_0 weight (19,496,960 B) in 40.06 us on our base-3 reorder kernel (arm B, lab notes 0001-0019) = 486.7 GB/s, against the Q4_K control (50,135,040 B) in 87.8 us = 571 GB/s (ref). This is the build our B70 recipe runs (lab notes); PTQ1_0 has no mainline llama.cpp kernel, so every PTQ1_0 run is a fork. The prism fork's own paths on the same weight: MMVQ (arm A-278) 88.83 us = 219.5 GB/s, PR #294's DPAS path (arm A-xmx, merged into prism 2026-10-02) 63.96 us = 304.8 GB/s of file bytes. Arm B's whole-model tg64 (53.31) also carries 15 non-mat-vec patches, so it is the holdout that tests this rate with the rest of the step"}
  ],
  "terms": [
   {"id": "sycl_kv_read_eff", "kind": "kv_eff", "backend": "sycl", "cards": ["odie/b70_1", "odie/b70_2"], "fit_on": ["sycl-qwen27-udq4kxl-e4077b9-d1k5", "sycl-qwen27-udq4kxl-e4077b9-d16k5"],
@@ -54,7 +54,7 @@
    "layers": {"linear": {"n": 48, "types": {"Q5_K": 6.1853, "IQ4_XS": 2.3313, "Q4_K": 1.8285, "Q6_K": 0.7698, "IQ4_NL": 0.23, "Q3_K": 0.1149, "Q8_0": 0.0585, "IQ3_S": 0.0383, "F32": 0.0099}},
               "full": {"n": 16, "types": {"Q5_K": 1.741, "IQ4_XS": 0.7938, "Q6_K": 0.7096, "Q4_K": 0.5161, "Q8_0": 0.0613, "IQ4_NL": 0.0501, "F32": 0.0007}},
               "output": {"types": {"Q6_K": 1.0429}}},
-   "src": "homelab lab notes 'End to end' table (2026-09-23, decode only, slots prefilled first, b70-rig/bench/decode-streams.py): e4077b9 1 stream ~1.5k 21.8 tok/s; bytes by type READ from the GGUF header (HF unsloth/Qwen3.8-27B-GGUF, range requests; token_embd and the MTP block are not read a step)"},
+   "src": "homelab lab notes 'End to end' table (2026-09-23, decode only, slots prefilled first, lab notes): e4077b9 1 stream ~1.5k 21.8 tok/s; bytes by type READ from the GGUF header (HF unsloth/Qwen3.8-27B-GGUF, range requests; token_embd and the MTP block are not read a step)"},
   {"id": "sycl-qwen27-udq4kxl-e4077b9-d16k5", "use": "fit", "card": "odie/b70_1", "backend": "sycl", "tps": 19.4, "depth": 16500, "same_as": "sycl-qwen27-udq4kxl-e4077b9-d1k5",
    "src": "same table: e4077b9 1 stream ~16.5k 19.4 tok/s"},
   {"id": "sycl-qwen27-udq4kxl-63719da-d1k5", "use": "context", "card": "odie/b70_1", "backend": "sycl", "tps": 22.8, "depth": 1500, "same_as": "sycl-qwen27-udq4kxl-e4077b9-d1k5",
@@ -85,7 +85,7 @@
    "build": "prism 88c4bc60b + our patches 0001-0019 (base-3 reorder mat-vec at 487 GB/s and 15 more: Hadamard, bf16 mat-vec, get_rows, concat, flash attention)", "src": "same file step 2: arm B tg64 53.31 +- 0.05; run ledger snoopy-bonsai2-ptq10-b70-ours-1001"},
   {"id": "sycl-bonsai-ptq10-ours-0018-d16k", "use": "context", "card": "odie/b70_1", "backend": "sycl", "tps": 47.7, "depth": 16384, "same_as": "sycl-bonsai-ptq10-prism-a278",
    "build": "PrismML PR #235 head 42ce76d01 + our patches 0001-0018 (unpublished), on the -mtp file with MTP unused; 0013-0019 rework long-context flash attention (decode FA on the XMX engines), which the stock-fitted sycl KV read rate does not see, so depth points of this build are context",
-   "src": "homelab atlas/drafts/b70-llamacpp-sycl-bonsai.md 'Long context' table: llama-bench tg32 at depth 16k 47.7 tok/s, f16 K/V; run ledger snoopy-bonsai2-ptq10-b70-ours0018-bench-0927"},
+   "src": "lab notes 'Long context' table: llama-bench tg32 at depth 16k 47.7 tok/s, f16 K/V; run ledger snoopy-bonsai2-ptq10-b70-ours0018-bench-0927"},
   {"id": "sycl-bonsai-ptq10-ours-0018-d32k", "use": "context", "card": "odie/b70_1", "backend": "sycl", "tps": 43.8, "depth": 32768, "same_as": "sycl-bonsai-ptq10-prism-a278",
    "build": "as sycl-bonsai-ptq10-ours-0018-d16k", "src": "same table: tg32 at depth 32k 43.8 tok/s"},
   {"id": "sycl-bonsai-ptq10-ours-0018-d64k", "use": "context", "card": "odie/b70_1", "backend": "sycl", "tps": 37.3, "depth": 65536, "same_as": "sycl-bonsai-ptq10-prism-a278",
@@ -114,6 +114,6 @@
    "src": "runs/external.jsonl nv-quadro-rtx6000-cuda-llama2-7b-q4_0 (MEASURED-BY-THEM, tg128); bytes from its shapes: 32 layers x (4 x 4096^2 + 3 x 4096 x 11008) weights at Q4_0 4.5 bpw, output 32000 x 4096 at Q6_K (3.82 GB with the Q4_0 token_embd = the 3.56 GiB file)"},
   {"id": "cuda-ampere-qwen27-udq4kxl-screen", "use": "holdout", "card": "snoopy/3090ti", "backend": "cuda", "tps": 39.2, "depth": 18900, "kv": {"type": "f16", "f16_bytes_per_token": 4096}, "same_as": "sycl-qwen27-udq4kxl-e4077b9-d1k5",
    "model": "Qwen3.8-27B UD-Q4_K_XL", "build": "upstream llama.cpp d454a20 CUDA 12.6 sm_86, -ngl 99 -fa on -c 49152, f16 KV, desktop asleep",
-   "src": "lab notes screen table (2026-10-21 row) + inventory/model-scores.jsonl 2026-10-21T18:40Z: 39.2 tok/s over 12,837 output tokens after a 12,476-token prompt (mean depth ~18,900)"}
+   "src": "lab notes screen table (2026-10-21 row) + lab notes 2026-10-21T18:40Z: 39.2 tok/s over 12,837 output tokens after a 12,476-token prompt (mean depth ~18,900)"}
  ]
 }

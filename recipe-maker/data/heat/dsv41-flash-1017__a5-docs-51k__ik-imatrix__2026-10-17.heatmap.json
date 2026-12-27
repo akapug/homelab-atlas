@@ -32,7 +32,7 @@
  },
  "provenance": {
   "tag": "MEASURED",
-  "src": "run-imat-1017-droopy.sh imatrix.dat.at_100.expert-counts.tsv (rebuild-1017/counts); compared with the pre-1017 a5 map: spearman 0.991, layer overlap 0.960 -> hot set KEEP",
+  "src": "run-imat-1017-droopy.sh imatrix.dat.at_100.expert-counts.tsv (lab notes); compared with the pre-1017 a5 map: spearman 0.991, layer overlap 0.960 -> hot set KEEP",
   "converted_from": {
    "path": "lab notes",
    "sha256": "6fc394af8e0ba9b4cc49a9069a0bcd24dcfcbf31ab840161242e7c000ac4f468",

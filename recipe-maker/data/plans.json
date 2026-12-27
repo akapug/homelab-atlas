@@ -1494,7 +1494,7 @@
      "id": "qwen4-pool-model-36w-one-b70-1204",
      "url": "https://huggingface.co/Qwen",
      "claim": "Per-card rows/hr at 36w is bounded by Inkling's per-turn card time (340.7 ms: prefill 47 %, decode rows 24 %, per-step fixed 29 %); Qwen4-35B-A3B on the same card and engine family prefills ~2x faster (6.7K tok/s) and decodes 967 tok/s at 32 streams, so if its pool pass rate holds it is the largest rows/hr lever priced, ahead of every in-engine kernel lever.",
-     "cost": "Internal lead (derived 12-04 from counters already on odie, no card time); serve exists (homelab qwen4-35b-a3b-b70-1204, serve_vllm.sh head8). One 36w smoke on one card, under 10 min of card time.",
+     "cost": "Internal lead (derived 12-04 from counters already on odie, no card time); serve exists (lab notes, serve_vllm.sh head8). One 36w smoke on one card, under 10 min of card time.",
      "read_level": "full",
      "fit": "Derived 12-04 (clause2-step-width-1204): eff step = 69.7 ms + 2.46 ms x running rows + 0.298 ms x computed prefill tokens a step over 14 real-session runs (rmse 5.8 ms; the 36w capture out of sample +2.5 %). The +71.65 ms from 24w to 36w is prefill +48.5 (68 %; more steps carry a prefill), decode rows +20.9 (29 %), fixed 0, residual +2.3. Frozen forecast hw-b70-qwen4-pool-36w-smoke-1204: passing rows/hr/card 1,000 [500, 1,450] vs Inkling 902.8 on the same 72 rows.",
      "origin": {
@@ -1558,7 +1558,7 @@
     },
     {
      "id": "gateway-pool-adapter",
-     "do": "Turn serving/dregg-gateway from ordered failover into the pool adapter: same-model upstreams on different engines (vLLM XPU, vLLM/Strata CUDA, llama.cpp/Atomic on old cards) share load by sticky least-loaded routing (session key from prompt_cache_key or user, so each agent's prefix cache stays on one replica), capacity read from each engine's /metrics, a quality tag per upstream (quant + screen result) that a request class can require. Owner: Claude builder (harness) + a cross-family review. Test: CPU: fake-upstream unit tests in test_gateway.py (failing first); then 20 min, snoopy 3090 Ti + one B70 as two upstreams, 64 synthetic sessions. Why: This is the engine adapter the owner remembers, made real: today it routes one model's chats to odie B70 #1, then snoopy, then the household assistant in strict order (M, README); nothing spreads load across cards. QFN's session-affinity window (w29) set a record because prefix hits stayed on one replica (M); random spread over N replicas would cut the hit rate toward 1/N (D).",
+     "do": "Turn lab notes from ordered failover into the pool adapter: same-model upstreams on different engines (vLLM XPU, vLLM/Strata CUDA, llama.cpp/Atomic on old cards) share load by sticky least-loaded routing (session key from prompt_cache_key or user, so each agent's prefix cache stays on one replica), capacity read from each engine's /metrics, a quality tag per upstream (quant + screen result) that a request class can require. Owner: Claude builder (harness) + a cross-family review. Test: CPU: fake-upstream unit tests in test_gateway.py (failing first); then 20 min, snoopy 3090 Ti + one B70 as two upstreams, 64 synthetic sessions. Why: This is the engine adapter the owner remembers, made real: today it routes one model's chats to odie B70 #1, then snoopy, then the household assistant in strict order (M, README); nothing spreads load across cards. QFN's session-affinity window (w29) set a record because prefix hits stayed on one replica (M); random spread over N replicas would cut the hit rate toward 1/N (D).",
      "gate": "Passes when failing-first unit tests for sticky least-loaded routing go green, gateway cost at N=64 is at most 3 % and the two-replica prefix hit is at least 0.9 of one replica; scored against hw-ink-multik-gateway-pool-adapter-1125.",
      "falsifier": "gateway cost above 3 % at N=64, or cross-replica prefix hit under 0.9 of a single replica",
      "needs": [],
@@ -3099,7 +3099,7 @@
        "note": "DERIVED 12-06, no card time: the 128x256 fallback above 64 rows an expert pads 1.5-2x and dequantizes B 4.6-5.9x an expert; every policy serializes loads, dequant and DPAS (a = 0.536 of XMX time unhidden). Forecast D0 turns 1.037 [1.018, 1.058], D1 1.076 [1.005, 1.16]; central under the +10 % bar."
       },
       {
-       "src": "lab notes pool-moe-gemm-tiles-1206 README.md (D0), pool-moe-d1-1206/README.md (D1), pool-stack-e2e-1207/README.md; path nodes ink-b70-moe-d1-tiles-1206, ink-b70-pool-stack-e2e-1207",
+       "src": "lab notes pool-moe-gemm-tiles-1206 README.md (D0), lab notes (D1), lab notes; path nodes ink-b70-moe-d1-tiles-1206, ink-b70-pool-stack-e2e-1207",
        "note": "MEASURED: D0 camped 12-06 (1.031 / 1.100), D1 camped 12-06 (1.066 / 1.076 / 1.018); the camped stack against the 12-05 overlay 1.118 / 1.132 (1.125, product of increments 1.204). The UNKNOWN step mixture is now measured: 55 % of 36w mixed steps run above 1,024 tokens (the D0 pricing bracketed 0.15-0.45)."
       }
      ]
@@ -3144,7 +3144,7 @@
      "claim": "Clairic extracts typed fields in one forward pass with no output tokens: text values come back as character spans of the input with a confidence, scalars with p_null (the value is not in the input), estimates with p10/p90; fields that do not fit run as parallel passes over the full input. 'Every answer well formed, not necessarily correct'; multi-step arithmetic and cross-row aggregation are weak.",
      "cost": "Ours: no training. Candidate spans are enumerated deterministically (repo paths, path:line refs, finding IDs, test modules, op names in the row and its grounding list), then one prefill-only pass scores each field as a choice over its candidates plus 'none' on the loaded Inkling server. About 31 rows x 5 fields, about 1 min of one B70, queued behind the gen5 pool.",
      "read_level": "highlights",
-     "fit": "Pool cards (fab/bin/pool-card, the port-pilot cards) need start-here fields: gen3 path, gen5 target, op, parity test selector. Today a decoded answer fills them and can copy an invented path (triage-pilot-1202 control/a copied fleetd/seats/widget_reaper.py into files). Our variant makes an invented value impossible by construction (only enumerated spans or null), and p_null routes a missing field to a SOTA reader instead of a guess. Inputs read 12-05 01:01Z: 18 open [SOTA] 'Port rule: no gen3 fix; known-defect input to the gen5 port of <module>' rows (all an agent-next), plus the 13 triage-pilot prompts with their checker results.",
+     "fit": "Pool cards (lab notes, the port-pilot cards) need start-here fields: gen3 path, gen5 target, op, parity test selector. Today a decoded answer fills them and can copy an invented path (triage-pilot-1202 control/a copied fleetd/seats/widget_reaper.py into files). Our variant makes an invented value impossible by construction (only enumerated spans or null), and p_null routes a missing field to a SOTA reader instead of a guess. Inputs read 12-05 01:01Z: 18 open [SOTA] 'Port rule: no gen3 fix; known-defect input to the gen5 port of <module>' rows (all an agent-next), plus the 13 triage-pilot prompts with their checker results.",
      "origin": {
       "run": "the Cloudflare System One harvest (11-17 harvest + 12-04 cards)",
       "proposer": "local-ai builder",
@@ -3252,7 +3252,7 @@
      "claim": "Owner design 12-04 ~6:15pm PT: agents pair off, a judge picks winners, losers join the winner's team with what they found, a SOTA coach writes hints for every team between rounds ('intelligent design'), stop at several good ideas above a bar; multiple hits by less reliable models indicate validity (plinko path consolidation). Literature: PBT exploit/explore, successive halving, AI co-scientist Elo tournament + evolution, AlphaEvolve islands, EvoDiverse.",
      "cost": "One run: 20 cards, about 1,080 Inkling calls a tournament arm (32-34k pool tokens a card), 40 Sonnet coach calls (0.89 USD list), about 18 min of one B70.",
      "read_level": "abstract",
-     "fit": "Fleet frame cold reads (fab/bin/pool-card) and any pool swarm that proposes before a SOTA reviewer reads the pile.",
+     "fit": "Fleet frame cold reads (lab notes) and any pool swarm that proposes before a SOTA reviewer reads the pile.",
      "origin": {
       "run": "owner 12-04 ~6:15pm PT via an agent",
       "proposer": "owner",
@@ -3516,7 +3516,7 @@
     {
      "id": "local-judge-coach-qwen4-effort-high",
      "state": "passed",
-     "do": "Experiment 3b: Qwen4-35B-A3B as COACH (and judge and ranker) in the live tournament, arm C with every Sonnet call replaced, served per its card (Strata on snoopy's 3090 Ti or vLLM on a B70, effort high, no thinking budget, ~262K room); needs fresh Inkling pool generation on the B70s for the work steps, so it runs once gen5 frees them. As built (homelab tournament-swarm-3b-1205): Strata 2-slot on snoopy's 3090 Ti (3a's server), Inkling on odie b70-1 via its gateway, round 1 on the shared B/C pairing with 28 verdicts from 3a's high replay, per-call resume, 2 h windows. Judge alone is settled by 3a (80/81 decisive). Coach calls take one hint per team; priced in card time (3a: ~23K tokens and ~137 s a high judge call at 2 streams).",
+     "do": "Experiment 3b: Qwen4-35B-A3B as COACH (and judge and ranker) in the live tournament, arm C with every Sonnet call replaced, served per its card (Strata on snoopy's 3090 Ti or vLLM on a B70, effort high, no thinking budget, ~262K room); needs fresh Inkling pool generation on the B70s for the work steps, so it runs once gen5 frees them. As built (lab notes): Strata 2-slot on snoopy's 3090 Ti (3a's server), Inkling on odie b70-1 via its gateway, round 1 on the shared B/C pairing with 28 verdicts from 3a's high replay, per-call resume, 2 h windows. Judge alone is settled by 3a (80/81 decisive). Coach calls take one hint per team; priced in card time (3a: ~23K tokens and ~137 s a high judge call at 2 streams).",
      "gate": "Hypothesis: with a judge as good as Sonnet's (3a), the gain C made over A comes from the coach's knowledge: E-high SOLVED@4 between A and C, nearer A (Qwen4 solves 23/40 of this set alone, Sonnet 32/39). Frozen forecast hw-tournament-swarm-3b-1205: E SOLVED@4 30 [26, 33], E - A +1 [-3, +4], E - C -3 [-7, 0].",
      "falsifier": "E-high SOLVED@4 >= C SOLVED@4 - 1: a local coach carries as much as Sonnet's; or E-high <= A: the local coach adds nothing over a flat fan.",
      "needs": [
@@ -4022,7 +4022,7 @@
      "claim": "RadixArk Qwen4-35B-A3B-NVFP4 (Apache-2.0, 12-03; MTP tensors resynced 12-07): ModelOpt v0.48 experts-only NVFP4 W4A4 group 16 with FP8-E4M3 block scales and static per-tensor activation scales, FP8 PLE n-gram table, every attention/indexer/router/shared-expert tensor BF16; calibrated on 512 x 2,048 tokens of Nemotron post-training v3 with local_hessian; 46.9 GB (113.6 GB BF16). Pairs with RadixArk Qwen4-35B-A3B-Dflash2 (395M BF16, 5 layers, block 8, SGLang DFLASH); third-party packs report 708-924 tok/s single stream on a B300, accept length 3.83-4.58.",
      "cost": "One B70 window: convert to our vLLM-XPU NVFP4 layout (the Inkling step-6 kernels read NVFP4 group-16 experts with E4M3 scales) and run the 12-05 length probe + LCB hard 40 against the GSQ/Strata control; ~3-4 h of card.",
      "read_level": "highlights",
-     "fit": "odie B70 vLLM-XPU: same expert format as the Inkling pool's kernels (fx6 / moe_tiles_xe2), so no new GEMM; answers 12-06's open question (try a differently calibrated 4-bit checkpoint before an engine change). DFlash2 is already measured here: the RadixArk drafter as bf16 GGUF on llama.cpp (snoopy, 164.5 tok/s code, 12-06) and on Strata main with STRATA_UBTREE=1 (snoopy, 246.2 tok/s single stream, +6.6 % over MTP; at 6 x 64K it loses 28 % and no drafter wins, 287.0; homelab qwen4-dflash2-3090ti-1207, which also traced the 327 tok/s laptop post to Basalt + this drafter); the B70 SYCL DFlash2 geometry port is that lane's next. Not for snoopy (Ampere has no FP4; llama.cpp GSQ-RCO is the 3090 Ti path).",
+     "fit": "odie B70 vLLM-XPU: same expert format as the Inkling pool's kernels (fx6 / moe_tiles_xe2), so no new GEMM; answers 12-06's open question (try a differently calibrated 4-bit checkpoint before an engine change). DFlash2 is already measured here: the RadixArk drafter as bf16 GGUF on llama.cpp (snoopy, 164.5 tok/s code, 12-06) and on Strata main with STRATA_UBTREE=1 (snoopy, 246.2 tok/s single stream, +6.6 % over MTP; at 6 x 64K it loses 28 % and no drafter wins, 287.0; lab notes, which also traced the 327 tok/s laptop post to Basalt + this drafter); the B70 SYCL DFlash2 geometry port is that lane's next. Not for snoopy (Ampere has no FP4; llama.cpp GSQ-RCO is the 3090 Ti path).",
      "origin": {
       "run": "public posts 12-06/07, Qwen4-35B-A3B laptop thread (RadixArk NVFP4 + DFlash2 cards), an agent leads brief 12-07",
       "proposer": "RadixArk (public release)",
@@ -4751,7 +4751,7 @@
       "mechanism": "A 1.3 MB GGUF (GLP spec v1) of 39 per-layer rank-1 projective directions applied by a forward hook after each decoder layer on Qwen4's 8192-wide residual (4 hyper-connection streams x 2048).",
       "conditions": "H200, bf16 transformers: refusal32 0/32 -> 32/32 at alpha 1.0, benign 32/32 and capability 12/12 kept, 0 garbled; a weight-space bake of the same directions held only 24/32 because per-stream injection breaks projection == weight edit on hyper-connections.",
       "availability": "Apache-2.0 file; reader is the author's GLP container (no llama.cpp/vLLM path named).",
-      "our_records": "neuron-tracer / habit-editing thread (docs/habit-editing-plan.md) edits weights on older models.",
+      "our_records": "neuron-tracer / habit-editing thread (lab notes) edits weights on older models.",
       "tags": "TRACED card"
      }
     },
@@ -5731,7 +5731,7 @@
      "origin": {
       "unit": "local-ai",
       "proposer": "local-ai hydra triage",
-      "refuter": "the run (homelab hydra-glm53f-paired-1219)",
+      "refuter": "the run (lab notes)",
       "run": "hydra triage 12-18"
      },
      "evidence": [

@@ -27,7 +27,7 @@
   "recompute_per_read_tokens": {
    "v": 300,
    "tag": "INFERRED",
-   "src": "hybrid (GatedDeltaNet) prefix cache in vLLM 'align' mode recomputes part of the last block each turn; qwen27 on the same image measured ~500 recomputed tokens a turn at an 8192 chunk (atlas/drafts/qwen27-qwen38-27b-int4.md l.82); 300 at block 64 is a guess"
+   "src": "hybrid (GatedDeltaNet) prefix cache in vLLM 'align' mode recomputes part of the last block each turn; qwen27 on the same image measured ~500 recomputed tokens a turn at an 8192 chunk (lab notes l.82); 300 at block 64 is a guess"
   },
   "read_mix": {
    "v": {

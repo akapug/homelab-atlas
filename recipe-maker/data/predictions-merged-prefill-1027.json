@@ -176,7 +176,7 @@
    "merged chunks average under 1.5 parts"
   ],
   "next_rung": "Even at P 3500 the gain flattens near 1.66 turns/min (~148 tok/s); the effective decode capacity at 16 agents (185 inferred vs 279 synthetic) is the next cost to predict and attack",
-  "arms": "mp-off-r1, mp-on-r1, mp-off-r2, mp-on-r2 in one booking (b70-rig/bench/arms-merged-1027.json): two treatment arms, two contemporaneous control arms; the greedy gate runs first in each arm and a failure stops before the replay arms"
+  "arms": "mp-off-r1, mp-on-r1, mp-off-r2, mp-on-r2 in one booking (lab notes): two treatment arms, two contemporaneous control arms; the greedy gate runs first in each arm and a failure stops before the replay arms"
  },
  "measured": {
   "written_utc": "2026-10-27T18:55Z",
@@ -233,7 +233,7 @@
    "v": 5.67,
    "detail": "16 admissions, 3 chunks, 17 parts, 55,156 rows in 36,153 ms (1,525.6 rows/s)",
    "tag": "MEASURED",
-   "src": "the engine's own log on odie's state mount (xestrata-iq3_xxs.log; docker logs does not hold it), mp-on-r1 greedy; homelab results/merged-1027/mp-on-r1-engine.log",
+   "src": "the engine's own log on odie's state mount (xestrata-iq3_xxs.log; docker logs does not hold it), mp-on-r1 greedy; lab notes",
    "note": "replaces the earlier UNMEASURED: the line was in the engine log file, not the kept container log"
   },
   "score": {

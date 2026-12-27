@@ -18,4 +18,4 @@ ledger_model(
      'params_b': n({'total': 24.0, 'active_per_token': 2.45}, R, _lf + ':10'),
      'read_gb_per_token': n({'Q4_K_M': 1.54, 'Q5_K_M': 1.78, 'Q6_K': 2.03}, R, _lf + ':47-48 (from LiquidAI\'s GGUF headers)'),
      'files': n([{'quant': 'Q4_K_M (LiquidAI/LFM2.5-24B-A2B-GGUF)', 'gib': 13.52}], R, _lf + ':47')},
-    'planted-defect screen 0 of 4 PASS (homelab lfm25-harness-adapters-2026-11-19); no KL on our gate')
+    'planted-defect screen 0 of 4 PASS (lab notes); no KL on our gate')

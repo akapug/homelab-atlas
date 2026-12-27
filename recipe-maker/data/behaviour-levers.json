@@ -394,7 +394,7 @@
     "src": "lab notes:34 (edit), :40-49 (bake into GGUF)"
    },
    "layers": null,
-   "layers_src": "UNKNOWN in our record: the weight-space-lp authors' scripts/e2_make_edits_sweep.py places the 8 neurons (lab notes:34); lab notes:33 reports the layer-15 fit (0.517 of held-out loop tokens caught)",
+   "layers_src": "UNKNOWN in our record: the weight-space-lp authors' lab notes places the 8 neurons (lab notes:34); lab notes:33 reports the layer-15 fit (0.517 of held-out loop tokens caught)",
    "dose": 1.0,
    "dose_unit": "eps (the weight-space-lp authors' setting; a near-constant push at 1.0, lab notes:35)",
    "measured_under": {

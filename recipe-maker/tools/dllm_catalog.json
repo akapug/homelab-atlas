@@ -1,7 +1,7 @@
 {
  "_doc": "What tools/record_dllm.py needs to turn a llama-dllm-gen run directory into run-ledger rows, beyond the run files themselves. Every entry names its source. lab notes = homelab lab notes section 3a (commits unpublished, unpublished, unpublished, unpublished).",
  "hosts": {
-  "odie": {"box": "odie", "dir": "~/dllm/runs", "backend": "sycl", "src": "scripts/dllm/b70-baseline.sh in lab notes (feat/dllm-block-kv): out=$HOME/dllm/runs, one <prefix>-<cfg>.jsonl + .log per config and one line per config in <prefix>-conditions.jsonl"},
+  "odie": {"box": "odie", "dir": "~/dllm/runs", "backend": "sycl", "src": "lab notes in lab notes (feat/dllm-block-kv): out=$HOME/dllm/runs, one <prefix>-<cfg>.jsonl + .log per config and one line per config in <prefix>-conditions.jsonl"},
   "lassie": {"box": "lassie", "dir": "~/dllm/runs", "backend": "cpu", "src": "lab notes 3a: lassie CPU, Q4_0 in RAM via /dev/shm, 32 threads on a box with load around 20"}
  },
  "skip_cfgs": {"v": ["warm"], "src": "b70-baseline.sh: the warm config (-n 32) only pays the SYCL JIT before the timed configs"},

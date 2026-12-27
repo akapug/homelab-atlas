@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Node report: best projected point at 20 and 25 tok/s per model x box x engine, calibration residuals,
 // owner's droopy layout, and a knob-combination search. Usage: node report.js [--json out.json] [--quick]
+// One model on one box, solved: node report.js --solve BOX MODEL [--at 20,25]
 // Pre-launch check: node report.js --check recipe.json [--json] [--strict] [--models MODELS.json (generic MoE path entries)]. Run ledger accuracy: node report.js --accuracy [runs.jsonl] [--json] [--bucket day|week]
 // External validation (community rows, runs/external.jsonl): node report.js --external [--json]
 // Dense model with no planner entry (spec from tools/harvest.py): node report.js --dense SPEC.json [--knobs '{"freeDesktop":true}'] [--kv-read-eff X] [--json]
@@ -1050,6 +1051,21 @@ const lines = [];
 const P = s => { lines.push(s); console.log(s); };
 const result = { built: data.meta.built, best: [], residuals: [], combos: [], owner: null, recipes: [], frontier: [], layer_map: [], trim_proposals: [], upgrades: null };
 
+// one model on one box, solved: node report.js --solve BOX MODEL [--at 20,25] : where the parts of the model go, for each engine that can run it (what the page Recipe Maker did)
+const si = args.indexOf('--solve');
+if (si >= 0) {
+  const [bk, mk] = args.slice(si + 1), speeds = args.includes('--at') ? args[args.indexOf('--at') + 1].split(',').map(Number) : [20, 25];
+  if (!data.boxes[bk] || !data.models[mk] || !speeds.every(t => t > 0)) { console.error('usage: node report.js --solve BOX MODEL [--at 20,25]\nboxes: ' + Object.keys(data.boxes).join(', ') + '\nmodels: ' + Object.keys(data.models).join(', ')); process.exit(2); }
+  if (!engines(bk, mk, base).length) P(`no engine of this solver runs ${data.models[mk].short} on ${bk}; python3 tools/hillclimb.py fits says what is known`);
+  for (const eng of engines(bk, mk, base)) {
+    let r;
+    try { r = run(bk, mk, eng, Object.assign({}, base), speeds); } catch (e) { P(`${eng}: cannot be solved: ${e.message}`); continue; }
+    P(`${data.models[mk].short} on ${bk} with ${eng}: ` + (isFinite(r.maxTok) ? `at most ${r.maxTok.toFixed(1)} tok/s` : 'no layout fits'));
+    for (const t of speeds) { P(`  at ${t} tok/s: ${fmtAt(r.at[t])}`); if (r.at[t]) P(`      checks: ${fmtChecks(r.at[t])}`); }
+    if (r.ctx.notes.length) P('  ' + r.ctx.notes.join(' '));
+  }
+  process.exit(0);
+}
 P('== Calibration (measured -> predicted) ==');
 Object.keys(data.cal.boxes).forEach(bk => {
   const c = data.cal.boxes[bk];

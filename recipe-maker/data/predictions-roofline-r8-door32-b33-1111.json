@@ -59,7 +59,7 @@
   "shared_prefix": {
    "v": 4924,
    "tag": "MEASURED",
-   "src": "MEASURED: cached tokens of the cold first turns of salted copies on a warm R8 (homelab r8-batch-sweep-2026-11-11 b24 replay.json, agents 16-23 turn 0: 4,924 for 13 of 16, 5,120 for 3): the system prompt and tools start every slot's conversation shares, which an evicted conversation keeps (the engine borrows a sibling's checkpoint, conversation_cache #1164)"
+   "src": "MEASURED: cached tokens of the cold first turns of salted copies on a warm R8 (lab notes b24 replay.json, agents 16-23 turn 0: 4,924 for 13 of 16, 5,120 for 3): the system prompt and tools start every slot's conversation shares, which an evicted conversation keeps (the engine borrows a sibling's checkpoint, conversation_cache #1164)"
   },
   "slot_groups": {
    "v": 2,
@@ -535,7 +535,7 @@
  "measured": {
   "value": 63.02,
   "measured_utc": "2026-11-11T12:27:48Z",
-  "run": "homelab r8-admission-2026-11-11 b33 (replay r8-sweep-b33-door32; B_eff 30.6; F 9.03 server; reread F 0.02; 3 agents without a turn)",
+  "run": "lab notes b33 (replay r8-sweep-b33-door32; B_eff 30.6; F 9.03 server; reread F 0.02; 3 agents without a turn)",
   "turn_counted_if": "ended_by_window_end",
   "scored": {
    "status": "FALSIFIED",

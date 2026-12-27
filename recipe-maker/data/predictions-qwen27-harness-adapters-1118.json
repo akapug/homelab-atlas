@@ -17,7 +17,7 @@
    },
    "planner_error": "-70/+10 %",
    "context_fits": "65,536 f16 KV beside the weights and both adapters (4.0 GiB KV + 0.6 GiB adapters + ~1 GiB compute)",
-   "measured_before": "39.2 tok/s at ~18.9k depth, same file, llama.cpp d454a20 (docs/model-screens-2026-10-25.md)"
+   "measured_before": "39.2 tok/s at ~18.9k depth, same file, llama.cpp d454a20 (lab notes)"
   },
   {
    "rank": 2,

@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT / 'tests'))
 import builddata  # noqa: E402
 # Fab's isolated HOME has no browser cache. Use its declared Playwright location.
 CACHE = Path(os.environ.get('PLAYWRIGHT_BROWSERS_PATH') or Path.home() / '.cache/ms-playwright')
-DEFAULT_CHROMIUM = CACHE / 'chromium-1228/chrome-linux64/chrome'
+DEFAULT_CHROMIUM = CACHE / 'lab notes'
 CHROMIUM = Path(os.environ.get('FITVIZ_CHROMIUM') or os.environ.get('FAB_BROWSER_EXECUTABLE') or DEFAULT_CHROMIUM)
 DEFAULT_TIMEOUT_S = 120
 TIMEOUT_S = float(os.environ.get('FITVIZ_BROWSER_TIMEOUT_S', str(DEFAULT_TIMEOUT_S)))

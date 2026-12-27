@@ -1,7 +1,7 @@
-diff --git a/b70-rig/bench/coder-falsealarm/verdict/tail_model.py b/b70-rig/bench/coder-falsealarm/verdict/tail_model.py
+diff --git a/tail_model.py b/tail_model.py
 index eae5bb52af..5a5b752193 100644
---- a/b70-rig/bench/coder-falsealarm/verdict/tail_model.py
-+++ b/b70-rig/bench/coder-falsealarm/verdict/tail_model.py
+--- a/tail_model.py
++++ b/tail_model.py
 @@ -48,6 +48,29 @@ FULL_ATTN = (43, 47)
  LAYERS = (43, 44, 45, 46, 47)
  
@@ -93,7 +93,7 @@ index eae5bb52af..5a5b752193 100644
 -        keep = torch.zeros(len(q_rows), T, dtype=torch.bool, device=x.device)
 -        # the incomplete tail of the token's own pool: (p + 1) % 4 cells ending at p
 +        # the incomplete tail of the token's own pool: (p + 1) % 4 cells ending at p, i.e. p - n_tail < cell <= p.
-+        # A comparison, not nonzero/mask indexing (torch 2.15+xpu's nonzero is wrong: b70-rig/tail-portable/README.md)
++        # A comparison, not nonzero/mask indexing (torch 2.15+xpu's nonzero is wrong: tail-portable/README.md)
          n_tail = (rows + 1) % KPOOL
 -        for k in range(KPOOL - 1):
 -            m = k < n_tail
@@ -109,7 +109,7 @@ index eae5bb52af..5a5b752193 100644
              vis = torch.zeros(len(q_rows), n_pool, dtype=torch.bool, device=x.device)
 -            vis.scatter_(1, top, True)
 +            vis.scatter_(1, top, torch.ones_like(top, dtype=torch.bool))   # a tensor source: torch 2.15+xpu's
-+            #                    scatter_ with a scalar value drops writes on some shapes (b70-rig/tail-portable/README.md)
++            #                    scatter_ with a scalar value drops writes on some shapes (tail-portable/README.md)
              vis &= torch.arange(n_pool, device=x.device)[None, :] < n_vis[:, None]
          cells = vis[:, :, None].expand(-1, -1, KPOOL).reshape(len(q_rows), n_pool * KPOOL)
          keep[:, : n_pool * KPOOL] |= cells
@@ -260,10 +260,10 @@ index eae5bb52af..5a5b752193 100644
  def _delta_segment(S, u, w, q, G, qk, k):
      """Chunks of one segment of delta_rule_chunked: [H, m, C, *] in, ([H, m, C, D], S) out."""
      outs = []
-diff --git a/b70-rig/bench/coder-falsealarm/verdict/tail_train.py b/b70-rig/bench/coder-falsealarm/verdict/tail_train.py
+diff --git a/tail_train.py b/tail_train.py
 index b665794ef5..7d8b32ae40 100644
---- a/b70-rig/bench/coder-falsealarm/verdict/tail_train.py
-+++ b/b70-rig/bench/coder-falsealarm/verdict/tail_train.py
+--- a/tail_train.py
++++ b/tail_train.py
 @@ -6,6 +6,11 @@
      tail_train.py lofo    --rows DIR --weights DIR --out DIR [--rank 8] [--lam 1] [--epochs 4]
      tail_train.py export  --run DIR --out DIR --plan PLAN.json --site TENSOR [--closure LOFO.json] [--gate GATE.json]
@@ -597,10 +597,10 @@ index b665794ef5..7d8b32ae40 100644
      if a.cmd == "train":
          train(a, a.hold)
          return 0
-diff --git a/b70-rig/bench/coder-falsealarm/verdict/test_tail.py b/b70-rig/bench/coder-falsealarm/verdict/test_tail.py
+diff --git a/test_tail.py b/test_tail.py
 index 6687720a27..6777c6a59b 100644
---- a/b70-rig/bench/coder-falsealarm/verdict/test_tail.py
-+++ b/b70-rig/bench/coder-falsealarm/verdict/test_tail.py
+--- a/test_tail.py
++++ b/test_tail.py
 @@ -89,6 +89,24 @@ class Receipt(unittest.TestCase):
          json.dumps(r)
  

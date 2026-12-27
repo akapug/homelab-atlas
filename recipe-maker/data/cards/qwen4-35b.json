@@ -248,7 +248,7 @@
     "verdict": "use",
     "value": "23/40 at the card config; 284.8 tok/s code / 258.1 prose (1,024 tokens greedy), 259.4 median on LiveCodeBench; 23,982 MiB at 256K",
     "tag": "MEASURED",
-    "src": "lab notes:26 (quality qwen4-card-config-1205/README.md:27)",
+    "src": "lab notes:26 (quality lab notes:27)",
     "run": "snoopy-qwen4-35b-a3b-udiq4xs-3090ti-strata-qwen4opt-mtp4-1204"
    },
    {
@@ -299,7 +299,7 @@
     "verdict": "avoid",
     "value": "19/40 at the card config vs 23/40 on the 3090 Ti (p 0.34); replies 1.34x longer at the median on the 26 both finished, 13 cut at the room vs 2; the long thinking is the checkpoint's (GSQ-RCO on the same B70 thinks 1.00x the 3090 Ti)",
     "tag": "MEASURED",
-    "src": "lab notes:15 (length :19; cause qwen4-gsqrco-b70-1206/README.md:31)",
+    "src": "lab notes:15 (length :19; cause lab notes:31)",
     "run": "hw-qwen4-lcb40-b70-1205"
    },
    {
@@ -443,7 +443,7 @@
      "vram_reserve_mib": 1536
     },
     "verdict": "avoid",
-    "value": "superseded 12-09 07:07Z by serving-3090ti-lanes-fork-blk-iq3s at the same 6 x 64K shape (replay 218.5 vs 260.3 tok/s, 0.84x; conc 358.8 vs 423.6, ABBA, homelab q4-blk-077-iq3s-1209). Before: real load, 25 min an arm: heartbeat mean 190.6 / median 190.5 tok/s vs Strata v0.2.27 + MTP 149.3 / 142.9 (+27.6 % / +33.3 %), 7,415 expert slots, 0 OOMs; synthetic 6 x 64K warm 287.0 vs 241.8; kept live 12-07 12:29pm PT (serve-q4svc-main.json). Screened drafts an hour not yet measured on this engine",
+    "value": "superseded 12-09 07:07Z by serving-3090ti-lanes-fork-blk-iq3s at the same 6 x 64K shape (replay 218.5 vs 260.3 tok/s, 0.84x; conc 358.8 vs 423.6, ABBA, lab notes). Before: real load, 25 min an arm: heartbeat mean 190.6 / median 190.5 tok/s vs Strata v0.2.27 + MTP 149.3 / 142.9 (+27.6 % / +33.3 %), 7,415 expert slots, 0 OOMs; synthetic 6 x 64K warm 287.0 vs 241.8; kept live 12-07 12:29pm PT (serve-q4svc-main.json). Screened drafts an hour not yet measured on this engine",
     "tag": "MEASURED",
     "src": "lab notes:59 (A/B table :51, synthetic :46)",
     "run": "hw-qwen4-dflash2-3090ti-1207"

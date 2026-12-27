@@ -16,4 +16,4 @@ ledger_model(
      'attention': n('hybrid KDA : MLA 5:1', R, _l3 + ':8'),
      'layers': n(42, E, 'ESTIMATE: -ncmoe 28 left the experts of layers 28-41 on the card (%s:39); the header is not read here' % _l3),
      'files': n([{'quant': 'IQ3_XXS (bloomer010/Ling-3.0-flash-GGUF, imatrix)', 'gb': 51.2}], R, _l3 + ':38')},
-    'planted-defect screen 1 of 5 PASS, below the 4 of 5 bar (homelab ling3-screen-2026-11-16); no KL on our gate')
+    'planted-defect screen 1 of 5 PASS, below the 4 of 5 bar (lab notes); no KL on our gate')

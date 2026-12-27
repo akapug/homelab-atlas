@@ -27,7 +27,7 @@
      "src": "build.py models['bonsai2'].files (data/dense-cal.json point sycl-bonsai-ptq10-prism-a278, header bytes)"
     },
     "records": [
-     "b70-rig/bonsai-sycl/compare-results-2026-10-01.md"
+     "lab notes"
     ]
    },
    {

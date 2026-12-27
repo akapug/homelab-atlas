@@ -4,7 +4,7 @@
  "frozen_before": "any one-card replica pool runs. The lead ordered the forecast at 03:41Z; no device run is booked.",
  "asked_by": "an agent: freeze a forecast file for a one-card real-agent pool on the RTX 6000 and on the 3090 Ti at 8 and 16 slots x 65,536 (rows a second, server tok/s, tok/s a stream, VRAM for weights plus K/V) from rtx6000-ubench.txt, the 3090 Ti reference dir and the window fits.",
  "the_basis": {
-  "stage_times": "xstack-3090ti-reference-2026-11-18/compose.md, the Stage-0 window (25 layers) table, MEASURED, random routing",
+  "stage_times": "lab notes, the Stage-0 window (25 layers) table, MEASURED, random routing",
   "b70_pool": "window 15: 208.4 decode rows/s against 161.8 server tok/s at 32 x 65,536, resident FP16, MEASURED",
   "the_scaling": "a one-card pool runs all 48 layers, so the 25-layer stage time scales by 48/25 = 1.92",
   "kv_bytes_a_token": "7680, CALCULATED from the geometry QSA layer count, kv_heads and head dim, int8"
@@ -65,7 +65,7 @@
  "what_would_move_it": "The 3090 Ti at 16 slots would add about 90 tok/s at the low end, but it does not fit. A 48 GB card at 16 slots fits and adds nothing over 8 slots in this model, because the rows a second is set by the window time and not the slot count - the extra slots only raise the per-stream rate.",
  "the_falsifier_i_cannot_settle": "Whether the CUDA route can serve end to end with real weights and the pool scheduler. The stage times used are kernel micro-benchmarks on synthetic weights, not a served pool. If the CUDA route cannot serve, the whole replica design is a build larger than the range-replay harness and the forecast is moot.",
  "the_vram_correction": {
-  "at": "2026-11-19T03:49Z, by the lead's correction, verified in inventory/nodes.toml",
+  "at": "2026-11-19T03:49Z, by the lead's correction, verified in lab notes",
   "the_correction": "droopy's Quadro RTX 6000 is gpu_vram_gb = 24, not 48, and it carries a 5 GiB embedding tenant, so the usable VRAM is 19 GB.",
   "where_my_20_gb_came_from": "It was the geometry file's total rounded. That file is the UNPRUNED model at its stored formats - 46.3 GB over 48 layers - and I took a remembered 'about 20 GB' instead of reading the served model's own footprint. The error is that I used a number I did not derive.",
   "the_real_footprint": "From the engine's own startup line (window 14 a-fresh1): 'expert cache 6400 slots, 11.54 GiB of VRAM' on card 1 and 'expert cache 5991 slots (12.13 GiB)' on card 2. So the EXPERT CACHE ALONE is 23.67 GiB, before the dense weights, the head, the draft layer (835 MiB) and the K/V.",

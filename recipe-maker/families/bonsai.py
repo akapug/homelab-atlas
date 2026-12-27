@@ -28,4 +28,4 @@ ledger_model(
      'kv_bytes_per_token': n(_bon_kv['v'], E, 'ESTIMATE: as Bonsai 2 (%s)' % _bon_kv['src']),
      'files': n([{'quant': 'PTQ1_0-mtp (prism-ml/Ternary-Bonsai-2.5-27B-GGUF Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf)', 'bytes': 6232818944}], R,
                 'lab notes:13')},
-    'pi agent eval on one B70 (homelab bonsai-25-27b-b70-2026-11-25); no KL on our gate')
+    'pi agent eval on one B70 (lab notes); no KL on our gate')

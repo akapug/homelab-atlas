@@ -1,6 +1,6 @@
 """Optional adapter: cross-check a probed box against a fleet "vitals" sidecar, when one exists and is fresh.
 
-Some fleets already run a collector that writes per-node disk inventories (here: the homelab vitals.json contract,
+Some fleets already run a collector that writes per-node disk inventories (here: the lab notes contract,
 schema 1: nodes[].disks[] with mount, kind in {NVMe, SSD, HDD, USB HDD, USB SSD, image}, model). When that file is
 present and younger than MAX_AGE_S, every mount both sides list is compared; a disagreement is reported, never
 silently resolved (the probe's own reading stays in the box). With no file, or a stale one, this does nothing:

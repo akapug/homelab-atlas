@@ -40,7 +40,7 @@
   "keys_read": {
    "v": "all",
    "tag": "INFERRED",
-   "src": "INFERRED (CL 70): llama.cpp builds Qwen3.8-Flash-Next's QSA as an indexer top-k MASK over the full attention (ik's MASK_TOPK; homelab fidelity-panel-2026-11-10 README engine finding), so a decode step reads every cached key of every stream, not the 2,048 the indexer selects (XeStrata and tqLLM read only the selected keys: data.roofline.models.fnx attn_keys_cap). 'cap' reads only the cap"
+   "src": "INFERRED (CL 70): llama.cpp builds Qwen3.8-Flash-Next's QSA as an indexer top-k MASK over the full attention (ik's MASK_TOPK; lab notes README engine finding), so a decode step reads every cached key of every stream, not the 2,048 the indexer selects (XeStrata and tqLLM read only the selected keys: data.roofline.models.fnx attn_keys_cap). 'cap' reads only the cap"
   },
   "prefill_eta": {
    "v": {
@@ -2366,7 +2366,7 @@
         "idle_release_s": 60
        },
        "tag": "READ",
-       "src": "READ: reqlog ConversationDoor on the hub seat lane: cap = R8 /props total_slots (32), FIFO, REQLOG_DOOR_IDLE_S default 60 (b70-rig/agent-eval/reqlog.py DOOR_IDLE_S, lab notes)"
+       "src": "READ: reqlog ConversationDoor on the hub seat lane: cap = R8 /props total_slots (32), FIFO, REQLOG_DOOR_IDLE_S default 60 (lab notes DOOR_IDLE_S, lab notes)"
       }
      },
      "src": "MEASURED lab notes (lane conv-door-live unpublished, merged to lab notes) b40 (the served door on the hub seat lane :8088, lane thinking default 4,096)"
@@ -2394,7 +2394,7 @@
         "idle_release_s": 60
        },
        "tag": "READ",
-       "src": "READ: reqlog ConversationDoor on the hub seat lane: cap = R8 /props total_slots (32), FIFO, REQLOG_DOOR_IDLE_S default 60 (b70-rig/agent-eval/reqlog.py DOOR_IDLE_S, lab notes)"
+       "src": "READ: reqlog ConversationDoor on the hub seat lane: cap = R8 /props total_slots (32), FIFO, REQLOG_DOOR_IDLE_S default 60 (lab notes DOOR_IDLE_S, lab notes)"
       }
      },
      "src": "MEASURED lab notes (lane conv-door-live unpublished, merged to lab notes) b40 (the served door, requests set reasoning_budget_tokens 0; RM has no thinking-cap term, so its prediction equals the lane arm's)"

@@ -3610,13 +3610,13 @@
   // assumption made. status 'UNMODELLED' (numbers null, why given) when the planner has no model for the recipe: never a guess.
   // One physical slot. A planning scenario never adds a device to box.gpus or clears the launch gate.
   const demoKey = 'dell-3620-1';
-  const hotT4 = 10.02, mtp1 = 12.79181, plainServer = 9.95654; // q4-cpu-3620-1216/out/{hot-t4,srv1}.json
+  const hotT4 = 10.02, mtp1 = 12.79181, plainServer = 9.95654; // lab notes/{hot-t4,srv1}.json
   const demoBand = (mid, low, high, src) => ({mid, low, high, src});
   const demoScale = (b, m, lo, hi, why) => demoBand(b.mid * m, b.low * lo, b.high * hi, b.src + '; ' + why);
 
   function demoChecks() {
     // Score against the *original* pre-run forecasts. Widen future planning bands, never the score.
-    const cpu = 'q4-cpu-3620-1216/PREDICTION.json', mi = 'q4-mi25-1209/README.md';
+    const cpu = 'lab notes', mi = 'lab notes';
     const check = (label, original, observed, heldOut = true) => {
       const hit = observed >= original.low && observed <= original.high;
       return {label, original, observed, heldOut, status: hit ? 'IN' : 'OUT',
@@ -3665,7 +3665,7 @@
       const fromMi25 = (rate, what) => cap(demoBand(rate * scale, rate * scale * .65, rate * scale * 1.4,
         `q4-mi25-1209 ${what} at 180 W × sqrt(${v(card.bw_gbs)}/484 GB/s); kernel transfer prior 0.65–1.4×`));
       if (whole) {
-        const mi50 = card.id === 'mi50', src = 'q4-mi50-3620-1216/PREDICTION.json, frozen at shipping cap';
+        const mi50 = card.id === 'mi50', src = 'lab notes, frozen at shipping cap';
         one = mi50 ? cap(demoBand(62,40,90,src)) : fromMi25(44.4,'one stream');
         four = mi50 ? cap(demoBand(110,70,170,src)) : fromMi25(75.2,'four sharing 16K');
         prompt = mi50 ? cap(demoBand(700,450,1100,src)) : fromMi25(580,'pp4096');
@@ -3708,7 +3708,7 @@
           row.one_forecast = p.one;
           row.draft_tps = +mtp1.toFixed(2);
           row.one = {...demoBand(hotT4,Math.floor(plainServer * 100) / 100,10.10,
-            `q4-cpu-3620-1216/out: hot-t4.json tg128 mean; plain range across srv1.json (lower edge truncated) and hot-t8.json. One draft ${row.draft_tps} tok/s changed text; excluded from price.`), evidence:'seen'};
+            `lab notes: hot-t4.json tg128 mean; plain range across srv1.json (lower edge truncated) and hot-t8.json. One draft ${row.draft_tps} tok/s changed text; excluded from price.`), evidence:'seen'};
           row.decode_tps = row.decode_tps_nodraft = row.one.mid;
           row.solo_error_pct = +((p.one.mid / row.one.mid - 1) * 100).toFixed(1);
         }

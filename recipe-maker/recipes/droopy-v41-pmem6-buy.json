@@ -72,12 +72,12 @@
    "access": "loaded"
   },
   {
-   "path": "/mnt/nvme-p4/v41-1017/DeepSeek-V4.1-Flash-1017-Q8_0-00008-of-00010.gguf",
+   "path": "/mnt/nvme-p4/lab notes",
    "holds": "engram",
    "access": "on_file"
   },
   {
-   "path": "/mnt/nvme-p4/v41-1017/DeepSeek-V4.1-Flash-1017-Q8_0-00009-of-00010.gguf",
+   "path": "/mnt/nvme-p4/lab notes",
    "holds": "engram",
    "access": "on_file"
   },

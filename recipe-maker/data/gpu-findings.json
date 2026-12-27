@@ -25,7 +25,7 @@
      "date": "2026-12-20",
      "fact": "Whole model on the card (3620 stack: llama.cpp 3a4d304 HIP, Qwen4-35B-A3B IQ2_S -ngl 99, 110 W): level high over auto lifts batched 4-agent decode 1.069x and prefill 1.08-1.24x, server decode only 1.01-1.02x (auto already holds 1000 MHz HBM on most busy server samples); pinned (manual, top states) is not kept (N4 0.986). Answers 7 of 7 on high and pinned. Idle with the server loaded: auto 22.2 W, high 27.1, pinned 39.0; load junction ~+15 C under high on droopy's blower (103 C peak).",
      "applies": "MI50 with the whole model on the card, batched or prefill-heavy load; a household box pays +4.9 W idle under high and needs cooling under 100 C",
-     "src": "lab notes (lab notes, SCORE.json; q4-mi50-3620-1216/first.sh LEVEL)",
+     "src": "lab notes (lab notes, SCORE.json; lab notes LEVEL)",
      "priced_by": null,
      "tag": "MEASURED",
      "paths": [
@@ -83,13 +83,13 @@
     {
      "id": "mi25-stuck-auto",
      "date": "2026-12-20",
-     "fact": "After level high or manual, writing level auto leaves the MI25 reading 'auto' with HBM held at 945 MHz and sclk 991 (no parking); level low or unmasking all states does not release it. Only a PowerPlay table rewrite with AVFS (bit 0x400) back on returns the parking governor: b70-rig/mi25/mi25-dpm.sh reset. An auto arm after a forced arm is not an auto arm without it. The MI50 returns to parking by itself.",
+     "fact": "After level high or manual, writing level auto leaves the MI25 reading 'auto' with HBM held at 945 MHz and sclk 991 (no parking); level low or unmasking all states does not release it. Only a PowerPlay table rewrite with AVFS (bit 0x400) back on returns the parking governor: lab notes reset. An auto arm after a forced arm is not an auto arm without it. The MI50 returns to parking by itself.",
      "applies": "any MI25 A/B that changes the DPM level; Vega10 SMU firmware",
      "src": "lab notes (mi50-dpm-1220 kit: mi25-dpm.sh reset), lassie sweep 2 raw fit-viz 111bd46b lab notes*",
      "priced_by": null,
      "tag": "MEASURED",
      "paths": [
-      "homelab@unpublished:b70-rig/mi25/mi25-dpm.sh",
+      "homelab@unpublished:lab notes",
       "fit-viz:lab notes"
      ]
     },
@@ -102,7 +102,7 @@
      "priced_by": null,
      "tag": "MEASURED",
      "paths": [
-      "homelab@unpublished:b70-rig/mi25/mi25-dpm.sh",
+      "homelab@unpublished:lab notes",
       "fit-viz:tests/test_layer_cost.js"
      ]
     }

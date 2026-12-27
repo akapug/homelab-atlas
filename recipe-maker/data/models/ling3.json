@@ -18,7 +18,7 @@
     "total_gib": {
      "v": 47.684,
      "tag": "READ",
-     "src": "build.py models['ling3'].files (homelab ling3-screen-2026-11-16/README.md:38: 51.2 GB)"
+     "src": "build.py models['ling3'].files (lab notes:38: 51.2 GB)"
     },
     "records": [
      "lab notes"

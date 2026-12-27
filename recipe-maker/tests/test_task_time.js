@@ -168,7 +168,7 @@ test('an edited entry carries its registry variant\'s edit spec: adapter, rank, 
 
 test('an unknown workload or sample is refused, naming what exists', () => {
   assert.strictEqual(FM.taskRank(data, 'nope').status, 'UNMODELLED');
-  assert(/omp-ab-1209/.test(FM.taskRank(data, W, 'nope').why));
+  assert(/lab notes(FM.taskRank(data, W, 'nope').why));
 });
 
 console.log(passed + ' passed');

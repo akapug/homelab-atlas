@@ -54,7 +54,7 @@ INPUT_DIRS = {
 INPUTS = {  # snapshot name -> (source dir setting, path inside it)
     'a5v41-expert-counts.tsv': ('pmem_lane', 'a5v41-expert-counts.tsv'),
     'a5-expert-counts.tsv': ('pmem_lane', 'a5-expert-counts.tsv'),
-    '2026-10-08-alloc-3bpw.json': ('homelab', 'dsv41/skew/results/2026-10-08-alloc-3bpw.json'),
+    '2026-10-08-alloc-3bpw.json': ('homelab', 'lab notes'),
 }
 
 
@@ -727,22 +727,22 @@ engines = {
     # NInfer-all (iamwavecut/ninfer-all, the community sm_86 line of NInfer; the build is the recipe's engine_build): ledger-only
     'ninfer': {'name': 'NInfer-all (CUDA; MTP + context-lookup drafting; check-only, no rate model)',
                'types': [], 'models': ['qwen4_35b'], 'no_solver': True,
-               'unmodelled_why': 'NInfer-all has no planner rate model (snoopy 3090 Ti c1 rows only, homelab q4-3090ti-max-1209); ledger-only',
+               'unmodelled_why': 'NInfer-all has no planner rate model (snoopy 3090 Ti c1 rows only, lab notes); ledger-only',
                'overlap': n(0.0, 'UNKNOWN', 'UNKNOWN: no rate model; ninfer is ledger-only')},
     # seppia (sfumato-ai/seppia, single-request CUDA engine with MTP / DFlash2 drafting; the build is the recipe's engine_build): ledger-only
     'seppia': {'name': 'seppia (CUDA, one active request; MTP / DFlash2 / hybrid drafting; check-only, no rate model)',
                'types': [], 'models': ['qwen4_35b'], 'no_solver': True,
-               'unmodelled_why': 'seppia has no planner rate model (snoopy 3090 Ti c1 rows only, homelab q4-kvgrow-vram-1210); ledger-only',
+               'unmodelled_why': 'seppia has no planner rate model (snoopy 3090 Ti c1 rows only, lab notes); ledger-only',
                'overlap': n(0.0, 'UNKNOWN', 'UNKNOWN: no rate model; seppia is ledger-only')},
     # Betelgeuse (Betelgeuse-AI/Betelgeuse v0.10.0, a Strata-lineage llama.cpp fork; the build is the recipe's engine_build): ledger-only
     'betelgeuse': {'name': 'Betelgeuse (Strata-lineage llama.cpp fork, CUDA 13; VRAM expert cache, Sagittarius-A DFlash2 with adaptive verify width; check-only, no rate model)',
                    'types': [], 'models': ['qwen4_35b'], 'no_solver': True,
-                   'unmodelled_why': 'Betelgeuse has no planner rate model (snoopy 3090 Ti rows only, homelab q4-3090ti-betelgeuse-1214); ledger-only',
+                   'unmodelled_why': 'Betelgeuse has no planner rate model (snoopy 3090 Ti rows only, lab notes); ledger-only',
                    'overlap': n(0.0, 'UNKNOWN', 'UNKNOWN: no rate model; betelgeuse is ledger-only')},
     # xe-serve (SergiioB/xe-serve, C++ Level Zero engine for Arc B-series; the build is the recipe's engine_build): ledger-only
     'xe-serve': {'name': 'xe-serve (Arc B-series Level Zero engine: XeBit quants, unified paged KV, host prefix cache; check-only, no rate model)',
                  'types': [], 'models': ['qwen4_35b'], 'no_solver': True,
-                 'unmodelled_why': 'xe-serve has no planner rate model (odie B70 24-lane rows only, homelab b70-q4-batch-1209); ledger-only',
+                 'unmodelled_why': 'xe-serve has no planner rate model (odie B70 24-lane rows only, lab notes); ledger-only',
                  'overlap': n(0.0, 'UNKNOWN', 'UNKNOWN: no rate model; xe-serve is ledger-only')},
     'strata': {'name': 'Strata (Niko1221/Strata @477ac13c; Qwen3.8-Flash-Next engine: expert cache in VRAM, experts in RAM, PLE table read from NVMe)',
                'types': ['q8_0', 'q6_K', 'q5_K', 'q4_K', 'iq4_nl', 'q2_0', 'gsq_iq3s', 'gsq_iq3xxs', 'gsq41_iq1m', 'gsq41_iq2xxs', 'gsq41_iq2xs'],
@@ -982,7 +982,7 @@ D01 = 'lab notes'
 PROBE = 'read-only probe 2026-10-17 ~01:10Z'
 B70_NOW = 'read-only probe 2026-12-18 01:31Z xpu-smi stats GPU memory used'   # both B70s serving Qwen4 (test cards)
 # the owner's 12-18 card and RAM moves: the RTX 6000 droopy -> z840, the GTX 1080 Ti z840 -> droopy beside a new MI50,
-# lassie's 16 x 64 GB -> z840, z840's 8 GB sticks -> droopy, lassie 16 x 16 GB (homelab lab notes card table, inventory/nodes.toml)
+# lassie's 16 x 64 GB -> z840, z840's 8 GB sticks -> droopy, lassie 16 x 16 GB (homelab lab notes card table, lab notes)
 DROOPY_NOW = 'probe droopy 2026-12-19T01:58Z (data/boxes/droopy.json)'
 LASSIE_NOW = 'probe lassie 2026-12-19T02:03Z (data/boxes/lassie.json)'
 z840_RTX = 'lab notes (unpublished)'
@@ -1037,7 +1037,7 @@ boxes = {
                  'bw': n(148, M, 'P17 moe-mbench: expert bytes read without compute 148 GB/s (both sockets, server layout; lab notes 06:41Z)'),
                  'nodes': [{'name': 'node 0 (socket 0)', 'gib': round(95138 / 1024, 1), 'avail_gib': n(86, M, 'dram-fill plans: N0 76 experts at headroom 10 (12:48Z) and 70 at headroom 16 (17:38Z) -> 86 GiB free at plan time')},
                            {'name': 'node 1 (socket 1)', 'gib': round(92616 / 1024, 1), 'avail_gib': n(89, M, 'dram-fill plans: N1 79 at headroom 10, 73 at headroom 16 -> 89 GiB')}]},
-        'dram_today': {'total_gib': n(83.72, M, DROOPY_NOW + ' MemTotal of nodes 0-1 (11 x 8 GB DDR4-2666; homelab inventory/nodes.toml droopy ram_notes)'),
+        'dram_today': {'total_gib': n(83.72, M, DROOPY_NOW + ' MemTotal of nodes 0-1 (11 x 8 GB DDR4-2666; lab notes droopy ram_notes)'),
                        'usable_gib': n(64, E, 'ESTIMATE: 83.7 GiB less ~20 for the system and fab jobs (droopy is a fab node; 57.6 GiB free at the 12-19 probe)'),
                        'bw': n(136, E, 'ESTIMATE: 148 GB/s P17 on the 12 x 16 GB set x 11/12 channels (5 of 6 on socket 1 since 12-18, same 2666 MT/s); unmeasured'),
                        'nodes': [{'name': 'node 0 (socket 0)', 'gib': 46.35}, {'name': 'node 1 (socket 1)', 'gib': 37.36}]},
@@ -1065,7 +1065,7 @@ boxes = {
                 'smt_mult': n(0.88, M, 'lab notes S1: s32 (SMT on) 11.40 vs p16 12.93 tok/s on V4.0'), 'f_default': n(0.9, E, 'prior before fit')},
         'gpus': [{'id': '3090ti', 'pci': '0000:01:00.0', 'name': 'RTX 3090 Ti (sm_86, PCIe 4 x16)', 'vram_gib': n(24564 / 1024, M, PROBE + ' nvidia-smi 24,564 MiB'),
                   # llamacpp: llama.cpp 858a5fe92c CUDA (build-c128, sm_75;86), the build that ran
-                  # NemoChonk Nano on this card on 12-19 (homelab nemochonk-nano-triage-1218 README.md:214); listed last so ik's margin leads
+                  # NemoChonk Nano on this card on 12-19 (lab notes README.md:214); listed last so ik's margin leads
                   'bw': n(1008, R, D01 + ' (1,008 GB/s)'), 'engines': ['ik', 'glmlite', 'maya', 'strata', 'vllm', 'ninfer', 'seppia', 'betelgeuse', 'llamacpp'],
                   'other': [{'what': 'desktop compositor (gnome-shell + clients)', 'desktop': True,
                              'gib': n(5.6, M, PROBE + ': gnome-shell 5,549 MiB + ~330 MiB other clients; NOTES: 3.9-5.6 GiB')}]}],
@@ -1200,11 +1200,11 @@ models['glm']['split_host_ms'] = n(None, 'UNKNOWN', 'UNKNOWN: no GLM split-GGUF 
                                    'fork cost (42 layers x 17.6 us, lab notes 1a, r1/q4z oprof), up to about 39 ms if it costs what V4.1 paid per MoE layer '
                                    '(37.6 x 42 / 40); one GLM split arm measures it')
 
-DM = 'homelab inventory/drive-map.toml + lab notes storage table'
+DM = 'lab notes + lab notes storage table'
 boxes['droopy']['disks'] = [
     {'mount': '/', 'kind': 'nvme', 'src': DM + '; holds V4.1 shard 8 (~/models/v41)'},
     {'mount': '/mnt/nvme-p4', 'kind': 'nvme', 'src': 'lab notes 20:43Z (10-16): shard 9 on /mnt/nvme-p4'},
-    {'mount': '/mnt/datadrive1', 'kind': 'hdd', 'src': 'inventory/nodes.toml: HGST HUS726T4TAL 4 TB 7200 rpm, NTFS through ntfs-3g FUSE (lab notes 10-15)'}]
+    {'mount': '/mnt/datadrive1', 'kind': 'hdd', 'src': 'lab notes: HGST HUS726T4TAL 4 TB 7200 rpm, NTFS through ntfs-3g FUSE (lab notes 10-15)'}]
 boxes['snoopy']['disks'] = [
     {'mount': '/', 'kind': 'nvme', 'src': DM}, {'mount': '/scratch', 'kind': 'unknown', 'src': DM + ' (device type not recorded; UNKNOWN until read: findmnt + lsblk -d -o NAME,ROTA,TRAN on the recipe paths, e.g. qfn-e2e.sh QFN_PLE_DIR=/scratch/lab notes)'},
     {'mount': '/mnt/cold', 'kind': 'hdd', 'src': 'lab notes: internal 500 GB SATA HDD'}]
@@ -1212,7 +1212,7 @@ boxes['odie']['disks'] = [
     {'mount': '/', 'kind': 'nvme', 'src': DM + ' (WD SN750)'}, {'mount': '/models', 'kind': 'nvme', 'src': DM + ' (WD SN850X 2 TB)'},
     {'mount': '/mnt/bulk', 'kind': 'hdd', 'src': DM + ': 2 x 8 TB SMR btrfs RAID1'}]
 boxes['lassie']['disks'] = [{'mount': '/', 'kind': 'sata-ssd', 'src': PROBE + ' (SATA SSD, no NVMe)'}]
-# z840 (homelab qwen4-cpu-lane-1210, 2026-12-10): the Junk GPU Lab video's CPU family (E5 v4) for the CPU-only Qwen4 rows; agent host + fab node
+# z840 (lab notes, 2026-12-10): the Junk GPU Lab video's CPU family (E5 v4) for the CPU-only Qwen4 rows; agent host + fab node
 z840 = 'probe z840 2026-12-10T22:20Z'
 z840_NOW = 'probe z840 2026-12-19T01:58Z (data/boxes/z840.json)'
 boxes['z840'] = {
@@ -1246,7 +1246,7 @@ boxes['z840'] = {
     'dram': {'total_gib': n(53.9, M, z840 + ' MemTotal of nodes 0-1'), 'usable_gib': n(40, E, 'ESTIMATE: agent host + fab jobs'),
              'bw': n(76.8, P, 'PEAK, not measured: socket 0 4 x DDR4-2400 (dmidecode: CPU0 4 DIMMs, CPU1 3 DIMMs, 2400 MT/s configured)'),
              'nodes': [{'name': 'node 0', 'gib': 30.29}, {'name': 'node 1', 'gib': 23.61}]},
-    'dram_today': {'total_gib': n(1002.47, M, z840_NOW + ' MemTotal of nodes 0-1 (16 x 64 GB LRDIMM, homelab inventory/nodes.toml z840 ram_notes)'),
+    'dram_today': {'total_gib': n(1002.47, M, z840_NOW + ' MemTotal of nodes 0-1 (16 x 64 GB LRDIMM, lab notes z840 ram_notes)'),
              'usable_gib': n(850, E, 'ESTIMATE: 1002 GiB less ~150 for agent seats, fab jobs and the household assistant\'s 36.3 GiB of host memory (870 GiB free at the 12-19 probe)'),
              'bw': n(113.3, M, z840_RTX + ': membw.c read, 24 threads one per core, best of 5 on a drained box (74 % of the 153.6 GB/s peak); node 1 alone 53.5'),
              'nodes': [{'name': 'node 0', 'gib': 503.58}, {'name': 'node 1', 'gib': 498.89}]},
@@ -1281,7 +1281,7 @@ boxes['dell-3620-1'] = {
             'used': n(4, E, 'ESTIMATE: one thread per physical core'), 'smt_mult': n(1.0, E, 'SMT gain unmeasured'),
             'f_default': n(0.2, E, 'prior before fit, as for the other AVX2 CPU-only host')},
     'dram': {'total_gib': n(31.23, M, _DELL), 'usable_gib': n(27.23, E, 'ESTIMATE: reserve 4 GiB for OS and buffers'),
-             'bw': n(31.3, M, 'q4-cpu-3620-1216/PREDICTION.json: measured read, performance governor (21.2 GB/s on powersave)'),
+             'bw': n(31.3, M, 'lab notes: measured read, performance governor (21.2 GB/s on powersave)'),
              'nodes': [{'name': 'node 0', 'gib': 31.23}]},
     'pmem': None, 'disks': [],
     'nvme': {'kind': 'unknown', 'gib': n(None, 'UNKNOWN', _DELL + ': no mount identified'),
@@ -1557,8 +1557,8 @@ checks = {
                                     '18,477 MiB of weights on the card (the 19,118.78 MiB file less its 642 MiB Q4_K token_embd, which stays in host memory) + 4,862 MiB of q8_0 KV '
                                     '(52 layers x 2 x 8 KV heads x 128 x 1.0625 B x 45,056) + the rest (641 MiB) = compute buffers and the CUDA context'},
             'llamacpp_fit': {'lo': 1.0, 'hi': 4.7, 'candidate': None, 'v': 4.2, 'tag': 'FIT',
-                             'src': 'snoopy 3090 Ti, the same model at -c 81920 with --fit on (lab notes, journal 2026-10-25-model-screens/nanbeige/snoopy-screen-1025/'
-                                    'server-nanbeige43-fit81920-aborted.log): about 12 of 52 layers fell back to the CPU (5.7 tok/s). The dense plan leaves 12 on the CPU when 4.2 GiB '
+                             'src': 'snoopy 3090 Ti, the same model at -c 81920 with --fit on (lab notes, journal 2026-10-25-model-screens/nanbeige/'
+                                    'lab notes): about 12 of 52 layers fell back to the CPU (5.7 tok/s). The dense plan leaves 12 on the CPU when 4.2 GiB '
                                     'stays free beside the weights and KV (11-13 layers: 3.7-4.7). lo = the fit target alone: common/common.h fit_params_target 1024 MiB per '
                                     'device (llama.cpp -fitt, READ); the rest is the fit\'s own projection of compute buffers for a partial offload. One spill measured, so FIT on it; on SYCL ESTIMATE (borrowed)'},
             'strata': {'lo': 0.0, 'hi': None, 'candidate': None, 'self_sizing': True, 'tag': 'MEASURED-UNKNOWN',
@@ -3154,7 +3154,7 @@ data = {
     'checks': checks, 'cards': cards, 'screen': screen, 'levers': levers, 'goal_map': goal_map, 'box_splits': box_splits, 'behaviour_levers': behaviour_levers, 'paths': paths, 'recipes': recipes, 'placements': placements, 'draft_twins': draft_twins, 'decode_fits': decode_fits, 'prefill': prefill, 'dllm': dllm, 'batch': batch, 'window': window, 'network': network, 'multibox': MULTIBOX, 'variants': VARIANTS, 'curves': curves, 'measured_packs': packs_measured, 'workload': workload, 'task': task, 'priors': priors, 'dense_cal': dense_cal, 'moe_cal': moe_cal, 'layer_maps': layer_maps, 'upgrade': upgrade, 'roofline': roofline,
     'window_ops': json.load(open(os.path.join(HERE, 'data', 'window-ops.json'))),   # batch decode window cost per op class; tools/predict.py reads the same file
     'routing_skew': [HM.skew_evidence(HEAT_MAPS, spec) for spec in HM.jload(os.path.join(HERE, 'tools', 'heat_sources.json')).get('skew', [])],
-    'alloc3': {'src': 'homelab dsv41/skew/results/2026-10-08-alloc-3bpw.json (' + alloc['rule'] + ')', 'layers': alloc_layers, 'count': sum(len(x) for x in alloc_layers)} if alloc else None,
+    'alloc3': {'src': 'lab notes (' + alloc['rule'] + ')', 'layers': alloc_layers, 'count': sum(len(x) for x in alloc_layers)} if alloc else None,
     'siblings': {'quant_priors': sibling('quant-priors.json'), 'quant_recipes': sibling('quant-recipes.json'),
                  'quant_priors_md': sibling_md('QUANT-PRIORS.md'), 'quant_recipes_md': sibling_md('QUANT-RECIPES.md')},
 }

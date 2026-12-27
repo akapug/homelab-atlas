@@ -118,7 +118,7 @@
  "measured": {
   "value": 64.47,
   "measured_utc": "2026-11-11T09:31:18Z",
-  "run": "homelab r8-batch-sweep-2026-11-11 b16 (replay r8-sweep-b16; B_eff 14.17 = decode_ms 8,500.6 s / 600 s; per-stream incl. stalls 5.66; F 4.61; stall 44.7 %; cc_evictions 0)",
+  "run": "lab notes b16 (replay r8-sweep-b16; B_eff 14.17 = decode_ms 8,500.6 s / 600 s; per-stream incl. stalls 5.66; F 4.61; stall 44.7 %; cc_evictions 0)",
   "turn_counted_if": "ended_by_window_end",
   "scored": {
    "status": "FALSIFIED",

@@ -125,7 +125,7 @@
  ],
  "seen_after_commit": {
   "tag": "MEASURED",
-  "note": "Read AFTER the prediction commit 5be2126 (10:52Z). The lane's llama-bench files (odie ~/flint-1030/bench-1card-q4km.md 10:32Z, bench-2card-q4km.md 10:41Z) existed before that commit but were not read for it: the prediction used none of them. Synthetic short-prompt numbers only; the replay is still running",
+  "note": "Read AFTER the prediction commit 5be2126 (10:52Z). The lane's llama-bench files (odie ~/lab notes 10:32Z, bench-2card-q4km.md 10:41Z) existed before that commit but were not read for it: the prediction used none of them. Synthetic short-prompt numbers only; the replay is still running",
   "build": "llama.cpp 3c809f443 (12004), SYCL, ngl 99",
   "tg128_fa1_ub2048": {
    "one_card": 92.31,

@@ -12,4 +12,4 @@ ledger_model(
     'Qwen3-8B is dense (36 attention layers): the planner prices routed experts and has no term for a dense model; the dense path '
     '(model.js predictDense) prices harvest specs, not ledger recipes',
     {k: _q8[k] for k in ('layers', 'kv_bytes_per_token', 'hidden')},
-    'Memorilla latent-memory screen on its float16 base (homelab memorilla-screen-2026-11-17); no KL on our gate')
+    'Memorilla latent-memory screen on its float16 base (lab notes); no KL on our gate')

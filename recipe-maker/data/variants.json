@@ -2718,7 +2718,7 @@
      },
      "prune": null,
      "total_bytes": 23127228400,
-     "bytes_src": "du -sb on odie /mnt/bulk/models/xeserve-1209/Qwen4-35B-A3B-XeBit4.9 (12-09; the int8 PLE table is another 21,262,791,678 B beside it)",
+     "bytes_src": "du -sb on odie /mnt/bulk/models/lab notes (12-09; the int8 PLE table is another 21,262,791,678 B beside it)",
      "levers": [],
      "rm_store": null,
      "price_from": null,
@@ -2730,7 +2730,7 @@
       "box": "Arc Pro B70 (odie)",
       "path": "lab notes"
      },
-     "note": "served by xe-serve v0.11.0 (ghcr.io/sergiiob/xe-serve); batched rows in homelab b70-q4-batch-1209"
+     "note": "served by xe-serve v0.11.0 (ghcr.io/sergiiob/xe-serve); batched rows in lab notes"
     },
     {
      "id": "qwen4-35b-apprentice-19b-chantless",
@@ -2832,7 +2832,7 @@
      },
      "prune": null,
      "total_bytes": null,
-     "bytes_src": "about 43 GB (homelab hyperqwen-q4-3090ti-1211 README, Derived section); exact bytes not read",
+     "bytes_src": "about 43 GB (lab notes README, Derived section); exact bytes not read",
      "levers": [],
      "rm_store": null,
      "price_from": null,
@@ -2916,7 +2916,7 @@
      },
      "prune": null,
      "total_bytes": 53382818912,
-     "bytes_src": "stat on droopy /mnt/nvme-p4/nemochonk-1218/gguf, sha256 07c005318d80f022 (lab notes)",
+     "bytes_src": "stat on droopy /mnt/nvme-p4/lab notes, sha256 07c005318d80f022 (lab notes)",
      "levers": [],
      "rm_store": null,
      "price_from": null,

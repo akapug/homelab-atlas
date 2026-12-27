@@ -237,7 +237,7 @@
    ],
    "verdict": {
     "state": "open",
-    "why": "measured 12-08 run 1208T0735Z: S 9.477 plain / 12.087 MTP3 vs C 8.963 / 12.008 (S/C 1.057 / 1.007; vs 12-08 C 1.027 / 0.976); ledger hw-droopy-glm-superset-t18-1208 9 of 10 in band. Bank size helps when membership is held; MTP acceptance fell 0.966 -> 0.932, so the MTP number did not move; 12-08 run 1208T0945Z, MTP3 over all 8 briefs: S0 (the S banks) 10.67 vs C 10.19 = 1.047 (plain 1.017; S0 wins 5 of 8 briefs), acceptance fixed per bank+brief with its sign flipping by brief (4-7: S0 0.863, C 0.809): the superset is the deployable placement (homelab README.md:294, ledger hw-droopy-glm-mapd-c-t18-1208)",
+    "why": "measured 12-08 run 1208T0735Z: S 9.477 plain / 12.087 MTP3 vs C 8.963 / 12.008 (S/C 1.057 / 1.007; vs 12-08 C 1.027 / 0.976); ledger hw-droopy-glm-superset-t18-1208 9 of 10 in band. Bank size helps when membership is held; MTP acceptance fell 0.966 -> 0.932, so the MTP number did not move; 12-08 run 1208T0945Z, MTP3 over all 8 briefs: S0 (the S banks) 10.67 vs C 10.19 = 1.047 (plain 1.017; S0 wins 5 of 8 briefs), acceptance fixed per bank+brief with its sign flipping by brief (4-7: S0 0.863, C 0.809): the superset is the deployable placement (lab notes:294, ledger hw-droopy-glm-mapd-c-t18-1208)",
     "binding": {
      "what": "MTP draft acceptance in the bigger-bank arms (0.932 S, 0.945 L vs 0.966 C) and the PMem pick cost (~2.7 ms under map D, INFERRED)",
      "tag": "MEASURED"
@@ -791,8 +791,8 @@
     ]
    },
    "notes": [
-    "MEASURED 2026-11-24 04:54-05:35Z, snoopy under fab maint (homelab glm53-snoopy-dedicated-box-2026-11-24): CPU-lane threads 8 / 12 / 16 / 24 / 32 = 29.2 / 29.5 / 29.1 / 28.1 / 21.2 tok/s (flat to 24, a cliff at 32); --max-context 262144 short 32.1 / 31.4, a 210,180-token prompt read at 1,543 tok/s and its follow-up at 25.4; Maya-L (156.3 GB) fits at 12.8 tok/s (VRAM hit 0.44, no swap). Five forecasts frozen before any arm (fit-viz ledger, f156919): 16 of 20 metrics in band; falsifiers hit on the thread knee and the batched gain.",
-    "Quality: Maya-XS fails the planted-defect screen at effort max (11-21: 3/5, 1 invented) and passes with thinking off / agents at Low (homelab glm53-mayaxs-answer-control-2026-11-21); this node's agent ran at effort low."
+    "MEASURED 2026-11-24 04:54-05:35Z, snoopy under fab maint (lab notes): CPU-lane threads 8 / 12 / 16 / 24 / 32 = 29.2 / 29.5 / 29.1 / 28.1 / 21.2 tok/s (flat to 24, a cliff at 32); --max-context 262144 short 32.1 / 31.4, a 210,180-token prompt read at 1,543 tok/s and its follow-up at 25.4; Maya-L (156.3 GB) fits at 12.8 tok/s (VRAM hit 0.44, no swap). Five forecasts frozen before any arm (fit-viz ledger, f156919): 16 of 20 metrics in band; falsifiers hit on the thread knee and the batched gain.",
+    "Quality: Maya-XS fails the planted-defect screen at effort max (11-21: 3/5, 1 invented) and passes with thinking off / agents at Low (lab notes); this node's agent ran at effort low."
    ]
   },
   {
@@ -841,7 +841,7 @@
     "reopen_when": "a box holds Maya-XS's experts in VRAM (48 GB+ or two cards) so a verify row costs a fraction of a token, or Maya's window stops reading each row's cold experts"
    },
    "notes": [
-    "MEASURED 2026-11-27 09:13-09:49Z, presence-gated glm53.slice units, fab book cards=3090ti 16 cores (homelab glm53-dfly2-snoopy-2026-11-27): no-drafter controls 31.2 / 33.0 tok/s on code, 25.4-28.5 after 4k-64k; DFlash2 rounds: 35 % checked a draft, 91 % kept, drafter pass 3.4-3.8 ms. Forecasts frozen first (fit-viz ledger 8231fb7, a3bd7f3; scored 1b2e1a1): 10 of 14 and 3 of 4 in band, the window cost the miss."
+    "MEASURED 2026-11-27 09:13-09:49Z, presence-gated glm53.slice units, fab book cards=3090ti 16 cores (lab notes): no-drafter controls 31.2 / 33.0 tok/s on code, 25.4-28.5 after 4k-64k; DFlash2 rounds: 35 % checked a draft, 91 % kept, drafter pass 3.4-3.8 ms. Forecasts frozen first (fit-viz ledger 8231fb7, a3bd7f3; scored 1b2e1a1): 10 of 14 and 3 of 4 in band, the window cost the miss."
    ]
   }
  ]

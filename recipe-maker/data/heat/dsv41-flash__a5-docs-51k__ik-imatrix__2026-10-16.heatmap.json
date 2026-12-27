@@ -32,7 +32,7 @@
  },
  "provenance": {
   "tag": "MEASURED",
-  "src": "droopy PMem lane a5v41-expert-counts.tsv (= rebuild-1017/counts/a5v41-old-expert-counts.tsv, same sha256); the counts the B-series hot banks were ranked by",
+  "src": "droopy PMem lane a5v41-expert-counts.tsv (= lab notes, same sha256); the counts the B-series hot banks were ranked by",
   "converted_from": {
    "path": "src/inputs/a5v41-expert-counts.tsv",
    "sha256": "88d1dff2e2dfbee6dfafb89a2ab6aada8b44da0a8bfb8e29f8853cd88a1164cb",

@@ -4,7 +4,7 @@ Loaded by build.py (families/*.py, run in the build namespace after the built-in
 defined here (n, R, E, M, models, types, hdr_summary, synth_heat, ...) is a build.py global.
 
 Shapes and bytes are READ from the GGUF header (src/hdr-inkling2mini.json, range-read with probe/model_intake.py); the KV
-and compute-buffer figures are MEASURED on snoopy (homelab inkling2mini-screen-snoopy-2026-11-21). The planner prices one
+and compute-buffer figures are MEASURED on snoopy (lab notes). The planner prices one
 pass over L layers a token; Inkling loops its middle layers (6-17 three times: 48 visits over 24 physical layers) and runs
 5:1 sliding-window attention, so its speed and KV terms are not priced: the entry carries unmodelled_why and every
 prediction for it is UNMODELLED. The entry exists so recipes and ledger rows of the model validate (box, model, engine)
@@ -56,7 +56,7 @@ models['inkling2mini'] = {
     'show': True,
     'params_b': n({'total': round(INK_TOTAL_B, 2), 'active_per_token': round(INK_ACTIVE_B, 2)}, R,
                   INK_SRC + ': total = every tensor; active = non-expert tensors + %d visits x %d experts x P (a looped layer\'s experts counted on each visit). '
-                  'The homelab READMEs disagree on the label (26.4B / 5.4B in %s:9; 31B / 3.06B in inkling2mini-b70-coding-screen-2026-11-22/README.md:14); this is the header\'s count' % (INK_VISITS, ig('expert_used_count'), INK_SCREEN)),
+                  'The homelab READMEs disagree on the label (26.4B / 5.4B in %s:9; 31B / 3.06B in lab notes:14); this is the header\'s count' % (INK_VISITS, ig('expert_used_count'), INK_SCREEN)),
     'loop': n({'start': INK_LOOP[0], 'end': INK_LOOP[1], 'count': INK_LOOP[2], 'visits': INK_VISITS}, R,
               INK_SRC + ': inkling2_loop.loop.start / end / count; the engine expands %d + (%d - 1) x %d = %d logical layers (%s:14)' % (INK_L, INK_LOOP[2], INK_LOOP[1] - INK_LOOP[0], INK_VISITS, INK_SCREEN)),
     'attention': n({'sliding_window': ig('attention.sliding_window'), 'global_layers': INK_GLOBAL, 'sliding_layers': INK_L - len(INK_GLOBAL),
@@ -74,7 +74,7 @@ models['inkling2mini'] = {
     'kv_bytes_per_token': n(32768, M, '%s:16: f16 marginal 32,768 B/token a slot (q8_0 17,408), plus 240 MiB SWA and 3.66 MiB state fixed' % INK_SCREEN),
     'unmodelled_why': ('Inkling 2 Mini loops layers %d-%d %d times (%d visits over %d physical layers) with 5:1 sliding-window attention: '
                        'the planner prices one pass over L layers a token, so no decode, prefill or KV term is priced for it' % (INK_LOOP[0], INK_LOOP[1] - 1, INK_LOOP[2], INK_VISITS, INK_L)),
-    'quality_note': 'planted-defect coding screen 5/5 on one B70 (llama.cpp SYCL, homelab inkling2mini-b70-coding-screen-2026-11-22) and r1-screen-repeat PASS on snoopy; no KL on our gate',
+    'quality_note': 'planted-defect coding screen 5/5 on one B70 (llama.cpp SYCL, lab notes) and r1-screen-repeat PASS on snoopy; no KL on our gate',
     'tensor_names': ['blk.{L}.ffn_down_exps.weight', 'blk.{L}.ffn_gate_up_exps.weight'],
     'layer_ids': list(range(INK_L)),
     'heat': {'floor': common_heat_floor, 'anchor_score': 'glm_shape', 'anchor_sel': 'glm_shape', 'plan_default': 'glm_shape', 'score_default': 'glm_shape',

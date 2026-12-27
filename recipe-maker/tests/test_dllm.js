@@ -47,7 +47,7 @@ t('routing locality is measured: rho from the fixed-probe ledger, a 32-row block
   const rho = FM.v(D.routing), c = FM.dllmCover({ moe: true, k: 8, E: 256 }, 32, rho);
   assert.ok(rho > 0.15 && rho < 0.4, 'LLaDA2.1-mini block forwards: rho ' + rho);
   assert.ok(c > 0.15 && c < 0.35, '32-row coverage ' + c + ' (uniform 0.64; the probe bug read 1.0)');
-  assert.ok(/coverage-2026-10-19/.test(D.routing.src));
+  assert.ok(/lab notes(D.routing.src));
 });
 
 t('fit recovers the kernel gap and pools groups that agree', () => {

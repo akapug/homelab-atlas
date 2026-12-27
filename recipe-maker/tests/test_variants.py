@@ -128,7 +128,7 @@ class Registry(unittest.TestCase):
         # 11-26: a screen written as {kind, score, ...} with no verdict made every page build die with a bare KeyError 'verdict'
         reg = copy.deepcopy(self.reg)
         v = reg['families'][0]['variants'][0]
-        v['screen'] = {'kind': 'chat role eval', 'score': 9.17, 'path': 'b70-rig/x/README.md'}
+        v['screen'] = {'kind': 'chat role eval', 'score': 9.17, 'path': 'lab notes'}
         v['speed'] = {'tok_s': 50, 'path': 'p'}
         flags = V.validate(reg)
         assert f'{v["id"]}: screen reading lacks verdict (a screen reading carries verdict, path)' in flags, flags

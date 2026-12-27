@@ -171,7 +171,7 @@ Every RM output is an ESTIMATE. The RM inputs carry their own tags in `data/mult
   - Payload rate: single-stream TCP, 19.9-22.6 Gb/s on IB-side Ethernet (MEASURED); 9.41 Gb/s on the LAN.
   - llama.cpp RPC is one TCP connection per server. The python ping-pong curve (0.6 GB/s past 20 KB, from python copies) is
     the upper-bound arm, `hop_model: pingpong`.
-- **Engine:** upstream llama.cpp f3b407c with RPC (sibling verdict, homelab `b70-rig/multibox/README.md`, 08:45Z). It is
+- **Engine:** upstream llama.cpp f3b407c with RPC (sibling verdict, lab notes`, 08:45Z). It is
   the only engine that spans SYCL, CUDA sm75/sm61 and Vulkan. ik_llama.cpp has no SYCL. vLLM cannot mix XPU and CUDA.
 - **Prefill eta per backend:** SYCL 0.25, CUDA 0.35, Vulkan 0.2 (ESTIMATE). Prefill is the least grounded number here.
 - **Agent workload:** trace `agent-long-16` (READ) with the `llamacpp-sycl-slots-swa` re-read row (MEASURED, 556 tokens a

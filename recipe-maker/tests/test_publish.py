@@ -613,7 +613,7 @@ class Curate(unittest.TestCase):
         private = 'desktop logg' + 'ed out via desktop-' + 'sleep want; battery 12 + 3 real ' + 'he' + 'lm lanes'
         self.assertEqual(self.C.rewrite(private, R), 'dedicated GPU allocation; battery 12 + 3 real coding tasks')
         hl, seat = 'h' + 'l', 'lab-' + 'cla' + 'ude'   # task-ledger ids and seat names in prediction notes (11-04)
-        for raw, want in (('src: homelab seat ' + seat + ' b70-rig/bench/results/' + hl + '356/c/b1', 'src: b70-rig/bench/results/c/b1'),
+        for raw, want in (('src: homelab seat ' + seat + ' lab notes/' + hl + '356/c/b1', 'src: lab notes'),
                           ('MEASURED slopes (' + hl + '353) + share', 'MEASURED slopes + share'),
                           ('lab notes B70 #2 row, ' + hl.upper() + '283)', 'lab notes B70 #2 row)'),
                           (hl.upper() + '336 ts3: matched', 'ts3: matched'),
@@ -779,7 +779,7 @@ class Scan(unittest.TestCase):
         with open(os.path.join(planted, 'p.txt'), 'w') as f:
             f.write('see docs/' + '42 and ' + 'hl/' + '314\n')
         with open(os.path.join(planted, 'q.txt'), 'w') as f:
-            f.write('copy of ~/.' + 'arc/x\nfrom ' + 'hl' + '256-providers\nsee the seat ' + 'branch b70-rig/x\n')
+            f.write('copy of ~/.' + 'arc/x\nfrom ' + 'hl' + '256-providers\nsee the seat ' + 'branch lab notes\n')
         with open(os.path.join(planted, 'r.txt'), 'w') as f:
             f.write('"tags": ["full-stack", "hl-' + '332"]\n')
         p = subprocess.run(['bash', os.path.join(ROOT, 'tools', 'export_atlas.sh'), '--scan-only', planted, '--terms', terms],

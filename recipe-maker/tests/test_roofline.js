@@ -487,7 +487,7 @@ test('qwen4_35b: roofline bytes and state come from its GGUF header; the fused B
   assert.strictEqual(M.attn_keys_cap.v, kv['qwen4exp.attention.indexer.top_k']);
   const m = data.models.qwen4_35b;
   assert.strictEqual(m.E, kv['qwen4exp.expert_count']); assert.strictEqual(m.k, kv['qwen4exp.expert_used_count']);
-  // one decode token reads the dense bytes and 8 of 256 experts a layer: the homelab active_bytes.json total
+  // one decode token reads the dense bytes and 8 of 256 experts a layer: the lab notes total
   const c = id => data.roofline.checks.find(x => x.id === id), d = FM.decodeRoof(data, c('q4-strata-3090ti-decode-t1').query);
   assert.strictEqual(d.status, 'OK', d.why); assert.strictEqual(d.binding.term, 'read.resident');
   assert(Math.abs(d.weight_bytes_per_step - 2658711424) < 2e3, d.weight_bytes_per_step);
