@@ -1,0 +1,8 @@
+{"kind": "b70", "gb": 32, "gb_s": 608.0, "maker": "intel", "id": "akapug/arc-pro-b70", "name": "Arc Pro B70", "box": "a machine with an Arc Pro B70"}
+{"kind": "3090ti", "gb": 24, "gb_s": 1008.0, "maker": "nvidia", "id": "akapug/rtx-3090-ti", "name": "RTX 3090 Ti", "box": "a machine with an RTX 3090 Ti"}
+{"kind": "rtx6000", "gb": 22, "gb_s": 672.0, "maker": "nvidia", "id": "akapug/quadro-rtx-6000", "name": "Quadro RTX 6000", "box": "a machine with a Quadro RTX 6000"}
+{"kind": "mi25", "gb": 16, "gb_s": 484.0, "maker": "amd", "id": "akapug/radeon-instinct-mi25", "name": "Radeon Instinct MI25", "box": "a machine with a Radeon Instinct MI25"}
+{"kind": "cpu", "id": "akapug/a-processor-alone", "name": "A processor alone", "box": "a machine with no card", "quiet": true}
+{"kind": "mi50", "gb": 16, "gb_s": 1024.0, "maker": "amd", "id": "akapug/radeon-instinct-mi50", "name": "Radeon Instinct MI50", "box": "a machine with a Radeon Instinct MI50"}
+{"kind": "1080ti", "gb": 11, "gb_s": 484.0, "maker": "nvidia", "id": "akapug/gtx-1080-ti", "name": "GTX 1080 Ti", "box": "a machine with a GTX 1080 Ti", "quiet": true}
+{"kind": "cpu", "quiet": true, "id": "akapug/an-office-computer-without-a-card", "name": "An office computer without a card", "box": "a machine with no card"}

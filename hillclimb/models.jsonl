@@ -1,0 +1,13 @@
+{"id": "akapug/m-glm53", "name": "GLM-5.3-Flash", "family": "GLM (Zhipu)", "size": "320B MoE, 18B active"}
+{"id": "akapug/m-ds41", "name": "DeepSeek V4.1 Flash", "family": "DeepSeek", "size": "748B MoE"}
+{"id": "akapug/m-qfn", "name": "Qwen3.8 Flash-Next", "family": "Qwen", "size": "125B MoE, 6B active"}
+{"id": "akapug/m-q27", "name": "Qwen3.8-27B", "family": "Qwen", "size": "27B dense"}
+{"id": "akapug/m-q4-35b", "name": "Qwen4-35B-A3B", "family": "Qwen", "size": "35B MoE, 3B active (+20B n-gram table, 2B MTP)"}
+{"id": "akapug/m-orn35", "name": "Ornith-1.5-35B-A3B", "family": "Ornith (Qwen3.5 fine-tunes)", "size": "35B MoE, 3B active"}
+{"id": "akapug/m-orn122", "name": "Ornith-1.5-122B-A10B", "family": "Ornith (Qwen3.5 fine-tunes)", "size": "122B MoE, 10B active"}
+{"id": "akapug/m-nemochonk-nano", "name": "NemoChonk Nano 95B-A7B (Mistral 5 Nano Preview)", "family": "Mistral (NemoChonk)", "size": "95.2B MoE, 6.7B active, MXFP4 experts, 1M context, vision"}
+{"id": "akapug/m-bonsai", "name": "Ternary Bonsai 2 / 2.5 27B", "family": "Other", "size": "27B dense, 1.58-bit"}
+{"id": "akapug/m-flint", "name": "Flint", "family": "Other", "size": "39.8B MoE, 2.5B active"}
+{"id": "akapug/m-inkling2mini", "name": "Inkling 2 Mini", "family": "Other", "size": "31B MoE, 3B active"}
+{"id": "akapug/m-glimmer15", "name": "Muse Glimmer 1.5 30B (Meta)", "family": "Other", "size": "29.6B dense incl. a 1.8B ViT, 13 global + 39 sliding-2048 layers, INT4 QAT"}
+{"id": "akapug/m-glm-other", "name": "GLM other bases (Cerebras REAP releases, reference only)"}

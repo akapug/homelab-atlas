@@ -15,6 +15,7 @@ were measured in tokens per second, and some in pages of confident garbage text.
 **Try Recipe Maker in your browser:** [akapug.github.io/homelab-atlas](https://akapug.github.io/homelab-atlas/).
 Pick one of our own boxes and see which layouts of a big MoE model fit it, how fast each should run, and how
 the predictions compare with our measured runs. Nothing to install.
+At the top of that page a link leads to Hillclimb: choose your graphics card and see which models run on it, how fast, and how to start them.
 
 ## Where it stands (2026-12-25)
 

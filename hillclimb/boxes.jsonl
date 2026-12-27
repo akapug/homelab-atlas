@@ -1,0 +1,7 @@
+{"gb": 128, "gb_s": 70.1, "id": "akapug/a72a7f1b", "name": "a machine with an Arc Pro B70"}
+{"gb": 192, "gb_s": 58.5, "id": "akapug/6e24fde7", "name": "a machine with an RTX 3090 Ti"}
+{"gb": 1024, "gb_s": 113.3, "id": "akapug/85345556", "name": "a machine with a Quadro RTX 6000"}
+{"gb": 256, "gb_s": 257.7, "id": "akapug/dee25ee5", "name": "a machine with a Radeon Instinct MI25"}
+{"gb": 32, "gb_s": 31.3, "id": "akapug/ddbd1a40", "name": "a machine with no card"}
+{"gb": 96, "gb_s": 136.0, "id": "akapug/7a3b15f2", "name": "a machine with a Radeon Instinct MI50"}
+{"gb": 96, "gb_s": 136.0, "id": "akapug/337947c6", "name": "a machine with a GTX 1080 Ti"}

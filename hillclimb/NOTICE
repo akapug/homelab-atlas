@@ -1,0 +1,31 @@
+Homelab Hillclimb
+Copyright 2026 akapug
+
+The program is under the Apache License, Version 2.0 (LICENSE).
+That is every file here but the ones named below.
+
+What came from elsewhere
+
+  skills/inference-optimisation
+      MIT License, Copyright (c) 2026 Sybil Solutions contributors, with
+      corrections by akapug. Its text: skills/inference-optimisation/LICENSE.
+      From https://github.com/sybil-solutions/inference-optimisation-skill
+
+  cards.json, models.json
+      Facts, collected by akapug: size and memory speed of cards, and size,
+      parts and licence of models, each with the address it was read at. No
+      model lies here. Each model has a licence of its own; the program names
+      it beside the model.
+
+What it fetches
+
+  The command "run" fetches llama.cpp (MIT, https://github.com/ggml-org/llama.cpp)
+  and the model you choose, from where their makers publish them. Neither is a
+  part of this program.
+
+What was measured
+
+  A record of measurements is not a part of the program. The record of the
+  Atlas (there: the .json and .jsonl files of this folder, and the
+  numbers in the page) is under the terms of the Atlas (MIT, Copyright (c)
+  2026 akapug). Yours is yours.
