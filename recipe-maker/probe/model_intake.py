@@ -454,7 +454,7 @@ def from_hf(cfg, rows, src, nshards):
     if tc('dspark_n_routed_experts'):
         shape['draft_note'] = 'DSpark draft config in config.json: %s routed experts, top-%s, block %s, target layers %s' % (
             tc('dspark_n_routed_experts'), tc('dspark_num_experts_per_tok'), tc('dspark_block_size'), tc('dspark_target_layer_ids'))
-    full = [i for i, x in enumerate(lt) if 'full' in str(x)] if lt else list(range(L or 0))
+    full = [i for i, x in enumerate(lt) if 'full' in str(x) or 'sparse' in str(x)] if lt else list(range(L or 0))
     sliding = [i for i, x in enumerate(lt) if 'sliding' in str(x)]
     window = tc('sliding_window')
     gn = tc('global_attention_every_n_layers')   # Ergo: every 4th layer global, the rest a local window

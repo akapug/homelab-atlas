@@ -1,0 +1,245 @@
+{
+ "name": "HYV4FlashForConditionalGeneration",
+ "L": 41,
+ "layer_ids": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27,
+  28,
+  29,
+  30,
+  31,
+  32,
+  33,
+  34,
+  35,
+  36,
+  37,
+  38,
+  39,
+  40,
+  41
+ ],
+ "E": 512,
+ "k": 16,
+ "P": 14155776,
+ "P_src": "HF tencent/Hy4.1-flash@main config.json + 132 safetensors headers: 3 x hidden 3072 x expert width 1536 (header expert_ff)",
+ "arch": {
+  "v": "hy_v4_flash",
+  "tag": "READ",
+  "src": "HF tencent/Hy4.1-flash@main config.json + 132 safetensors headers"
+ },
+ "hidden": {
+  "v": 3072,
+  "tag": "READ",
+  "src": "HF tencent/Hy4.1-flash@main config.json + 132 safetensors headers"
+ },
+ "expert_ff": {
+  "v": 1536,
+  "tag": "READ",
+  "src": "HF tencent/Hy4.1-flash@main config.json + 132 safetensors headers"
+ },
+ "n_shared": {
+  "v": 1,
+  "tag": "READ",
+  "src": "HF tencent/Hy4.1-flash@main config.json + 132 safetensors headers"
+ },
+ "layers": {
+  "v": {
+   "main": 42,
+   "moe": 41,
+   "dense": [
+    0
+   ],
+   "linear_attention": []
+  },
+  "tag": "READ",
+  "src": "HF tencent/Hy4.1-flash@main config.json + 132 safetensors headers"
+ },
+ "kv_bytes_per_token": {
+  "v": 13824,
+  "tag": "READ",
+  "src": "12 global layers x (kv_lora_rank 512 + rope 64) x 2 B (MLA latent, f16) (grows with context) + 30 sliding-window layers x (kv_lora_rank 512 + rope 64) x 2 B (MLA latent, f16) x window 512 (fixed) (HF tencent/Hy4.1-flash@main config.json + 132 safetensors headers)",
+  "fixed": 17694720,
+  "global_layers": 12,
+  "sliding_layers": 30
+ },
+ "mtp": {
+  "v": {
+   "layers_config": 0,
+   "in_this_source": true,
+   "gib": 0.035
+  },
+  "tag": "READ",
+  "src": "HF tencent/Hy4.1-flash@main config.json + 132 safetensors headers"
+ },
+ "intake": {
+  "source": "HF tencent/Hy4.1-flash@main config.json + 132 safetensors headers",
+  "tag": "READ",
+  "files": 132,
+  "total_gib": 410.279,
+  "gib_by_class": {
+   "attention": 10.231,
+   "embedding": 0.691,
+   "engram": 118.196,
+   "expert_down": 92.25,
+   "expert_gate_up": 184.5,
+   "hyper_connection": 0.031,
+   "mtp": 0.035,
+   "norm": 0.001,
+   "other": 2.451,
+   "output": 0.691,
+   "router": 0.12,
+   "shared_expert": 1.081
+  },
+  "bytes_by_class": {
+   "attention": {
+    "BF16": 10984014656,
+    "F32": 1612800
+   },
+   "embedding": {
+    "BF16": 742391808
+   },
+   "engram": {
+    "BF16": 126910430208,
+    "I32": 1933088
+   },
+   "expert_down": {
+    "BF16": 99052683264
+   },
+   "expert_gate_up": {
+    "BF16": 198105366528
+   },
+   "hyper_connection": {
+    "F32": 33230132
+   },
+   "mtp": {
+    "BF16": 37779456
+   },
+   "norm": {
+    "BF16": 698112
+   },
+   "other": {
+    "BF16": 2631327216
+   },
+   "output": {
+    "BF16": 742391808
+   },
+   "router": {
+    "BF16": 128974848,
+    "F32": 83968
+   },
+   "shared_expert": {
+    "BF16": 1160773632
+   }
+  },
+  "experts_gib": 276.75,
+  "dense_gib": 132.802,
+  "lookup_gib": {
+   "embedding": 0.691
+  },
+  "expert_types": {
+   "expert_down": {
+    "BF16": 92.25
+   },
+   "expert_gate_up": {
+    "BF16": 184.5
+   }
+  },
+  "unclassified": [
+   "model.layers.0.mlp.gate_proj.weight",
+   "model.layers.0.mlp.up_proj.weight",
+   "model.layers.10.mlp.routed_expert_down_proj.weight",
+   "model.layers.11.mlp.routed_expert_up_proj.weight",
+   "model.layers.23.mlp.routed_expert_down_proj.weight",
+   "model.layers.26.mlp.routed_expert_up_proj.weight",
+   "vit.embeddings.patch_embedding.weight",
+   "model.layers.17.mlp.routed_expert_up_proj.weight",
+   "model.layers.21.mlp.routed_expert_down_proj.weight",
+   "model.layers.32.mlp.routed_expert_down_proj.weight",
+   "model.layers.32.mlp.routed_expert_up_proj.weight",
+   "model.layers.41.mlp.routed_expert_down_proj.weight",
+   "model.layers.41.mlp.routed_expert_up_proj.weight",
+   "model.layers.7.mlp.routed_expert_down_proj.weight",
+   "model.layers.8.mlp.routed_expert_up_proj.weight",
+   "model.layers.9.mlp.routed_expert_up_proj.weight",
+   "model.layers.23.mlp.routed_expert_up_proj.weight",
+   "model.layers.13.mlp.routed_expert_down_proj.weight",
+   "model.layers.14.mlp.routed_expert_down_proj.weight",
+   "model.layers.24.mlp.routed_expert_up_proj.weight"
+  ],
+  "expert_bpw": 8.0
+ },
+ "graph": {
+  "about": "screened 12-27, watched and not tried; no copy of it is on our boxes",
+  "name": "Hy4.1-flash",
+  "kind": "moe",
+  "ids": {
+   "ledger": [],
+   "run_coverage": "hy41flash"
+  },
+  "screen": {
+   "files_gb": {
+    "tag": "READ",
+    "src": "ISTA-DASLab/Hy4.1-flash-GSQ-RCO-GGUF, 2026-12-26",
+    "IQ2_XXS": 44.4,
+    "IQ2_S": 54.1,
+    "Q2_K_XL": 58.9,
+    "Q3_K_S": 68.7,
+    "table_every_build_needs": 126.7
+   },
+   "bytes_read_per_token_gb": {
+    "tag": "READ",
+    "src": "file headers, screening 2026-12-27, read only",
+    "always": 6.4,
+    "experts": {
+     "IQ2_XXS": 1.16,
+     "IQ2_S": 1.47,
+     "Q3_K_S": 1.92
+    }
+   },
+   "forecasts": {
+    "tag": "INFERRED",
+    "unit": "decode tok/s",
+    "one B70 + its host's main memory": "28 [20, 40]",
+    "RTX 6000 + a two-socket Rome host, one agent": "IQ2_S 24, IQ2_XXS 27 [18, 42]",
+    "the same, four agents together": "IQ2_S 48, IQ2_XXS 59 [41, 84]",
+    "assumed": "62 GB/s from memory, card at 70 %, 55 % of expert reads on the card",
+    "25 for one agent, with drafts": "P 0.7",
+    "60 for four": "P 0.3"
+   },
+   "outside_scores": {
+    "Artificial Analysis index": "none for Hy4.1 (Hy4-flash 22, Qwen4 24, GLM-5.3-Flash 26, DeepSeek 1214 40)",
+    "AIME25 / GPQA / LiveCodeBench, full weights, by DASLab (the packer)": "Hy4.1 99.6/92.8/83.1; Qwen4 95.3/88.7/70.9; Qwen3.8-Flash-Next 3.5-bit 100/92.9/86.9; DeepSeek 1214 99.6/91.3/90.7",
+    "maker's own, read off a chart": "WorkIndex 2.0 about 58 (GLM about 47, DeepSeek about 60); OSWorld 2.1 74.9 (Hy4-flash 68.1)",
+    "cost of the packing": "at most 2.0 points on the three exams; agent work not measured; so IQ2_S, not IQ2_XXS"
+   },
+   "next_test": "40 public hard LiveCodeBench problems over the paid API, about $0.25, not run; only if it clearly beats Qwen4's 16 of 40, then IQ2_S on one RTX 3090 Ti",
+   "not_verified": "xe-serve's 58 / 89 tok/s on two B70s is the author's claim; no second model family checked this screening"
+  }
+ }
+}
