@@ -11525,6 +11525,61 @@
    "src": "lab notes; lab notes",
    "plain": "The combined pack stops thinking sooner; none recovers often",
    "model": "q4-35b"
+  },
+  {
+   "box": "odie",
+   "engine": "xe-serve",
+   "card": "b70",
+   "date": "2026-12-26",
+   "goal": "cost",
+   "verdict": "open",
+   "label": "MEASURED",
+   "kind": [
+    "harness"
+   ],
+   "class": "ops",
+   "lever": "one set of switches for the night to land more finished changes",
+   "note": "Proposed, nothing switched on. 8.1 of 9.6 empty hours were our own tests. Landed an hour 9.5 for 8.8 is a guess.",
+   "src": "lab notes",
+   "plain": "A plan to finish more jobs overnight, not yet tried",
+   "model": "q4-35b"
+  },
+  {
+   "box": "lassie",
+   "engine": "llama.cpp",
+   "card": "mi25",
+   "date": "2026-12-26",
+   "goal": "room",
+   "verdict": "open",
+   "label": "DERIVED",
+   "kind": [
+    "install"
+   ],
+   "class": "ops",
+   "lever": "which card goes in which box, on one page",
+   "note": "Facts from the records, no swap plan. The first card to move is an MI25 into a small office box.",
+   "src": "lab notes",
+   "plain": "One page of which cards and boxes we have",
+   "model": "q4-35b"
+  },
+  {
+   "box": "odie",
+   "engine": "xe-serve",
+   "card": "b70",
+   "date": "2026-12-27",
+   "goal": "smarts",
+   "verdict": "open",
+   "label": "MEASURED",
+   "kind": [
+    "finetune",
+    "quant"
+   ],
+   "class": "config-sampler",
+   "lever": "the half-strength pack without our own training",
+   "note": "Built because new helpers think less on the pack with it. The rule for choosing between the two was frozen before the run. It does not leave the house.",
+   "src": "lab notes",
+   "plain": "A second milder pack, not yet judged",
+   "model": "q4-35b"
   }
  ],
  "not_levers": {
