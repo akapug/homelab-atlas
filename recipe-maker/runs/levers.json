@@ -11351,15 +11351,15 @@
    "card": "b70",
    "lever": "the ready-made page reader on a fresh sealed set of banks",
    "goal": "reach",
-   "verdict": "open",
+   "verdict": "ruled-out",
    "label": "MEASURED",
    "kind": [
     "harness"
    ],
    "class": "harness",
-   "note": "2 of 24 right with 0 changes, forecast 9, missed: it had been repaired against one bank only.",
+   "note": "2 of 24 right with 0 changes, forecast 9, missed: it had been repaired against one bank only. Tuning ended 12-26: a last replay gave 5 right, 1 wrong, 12 not reached of 18. Next is a recipe for each site.",
    "src": "lab notes",
-   "plain": "Page reader failed on new banks: fitted to one",
+   "plain": "Page reader that explores each visit: tuning ended, not good enough",
    "date": "2026-12-26",
    "model": "q4-35b"
   },
@@ -11397,6 +11397,133 @@
    "src": "lab notes",
    "plain": "One added line wakes a chat that stopped thinking",
    "date": "2026-12-26",
+   "model": "q4-35b"
+  },
+  {
+   "box": "odie",
+   "engine": "xe-serve",
+   "card": "b70",
+   "lever": "keep old thinking in all agents to land more finished changes",
+   "goal": "cost",
+   "verdict": "ruled-out",
+   "label": "MEASURED",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness",
+   "note": "A finished change costs 417 model steps and 245,000 written tokens. Keeping old thinking halves the steps but lands no more an engine hour (0.99 times, 0.75 to 1.32).",
+   "src": "lab notes",
+   "plain": "Old thinking halves the steps but finishes no more jobs",
+   "date": "2026-12-26",
+   "model": "q4-35b"
+  },
+  {
+   "box": "dell-3620-1",
+   "engine": "llama.cpp",
+   "card": "cpu",
+   "lever": "find what grew by 455 MB in four hours on the no-card household box",
+   "goal": "reliability",
+   "verdict": "measured",
+   "label": "MEASURED",
+   "kind": [
+    "install"
+   ],
+   "class": "ops",
+   "note": "The model server keeps up to 6 marks of a chat for each of 2 places, 68 MB each: a store that fills and stops, not a leak. 45 days at 1,050 questions a day is reckoned, not run.",
+   "src": "lab notes",
+   "plain": "The memory growth was a store that fills, not a leak",
+   "date": "2026-12-26",
+   "model": "q4-35b"
+  },
+  {
+   "box": "odie",
+   "engine": "xe-serve",
+   "card": "b70",
+   "lever": "answer how each project is from sentences their leads wrote, warm prompt",
+   "goal": "speed",
+   "verdict": "cured",
+   "label": "MEASURED",
+   "kind": [
+    "harness",
+    "kv-cache"
+   ],
+   "class": "harness",
+   "note": "Twenty askings: all words right, none made up; first word under 4 s in 13 of 20 with a cold prompt, 20 of 20 warmed as the live door is.",
+   "src": "lab notes",
+   "plain": "Project status told right, first word under 4 seconds when warm",
+   "date": "2026-12-26",
+   "model": "q4-35b"
+  },
+  {
+   "box": "lassie",
+   "engine": "llama.cpp",
+   "card": "cpu",
+   "date": "2026-12-26",
+   "goal": "speed",
+   "verdict": "measured",
+   "label": "MEASURED",
+   "kind": [
+    "install"
+   ],
+   "class": "ops",
+   "lever": "the two Naples processors read before Rome processors replace them",
+   "note": "Memory 146 GB/s a socket, 289 both. Qwen4 4-bit on one socket writes 23.5 tok/s, four chats 47.5. 144 W idle (forecast 90, missed), 356 full. 22 of 24 forecasts held. Rome is not yet in the box.",
+   "src": "lab notes",
+   "plain": "Old server processors read before the swap to newer ones",
+   "model": "q4-35b"
+  },
+  {
+   "box": "odie",
+   "engine": "pipecat",
+   "card": "b70",
+   "date": "2026-12-26",
+   "goal": "reliability",
+   "verdict": "open",
+   "label": "MEASURED",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness",
+   "lever": "find why the judge of the end of a spoken turn says not finished",
+   "note": "Street, wind, a dog and opus do not fool it; a sound that ends early does (last 200 ms missing: 25 of 100 finished seen, 80 whole). The bar (90 seen, 5 wrong) is missed by every arm. Real voices: 63 to 70 with 250 ms sent after the word.",
+   "src": "lab notes",
+   "plain": "Voice stops are misjudged when the sound is cut short",
+   "model": "smart-turn-v3.2"
+  },
+  {
+   "box": "odie",
+   "engine": "xe-serve",
+   "card": "b70",
+   "date": "2026-12-26",
+   "goal": "smarts",
+   "verdict": "open",
+   "label": "MEASURED",
+   "kind": [
+    "finetune"
+   ],
+   "class": "config-sampler",
+   "lever": "the half-strength pack on real work beside the old pack in the same hours",
+   "note": "Failed calls 1.22 times (0.74 to 2.03), too few to decide. New helpers think in 58 % of replies 2 to 10, against 83 % (forecast: level, missed). Written tokens a call 1.20 times. It does not leave the house.",
+   "src": "lab notes; lab notes",
+   "plain": "Milder pack on real work: new helpers think less often",
+   "model": "q4-35b"
+  },
+  {
+   "box": "odie",
+   "engine": "xe-serve",
+   "card": "b70",
+   "date": "2026-12-26",
+   "goal": "reliability",
+   "verdict": "measured",
+   "label": "MEASURED",
+   "kind": [
+    "finetune"
+   ],
+   "class": "config-sampler",
+   "lever": "how soon a chat stops thinking, by pack, and whether it comes back",
+   "note": "The fallen combined pack falls silent sooner; once silent, no pack comes back often. A line beside the failed call is being looked at (lab notes). It does not leave the house.",
+   "src": "lab notes; lab notes",
+   "plain": "The combined pack stops thinking sooner; none recovers often",
    "model": "q4-35b"
   }
  ],

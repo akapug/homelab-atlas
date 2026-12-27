@@ -867,7 +867,7 @@ check, so the next run gets it right the first time.
 
 ## Honest limits
 
-From the ledger as of 2026-10-20 (`node report.js --accuracy`): 140 runs on all four boxes. Errors are scored only on
+From the ledger as of 2026-10-20 (`node report.js --accuracy`): 140 runs on our own boxes. Errors are scored only on
 runs that went fine and were not disturbed, so most cells hold 2-15 runs. Error = (predicted - measured) / measured; a
 negative bias means the planner predicted slower than the run.
 

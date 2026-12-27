@@ -6,7 +6,7 @@ a CPU-less NUMA node), the card on PCIe 3 x16. The [MoE offload entry](../moe-of
 
 **Since 2026-12-18 the card sits in another box:** an HP Z840 workstation with two Broadwell Xeons and 1 TB of
 DDR4-2400 (113.3 GB/s read over 24 threads), the card on PCIe 3 x16 beside the second socket (10.85 GB/s host to card,
-pinned). It is not one of the four boxes in the [README](../README.md#the-hardware). The two results dated 2026-12-19
+pinned). It is not in the hardware table of the [README](../README.md#the-hardware). The two results dated 2026-12-19
 below ran there, with the model's CPU side bound to the card's socket; everything else on this page ran in the Z8 G4.
 
 This is our box for the biggest models: weights that do not fit in VRAM or DRAM spill to Optane, which is slower

@@ -66,7 +66,7 @@
       "arch": "Turing sm_75",
       "bus": "PCIe 3 x16",
       "page": "rtx-6000/",
-      "history": "in droopy until 2026-12-18; since then in an HP Z840 (two Broadwell Xeons, 1 TB DDR4-2400), not one of the four boxes; results dated 2026-12-19 ran there"
+      "history": "in its first box until 2026-12-18; since then in an HP Z840 (two Broadwell Xeons, 1 TB DDR4-2400), not in the hardware table; results dated 2026-12-19 ran there"
     },
     {
       "id": "arc-pro-b70-1",
