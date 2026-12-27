@@ -2,16 +2,18 @@ Homelab Hillclimb
 Copyright 2026 akapug
 
 The program is under the Apache License, Version 2.0 (LICENSE).
-That is every file here but the ones named below.
+That is every file but the ones named below. Paths are those of the
+program's own repository, from its top.
 
 What came from elsewhere
 
-  skills/inference-optimisation
+  hillclimb/skills/inference-optimisation
       MIT License, Copyright (c) 2026 Sybil Solutions contributors, with
-      corrections by akapug. Its text: skills/inference-optimisation/LICENSE.
+      corrections by akapug. Its text:
+      hillclimb/skills/inference-optimisation/LICENSE.
       From https://github.com/sybil-solutions/inference-optimisation-skill
 
-  cards.json, models.json
+  hillclimb/cards.json, hillclimb/models.json
       Facts, collected by akapug: size and memory speed of cards, and size,
       parts and licence of models, each with the address it was read at. No
       model lies here. Each model has a licence of its own; the program names
@@ -26,6 +28,6 @@ What it fetches
 What was measured
 
   A record of measurements is not a part of the program. The record of the
-  Atlas (there: the .json and .jsonl files of this folder, and the
+  Atlas (there: the .json and .jsonl files of its folder hillclimb, and the
   numbers in the page) is under the terms of the Atlas (MIT, Copyright (c)
   2026 akapug). Yours is yours.

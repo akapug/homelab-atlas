@@ -45,10 +45,10 @@ class Registry(unittest.TestCase):
     def test_a_node_with_no_resolvable_variant_is_flagged_never_guessed(self):
         with tempfile.TemporaryDirectory() as d:
             fam = {'about': 'x', 'families': [{'id': 'q', 'name': 'Q', 'models': [{'id': 'qfn', 'name': 'QFN', 'extra': [
-                {'id': 'no-variant', 'short': 'tried a thing', 'state': 'kept'},
-                {'id': 'bad-id', 'short': 'x', 'variant': 'qfn-nope', 'state': 'kept'},
-                {'id': 'wrong-model', 'short': 'x', 'variant': 'orn35-q4km', 'state': 'kept'},
-                {'id': 'ok', 'short': 'x', 'variant': 'qfn-ud-q4kxl', 'state': 'kept'}]},
+                {'id': 'no-variant', 'short': 'tried a thing', 'goal': 'smarts', 'state': 'kept'},
+                {'id': 'bad-id', 'short': 'x', 'goal': 'smarts', 'variant': 'qfn-nope', 'state': 'kept'},
+                {'id': 'wrong-model', 'short': 'x', 'goal': 'smarts', 'variant': 'orn35-q4km', 'state': 'kept'},
+                {'id': 'ok', 'short': 'x', 'goal': 'smarts', 'variant': 'qfn-ud-q4kxl', 'state': 'kept'}]},
                 # a model that runs another model's files resolves through that model's registry family, never its own
                 {'id': 'eq', 'name': 'EQ', 'variants_from': 'qfn', 'extra': [
                     {'id': 'eq-ok', 'short': 'x', 'variant': 'qfn-ud-q4kxl'},
