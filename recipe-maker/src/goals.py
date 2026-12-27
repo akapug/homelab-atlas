@@ -161,7 +161,7 @@ def mark(row, find, cites_runs, day):
 
 
 def behaviour_rows(cat):
-    """data/behaviour-levers.json's levers in the ledger's shape, so one table counts both"""
+    """data/behaviour-levers.json's levers in the ledger's shape, so one record holds both"""
     out = []
     for b in (cat or {}).get('levers', []):
         if b.get('outcome') is None:
@@ -170,19 +170,3 @@ def behaviour_rows(cat):
         r = {'lever': b['what'], 'goal': b.get('goal'), 'means': ALIAS.get(b.get('kind')), 'verdict': b['outcome']}
         out.append(dict(r, id=b['id'], model=(b.get('fit_model') or {}).get('name', ''), box=mu.get('box', ''), **mark(r, {}, False, str(mu.get('date') or '')[:10])))
     return out
-
-
-def table(rows):
-    """goal by means over marked rows (mark): every row in exactly one cell; open and best are indices into rows"""
-    cells = {}
-    for i, r in enumerate(rows):
-        c = cells.setdefault(r['goal'] + '|' + r['means'], {'n': 0, 'kept': 0, 'open': [], 'last': '', 'best': None})
-        c['n'] += 1
-        c['kept'] += r['verdict'] in KEPT
-        c['last'] = max(c['last'], r['date'] or '')
-        if r['verdict'] == 'open':
-            c['open'].append(i)
-        if r['gain'] and (c['best'] is None or size(r['gain']) > size(rows[c['best']]['gain'])):
-            c['best'] = i
-    return {'goals': [{'id': a, 'label': b, 'what': c} for a, b, c in GOALS], 'means': [{'id': a, 'label': b} for a, b in MEANS],
-            'cells': cells, 'total': len(rows), 'by_hand': sum(r['goal_how'] == 'hand' for r in rows)}

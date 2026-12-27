@@ -208,7 +208,7 @@ ${rres.map(([f, r, c]) => `| ${f} | ${verdict(c)} | ${cell(c.checks.filter(x => 
 `;
 let md = `# fit-viz: per-box model fit planner (GLM-5.3-Flash, DeepSeek V4.1 Flash)
 
-Built ${data.meta.built} by ${data.meta.by}. Open \`index.html\` in any browser (it loads \`page/*.js\` and \`src/*.js\`; nothing is fetched). \`data.json\` is the same data.
+Built ${data.meta.built} by ${data.meta.by}. \`data.json\` is the data.
 Rebuild: \`python3 build.py\` (reads the homelab docs, the lab notes lane, the GGUF header dumps in src/, and the sibling
 quant-priors.json / quant-recipes.json). Numbers for a report: \`node report.js\`. This file: \`node src/notes.js\`.
 

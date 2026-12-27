@@ -196,20 +196,18 @@ class Plans(unittest.TestCase):
 
     def test_frontier_cli_is_read_only_deterministic_and_strict(self):
         with tempfile.TemporaryDirectory() as d:
-            out = Path(d) / 'must-not-exist.html'
             source = Path(d) / 'plans.json'
             doc = fixture()
             doc['plans'][0]['binds'] = {'models': ['qfn']}
             source.write_text(json.dumps(doc))
             args = [sys.executable, '-I', str(ROOT / 'tools/path_tree.py'), '--frontier', '--strict', '--json',
-                    '--plans', str(source), '--as-of', TODAY.isoformat(), '--out', str(out)]
+                    '--plans', str(source), '--as-of', TODAY.isoformat()]
             one = subprocess.run(args, text=True, capture_output=True)
             two = subprocess.run(args, text=True, capture_output=True)
             self.assertEqual(one.returncode, 0, one.stderr)
             self.assertEqual(one.stdout, two.stdout)
-            self.assertFalse(out.exists())
             self.assertEqual(len(json.loads(one.stdout)['plans']), 1)
-            stale = subprocess.run(args[:-4] + ['--as-of', '2026-11-24'], text=True, capture_output=True)
+            stale = subprocess.run(args[:-2] + ['--as-of', '2026-11-24'], text=True, capture_output=True)
             self.assertEqual(stale.returncode, 1, stale.stderr)
             self.assertTrue(json.loads(stale.stdout)['flags'])
 

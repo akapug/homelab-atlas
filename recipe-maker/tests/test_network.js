@@ -166,14 +166,6 @@ function tests() {
     const missing = fixture(); missing.network.recipes[0].boxes = ['alpha']; assert.strictEqual(result(missing).status, 'FAIL');
     const zero = fixture(); zero.network.recipes[0].transfers[0].round_trips = tag(0); assert.strictEqual(result(zero).status, 'FAIL');
   });
-  test('browser assumptions cannot overwrite the measured one-box frontier or captured profile costs', () => {
-    const d = fixture(), W = d.window.configs[d.window.default], identity = Object.fromEntries(['mode', 'evidence_config', 'metric'].map(k => [k, clone(W.profile[k])]));
-    const edit = { catalog: { ...clone(d.network), settings: {} }, profile_identity: clone(identity), frontier_identity: clone(identity) };
-    const next = FM.networkAssumptions(d, W.key, edit); assert.strictEqual(next.window.configs[W.key].frontier.tps.v, 100);
-    edit.frontier_identity.tps = tag(10000); assert.throws(() => FM.networkAssumptions(d, W.key, edit), /baseline\/cost/);
-    delete edit.frontier_identity.tps; edit.profile_identity.terms = []; assert.throws(() => FM.networkAssumptions(d, W.key, edit), /baseline\/cost/);
-    assert.strictEqual(W.frontier.tps.v, 100);
-  });
   test('frontier and cadence reject invented tags, and receipt binds frontier identity', () => {
     const d = fixture(), W = d.window.configs[d.window.default], before = result(d);
     W.frontier.mode.src += ' changed capture'; assert.notDeepStrictEqual(result(d).prediction_identity, before.prediction_identity);

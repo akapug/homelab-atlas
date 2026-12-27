@@ -11595,7 +11595,7 @@
    "class": "ops",
    "lever": "count finished jobs a card hour in the early morning",
    "note": "6.5 against a forecast of 4.4 (3.0 to 6.0): 3.1 before 6:30 and 11.0 after. One reading; more work waiting is the likely cause, not shown.",
-   "src": "lab notes; lab notes",
+   "src": "lab notes; lab notes; lab notes",
    "plain": "Jobs finished an hour doubled mid-morning; cause not shown",
    "model": "q4-35b"
   },
@@ -11615,6 +11615,134 @@
    "note": "16.5 % of its hours (forecast 13, missed), falling by day 20, 13, 11. Most of it is proving again a change already in: the rule that stops it is not live yet.",
    "src": "homelab lab notes",
    "plain": "A sixth of the hours ends in nothing, mostly re-checking done work",
+   "model": "q4-35b"
+  },
+  {
+   "box": "odie",
+   "engine": "xe-serve",
+   "card": "b70",
+   "date": "2026-12-27",
+   "goal": "smarts",
+   "verdict": "ruled-out",
+   "label": "MEASURED",
+   "kind": [
+    "finetune"
+   ],
+   "class": "config-sampler",
+   "lever": "our own loop training at half strength, against the pack without it, in the same hours",
+   "note": "New helpers thought in 15 % of replies 2 to 10, against 85 % on the pack it was to replace (59 points apart after the other card's same hours). No gain in failed calls or landed work. A pack without it is picked, not yet through its harm check.",
+   "src": "lab notes",
+   "plain": "Our own training made helpers stop thinking: dropped",
+   "model": "q4-35b"
+  },
+  {
+   "box": "odie",
+   "engine": "xe-serve",
+   "card": "b70",
+   "date": "2026-12-27",
+   "goal": "reliability",
+   "verdict": "open",
+   "label": "MEASURED",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness",
+   "lever": "a line beside a failed call, for a chat that has stopped thinking",
+   "note": "Think in the next reply: 67 of 100 with the line, 6 without; showing old thoughts gives 8. Stored points, one reply each; on real work from 12-27.",
+   "src": "lab notes",
+   "plain": "One line beside a failed call wakes a silent chat",
+   "model": "q4-35b"
+  },
+  {
+   "box": "odie",
+   "engine": "xe-serve",
+   "card": "b70",
+   "date": "2026-12-27",
+   "goal": "speed",
+   "verdict": "open",
+   "label": "MEASURED",
+   "kind": [
+    "harness",
+    "kv-cache"
+   ],
+   "class": "harness",
+   "lever": "keep a helper's finished summary past the end of its turn",
+   "note": "13 of 14 slow swaps had an older finished summary thrown away (7 to 172 s). Built and tested; goes live 12-27 with seven other gate changes, which are switched off one by one if a harm line breaks.",
+   "src": "lab notes",
+   "plain": "A finished summary is kept, not written again",
+   "model": "q4-35b"
+  },
+  {
+   "box": "odie",
+   "engine": "pipecat",
+   "card": "cpu",
+   "date": "2026-12-27",
+   "goal": "reliability",
+   "verdict": "open",
+   "label": "MEASURED",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness",
+   "lever": "type words and press Enter as one spoken order on a desktop",
+   "note": "On a test desktop 4 jobs twice: 8 of 8. In a terminal, type and Enter: 0 of 2.",
+   "src": "lab notes",
+   "plain": "Spoken desktop jobs pass, except typing into a terminal",
+   "model": "voice-turn"
+  },
+  {
+   "box": "odie",
+   "engine": "xe-serve",
+   "card": "b70",
+   "date": "2026-12-27",
+   "goal": "room",
+   "verdict": "open",
+   "label": "MEASURED",
+   "kind": [
+    "quant"
+   ],
+   "class": "config-sampler",
+   "lever": "watch a newer small model without trying it",
+   "note": "Its expert shape is its forerunner's; only the packer's and the maker's own scores are public. A test over a paid service is written, not run.",
+   "src": "data/models/hy41flash.json",
+   "plain": "A newer model is watched, not yet tried",
+   "model": "hy41flash"
+  },
+  {
+   "box": "odie",
+   "engine": "xe-serve",
+   "card": "b70",
+   "date": "2026-12-27",
+   "goal": "reliability",
+   "verdict": "ruled-out",
+   "label": "MEASURED",
+   "kind": [
+    "finetune",
+    "quant"
+   ],
+   "class": "config-sampler",
+   "lever": "harm check of the pack with half of one think-less change and no training of ours",
+   "note": "It makes the same call again on 74 of 200 stored loop points, today's pack on 64. It thinks 0.59 times as long. The card stays on today's pack.",
+   "src": "lab notes",
+   "plain": "A shorter-thinking pack repeats itself more: not taken",
+   "model": "q4-35b"
+  },
+  {
+   "box": "odie",
+   "engine": "xe-serve",
+   "card": "b70",
+   "date": "2026-12-27",
+   "goal": "reliability",
+   "verdict": "cured",
+   "label": "MEASURED",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness",
+   "lever": "one count of what a card lets in, standing on the card alone",
+   "note": "Two places held a count and could differ; now one.",
+   "src": "lab notes; homelab lab notes",
+   "plain": "How much a card lets in is now said in one place",
    "model": "q4-35b"
   }
  ],

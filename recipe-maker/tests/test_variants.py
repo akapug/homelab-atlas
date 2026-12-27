@@ -1,6 +1,6 @@
 """Variants registry (data/variants.json, tools/variants.py): every path node names a variant; a reading a variant lacks is
-UNMEASURED, never borrowed; evidence paths and ledger ids exist; the page carries the variant table."""
-import copy, json, os, re, subprocess, sys, tempfile, unittest
+UNMEASURED, never borrowed; evidence paths and ledger ids exist."""
+import copy, json, os, re, sys, tempfile, unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
@@ -27,7 +27,7 @@ class Registry(unittest.TestCase):
         self.assertEqual(V.validate(self.reg), [])
 
     def test_every_path_node_with_a_model_resolves_to_a_variant_id(self):
-        out = path_tree.build(FAM, ROOT, predict=False)
+        out = path_tree.build(FAM, ROOT)
         idx = V.index(self.reg)
         # a plan's staleness reads today's clock (tests/test_plans.py owns it); every other flag fails here
         self.assertEqual([f for f in out['flags'] if not re.search(r': stale \(\d+ days? since any step update\)$', f)], [])
@@ -55,7 +55,7 @@ class Registry(unittest.TestCase):
                     {'id': 'eq-wrong', 'short': 'x', 'variant': 'orn35-q4km'}]}]}]}
             p = os.path.join(d, 'fam.json')
             json.dump(fam, open(p, 'w'))
-            out = path_tree.build(p, ROOT, predict=False)
+            out = path_tree.build(p, ROOT)
             by = {n['id']: n for n in out['families'][0]['models'][0]['nodes']}
             assert by['no-variant']['variant'] is None and 'no variant named' in by['no-variant']['variant_flag']
             assert by['bad-id']['variant'] is None and 'not in the registry' in by['bad-id']['variant_flag']
@@ -65,9 +65,7 @@ class Registry(unittest.TestCase):
             eq = {n['id']: n for n in out['families'][0]['models'][1]['nodes']}
             assert eq['eq-ok']['variant'] == 'qfn-ud-q4kxl' and 'variant_flag' not in eq['eq-ok']
             assert eq['eq-wrong']['variant'] is None and 'belongs to family orn35, not model qfn' in eq['eq-wrong']['variant_flag']
-            r = subprocess.run([sys.executable, '-I', os.path.join(ROOT, 'tools', 'path_tree.py'), '--families', p, '--out', os.path.join(d, 'o.html'), '--strict', '--no-predict'],
-                               capture_output=True, text=True)
-            assert r.returncode == 1 and 'FLAG: qfn/no-variant' in r.stderr, (r.returncode, r.stderr)
+            assert any(f.startswith('qfn/no-variant') for f in out['flags']), out['flags']
 
     def test_a_recipe_maker_node_takes_its_variant_from_its_quant_lever_only_when_one_variant_owns_it(self):
         reg = copy.deepcopy(self.reg)
@@ -89,7 +87,7 @@ class Registry(unittest.TestCase):
         reg = {'families': [{'id': 'f', 'path_model': 'm', 'base': {'name': 'B'}, 'variants': [
             {'id': 'a', 'label': 'A', 'kind': 'quant', 'source': {'repo': 'x/a'}, 'speed': {'tok_s': 50, 'box': 'b', 'metric': 'm', 'path': 'p'}, 'fidelity': {'kl_generated': 0.01, 'reference': 'r', 'path': 'p'}, 'screen': {'verdict': 'PASS', 'path': 'p'}},
             {'id': 'b', 'label': 'B', 'kind': 'quant', 'source': {'repo': 'x/b'}}]}]}
-        rows = V.family_rows(reg, reg['families'][0], {}, None)
+        rows = V.family_rows(reg, reg['families'][0], {})
         assert rows[1]['fidelity'] == rows[1]['screen'] == rows[1]['speed'] == V.UNMEASURED
         assert 'tok/s' in rows[0]['speed']
         # 11-27: a fidelity reading of top-1 agreement alone (no KL) read UNMEASURED beside its own record
@@ -165,17 +163,9 @@ class Registry(unittest.TestCase):
             assert not re.search(pat, text), pat
 
     def test_a_variant_with_a_foreign_base_is_marked_not_ours(self):
-        out = path_tree.build(FAM, ROOT, predict=False)
+        out = path_tree.build(FAM, ROOT)
         t = {x['id']: x for x in out['variant_tables']}['glm-other']
         assert t['path_model'] is None and all(r['foreign_base'] for r in t['rows'])
-
-    def test_the_page_carries_the_variant_label_on_nodes_and_a_table_per_family(self):
-        with tempfile.TemporaryDirectory() as d:
-            out = os.path.join(d, 'pt.html')
-            r = subprocess.run([sys.executable, '-I', os.path.join(ROOT, 'tools', 'path_tree.py'), '--out', out, '--no-predict'], capture_output=True, text=True)
-            assert r.returncode == 0, r.stderr
-            html = open(out).read()
-            assert '"variant_tables"' in html and '"variant_label": "UD-IQ2_XXS"' in html and 'tag vt' in html
 
 
 PREFIXES = ('b70-rig/', 'docs/')

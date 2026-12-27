@@ -262,52 +262,6 @@ class SkewEvidence(unittest.TestCase):
         with self.assertRaisesRegex(HM.MapError, 'summary does not match'):
             HM.skew_evidence({m['id']: m}, spec)
 
-    @unittest.skipUnless(shutil.which('node'), 'node not installed')
-    def test_actual_table_renderer_unknowns_samples_and_download(self):
-        # Exercise the real table functions with small curve/run fixtures, not a second browser installation.
-        evidence = [HM.skew_evidence(self.maps, s) for s in self.specs]
-        js = r'''
-const assert = require('assert'), fs = require('fs');
-const FM = require('./src/model.js');
-const data = {routing_skew: JSON.parse(process.argv[1]), models: {glm: {short: 'GLM'}, other: {short: 'Other'}}};
-const src = fs.readFileSync('src/app.js', 'utf8');
-const start = src.indexOf('  function skewHTML('), end = src.indexOf('  function calHTML(', start);
-assert.ok(start >= 0 && end > start);
-const esc = x => String(x).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ev = {tokps: 21, quality: 98, kld: .01};
-const R = {curves: [{mk:'glm', eng:'ik', pts:[ev], b20:{ev}, b25:{ev}}, {mk:'other', eng:'ik', pts:[ev]}]};
-const render = new Function('data', 'FM', 'R', 'esc', 'tagChip', 'engShort', 'envelope', 'f2', 'measuredHere', 'armText', 'condText', 'packsHere',
-  src.slice(start, end) + '; return {table: frontierTable(), cell: skewHTML};');
-const f = render(data, FM, R, esc, () => '', x => x, x => x, x => x.toFixed(2),
-  () => [{label:'run', model:'glm', id:'r', meas:20, pred:21, quality:98, gap:.05, conds:[]}], () => 'clean', () => '', () => []);
-assert.match(f.table, /Expert skew \(fixed workload\)/);
-assert.match(f.table, /37\.82%/); assert.match(f.table, /62\.66%/);
-assert.match(f.table, /72 of 72 prompts captured/); assert.match(f.table, /10 of 72 prompts captured/);
-assert.match(f.table, /PRELIMINARY/); assert.match(f.table, /Small sample inflates coverage/);
-assert.match(f.table, /fixed workload routing only; no fit prediction/);
-assert.match(f.table, /3456 tokens per layer/);
-assert.ok(f.table.includes(data.routing_skew[0].map.digest));
-for (const row of f.table.matchAll(/<tr>(.*?)<\/tr>/gs)) {
-  assert.strictEqual((row[1].match(/<t[dh](?:\s|>)/g) || []).length, 6, row[1]);
-}
-assert.match(f.cell(null), /UNKNOWN/);
-const missing = {...data.routing_skew[1], status:'UNKNOWN', top10_cover:null, top25_cover:null, map:null, tokens:null};
-assert.match(f.cell(missing), /UNKNOWN/); assert.ok(!f.cell(missing).includes('0.00%'));
-assert.match(f.cell({...missing, warning:'<unsafe>'}), /&lt;unsafe&gt;/);
-if (data.routing_skew[1].status === 'MEASURED') assert.match(f.table, /52\.58%.*75\.58%/s);
-assert.strictEqual(FM.routingSkew(data, 'other'), null);
-const m = {name:'toy', L:1, E:1, heat:{sets:{decode:{map:{map_id:'toy',digest:'sha256:toy',slice:'decode'}}}}};
-const ctx = {data, mk:'glm', m, bk:'box', eng:'ik', planName:'decode', scoreName:'decode', kn:{},
-  tiers:[{id:'dram',name:'DRAM',cap:FM.GiB}], types:['q8_0']};
-const out = FM.exportMap(ctx, {tier:[0],type:[0]}, ev);
-assert.deepStrictEqual(out.routing_skew, data.routing_skew.find(s => s.model === 'glm'));
-assert.strictEqual(out.routing_skew.map.map_id, 'glm53-flash__dvocab-coding-agent__ik-route-dump__2026-12-08');
-assert.deepStrictEqual(out.heat_maps, {plan:[m.heat.sets.decode.map],score:[m.heat.sets.decode.map]});
-assert.strictEqual(FM.exportMap({...ctx,mk:'other'}, {tier:[0],type:[0]}, ev).routing_skew, null);
-'''
-        p = subprocess.run(['node', '-e', js, json.dumps(evidence)], cwd=ROOT, capture_output=True, text=True)
-        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
-
 
 class Planner(unittest.TestCase):
     """data.json (python3 build.py) carries the map citation on every measured heat set"""

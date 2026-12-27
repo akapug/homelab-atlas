@@ -16,7 +16,7 @@ a quality bar.
   read from a spec) or `unknown`, with its source. A prediction prints how many of its terms are each kind.
 - **Measures itself:** every real run goes into a run ledger with the prediction made at launch, and
   `node report.js --accuracy` scores the planner against what happened.
-- **Nothing to install:** Python 3 and Node.js, standard library only. The page opens from disk; nothing is fetched.
+- **Nothing to install:** Python 3 and Node.js, standard library only; nothing is fetched.
 
 ## Best measured result per model (2026-10-26)
 
@@ -123,14 +123,13 @@ by hand it read 4.5 % high (34.1). The formula still has no tool-time term, so i
 | | |
 | --- | --- |
 | **Software** | Python 3.10 or newer and Node.js 18 or newer. Both use their standard library only |
-| **A browser** | for the planner page; it opens `index.html` from disk |
 | **Your boxes** | Linux. The probe reads them over ssh (or locally) and never writes on them |
 | **Your model** | a GGUF file or a Hugging Face repo: the intake reads headers only, never the weights |
 
 ## Use it
 
 ```
-python3 build.py                     # data.json, index.html and page/*.js; generated, never in git
+python3 build.py                     # data.json, what every command below reads; generated, never in git
 node report.js                       # best layouts at 20 and 25 tok/s per model, box and engine
 node report.js --check RECIPE.json   # the pre-launch gate
 node report.js --accuracy            # predicted vs measured over the run ledger
@@ -148,8 +147,8 @@ node report.js --demo-box --base-usd 100  # Dell 3620 alternatives; add --json f
 
 ### One-slot Qwen4-35B comparison
 
-Select **Dell Precision 3620** in the box picker or open `index.html?box=dell-3620-1`.
-Enter your complete non-card cost (host, storage, cooling and adapters); the default $100 is a scenario, not a purchase price.
+`node report.js --demo-box --base-usd N` prices a Dell Precision 3620 with one card. N is your complete non-card cost (host, storage,
+cooling and adapters); the default $100 is a scenario, not a purchase price.
 Each cost column divides that fixed base plus any selected card by solo or aggregate throughput. The low cost uses the high rate.
 For CPU-only solo, **seen** is the measured plain rate (10.02 tok/s); the 11.05 forecast is shown for comparison only.
 One-token drafting reached 12.79 tok/s but changed the text, so it is not used for pricing.
@@ -163,8 +162,8 @@ Ranges are engineering scenarios, not statistical confidence bounds. The scoreca
 separate from retrospective calibration (including the missed MI25 prompt interval). It does not qualify the Dell GPU arms.
 Only `kind: demo-box` queries get this specialized estimate; `--check` always refuses those as launch recipes.
 
-Open `index.html` after the build. It shows our boxes, models and runs. The same page, built from this folder, is at
-https://akapug.github.io/homelab-atlas/ (nothing to install).
+The page over our record is Hillclimb, https://akapug.github.io/homelab-atlas/ (nothing to install): choose a card and see which models
+run on it, how fast, and how to start them. It took the place of the planner page and the path tracker that were built here until 12-27.
 
 ### Decode: charge the whole checking step
 
@@ -302,7 +301,7 @@ Exact target argv/total slots, maker/render parity and native per-arm execution 
 
 ### Batch decode window forecasts (`freeze`, `score --batch`, `import`)
 
-A batched decode window is forecast from a shared op table, `data/window-ops.json` (the page gets the same file as
+A batched decode window is forecast from a shared op table, `data/window-ops.json` (also
 `window_ops` in `data.json`). Per table (model, box, cards, engine, stage split) and per stage, each op class has a
 per-window constant and a per-added-row cost, each tagged MEASURED (from a run, with its source), DERIVED (arithmetic
 over measured values, or `{"bytes": N}` read at the table's `card_bandwidth_gb_s`) or INFERRED (with a band). The
@@ -495,12 +494,12 @@ to the layer-split rebalance and the unmeasured terms. To get your own ranking o
    table: its top rows are the kernels to write first, and the rebalanced column says what each pays once the split
    follows it.
 
-The page's **Kernel + network** tab uses the same report to price plans that span boxes: pipeline stages on two
+The same report prices plans that span boxes: pipeline stages on two
 boxes, reading prompts on another box, drafting on a side card, keeping idle KV cache on another box. It needs a
 catalog of measured links between your boxes (`data/interconnects.json`: each link's direction, transport and measured
-rate). This copy ships none, so the tab ranks nothing until you add yours. A plan that rests on an unmeasured link rate,
+rate). This copy ships none, so it ranks nothing until you add yours. A plan that rests on an unmeasured link rate,
 round-trip time or engine feature is listed but not ranked. Tok/s per watt there counts the lending box's idle draw
-plus the extra CPU and GPU power, not an assumed wall figure. Edits on the tab stay in your browser.
+plus the extra CPU and GPU power, not an assumed wall figure.
 
 [How it works](docs/how-it-works.md#batch-window-what-a-kernel-is-worth-before-you-write-it) has the model and its limits.
 
@@ -512,8 +511,7 @@ its writing is timed. The curve is therefore decode capacity, the most the engin
 get. From it the report prints the most agents that each still decode 10 tok/s or more and the total there (`--min X`),
 the same at 20 each (`--second X`), the total the setup approaches with unlimited agents, how many agent slots host
 memory holds (the `--check` host-pinned check run per slot count), and tok/s per watt when a run logs watts
-(`measured.power_w`). `--curve all` lists every config; `--curve RUN_ID` picks one. The page shows the same on its
-**Agents at once** tab, in plain words. The settings live in `data/curves.json`.
+(`measured.power_w`). `--curve all` lists every config; `--curve RUN_ID` picks one. The settings live in `data/curves.json`.
 
 Real coding agents get less. Every turn they send the conversation back and the engine reads the new part: tool
 results, file contents, and whatever it dropped from its cache. In our steady-state replays that was 3.9 to 4.9 new
@@ -521,7 +519,7 @@ prompt tokens per token written (the recorded sessions need 4.33 with a perfect 
 speed. On the two-B70 box, whose synthetic load decodes up to 377.9 tok/s over 32 agents (build served on 2026-10-24),
 16 replayed real agents got 79.6 to 86.0 tok/s in total and one agent alone 32.6 (build served on 2026-10-26; see the
 [B70 many-agent page](../b70/many-agents.md#real-coding-agent-traffic-the-number-to-plan-with)).
-`node report.js --workload` and the Agents tab use the same per-turn replay model. The primary unit is **turns per agent-minute**.
+`node report.js --workload` uses a per-turn replay model. The primary unit is **turns per agent-minute**.
 Useful tok/s is secondary. Each turn reads its new prompt text plus the server's prefix re-read, writes an answer, then waits its recorded tool gap.
 The model uses each serving model's measured or inferred answer-length ratio, else the recording's lengths. It does not predict answer length or prefix re-read.
 It takes prefill from the same build's replay, or predicts prefill from the cards, link and expert placement.
@@ -566,9 +564,9 @@ The catalog is not in the public copy yet: its rows point into our private lab r
 `data/variants.json` lists every copy of a model we run, price or watch: quants, expert prunes (REAP and others), fine-tunes and
 re-quants by other people, each with a stable id, its source repo, quant type, prune fraction and experts kept, total bytes and the
 measured fidelity (KL, tool-argument EARf), agent-screen verdict and best speed, each with the path of its result. A reading a
-variant does not have shows `UNMEASURED`; nothing is borrowed from a neighbour. The path tracker (`python3 tools/path_tree.py`)
-names a variant on every node (an explicit `variant` field, or the one variant that owns the node's quant lever) and prints a
-`FLAG:` line for any node it cannot resolve (`--strict` fails on one). `python3 tools/variants.py --check` runs both checks.
+variant does not have shows `UNMEASURED`; nothing is borrowed from a neighbour. Every node of the recipe trees
+(`data/path-families.json`, `tools/path_tree.py`) names a variant (an explicit `variant` field, or the one variant that owns the node's
+quant lever). `python3 tools/variants.py --check` fails on a node it cannot resolve.
 
 `node report.js --variants [--family F] [--json]` prices each variant on the layouts in `settings.layouts` (cards, client and
 transports read from a multibox candidate) with the multibox model: the decode tok/s at one request, labelled PREDICTED, beside the
@@ -581,7 +579,7 @@ is never predicted: a prune or re-quant needs a planted-defect screen and a fide
 Tok/s is the wrong rank when models need different work for one task: on our gen5 pool drafts Qwen4-35B-A3B takes a median 40 turns a
 draft and Inkling-2-Mini 17, and the omp-v3 LoRA writes 0.90x the tokens a turn but takes 1.41x the turns, waits longer in its tools
 and so costs 1.35x the lane time a valid draft. `data/task-profiles.json` holds the inputs and
-`node report.js --task [WORKLOAD] [--sample S] [--json]` (and the page's Time per task tab) ranks them by the time one PASSING task
+`node report.js --task [WORKLOAD] [--sample S] [--json]` ranks them by the time one PASSING task
 takes:
 
 - **Workload profiles** (`workloads.<id>.samples.<sample>.subjects.<subject>`): turns a task, output tokens a turn, thinking tokens
@@ -617,9 +615,7 @@ turns are entered; a planted variant 1.3x faster by tok/s ranks below its base o
 `data/plans.json` is the canonical ordered research plan catalog, separate from measured recipes and results.
 Run `python3 tools/path_tree.py --frontier --strict` for the first running step, otherwise the first runnable step,
 plus blocked prerequisites and failed gates. Add `--json` for consumers, `--plans FILE` for another catalog, and
-`--as-of YYYY-MM-DD` to reproduce age checks. This read never builds a page, prices variants, or runs a model.
-The regular path-tree page includes a dated plan snapshot under bound models and links from bound recipe nodes;
-plans awaiting a verified model binding appear separately. Rebuild the page to refresh the snapshot.
+`--as-of YYYY-MM-DD` to reproduce age checks. This read never runs a model.
 
 Each plan names its goal and public catalog bindings (`models`, `nodes` as `model:node`, `levers`, `null_searches`).
 Method leads retain URL, claim, cost, read level, fit and local result status; an abstract is not a reproduction.
@@ -637,10 +633,9 @@ one invocation is one Python process with O(catalog bytes + steps + dependency e
 
 ### What we improve (goal by means)
 
-The "What we improve" tab counts every lever (`runs/levers.json` and `data/behaviour-levers.json`) once: what it was for (speed, room, smarts,
-reliability, reach, cost) against where the change was made (drafting, kernels, harness, training ...), with the best gain kept, the last date and the
-open climbs. `src/goals.py` reads the goal from the lever's own words and numbers; a row it cannot tell carries `goal`, and `tools/check.py --quick`
-refuses a lever with neither. Every path of the path tracker carries the same `goal`, and its page picks by it ("All goals" beside the search box). `gain` on a kept row is what it won on a whole reply, turn or load. The tests that read smarts are in `data/goals.json`.
+Every lever (`runs/levers.json` and `data/behaviour-levers.json`) says what it was for (speed, room, smarts, reliability, reach, cost)
+and where the change was made (drafting, kernels, harness, training ...). `src/goals.py` reads the goal from the lever's own words and numbers; a row it cannot tell carries `goal`, and `tools/check.py --quick`
+refuses a lever with neither. Every node of the recipe trees carries the same `goal`. `gain` on a kept row is what it won on a whole reply, turn or load. The tests that read smarts are in `data/goals.json`.
 
 ### Summit paths (`--paths`)
 
@@ -654,12 +649,8 @@ stopped work on it, a decision rather than a result, with `parked {by, when, src
 said and what resumes it (a parked record on any other state is refused). The levers come from the catalog `data/paths/levers.json`; an
 engine and a quant are exclusive, so a node has at most one of each.
 
-The Summit paths tab draws each target on tok/s each agent gets against tok/s in total. Rays mark 1-32 agents and the
-goal is shaded. Each node's points join as its load curve and predicted ranges are boxes. Its head point (the best total
-inside the goal's agent band) carries a marker: filled kept, hollow open, grey with a cross dropped, grey with two bars parked. Lineage edges join
-parent heads to child heads, dashed where a prediction is involved. Under the chart are the node table and the lever
-pairs this target never composed: two levers it tried, never together in one node. `node report.js --paths` prints the
-same lineages, and `--paths --json` prints the loaded data.
+`node report.js --paths` prints the
+lineages, and `--paths --json` prints the loaded data.
 
 ### Hot-expert maps
 
@@ -672,7 +663,7 @@ capture one for your model with `tools/heat-capture/` and convert it with `tools
 | Path | What |
 | --- | --- |
 | `build.py`, `families/` | the planner's tables: boxes, models, quant types, fitted terms; one file per extra model family |
-| `src/model.js`, `src/app.js` | the solver and the gate (shared by the page and `report.js`), and the page |
+| `src/model.js` | the solver and the gate behind `report.js` |
 | `report.js` | the command line: report, `--check`, `--accuracy`, `--external`, `--advice`, `--batch`, `--window`, `--curve`, `--workload`, `--resident`, `--agent`, `--paths`, `--variants`, `--task` |
 | `probe/` | the box probe, the model intake, and the batch-window spec and microbenchmark readers |
 | `data/` | probed boxes, model layouts, hot-expert maps, layer maps, the upgrade catalog, batch-window configs (`data/window/`), summit paths (`data/paths/`) |

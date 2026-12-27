@@ -266,7 +266,7 @@ visible answer; plus the items answered only on retry, the grades and the verdic
 node report.js --screen [--json]
 ```
 
-The `verdict_ready` check (the Trust tab shows it beside the other hard checks) refuses a keep or delete verdict when:
+The `verdict_ready` check refuses a keep or delete verdict when:
 
 - more than `checks.verdict_ready.shape_rate_max` (default 20 %) of the requests end in a failure shape; or
 - a setting departs from the card (`checks.verdict_ready.fields`: same value for sampling, thinking and template; at
@@ -563,7 +563,7 @@ node report.js --workload --trace agent-long-16 --warmup-s 300 --window-s 600 --
 # Optional: --server NAME --decode-one D1 --prefill P --fresh F --stagger-scale X
 ```
 
-The CLI and the Agents tab both call `agentPlan`, which uses the existing `agentTurnPredict` replay model.
+The CLI calls `agentPlan`, which uses the existing `agentTurnPredict` replay model.
 The primary output is **turns per agent-minute**. Useful tok/s is secondary because models write different answer lengths.
 A turn alone takes `out / D1 + fresh / P` seconds. The agent then waits its recorded tool gap plus client overhead.
 Here `fresh = trace growth x tokenizer ratio + server prefix re-read`. The trace includes each agent's cold first prompt.
@@ -860,8 +860,7 @@ check, so the next run gets it right the first time.
 - **Ungrounded expectations.** We set targets before reading what published serving work already knew.
   `data/priors-serving.json` now holds those expectations, each with a value, a unit, a tag (MEASURED-ELSEWHERE with a
   URL, MEASURED-HERE with our file and commit, or INFERRED) and `applies_when`, the recipe facts it needs. `--check`
-  lists the priors that apply as `prior` lines; `node report.js --priors [recipe.json]` lists all of them or a recipe's;
-  the Agents tab shows them under the workload callout.
+  lists the priors that apply as `prior` lines; `node report.js --priors [recipe.json]` lists all of them or a recipe's.
 
 `node report.js --workload` ends with both replay checks over every real-agent row in the ledger.
 

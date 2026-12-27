@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build fit-viz: data.json, index.html and page/*.js (the page's data, loaded by index.html); all generated, never in git.
+"""Build fit-viz: data.json, what the solver (report.js, src/model.js) reads; generated, never in git.
 
 Inputs (read-only): GGUF header dumps, decode-count files and input snapshots in src/ (a fresh clone builds from these
 alone), plus OPTIONAL live source directories on the research hub (see INPUTS below). Sibling files quant-priors.json /
@@ -45,8 +45,6 @@ UNITS = 'lab notes/PLAN VRAM readings are nvidia-smi MiB / 1000, converted here 
 # snapshot (a later commit carries the new numbers); when it does not, the build prints a note and uses the snapshot.
 # Source directories are settings: env FITVIZ_DIR_<NAME> (e.g. FITVIZ_DIR_PMEM_LANE), else the "dirs" object of the JSON
 # file named by FITVIZ_CONFIG (default: fitviz.local.json beside this file, untracked), else the named default below.
-# where a reader of the page finds the public copy (the page links it for "use it on your own box"); env FITVIZ_PUBLIC_HOME
-PUBLIC_HOME = os.environ.get('FITVIZ_PUBLIC_HOME') or 'https://github.com/akapug/homelab-atlas/tree/main/recipe-maker'
 INPUT_DIRS = {
     'pmem_lane': ('lab notes', 'droopy PMem research lane (imatrix expert-count TSVs)'),
     'homelab': ('lab notes', 'homelab repo (dsv41/skew routing results)'),
@@ -1886,10 +1884,6 @@ _when = {r['id']: str(r.get('when') or '')[:10] for r in RUNS}
 _defs = json.load(open(os.path.join(HERE, 'runs', 'levers.json')))['levers']
 for _d, _row in zip(_defs, levers):
     _row.update(GOALS.mark(_d, _kinds, bool(_row['runs']), _d.get('date') or max((_when.get(x, '') for x in _row['runs']), default='')))
-_extra = GOALS.behaviour_rows(behaviour_levers)
-goal_map = dict(GOALS.table(levers + _extra), extra=_extra, yardsticks=json.load(open(os.path.join(HERE, 'data', 'goals.json')))['yardsticks'])
-# one model over two boxes against the same cards apart: the link and the split as the things that change (the tab Several boxes)
-box_splits = json.load(open(os.path.join(HERE, 'data', 'box-splits.json')))
 import paths as PATHS  # noqa: E402  (src/ is on sys.path above)
 # summit paths per target (data/paths): lineage, composed serving levers, tagged points, verdicts (src/paths.py)
 paths = PATHS.load_paths(HERE, {r['id'] for r in RUNS})
@@ -3088,39 +3082,6 @@ _cfr = next((c['frontier']['ledger']['id'] for c in window['configs'].values() i
 curves['default'] = next((c['key'] for c in curves['configs'] if _cfr in c['runs']), None) or max(curves['configs'], key=lambda c: max([p['tps']['v'] for p in c['points']] or [0]), default={'key': None})['key']
 
 
-def measured_packs(doc, boxes):
-    """data/measured-packs.json for the page: every pack with its top-1 and its speeds, each tagged. A top-1 the pack lacks is placed between
-    the two packs of quality_between by our KL, a speed it lacks is speed_base's times its speed_ratio: both DERIVED, both named as such"""
-    out = []
-    for s in doc['series']:
-        if s['box'] not in boxes:
-            raise ValueError('measured packs %s: no box %r' % (s['id'], s['box']))
-        raw = {p['pack']: p for p in s['packs'] if not p.get('form')}
-        packs = []
-        for p in s['packs']:
-            top1 = p.get('top1')
-            if not top1 and s.get('quality_between') and p.get('kl_ref'):
-                a, b = (raw[k] for k in s['quality_between'])
-                f = (a['kl_ref']['v'] - p['kl_ref']['v']) / (a['kl_ref']['v'] - b['kl_ref']['v'])
-                top1 = {'v': round(a['top1']['v'] + f * (b['top1']['v'] - a['top1']['v']), 2), 'tag': 'DERIVED',
-                        'src': 'placed between %s and %s by our KL (%s)' % (a['pack'], b['pack'], p['kl_ref']['v'])}
-            if not top1:
-                raise ValueError('measured packs %s, %s: no top1 and nothing to place it by' % (s['id'], p['pack']))
-            speeds = dict(p.get('speeds') or {})
-            for agents, r in (p.get('speed_ratio') or {}).items():
-                if agents in speeds:
-                    raise ValueError('measured packs %s, %s: %s agents has a measured speed and a ratio' % (s['id'], p['pack'], agents))
-                speeds[agents] = {'v': round(raw[s['speed_base']]['speeds'][agents]['v'] * r['v'], 1), 'tag': 'DERIVED',
-                                  'src': '%s x %s, %s' % (s['speed_base'], r['v'], r['src'])}
-            packs.append({'pack': p['pack'], 'form': p.get('form'), 'top1': _wtag(top1), 'kl_ref': _wtag(p.get('kl_ref')),
-                          'speeds': [dict(_wtag(speeds[a]), agents=int(a)) for a in sorted(speeds, key=int)]})
-        out.append(dict({k: s[k] for k in ('id', 'box', 'model', 'engine', 'where', 'why_no_curve', 'quality_note')}, state=s.get('state'), packs=packs))
-    return out
-
-
-packs_measured = measured_packs(json.load(open(os.path.join(HERE, 'data', 'measured-packs.json'))), boxes)
-
-
 def external_rows(path, fields):
     """runs/external.jsonl rows, each tagged MEASURED-BY-THEM with src = its URL, and missing = the conditions fields (and core
     fields) the source does not declare"""
@@ -3148,10 +3109,10 @@ _lo = os.path.join(HERE, 'runs', 'left_out.json')
 left_out = json.load(open(_lo)) if os.path.exists(_lo) else {}
 
 data = {
-    'meta': {'built': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'by': 'fit-viz build.py', 'home': PUBLIC_HOME,
+    'meta': {'built': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'by': 'fit-viz build.py',
              'tags': {M: 'we ran it or read it live', R: 'read from a doc, file header or spec', P: 'community prior', E: 'our estimate', FIT: 'fitted to measured points'}, 'left_out': left_out},
     'gpu_findings': gpu_findings, 'types': types, 'engines': engines, 'models': models, 'boxes': boxes, 'b70move': b70move, 'anchors': anchors, 'assume': assume, 'knobs': knobs, 'conditions': conditions, 'accuracy': accuracy, 'causes': causes, 'external': external, 'bench': bench,
-    'checks': checks, 'cards': cards, 'screen': screen, 'levers': levers, 'goal_map': goal_map, 'box_splits': box_splits, 'behaviour_levers': behaviour_levers, 'paths': paths, 'recipes': recipes, 'placements': placements, 'draft_twins': draft_twins, 'decode_fits': decode_fits, 'prefill': prefill, 'dllm': dllm, 'batch': batch, 'window': window, 'network': network, 'multibox': MULTIBOX, 'variants': VARIANTS, 'curves': curves, 'measured_packs': packs_measured, 'workload': workload, 'task': task, 'priors': priors, 'dense_cal': dense_cal, 'moe_cal': moe_cal, 'layer_maps': layer_maps, 'upgrade': upgrade, 'roofline': roofline,
+    'checks': checks, 'cards': cards, 'screen': screen, 'levers': levers, 'behaviour_levers': behaviour_levers, 'paths': paths, 'recipes': recipes, 'placements': placements, 'draft_twins': draft_twins, 'decode_fits': decode_fits, 'prefill': prefill, 'dllm': dllm, 'batch': batch, 'window': window, 'network': network, 'multibox': MULTIBOX, 'variants': VARIANTS, 'curves': curves, 'workload': workload, 'task': task, 'priors': priors, 'dense_cal': dense_cal, 'moe_cal': moe_cal, 'layer_maps': layer_maps, 'upgrade': upgrade, 'roofline': roofline,
     'window_ops': json.load(open(os.path.join(HERE, 'data', 'window-ops.json'))),   # batch decode window cost per op class; tools/predict.py reads the same file
     'routing_skew': [HM.skew_evidence(HEAT_MAPS, spec) for spec in HM.jload(os.path.join(HERE, 'tools', 'heat_sources.json')).get('skew', [])],
     'alloc3': {'src': 'lab notes (' + alloc['rule'] + ')', 'layers': alloc_layers, 'count': sum(len(x) for x in alloc_layers)} if alloc else None,
@@ -3257,81 +3218,12 @@ def calibration_identity(data, split):
 
 data['meta']['calibration'] = calibration_identity(data, _po.get('calibration_split'))
 json.dump(data, open(os.path.join(HERE, 'data.json'), 'w'), separators=(',', ':'))
-PAGE_DIR = os.path.join(HERE, 'page')   # the page's data scripts (generated, never in git); index.html loads them
-PAGE_FILE_LIMIT = 1_000_000              # page_parts starts a new file here; a part it cannot split is a build error. Under the 1 MiB
-                                         # that git and the Atlas export refuse (src/ledger.py GIT_FILE_LIMIT), so a row more never meets it
-PAGE_CODE = ('src/model.js', 'src/paths.js', 'src/app.js')
-
-
-def page_assignment_parts(name, target, value):
-    """Split oversized containers into ordinary assignments, then pack statements under the existing byte limit.
-    An indivisible scalar stays oversized so write_page's guard still refuses it; never truncate or drop data."""
-    j = lambda x: json.dumps(x, separators=(',', ':'))
-
-    def statements(target, value):
-        text = target + ' = ' + j(value) + ';\n'
-        if len(text.encode()) <= PAGE_FILE_LIMIT or not isinstance(value, (dict, list)):
-            yield text
-            return
-        yield target + (' = {};\n' if isinstance(value, dict) else ' = [];\n')
-        items = value.items() if isinstance(value, dict) else enumerate(value)
-        for key, item in items:
-            yield from statements(target + '[' + j(key) + ']', item)
-
-    parts, chunk, size = [], [], 0
-    for text in statements(target, value):
-        count = len(text.encode())
-        if chunk and size + count > PAGE_FILE_LIMIT:
-            parts.append(''.join(chunk))
-            chunk, size = [], 0
-        chunk.append(text)
-        size += count
-    if chunk:
-        parts.append(''.join(chunk))
-    return [('%s%s.js' % (name, '-%d' % (i + 1) if i else ''), text) for i, text in enumerate(parts)]
-
-
-def page_parts(data):
-    """[(file name, script)]: data.js holds data.json without its bulky parts (each model's heat sets, the sibling files, the
-    recipe rows); each later file puts one of them back on window.FIT_DATA before src/model.js and src/app.js run"""
-    j = lambda x: json.dumps(x, separators=(',', ':'))
-    heat = [k for k, m in data['models'].items() if (m.get('heat') or {}).get('sets')]
-    core = dict(data, siblings={}, recipes=[], models={k: dict(m, heat=dict(m['heat'], sets={})) if k in heat else m
-                                                       for k, m in data['models'].items()})
-    values = ([('data', 'window.FIT_DATA', core)]
-              + [('heat-%s' % k, 'window.FIT_DATA.models[%s].heat.sets' % j(k), data['models'][k]['heat']['sets']) for k in heat]
-              + [(k, 'window.FIT_DATA.' + k, data[k]) for k in ('siblings', 'recipes')])
-    return [part for name, target, value in values for part in page_assignment_parts(name, target, value)]
-
-
-def write_page(data):
-    parts = page_parts(data)
-    big = [(n, len(s.encode())) for n, s in parts if len(s.encode()) > PAGE_FILE_LIMIT]
-    if big:
-        raise SystemExit('page parts over %d bytes: %s (split them further in page_parts)' % (PAGE_FILE_LIMIT, big))
-    os.makedirs(PAGE_DIR, exist_ok=True)
-    for f in os.listdir(PAGE_DIR):
-        if f.endswith('.js') and f not in dict(parts):
-            os.remove(os.path.join(PAGE_DIR, f))
-    for n, s in parts:
-        with open(os.path.join(PAGE_DIR, n), 'w') as f:
-            f.write(s)
-    tags = ['page/' + n for n, _ in parts] + list(PAGE_CODE)
-    html = open(os.path.join(SRC, 'template.html')).read().replace(
-        '<!--__SCRIPTS__-->', '\n'.join('<script src="%s"></script>' % t for t in tags))
-    with open(os.path.join(HERE, 'index.html'), 'w') as f:
-        f.write(html)
-    return parts
-
-
-_parts = write_page(data)
 # the TPS REPORT page (tps/build_tps.py): a private page that never ships, so the hook runs only where tps/ exists
 _TPS = os.path.join(HERE, 'tps', 'build_tps.py')
 if os.path.exists(_TPS):
     _spec = importlib.util.spec_from_file_location('build_tps', _TPS)
     _tps = importlib.util.module_from_spec(_spec)
     _spec.loader.exec_module(_tps)
-    _tps.write(HERE, data, PAGE_DIR)
-print('data.json %.0f KB; index.html %.0f KB + page/ %s' % (os.path.getsize(os.path.join(HERE, 'data.json')) / 1024, os.path.getsize(os.path.join(HERE, 'index.html')) / 1024,
-      ', '.join('%s %.0f KB' % (n, len(s.encode()) / 1024) for n, s in _parts)))
+    _tps.write(HERE, data, os.path.join(HERE, 'page'))
+print('data.json %.0f KB' % (os.path.getsize(os.path.join(HERE, 'data.json')) / 1024))
 print('siblings:', {k: (v.get('present') if isinstance(v, dict) else bool(v)) for k, v in data['siblings'].items()})

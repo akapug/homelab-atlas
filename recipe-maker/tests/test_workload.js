@@ -489,24 +489,6 @@ test('held-out GLM miss and larger all-input misses remain visible without chang
   assert(glm.held_out.err_useful > 2.8);
   assert(TR.some(x => x.after.err_turns < -0.085), 'no blanket five-percent claim');
 });
-test('actual UI renderer uses agentPlan numbers, shows every rescore, unknowns and source-safe text', () => {
-  const { d, c } = planFixture(), src = fs.readFileSync(path.join(ROOT, 'src/app.js'), 'utf8');
-  const start = src.indexOf('  function workloadHTML('), end = src.indexOf('  // what the replays', start);
-  assert(start >= 0 && end > start);
-  const esc = x => String(x).replace(/[&<>"']/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[x]));
-  const fmt = n => x => x === null || x === undefined || !Number.isFinite(x) ? '-' : x.toFixed(n);
-  const render = new Function('data', 'FM', 'v', 'f1', 'f2', 'esc', 'chip', 'groundingHTML', src.slice(start, end) + '; return workloadHTML;');
-  const html = () => render(d, { ...FM, agentTurnRescore: () => TR }, v, fmt(1), fmt(2), esc, x => esc(x.tag), () => '')({ cfg: c, headline: { n: 1 } });
-  assert.match(html(), /15\.00 turns\/agent-minute at 1 agent/);
-  assert.match(html(), /25\.0 useful tok\/s/);
-  assert.match(html(), /POST-HOC inputs, not new prediction accuracy/);
-  assert.match(html(), /-30\.0%/);
-  TR.forEach(x => assert(html().includes(esc(x.id)), x.id));
-  d.workload.profiles['coding-agent'].turn_trace.v = '<missing>';
-  assert.match(html(), /UNMODELLED/);
-  assert(html().includes('&lt;missing&gt;'));
-  assert(!html().includes('<missing>'));
-});
 test('CLI JSON binds the same agentPlan query, and text leads with turns and preserves the full error table', () => {
   const c = data.curves.configs[0];
   if (!c) return skip('CLI config binding');

@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
 """Variants registry reader (data/variants.json): every copy of a model we run, price or watch.
 
-The path tracker (tools/path_tree.py) names a variant on every node through resolve_node; Recipe Maker prices a variant
+tools/path_tree.py names a variant on every node through resolve_node; Recipe Maker prices a variant
 with src/model.js variantReport (node report.js --variants). Nothing here guesses: a node that names no variant, or one the
 registry does not hold, comes back with a flag, never a substitute; a reading a variant lacks is UNMEASURED, never borrowed
 from another variant.
 
   python3 tools/variants.py --check     validate the registry and every path node; exit 1 on any problem
 """
-import argparse, json, os, subprocess, sys
+import argparse, json, os, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UNMEASURED = 'UNMEASURED'
 PREFIXED = ('b70-rig/', 'docs/')   # lab-repo paths: shown with the homelab/ prefix, like the path nodes' sources
 READING_ANCHORS = ('runs/runs.jsonl#', 'data/path-families.json#', 'README.md#')   # in-repo records: tests/test_variants.py resolves each
-# the keys each measured reading must carry: the page renders them, and a reading missing one is a registry flag, never a crash
+# the keys each measured reading must carry: a reading missing one is a registry flag, never a crash
 # an adapter edit's spec (data/variants.json edit): Recipe Maker plans the variant from it (base + edit), so each field is present
 ADAPTER_EDITS = ('lora', 'steer')
 ADAPTER_SPEC = ('adapter', 'rank', 'alpha', 'targets', 'layers', 'apply', 'quant')
@@ -155,32 +155,7 @@ def reading_text(v):
             'screen_path': evidence((sc or {}).get('path')), 'speed': spd, 'speed_path': evidence((sp or {}).get('path'))}
 
 
-def predictions(rm_dir):
-    """node report.js --variants --json -> {variant id: [layout rows]}; None when node or data.json is missing (the page says so)."""
-    try:
-        r = subprocess.run(['node', os.path.join(rm_dir, 'report.js'), '--variants', '--json'], cwd=rm_dir, capture_output=True, text=True, timeout=300)
-        if r.returncode != 0:
-            return None
-        rep = json.loads(r.stdout)
-    except (OSError, ValueError, subprocess.SubprocessError):
-        return None
-    return {'rows': {x['id']: x for f in rep['families'] for x in f['rows']}, 'engine_line': rep.get('engine_line'), 'quality_line': rep.get('quality_line')}
-
-
-def pred_cells(row):
-    """PREDICTED speed per layout for one variant, as {label, text, fits}"""
-    out = []
-    for p in row['predicted']:
-        if p['status'] == 'PREDICTED':
-            out.append({'label': p['label'], 'text': f'PREDICTED {p["tok_s"]:.1f} tok/s', 'fits': True})
-        elif p['status'] == 'DOES NOT FIT':
-            out.append({'label': p['label'], 'text': 'does not fit', 'fits': False})
-        else:
-            return [{'label': 'all layouts', 'text': 'not priced: ' + p['why'], 'fits': False}]
-    return out
-
-
-def family_rows(reg, fam, nodes_by_variant, pred):
+def family_rows(reg, fam, nodes_by_variant):
     rows = []
     for v in fam['variants']:
         r = {'id': v['id'], 'label': v['label'], 'kind': v['kind'], 'base': v.get('base') or fam['base']['name'],
@@ -189,14 +164,7 @@ def family_rows(reg, fam, nodes_by_variant, pred):
              'bytes_note': v.get('bytes_src'), 'prune': v.get('prune'), 'note': v.get('note'), 'nodes': nodes_by_variant.get(v['id'], []),
              'foreign_base': bool(v.get('base'))}
         r.update(reading_text(v))
-        r['predicted'] = pred_cells(pred['rows'][v['id']]) if pred and v['id'] in pred['rows'] else None
         rows.append(r)
-    if pred:   # the what-if prunes of this family's bases, beside the registry rows
-        for rid, row in pred['rows'].items():
-            if row.get('whatif') and rid.split('@')[0] in {v['id'] for v in fam['variants']}:
-                rows.append({'id': rid, 'label': row['label'], 'kind': 'prune', 'base': fam['base']['name'], 'source': 'what-if, not a file', 'url': None, 'quant': None, 'bpw': None,
-                             'bytes_gb': round(row['total_bytes'] / 1e9, 1) if row.get('total_bytes') else None, 'bytes_note': 'derived from its base variant', 'prune': None, 'note': None,
-                             'nodes': [], 'foreign_base': False, 'predicted': pred_cells(row), 'whatif': True, **reading_text({})})
     return rows
 
 
@@ -207,7 +175,7 @@ if __name__ == '__main__':
     reg = load()
     sys.path.insert(0, os.path.join(ROOT, 'tools'))
     import path_tree
-    out = path_tree.build(os.path.join(ROOT, 'data', 'path-families.json'), ROOT, predict=False)
+    out = path_tree.build(os.path.join(ROOT, 'data', 'path-families.json'), ROOT)
     problems = out['flags']   # build's flags start with validate(reg)
     for p in problems:
         print('FLAG:', p)

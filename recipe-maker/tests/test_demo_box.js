@@ -53,33 +53,6 @@ assert.deepEqual(run(),plan);
 const costlier = run('--base-usd','400');
 assert.equal(costlier.rows.find(r => r.card === 'none').price,400);
 assert.throws(() => FM.demoBox(data,-1));
-// Run the real app and its change handlers without requiring a browser on every test node.
-// test_page_browser.py separately checks the generated page in Chromium.
-const app = {clientWidth: 960, querySelectorAll: () => []}, handlers = {};
-const document = {documentElement:{removeAttribute() {}}, addEventListener() {},
-  createElement: () => ({getContext: () => ({measureText: s => ({width:s.length * 7})})}),
-  getElementById(id) {
-    if (id === 'app') return app;
-    if (['c-box','demo-card','demo-base'].includes(id)) return {addEventListener: (ev,fn) => {handlers[id] = fn;}};
-    return null;
-  }};
-const window = {FIT_DATA:data,FitModel:FM,FitPaths:require('../src/paths.js'),addEventListener() {}};
-require('vm').runInNewContext(require('fs').readFileSync(require.resolve('../src/app.js'),'utf8'), {
-  window,document,location:{search:'?box=dell-3620-1',hash:''},URLSearchParams,performance,
-  getComputedStyle: () => ({getPropertyValue: () => '',fontFamily:'sans-serif'}),
-  setTimeout: f => f(),clearTimeout() {}
-});
-assert.match(app.innerHTML,/id="demo-card"/);
-assert.match(app.innerHTML,/52\.70/);
-handlers['demo-card']({target:{value:'m60'}});
-handlers['demo-base']({target:{valueAsNumber:200}});
-const part = app.innerHTML.split('id="demo"')[1].split('</section>')[0];
-assert.match(part,/INFEASIBLE/);
-assert.match(part,/seen<\/span>.*10\.02.*Forecast.*11\.05.*10\.3% high/);
-assert.match(part,/245\.00/);
-assert(!part.includes('MI50 · whole'));
-handlers['c-box']({target:{value:'droopy'}});
-assert.match(app.innerHTML,/id="plot"/);
 box.dram.bw.v /= 2;
 assert(FM.demoBox(data).rows.find(r => r.layout === 'cpu').one.mid < row('none','cpu').one.mid);
 console.log('Demo box: pricing, holdouts, capacity, CLI and launch separation passed');

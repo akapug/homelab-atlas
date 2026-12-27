@@ -12,10 +12,9 @@ We did the fiddly work and wrote down exactly what happened. Every number names 
 it or says it is unpublished, and the losers stay in the notebook, because the next person with the same box needs those most. Some lessons
 were measured in tokens per second, and some in pages of confident garbage text.
 
-**Try Recipe Maker in your browser:** [akapug.github.io/homelab-atlas](https://akapug.github.io/homelab-atlas/).
-Pick one of our own boxes and see which layouts of a big MoE model fit it, how fast each should run, and how
-the predictions compare with our measured runs. Nothing to install.
-At the top of that page a link leads to Hillclimb: choose your graphics card and see which models run on it, how fast, and how to start them.
+**Try Hillclimb in your browser:** [akapug.github.io/homelab-atlas](https://akapug.github.io/homelab-atlas/).
+Choose your graphics card and see which models run on it, how fast, and how to start them. Nothing to install.
+Recipe Maker and Path Tracker are now Hillclimb; the solver stays in [`recipe-maker/`](recipe-maker/).
 
 ## Where it stands (2026-12-25)
 
@@ -259,7 +258,7 @@ lived in that box until 2026-10-07; their older pages say so where it matters.
 | The fastest coding model one 24 GB NVIDIA card can serve | [3090 Ti: Qwen3.8-27B on vLLM CUDA](3090-ti/#qwen38-27b-on-vllm-cuda-about-104-toks), one Dockerfile; a 57,344-token window at most, so review passes and contained tasks rather than long agent sessions |
 | A model that finishes real repository work, locally | [the agent eval](b70/agent-eval/), then Flash-Next on [a 3090 Ti](3090-ti/#qwen38-flash-next-agent-work-from-ram) or [a B70](moe-offload/#what-we-learned-measured): 11 of 12 everyday tasks, but 4 of 11 harder ones at the highest effort and 0 of 3 multi-file changes without our thinking cap |
 | A frontier-size MoE (DeepSeek V4.1 Flash, GLM-5.3-Flash) on a box with lots of RAM | [MoE offload](moe-offload/), then [the RTX 6000 + Optane page](rtx-6000/#reproduce-the-best-v41-run) for the full command; at 36-70 tok/s of prompt reading these suit chat and batch work, not an interactive coding agent |
-| To plan a layout before downloading 400 GB of weights | [Recipe Maker](recipe-maker/), or [in the browser](https://akapug.github.io/homelab-atlas/) |
+| To plan a layout before downloading 400 GB of weights | [the solver](recipe-maker/); for one card, [Hillclimb](https://akapug.github.io/homelab-atlas/) in the browser |
 | To serve many coding agents from one box | [the Inkling 2 Mini pool on two B70s](b70/inkling-2-mini.md): 32 real coding agents at 650.7 tok/s in total over two hours, 29.5 tok/s each at the median, first tokens about 1 s; size the KV pool before adding agents, and test on real tasks, not a scripted load ([why](b70/many-agents.md#qfn-coder-pool-2026-11-16-to-11-26)) |
 | A fast link between boxes for little money | [a 56 Gb/s triangle from three $10 cards](network/), no switch |
 | To make an Intel Arc Pro B70 go fast | [the B70 entry](b70/) and its [patches](PATCHES.md#2-intel-arc-pro-b70-with-vllm) |

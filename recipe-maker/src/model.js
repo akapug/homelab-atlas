@@ -1,4 +1,4 @@
-// Fit planner model + solver. Shared by index.html (browser) and report.js (node).
+// Fit planner model + solver, behind report.js.
 // Units: bytes, seconds internally; GiB / ms / tok/s at the edges.
 (function (root) {
   'use strict';
@@ -3244,14 +3244,6 @@
     const text = x => JSON.stringify(networkCanonical(x), (k, y) => { if (typeof y === 'number' && !Number.isFinite(y)) finite = false; return y; });
     return text(a) === text(b) && finite;
   }
-  // The browser may edit assumptions, never the measured baseline or the profile's captured costs.
-  function networkAssumptions(data, key, x) {
-    const W = data.window && data.window.configs[key], fields = ['mode', 'evidence_config', 'metric'];
-    if (!W) throw new Error('select an existing window');
-    if (!x || !x.catalog || !Array.isArray(x.catalog.recipes) || !Array.isArray(x.catalog.observations) || !Array.isArray(x.catalog.pcie) || !x.catalog.settings) throw new Error('catalog recipes, observations, pcie and settings required');
-    if ([x.profile_identity, x.frontier_identity].some(y => !y || typeof y !== 'object' || Array.isArray(y) || Object.keys(y).length !== fields.length || Object.keys(y).some(k => !fields.includes(k)))) throw new Error('comparison identity accepts only mode, evidence_config and metric; measured baseline/cost fields cannot be edited');
-    return { ...data, network: x.catalog, window: { ...data.window, configs: { ...data.window.configs, [key]: { ...W, profile: { ...W.profile, ...x.profile_identity }, frontier: { ...W.frontier, ...x.frontier_identity } } } } };
-  }
   function networkCheck(data, r) {
     const W = data.window && data.window.configs[r.network_window];
     if (!W) return { checks: [{ id: 'network_window', status: 'FAIL', detail: 'unknown window config' }], facts: null, notes: [], bad_input: true, prediction: null };
@@ -4634,32 +4626,6 @@
   }
 
   // Fixed-workload routing evidence, not the selected plan/score heat or a speed/quality term.
-  function routingSkew(data, mk) {
-    return (data.routing_skew || []).find(s => s.model === mk) || null;
-  }
-
-  // ---------- export ----------
-  function exportMap(ctx, lay, ev, extra) {
-    const { m, tiers, types } = ctx;
-    const layers = [];
-    for (let l = 0; l < m.L; l++) {
-      const row = { layer: m.layer_ids ? m.layer_ids[l] : l, tier: [], type: [] };
-      for (let e = 0; e < m.E; e++) { row.tier.push(tiers[lay.tier[l * m.E + e]].id); row.type.push(types[lay.type[l * m.E + e]]); }
-      layers.push(row);
-    }
-    return Object.assign({
-      format: 'fit-viz expert map v1',
-      model: ctx.mk, model_name: m.name, box: ctx.bk, engine: ctx.eng,
-      tensor_names: m.tensor_names, experts_per_layer: m.E,
-      note: 'tier/type per routed expert, index = expert id within the layer. gate/up/down of one expert share the type unless the type is a split recipe (q2kq3k = gate+up q2_K, down q3_K).',
-      tiers: tiers.map(t => ({ id: t.id, name: t.name, cap_gib: +(t.cap / GiB).toFixed(2) })),
-      projected: { tok_s: +ev.tokps.toFixed(2), quality_pct: +ev.quality.toFixed(2), kld: +ev.kld.toFixed(5), plan_heat: ctx.planName, score_heat: ctx.scoreName },
-      heat_maps: { plan: heatCite(m, ctx.planName), score: heatCite(m, ctx.scoreName) },
-      routing_skew: routingSkew(ctx.data, ctx.mk),
-      knobs: ctx.kn, layers
-    }, extra || {});
-  }
-
   // ---------- agents vs speed: one curve per config (data.curves, build.py) ----------
   // With G = min(n, groups) groups in use, S pipeline stages and a stage window t(r) = a + b x r ms for r = n / G agents a
   // group, one cycle on the slowest stage takes max(G, S) windows and yields n tokens: total = eff x 1000 x n / (max(G, S) x
@@ -7210,6 +7176,6 @@
     return { status: 'OK', workload: w, label: W.label, agentic: !!W.agentic, about: T.about, pass: T.settings.pass, fallback_label: FB, samples };
   }
 
-  const api = { fitPass, cardFindings, demoBox, taskEntry, taskSubject, taskSpeed, taskEdit, taskTime, taskRank, rlEta, rlPlacement, shapeRate, shapeTime, rooflinePredict, rooflineScore, rooflineAttribute, rooflineAttributeFrozen, rlInstant, rlAfterRecord, rooflineRearrange, rooflineExplain, decodeFit, batchLandscape, agentLandscape, batchModeStep, pipelinePlan, pipelineRoof, variantFind, variantReadings, variantStore, variantPredict, variantReport, pipelinePrefill, pipelineLandscape, xePlan, xePlans, xeAt, xeRescore, xeEfficiency, xeFrontier, xeRowTable, xeRowPick, replicaRecipes, replicaBaseline, replicaGate, replicaMeasured, replicaRank, cardStage, cardConsts, cardCurveFit, cardCurveRescore, agentPointRescore, batchCurveOf, ceilingOf, unlockState, prefillRoof, decodeRoof, rooflineFit, phaseBound, rooflineChecks, recipeRoofQuery, phaseBoundCheck, RL_SHAPE_A, RESIDENT_LEVERS, residentTerms, residentAgentPlan, agentTurns, agentReplaySim, agentEngineSim, agentTurnPredict, agentTurnRescore, prefillPass, prefillFit, prefillPassChecks, chunksPerRead, predictionFirstCheck, priorFacts, priorsFor, priorValue, fmtPrior, freshReference, replayArtifactCheck, steadyStateCheck, replayChecks, agentThroughput, agentReference, agentEvidence, agentProfile, agentPlan, agentPlans, agentWorkloadCheck, cpuPoolCheck, buildKey, fallbackCheck, expertResidencyCheck, networkAssumptions, networkCanonical, networkSame, networkCheck, networkTransfer, networkPower, networkResources, winComparison, winNetwork, hostPinnedBudget, curveFit, curveHost, curveWatts, curveReport, curveReports, winInterp, winClassMs, winFloorMs, winLayerMs, winStageMs, winPointSplit, winLaw, winStep, winRebalance, winFit, winAnchor, winLevers, winProfCompile, winProfFit, winProfLevers, winEvidence, winFrontier, winProposals, winProposalTemplate, winReport, batchDistinct, batchWeights, batchRowGiB, batchStep, batchFit, batchTable, verdictReady, screenChecks, layerMap, layerWeights, layerDamage, recipeDamage, trimKl, trimKeeps, trimSupport, mapQuality, lsq, dllmTerms, dllmValidation, predictDllm, dllmCheck, dllmCover, dllmLine, evidenceOf, term, rollup, fmtRollup, predictionEvidence, predictExternal, predictDense, predictDenseAll, addModels, denseCards, denseCal, denseCalReport, densePointMs, numaGain, externalSummary, externalDerived, fmtExternal, quantType, hostSrc, draftSrc, splitSrc, kappaSrc, checkRecipe, cpuReserveCheck, leverChecks, leverLabel, behaviourCheck, servingOf, kvHostPlan, kvHostCheck, hostPinnedPlan, hostPinnedCheck, placeCheck, predictRecipe, prefillModel, heatCite, storeTypes, recipeLowShare, recipeQuality, mountKind, vramGiB, kappaOf, marginOf, lowShare, gateOf, gateRepair, layoutFacts, runChecks, checksFor, checkRecipes, GiB, v, qualityOf, heatSet, typeBytes, typeKld, context, prepare, solveLambda, expand, evaluate, fill, frontier, bestAt, layoutAt, calibrate, applyCal, anchorBytes, anchorTime, ownerLayout, routingSkew, exportMap, LAMS };
+  const api = { fitPass, cardFindings, demoBox, taskEntry, taskSubject, taskSpeed, taskEdit, taskTime, taskRank, rlEta, rlPlacement, shapeRate, shapeTime, rooflinePredict, rooflineScore, rooflineAttribute, rooflineAttributeFrozen, rlInstant, rlAfterRecord, rooflineRearrange, rooflineExplain, decodeFit, batchLandscape, agentLandscape, batchModeStep, pipelinePlan, pipelineRoof, variantFind, variantReadings, variantStore, variantPredict, variantReport, pipelinePrefill, pipelineLandscape, xePlan, xePlans, xeAt, xeRescore, xeEfficiency, xeFrontier, xeRowTable, xeRowPick, replicaRecipes, replicaBaseline, replicaGate, replicaMeasured, replicaRank, cardStage, cardConsts, cardCurveFit, cardCurveRescore, agentPointRescore, batchCurveOf, ceilingOf, unlockState, prefillRoof, decodeRoof, rooflineFit, phaseBound, rooflineChecks, recipeRoofQuery, phaseBoundCheck, RL_SHAPE_A, RESIDENT_LEVERS, residentTerms, residentAgentPlan, agentTurns, agentReplaySim, agentEngineSim, agentTurnPredict, agentTurnRescore, prefillPass, prefillFit, prefillPassChecks, chunksPerRead, predictionFirstCheck, priorFacts, priorsFor, priorValue, fmtPrior, freshReference, replayArtifactCheck, steadyStateCheck, replayChecks, agentThroughput, agentReference, agentEvidence, agentProfile, agentPlan, agentPlans, agentWorkloadCheck, cpuPoolCheck, buildKey, fallbackCheck, expertResidencyCheck, networkCanonical, networkSame, networkCheck, networkTransfer, networkPower, networkResources, winComparison, winNetwork, hostPinnedBudget, curveFit, curveHost, curveWatts, curveReport, curveReports, winInterp, winClassMs, winFloorMs, winLayerMs, winStageMs, winPointSplit, winLaw, winStep, winRebalance, winFit, winAnchor, winLevers, winProfCompile, winProfFit, winProfLevers, winEvidence, winFrontier, winProposals, winProposalTemplate, winReport, batchDistinct, batchWeights, batchRowGiB, batchStep, batchFit, batchTable, verdictReady, screenChecks, layerMap, layerWeights, layerDamage, recipeDamage, trimKl, trimKeeps, trimSupport, mapQuality, lsq, dllmTerms, dllmValidation, predictDllm, dllmCheck, dllmCover, dllmLine, evidenceOf, term, rollup, fmtRollup, predictionEvidence, predictExternal, predictDense, predictDenseAll, addModels, denseCards, denseCal, denseCalReport, densePointMs, numaGain, externalSummary, externalDerived, fmtExternal, quantType, hostSrc, draftSrc, splitSrc, kappaSrc, checkRecipe, cpuReserveCheck, leverChecks, leverLabel, behaviourCheck, servingOf, kvHostPlan, kvHostCheck, hostPinnedPlan, hostPinnedCheck, placeCheck, predictRecipe, prefillModel, heatCite, storeTypes, recipeLowShare, recipeQuality, mountKind, vramGiB, kappaOf, marginOf, lowShare, gateOf, gateRepair, layoutFacts, runChecks, checksFor, checkRecipes, GiB, v, qualityOf, heatSet, typeBytes, typeKld, context, prepare, solveLambda, expand, evaluate, fill, frontier, bestAt, layoutAt, calibrate, applyCal, anchorBytes, anchorTime, ownerLayout, LAMS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.FitModel = api;
 })(this);

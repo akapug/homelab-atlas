@@ -740,7 +740,7 @@ depend on the text.
   2026-10-22; the tool's trend table shows the gap is not closing yet. Its pre-launch gate
   failed 31 of the 47 runs that went bad (185 runs, 2026-10-22). On published community runs on hardware we do not own, the median error is
   17-59 % by hardware class.
-- **Run.** `python3 build.py`, open `index.html`; then [use it with your own
+- **Run.** `python3 build.py`, then `node report.js --solve BOX MODEL`; then [use it with your own
   boxes](recipe-maker/README.md#with-your-own-boxes). Every measured run with its conditions:
   [`results/RESULTS.md`](recipe-maker/results/RESULTS.md).
 - **Check.** `node report.js --check recipes/regress-droopy-b1017-dry.json --strict` gives the same verdict as ours;

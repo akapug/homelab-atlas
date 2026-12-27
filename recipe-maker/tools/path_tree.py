@@ -1,23 +1,20 @@
 #!/usr/bin/env python3
-"""Path tracker: data/path-families.json + Recipe Maker's summit paths (data/paths/*.json, read live) -> one self-contained
-path-tree.html, an interactive collapsible tree-table (family -> model -> recipe lineage). Every best number travels with
-what binds it and its next test; a negative result without its evidence shows as blocked (levers left), not dead.
+"""The recipe trees of data/path-families.json joined with Recipe Maker's summit paths (data/paths/*.json, read live): family ->
+model -> recipe lineage, for Hillclimb (tools/hillclimb.py) and the commit check (tools/check.py). Every best number travels with
+what binds it and its next test; a negative result without its evidence is blocked (levers left), not dead.
 Every node that names a model carries a variant id from data/variants.json (the quant, prune, fine-tune or re-quant it ran on);
-a node with no resolvable variant is flagged in the build output (out['flags'], printed as FLAG: lines, --strict fails), never
-guessed. A config-suspect node (open: a named setting, template, engine or placement is not proven best) names its
-suspect and the one control run that settles it, or it is flagged. Each model's page section holds its variant table, with Recipe Maker's PREDICTED speed per layout (node report.js
---variants) beside the measured best, and quality as measured or UNMEASURED.
-Run from the repo: python3 tools/path_tree.py [--out path-tree.html] [--strict] [--no-predict]
-Plan cross-check: python3 -I tools/path_tree.py --frontier --results-root <results dir> [--strict] reads each results
-README's Plan: line once and lists cited ids that do not exist (a flag), cited steps still todo or running (candidates to
-flip) and passed/failed steps whose evidence names no path node."""
-import argparse, json, os, re, sys, traceback
+a node with no resolvable variant is a flag, never guessed. A config-suspect node (open: a named setting, template, engine or
+placement is not proven best) names its suspect and the one control run that settles it, or it is flagged.
+As a command it answers for the research plans (data/plans.json): python3 tools/hillclimb.py check --plans, the same words as
+  python3 -I tools/path_tree.py [--strict] [--json] [--results-root <results dir>]
+--results-root reads each results README's Plan: line once and lists cited ids that do not exist (a flag), cited steps still todo
+or running (candidates to flip) and passed/failed steps whose evidence names no path node."""
+import argparse, json, os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'src'))
 import goals as GOALS   # what a path is for: the lever ledger's six goals, one list for both
-# the node states the page draws (src/path-tree.html STATES gives each its glyph; tests/test_path_tree.py holds the two equal):
-# a state outside this set is a build flag, never a page that throws in render
+# a state outside this set is a flag
 STATES = ('live', 'open', 'caveat', 'config-suspect', 'kept', 'blocked', 'parked', 'planned', 'dead', 'untested')
 # config-suspect: the result is not a dead end but a config not yet proven best (a named setting, template, engine or
 # placement). The path stays open; the node names that suspect and the one control run that would settle it. tools/lineage.py
@@ -64,7 +61,7 @@ def rm_src(s):
 
 def model_nodes(model, rm_dir, flags=None):
     """the path nodes of one model: its Recipe Maker path's nodes with the curated overlay applied, then its extra and untested
-    nodes. A record the page cannot draw as written is appended to flags (when given) by model/node id: a state with no glyph,
+    nodes. A record that cannot stand as written is appended to flags (when given) by model/node id: a state nobody knows,
     an untried that is not a list, an overlay next on a node Recipe Maker calls blocked (its next is RM's untried list)."""
     flags = [] if flags is None else flags
     nodes = []
@@ -104,7 +101,7 @@ def model_nodes(model, rm_dir, flags=None):
         nodes.append(dict({'parents': [], 'best': '', 'limit': '', 'next': '', 'detail': '', 'src': ''}, **e))
     for n in nodes:   # the same park record src/paths.py asks of an RM node: who, when, where it was said, what resumes it
         if n.get('state') not in STATES:
-            flags.append(f"{model['id']}/{n['id']}: state {n.get('state')!r} has no page glyph (one of {', '.join(STATES)})")
+            flags.append(f"{model['id']}/{n['id']}: state {n.get('state')!r} is not one of {', '.join(STATES)}")
         miss = config_suspect_missing(n)
         if miss:
             flags.append(f"{model['id']}/{n['id']}: a config-suspect node names its suspect (the unproven setting or placement) "
@@ -163,37 +160,11 @@ def plan_frontier(fam_file, rm_dir, plans_file=None, today=None, results_root=No
     return result
 
 
-def standing_table(fam_file, live_file=None):
-    """Read only a known state and UTC timestamp from an explicit cache. Even a plausible old 'serving' label
-    can contain a process argument. Derive page labels afresh from the published catalog."""
-    entries, nodes = SB.load(fam_file)
-    live, read_at = {}, None
-    if live_file and os.path.exists(live_file):
-        with open(live_file) as f:
-            doc = json.load(f)
-        stamp = doc.get('read_at')
-        if isinstance(stamp, str) and re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z', stamp):
-            read_at = stamp
-        live = {r['id']: r.get('state') if r.get('state') in SB.STATES else 'UNREAD'
-                for r in doc.get('rows', []) if r.get('id')}
-    rows = []
-    for e in entries:
-        state = live.get(e['id'], 'UNREAD')
-        if state == 'CHOSEN' and 'chosen' not in e:   # the cache is older than the record's removal
-            state = 'UNREAD'
-        rows.append({'id': e['id'], 'card': e['card'], 'role': e['role'], 'metric': e['metric'], 'best': e['best'],
-                     **({'chosen': e['chosen']} if state == 'CHOSEN' else {}), 'state': state, 'serving': SB.serving_label(e, state), 'read_at': read_at if e['id'] in live else None})
-    return rows, ['standing %s' % p for p in SB.problems(entries, nodes)]
-
-
-def build(fam_file, rm_dir, variants_file=None, predict=True, plans_file=None, today=None, live_file=None):
+def build(fam_file, rm_dir, variants_file=None, plans_file=None, today=None):
     data = json.load(open(fam_file))
     reg = V.load(variants_file or os.path.join(rm_dir, 'data', 'variants.json'))
     idx, owners = V.index(reg), V.lever_owners(reg)
-    pred = V.predictions(rm_dir) if predict else None
-    out = {'about': data['about'], 'goals': [{'id': a, 'label': b, 'what': c} for a, b, c in GOALS.GOALS], 'families': [], 'flags': V.validate(reg)}
-    out['standing'], sflags = standing_table(fam_file, live_file)
-    out['flags'] += sflags
+    out = {'families': [], 'flags': V.validate(reg) + ['standing %s' % p for p in SB.problems(*SB.load(fam_file))]}
     used = {}
     by_id = {m['id']: m for f in data['families'] for m in f['models']}
     for f in data['families']:
@@ -201,7 +172,7 @@ def build(fam_file, rm_dir, variants_file=None, predict=True, plans_file=None, t
         for m in f['models']:
             nodes = model_nodes(m, rm_dir, out['flags'])
             if m.get('state') and m['state'] not in STATES:
-                out['flags'].append(f"{m['id']}: model state {m['state']!r} has no page glyph (one of {', '.join(STATES)})")
+                out['flags'].append(f"{m['id']}: model state {m['state']!r} is not one of {', '.join(STATES)}")
             # variants_from: a model that runs another model's files (eqfnc is a post-train of the served QFN-Coder quants and
             # shares qfn's RM path) resolves every node as that model does: the RM node takes its variant from that model's
             # overlay when its own names none, and the variant must belong to that model's registry family
@@ -229,10 +200,7 @@ def build(fam_file, rm_dir, variants_file=None, predict=True, plans_file=None, t
         if vf.get('path_model') and vf['path_model'] not in models:
             out['flags'].append(f'registry family {vf["id"]}: path model {vf["path_model"]!r} is not in the path families file')
         out['variant_tables'].append({'id': vf['id'], 'name': vf['name'], 'path_model': vf.get('path_model'), 'base': vf['base'],
-                                      'rows': V.family_rows(reg, vf, used, pred)})
-    out['variant_notes'] = {'quality_line': reg['settings']['quality_line'], 'engine_line': reg['settings'].get('engine_line'),
-                            'predicted': 'computed by node report.js --variants' if pred else 'not computed (needs node and a built data.json: python3 build.py)',
-                            'layouts': [l['label'] for l in reg['settings']['layouts']]}
+                                      'rows': V.family_rows(reg, vf, used)})
     # The explicit plan catalog is the only source of authored step ordering.
     # Legacy next text is not silently erased or interpreted as execution authority.
     out['planning'] = P.frontier(P.load(plans_file or os.path.join(rm_dir, 'data', 'plans.json')),
@@ -249,36 +217,25 @@ def build(fam_file, rm_dir, variants_file=None, predict=True, plans_file=None, t
     return out
 
 
-if __name__ == '__main__':
+def main(argv=None):
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    ap = argparse.ArgumentParser()
-    ap.add_argument('--rm', default=root, help='the Recipe Maker checkout whose data/paths are read')
+    ap = argparse.ArgumentParser(description='what the research plans owe next, and which are stale or name a step that is gone; nothing is run')
+    ap.add_argument('--rm', default=root, help='the checkout whose data/ is read')
     ap.add_argument('--families', default=os.path.join(root, 'data', 'path-families.json'))
-    ap.add_argument('--template', default=os.path.join(root, 'src', 'path-tree.html'))
-    ap.add_argument('--out', default=os.path.join(root, 'path-tree.html'))
-    ap.add_argument('--strict', action='store_true', help='exit 1 on variant, plan integrity or plan staleness flags')
-    ap.add_argument('--no-predict', action='store_true', help='skip the node call that prices variants')
+    ap.add_argument('--strict', action='store_true', help='exit 1 on a plan that is stale or does not hold')
     ap.add_argument('--plans', help='research plan catalog (default: data/plans.json in --rm)')
-    ap.add_argument('--frontier', action='store_true', help='print owed research steps only; no page, predictions or execution')
-    ap.add_argument('--json', action='store_true', help='machine-readable frontier')
-    ap.add_argument('--results-root', help='with --frontier: results dirs whose README Plan: lines are checked against the plans')
-    ap.add_argument('--standing-live', help='a tools/standing_best.py --cache file: the standing table shows its state and serving (never read unless named)')
+    ap.add_argument('--frontier', action='store_true', help='the only answer now; accepted because older notes write it')
+    ap.add_argument('--json', action='store_true')
+    ap.add_argument('--results-root', help='results dirs whose README Plan: lines are checked against the plans')
     ap.add_argument('--as-of', type=P.date.fromisoformat, help='explicit UTC date for reproducible plan age checks')
-    a = ap.parse_args()
+    a = ap.parse_args(argv)
     try:
-        if a.frontier:
-            result = plan_frontier(a.families, a.rm, a.plans, a.as_of, a.results_root)
-            print(json.dumps(result, ensure_ascii=False) if a.json else P.text(result))
-            sys.exit(1 if a.strict and result['flags'] else 0)
-        if a.json or a.results_root:
-            ap.error('--json and --results-root require --frontier')
-        built = build(a.families, a.rm, predict=not a.no_predict, plans_file=a.plans, today=a.as_of, live_file=a.standing_live)
-    except (OSError, ValueError, KeyError) as exc:   # name the key and where it was read: a bare 'verdict' hid a variants record for days
-        at = traceback.extract_tb(exc.__traceback__)[-1]
-        ap.exit(2, f'path_tree: {type(exc).__name__} {exc} at {os.path.relpath(at.filename, root)}:{at.lineno} in {at.name}\n')
-    data = json.dumps(built, ensure_ascii=False).replace('</', '<\\/')
-    open(a.out, 'w').write(open(a.template).read().replace('/*DATA*/null', data))
-    for fl in built['flags']:
-        print('FLAG:', fl, file=sys.stderr)
-    print(a.out)
-    sys.exit(1 if a.strict and built['flags'] else 0)
+        result = plan_frontier(a.families, a.rm, a.plans, a.as_of, a.results_root)
+    except (OSError, ValueError, KeyError) as exc:
+        ap.exit(2, f'path_tree: {type(exc).__name__} {exc}\n')
+    print(json.dumps(result, ensure_ascii=False) if a.json else P.text(result))
+    return 1 if a.strict and result['flags'] else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

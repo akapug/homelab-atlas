@@ -1,6 +1,5 @@
 """What keeps the repo publishable: the run ledger in sealed gzip segments + an open file (src/ledger.py, src/ledger.js),
-heat maps over 1 MiB written gzipped (tools/heatmap.py), no tracked file over 1 MiB, the page's data split out of index.html
-(build.py page/*.js), the curated public copy (tools/curate.py by publish/manifest.json) and its scan (tools/export_atlas.sh)."""
+heat maps over 1 MiB written gzipped (tools/heatmap.py), no tracked file over 1 MiB, the curated public copy (tools/curate.py by publish/manifest.json) and its scan (tools/export_atlas.sh)."""
 import ast
 import datetime
 import gzip
@@ -812,58 +811,6 @@ class Scan(unittest.TestCase):
         with open(os.path.join(planted, 'README.md'), 'a') as f:
             f.write('written by ' + 'cla' + 'ude\n')
         self.assertEqual(run().returncode, 1)
-
-
-class Page(unittest.TestCase):
-    """build.py writes index.html (no data inside) + page/*.js, each at most 1,000,000 bytes; the scripts rebuild data.json"""
-    def test_oversized_containers_split_without_losing_values_or_order(self):
-        # Read the pure builder functions without running build.py's input loading and build side effects.
-        tree = ast.parse(Path(ROOT, 'build.py').read_text())
-        nodes = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == 'page_assignment_parts']
-        scope = {'json': json, 'PAGE_FILE_LIMIT': L.GIT_FILE_LIMIT}
-        exec(compile(ast.Module(body=nodes, type_ignores=[]), 'build.py', 'exec'), scope)
-        split = scope['page_assignment_parts']
-        row = {'unicode': 'Ω' * (L.GIT_FILE_LIMIT // 24)}
-        value = {'rows': [row for _ in range(8)], 'nested': {'quoted"key': row}, 'empty': [], 'false': False, 'null': None}
-        before = json.dumps(value)
-        parts = split('data', 'window.FIT_DATA', value)
-        self.assertEqual(parts, split('data', 'window.FIT_DATA', value), 'deterministic scripts and filenames')
-        self.assertEqual(parts[0][0], 'data.js')
-        self.assertGreater(len(parts), 1)
-        self.assertEqual(len(set(n for n, _ in parts)), len(parts))
-        self.assertTrue(all(len(s.encode()) <= L.GIT_FILE_LIMIT for _, s in parts))
-        js = "const vm=require('vm'),fs=require('fs'),ctx={window:{}};JSON.parse(fs.readFileSync(0,'utf8')).forEach(s=>vm.runInNewContext(s,ctx));process.stdout.write(JSON.stringify(ctx.window.FIT_DATA));"
-        p = subprocess.run(['node', '-e', js], input=json.dumps([s for _, s in parts]), capture_output=True, text=True)
-        self.assertEqual(p.returncode, 0, p.stderr)
-        self.assertEqual(json.loads(p.stdout), value)
-        self.assertEqual(json.dumps(value), before, 'builder must not mutate source values')
-        scalar = 'x' * L.GIT_FILE_LIMIT
-        self.assertGreater(len(split('data', 'window.FIT_DATA', scalar)[0][1].encode()), L.GIT_FILE_LIMIT,
-                           'an indivisible scalar remains visible to the existing build refusal, never silently truncated')
-
-    def test_page_parts_rebuild_the_data(self):
-        page = os.path.join(ROOT, 'page')
-        built, log = builddata.ensure()
-        if not built:
-            self.skipTest('UNKNOWN: no data.json and build.py did not write one: ' + log)
-        with open(os.path.join(ROOT, 'index.html')) as f:
-            html = f.read()
-        self.assertLess(len(html), 8 << 10, 'index.html holds markup and script tags only')
-        srcs = re.findall(r'<script src="([^"]+)"></script>', html)
-        self.assertEqual(srcs[0], 'page/data.js')
-        # the code scripts come last, in build.py's PAGE_CODE order (src/paths.js joined it with the summit path tracker)
-        self.assertEqual(srcs[-3:], ['src/model.js', 'src/paths.js', 'src/app.js'])
-        for s in srcs:
-            self.assertTrue(os.path.exists(os.path.join(ROOT, s)), s)
-            size = os.path.getsize(os.path.join(ROOT, s))
-            self.assertLessEqual(size, 1_000_000, '%s: %d bytes, too close to the 1 MiB the Atlas export refuses; split it (build.py PAGE_FILE_LIMIT)' % (s, size))
-        js = ("const vm = require('vm'), fs = require('fs'); const ctx = { window: {} };"   # node -e: argv[1:] are the files
-              "process.argv.slice(1).forEach(f => vm.runInNewContext(fs.readFileSync(f, 'utf8'), ctx));"
-              "process.stdout.write(JSON.stringify(ctx.window.FIT_DATA));")
-        p = subprocess.run(['node', '-e', js] + [os.path.join(ROOT, s) for s in srcs if s.startswith('page/')], capture_output=True, text=True)
-        self.assertEqual(p.returncode, 0, p.stderr)
-        with open(os.path.join(ROOT, 'data.json')) as f:
-            self.assertEqual(json.loads(p.stdout), json.load(f), 'the page scripts put back exactly data.json')
 
 
 if __name__ == '__main__':

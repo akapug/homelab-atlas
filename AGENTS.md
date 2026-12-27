@@ -37,7 +37,7 @@ GitHub Pages site built from `docs/`. No build step for the Markdown.
 | `GLOSSARY.md` | terms | decoding shorthand |
 | `CHANGELOG.md`, `CONTRIBUTING.md` | history; what a result needs | adding results |
 | `tools/check_atlas.py` | atlas.json vs the cited pages, and every Markdown link | before a push |
-| `docs/` | GitHub Pages output for Recipe Maker (generated; do not hand-edit) | |
+| `docs/`, `hillclimb/` | the Hillclimb page and the record it is drawn from (generated; do not hand-edit) | what runs on a card, and how fast |
 
 ## Naming crosswalk
 
