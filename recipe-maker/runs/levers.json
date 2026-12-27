@@ -11270,6 +11270,116 @@
    "plain": "Built-in faster prompt kernels: forecast small gain, not run yet",
    "date": "2026-12-26",
    "model": "q4-35b"
+  },
+  {
+   "box": "odie",
+   "engine": "xe-serve",
+   "card": "b70",
+   "lever": "the combined think-less pack on real agent work, first hour",
+   "goal": "smarts",
+   "verdict": "measured",
+   "label": "MEASURED",
+   "kind": [
+    "finetune"
+   ],
+   "class": "config-sampler",
+   "note": "Failed calls 87.4 a thousand against 16.9 for the old pack; 211 of 248 sit in two chats that circled with small changes, which a same-call count cannot see. The harm stop on single replies had passed it an hour before. It does not leave the house.",
+   "src": "lab notes; lab notes",
+   "plain": "Passed the single-reply check, then two chats went round in circles",
+   "date": "2026-12-26",
+   "model": "q4-35b"
+  },
+  {
+   "box": "odie",
+   "engine": "xe-serve",
+   "card": "b70",
+   "lever": "one think-less change at half strength and our loop cure, without the second change",
+   "goal": "smarts",
+   "verdict": "open",
+   "label": "MEASURED",
+   "kind": [
+    "finetune",
+    "quant"
+   ],
+   "class": "config-sampler",
+   "note": "Pack built. After a patch that failed, the combined pack tried again without a thought in 33 of 100 places (forecast 48, missed); the recorded chats did so in 30, so the set may not tell packs apart. No harm check yet. It does not leave the house.",
+   "src": "lab notes",
+   "plain": "A milder pack is built; not yet checked for harm",
+   "date": "2026-12-26",
+   "model": "q4-35b"
+  },
+  {
+   "box": "snoopy",
+   "engine": "llama.cpp",
+   "card": "3090ti",
+   "form": "desk",
+   "lever": "newer llama.cpp build with prompt pieces of 1,024 on the 3090 Ti",
+   "goal": "speed",
+   "verdict": "measured",
+   "label": "MEASURED",
+   "kind": [
+    "engine-version"
+   ],
+   "class": "prompt-read",
+   "note": "Reads 1.30 times as fast (4,017 to 5,231 tok/s), writes 1.002 times; recorded turns of one and three agents take 15 to 22 % less time. Same next token at 177 of 180 places. Kept out of service by its writing rule until decided.",
+   "src": "lab notes",
+   "plain": "Newer engine reads prompts 1.3 times as fast, writes the same",
+   "date": "2026-12-26",
+   "model": "q4-35b"
+  },
+  {
+   "box": "dell-3620-1",
+   "engine": "llama.cpp",
+   "card": "cpu",
+   "lever": "the household box on a Dell with no card: four hours offline",
+   "goal": "reach",
+   "verdict": "measured",
+   "label": "MEASURED",
+   "kind": [
+    "install"
+   ],
+   "class": "ops",
+   "note": "Made something up on 3 of 89 look-up questions; four hours level (0.99 of the speed); back within 54 s after four restarts. Slow: half the answers take over 41 s, forecast 23, missed.",
+   "src": "lab notes",
+   "plain": "No-card household box works and stays up, but is slow",
+   "date": "2026-12-26",
+   "model": "q4-35b"
+  },
+  {
+   "box": "odie",
+   "engine": "xe-serve",
+   "card": "b70",
+   "lever": "the ready-made page reader on a fresh sealed set of banks",
+   "goal": "reach",
+   "verdict": "open",
+   "label": "MEASURED",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness",
+   "note": "2 of 24 right with 0 changes, forecast 9, missed: it had been repaired against one bank only.",
+   "src": "lab notes",
+   "plain": "Page reader failed on new banks: fitted to one",
+   "date": "2026-12-26",
+   "model": "q4-35b"
+  },
+  {
+   "box": "odie",
+   "engine": "xe-serve",
+   "card": "b70",
+   "lever": "give the model the true count in place of a page sentence that no longer has it",
+   "goal": "smarts",
+   "verdict": "cured",
+   "label": "MEASURED",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness",
+   "note": "Asked how many are late and given no number, it made one up (4 of 10 answers); counted from the data and handed over, 10 of 10 right.",
+   "src": "lab notes",
+   "plain": "Asked for a count it lacked, it made one up; now counted",
+   "date": "2026-12-26",
+   "model": "q4-35b"
   }
  ],
  "not_levers": {
