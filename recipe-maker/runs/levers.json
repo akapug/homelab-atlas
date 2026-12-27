@@ -11580,6 +11580,42 @@
    "src": "lab notes",
    "plain": "A second milder pack, not yet judged",
    "model": "q4-35b"
+  },
+  {
+   "box": "odie",
+   "engine": "xe-serve",
+   "card": "b70",
+   "date": "2026-12-27",
+   "goal": "cost",
+   "verdict": "open",
+   "label": "MEASURED",
+   "kind": [
+    "harness"
+   ],
+   "class": "ops",
+   "lever": "count finished jobs a card hour in the early morning",
+   "note": "6.5 against a forecast of 4.4 (3.0 to 6.0): 3.1 before 6:30 and 11.0 after. One reading; more work waiting is the likely cause, not shown.",
+   "src": "lab notes; lab notes",
+   "plain": "Jobs finished an hour doubled mid-morning; cause not shown",
+   "model": "q4-35b"
+  },
+  {
+   "box": "odie",
+   "engine": "xe-serve",
+   "card": "b70",
+   "date": "2026-12-27",
+   "goal": "cost",
+   "verdict": "open",
+   "label": "MEASURED",
+   "kind": [
+    "harness"
+   ],
+   "class": "ops",
+   "lever": "find where the local agent spends hours that end in nothing",
+   "note": "16.5 % of its hours (forecast 13, missed), falling by day 20, 13, 11. Most of it is proving again a change already in: the rule that stops it is not live yet.",
+   "src": "homelab lab notes",
+   "plain": "A sixth of the hours ends in nothing, mostly re-checking done work",
+   "model": "q4-35b"
   }
  ],
  "not_levers": {
