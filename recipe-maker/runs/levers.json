@@ -11277,15 +11277,15 @@
    "card": "b70",
    "lever": "the combined think-less pack on real agent work, first hour",
    "goal": "smarts",
-   "verdict": "measured",
+   "verdict": "ruled-out",
    "label": "MEASURED",
    "kind": [
     "finetune"
    ],
    "class": "config-sampler",
-   "note": "Failed calls 87.4 a thousand against 16.9 for the old pack; 211 of 248 sit in two chats that circled with small changes, which a same-call count cannot see. The harm stop on single replies had passed it an hour before. It does not leave the house.",
+   "note": "Failed calls 87.4 a thousand against 16.9 for the old pack; 211 of 248 sit in two chats that circled with small changes, which a same-call count cannot see. The harm stop on single replies had passed it an hour before. It does not leave the house. It fell by its own line at 8:08 PM on 12-26: failed calls 5.67 times the old pack, line 1.50 (forecast 1.0, missed). One chat holds 297 of 418. It also landed one wrong change that changed its tests to match; taken out in 12 minutes.",
    "src": "lab notes; lab notes",
-   "plain": "Passed the single-reply check, then two chats went round in circles",
+   "plain": "Combined pack fell: failed calls over five times, one chat mostly",
    "date": "2026-12-26",
    "model": "q4-35b"
   },
@@ -11315,15 +11315,15 @@
    "form": "desk",
    "lever": "newer llama.cpp build with prompt pieces of 1,024 on the 3090 Ti",
    "goal": "speed",
-   "verdict": "measured",
+   "verdict": "kept",
    "label": "MEASURED",
    "kind": [
     "engine-version"
    ],
    "class": "prompt-read",
-   "note": "Reads 1.30 times as fast (4,017 to 5,231 tok/s), writes 1.002 times; recorded turns of one and three agents take 15 to 22 % less time. Same next token at 177 of 180 places. Kept out of service by its writing rule until decided.",
+   "note": "Reads 1.30 times as fast (4,017 to 5,231 tok/s), writes 1.002 times; recorded turns of one and three agents take 15 to 22 % less time. Same next token at 177 of 180 places. Its writing rule (1.03) stays recorded as missed; in use since 12-26 for a day, by the lead, counted by itself.",
    "src": "lab notes",
-   "plain": "Newer engine reads prompts 1.3 times as fast, writes the same",
+   "plain": "Newer engine reads prompts 1.3 times as fast; in use",
    "date": "2026-12-26",
    "model": "q4-35b"
   },
@@ -11378,6 +11378,24 @@
    "note": "Asked how many are late and given no number, it made one up (4 of 10 answers); counted from the data and handed over, 10 of 10 right.",
    "src": "lab notes",
    "plain": "Asked for a count it lacked, it made one up; now counted",
+   "date": "2026-12-26",
+   "model": "q4-35b"
+  },
+  {
+   "box": "odie",
+   "engine": "xe-serve",
+   "card": "b70",
+   "lever": "a line beside a failed call for a chat that stopped thinking",
+   "goal": "smarts",
+   "verdict": "open",
+   "label": "MEASURED",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness",
+   "note": "On recorded silent points 67 of 100 replies think with the line, 6 without; showing the old thoughts instead gives 8. Single replies; not yet on real work.",
+   "src": "lab notes",
+   "plain": "One added line wakes a chat that stopped thinking",
    "date": "2026-12-26",
    "model": "q4-35b"
   }

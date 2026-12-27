@@ -13,7 +13,7 @@ it or says it is unpublished, and the losers stay in the notebook, because the n
 were measured in tokens per second, and some in pages of confident garbage text.
 
 **Try Recipe Maker in your browser:** [akapug.github.io/homelab-atlas](https://akapug.github.io/homelab-atlas/).
-Pick one of our four boxes and see which layouts of a big MoE model fit it, how fast each should run, and how
+Pick one of our own boxes and see which layouts of a big MoE model fit it, how fast each should run, and how
 the predictions compare with our measured runs. Nothing to install.
 
 ## Where it stands (2026-12-25)
@@ -46,7 +46,7 @@ Earlier, up to 12-19:
   retention, an earlier build read 0.969x and this one has not been run. [3090 Ti entry](3090-ti/#qwen4-35b-a3b-on-our-own-engine-1131x-a-warm-vllm-server-on-recorded-agent-turns-2026-12-16-to-12-19)
 - **NemoChonk Nano 95B-A7B with two thirds of its experts in RAM: 35.4 tok/s on the 3090 Ti, 24.1 on the Quadro RTX 6000.**
   Mistral's new 95B MoE (6B active) on llama.cpp with our MXFP4 + Q8_0 GGUF, 9 of 28 expert layers on the card: one
-  agent at 35.4 tok/s, 4 of 4 short repository tasks, prefill 1,082-1,147 tok/s. On the RTX 6000, which moved on 12-18 to an HP Z840 that is not one of the four boxes
+  agent at 35.4 tok/s, 4 of 4 short repository tasks, prefill 1,082-1,147 tok/s. On the RTX 6000, which moved on 12-18 to an HP Z840 outside the hardware table
   with 1 TB of DDR4, 24.1 under build load (26.1 median across 39 requests of 16+ tokens) and 4 of 4. Quality evidence is those tasks only.
   [3090 Ti](3090-ti/#nemochonk-nano-95b-a7b-354-toks-with-two-thirds-of-its-experts-in-ddr5-2026-12-19), [RTX 6000](rtx-6000/#nemochonk-nano-95b-a7b-241-toks-for-one-agent-with-most-experts-in-ddr4-2026-12-19)
 - **Hydra 1 Flash's 2.2x token saving did not reproduce on our tasks.** Paired against GLM-5.3-Flash, its base, at the
@@ -211,7 +211,7 @@ tok/s against its build's 68.8 decode.
 
 ## The hardware
 
-Four boxes, six GPUs from three vendors and five architectures, 1.5 TB of DRAM between them (as of 2026-12-17: on
+Our own boxes, six GPUs from three vendors and five architectures, 1.5 TB of DRAM between them (as of 2026-12-17: on
 12-18 the Quadro RTX 6000 moved to an HP Z840, a fifth machine, and its page says which results ran where). Each card has its own
 page with its best results first, the commands to reproduce them, and what did not work. Every result is one request
 at a time unless it says otherwise.

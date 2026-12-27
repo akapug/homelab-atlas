@@ -63,7 +63,7 @@ the rest of the repo, are in the [GLOSSARY](GLOSSARY.md).
 | [`agent-eval/`](b70/agent-eval/) | no GPU needed | an OpenAI-compatible server, a proxy, Docker | two B70s | [section 6](#agent-eval-can-a-local-model-finish-real-repository-work) |
 | [`bench/`](b70/bench/) | no GPU needed | llama-server or an OpenAI-compatible server | B70 | [section 6](#bench-the-measurements-behind-the-numbers) |
 | [`autoround-dequant-check.py`](b70/vllm-xpu/autoround-dequant-check.py) | no GPU needed | Python with numpy | CPU | [section 6](#autoround-dequant-checkpy-is-a-4-bit-checkpoint-sound) |
-| [`recipe-maker/`](recipe-maker/) | no GPU needed | Python 3 and node, standard library only | four boxes: RTX 3090 Ti, Quadro RTX 6000 + Optane, Arc Pro B70, EPYC CPU-only | [section 6](#recipe-maker-plan-a-moe-layout-before-you-run-it) |
+| [`recipe-maker/`](recipe-maker/) | no GPU needed | Python 3 and node, standard library only | our own boxes: RTX 3090 Ti, Quadro RTX 6000 + Optane, Arc Pro B70, EPYC CPU-only | [section 6](#recipe-maker-plan-a-moe-layout-before-you-run-it) |
 | [`tail-trainer/`](tail-trainer/): a LoRA on the last blocks of a MoE GGUF, checked against llama.cpp, exported as a llama.cpp adapter | per card (any torch backend) | stock llama.cpp (CPU, to dump), torch + gguf-py | RTX 6000, MI25 | [section 7](#tail-trainer-a-lora-on-the-last-blocks-of-any-moe-gguf) |
 | [`tail-portable/`](tail-portable/): torch builds and install scripts per card, an op probe, an XPU wrong-result repro | per card (Intel, NVIDIA, AMD) | torch 2.10-2.15+xpu, 2.9.1+cu126, TheRock 2.11 for gfx900 | B70, RTX 6000, MI25 (1080 Ti install only) | [section 7](#7-pytorch-on-older-and-other-cards-which-torch-build-works) |
 | `amdgpu` cold-boot wait (`psp_v3_1.c`) | AMD Vega 10 only | Ubuntu kernel 6.8 `amdgpu`, rebuilt | MI25 | [the MI25 entry](mi25/README.md#the-card-and-the-stack) |
@@ -72,7 +72,7 @@ the rest of the repo, are in the [GLOSSARY](GLOSSARY.md).
 
 ## Our machine
 
-Four boxes; the [README](README.md#the-hardware) has the full table. The B70 numbers in sections 1-4 come from the
+Our own boxes; the [README](README.md#the-hardware) has the full table. The B70 numbers in sections 1-4 come from the
 configuration below. If yours matches, this is what they were measured on.
 
 - **The B70 model server, until 2026-10-07**: an AMD Ryzen 9 9950X3D (AM5) with two Intel Arc Pro B70 (32 GB each), on Linux
