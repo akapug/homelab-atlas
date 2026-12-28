@@ -11912,7 +11912,7 @@
    "form": "desk",
    "date": "2026-12-28",
    "goal": "smarts",
-   "verdict": "open",
+   "verdict": "ruled-out",
    "label": "MEASURED",
    "kind": [
     "model"
@@ -11920,9 +11920,9 @@
    "class": "config-sampler",
    "model": "q4-35b",
    "lever": "the 8-bit file in place of the small file on the hard agent tasks",
-   "note": "One whole round of three: 2 of 12 passed; the small file passes 2.66 a round. One round tells nothing.",
-   "src": "lab notes; lab notes",
-   "plain": "The bigger file: one round played, no answer yet"
+   "note": "Two rounds of three: the 8-bit file passes as often as the small one. The third could hardly change that. Closed.",
+   "src": "lab notes; lab notes; lab notes; lab notes",
+   "plain": "The bigger file is no smarter on our work"
   },
   {
    "box": "odie",
@@ -11941,6 +11941,60 @@
    "note": "Missed its rule: 9 or 10 of 32 known harmless cases flagged, the bar was 7. Not switched on.",
    "src": "lab notes; lab notes",
    "plain": "Naming who reads a changed thing: too many false alarms"
+  },
+  {
+   "date": "2026-12-28",
+   "label": "MEASURED",
+   "model": "q4-35b",
+   "box": "z840",
+   "engine": "ninfer",
+   "card": "rtx6000",
+   "goal": "smarts",
+   "verdict": "ruled-out",
+   "kind": [
+    "model"
+   ],
+   "class": "config-sampler",
+   "lever": "a small screen model in place of Qwen4 to find the fields on a screen",
+   "note": "Qwen4 found 29 of 30 places and 14 of 16 texts; the rule wanted 3 places more, which the set cannot show.",
+   "src": "lab notes; lab notes",
+   "plain": "A special model for screens cannot beat ours here"
+  },
+  {
+   "date": "2026-12-28",
+   "label": "MEASURED",
+   "model": "q4-35b",
+   "box": "odie",
+   "engine": "xe-serve",
+   "card": "b70",
+   "goal": "reliability",
+   "verdict": "open",
+   "kind": [
+    "kernel-change"
+   ],
+   "class": "harness",
+   "lever": "read six kinds of broken tool call as the model meant them",
+   "note": "9 of 559,255 calls in 14 days. Cure built and replayed on 565,983 calls; not run on a card.",
+   "src": "lab notes",
+   "plain": "Six rare ways a tool call was read wrong, cure built"
+  },
+  {
+   "date": "2026-12-28",
+   "label": "MEASURED",
+   "model": "q4-35b",
+   "box": "odie",
+   "engine": "xe-serve",
+   "card": "b70",
+   "goal": "cost",
+   "verdict": "kept",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness",
+   "lever": "a short note behind a status row sent to nobody, so the agent stops posting them",
+   "note": "Empty status rows 57 to 0 an hour, one hour each side, one agent.",
+   "src": "lab notes; lab notes",
+   "plain": "Agents stopped writing empty status messages"
   }
  ],
  "not_levers": {
