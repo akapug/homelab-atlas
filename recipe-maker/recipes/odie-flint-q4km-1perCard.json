@@ -6,7 +6,7 @@
  "engine": "sycl",
  "engine_build": "mainline llama.cpp SYCL >= b11803 (F16-overflow expert-activation scaling workaround)",
  "files": [
-  {"path": "/mnt/bulk/models/flint-bartowski-GGUF/RecursiveSI_flint-Q4_K_M.gguf", "holds": "experts + non-experts", "access": "loaded", "note": "bartowski Q4_K_M, 25,346,651,360 bytes; header read into data/models/flint.json"}
+  {"path": "flint-bartowski-GGUF/RecursiveSI_flint-Q4_K_M.gguf", "holds": "experts + non-experts", "access": "loaded", "note": "bartowski Q4_K_M, 25,346,651,360 bytes; header read into data/models/flint.json"}
  ],
  "conditions": {
   "engine_flags": "llama-server -ngl 99 -fa on -c 262144 -np 2 --cache-type-k q8_0 --cache-type-v q8_0 -ub 2048 -b 2048 --jinja --metrics --cache-reuse 256, one container per card (:8101, :8102), dp-affinity-proxy :8090",

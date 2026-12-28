@@ -177,7 +177,7 @@ GSQ IQ3_S; the prune's quality cost is not in the KLD). Host overhead is borrowe
 odie layouts: 2x B70 SYCL layer split (knob "free odie B70 #2" turns the resident-service reserve off) and 1x B70 Coder.
 
 **Strata** (engines.strata, Niko1221/Strata @477ac13c) is check-only: no rate model, so no solver curves. It is listed on
-snoopy's 3090 Ti (the CUDA sm_86 + znver5 package odie:/mnt/bulk/build/strata-477ac13c-sm86-z5) and on odie's B70s, because
+snoopy's 3090 Ti (the CUDA sm_86 + znver5 package strata-477ac13c-sm86-z5) and on odie's B70s, because
 the source has a SYCL backend. There is no upstream SYCL build; the XeStrata port below runs on odie. Strata sizes its own
 expert cache from free VRAM, so its VRAM check is UNKNOWN until the recipe gives vram.peak_gib (the qfn-e2e.sh run
 samples it under the 12.7k prompt); then the check is peak vs card total. snoopy /scratch stays a disk of kind UNKNOWN until read.

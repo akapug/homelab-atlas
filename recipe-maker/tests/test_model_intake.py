@@ -149,7 +149,7 @@ class CardsNameNoHomeDirectory(unittest.TestCase):
         for top in ("home", "Users"):
             p = os.path.join("/", top, "someone", "dllm", "models", "x.gguf")
             self.assertEqual(mi.src_path(p), "~/dllm/models/x.gguf")
-        self.assertEqual(mi.src_path("/mnt/bulk/models/x.gguf"), "/mnt/bulk/models/x.gguf")
+        self.assertEqual(mi.src_path("/mnt/models/x.gguf"), "/mnt/models/x.gguf")
 
     def test_no_model_card_carries_a_home_path(self):
         d = os.path.join(ROOT, "data", "models")

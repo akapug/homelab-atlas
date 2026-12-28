@@ -183,10 +183,10 @@ V41_P = 5120 * 2304 * 3
 GLM_P = 4096 * 2048 * 3
 GLM_LAYERS = sorted({int(t[0].split('.')[1]) for t in json.load(open(os.path.join(SRC, 'hdr-glm.json')))['tensors'] if '_exps' in t[0] and not t[0].startswith('blk.%d.' % GLM_MTP_BLOCK)})
 glm_bpw = glmex * GiB * 8 / (42 * 288 * GLM_P)
-HV41 = 'GGUF header, odie /mnt/bulk/models/DeepSeek-V4.1-Flash-vcruz-Q8_0 (read 2026-10-17 with src/gguf-header.py; dump src/hdr-v41.json)'
+HV41 = 'GGUF header, odie DeepSeek-V4.1-Flash-vcruz-Q8_0 (read 2026-10-17 with src/gguf-header.py; dump src/hdr-v41.json)'
 GLMQ3_EXP_B = 134398000000  # UD-Q3_K_XL routed bytes, blocks 3-44 (block 45 = MTP, 3.435 GB, not counted)
 GLMQ3_SRC = 'GGUF headers odie /models/glm53-gguf/UD-Q3_K_XL (read 2026-10-18 with probe/model_intake.py --ssh odie; per-block table lab notes)'
-HGLM = 'GGUF header, odie /mnt/bulk/models/GLM-5.3-Flash-unsloth-UD-Q4_K_XL-GGUF (read 2026-10-17; dump src/hdr-glm.json)'
+HGLM = 'GGUF header, odie GLM-5.3-Flash-unsloth-UD-Q4_K_XL-GGUF (read 2026-10-17; dump src/hdr-glm.json)'
 
 
 # ---------------- heat ----------------
@@ -748,7 +748,7 @@ engines = {
                             'entrypoint), 92.7 tok/s code decode, answer checks 6/6 at effort none and high (runs/bench-raw/odie-strata-xe0145-cookbook-1019.jsonl)',
                'models': ['fnx', 'fnxc', 'v41'], 'no_solver': True, 'self_sizing_cache': True,
                'overlap': n(0.0, 'UNKNOWN', 'UNKNOWN: no rate model yet; Strata is check-only (no solver curves)'),
-               'packages': {'snoopy': {'backend': 'cuda', 'path': 'odie:/mnt/bulk/build/strata-477ac13c-sm86-z5 (image strata:477ac13c-sm86-z5, sm_86 + znver5, CUDA 13; SHA256SUMS)', 'src': 'odie ~/qfn-kit/Dockerfile.z5 + build-strata-z5.sh (READ 10-17)'},
+               'packages': {'snoopy': {'backend': 'cuda', 'path': 'strata-477ac13c-sm86-z5 (image strata:477ac13c-sm86-z5, sm_86 + znver5, CUDA 13; SHA256SUMS)', 'src': 'odie ~/qfn-kit/Dockerfile.z5 + build-strata-z5.sh (READ 10-17)'},
                             'odie': {'backend': 'sycl', 'path': 'odie container qfn-xestrata (chriscorbell/intel-arc-pro-b70-qwen38-flash-next @6aad350 = XeStrata xe0.1.40.2.2, the SYCL port of Strata)', 'src': 'lab notes; measured run-1018T1549 (51.3 tok/s, GSQ-RCO IQ3_S)'}},
                'backend_note': 'snoopy: CUDA sm_86 Strata build. odie: XeStrata (SYCL port, chriscorbell recipe 6aad350), measured on B70 #1 2026-10-18 with the GSQ-RCO IQ3_S file; upstream Strata SYCL kernels are still listed "built, not run" in its lab notes.',
                'scope_note': 'self-sizes its expert cache (--expert-cache auto) after dense, MTP, KV and its own prompt buffers, from measured free VRAM'},

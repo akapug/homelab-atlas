@@ -23,6 +23,7 @@ const fs = require('fs'), path = require('path');
 for (const s of [process.stdout, process.stderr]) if (s._handle && typeof s._handle.setBlocking === 'function') s._handle.setBlocking(true);
 const FM = require('./src/model.js');
 const ACC = require('./src/accuracy.js');
+if (!fs.existsSync(path.join(__dirname, 'data.json'))) { console.error('The data is not worked out yet. Once, half a minute: python3 build.py   Then this again.'); process.exit(2); }
 const storedData = fs.readFileSync(path.join(__dirname, 'data.json'), 'utf8'), data = JSON.parse(storedData);
 const args = process.argv.slice(2);
 const quick = args.includes('--quick');

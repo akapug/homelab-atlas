@@ -1633,7 +1633,7 @@
                 "the pi adapter merged into a Q6_K base on the 3090 Ti, 1 h budget, the same 10 tasks",
                 "batching above 8 agents (measured concurrency 2.6 generating at 8)"
               ],
-              "reopen_when": "the Q6_K pair (merged pi against the same-quantiser base, built: odie /mnt/bulk/models/Qwen3.8-27B-pi-merged-GGUF) runs on a card with ~23 GiB free",
+              "reopen_when": "the Q6_K pair (merged pi against the same-quantiser base, built: odie Qwen3.8-27B-pi-merged-GGUF) runs on a card with ~23 GiB free",
               "src": "lab notes"
             },
             {
@@ -2074,7 +2074,7 @@
               ],
               "untried": [
                 "why bel-server decodes 30 % below Strata on the same UD-IQ4_XS bytes on SM86 (no profile taken)",
-                "L1 on a real NLHR card: GSQ-RCO IQ3_XXS (<= 1.4 GiB spilled) and UD-IQ4_XS through upstream --moe-cache-mib on the P100"
+                "L1 on a real side-project card: GSQ-RCO IQ3_XXS (<= 1.4 GiB spilled) and UD-IQ4_XS through upstream --moe-cache-mib on the P100"
               ],
               "box": "snoopy",
               "recipe": "Recipe Maker rows snoopy-qwen4-35b-a3b-udiq4xs-3090ti-betelgeuse-{plain,saga-adaptive,saga-seq7}-c1s-1214, -np6-ncmoe18{,-saga-adaptive}-replay-1214, -16g-ncmoe14-cache1g-c1s-1214",
@@ -3458,7 +3458,7 @@
               "parents": [
                 "q4-35b-lead-betelgeuse-v010-1213"
               ],
-              "short": "tandem.cpp (llama.cpp patch: hot experts cached in VRAM, the CPU computes some misses while others upload) for Qwen4-35B-A3B on a 16 GB card: 13-14 tok/s against 7.4 without the cache (harvested 12-15, UNVERIFIED); an entrant for the open lab notes engine bake-off and the NLHR 16 GB cards (P100 arriving)",
+              "short": "tandem.cpp (llama.cpp patch: hot experts cached in VRAM, the CPU computes some misses while others upload) for Qwen4-35B-A3B on a 16 GB card: 13-14 tok/s against 7.4 without the cache (harvested 12-15, UNVERIFIED); an entrant for the open lab notes engine bake-off and the side-project 16 GB cards (P100 arriving)",
               "best": "none yet: the claim is read, not measured",
               "state": "untested",
               "limit": "a VRAM expert cache pays only where experts spill: Betelgeuse's was dead on the 3090 Ti (every expert fits) while its 16 GB shape measured 0.743x of whole-on-card at 3.08 ms a token of misses; lab notes's plan lists tandem.cpp's cache dispatch and quant support as UNKNOWN",
@@ -8117,7 +8117,7 @@
                 "ink-b70-spec-k-sweep-1207"
               ],
               "short": "DFlash2 drafter trained for a longer block (12 or 16) on the B70 pool, served at K=11 / K=15 in place of ckpt-best K=7",
-              "best": "MEASURED 12-04 (run row odie-inkling2mini-b70-c1-real14-k15-b16-falsified-1204): block_size=16 retrain of ckpt-best (179 s, snoopy 3090 Ti; odie /mnt/bulk/lab notes) at K=15 on c1, 24w real14 TRUE COLD: accept 3.723 vs 3.486 (+6.8 %), eff step 391.3 vs 261.4 ms (+49.7 %), turns/hr -7.3 %. MEASURED 12-08 00:06Z live c0 ckpt-best K=7: cumulative accept by position 0.647/0.452/0.328/0.251/0.192/0.150/0.113, conditional ~0.75. DERIVED (f calibrated on the 12-04 and 12-07 points): block 12 0.97-0.98x at 24w, 0.91-0.95x at 36w; block 16 0.93-0.97x / 0.82-0.91x, tail conditional 0.75 to 1.0",
+              "best": "MEASURED 12-04 (run row odie-inkling2mini-b70-c1-real14-k15-b16-falsified-1204): block_size=16 retrain of ckpt-best (179 s, snoopy 3090 Ti; odie lab notes) at K=15 on c1, 24w real14 TRUE COLD: accept 3.723 vs 3.486 (+6.8 %), eff step 391.3 vs 261.4 ms (+49.7 %), turns/hr -7.3 %. MEASURED 12-08 00:06Z live c0 ckpt-best K=7: cumulative accept by position 0.647/0.452/0.328/0.251/0.192/0.150/0.113, conditional ~0.75. DERIVED (f calibrated on the 12-04 and 12-07 points): block 12 0.97-0.98x at 24w, 0.91-0.95x at 36w; block 16 0.93-0.97x / 0.82-0.91x, tail conditional 0.75 to 1.0",
               "limit": "positions 1-7 held at today's values; a long-block training that lifts them by >= +0.33 (block 12) / +0.65 (block 16) a check would break even, unmeasured but ft850 (7x data) moved live accept +2.4 %; per-position cost 6.2 % a position measured at 24w and 36w; c=1 lanes not priced from a measurement",
               "state": "dead",
               "untried": [

@@ -53,7 +53,7 @@
  "E": 256,
  "k": 6,
  "P": 3145728,
- "P_src": "GGUF headers odie:/mnt/bulk/models/flint-bartowski-GGUF/RecursiveSI_flint-Q4_K_M.gguf: 3 x hidden 2048 x expert_ff 512",
+ "P_src": "GGUF headers odie:flint-bartowski-GGUF/RecursiveSI_flint-Q4_K_M.gguf: 3 x hidden 2048 x expert_ff 512",
  "tensor_names": [
   "blk.{L}.ffn_down_exps.weight",
   "blk.{L}.ffn_gate_exps.weight",
@@ -62,22 +62,22 @@
  "arch": {
   "v": "flint",
   "tag": "READ",
-  "src": "GGUF headers odie:/mnt/bulk/models/flint-bartowski-GGUF/RecursiveSI_flint-Q4_K_M.gguf"
+  "src": "GGUF headers odie:flint-bartowski-GGUF/RecursiveSI_flint-Q4_K_M.gguf"
  },
  "hidden": {
   "v": 2048,
   "tag": "READ",
-  "src": "GGUF headers odie:/mnt/bulk/models/flint-bartowski-GGUF/RecursiveSI_flint-Q4_K_M.gguf"
+  "src": "GGUF headers odie:flint-bartowski-GGUF/RecursiveSI_flint-Q4_K_M.gguf"
  },
  "expert_ff": {
   "v": 512,
   "tag": "READ",
-  "src": "GGUF headers odie:/mnt/bulk/models/flint-bartowski-GGUF/RecursiveSI_flint-Q4_K_M.gguf"
+  "src": "GGUF headers odie:flint-bartowski-GGUF/RecursiveSI_flint-Q4_K_M.gguf"
  },
  "n_shared": {
   "v": 2,
   "tag": "READ",
-  "src": "GGUF headers odie:/mnt/bulk/models/flint-bartowski-GGUF/RecursiveSI_flint-Q4_K_M.gguf"
+  "src": "GGUF headers odie:flint-bartowski-GGUF/RecursiveSI_flint-Q4_K_M.gguf"
  },
  "layers": {
   "v": {
@@ -90,7 +90,7 @@
    "linear_attention": []
   },
   "tag": "READ",
-  "src": "GGUF headers odie:/mnt/bulk/models/flint-bartowski-GGUF/RecursiveSI_flint-Q4_K_M.gguf"
+  "src": "GGUF headers odie:flint-bartowski-GGUF/RecursiveSI_flint-Q4_K_M.gguf"
  },
  "kv_bytes_per_token": {
   "v": 100352,
@@ -104,10 +104,10 @@
    "gib": 0.0
   },
   "tag": "READ",
-  "src": "GGUF headers odie:/mnt/bulk/models/flint-bartowski-GGUF/RecursiveSI_flint-Q4_K_M.gguf"
+  "src": "GGUF headers odie:flint-bartowski-GGUF/RecursiveSI_flint-Q4_K_M.gguf"
  },
  "intake": {
-  "source": "GGUF headers odie:/mnt/bulk/models/flint-bartowski-GGUF/RecursiveSI_flint-Q4_K_M.gguf",
+  "source": "GGUF headers odie:flint-bartowski-GGUF/RecursiveSI_flint-Q4_K_M.gguf",
   "tag": "READ",
   "files": [
    [
@@ -203,12 +203,12 @@
  "experts_gib": {
   "v": 21.617,
   "tag": "READ",
-  "src": "GGUF headers odie:/mnt/bulk/models/flint-bartowski-GGUF/RecursiveSI_flint-Q4_K_M.gguf: routed expert tensors"
+  "src": "GGUF headers odie:flint-bartowski-GGUF/RecursiveSI_flint-Q4_K_M.gguf: routed expert tensors"
  },
  "dense_gib": {
   "v": 1.679,
   "tag": "READ",
-  "src": "GGUF headers odie:/mnt/bulk/models/flint-bartowski-GGUF/RecursiveSI_flint-Q4_K_M.gguf: all tensors except routed experts, lookup tables, MTP and vision"
+  "src": "GGUF headers odie:flint-bartowski-GGUF/RecursiveSI_flint-Q4_K_M.gguf: all tensors except routed experts, lookup tables, MTP and vision"
  },
  "graph": {
   "about": "the fit graph (tools/fit_matrix.py): ids in the other registries, the copies of this model we know (data/variants.json ids + builds the registry lacks), and measurements with no run-ledger row; the matrix computes fits and bounds from these, never stored here",

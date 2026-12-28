@@ -608,7 +608,7 @@
    "class": "compute-slow-path",
    "verdict": "open",
    "note": "MEASURED 11-16 from 89,832 windows: host_ms = 11.09 + 2.124*rows, residuals unsystematic. A prompt row costs a full decode row (2.12 ms per row per stage), so prompt tokens read through windows run at about 470 tok/s per stage — slower than the serial path (850-1,185 tok/s) and far from what a GEMM over a prompt chunk should cost, since a chunk reads the weights once for many tokens. Linear per-row cost says products run per row, as GEMVs, rather than batched. Same class as Ornith's mixer (native_mmvq in passes of 8). Trimming rows is NOT the cure: a window's useful output is its decode rows.",
-   "src": "lab notes (89,832 windows; raw on odie ~/qfn-coder-pipool-12309/out/pool/raw-windows.txt.zst)",
+   "src": "lab notes (89,832 windows; raw on odie lab notes)",
    "quote": "host_ms = 11.09 + 2.1242 * rows over 89,832 windows, residuals unsystematic; a prompt row costs a full decode row"
   },
   {
@@ -699,7 +699,7 @@
    "verdict": "cured",
    "note": "the harness could not reach the model files or wait long enough; both cured.",
    "src": "lab notes",
-   "quote": "Library master: odie /mnt/bulk/models/GLM-5.3-Flash-REAP50-GGUF"
+   "quote": "Library master: odie GLM-5.3-Flash-REAP50-GGUF"
   },
   {
    "box": "odie",
@@ -3366,7 +3366,7 @@
    "date": "2026-12-07",
    "verdict": "ruled-out",
    "label": "MEASURED",
-   "note": "MEASURED 12-04 (run row odie-inkling2mini-b70-c1-real14-k15-b16-falsified-1204): block_size=16 retrain of ckpt-best (179 s, snoopy 3090 Ti; odie /mnt/bulk/lab notes) at K=15 on c1, 24w real14 TRUE COLD: accept 3.723 vs 3.486 (+6.8 %), eff step 391.3 vs 261.4 ms (+49.7 %), turns/hr -7.3 %. MEASURED 12-08 00:06Z live c0 ckpt-best K=7: cumulative accept by position 0.647/0.452/0.328/0.251/0.192/0.150/0.113, conditional ~0.75. DERIVED (f calibrated on the 12-04 and 12-07 points): block 12 0.97-0.98x at 24w, 0.91-0.95x at 36w; block 16 0.93-0.97x / 0.82-0.91x, tail conditional 0.75 to 1.0",
+   "note": "MEASURED 12-04 (run row odie-inkling2mini-b70-c1-real14-k15-b16-falsified-1204): block_size=16 retrain of ckpt-best (179 s, snoopy 3090 Ti; odie lab notes) at K=15 on c1, 24w real14 TRUE COLD: accept 3.723 vs 3.486 (+6.8 %), eff step 391.3 vs 261.4 ms (+49.7 %), turns/hr -7.3 %. MEASURED 12-08 00:06Z live c0 ckpt-best K=7: cumulative accept by position 0.647/0.452/0.328/0.251/0.192/0.150/0.113, conditional ~0.75. DERIVED (f calibrated on the 12-04 and 12-07 points): block 12 0.97-0.98x at 24w, 0.91-0.95x at 36w; block 16 0.93-0.97x / 0.82-0.91x, tail conditional 0.75 to 1.0",
    "src": "lab notes",
    "checked": "46 of 46 numbers of the note found in the cited README at homelab master (12-17)",
    "class": "compute-slow-path",
@@ -6534,7 +6534,7 @@
    "date": "2026-12-20",
    "verdict": "measured",
    "label": "MEASURED",
-   "note": "MEASURED 12-20 00:08-06:06Z on odie c1 through climb.py (4 ab/ba pairs a lane count, tune and held-out sets, f37's band carried: tune 1.98 %, held 0.82 %), kvreuse=1 against 0 on q4r2 with c0's env and words, spill tier on (droopy 18516, c1's pool 32 GiB; every counted round's container started connected). 12 lanes UNDO: tune +2.31 %, held +1.82 %, both above the band, but wait_max_s 2.611 s breaks the 2 s floor, and kvreuse=0 breaks it too (3.245 s). 8 lanes UNDO: tune +2.71 %, held +0.23 % inside its band. 0 lost prompts in every round; same greedy tokens (4,055 of 4,330 decided). The frozen load rule (kvt_load.py: a pair is disturbed when a round saw load5 >= 48 or load1 >= 64) found 4 of 4 and 3 of 4 pairs disturbed, so the record stands and load is unresolved at both. So lever 11's tier-down 12-lane KEEP does not stand with the tier on; climb.py kept() now refuses a KEEP judged on a tier other than c0's or not a KEEP at every lane count. Not promoted; c0 untouched. Forecast (unpublished) 10 of 10 ranges in; the 12-lane verdict (KEEP 0.6) missed, because the derivation never read the wait floor. droopy's 06:35-06:53Z power loss came after the last counted round (06:05:59Z). Calibration over levers 1-12 and this re-judge: 101 of 125. Homelab lab notes, merges unpublished and unpublished (12-20 07:40-07:44Z).",
+   "note": "MEASURED 12-20 00:08-06:06Z on odie c1 through climb.py (4 ab/ba pairs a lane count, tune and held-out sets, f37's band carried: tune 1.98 %, held 0.82 %), kvreuse=1 against 0 on q4r2 with c0's env and words, spill tier on (droopy 18516, c1's pool 32 GiB; every counted round's container started connected). 12 lanes UNDO: tune +2.31 %, held +1.82 %, both above the band, but wait_max_s 2.611 s breaks the 2 s floor, and kvreuse=0 breaks it too (3.245 s). 8 lanes UNDO: tune +2.71 %, held +0.23 % inside its band. 0 lost prompts in every round; same greedy tokens (4,055 of 4,330 decided). The frozen load rule (kvt_load.py: a pair is disturbed when a round saw load5 >= 48 or load1 >= 64) found 4 of 4 and 3 of 4 pairs disturbed, so the record stands and load is unresolved at both. So lever 11's tier-down 12-lane KEEP does not stand with the tier on; climb.py kept() now refuses a KEEP judged on a tier other than c0's or not a KEEP at every lane count. Not promoted; c0 untouched. Forecast (unpublished) 10 of 10 ranges in; the 12-lane verdict (KEEP 0.6) missed, because the derivation never read the wait floor. droopy's 06:35-06:53Z power loss came after the last counted round (06:05:59Z). Calibration over levers 1-12 and this re-judge: 101 of 125. lab notes, merges unpublished and unpublished (12-20 07:40-07:44Z).",
    "src": "lab notes",
    "class": "scheduler-slot",
    "kind": [
@@ -6829,7 +6829,7 @@
    "date": "2026-12-19",
    "verdict": "measured",
    "label": "MEASURED",
-   "note": "MEASURED 24.1 tok/s decode one agent (PREDICTED 26.0 [16.6, 33.0], frozen; most requests 26-28, some turns 4-11, fab load the INFERRED cause, load1 median 56), prefill 476 at 1,916 tokens and 508 at 7,960 (inside), 167 at 488 (above the band), card peak 21,969 MiB, 4/4 ds41 agent tasks, 2/2 tool steps. Lane nemochonk-gpu-1219 (bench unpublished, merges unpublished and unpublished); its two failed starts left guards in window.sh (an AVX-512 CPU backend on Broadwell, and --no-mmap gone from this llama.cpp), and --n-cpu-moe counts blocks (40), not MoE layers (28).",
+   "note": "MEASURED 24.1 tok/s decode one agent (PREDICTED 26.0 [16.6, 33.0], frozen; most requests 26-28, some turns 4-11, fab load the INFERRED cause, load1 median 56), prefill 476 at 1,916 tokens and 508 at 7,960 (inside), 167 at 488 (above the band), card peak 21,969 MiB, 4/4 ds41 agent tasks, 2/2 tool steps. lab notes (bench unpublished, merges unpublished and unpublished); its two failed starts left guards in window.sh (an AVX-512 CPU backend on Broadwell, and --no-mmap gone from this llama.cpp), and --n-cpu-moe counts blocks (40), not MoE layers (28).",
    "src": "lab notes",
    "class": "compute-slow-path",
    "kind": [
@@ -6849,7 +6849,7 @@
    "date": "2026-12-19",
    "verdict": "measured",
    "label": "MEASURED",
-   "note": "MEASURED 35.4 tok/s decode one agent (PREDICTED 37.8 [29.1, 42.5], frozen; all 42 requests at 24 or more, median 36.4; load1 median 25), prefill 423 at 488 tokens, 1,082 at 1,916 and 1,147 at 7,960, card peak 22,118 of 24,564 MiB, 4/4 ds41 agent tasks, 2/2 tool steps. Lane snoopy-replay-1219 (index line unpublished, merge unpublished); README: 'The 3090 Ti row holds its forecast'; below centre, the CPU expert reads or fab's load on the other cores, which is UNKNOWN.",
+   "note": "MEASURED 35.4 tok/s decode one agent (PREDICTED 37.8 [29.1, 42.5], frozen; all 42 requests at 24 or more, median 36.4; load1 median 25), prefill 423 at 488 tokens, 1,082 at 1,916 and 1,147 at 7,960, card peak 22,118 of 24,564 MiB, 4/4 ds41 agent tasks, 2/2 tool steps. lab notes (index line unpublished, merge unpublished); README: 'The 3090 Ti row holds its forecast'; below centre, the CPU expert reads or fab's load on the other cores, which is UNKNOWN.",
    "src": "lab notes",
    "class": "compute-slow-path",
    "kind": [
@@ -7190,7 +7190,7 @@
    "date": "2026-12-20",
    "verdict": "measured",
    "label": "MEASURED",
-   "note": "MEASURED 12-20 on lassie's MI25 beside the CPU (fit-viz lab notes, 111bd46b; homelab lane mi50-dpm-1220, frozen PREDICTION-2 unpublished): Ornith-1.5-35B-A3B Q2_K_L llama-bench tg128 -ngl 33..42 -t 16, cap 110 W, legs auto/pin/auto/pin/auto with mi25-dpm.sh reset before each later auto leg (level auto after high or manual alone leaves HBM at 945 MHz). Fresh auto parks HBM at 167/500 MHz on busy samples and runs 0.74-0.89 of pinned (manual, top sclk and mclk) beside the CPU (stock table -ngl 39 25.72 against 34.83), 0.998 alone at -ngl 42 (58.25 against 58.36); the 300 W soft table the same (0.78-0.92). Priced as the planner's lassie/mi25 dpm ramp (u_hi 0.68, u_lo 0.58, a 0.53): held-out lassie -ts 10/12 +4.3 % (was +22.9 %). Pinning costs idle power and heat on a household box; not set in any recipe.",
+   "note": "MEASURED 12-20 on lassie's MI25 beside the CPU (fit-viz lab notes, 111bd46b; lab notes, frozen PREDICTION-2 unpublished): Ornith-1.5-35B-A3B Q2_K_L llama-bench tg128 -ngl 33..42 -t 16, cap 110 W, legs auto/pin/auto/pin/auto with mi25-dpm.sh reset before each later auto leg (level auto after high or manual alone leaves HBM at 945 MHz). Fresh auto parks HBM at 167/500 MHz on busy samples and runs 0.74-0.89 of pinned (manual, top sclk and mclk) beside the CPU (stock table -ngl 39 25.72 against 34.83), 0.998 alone at -ngl 42 (58.25 against 58.36); the 300 W soft table the same (0.78-0.92). Priced as the planner's lassie/mi25 dpm ramp (u_hi 0.68, u_lo 0.58, a 0.53): held-out lassie -ts 10/12 +4.3 % (was +22.9 %). Pinning costs idle power and heat on a household box; not set in any recipe.",
    "src": "fit-viz 111bd46b lab notes",
    "class": "compute-slow-path",
    "kind": [],
@@ -7451,7 +7451,7 @@
    "date": "2026-12-23",
    "verdict": "kept",
    "label": "MEASURED",
-   "note": "KEEP by its frozen rule, MEASURED 12-22 15:00Z to 12-23 04:16Z on c1, five valid pairs at 12 agents with parked chats on (verdict on homelab lane f38-judge-1222): +7.67 % on tune, +9.48 % on held (one more pair void for CPU pressure). Quality: 2 of 12 tasks, the same two as f37f; that excludes only a near-total loss. Beside c0's other changes PASS (12-23 05:52Z): 12 rows 1.128x [1.026, 1.240] over 16 rounds, 160 of 160 replies the same. Live on c0 since 05:55Z and staying: 7.4 % less busy time [6.4, 8.2] over 80 one-minute blocks in turns with off, forecast 5.0 [3.0, 6.5]. By c0's journal: 1.45 ms a step less at 8 chats, 0.46 more for each chat past it. Before: MEASURED 2026-12-22 on odie B70 c1, decode step only, NOT judged: all three words on against all off, one server, interleaved, contexts of 42K to 108K tokens: 22.255 -> 19.477 ms at 12 rows (median pair 2.674 saved), 16.469 -> 15.06 at 8 (1.282), 9.18 -> 8.651 at 2 (0.484), nothing at 1 (a lone row does not take the batched step). Tokens on against off the same in 12 of 12 long rows and 4 of 4 short ones; off against off gave 11 of 12, so the base path does not always repeat itself. All three counters ran. The levers alone add up to about 3.1 ms at 12 rows; the stack gives 2.67. FORECAST, frozen before any judged row: 1.071 [1.057, 1.081] at 12 lanes, 1.049 [1.033, 1.06] at 8, both over the 1.98 % band. Judged pairs at 12 agents: four valid, 1.082x on average, the fifth void, so NO VERDICT. Quality check 12-23 02:30Z PASS: 2 of 12 tasks, the same two as f37f, which excludes only a near-total loss. Trap found: a plain merge switches x3u off from 10 rows with tokens still the same, so only a launch counter shows it.",
+   "note": "KEEP by its frozen rule, MEASURED 12-22 15:00Z to 12-23 04:16Z on c1, five valid pairs at 12 agents with parked chats on (verdict on lab notes): +7.67 % on tune, +9.48 % on held (one more pair void for CPU pressure). Quality: 2 of 12 tasks, the same two as f37f; that excludes only a near-total loss. Beside c0's other changes PASS (12-23 05:52Z): 12 rows 1.128x [1.026, 1.240] over 16 rounds, 160 of 160 replies the same. Live on c0 since 05:55Z and staying: 7.4 % less busy time [6.4, 8.2] over 80 one-minute blocks in turns with off, forecast 5.0 [3.0, 6.5]. By c0's journal: 1.45 ms a step less at 8 chats, 0.46 more for each chat past it. Before: MEASURED 2026-12-22 on odie B70 c1, decode step only, NOT judged: all three words on against all off, one server, interleaved, contexts of 42K to 108K tokens: 22.255 -> 19.477 ms at 12 rows (median pair 2.674 saved), 16.469 -> 15.06 at 8 (1.282), 9.18 -> 8.651 at 2 (0.484), nothing at 1 (a lone row does not take the batched step). Tokens on against off the same in 12 of 12 long rows and 4 of 4 short ones; off against off gave 11 of 12, so the base path does not always repeat itself. All three counters ran. The levers alone add up to about 3.1 ms at 12 rows; the stack gives 2.67. FORECAST, frozen before any judged row: 1.071 [1.057, 1.081] at 12 lanes, 1.049 [1.033, 1.06] at 8, both over the 1.98 % band. Judged pairs at 12 agents: four valid, 1.082x on average, the fifth void, so NO VERDICT. Quality check 12-23 02:30Z PASS: 2 of 12 tasks, the same two as f37f, which excludes only a near-total loss. Trap found: a plain merge switches x3u off from 10 rows with tokens still the same, so only a launch counter shows it.",
    "src": "lab notes",
    "class": "compute-slow-path",
    "kind": [
@@ -7544,7 +7544,7 @@
    "date": "2026-12-22",
    "verdict": "open",
    "label": "MEASURED",
-   "note": "DERIVED 2026-12-22 from the source and served profiles; no card run. CEILING: a decode step has 1,077 launches at 2 rows and 1,209 at 12; a fixed price is at most 1.42 us each, so all launches together explain at most 1.53 ms (18 %) of the 2-row step and 1.72 ms (9 %) of the 12-row step. Merging every launch a fused kernel could absorb gives at most 0.40 ms (4.6 %) at 2 rows and 0.47 ms (2.4 %) at 12. Of the 1.20 ms that dense and hyper-connection launches cost at 2 rows, at least 0.51 is something else, UNKNOWN. A bench that tells the causes apart is built and tested without a card and has not run. FORECAST, frozen: nothing reaches 0.30 ms at 2 rows (P 0.75, a guess), and then nothing is built. MEASURED on c1 12-23 03:01Z: the bench ran and that forecast missed. Dropping barriers is the only lever over the bar, ceiling 0.778 ms of the 2-row step and 1.059 of the 12-row one, true dependences included; merging launches 0.152 and 0.144. A patch that drops only the free ones is forecast at 0.13 ms [0.04, 0.22] at 2 rows and 0.35 [0.15, 0.60] on drafted steps (homelab lane b70-barriers-1223).",
+   "note": "DERIVED 2026-12-22 from the source and served profiles; no card run. CEILING: a decode step has 1,077 launches at 2 rows and 1,209 at 12; a fixed price is at most 1.42 us each, so all launches together explain at most 1.53 ms (18 %) of the 2-row step and 1.72 ms (9 %) of the 12-row step. Merging every launch a fused kernel could absorb gives at most 0.40 ms (4.6 %) at 2 rows and 0.47 ms (2.4 %) at 12. Of the 1.20 ms that dense and hyper-connection launches cost at 2 rows, at least 0.51 is something else, UNKNOWN. A bench that tells the causes apart is built and tested without a card and has not run. FORECAST, frozen: nothing reaches 0.30 ms at 2 rows (P 0.75, a guess), and then nothing is built. MEASURED on c1 12-23 03:01Z: the bench ran and that forecast missed. Dropping barriers is the only lever over the bar, ceiling 0.778 ms of the 2-row step and 1.059 of the 12-row one, true dependences included; merging launches 0.152 and 0.144. A patch that drops only the free ones is forecast at 0.13 ms [0.04, 0.22] at 2 rows and 0.35 [0.15, 0.60] on drafted steps (lab notes).",
    "src": "lab notes",
    "class": "compute-slow-path",
    "kind": [
@@ -8740,7 +8740,7 @@
    "verdict": "measured",
    "label": "MEASURED",
    "note": "MEASURED 12-23, one night, two plays each: UNDECIDED by the frozen rule (1.10x ahead in tokens and turns at 6 and at 12 agents). HyperQwen over ours with first prompts counted: 0.86x, 1.07x and 0.99x in tokens at 1, 6 and 12 agents, turns 0.92x at 6 and 12; with prompts already read 0.69x, 1.70x and 1.32x.",
-   "src": "homelab lane q3090-mtp-match-1223 lab notes",
+   "src": "lab notes lab notes",
    "kind": [
     "batching-width"
    ],
@@ -10396,8 +10396,8 @@
    "verdict": "kept",
    "label": "MEASURED",
    "lever": "the MI25 at an 80 W cap for one chat",
-   "note": "Measured by nlhr: 37.7 tok/s over 11 clean minutes, 77 to 83 W drawn, junction 71 C, against 37.3 at 120 W: for one chat the cap is not the brake. 75, 60 and 50 W only beside builds there, not counted. Ours at 75 W with our kernels: 45.1.",
-   "src": "nlhr handover card-experiments.md row c105 (12-25)",
+   "note": "Measured by side-project: 37.7 tok/s over 11 clean minutes, 77 to 83 W drawn, junction 71 C, against 37.3 at 120 W: for one chat the cap is not the brake. 75, 60 and 50 W only beside builds there, not counted. Ours at 75 W with our kernels: 45.1.",
+   "src": "lab notes row c105 (12-25)",
    "kind": [
     "config"
    ],
@@ -11744,6 +11744,203 @@
    "src": "lab notes; homelab lab notes",
    "plain": "How much a card lets in is now said in one place",
    "model": "q4-35b"
+  },
+  {
+   "box": "none",
+   "model": "qwen4",
+   "engine": "page-hands",
+   "goal": "reliability",
+   "verdict": "kept",
+   "label": "MEASURED",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness",
+   "lever": "computer use: commands first, a mouse and pictures after the step that failed",
+   "note": "Eight desktop jobs our commands had failed: plain Qwen4 did all eight by looking at the screen. As a pair on 20 open jobs it is a tie, 18 and 18; on the one kind left (sort a list in a page) 3 of 3 against 0 of 4. On a server that reads a full screen in 5.2 s, pictures of 1280 pixels (about 2 s) and calling the hands also when one address is guessed in several forms brought 3 of 3 against 1 of 3. One play a job.",
+   "src": "lab notes",
+   "plain": "Sorting a web list: 3 of 3 with a mouse, 0 of 4 without",
+   "date": "2026-12-27"
+  },
+  {
+   "box": "none",
+   "model": "qwen4",
+   "engine": "page-hands",
+   "goal": "reliability",
+   "verdict": "ruled-out",
+   "label": "MEASURED",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness",
+   "lever": "computer use: a model trained for it (Agent-Venus-35B) in place of plain Qwen4",
+   "note": "20 open desktop jobs, both looking at the screen with the same tools at 3 bits: Agent-Venus 13 right, 1 said done that was not; plain Qwen4 14 and 3; a look 1.2 s for both. In text steps 23 of 36 against 31. The maker's own number on OSWorld-Verified is 83.1 against 61.2 for the base; it did not show on these jobs. One play a job.",
+   "src": "lab notes",
+   "plain": "Trained for computer use: 13 of 20 jobs, the plain model 14",
+   "date": "2026-12-27"
+  },
+  {
+   "box": "odie",
+   "engine": "xe-serve",
+   "card": "b70",
+   "date": "2026-12-27",
+   "goal": "reliability",
+   "verdict": "kept",
+   "label": "MEASURED",
+   "kind": [
+    "scheduler"
+   ],
+   "class": "scheduler-slot",
+   "lever": "read waiting prompts in turn instead of short ones first",
+   "note": "Short questions that never ended held one helper 61 s. In turns: longest short wait 4.3 s in the first hour, 9 of 10 at 0.80 s against 0.84. On both cards.",
+   "src": "lab notes; lab notes; lab notes; lab notes",
+   "plain": "Prompts are read in turn: no more minute-long waits",
+   "model": "q4-35b"
+  },
+  {
+   "box": "odie",
+   "engine": "xe-serve",
+   "card": "b70",
+   "date": "2026-12-27",
+   "goal": "smarts",
+   "verdict": "ruled-out",
+   "label": "MEASURED",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness",
+   "lever": "name the files that still use what a change took away",
+   "note": "Found the broken file for 9 or 10 of 32 known refusals, but added a note to 157 of 766 harmless edits, over the rule of 1 in 5.",
+   "src": "homelab lab notes; lab notes",
+   "plain": "A look-up of who reads a change: too many false notes",
+   "model": "q4-35b"
+  },
+  {
+   "box": "odie",
+   "engine": "xe-serve",
+   "card": "b70",
+   "date": "2026-12-27",
+   "goal": "reliability",
+   "verdict": "open",
+   "label": "MEASURED",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness",
+   "lever": "spoken desktop jobs: many small repairs, each played on a sealed set of 20 jobs",
+   "note": "18 of 20 right (forecast 16), up from 14 that afternoon; 2 said done that were not. One play each. A refusal worded with do not can still let it send: not cured yet.",
+   "src": "lab notes",
+   "plain": "Spoken desktop jobs: 18 of 20 right",
+   "model": "q4-35b"
+  },
+  {
+   "box": "odie",
+   "engine": "xe-serve",
+   "card": "b70",
+   "date": "2026-12-27",
+   "goal": "speed",
+   "verdict": "kept",
+   "label": "MEASURED",
+   "kind": [
+    "kernel-change"
+   ],
+   "class": "compute-slow-path",
+   "lever": "four speed words of the engine at once on one card",
+   "note": "6.2 % more tokens a second (4.0 to 8.4), 365 to 391, slowest chat 30 to 32.5. In real work on one card since 12-28, after its texts cleared (odd: 3 of 300 as before, 2 with it).",
+   "src": "lab notes; lab notes; lab notes",
+   "plain": "Four small speed changes together: 6 % faster, now on",
+   "model": "q4-35b"
+  },
+  {
+   "box": "odie",
+   "engine": "xe-serve",
+   "card": "b70",
+   "date": "2026-12-27",
+   "goal": "cost",
+   "verdict": "cured",
+   "label": "MEASURED",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness",
+   "lever": "judge a speed change by a few minutes of recorded work, not by two days of real work",
+   "note": "Rounds of one form scatter about 2 % at three minutes; two days of counting finished jobs knew the number only to 16 %.",
+   "src": "lab notes; lab notes; lab notes",
+   "plain": "A change is judged in minutes, no longer in two days",
+   "model": "q4-35b"
+  },
+  {
+   "box": "odie",
+   "engine": "xe-serve",
+   "card": "b70",
+   "label": "MEASURED",
+   "class": "harness",
+   "kind": [
+    "harness"
+   ],
+   "model": "q4-35b",
+   "date": "2026-12-27",
+   "goal": "reliability",
+   "verdict": "cured",
+   "lever": "a gate that started before its service answered ran without the set summary length",
+   "note": "First tries of a compaction held no summary in 6 of 33 (18 %), against 13 of 564 (2.3 %) with the length set.",
+   "src": "lab notes; lab notes",
+   "plain": "Summaries failed eight times as often when a setting was missed"
+  },
+  {
+   "box": "odie",
+   "engine": "xe-serve",
+   "card": "b70",
+   "label": "MEASURED",
+   "class": "harness",
+   "kind": [
+    "harness"
+   ],
+   "model": "q4-35b",
+   "date": "2026-12-28",
+   "goal": "speed",
+   "verdict": "ruled-out",
+   "lever": "a thought too long to stay leaves the chat at once, not one request late",
+   "note": "Tried for six hours: a chat that no longer sees its last thought stops thinking (runner steps 77 to 16 %). In batches it would read more. Taken back.",
+   "src": "lab notes; lab notes; lab notes; lab notes",
+   "plain": "Dropping old thinking at once made agents stop thinking"
+  },
+  {
+   "box": "snoopy",
+   "engine": "llama.cpp",
+   "card": "3090ti",
+   "form": "desk",
+   "date": "2026-12-28",
+   "goal": "smarts",
+   "verdict": "open",
+   "label": "MEASURED",
+   "kind": [
+    "model"
+   ],
+   "class": "config-sampler",
+   "model": "q4-35b",
+   "lever": "the 8-bit file in place of the small file on the hard agent tasks",
+   "note": "One whole round of three: 2 of 12 passed; the small file passes 2.66 a round. One round tells nothing.",
+   "src": "lab notes; lab notes",
+   "plain": "The bigger file: one round played, no answer yet"
+  },
+  {
+   "box": "odie",
+   "engine": "xe-serve",
+   "card": "b70",
+   "date": "2026-12-27",
+   "goal": "smarts",
+   "verdict": "ruled-out",
+   "label": "MEASURED",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness",
+   "model": "q4-35b",
+   "lever": "after an edit, look up who reads what was changed and tell the agent",
+   "note": "Missed its rule: 9 or 10 of 32 known harmless cases flagged, the bar was 7. Not switched on.",
+   "src": "lab notes; lab notes",
+   "plain": "Naming who reads a changed thing: too many false alarms"
   }
  ],
  "not_levers": {

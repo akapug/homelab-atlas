@@ -7,7 +7,7 @@
  "engine_build": "mainline llama.cpp SYCL >= b11803 (F16-overflow expert-activation scaling workaround)",
  "files": [
   {
-   "path": "/mnt/bulk/models/flint-bartowski-GGUF/RecursiveSI_flint-Q4_K_M.gguf",
+   "path": "flint-bartowski-GGUF/RecursiveSI_flint-Q4_K_M.gguf",
    "holds": "experts + non-experts",
    "access": "loaded",
    "note": "bartowski Q4_K_M, 25,346,651,360 bytes; header read into data/models/flint.json"

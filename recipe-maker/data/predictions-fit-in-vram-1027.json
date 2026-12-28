@@ -73,7 +73,7 @@
  },
  "predictions": {
   "ornith": {
-   "candidate": "Ornith-1.5-35B-A3B int4 AutoRound GPTQ-XPU (wiesion, rev 15c67bd6f8bb), original tokenizer, odie /mnt/bulk/models master",
+   "candidate": "Ornith-1.5-35B-A3B int4 AutoRound GPTQ-XPU (wiesion, rev 15c67bd6f8bb), original tokenizer, odie the model folder master",
    "P_total_16": {
     "v": 4180,
     "range": [
@@ -137,7 +137,7 @@
    "status": "SUPERSEDED by owner ruling 2026-10-27 16:45Z: Ornith (3B active) is not a coding-seat candidate (Flash-Next is the coding-quality floor). Not scored as a win; the 16-agent replays were stopped before any window."
   },
   "qwen27": {
-   "candidate": "Qwen3.8-27B int4 AutoRound (dense, the strongest local coder measured: agent eval 22/24), odie /mnt/bulk/models master",
+   "candidate": "Qwen3.8-27B int4 AutoRound (dense, the strongest local coder measured: agent eval 22/24), odie the model folder master",
    "P_1": {
     "v": 1000,
     "range": [

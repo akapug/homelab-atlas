@@ -1,4 +1,4 @@
-# label	kind	model path (inside the container: odie /mnt/bulk/models mounted at /models)
+# label	kind	model path (inside the container: odie the model folder mounted at /models)
 qwen3-1.7b-q8_0	dense	/models/small-parity/Qwen3-1.7B-Q8_0.gguf
 ha8b-q4_k_m	dense	/models/hybridagent/gguf/ha8b-q4_k_m.gguf
 ha8b-q8_0	dense	/models/hybridagent/gguf/ha8b-q8_0.gguf
