@@ -608,12 +608,12 @@
        "const_ms": {
         "value": 1.08,
         "tag": "MEASURED",
-        "src": "fit-viz data/odie-device-window-1117/orn35/points.json method (base minus the mixer ablation: 3.81 / 7.72 / 14.74 / 21.00 ms at 1 / 8 / 16 / 24 rows)"
+        "src": "lab-notes-13f0 data/odie-device-window-1117/orn35/points.json method (base minus the mixer ablation: 3.81 / 7.72 / 14.74 / 21.00 ms at 1 / 8 / 16 / 24 rows)"
        },
        "row_ms": {
         "value": 0.83,
         "tag": "MEASURED",
-        "src": "fit-viz data/odie-device-window-1117/orn35/points.json method (base minus the mixer ablation: 3.81 / 7.72 / 14.74 / 21.00 ms at 1 / 8 / 16 / 24 rows)"
+        "src": "lab-notes-13f0 data/odie-device-window-1117/orn35/points.json method (base minus the mixer ablation: 3.81 / 7.72 / 14.74 / 21.00 ms at 1 / 8 / 16 / 24 rows)"
        },
        "why": "the native dense product re-reads per row tile",
        "at_rows": {

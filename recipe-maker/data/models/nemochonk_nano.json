@@ -967,13 +967,13 @@
    "experts": "mxfp4",
    "placement": "cpu",
    "fits_today": true,
-   "condition": "fits; the always-read tensors at Q4_K decide CPU speed (qwen4-cpu-lane-1210)",
+   "condition": "fits; the always-read tensors at Q4_K decide CPU speed (lab-notes-da77)",
    "bytes_per_token_gb": {
     "v": 3.697,
     "tag": "DERIVED",
     "src": "lab notes: dense 1.91 + head 0.86 + routed 0.936 GB"
    },
-   "note": "CPU only, dense at Q4_K (the always-read tensors decide CPU speed: qwen4-cpu-lane-1210)",
+   "note": "CPU only, dense at Q4_K (the always-read tensors decide CPU speed: lab-notes-da77)",
    "decode_b1": {
     "v": [
      11.3,

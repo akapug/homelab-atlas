@@ -245,7 +245,7 @@
    "src": "probe lassie 2026-12-19T02:03:55Z findmnt + lsblk ROTA/TRAN: tmpfs (RAM)"
   },
   {
-   "mount": "/mnt/fab-hot/build-cache/hot",
+   "mount": "/mnt/build-folder-63f6/build-cache/hot",
    "kind": "memory",
    "fstype": "tmpfs",
    "source": "tmpfs",

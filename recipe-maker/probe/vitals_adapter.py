@@ -6,7 +6,7 @@ present and younger than MAX_AGE_S, every mount both sides list is compared; a d
 silently resolved (the probe's own reading stays in the box). With no file, or a stale one, this does nothing:
 probe_box.py is complete on its own.
 
-Default path: $FITVIZ_VITALS, else ~/.cache/pack-vitals/vitals.json.
+Default path: $FITVIZ_VITALS, else ~/.cache/build-folder-7da1/vitals.json.
 """
 import datetime
 import json
@@ -18,7 +18,7 @@ KIND = {'NVMe': 'nvme', 'SSD': 'sata-ssd', 'HDD': 'hdd', 'USB HDD': 'hdd', 'USB 
 
 
 def default_path():
-    return os.environ.get('FITVIZ_VITALS') or os.path.expanduser('~/.cache/pack-vitals/vitals.json')
+    return os.environ.get('FITVIZ_VITALS') or os.path.expanduser('~/.cache/build-folder-7da1/vitals.json')
 
 
 def load(path=None, now=None):

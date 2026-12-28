@@ -3141,7 +3141,7 @@
    "next": "Read window 8's remote-tier table and fit the hop from it, then score on window 9. Do NOT add a remote-expert term fitted to these three arms - that would be fitting the answer key."
   },
   "tag": "MEASURED",
-  "src": "MEASURED lab notes:118-124 (server and steady decode) and :137-143 (the function table: steady idle, prompt and decode rows a second). The model is the one frozen at fit-viz 7974059, unchanged."
+  "src": "MEASURED lab notes:118-124 (server and steady decode) and :137-143 (the function table: steady idle, prompt and decode rows a second). The model is the one frozen at lab-notes-13f0 7974059, unchanged."
  },
  "idle_split": {
   "v": {

@@ -678,7 +678,7 @@
      ]
     }
    ],
-   "note": "a BASELINE, not a bottleneck: the reference the pi-pool runs are measured against."
+   "note": "a BASELINE, not a bottleneck: the reference the build-folder-58ae runs are measured against."
   },
   {
    "box": "odie",
@@ -4350,7 +4350,7 @@
   {
    "box": "snoopy",
    "model": "q4-35b",
-   "lever": "the standing Qwen4 coding seats on snoopy's qwen4svc (HyperQwen): first Qwen seat, a pi seat (lab notes: the q4 pool's camped lane settings, lane guard, read-first seed, endpoint_gate that pauses each request while :8200/health is not 200), and second Qwen seat, a Claude Code seat through the same gate (lab notes cc_gate); box-booking idle_cards.autostart starts qwen4svc once the card has read idle 15 min",
+   "lever": "the standing Qwen4 coding seats on snoopy's qwen4svc (HyperQwen): first Qwen seat, a pi seat (lab notes: the q4 pool's camped lane settings, lane guard, read-first seed, endpoint_gate that pauses each request while :8200/health is not 200), and second Qwen seat, a Claude Code seat through the same gate (lab notes cc_gate); build-folder-d9c9 idle_cards.autostart starts qwen4svc once the card has read idle 15 min",
    "goal": "reliability",
    "node": "q4-35b-seats-3090ti-1212",
    "date": "2026-12-12",
@@ -7116,7 +7116,7 @@
    "date": "2026-12-20",
    "verdict": "ruled-out",
    "label": "MEASURED",
-   "note": "MEASURED 2026-12-20 on odie B70 c1 (climb.py, 12 lanes width/w12 traces, f37b vs f37c sptrim_mb=1300 spkeep=1, 2 ab/ba pairs, f37's band tune 1.98 % / held 0.82 %, frozen PREDICTION unpublished): UNDO, tune -3.96 %, held +0.94 %; clean pair alone -1.23 % / -2.56 % (pair 1 had one round per arm at load1 > 120); greedy tokens the same, 0 lost, slowest lane 25.1 tok/s. Waits for host-cache room 9 (longest 1.597 s, none over 2 s) -> 0; threaded restores 9 -> 27 and admission 81.8 -> 100.7 s, as the trim ran 502 times a round holding the cache at its low-water mark. Ceiling (DERIVED floors from b70-q4-roofline-1212): the champion's whole wait was 0.7 % of the wall, below the held band; decode at 63 % of its byte floor, prefill about 25 %; both arms at 48-49 % of the per-component ceiling. 8 lanes not judged (a KEEP needs both widths). CPU guard tests/test_q4x_spilltrim_cpu.cpp: restore wait 623 -> 0 ms, off-tooth fails 4 checks. Same class as arq-w12 (b70-q4-cachewait-1217, UNDO).",
+   "note": "MEASURED 2026-12-20 on odie B70 c1 (climb.py, 12 lanes width/w12 traces, f37b vs f37c sptrim_mb=1300 spkeep=1, 2 ab/ba pairs, f37's band tune 1.98 % / held 0.82 %, frozen PREDICTION unpublished): UNDO, tune -3.96 %, held +0.94 %; clean pair alone -1.23 % / -2.56 % (pair 1 had one round per arm at load1 > 120); greedy tokens the same, 0 lost, slowest lane 25.1 tok/s. Waits for host-cache room 9 (longest 1.597 s, none over 2 s) -> 0; threaded restores 9 -> 27 and admission 81.8 -> 100.7 s, as the trim ran 502 times a round holding the cache at its low-water mark. Ceiling (DERIVED floors from lab-notes-fa1e): the champion's whole wait was 0.7 % of the wall, below the held band; decode at 63 % of its byte floor, prefill about 25 %; both arms at 48-49 % of the per-component ceiling. 8 lanes not judged (a KEEP needs both widths). CPU guard tests/test_q4x_spilltrim_cpu.cpp: restore wait 623 -> 0 ms, off-tooth fails 4 checks. Same class as arq-w12 (b70-q4-cachewait-1217, UNDO).",
    "src": "lab notes",
    "class": "memory-tier",
    "kind": [
@@ -7129,7 +7129,7 @@
   {
    "box": "odie",
    "model": "q4-35b",
-   "lever": "lock Qwen4's host imports against compaction (ds41-lever-a-1218 section 9 import-mlock + stage-retire, ported)",
+   "lever": "lock Qwen4's host imports against compaction (lab-notes-ebca section 9 import-mlock + stage-retire, ported)",
    "goal": "speed",
    "node": "q4-35b-climb-b70-1217",
    "date": "2026-12-20",
@@ -7190,8 +7190,8 @@
    "date": "2026-12-20",
    "verdict": "measured",
    "label": "MEASURED",
-   "note": "MEASURED 12-20 on lassie's MI25 beside the CPU (fit-viz lab notes, 111bd46b; lab notes, frozen PREDICTION-2 unpublished): Ornith-1.5-35B-A3B Q2_K_L llama-bench tg128 -ngl 33..42 -t 16, cap 110 W, legs auto/pin/auto/pin/auto with mi25-dpm.sh reset before each later auto leg (level auto after high or manual alone leaves HBM at 945 MHz). Fresh auto parks HBM at 167/500 MHz on busy samples and runs 0.74-0.89 of pinned (manual, top sclk and mclk) beside the CPU (stock table -ngl 39 25.72 against 34.83), 0.998 alone at -ngl 42 (58.25 against 58.36); the 300 W soft table the same (0.78-0.92). Priced as the planner's lassie/mi25 dpm ramp (u_hi 0.68, u_lo 0.58, a 0.53): held-out lassie -ts 10/12 +4.3 % (was +22.9 %). Pinning costs idle power and heat on a household box; not set in any recipe.",
-   "src": "fit-viz 111bd46b lab notes",
+   "note": "MEASURED 12-20 on lassie's MI25 beside the CPU (lab-notes-13f0 lab notes, 111bd46b; lab notes, frozen PREDICTION-2 unpublished): Ornith-1.5-35B-A3B Q2_K_L llama-bench tg128 -ngl 33..42 -t 16, cap 110 W, legs auto/pin/auto/pin/auto with mi25-dpm.sh reset before each later auto leg (level auto after high or manual alone leaves HBM at 945 MHz). Fresh auto parks HBM at 167/500 MHz on busy samples and runs 0.74-0.89 of pinned (manual, top sclk and mclk) beside the CPU (stock table -ngl 39 25.72 against 34.83), 0.998 alone at -ngl 42 (58.25 against 58.36); the 300 W soft table the same (0.78-0.92). Priced as the planner's lassie/mi25 dpm ramp (u_hi 0.68, u_lo 0.58, a 0.53): held-out lassie -ts 10/12 +4.3 % (was +22.9 %). Pinning costs idle power and heat on a household box; not set in any recipe.",
+   "src": "lab-notes-13f0 111bd46b lab notes",
    "class": "compute-slow-path",
    "kind": [],
    "engine": "llamacpp",
@@ -10525,7 +10525,7 @@
    "class": "config-sampler",
    "lever": "Forecast for a card nobody had measured: MI50 held to 12 GB, 120 W, Vulkan",
    "note": "The MI50 three (55 of 106, 29 of 73, 20.5 of 70) were low on one card. Rented cards the same day against the frozen first forecast: all ten printed lines inside the 80 percent range (L4 five, all low; T4 five, mostly high). The wrong term was the work a card does beside reading for a model nobody had measured (Qwen3.8-27B 2.0 assumed, now 8.0). A second T4 forecast after the L4 had only one of four inside: too narrow. The range now says 1.49 times for a measured model, 2.32 for one nobody has run.",
-   "src": "fit-viz cf92e871",
+   "src": "lab-notes-13f0 cf92e871",
    "plain": "Forecast corrected on rented L4 and T4: ten of ten lines in range",
    "date": "2026-12-25"
   },
@@ -12017,7 +12017,7 @@
   "iq3s-hard40-1225": "an exam of one file, not graded yet (lab notes)",
   "think-test-1225": "armed for 12-25 11 PM PT, no result: short thoughts with a test after each against one long thought"
  },
- "about_next": "next: the planned next step per box and model (box-booking reads it into the box map as next_step / next_lever): step = what runs next, ref = its ledger row, blocker = what stops the lane today when no quality-gate FAIL says it. One entry per box and model; replace it when the step changes.",
+ "about_next": "next: the planned next step per box and model (build-folder-d9c9 reads it into the box map as next_step / next_lever): step = what runs next, ref = its ledger row, blocker = what stops the lane today when no quality-gate FAIL says it. One entry per box and model; replace it when the step changes.",
  "next": [
   {
    "box": "snoopy",

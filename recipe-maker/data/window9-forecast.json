@@ -1,5 +1,5 @@
 {
- "about": "A FROZEN FORECAST, written before window 9's record exists, so the device can settle a real disagreement. The model is tools/pool_loop.py at fit-viz 372e764, run on the synthetic fixture below. It is a forecast from a fixture, not a prediction from a measured workload: the fixture's parameters are stated so the forecast can be read for what it is.",
+ "about": "A FROZEN FORECAST, written before window 9's record exists, so the device can settle a real disagreement. The model is tools/pool_loop.py at lab-notes-13f0 372e764, run on the synthetic fixture below. It is a forecast from a fixture, not a prediction from a measured workload: the fixture's parameters are stated so the forecast can be read for what it is.",
  "frozen_at": "2026-11-18T13:45Z, before window 9's README exists on homelab master",
  "model": {
   "tool": "tools/pool_loop.py",

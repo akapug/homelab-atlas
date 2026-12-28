@@ -3,7 +3,7 @@
 
 data/path-families.json "standing" names, per card and role, the recipe we would run there today by the metric that matters
 for the role (pools: accepted work per card-hour; seats and the household assistant: tok/s plus the quality gates), its path node, its evidence
-(run rows, fit-viz forecast ids) and how to recognize its server among the box's processes and containers. This reads each box
+(run rows, lab-notes-13f0 forecast ids) and how to recognize its server among the box's processes and containers. This reads each box
 ONCE (one ssh: ps + docker ps), then says per card:
 
   MATCH    the standing best's server is running (live.running matches a line)
@@ -70,7 +70,7 @@ def problems(entries, nodes, run_ids=None, forecast_ids=None):
         for ev in rec.get('evidence') or []:
             if ev.startswith('runs/') and run_ids is not None and ev.split('#', 1)[-1] not in run_ids:
                 out.append('%s: evidence %s is not a ledger row' % (who, ev))
-            if ev.startswith('fit-viz ') and forecast_ids is not None:
+            if ev.startswith('lab-notes-13f0 ') and forecast_ids is not None:
                 ref = ev.split()[-1]
                 if ref not in forecast_ids and ref not in nodes:
                     out.append('%s: evidence %s names no forecast or path node' % (who, ev))

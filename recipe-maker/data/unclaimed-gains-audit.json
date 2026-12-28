@@ -2,7 +2,7 @@
  "schema_version": 1,
  "written_at": "2026-11-19T01:08Z",
  "what": "The unclaimed-gains audit the lead asked for: which of the 33 open pool levers are covered by a plan step or a window 15 arm, and which sit untouched. Plus the routing-trace search.",
- "source": "fit-viz runs/levers.json (156 rows, 43 open, 33 of them pool: fnx 22, qfn 11), data/plans.json steps, and a search of every odie-device-window-1*/out/* for a routing artefact.",
+ "source": "lab-notes-13f0 runs/levers.json (156 rows, 43 open, 33 of them pool: fnx 22, qfn 11), data/plans.json steps, and a search of every odie-device-window-1*/out/* for a routing artefact.",
  "the_answer_to_the_owners_question": "The uncovered rows are almost all SETTINGS changes that were measured once and never turned into an arm. Eleven of the fourteen named rows are settings, and only one of those has a plan step. That is the untouched ledger.",
  "uncovered_ranked_by_claimed_size": [
   {"row": 44, "lever": "serial prompt reads with KV streamed (--kv-resident 32768 under MAX_CONTEXT 65536) vs all KV in VRAM", "size": "1,372-token read 1,812 -> 1,503 ms; cold 40k read 30.5 -> 23.2 s", "evidence": "MEASURED", "kind": "settings", "covered_by": null},

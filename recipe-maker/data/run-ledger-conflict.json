@@ -14,7 +14,7 @@
   "what_it_means": "The planner that prices this model is harvest.py, and report.js - the gate record_run.py consumes - has no recipe for it."
  },
  "the_conflict": "The instruction says record two rows; the README says a row would be UNMODELLED and add nothing. Both cannot be right, and the difference is NOT the LoRA term - it is whether a row with a post-hoc UNMODELLED prediction is worth having at all.",
- "my_view": "The README is right on the substance. A row whose prediction is post-hoc and UNMODELLED records the measurement but grades nothing, and the measurement is already in the README table and in fit-viz data/predictions-qwen27-adapters-rerun-1119.json. Adding two such rows would put numbers in the ledger that no gate can check.",
+ "my_view": "The README is right on the substance. A row whose prediction is post-hoc and UNMODELLED records the measurement but grades nothing, and the measurement is already in the README table and in lab-notes-13f0 data/predictions-qwen27-adapters-rerun-1119.json. Adding two such rows would put numbers in the ledger that no gate can check.",
  "if_the_lead_wants_them_anyway": "The honest form is --no-check with the UNMODELLED marker, and the README line updated to say why the reason changed. That is a real change to a stated record, so it is not being made unilaterally.",
  "the_lever_row_is_already_correct": "runs/levers.json row 156 says 'per-request LoRA 22.5 (pi and opencode alike)', so opencode is already in the note and nothing needs adding there."
 }

@@ -74,11 +74,11 @@
    "note": "link target per lab notes 13:4xZ (shard 8 on / NVMe); file name is a placeholder: the kit should pass readlink -f or use --resolve-ssh"
   },
   {
-   "path": "/mnt/nvme-p4/v41/shard-00009-of-00010.gguf",
+   "path": "/mnt/build-folder-4aac/v41/shard-00009-of-00010.gguf",
    "holds": "engram",
    "access": "on_file",
    "link": "/mnt/datadrive1/models/v41-split/DeepSeek-V4.1-Flash-hotmxfp4-coldq2k-00009-of-00010.gguf",
-   "note": "link target per lab notes 13:4xZ (shard 9 on /mnt/nvme-p4); file name is a placeholder"
+   "note": "link target per lab notes 13:4xZ (shard 9 on /mnt/build-folder-4aac); file name is a placeholder"
   },
   {
    "path": "~/models/drafts/DeepSeek-V4.1-Flash-DSpark-exps-Q2_K.gguf",

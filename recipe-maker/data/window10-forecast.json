@@ -1,5 +1,5 @@
 {
- "about": "A FROZEN FORECAST for window 10, written before any window 10 number exists. The model is tools/pool_loop.py at fit-viz 1c69c01 plus the launch-thread fix, run on the stated synthetic fixture. It is a forecast from a fixture, not a prediction from a measured workload.",
+ "about": "A FROZEN FORECAST for window 10, written before any window 10 number exists. The model is tools/pool_loop.py at lab-notes-13f0 1c69c01 plus the launch-thread fix, run on the stated synthetic fixture. It is a forecast from a fixture, not a prediction from a measured workload.",
  "frozen_at": "2026-11-18T15:40Z, before window 10's record exists",
  "model": {
   "tool": "tools/pool_loop.py",

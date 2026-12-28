@@ -187,7 +187,7 @@ Two checks back the converters:
   workload is owed.
 - **The own-load GLM map is small.** 1,020 decode tokens a half overfit the DRAM/PMem cut: planned on half a, the
   cut leaves 22.5 PMem picks a token on half b against 20.1 for a cut ranked by the nv2 map (homelab
-  droopy-glm-brim-1207 ana_mapd.py, 12-08). Use it for banks and as a score set; a longer capture is owed before it ranks
+  lab-notes-642f ana_mapd.py, 12-08). Use it for banks and as a score set; a longer capture is owed before it ranks
   the cold tail.
 - **The GLM coding decode slice is small.** It holds 1,536 tokens, so the GLM recipes plan on the 3,456-token skew72
   decode map.

@@ -223,7 +223,7 @@
    "ledger": [],
    "maker_card": "ergo"
   },
-  "note": "not in the lead-scout harvest of 12-19 (OpenRouter non-free, outside its screen scope); mainline llama.cpp supports it since PR 33485 (merged 2026-12-02, 9b4a75c473)",
+  "note": "not in the build-folder-b7b0 harvest of 12-19 (OpenRouter non-free, outside its screen scope); mainline llama.cpp supports it since PR 33485 (merged 2026-12-02, 9b4a75c473)",
   "options": [
    {
     "id": "mxfp4-ggml-org",

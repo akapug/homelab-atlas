@@ -407,16 +407,16 @@ card=card1 pci=0000:2d:00.0 path=/sys/devices/pci0000:2c/0000:2c:00.0/0000:2d:00
 /run/credentials/systemd-resolved.service tmpfs tmpfs 1048576 1048576 
 /boot/efi /dev/nvme0n1p1 vfat 535805952 478793728 EF24-5077
 /tmp tmpfs tmpfs 98437771264 98330398720 
-/mnt/nvme-p4 /dev/nvme0n1p4 btrfs 362246307840 94386270208 0bf30b87-26b9-414d-a3fb-b0d1ac77857e
+/mnt/build-folder-4aac /dev/nvme0n1p4 btrfs 362246307840 94386270208 0bf30b87-26b9-414d-a3fb-b0d1ac77857e
 /proc/sys/fs/binfmt_misc binfmt_misc binfmt_misc 0 0 
 /run/credentials/systemd-networkd.service tmpfs tmpfs 1048576 1048576 
 /mnt/datadrive1 /dev/sda2 fuseblk 4000769372160 1919094689792 E2A077BBA077952F
 /run/user/1000 tmpfs tmpfs 19687550976 19687530496 
-/mnt/datadrive1/fab-hot /dev/loop0 ext4 527295578112 307499999232 dde28b65-e151-44b8-a877-b29fe35eafb9
+/mnt/datadrive1/build-folder-63f6 /dev/loop0 ext4 527295578112 307499999232 dde28b65-e151-44b8-a877-b29fe35eafb9
 /run/credentials/getty@tty1.service tmpfs tmpfs 1048576 1048576 
 /run/credentials/serial-getty@ttyS4.service tmpfs tmpfs 1048576 1048576 
 /run/rpc_pipefs sunrpc rpc_pipefs 0 0 
-/mnt/odie-cache 192.0.2.10:/mnt/models-cache nfs4 2046986027008 672546160640 
+/mnt/odie-cache 192.0.2.10:/mnt/build-folder-f154 nfs4 2046986027008 672546160640 
 @@lsblk
 {
    "blockdevices": [
@@ -431,7 +431,7 @@ card=card1 pci=0000:2d:00.0 path=/sys/devices/pci0000:2c/0000:2c:00.0/0000:2d:00
          "model": null,
          "fstype": "ext4",
          "uuid": "dde28b65-e151-44b8-a877-b29fe35eafb9",
-         "mountpoint": "/mnt/datadrive1/fab-hot"
+         "mountpoint": "/mnt/datadrive1/build-folder-63f6"
       },{
          "name": "sda",
          "kname": "sda",
@@ -543,7 +543,7 @@ card=card1 pci=0000:2d:00.0 path=/sys/devices/pci0000:2c/0000:2c:00.0/0000:2d:00
                "model": null,
                "fstype": "btrfs",
                "uuid": "0bf30b87-26b9-414d-a3fb-b0d1ac77857e",
-               "mountpoint": "/mnt/nvme-p4"
+               "mountpoint": "/mnt/build-folder-4aac"
             }
          ]
       }
@@ -552,5 +552,5 @@ card=card1 pci=0000:2d:00.0 path=/sys/devices/pci0000:2c/0000:2c:00.0/0000:2d:00
 @@btrfs
 uuid=0bf30b87-26b9-414d-a3fb-b0d1ac77857e members=nvme0n1p4 
 @@loop
-dev=loop0 backing=/mnt/datadrive1/fab-hot.ext4
+dev=loop0 backing=/mnt/datadrive1/build-folder-2440
 @@end

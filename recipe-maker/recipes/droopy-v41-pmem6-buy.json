@@ -72,12 +72,12 @@
    "access": "loaded"
   },
   {
-   "path": "/mnt/nvme-p4/redacted",
+   "path": "/mnt/build-folder-4aac/redacted",
    "holds": "engram",
    "access": "on_file"
   },
   {
-   "path": "/mnt/nvme-p4/redacted",
+   "path": "/mnt/build-folder-4aac/redacted",
    "holds": "engram",
    "access": "on_file"
   },

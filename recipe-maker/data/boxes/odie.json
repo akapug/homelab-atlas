@@ -228,7 +228,7 @@
    "src": "probe odie 2026-10-17T20:27:43Z findmnt + lsblk ROTA/TRAN: nvme1n1 non-rotational nvme \"WD_BLACK SN850X 2000GB\""
   },
   {
-   "mount": "/mnt/models-cache",
+   "mount": "/mnt/build-folder-f154",
    "kind": "hdd",
    "fstype": "ext4",
    "source": "/dev/sdc1",
@@ -323,7 +323,7 @@
    "agree": [
     "/",
     "/models",
-    "/mnt/models-cache",
+    "/mnt/build-folder-f154",
     "/mnt/seagate750",
     "/mnt/bulk"
    ],

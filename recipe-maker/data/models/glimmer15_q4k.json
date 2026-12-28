@@ -208,7 +208,7 @@
      "decode": "DFlash-2 single request 62.0 -> 58.8 tok/s (draft layers are not projected; acceptance drops)"
     },
     "measured": null,
-    "note": "UNMEASURED on our boxes. Lead-scout 12-20 triage #8: a behaviour lever on this card; a loop direction (difference of means, looping vs clean agent turns) is the cheaper arm beside the Qwen4 LoRA (HYPOTHESIS); prior plan runtime-refusal-directions (12-07) was dead as a speed lever. Recipe Maker REFUSE of its header (0 layers) is correct: it is not a model"
+    "note": "UNMEASURED on our boxes. build-folder-b7b0 12-20 triage #8: a behaviour lever on this card; a loop direction (difference of means, looping vs clean agent turns) is the cheaper arm beside the Qwen4 LoRA (HYPOTHESIS); prior plan runtime-refusal-directions (12-07) was dead as a speed lever. Recipe Maker REFUSE of its header (0 layers) is correct: it is not a model"
    }
   ],
   "quality": {

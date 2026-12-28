@@ -86,7 +86,7 @@
   },
   "the_reading": "The replica rung is the LARGEST on the ladder, and it is the only one that reaches 320 at both ends: 319.1 is one token under, 457.0 is well over. It is also the only rung that is a DESIGN rather than a kernel or a setting.",
   "the_combination": "Multiplying only the demonstrably disjoint rungs (fresh-conversation stops, the three expert levers, and the replica at its low end) gives 542 tok/s. That is an upper bound and I do not believe it, because the expert levers sit inside the window the replica pools also run.",
-  "what_is_not_done": "Putting the ladder in the calculator. That is a fit-viz UI change and the calculator's data contract has not been read; it is the next step and needs its own read."
+  "what_is_not_done": "Putting the ladder in the calculator. That is a lab-notes-13f0 UI change and the calculator's data contract has not been read; it is the next step and needs its own read."
  },
  "the_request_path_drains_the_pool": {
   "at": "2026-11-19T04:00Z, verified in window 11 rq-k32.json",

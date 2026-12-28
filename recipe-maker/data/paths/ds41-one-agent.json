@@ -191,7 +191,7 @@
     "why": "the only node over 25 (13 of 15 agent tasks); snoopy is a test box, not a 24/7 server"
    },
    "notes": [
-    "DS4.1 Maya-XS on upstream Maya (2026-11-21, lab notes): prepared on snoopy (maya-ds4 1.1.70 built sm_75;86, weights sha256-checked, pack built) but NOT measured: no presence window opened (the desktop in use from 23:43Z); the run moved to droopy (droopy-maya, 13.5). Forecast here 25-35 tok/s at Maya's bench condition, DRAM-bound (37-41 GB/s); the community's 44.1 (RTX 4090 + 9950X3D + 2 DIMMs DDR5-6000) is this box's near twin with ~2x the DRAM bandwidth. Rerun: Engram-Q6_K back onto /scratch NVMe (161 GB; it now sits on /mnt/models-cache), then run-all.sh. The open measurement that could beat 27.4.",
+    "DS4.1 Maya-XS on upstream Maya (2026-11-21, lab notes): prepared on snoopy (maya-ds4 1.1.70 built sm_75;86, weights sha256-checked, pack built) but NOT measured: no presence window opened (the desktop in use from 23:43Z); the run moved to droopy (droopy-maya, 13.5). Forecast here 25-35 tok/s at Maya's bench condition, DRAM-bound (37-41 GB/s); the community's 44.1 (RTX 4090 + 9950X3D + 2 DIMMs DDR5-6000) is this box's near twin with ~2x the DRAM bandwidth. Rerun: Engram-Q6_K back onto /scratch NVMe (161 GB; it now sits on /mnt/build-folder-f154), then run-all.sh. The open measurement that could beat 27.4.",
     "Maya measured on this box 2026-11-21 (lab notes): Maya-XS v2 on maya-ds4 1.1.70 without the drafter beats this node: agent median 31.2 vs 27.4 (child node snoopy-maya). The earlier note said 'prepared, not measured'; the owner freed the card at 02:30Z."
    ]
   },

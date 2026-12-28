@@ -1,5 +1,5 @@
 'use strict';
-// The GTX 1080 Ti (sm_61, 11 GB, no tensor cores) per layer, for mainline llama.cpp. Before fv-1080ti-layer-1220 the planner
+// The GTX 1080 Ti (sm_61, 11 GB, no tensor cores) per layer, for mainline llama.cpp. Before lab-notes-0ebc the planner
 // priced the card at 484 GB/s x gpu_eta 0.6 (an ESTIMATE) with no cost a block, and a -ts split on droopy, where the card now sits
 // beside the MI50, was UNMODELLED ("layer split: ik drives no card mi50 on droopy": the borrow judged the cards on the lender's
 // engine list) with its VRAM UNKNOWN. On lassie, where the card ran 22 llama.cpp -sm layer runs beside the MI25, moving blocks
@@ -7,15 +7,15 @@
 // Now the card reads at its own sm_61 CUDA line (bench.gpu.cuda-sm61: droopy 12-20, Qwen2.5 3B / 7B / 14B Q4_K_M whole on the
 // card, rate + a per-block cost, the host held at 0), each MoE block it holds pays the extra fitted on the lassie -ts sweep
 // (engines.llamacpp.rate_own.layer_ms), and a split names its llama.cpp device order (knobs.split_devices).
-// fv-mi50-line-1220: the MI50 reads at its own lines too (bench.gpu.vulkan-radv-gfx906 and rocm-gfx906: droopy 12-20, the same three
+// lab-notes-d680: the MI50 reads at its own lines too (bench.gpu.vulkan-radv-gfx906 and rocm-gfx906: droopy 12-20, the same three
 // Qwen2.5 files at 110 W), so a droopy split is priced from two measured lines, not the MI50 nameplate x gpu_eta (902b07cb32 predicted
 // 148.2 / 96.7 tok/s at -ts 4/16 and 9/13 against a frozen 65 / 60). The MI25 line has a per-block term, so the lassie sweep's residual
 // no longer lands on the 1080 Ti alone, and the sweep fit is checked out of sample (Savant e0dbd41e3e84).
-// fv-1080ti-moe-1220: the 1080 Ti was not the slow side. Ornith Q4_K_M cut to 4-16 blocks and run whole on each card puts a 1080 Ti
+// lab-notes-6685: the 1080 Ti was not the slow side. Ornith Q4_K_M cut to 4-16 blocks and run whole on each card puts a 1080 Ti
 // block at 0.288 ms and an MI50 block at 0.268 ms; the split-only cost followed the MI50's DPM governor (forced high: -ts 9/13 82.6
 // tok/s against 55.0 on auto). The lassie-fitted 1080 Ti term is gone; an AMD card on auto pays the droopy-fitted ramp
 // (rate_own.dpm), and the lassie sweep is held out whole.
-// fv-dpm-lassie-1220: the ramp is per card model and governor (a moved card keeps it). The MI25 pays its own, fitted on the card beside the CPU (fresh auto against pinned; the
+// lab-notes-b23c: the ramp is per card model and governor (a moved card keeps it). The MI25 pays its own, fitted on the card beside the CPU (fresh auto against pinned; the
 // 1080 Ti left lassie 12-02), and the held-out lassie 10/12 comes inside 15 %. Run after python3 build.py.
 const assert = require('assert'), fs = require('fs');
 const FM = require('../src/model.js');
@@ -28,7 +28,7 @@ const v = x => (x && typeof x === 'object' && 'v' in x ? x.v : x);
 // Ornith-1.5-35B-A3B Q4_K_M over droopy's 1080 Ti (CUDA0, first) and MI50 (Vulkan), -sm layer -ts A/B, -ngl 99
 const droopy = (ts, dev) => ({ id: 'fixture-droopy-orn35-ts-' + ts, box: 'droopy', model: 'orn35', engine: 'llamacpp', engine_build: '4c7344447', today: true,
   store: { split: false, types: ['q4_K', 'q6_K'], hot_type: 'q4_K', cold_type: 'q4_K' }, lowbit_share: 0, rtr: false, ub: 512, draft: false,
-  threads: 4, files: [{ path: '/mnt/nvme-p4/models/Ornith-1.5-35B-Q4_K_M.gguf', holds: 'experts + non-experts', access: 'loaded' }],
+  threads: 4, files: [{ path: '/mnt/build-folder-4aac/models/Ornith-1.5-35B-Q4_K_M.gguf', holds: 'experts + non-experts', access: 'loaded' }],
   knobs: { draft: false, split_ts: ts, split_devices: dev || ['1080ti', 'mi50'] } });
 
 test('the 1080 Ti reads at its own sm_61 CUDA line, with a cost a block, not at the RTX 6000 cuda line', () => {
@@ -240,7 +240,7 @@ test('card findings: every MI50, MI25 and 1080 Ti finding has its source and the
 });
 
 // held out: nothing on lassie's -ts sweep is fitted. The MI25 pays its own ramp (rate_own.dpm.cards.mi25.auto,
-// fv-dpm-lassie-1220): the card beside the CPU on a fresh auto governor against pinned at the same -ngl, the stock 110 W table at cap
+// lab-notes-b23c): the card beside the CPU on a fresh auto governor against pinned at the same -ngl, the stock 110 W table at cap
 // 110 W (the 10-25 sweep's state). Red on c728582f0f: no MI25 term, 10/12 22.9 % fast (bound 25 % as a known red). The R8 6/16 A/B
 // (59.4 high, 59.5 auto) did not refute it: level high there let HBM fall to 167-800 MHz on busy samples (phase M telemetry)
 test('lassie sweep held out: 4/16, 8/14, 9/13, 10/12 and l616 within 15 %, the MI25 priced from its own governor pairs (red on c728582f0f: 10/12 +22.9 %)', () => {
@@ -273,7 +273,7 @@ test('lassie sweep held out: 4/16, 8/14, 9/13, 10/12 and l616 within 15 %, the M
 // the MI25 duty rows themselves: beside the CPU a fresh auto governor parks HBM (167 / 500 MHz on the busy samples) and runs slower than
 // pinned (945 MHz); alone (-ngl 42, busy the whole token) auto and pinned tie. The same on today's 300 W soft table (mi25-power.service),
 // so the ramp is the governor, not the 10-25 power table
-test('the MI25 governor (fv-dpm-lassie-1220): fresh auto slower than pinned beside the CPU, tied alone, on the stock and the soft table', () => {
+test('the MI25 governor (lab-notes-b23c): fresh auto slower than pinned beside the CPU, tied alone, on the stock and the soft table', () => {
   const R = bench().filter(r => r.kind === 'gpu_dpm' && r.box === 'lassie'), med = xs => { const s = xs.slice().sort((a, b) => a - b), n = s.length; return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; };
   ['stock', 'soft300'].forEach(tb => {
     const T = R.filter(r => r.conditions.table === tb), ngls = Array.from(new Set(T.map(r => +r.conditions.ngl))).sort((a, b) => b - a);

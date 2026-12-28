@@ -107,7 +107,7 @@
     "src": "2 x (stage-1 gpu mean 33.8 + idle median 2.25), mean of the on arms"
    }
   },
-  "closure": "279.6 x (7.32 / 8) x (57.2 / 72.1) = 203 tok/s, against 200-207 (timeline) and 195.2 (fit-viz). Rows cost 8.5 %, step time 20.7 %"
+  "closure": "279.6 x (7.32 / 8) x (57.2 / 72.1) = 203 tok/s, against 200-207 (timeline) and 195.2 (lab-notes-13f0). Rows cost 8.5 %, step time 20.7 %"
  },
  "decomposition_per_step_ms": {
   "note": "Synthetic column: profile phases x 2 (profiled 55.3 ms device) + host 1.9 = the unprofiled 57.2. Agent column: MEASURED total and three MEASURED parts (device median, heavy-window tail, host idle); the split of the device median is INFERRED from the 8k profile scaled to 7.32 rows (n16 -> n32 profile slopes) plus a long-context term",
@@ -221,7 +221,7 @@
   "reading": "Of the 279.6 -> ~200 gap: fewer decoding rows -8.5 %; the long-context attention/KV term ~12 % of the step (band 7-18 %); the heavy-window tail (prompt rows and post-chunk windows inside decode) ~10.5 %; host turnaround +2.6 ms a step (~3.6 %); host-served experts ~2 %; offset by an unattributed engine delta (0 to -8 ms). Routed-expert and dense time per step did NOT grow: they shrank with the rows. 279 is an 8-row 8.4k reference, not a ceiling for 42k contexts"
  },
  "turn_model": {
-  "primary": "fit-viz turn_prediction_next_rung_1028.decode_rung closed form, anchored on the measured on mean: turns/agent-min = (60 / 16) a / (1 + a X), a = 0.882 Dn / 294.2, X = 1.329; Dn 195.2 -> 1.234. CONDITIONAL (review: k reduces to an output ratio, so the rung is an extrapolation)",
+  "primary": "lab-notes-13f0 turn_prediction_next_rung_1028.decode_rung closed form, anchored on the measured on mean: turns/agent-min = (60 / 16) a / (1 + a X), a = 0.882 Dn / 294.2, X = 1.329; Dn 195.2 -> 1.234. CONDITIONAL (review: k reduces to an output ratio, so the rung is an extrapolation)",
   "cross_check": "src/model.js agentTurnPredict, the r8-n16 query of predictions-prefill-chunk-1026.json with P 1168 (merged on) and Dn varied, ratio to its own Dn 195 point (1.2875) times 1.234. The two agree within 1 % at every lever below",
   "points": {
    "195.2": 1.234,

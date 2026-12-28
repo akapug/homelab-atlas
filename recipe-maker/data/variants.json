@@ -612,7 +612,7 @@
      "screen": null,
      "speed": {
       "tok_s": 16.06,
-      "metric": "decode tok/s, MTP3 p_min 0.75 with the 61,039-id draft head, mean of 4 prompts x 3 rounds (fit-viz run droopy-glm-glm-be1dvnc-1202, recipe ud_q4kxl)",
+      "metric": "decode tok/s, MTP3 p_min 0.75 with the 61,039-id draft head, mean of 4 prompts x 3 rounds (lab-notes-13f0 run droopy-glm-glm-be1dvnc-1202, recipe ud_q4kxl)",
       "box": "droopy RTX 6000 + DDR4",
       "path": "README.md#best-measured-result-per-model-2026-10-26"
      },
@@ -2863,7 +2863,7 @@
      "fidelity": null,
      "screen": null,
      "speed": null,
-     "note": "not run by us. A fit computed from total_bytes is a scaled ESTIMATE (the reference quant's class shares) for a pack no engine serves: today's only path is unpack.py to a 111 GB BF16 folder on vLLM (README: 0.35.0, one H200). config.json at 0fd0bfd5: qwen4_moe, 40 layers, 256 experts top-8 + 1 shared, hidden 2048, n-gram table (ngram_size 3). Same maker as loyal-6gb. Maker scores (BFCL v4 67.2 = 96 % of Qwen4-35B kept) are attested, from the first checkpoint. Licence Apache-2.0. Lead-scout 12-20 triage #2"
+     "note": "not run by us. A fit computed from total_bytes is a scaled ESTIMATE (the reference quant's class shares) for a pack no engine serves: today's only path is unpack.py to a 111 GB BF16 folder on vLLM (README: 0.35.0, one H200). config.json at 0fd0bfd5: qwen4_moe, 40 layers, 256 experts top-8 + 1 shared, hidden 2048, n-gram table (ngram_size 3). Same maker as loyal-6gb. Maker scores (BFCL v4 67.2 = 96 % of Qwen4-35B kept) are attested, from the first checkpoint. Licence Apache-2.0. build-folder-b7b0 12-20 triage #2"
     }
    ]
   },
@@ -2916,7 +2916,7 @@
      },
      "prune": null,
      "total_bytes": 53382818912,
-     "bytes_src": "stat on droopy /mnt/nvme-p4/redacted, sha256 07c005318d80f022 (lab notes)",
+     "bytes_src": "stat on droopy /mnt/build-folder-4aac/redacted, sha256 07c005318d80f022 (lab notes)",
      "levers": [],
      "rm_store": null,
      "price_from": null,

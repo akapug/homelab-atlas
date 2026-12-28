@@ -110,7 +110,7 @@
     order.forEach(l => { while (keep[l] > minKeep) { keep[l]--; if (!ok()) { keep[l]++; break; } } });
     const bands = keepBands(m, keep);
     if (!bands.length) return Object.assign(head, { status: 'none', why: 'no trim step fits the budget (KL <= ' + budget.kl.toFixed(4) + ', top-1 >= ' + budget.top1.toFixed(3) + ')' });
-    const rec = Object.assign({}, r, { id: (r.id || best.run.id) + '-trim', label: 'PROPOSED by the layer map: ' + (r.label || r.id) + ' + route trim ' + bands.map(b => 'keep ' + b.keep + ' on ' + b.layers.join('-')).join(', ') + ' (picks that miss VRAM)', trim: bands, proposed_by: 'fit-viz src/advisor.js proposeTrim (layer map)' });
+    const rec = Object.assign({}, r, { id: (r.id || best.run.id) + '-trim', label: 'PROPOSED by the layer map: ' + (r.label || r.id) + ' + route trim ' + bands.map(b => 'keep ' + b.keep + ' on ' + b.layers.join('-')).join(', ') + ' (picks that miss VRAM)', trim: bands, proposed_by: 'lab-notes-13f0 src/advisor.js proposeTrim (layer map)' });
     const p = FM.predictRecipe(data, rec), t = FM.trimKl(data, mk, keep, miss), q = FM.mapQuality(data, mk, eff, t.kl);
     // scale from the measured run's own prediction: a base run that already trims must not count its trim twice
     const own = r.trim && r.trim.length ? FM.predictRecipe(data, r) : base;

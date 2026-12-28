@@ -33,7 +33,7 @@
     "name": "Qwen3.8-27B-UD-Q4_K_XL.gguf",
     "sha256": "3f227079003add2511437e5b1e94812e363385225bf6a9b47b0054a72bc8b01e",
     "tag": "READ",
-    "src": "lab notes:18 and lab notes:18 (MODEL_SHA our lanes check for this file); the habit-edit phases name the file only (lab notes:72, Qwen3.8-27B UD-Q4_K_XL on snoopy), so the hash is the one these lanes check for that name"
+    "src": "lab notes:18 and lab notes:18 (MODEL_SHA our lanes check for this file); the build-folder-47fb phases name the file only (lab notes:72, Qwen3.8-27B UD-Q4_K_XL on snoopy), so the hash is the one these lanes check for that name"
    },
    "artifact": {
     "path": "select/a3-L50-lam3000-all.lora.gguf inside our lab archive",
@@ -313,7 +313,7 @@
     "name": "Qwen3.8-27B-UD-Q4_K_XL.gguf",
     "sha256": "3f227079003add2511437e5b1e94812e363385225bf6a9b47b0054a72bc8b01e",
     "tag": "READ",
-    "src": "lab notes:18 and lab notes:18 (MODEL_SHA our lanes check for this file); the habit-edit phases name the file only (lab notes:72, Qwen3.8-27B UD-Q4_K_XL on snoopy), so the hash is the one these lanes check for that name"
+    "src": "lab notes:18 and lab notes:18 (MODEL_SHA our lanes check for this file); the build-folder-47fb phases name the file only (lab notes:72, Qwen3.8-27B UD-Q4_K_XL on snoopy), so the hash is the one these lanes check for that name"
    },
    "artifact": {
     "path": "the a3-L50-lam3000 fold adapters inside our lab archive",
@@ -550,7 +550,7 @@
     "name": "Qwen3.8-27B-UD-Q4_K_XL.gguf",
     "sha256": "3f227079003add2511437e5b1e94812e363385225bf6a9b47b0054a72bc8b01e",
     "tag": "READ",
-    "src": "lab notes:18 and lab notes:18 (MODEL_SHA our lanes check for this file); the habit-edit phases name the file only (lab notes:72, Qwen3.8-27B UD-Q4_K_XL on snoopy), so the hash is the one these lanes check for that name"
+    "src": "lab notes:18 and lab notes:18 (MODEL_SHA our lanes check for this file); the build-folder-47fb phases name the file only (lab notes:72, Qwen3.8-27B UD-Q4_K_XL on snoopy), so the hash is the one these lanes check for that name"
    },
    "artifact": {
     "path": "select/a3-L56-lam1000-all.lora.gguf in our lab archive (sha256 cefa2974…)",

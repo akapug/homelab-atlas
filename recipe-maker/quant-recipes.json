@@ -1,6 +1,6 @@
 {
  "generated": "2026-10-17",
- "by": "fit-viz desk research",
+ "by": "lab-notes-13f0 desk research",
  "doc": "QUANT-RECIPES.md",
  "method": "GGUF headers read with HTTP Range requests (HF) and, on odie, with gguf-names.py plus a header-only reader; no model data read. Sizes = numel x block bpw of each ggml type.",
  "bpw_per_type": {

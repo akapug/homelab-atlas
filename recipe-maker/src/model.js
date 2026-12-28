@@ -1313,11 +1313,11 @@
   // token): f(u) = 1 + a x clamp((u_hi - u) / (u_hi - u_lo), 0, 1), fitted by least squares in ms per card model and governor
   // (rate_own.dpm.cards[<card id>][<governor>], the box only provenance: measured_on and the rows), so a card moved to another box,
   // or another unit of the same model, carries its ramp (owner 12-20: insights must survive card moves):
-  //  - replay (droopy MI50, fv-1080ti-moe-1220 run 3 and fv-split-score-1220): the auto split rows, each timed by the planner with
+  //  - replay (droopy MI50, lab-notes-6685 run 3 and lab-notes-d959): the auto split rows, each timed by the planner with
   //    the term off; the residual over the AMD card's own time is f(u) - 1. Forced high: -ts 9/13 82.6 tok/s against 55.0 on auto,
   //    8/14 79.2 against 52.1, 4/16 73.3 against 76.6 (busy most of the token). Which clock moves is INFERRED (sclk sat at 808 MHz
   //    on both the fast 4/16 and the slow 9/13 auto arms; mclk fell to 350 MHz on the slow ones only)
-  //  - pairs (lassie MI25, fv-dpm-lassie-1220): the card beside the CPU (llama.cpp -ngl N, the first 42 - N blocks on the CPU) on a
+  //  - pairs (lassie MI25, lab-notes-b23c): the card beside the CPU (llama.cpp -ngl N, the first 42 - N blocks on the CPU) on a
   //    fresh auto governor and pinned (level manual, top sclk and mclk) at the same N; the card's time a token is its time alone
   //    (every block, pinned) scaled by the blocks it keeps (DERIVED: linear in blocks, the output layer counted as one), u = that
   //    over the pinned token time and f(u) - 1 = (auto - pinned token time) over it. MEASURED there: on auto HBM sat at 167/500 MHz
@@ -1392,7 +1392,7 @@
     return { factor: 1 + F.a * k, fit: F };
   }
   // a card of a split pays, a MoE block, its own llama.cpp line's whole-card MoE term (bench.gpu[be].moe_layer_ms: what its MoE
-  // rows leave over its dense line: the GTX 1080 Ti and the MI50 since fv-1080ti-moe-1220 from Ornith Q4_K_M cut to 4-16 blocks
+  // rows leave over its dense line: the GTX 1080 Ti and the MI50 since lab-notes-6685 from Ornith Q4_K_M cut to 4-16 blocks
   // whole on the card)
   function lineMoeMs(data, eng, bk, g) {
     const ol = ownCardLine(data, bk, g), ml = ol && ol.moe_layer_ms;
@@ -3618,7 +3618,7 @@
     const hot = cpu + ' vs out/hot-t4.json (avg_ts, three samples)';
     const plain = demoBand(11, 8, 13, hot);
     // Separate host: two transfers per layer + submits. Not an independent prospective test.
-    const hybrid = demoBand(8, 5, 12, 'qwen4-cpu-lane-1210: replay, 15.9 CPU tok/s with ~1 extra CPU step of synchronization');
+    const hybrid = demoBand(8, 5, 12, 'lab-notes-da77: replay, 15.9 CPU tok/s with ~1 extra CPU step of synchronization');
     return [check('3620 Q4_K_M decode', plain, hotT4), check('3620 pp512', demoBand(40,25,60,hot),55.42),
       check('3620 one draft / plain (ratio, text changed)', demoBand(1.2,.95,1.5,
         cpu + ` vs out/srv1.json: mean mtp1 ${mtp1} / plain ${plainServer} tok/s, three requests each`), +(mtp1 / plainServer).toFixed(3)),
@@ -3669,7 +3669,7 @@
         const host = active / (.73 * bw), refHost = active / (15.9 * 2.294);
         const seconds = fraction / local.mid + (1 - fraction) * (1 / 8 - refHost + host) + .005;
         one = demoBand(1 / seconds, .5 / seconds, 1.55 / seconds,
-          'Q4_K_M: interpolate seconds by GPU expert layers from EPYC MI25 RAM endpoint 8 tok/s (qwen4-cpu-lane-1210), replace 8/256 expert reads at 73% of Dell bandwidth; IQ2_S GPU proxy + 5 ms boundary; 0.5–1.55× sensitivity');
+          'Q4_K_M: interpolate seconds by GPU expert layers from EPYC MI25 RAM endpoint 8 tok/s (lab-notes-da77), replace 8/256 expert reads at 73% of Dell bandwidth; IQ2_S GPU proxy + 5 ms boundary; 0.5–1.55× sensitivity');
         four = demoScale(one,1.6,1,2.3,'unmeasured batching; between CPU and MI25 sharing, 1–2.3× aggregate sensitivity');
         const pp = 1 / (fraction / (580 * scale * .85) + (1 - fraction) / (103.6 * 55 / 96));
         prompt = demoBand(pp,pp * .4,pp * 2,'pp512: harmonic blend of EPYC hybrid 103.6 × Dell/EPYC CPU 55/96 and scaled MI25 pp4096 proxy; 0.4–2× prior, not a large ubatch');

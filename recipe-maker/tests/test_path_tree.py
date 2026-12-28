@@ -111,7 +111,7 @@ class PathTree(unittest.TestCase):
 
     def test_the_router_steer_suspect_settled_by_its_control(self):
         """the Qwen4 router-steer node was config-suspect 12-10 (regex labels, "greedy" turns); its control ran 12-14 (homelab
-        q4-router-steer-judge-1214): the node is a caveat and its child a dead end that lists what it ruled out, with no lever left"""
+        lab-notes-7d81): the node is a caveat and its child a dead end that lists what it ruled out, with no lever left"""
         data = path_tree.build(os.path.join(ROOT, 'data', 'path-families.json'), ROOT)
         by = {n['id']: n for _, n in nodes(data)}
         n, c = by['q4-35b-router-steer-rtx6000-1210'], by['q4-35b-router-steer-judge-rtx6000-1214']

@@ -80,7 +80,7 @@ class Validate(unittest.TestCase):
 
     def test_a_row_that_names_an_internal_task_id_is_refused_at_the_writer(self):
         """A homelab row id is not public data. Measured 11-16: six run rows and two path nodes shipped internal ids
-        into fit-viz, and the export's curate scan is what caught them — at publish, where the rows may already be
+        into lab-notes-13f0, and the export's curate scan is what caught them — at publish, where the rows may already be
         sealed into a segment that is never rewritten. The writer is where the author can still reword it, so the
         writer refuses it.
 
@@ -164,7 +164,7 @@ class Validate(unittest.TestCase):
     def test_append_refuses_the_shared_checkout_and_takes_a_lane_worktree(self):
         git = lambda *a: subprocess.run(['git', '-c', 'user.name=t', '-c', 'user.email=t@t', *a], check=True, capture_output=True)
         with tempfile.TemporaryDirectory() as d:
-            main, lane = os.path.join(d, 'fit-viz'), os.path.join(d, 'fit-viz-wt-x')
+            main, lane = os.path.join(d, 'lab-notes-13f0'), os.path.join(d, 'fit-viz-wt-x')
             os.makedirs(os.path.join(main, 'runs'))
             git('init', '-q', '-b', 'master', main)
             open(os.path.join(main, 'runs', 'runs.jsonl'), 'w').close()

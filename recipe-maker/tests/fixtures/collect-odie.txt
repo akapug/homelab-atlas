@@ -379,7 +379,7 @@ card=card1 pci=0000:4c:00.0 path=/sys/devices/pci0000:40/0000:40:03.1/0000:4a:00
 /snap/snapd/28254 /dev/loop5 squashfs 46923776 0 
 /boot/efi /dev/nvme0n1p1 vfat 205520896 149045248 FE82-2E56
 /models /dev/nvme1n1p1 ext4 1967846068224 525975044096 aa7bd7f9-1c17-4f68-b14f-76fca16083be
-/mnt/models-cache /dev/sdc1 ext4 2046985015296 672545775616 2a5c3505-89b6-443e-a8bd-4de0b68ae823
+/mnt/build-folder-f154 /dev/sdc1 ext4 2046985015296 672545775616 2a5c3505-89b6-443e-a8bd-4de0b68ae823
 /run/credentials/systemd-networkd.service none tmpfs 1048576 1048576 
 /mnt/seagate750 /dev/sde1 ext4 737230651392 281787183104 c9cb5439-da51-492f-8109-fdc851ebef2b
 /proc/sys/fs/binfmt_misc binfmt_misc binfmt_misc 0 0 
@@ -549,7 +549,7 @@ card=card1 pci=0000:4c:00.0 path=/sys/devices/pci0000:40/0000:40:03.1/0000:4a:00
                "model": null,
                "fstype": "ext4",
                "uuid": "2a5c3505-89b6-443e-a8bd-4de0b68ae823",
-               "mountpoint": "/mnt/models-cache"
+               "mountpoint": "/mnt/build-folder-f154"
             }
          ]
       },{

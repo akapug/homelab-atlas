@@ -1,6 +1,6 @@
 """Parser tests for probe/ (box probe, GGUF reader, model intake, overlay merge) on captured fixtures.
 
-Run: python3 -m unittest discover -s tests -v      (from the fit-viz directory; no network, no ssh)
+Run: python3 -m unittest discover -s tests -v      (from the lab-notes-13f0 directory; no network, no ssh)
 Fixtures: tests/fixtures/collect-<box>.txt = probe/collect.sh output captured 2026-10-17 (LAN addresses replaced);
 gguf-*.hdr.json = probe/gguf.py output (tokenizer and file paths dropped); hf-*.json = config.json + safetensors
 header rows (hf-v41-subset keeps experts 0-1 of every layer).
@@ -72,9 +72,9 @@ class ProbeDroopy(unittest.TestCase):
 
     def test_disks(self):
         self.assertEqual(disk(self.b, '/mnt/datadrive1')['kind'], 'hdd')            # NTFS via FUSE on a SATA HDD
-        self.assertEqual(disk(self.b, '/mnt/datadrive1/fab-hot')['kind'], 'hdd')    # loop image living on that HDD
-        self.assertIn('image file', disk(self.b, '/mnt/datadrive1/fab-hot')['src'])
-        self.assertEqual(disk(self.b, '/mnt/nvme-p4')['kind'], 'nvme')
+        self.assertEqual(disk(self.b, '/mnt/datadrive1/build-folder-63f6')['kind'], 'hdd')    # loop image living on that HDD
+        self.assertIn('image file', disk(self.b, '/mnt/datadrive1/build-folder-63f6')['src'])
+        self.assertEqual(disk(self.b, '/mnt/build-folder-4aac')['kind'], 'nvme')
         net = disk(self.b, '/mnt/odie-cache')
         self.assertEqual(net['kind'], 'network')
         self.assertTrue(net['source'].startswith('<server>:'))
@@ -128,7 +128,7 @@ class ProbeOdie(unittest.TestCase):
         d = disk(self.b, '/mnt/bulk')
         self.assertEqual(d['kind'], 'hdd')
         self.assertEqual(d['members'], ['sda', 'sdb'])
-        self.assertEqual(disk(self.b, '/mnt/models-cache')['kind'], 'hdd')  # USB HDD
+        self.assertEqual(disk(self.b, '/mnt/build-folder-f154')['kind'], 'hdd')  # USB HDD
 
     def test_channels(self):
         self.assertEqual(self.b['dram']['channels']['v'], 4)

@@ -39,7 +39,7 @@ class Judge(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             p = os.path.join(d, 'fam.json')
             json.dump({'about': 'x', 'families': [{'id': 'f', 'name': 'F', 'models': [{'id': 'm', 'name': 'M', 'extra': [{'id': 'n-new', 'state': 'live'}]}]}],
-                       'standing': {'cards': [dict(ENTRY, best=dict(ENTRY['best'], evidence=['fit-viz n-new']))]}}, open(p, 'w'))
+                       'standing': {'cards': [dict(ENTRY, best=dict(ENTRY['best'], evidence=['lab-notes-13f0 n-new']))]}}, open(p, 'w'))
             saved = SB.read_box
             try:
                 SB.read_box = lambda h, timeout=25: (['oldengine x'], None)
@@ -53,7 +53,7 @@ class Judge(unittest.TestCase):
 class Chosen(unittest.TestCase):
     """odie c0 served XeBit3.6m on purpose from 12-13 and read DIFFERS until 12-15: a recorded choice is not drift. Nothing else is."""
     CHOICE = {'node': 'n-fast', 'recipe': 'the fast tier', 'running': r'newengine serve /models/Fast\b', 'why': '409 tok/s', 'gives_up': 'top-1 0.944',
-              'date': '2026-12-15', 'evidence': ['fit-viz n-fast'], 'src': 'x/README.md'}
+              'date': '2026-12-15', 'evidence': ['lab-notes-13f0 n-fast'], 'src': 'x/README.md'}
     FAST = 'newengine serve /models/Fast --port 1'
 
     def test_only_the_recorded_server_is_a_choice(self):
@@ -96,7 +96,7 @@ class Private(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             p = os.path.join(d, 'fam.json')
             json.dump({'about': 'x', 'families': [{'id': 'f', 'name': 'F', 'models': [{'id': 'm', 'name': 'M', 'extra': [{'id': 'n-new', 'state': 'live'}]}]}],
-                       'standing': {'cards': [dict(ENTRY, best=dict(ENTRY['best'], evidence=['fit-viz n-new']))]}}, open(p, 'w'))
+                       'standing': {'cards': [dict(ENTRY, best=dict(ENTRY['best'], evidence=['lab-notes-13f0 n-new']))]}}, open(p, 'w'))
             saved = SB.read_box
             try:
                 SB.read_box = lambda h, timeout=25: (None, 'ssh: timeout')

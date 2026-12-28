@@ -93,7 +93,7 @@
     "value": "drafted 66.9-70.3 tok/s on 1,024-token code answers (37.9-60.0 on 256-token bench turns), plain 28.5-29.0, prefill 8K 584-616, 3 of 4 ds41 agent tasks (b1-archive-spaces fails); quality on conversation-turn text against Mia 2.9 bpw: mean KL 0.120, top-1 89.0 % (quant entry); takes both B70s, so c0 (qwen-2) as well; lever L (one card): a plain token is 28.1 ms of card time, so two-card plain is about 80 % card-bound",
     "tag": "MEASURED",
     "src": "lab notes:79 (two-B70 window 12-18); lab notes:97 (lever L, 12-19)",
-    "run": "ds41-lever-a-1218 run-1218T0424"
+    "run": "lab-notes-ebca run-1218T0424"
    },
    {
     "id": "quant-exl3-150-raulwesche",
@@ -110,7 +110,7 @@
     "value": "mean KL 0.120 [0.090, 0.161], top-1 89.0 % [86.3, 91.3], PPL ratio 1.023 against the 2.9 bpw pack (frozen 0.08 [0.04, 0.15], 0.91, 1.05: inside); by the frozen rule keep, with the caveat that KL sits 0.0001 over the 0.12 keep bar and its CI spans it; floor bit-identical, served rows equal scored rows (top-1 1.000); code windows not scored",
     "tag": "MEASURED",
     "src": "lab notes:91 (c1 KL check, 12-19)",
-    "run": "ds41-lever-a-1218 run-1219T1725"
+    "run": "lab-notes-ebca run-1219T1725"
    },
    {
     "id": "engine-copy-merge-1c-b70",
@@ -127,7 +127,7 @@
     "value": "split of a plain token (33.98 ms wall): card kernel 26.71, NVMe-cold resid 2.69, kernel bubbles 1.56, copy-engine wait 0.75, compute-list copy wait 0.69, launch 0.11: 79-81 % card-bound, no-gap ceiling 37.4 tok/s plain, so half the wall is not in the gaps. The cut merges 7 compute-list copies a MoE layer into 3: copies 294 -> 137 a call, copy wait 0.69 -> 0.45 ms, card kernel unchanged, tokens identical (33/33 CLI arms); plain +1.7 % in 4/4 ABBA pairs (trace supports ~0.7 %), drafted unresolved (+1.9 / -1.6 % on the clean pairs); open until drafted is judged on a quiet odie (the served mode is --dspark 5)",
     "tag": "MEASURED",
     "src": "lab notes:121 (section 7, 12-19; freezes unpublished, unpublished)",
-    "run": "ds41-lever-a-1218 run-1219T2254, run-1219T2314, run-1219T2325 (run-1219T2334, its served judge, was another model at the same port)"
+    "run": "lab-notes-ebca run-1219T2254, run-1219T2314, run-1219T2325 (run-1219T2334, its served judge, was another model at the same port)"
    }
   ]
  }

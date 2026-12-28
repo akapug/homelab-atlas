@@ -37,7 +37,7 @@
  "E": 256,
  "k": 8,
  "P": 12582912,
- "P_src": "GGUF headers odie:/mnt/models-cache/dllm/LLaDA2.2-flash-Q4_0.gguf: 3 x hidden 4096 x expert_ff 1024",
+ "P_src": "GGUF headers odie:/mnt/build-folder-f154/dllm/LLaDA2.2-flash-Q4_0.gguf: 3 x hidden 4096 x expert_ff 1024",
  "tensor_names": [
   "blk.{L}.ffn_down_exps.weight",
   "blk.{L}.ffn_gate_exps.weight",
@@ -46,22 +46,22 @@
  "arch": {
   "v": "llada2",
   "tag": "READ",
-  "src": "GGUF headers odie:/mnt/models-cache/dllm/LLaDA2.2-flash-Q4_0.gguf"
+  "src": "GGUF headers odie:/mnt/build-folder-f154/dllm/LLaDA2.2-flash-Q4_0.gguf"
  },
  "hidden": {
   "v": 4096,
   "tag": "READ",
-  "src": "GGUF headers odie:/mnt/models-cache/dllm/LLaDA2.2-flash-Q4_0.gguf"
+  "src": "GGUF headers odie:/mnt/build-folder-f154/dllm/LLaDA2.2-flash-Q4_0.gguf"
  },
  "expert_ff": {
   "v": 1024,
   "tag": "READ",
-  "src": "GGUF headers odie:/mnt/models-cache/dllm/LLaDA2.2-flash-Q4_0.gguf"
+  "src": "GGUF headers odie:/mnt/build-folder-f154/dllm/LLaDA2.2-flash-Q4_0.gguf"
  },
  "n_shared": {
   "v": 1,
   "tag": "READ",
-  "src": "GGUF headers odie:/mnt/models-cache/dllm/LLaDA2.2-flash-Q4_0.gguf"
+  "src": "GGUF headers odie:/mnt/build-folder-f154/dllm/LLaDA2.2-flash-Q4_0.gguf"
  },
  "layers": {
   "v": {
@@ -73,12 +73,12 @@
    "linear_attention": []
   },
   "tag": "READ",
-  "src": "GGUF headers odie:/mnt/models-cache/dllm/LLaDA2.2-flash-Q4_0.gguf"
+  "src": "GGUF headers odie:/mnt/build-folder-f154/dllm/LLaDA2.2-flash-Q4_0.gguf"
  },
  "kv_bytes_per_token": {
   "v": 65536,
   "tag": "READ",
-  "src": "32 attention layers x 4 KV heads x (K 128 + V 128) x 2 B (f16) (GGUF headers odie:/mnt/models-cache/dllm/LLaDA2.2-flash-Q4_0.gguf)"
+  "src": "32 attention layers x 4 KV heads x (K 128 + V 128) x 2 B (f16) (GGUF headers odie:/mnt/build-folder-f154/dllm/LLaDA2.2-flash-Q4_0.gguf)"
  },
  "mtp": {
   "v": {
@@ -87,10 +87,10 @@
    "gib": 0.0
   },
   "tag": "READ",
-  "src": "GGUF headers odie:/mnt/models-cache/dllm/LLaDA2.2-flash-Q4_0.gguf"
+  "src": "GGUF headers odie:/mnt/build-folder-f154/dllm/LLaDA2.2-flash-Q4_0.gguf"
  },
  "intake": {
-  "source": "GGUF headers odie:/mnt/models-cache/dllm/LLaDA2.2-flash-Q4_0.gguf",
+  "source": "GGUF headers odie:/mnt/build-folder-f154/dllm/LLaDA2.2-flash-Q4_0.gguf",
   "tag": "READ",
   "files": [
    [
@@ -171,12 +171,12 @@
  "experts_gib": {
   "v": 52.312,
   "tag": "READ",
-  "src": "GGUF headers odie:/mnt/models-cache/dllm/LLaDA2.2-flash-Q4_0.gguf: routed expert tensors"
+  "src": "GGUF headers odie:/mnt/build-folder-f154/dllm/LLaDA2.2-flash-Q4_0.gguf: routed expert tensors"
  },
  "dense_gib": {
   "v": 1.51,
   "tag": "READ",
-  "src": "GGUF headers odie:/mnt/models-cache/dllm/LLaDA2.2-flash-Q4_0.gguf: all tensors except routed experts, lookup tables, MTP and vision"
+  "src": "GGUF headers odie:/mnt/build-folder-f154/dllm/LLaDA2.2-flash-Q4_0.gguf: all tensors except routed experts, lookup tables, MTP and vision"
  },
  "graph": {
   "about": "the fit graph (tools/fit_matrix.py): ids in the other registries, the copies of this model we know (data/variants.json ids + builds the registry lacks), and measurements with no run-ledger row; the matrix computes fits and bounds from these, never stored here",

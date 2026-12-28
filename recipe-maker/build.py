@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build fit-viz: data.json, what the solver (report.js, src/model.js) reads; generated, never in git.
+"""Build lab-notes-13f0: data.json, what the solver (report.js, src/model.js) reads; generated, never in git.
 
 Inputs (read-only): GGUF header dumps, decode-count files and input snapshots in src/ (a fresh clone builds from these
 alone), plus OPTIONAL live source directories on the research hub (see INPUTS below). Sibling files quant-priors.json /
@@ -680,7 +680,7 @@ engines = {
                                      'type with no pair of its own reads at its bytes at the same rate (ESTIMATE); K and V of different types '
                                      'are not modelled'), pairs=[]),
                      # the AMD DPM governor in a -sm layer split (src/model.js llamaDpm): an AMD card on auto that idles part of every token
-                     # runs its own share slower. Before it (to fv-1080ti-moe-1220) a per-block term on the GTX 1080 Ti was fitted on the
+                     # runs its own share slower. Before it (to lab-notes-6685) a per-block term on the GTX 1080 Ti was fitted on the
                      # lassie -ts sweep (rate_own.layer_ms, 902b07cb32): the card alone costs 0.288 ms an Ornith block (cut files, below the
                      # line's own price), and the split-only cost followed the MI50's governor, not the 1080 Ti's block count (run 3: level
                      # high 82.6 / 79.2 tok/s at -ts 9/13 / 8/14 against 55.0 / 52.1 on auto). points: the droopy auto split rows of the
@@ -690,7 +690,7 @@ engines = {
                      # (owner 12-20). An AMD card model with none pays nothing and says UNMEASURED. data/gpu-findings.json points here
                      'dpm': {'cards': {
                          'mi50': {'auto': {'kind': 'replay', 'tag': 'FIT', 'measured_on': 'droopy',
-                             'src': 'droopy 12-20 fv-1080ti-moe-1220 and fv-split-score-1220: llama.cpp 3a4d304 CUDA sm_61 + Vulkan, Ornith-1.5-35B-A3B '
+                             'src': 'droopy 12-20 lab-notes-6685 and lab-notes-d959: llama.cpp 3a4d304 CUDA sm_61 + Vulkan, Ornith-1.5-35B-A3B '
                                     'Q4_K_M -sm layer -dev CUDA0/Vulkan0, tg128, MI50 cap 110 W, its governor on auto; the level-high rows of the '
                                     'same window are the check that the term is the governor (tests/test_layer_cost.js)',
                              'base': {'id': 'dpm-fit-droopy-orn35', 'box': 'droopy', 'model': 'orn35', 'engine': 'llamacpp', 'engine_build': '3a4d304', 'today': True,
@@ -702,7 +702,7 @@ engines = {
                          # the MI25 beside the CPU (the GTX 1080 Ti left lassie 12-02, so its own -ts sweep cannot be rerun): fresh auto
                          # against pinned at each -ngl (bench rows kind gpu_dpm, filled below), the lassie -ts sweep held out
                          'mi25': {'auto': {'kind': 'pairs', 'tag': 'FIT', 'n_blocks': 41, 'measured_on': 'lassie',
-                             'src': 'lassie 12-20 fv-dpm-lassie-1220: llama.cpp 7790a92 Vulkan RADV on the MI25 + the CPU (16 threads, nodes 2-3), '
+                             'src': 'lassie 12-20 lab-notes-b23c: llama.cpp 7790a92 Vulkan RADV on the MI25 + the CPU (16 threads, nodes 2-3), '
                                     'Ornith-1.5-35B-A3B Q2_K_L, tg128 -r 5, the stock 110 W PowerPlay table (the 10-25 R8 state) at cap 110 W; '
                                     'auto legs on a fresh governor (mi25-dpm.sh reset before each), pinned = level manual with the top sclk and mclk '
                                     'states. The lassie -ts sweep (1080 Ti + MI25, 10-25) is held out',
@@ -1008,14 +1008,14 @@ boxes = {
                   'vram_gib': n(16368 / 1024, M, DROOPY_NOW + ' amdgpu VRAM total (16,368 MiB)'),
                   'bw': n(1024, R, 'AMD Instinct MI50 16 GB nameplate: 4096-bit HBM2 at 2.0 Gb/s = 1,024 GB/s (unmeasured on droopy)'),
                   'engines': ['llamacpp'], 'other': [],
-                  # llama.cpp reads it at its own lines, measured on this card (fv-mi50-line-1220): Vulkan RADV (bench.gpu.vulkan-radv-gfx906,
+                  # llama.cpp reads it at its own lines, measured on this card (lab-notes-d680): Vulkan RADV (bench.gpu.vulkan-radv-gfx906,
                   # the backend a CUDA0 + Vulkan split drives it with) and HIP gfx906 (bench.gpu.rocm-gfx906: recorded; no recipe selects HIP yet),
                   # not the MI25's vulkan-radv line and not nameplate x gpu_eta
                   'llama_backend': 'vulkan-radv-gfx906',
                   'note': MI50_HL + ': llama.cpp Vulkan RADV (HIP gfx906 since mi50-climb-1220, ROCm 10.1 in docker); power cap 100 W (power limiter) because the blower cannot cool more '
                           '(95 C junction after ~50 s of steady decode at 100 W); MEASURED at 100 W, Qwen4-35B-A3B GSQ-RCO IQ2_S whole on the card: '
                           '55.6 tok/s one stream, 687 prefill at 4K; Ornith-35B Q2_K_L tg128 78.8 (85.5 at 150 W: memory-bound). NUMA node 1, socket 1. '
-                          'MEASURED 12-20 at 110 W, llama.cpp 3a4d304 tg128 (fit-viz bench rows droopy-vulkan-radv-gfx906-* and droopy-rocm-gfx906-*): '
+                          'MEASURED 12-20 at 110 W, llama.cpp 3a4d304 tg128 (lab-notes-13f0 bench rows droopy-vulkan-radv-gfx906-* and droopy-rocm-gfx906-*): '
                           'Qwen2.5 3B / 7B / 14B Q4_K_M Vulkan 127.1 / 68.1 / 36.3, HIP 139.0 / 75.9 / 41.3; Ornith-35B Q2_K_L Vulkan 77.9, HIP 95.5'},
                  {'id': '1080ti', 'pci': '0000:8d:00.0', 'vendor': 'nvidia', 'discrete': True, 'name': 'GTX 1080 Ti (sm_61, GP102, PCIe 3 x16)',
                   'vram_gib': n(11.0, M, DROOPY_NOW + ' nvidia-smi memory.total'),
@@ -1026,7 +1026,7 @@ boxes = {
                   'llama_backend': 'cuda-sm61', 'measured_as': ['lassie/1080ti', 'z840/1080ti'],
                   'note': 'moved from z840 12-18 (homelab lab notes droopy GTX 1080 Ti row); NUMA node 1 beside the MI50; MEASURED 12-18 Qwen2.5-14B Q4_K_M '
                           '(Vulkan) 33 tok/s decode (lab notes); MEASURED 12-20 CUDA sm_61 (llama-4c73-sm61, llama.cpp 4c7344447): '
-                          'Qwen2.5-14B Q4_K_M 27.7, 7B 53.5, 3B 74.4 tok/s tg128, CUDA in P2 at memory clock 5005 MHz (fit-viz bench rows droopy-cuda-sm61-*)'}],
+                          'Qwen2.5-14B Q4_K_M 27.7, 7B 53.5, 3B 74.4 tok/s tg128, CUDA in P2 at memory clock 5005 MHz (lab-notes-13f0 bench rows droopy-cuda-sm61-*)'}],
         # two DRAM eras: 'dram' is the set every droopy ledger run used (12 x 16 GB, 183 GiB; replays, calibration anchors, the
         # page read it), 'dram_today' the set since the owner's 12-18 swap (11 x 8 GB DDR4-2666, z840's former sticks; CPU1-DIMM12
         # empty after its failing stick was pulled): the probe overlays it, and harvest, fit_matrix and a plan for today read it
@@ -1045,7 +1045,7 @@ boxes = {
                  'retired': {'at': '2026-12-19T00:16Z', 'to': 'fab hot store', 'tag': M,
                              'src': 'lab notes (lab notes): the fab hot store is a 140 G tmpfs mounted mpol=bind:2 on the '
                                     'Optane node (unpublished, unpublished), so node 2 holds build files, not model weights'}},
-        'nvme': {'gib': n(345, M, PROBE + ' df: / 79 GB + /mnt/nvme-p4 88 GB free, plus the V4.1 engram shards already there (2 x 97 GiB, lab notes 20:43Z)'),
+        'nvme': {'gib': n(345, M, PROBE + ' df: / 79 GB + /mnt/build-folder-4aac 88 GB free, plus the V4.1 engram shards already there (2 x 97 GiB, lab notes 20:43Z)'),
                  'bw': n(2.5, E, 'ESTIMATE, unmeasured')},
         'upgrades': {'dram': {'gib': n(192e9 / GiB, R, 'lab notes: 12 of 24 slots empty; 12 x 16 GB DDR4-2666 RDIMM ~$150-250; capacity only (no new channels)'), 'what': '+12 x 16 GB DDR4 (fill empty slots)'},
                      'pmem': {'gib': n(704, R, 'lab notes: six 128 GB PMem 100 sticks on socket 0 = 756 GB, ~$220-620 used'),
@@ -1170,7 +1170,7 @@ for q in types:
 boxes['droopy']['cpu']['used'] = n(40, M, 'B0 ran T40 (20 cores + SMT siblings, lab notes 15:00Z); T20 vs T40 is B1b arm 2')
 # CPUs kept for the system during a CPU-decode run (the cpu_reserve check); a box without its own row takes
 # checks.cpu_reserve.default_reserve
-boxes['droopy']['cpu']['reserve'] = n(1, R, 'kit-settings/droopy.env KIT_CPU_RESERVE=1 with KIT_SYS_PIN=1 (installed as ~/.config/optane-kit/settings.env; srv-arm.sh CPUS=auto = every online CPU but the highest CPU_RESERVE), set after runs row droopy-glm-glm-be1q4t-0330 (fit-viz 55f2358)')
+boxes['droopy']['cpu']['reserve'] = n(1, R, 'kit-settings/droopy.env KIT_CPU_RESERVE=1 with KIT_SYS_PIN=1 (installed as ~/.config/optane-kit/settings.env; srv-arm.sh CPUS=auto = every online CPU but the highest CPU_RESERVE), set after runs row droopy-glm-glm-be1q4t-0330 (lab-notes-13f0 55f2358)')
 
 # NUMA page layout of the DRAM experts: CPU expert time relative to interleaved pages (the layout every anchor the box f is
 # fitted on ran with). rows = each expert's row halves bound to the socket whose MoE thread group reads them (placement
@@ -1201,7 +1201,7 @@ models['glm']['split_host_ms'] = n(None, 'UNKNOWN', 'UNKNOWN: no GLM split-GGUF 
 DM = 'lab notes + lab notes storage table'
 boxes['droopy']['disks'] = [
     {'mount': '/', 'kind': 'nvme', 'src': DM + '; holds V4.1 shard 8 (~/models/v41)'},
-    {'mount': '/mnt/nvme-p4', 'kind': 'nvme', 'src': 'lab notes 20:43Z (10-16): shard 9 on /mnt/nvme-p4'},
+    {'mount': '/mnt/build-folder-4aac', 'kind': 'nvme', 'src': 'lab notes 20:43Z (10-16): shard 9 on /mnt/build-folder-4aac'},
     {'mount': '/mnt/datadrive1', 'kind': 'hdd', 'src': 'lab notes: HGST HUS726T4TAL 4 TB 7200 rpm, NTFS through ntfs-3g FUSE (lab notes 10-15)'}]
 boxes['snoopy']['disks'] = [
     {'mount': '/', 'kind': 'nvme', 'src': DM}, {'mount': '/scratch', 'kind': 'unknown', 'src': DM + ' (device type not recorded; UNKNOWN until read: findmnt + lsblk -d -o NAME,ROTA,TRAN on the recipe paths, e.g. qfn-e2e.sh QFN_PLE_DIR=/scratch/lab notes)'},
@@ -1216,7 +1216,7 @@ z840_NOW = 'probe z840 2026-12-19T01:58Z (data/boxes/z840.json)'
 boxes['z840'] = {
     'name': 'z840 (2x E5-2687W v4)', 'atlas': 'E', 'role': 'agent host + fab node; Quadro RTX 6000 (the household assistant) since 2026-12-18',
     'cpu': {'desc': '2x Xeon E5-2687W v4 (24 cores, Broadwell, AVX2, 2 NUMA nodes)', 'threads': n(48, M, z840 + ' online CPUs'), 'phys': n(24, M, z840),
-            'used': n(12, E, 'ESTIMATE: one socket (qwen4-cpu-lane-1210 booked 12 cores)'), 'smt_mult': n(1.0, E, 'unmeasured'), 'f_default': n(0.2, E, 'prior before fit')},
+            'used': n(12, E, 'ESTIMATE: one socket (lab-notes-da77 booked 12 cores)'), 'smt_mult': n(1.0, E, 'unmeasured'), 'f_default': n(0.2, E, 'prior before fit')},
     # z840's 12-10 GTX 1080 Ti stays first (retired) so the 12-10 rows' replays and anchors (gpus[0]) keep the card they saw
     # the GTX 1080 Ti that left lassie on 12-02 and went on to droopy on 12-18: listed (retired) for z840's
     # 12-10 ledger rows that name it. The 12-10 probe read no VRAM (nouveau then); NVIDIA 580 from 12-17
@@ -1227,7 +1227,7 @@ boxes['z840'] = {
               'note': 'driver read 2026-12-17 10:27Z (lspci + nvidia-smi on z840); llama.cpp sm_61 ran a 14B Q4_K_M whole on it (9.2 GB used) the same day',
               'retired': {'at': '2026-12-18', 'to': 'droopy', 'tag': M, 'src': z840_NOW + ' lists the RTX 6000 alone; ' + DROOPY_NOW + ' GTX 1080 Ti at 8d:00.0'}},
              # the Quadro RTX 6000 the owner moved here from droopy on 12-18; the household assistant's NInfer recipe runs on it unchanged. the household assistant yields
-             # the card (owner 11-13; box-booking idle_cards autostart, homelab lab notes z840 RTX 6000 row), so its resident is planned
+             # the card (owner 11-13; build-folder-d9c9 idle_cards autostart, homelab lab notes z840 RTX 6000 row), so its resident is planned
              # stopped as a test-card resident is (harvest.card_room, dense-cal plan.free_test_cards). Matched by PCI address
              {'id': 'rtx6000', 'pci': '0000:84:00.0', 'vendor': 'nvidia', 'discrete': True, 'name': 'Quadro RTX 6000 (sm_75, PCIe 3 x16)',
               'vram_gib': n(23040 / 1024, M, z840_NOW + ' nvidia-smi (23,040 MiB)'),
@@ -1528,7 +1528,7 @@ checks = {
         'label': 'CPU decode keeps the box reserve free of decode threads (threads + cpu_reserve declared in recipe.conditions)',
         'default_reserve': n(1, E, 'ESTIMATE for a box without its own cpu.reserve: the droopy measurement (one spare CPU with the system pinned to it) applied to every ggml-style CPU decode'),
         'stall_evidence': n(6.6, M, 'droopy GLM UD-Q4_K_XL T40 on 40 CPUs (runs rows q4l/q4i/q4j, 10-18/19): any co-runner that takes one CPU stalls every spin barrier: 2-3 s token stalls (q4l, reaper / hub ssh), first token 6646 ms (q4i, 19-47 ssh logins per window), 264-420 ms/token through a reaper pass (q4j)'),
-        'fix_evidence': n(123.2, M, 'runs row droopy-glm-glm-be1q4t-0330 (fit-viz 55f2358): T39 on CPUs 0-38, every other task pinned to CPU 39: 123.2 ms/token median, 0 tokens over 300 ms under the reaper and /proc walkers; T40 clean (q4i, 0 ssh logins) 125.5 ms, so the reserve costs nothing'),
+        'fix_evidence': n(123.2, M, 'runs row droopy-glm-glm-be1q4t-0330 (lab-notes-13f0 55f2358): T39 on CPUs 0-38, every other task pinned to CPU 39: 123.2 ms/token median, 0 tokens over 300 ms under the reaper and /proc walkers; T40 clean (q4i, 0 ssh logins) 125.5 ms, so the reserve costs nothing'),
     },
     'storage': {
         'label': 'storage tier per tensor class',
@@ -2067,7 +2067,7 @@ bench = {
                    'src': 'the conditions each backend line is fitted on; rows of other stacks stay in the ledger and in bench.stacks (one line per stack). '
                           'Vulkan = the B0 arm of the 2026-10-19 Mesa A/B on odie B70 #1: Mesa 26.2.5 (kisak) beat the image Mesa 26.0.8 on every dense model '
                           '(gate: test-backend-ops MUL_MAT 5/5 clean per arm, llama2-7B Q4_0 perplexity bit-identical across arms); -fa 1 as llama-server runs it. '
-                          'Vulkan RADV (the lassie MI25) = the -fa 1 rows: since fv-mi50-line-1220 the three Qwen2.5 Q4_K_M files of 12-20 on the R8 sweep build '
+                          'Vulkan RADV (the lassie MI25) = the -fa 1 rows: since lab-notes-d680 the three Qwen2.5 Q4_K_M files of 12-20 on the R8 sweep build '
                           '(7790a92) at its 110 W cap, and the gpt-oss-20b MoE rows; the R1/R3 Qwen3-1.7B quant ladder and Llama-2-7B rows (1d88cb0, no -fa) stay in bench.stacks'},
     'stack_keys': {'v': ['stack', 'mmvq', 'fa'], 'src': 'the conditions that make a stack (driver, kernel switch, flash attention); split mode, device pin and image are recorded, constant within a sweep'},
     'line_engines': {'v': ['llamacpp'],
@@ -2284,7 +2284,7 @@ def dpm_points(rows, base):
 BENCH_ROWS = [json.loads(x) for x in open(os.path.join(HERE, BENCH_SRC)) if x.strip()] if os.path.exists(os.path.join(HERE, BENCH_SRC)) else []
 bench['gpu'] = gpu_lines(BENCH_ROWS, boxes, bench)
 # the AMD DPM fits' rows (engines.llamacpp.rate_own.dpm.cards): mi50 auto, the droopy Ornith -ts split rows with the MI50 governor on auto (row
-# conditions dpm auto, or no dpm condition: the fv-split-score-1220 rows of the same window and build ran on auto), the VRAM-full rows out;
+# conditions dpm auto, or no dpm condition: the lab-notes-d959 rows of the same window and build ran on auto), the VRAM-full rows out;
 # dpm_points keeps only rows of the base's box, build, model file and split conditions (the Atlas review, d55f83a2)
 _DPM = engines['llamacpp']['rate_own']['dpm']['cards']
 _DPM['mi50']['auto']['points'] = dpm_points(BENCH_ROWS, _DPM['mi50']['auto']['base'])
@@ -3109,7 +3109,7 @@ _lo = os.path.join(HERE, 'runs', 'left_out.json')
 left_out = json.load(open(_lo)) if os.path.exists(_lo) else {}
 
 data = {
-    'meta': {'built': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'by': 'fit-viz build.py',
+    'meta': {'built': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'by': 'lab-notes-13f0 build.py',
              'tags': {M: 'we ran it or read it live', R: 'read from a doc, file header or spec', P: 'community prior', E: 'our estimate', FIT: 'fitted to measured points'}, 'left_out': left_out},
     'gpu_findings': gpu_findings, 'types': types, 'engines': engines, 'models': models, 'boxes': boxes, 'b70move': b70move, 'anchors': anchors, 'assume': assume, 'knobs': knobs, 'conditions': conditions, 'accuracy': accuracy, 'causes': causes, 'external': external, 'bench': bench,
     'checks': checks, 'cards': cards, 'screen': screen, 'levers': levers, 'behaviour_levers': behaviour_levers, 'paths': paths, 'recipes': recipes, 'placements': placements, 'draft_twins': draft_twins, 'decode_fits': decode_fits, 'prefill': prefill, 'dllm': dllm, 'batch': batch, 'window': window, 'network': network, 'multibox': MULTIBOX, 'variants': VARIANTS, 'curves': curves, 'workload': workload, 'task': task, 'priors': priors, 'dense_cal': dense_cal, 'moe_cal': moe_cal, 'layer_maps': layer_maps, 'upgrade': upgrade, 'roofline': roofline,

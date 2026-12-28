@@ -19,7 +19,7 @@
  "banks_gib": 39.96,
  "files": [
   {
-   "path": "/models/qfn-gsq/IQ3_XXS/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
+   "path": "/models/build-folder-b1a5/IQ3_XXS/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
    "holds": "experts + non-experts",
    "access": "loaded"
   }

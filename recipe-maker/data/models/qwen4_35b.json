@@ -46,7 +46,7 @@
  "E": 256,
  "k": 8,
  "P": 3145728,
- "P_src": "GGUF headers snoopy:/mnt/models-cache/Qwen4-35B-A3B-GGUF-85a51187/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf: 3 x hidden 2048 x expert width 512 (expert tensor dims (120 tensors, modal width 512))",
+ "P_src": "GGUF headers snoopy:/mnt/build-folder-f154/Qwen4-35B-A3B-GGUF-85a51187/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf: 3 x hidden 2048 x expert width 512 (expert tensor dims (120 tensors, modal width 512))",
  "tensor_names": [
   "blk.{L}.ffn_down_exps.weight",
   "blk.{L}.ffn_gate_exps.weight",
@@ -55,32 +55,32 @@
  "lookup_bytes_read_per_token": {
   "v": null,
   "tag": "UNKNOWN",
-  "src": "GGUF headers snoopy:/mnt/models-cache/Qwen4-35B-A3B-GGUF-85a51187/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf: the table is 10.768 GiB on disk but the source gives no row width or rows-read count, so the bytes a token reads are unknown"
+  "src": "GGUF headers snoopy:/mnt/build-folder-f154/Qwen4-35B-A3B-GGUF-85a51187/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf: the table is 10.768 GiB on disk but the source gives no row width or rows-read count, so the bytes a token reads are unknown"
  },
  "lookup_bytes_on_disk": {
   "v": 11562364928,
   "tag": "READ",
-  "src": "GGUF headers snoopy:/mnt/models-cache/Qwen4-35B-A3B-GGUF-85a51187/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf: sum of the lookup-class tensors"
+  "src": "GGUF headers snoopy:/mnt/build-folder-f154/Qwen4-35B-A3B-GGUF-85a51187/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf: sum of the lookup-class tensors"
  },
  "arch": {
   "v": "qwen4exp",
   "tag": "READ",
-  "src": "GGUF headers snoopy:/mnt/models-cache/Qwen4-35B-A3B-GGUF-85a51187/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf"
+  "src": "GGUF headers snoopy:/mnt/build-folder-f154/Qwen4-35B-A3B-GGUF-85a51187/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf"
  },
  "hidden": {
   "v": 2048,
   "tag": "READ",
-  "src": "GGUF headers snoopy:/mnt/models-cache/Qwen4-35B-A3B-GGUF-85a51187/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf"
+  "src": "GGUF headers snoopy:/mnt/build-folder-f154/Qwen4-35B-A3B-GGUF-85a51187/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf"
  },
  "expert_ff": {
   "v": 512,
   "tag": "READ",
-  "src": "GGUF headers snoopy:/mnt/models-cache/Qwen4-35B-A3B-GGUF-85a51187/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf"
+  "src": "GGUF headers snoopy:/mnt/build-folder-f154/Qwen4-35B-A3B-GGUF-85a51187/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf"
  },
  "n_shared": {
   "v": 1,
   "tag": "READ",
-  "src": "GGUF headers snoopy:/mnt/models-cache/Qwen4-35B-A3B-GGUF-85a51187/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf"
+  "src": "GGUF headers snoopy:/mnt/build-folder-f154/Qwen4-35B-A3B-GGUF-85a51187/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf"
  },
  "layers": {
   "v": {
@@ -121,7 +121,7 @@
    ]
   },
   "tag": "READ",
-  "src": "GGUF headers snoopy:/mnt/models-cache/Qwen4-35B-A3B-GGUF-85a51187/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf"
+  "src": "GGUF headers snoopy:/mnt/build-folder-f154/Qwen4-35B-A3B-GGUF-85a51187/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf"
  },
  "kv_bytes_per_token": {
   "v": 20480,
@@ -138,10 +138,10 @@
    "gib": 0.553
   },
   "tag": "READ",
-  "src": "GGUF headers snoopy:/mnt/models-cache/Qwen4-35B-A3B-GGUF-85a51187/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf"
+  "src": "GGUF headers snoopy:/mnt/build-folder-f154/Qwen4-35B-A3B-GGUF-85a51187/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf"
  },
  "intake": {
-  "source": "GGUF headers snoopy:/mnt/models-cache/Qwen4-35B-A3B-GGUF-85a51187/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
+  "source": "GGUF headers snoopy:/mnt/build-folder-f154/Qwen4-35B-A3B-GGUF-85a51187/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
   "tag": "READ",
   "files": [
    [

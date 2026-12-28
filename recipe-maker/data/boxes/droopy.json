@@ -253,7 +253,7 @@
    "src": "probe droopy 2026-12-19T01:58:46Z findmnt + lsblk ROTA/TRAN: tmpfs (RAM)"
   },
   {
-   "mount": "/mnt/nvme-p4",
+   "mount": "/mnt/build-folder-4aac",
    "kind": "nvme",
    "fstype": "btrfs",
    "source": "/dev/nvme0n1p4",
@@ -309,7 +309,7 @@
    "src": "probe droopy 2026-12-19T01:58:46Z findmnt + lsblk ROTA/TRAN: sda rotational sata \"HGST HUS726T4TAL\""
   },
   {
-   "mount": "/mnt/nvme-p4/build-cache/hot",
+   "mount": "/mnt/build-folder-4aac/build-cache/hot",
    "kind": "memory",
    "fstype": "tmpfs",
    "source": "tmpfs",
@@ -390,7 +390,7 @@
    "source": "vitals 2026-12-19T01:58:25Z (22 s old)",
    "agree": [
     "/",
-    "/mnt/nvme-p4",
+    "/mnt/build-folder-4aac",
     "/mnt/datadrive1"
    ],
    "disagree": [],
