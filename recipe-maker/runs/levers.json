@@ -11995,6 +11995,78 @@
    "note": "Empty status rows 57 to 0 an hour, one hour each side, one agent.",
    "src": "lab notes; lab notes",
    "plain": "Agents stopped writing empty status messages"
+  },
+  {
+   "date": "2026-12-28",
+   "label": "MEASURED",
+   "model": "q4-35b",
+   "box": "odie",
+   "engine": "xe-serve",
+   "card": "b70",
+   "goal": "speed",
+   "verdict": "ruled-out",
+   "kind": [
+    "model"
+   ],
+   "class": "config-sampler",
+   "lever": "the half-strength pack on one card for real agent work",
+   "note": "0.65 times the tokens a finished step, but 2.85 times the failed calls for new helpers; more landings only by more requests. Out after four hours.",
+   "src": "lab notes; lab notes",
+   "plain": "Shorter thinking cost too many failed steps"
+  },
+  {
+   "date": "2026-12-28",
+   "label": "MEASURED",
+   "model": "q4-35b",
+   "box": "droopy",
+   "engine": "llama.cpp",
+   "card": "mi50",
+   "goal": "room",
+   "verdict": "measured",
+   "kind": [
+    "harness"
+   ],
+   "class": "memory-tier",
+   "lever": "the whole voice line (model, hearing, speaker) on one 16 GB card",
+   "note": "First sound in the middle 1.87 s on the MI50 at 50 W with a short first sentence by the prompt (2.3 in the morning), 2.9 s on the MI25, 1.2 s on the RTX 6000. Forecast 2.9 and 2.2.",
+   "src": "lab notes; lab notes",
+   "plain": "Talking to the computer works on one 16 GB card"
+  },
+  {
+   "date": "2026-12-28",
+   "label": "MEASURED",
+   "model": "q4-35b",
+   "box": "c0",
+   "engine": "xe-serve",
+   "card": "b70",
+   "goal": "smarts",
+   "verdict": "measured",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness",
+   "lever": "a fresh chat names the one case that goes wrong in a change before it is handed in",
+   "note": "Named the reader's fault in 8 of 24 refused changes (bar 8), no false case on 24 quiet ones. On trial; what it adds is forecast +5 of 100, read 12-31.",
+   "src": "lab notes; lab notes",
+   "plain": "A second look finds some faults before the reader does"
+  },
+  {
+   "date": "2026-12-28",
+   "label": "MEASURED",
+   "box": "lassie",
+   "engine": "llama.cpp",
+   "card": "mi25",
+   "goal": "speed",
+   "verdict": "ruled-out",
+   "kind": [
+    "config"
+   ],
+   "class": "compute-slow-path",
+   "lever": "one MI25 beside one server processor for a model too big for the card",
+   "note": "NemoChonk Nano 4-bit: one chat 10.3 tok/s against 8.5, four chats 22.7 against 22.6; only reading gains, 1.6 times.",
+   "src": "lab notes; lab notes",
+   "plain": "This old card adds nothing to the processor here",
+   "model": "nemochonk-nano"
   }
  ],
  "not_levers": {
