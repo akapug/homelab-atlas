@@ -231,6 +231,21 @@ A 16 GB MI50 held at 50 W, which is what a PCIe slot alone gives, with a blower 
 of a small office machine: one agent wrote 38.2 tok/s at 16K with 28 GB of memory, but heat ended a half-hour run after
 25 minutes 45 seconds (92 C junction). Ten minutes hold. A real case and its air were not tried.
 
+## A voice line on one 16 GB MI50 at 50 W (2026-12-29)
+
+Speech to text, Qwen4-35B-A3B (GSQ-RCO IQ2_S, 16K context, 2 slots) and text to speech on one MI50 held at 50 W, with our
+unpublished kernels; speech to text runs on the processor. The test box was limited to 4 cores, 8 threads and 28 GB, the
+size of a small office machine. Two talks of twenty made questions about a made-up home, through the live web page.
+
+| first sound after the last word | middle | nine of ten | within 2.8 s |
+|---|---:|---:|---:|
+| MI50 at 50 W, all in the small size | 1.75 s | 2.19 s | 39 of 40 |
+| forecast | 1.74 s [1.60, 1.95] | 2.5 s [2.2, 3.0] | |
+
+The same line on the MI25 answers every question but slower: 2.71 s at 180 W, where the chip reached 92 C in the second
+talk and was stopped, 2.79 s at 110 W (76 C), 2.80 s with our own kernels. A real small case and its air were not tried,
+and the MI50 still overheats in half an hour of unbroken writing (above).
+
 ## Limits
 
 - **One card, one model.** Everything here is one MI25 serving one model. We have not split a model over two MI25s.

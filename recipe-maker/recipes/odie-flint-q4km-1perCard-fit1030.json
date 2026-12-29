@@ -1,6 +1,6 @@
 {
  "id": "odie-flint-q4km-1perCard-fit1030",
- "label": "Flint Q4_K_M, one llama-server per B70 (the flint-1030 seat recipe), every resident_plan input FIT or MEASURED on the lane's own bench and replay rows: the baseline that the bottleneck map (lab notes) pulls levers from with report.js --resident --set",
+ "label": "Flint Q4_K_M, one llama-server per B70 (the run-4e94df seat recipe), every resident_plan input FIT or MEASURED on the lane's own bench and replay rows: the baseline that the bottleneck map (lab notes) pulls levers from with report.js --resident --set",
  "box": "odie",
  "model": "flint",
  "engine": "sycl",
@@ -44,12 +44,12 @@
    "warmup_s": {
     "v": 120,
     "tag": "READ",
-    "src": "READ: the lane replays ran --warmup-s 120 --duration-s 600 (flint-1030 README)"
+    "src": "READ: the lane replays ran --warmup-s 120 --duration-s 600 (run-4e94df README)"
    },
    "window_s": {
     "v": 600,
     "tag": "READ",
-    "src": "READ: --duration-s 600 (flint-1030 README)"
+    "src": "READ: --duration-s 600 (run-4e94df README)"
    },
    "layers": {
     "v": 49,
@@ -89,12 +89,12 @@
    "kv_read_eff": {
     "v": 0.25,
     "tag": "FIT",
-    "src": "FIT: llama-bench tg128 at depth 16,384 = 80.4 (model 79.7) and 65,536 = 52.3 (model 56.0); replay decode per request 65.0 at depth 48,750 (model 62.3) (flint-1030 README). Below the before-run range 0.3-1.0"
+    "src": "FIT: llama-bench tg128 at depth 16,384 = 80.4 (model 79.7) and 65,536 = 52.3 (model 56.0); replay decode per request 65.0 at depth 48,750 (model 62.3) (run-4e94df README). Below the before-run range 0.3-1.0"
    },
    "depth_tokens": {
     "v": 50000,
     "tag": "MEASURED",
-    "src": "MEASURED: replay prompt depth median 48,750 / 50,857 / 49,222 at n1 / n2 / n4b (flint-1030 README). The trace-wide median 81,724 is in recorded tokens: Flint reads the trace at 0.55-0.6x the recorded count (flint-1030-cuda README, MEASURED: agent 0 deepest turn 64k Flint tokens against 118k recorded), so ~50k is about the trace median in Flint tokens, not a window that ends early (INFERRED)"
+    "src": "MEASURED: replay prompt depth median 48,750 / 50,857 / 49,222 at n1 / n2 / n4b (run-4e94df README). The trace-wide median 81,724 is in recorded tokens: Flint reads the trace at 0.55-0.6x the recorded count (run-d752cf README, MEASURED: agent 0 deepest turn 64k Flint tokens against 118k recorded), so ~50k is about the trace median in Flint tokens, not a window that ends early (INFERRED)"
    },
    "read_tokens": {
     "v": 2000,
@@ -127,7 +127,7 @@
    "engine_slowdown": {
     "v": 1.109,
     "tag": "FIT",
-    "src": "FIT: decode at depth 0 = llama-bench tg128 92.8 (1 card, FA on, ub 512; flint-1030 README) on the two decode anchors"
+    "src": "FIT: decode at depth 0 = llama-bench tg128 92.8 (1 card, FA on, ub 512; run-4e94df README) on the two decode anchors"
    },
    "batch_layer_mult": {
     "v": 1.25,
@@ -137,22 +137,22 @@
    "linear_ms_per_token": {
     "v": 0.4493,
     "tag": "FIT",
-    "src": "FIT: llama-bench pp4096 at depth 0 = 1,922 (FA on, ub 2048; flint-1030 README) = 2 chunks x tpass + 4,096 x slowdown x linear. The before-run 0.21 was half"
+    "src": "FIT: llama-bench pp4096 at depth 0 = 1,922 (FA on, ub 2048; run-4e94df README) = 2 chunks x tpass + 4,096 x slowdown x linear. The before-run 0.21 was half"
    },
    "attn_ms_per_token_per_ctx": {
     "v": 0.0000247,
     "tag": "FIT",
-    "src": "FIT: replay server prefill 587 tok/s at n1 (depth median 48,750, ~2,000 fresh tokens a read; flint-1030 README). The fixed-depth bench rows fit 3.3e-5 (pp512 at 16k 839 / 64k 370, pp1024 at 48k 483): replay reads span shallower depths. Before-run assumption 8.1e-6 was 3-4x low"
+    "src": "FIT: replay server prefill 587 tok/s at n1 (depth median 48,750, ~2,000 fresh tokens a read; run-4e94df README). The fixed-depth bench rows fit 3.3e-5 (pp512 at 16k 839 / 64k 370, pp1024 at 48k 483): replay reads span shallower depths. Before-run assumption 8.1e-6 was 3-4x low"
    },
    "out_ratio": {
     "v": 0.25,
     "tag": "MEASURED",
-    "src": "MEASURED: out_vs_recorded 0.247 / 0.249 at n1 / n2 (0.325 at n4b) (flint-1030 README): Flint ends a turn at a quarter of the recorded Claude output"
+    "src": "MEASURED: out_vs_recorded 0.247 / 0.249 at n1 / n2 (0.325 at n4b) (run-4e94df README): Flint ends a turn at a quarter of the recorded Claude output"
    },
    "reread_per_turn": {
     "v": 300,
     "tag": "MEASURED",
-    "src": "MEASURED: F_reread 2.69 x 103 mean output tokens a turn at n2 = ~280 re-read tokens a turn (flint-1030 README); n1 1,187 a turn carries one 48,121-token whole re-read (agent 0 tool list change at turn 29), n4b ~600"
+    "src": "MEASURED: F_reread 2.69 x 103 mean output tokens a turn at n2 = ~280 re-read tokens a turn (run-4e94df README); n1 1,187 a turn carries one 48,121-token whole re-read (agent 0 tool list change at turn 29), n4b ~600"
    }
   }
  }

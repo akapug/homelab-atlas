@@ -399,7 +399,7 @@
               "best": "none yet: the 1214 Maya-XS pack is out and the run is prepared (RM node snoopy-maya-1214: frozen forecast 31 tok/s with the lookup tables on NVMe; the first run reads them from the USB disk, DERIVED about 27 tok/s)",
               "state": "planned",
               "limit": "the 1214 pack has the same tensor mix as 1017; fewer turns could shorten tasks, but only an agent replay can test that. Compare turns and elapsed time per task",
-              "next": "the 4 tasks of 11-20 on snoopy-maya-1214 (lab notes window.sh), KL against our V4.1 store, then the same pi agent tasks (the 13/15 set) on snoopy-maya and snoopy-iq2xs with turns/task and wall/task beside tok/s; calls per tool turn read with lab-notes-0e9f's turns.py",
+              "next": "the 4 tasks of 11-20 on snoopy-maya-1214 (lab notes window.sh), KL against our V4.1 store, then the same pi agent tasks (the 13/15 set) on snoopy-maya and snoopy-iq2xs with turns/task and wall/task beside tok/s; calls per tool turn read with run-0e9f1b's turns.py",
               "date": "2026-12-15",
               "src": "lab notes",
               "variant_open": "this lead names the variant (DS4.1F 1214 2-bit)"
@@ -412,7 +412,7 @@
                 "ds41-lead-1214-weight-swap"
               ],
               "short": "hillclimb DeepSeek V4.1 Flash 1214 (Maya-XS, maya-ds4 1.2.19, no drafter) on snoopy's RTX 3090 Ti, one lever at a time from the 12-17 baseline",
-              "best": "MEASURED 12-17 14:11-14:49Z (lab notes, lab-notes-47e5 section 4, out/1214-1411 and 1214-1437): a page-cache holder (lab notes --first-gib 50: the first 50 GiB of layer 1's Engram table mlocked) lifts prompts 25-29 %: p2k 108.1 -> 135.2, p8k 221.2 -> 284.7, pw 96.9 -> 124.1 tok/s, agent reads of 1K+ 110.9 -> 139.0; 4 of 4 tasks in both arms; decode median 28.6 (no holder, beside 3.5 fab cores) and 31.8 (holder, no fab load): the decode gap is fab's, not the holder's",
+              "best": "MEASURED 12-17 14:11-14:49Z (lab notes, run-47e57a section 4, out/1214-1411 and 1214-1437): a page-cache holder (lab notes --first-gib 50: the first 50 GiB of layer 1's Engram table mlocked) lifts prompts 25-29 %: p2k 108.1 -> 135.2, p8k 221.2 -> 284.7, pw 96.9 -> 124.1 tok/s, agent reads of 1K+ 110.9 -> 139.0; 4 of 4 tasks in both arms; decode median 28.6 (no holder, beside 3.5 fab cores) and 31.8 (holder, no fab load): the decode gap is fab's, not the holder's",
               "state": "kept",
               "limit": "the USB models disk answers one read at a time (MEASURED: ~4,800 random 1.6 KB reads/s at 1, 8 or 32 threads, buffered, FADV_RANDOM or O_DIRECT): usb-storage with queue_depth 1, forced by /etc/modprobe.d/usb-storage-quirks.conf (090c:2320:u, 2026-06-27: uas froze snoopy). A 2K prompt is ~98K row reads, the 18.7 s it took. The holder is bounded by RAM beside the engine's 106 GB (lowest MemAvailable 25.8 GB with 50 GiB held) and by fab's gate memory need; one run an arm",
               "next": "(1) uas on the models disk: the queue the 64 reader threads need; owner call, a hard seam (froze snoopy 06-27), try with someone at the box. (2) NVMe room for one table (11-20 last good: 139 @2K, 561 @8K from /scratch): /scratch needs 75 GiB beyond its 100 GiB cushion, fab's /scratch/build-cache holds 290 GB. (3) holder on layer 14's table next (p8k now waits mostly on it), sized from fab's gate memory need first (coordinator 14:50Z). Screened out: Engram read settings (threads, readahead, O_DIRECT, prefetch: a queue-depth-1 disk). Not run: DSpark (lost 11-20), thread pinning (3b)",
@@ -428,10 +428,10 @@
                 "ds41-lead-1214-weight-swap"
               ],
               "short": "DeepSeek V4.1 Flash 1214 as LookAtMyQuant's half-bit base + two-bit corrections (69-175GB, tier4_stacked_0p5_2p0) on odie's two B70s, one agent, no drafter: a desk forecast from the build's own tensor table",
-              "best": "DERIVED 12-17, PREDICTION-3.json (lab notes; every rate measured on odie: copy-engine PCIe 28.5 / 28.6 GB/s, NVMe 5.14 GB/s random 8.87 MB, RAM 51.5 GB/s; supersedes PREDICTION-2's 16.9 [8.7, 31.0] and PREDICTION's 17.9): decode 16.6 [10.1, 31.6] tok/s for one agent, prefill 2K 177.8 [81.1, 519.8], 8K 579.7 [261.1, 1364.4]; under the 25 tok/s waypoint, the high arm over it. Limits and ranked levers in ds41-limits-1217: a plain token on two B70s is bound by Xe card time (~37-40 ms), not by PCIe, RAM or NVMe; supersedes the 19 [8, 27] layout of lab-notes-47e5",
+              "best": "DERIVED 12-17, PREDICTION-3.json (lab notes; every rate measured on odie: copy-engine PCIe 28.5 / 28.6 GB/s, NVMe 5.14 GB/s random 8.87 MB, RAM 51.5 GB/s; supersedes PREDICTION-2's 16.9 [8.7, 31.0] and PREDICTION's 17.9): decode 16.6 [10.1, 31.6] tok/s for one agent, prefill 2K 177.8 [81.1, 519.8], 8K 579.7 [261.1, 1364.4]; under the 25 tok/s waypoint, the high arm over it. Limits and ranked levers in run-63c851: a plain token on two B70s is bound by Xe card time (~37-40 ms), not by PCIe, RAM or NVMe; supersedes the 19 [8, 27] layout of run-47e57a",
               "state": "open",
               "limit": "a desk forecast, no run: no Xe runtime exists for this format; the card time keeps the fixed cost of the xe-serve EXL3 anchor (DERIVED); RAM size, not bandwidth, leaves 54.7 GB of corrections on NVMe; the pack plus FP8 tables need 380.3 GB of NVMe, odie's /models had 134.7 GB free (12-17 23:35Z)",
-              "next": "ds41-limits-1217 lever A: released xe-serve v0.16.x with an EXL3 pack and DSpark (plain 21-29, drafted 33-44 tok/s PREDICTED for a 1.5 bpw pack): raulwesche's uniform 1.50 bpw pack (drafter in pack) passes the v0.16.1 load rules, Mia's 1.55 bpw is refused (1.0 bpw tensors, pack_gate.py); needs 86-252 GB more on odie (qwen4-lanes-1207 holds ~802 GB) and c0. Lever L in the same window: time one plain token and one 6-row step to split fixed dispatch from bytes DONE: lever A MEASURED 12-18 (drafted 66.9-70.3, plain 28.5-29.0 tok/s on both B70s, lab notes); lever L MEASURED 12-19 on one card (28.1 ms of card time a plain token, 4.5-5.3 ms a row) and the KL check on conversation-turn text (mean KL 0.120, top-1 89.0 % against Mia 2.9 bpw), lab notes, card v41-1214",
+              "next": "run-63c851 lever A: released xe-serve v0.16.x with an EXL3 pack and DSpark (plain 21-29, drafted 33-44 tok/s PREDICTED for a 1.5 bpw pack): raulwesche's uniform 1.50 bpw pack (drafter in pack) passes the v0.16.1 load rules, Mia's 1.55 bpw is refused (1.0 bpw tensors, pack_gate.py); needs 86-252 GB more on odie (qwen4-lanes-1207 holds ~802 GB) and c0. Lever L in the same window: time one plain token and one 6-row step to split fixed dispatch from bytes DONE: lever A MEASURED 12-18 (drafted 66.9-70.3, plain 28.5-29.0 tok/s on both B70s, lab notes); lever L MEASURED 12-19 on one card (28.1 ms of card time a plain token, 4.5-5.3 ms a row) and the KL check on conversation-turn text (mean KL 0.120, top-1 89.0 % against Mia 2.9 bpw), lab notes, card v41-1214",
               "date": "2026-12-17",
               "box": "odie",
               "src": "lab notes",
@@ -1997,7 +1997,7 @@
               "id": "q4-35b-mi25-vulkan-1209",
               "goal": "reach",
               "parents": [],
-              "short": "Qwen4-35B-A3B GSQ-RCO IQ2_S whole on lassie's MI25 (Vega10 gfx900, 16 GB HBM2, 180 W soft PowerPlay table from mi25-power-sweep-1209), upstream llama.cpp 3a4d304 Vulkan (RADV): 42/42 layers on the card, the 39 GiB n-gram table read lazily from host RAM, 2 graph splits (input lookups only)",
+              "short": "Qwen4-35B-A3B GSQ-RCO IQ2_S whole on lassie's MI25 (Vega10 gfx900, 16 GB HBM2, 180 W soft PowerPlay table from run-14c92e), upstream llama.cpp 3a4d304 Vulkan (RADV): 42/42 layers on the card, the 39 GiB n-gram table read lazily from host RAM, 2 graph splits (input lookups only)",
               "best": "MEASURED 12-09 (clean runs): decode 44.4 tok/s near depth 0, 42.4 at 16K, 35.3 at 32K, 34.6 at 64K; prefill 580 / 550 / 492 / 411 / 316 at 4K / 8K / 16K / 32K / 64K; 4 / 8 agents at 16K 75.2 / 50.7 aggregate; through llama-server (4 x 48K) 44.2 single, 15.7 a stream at 4 agents (2K prompts), the same at fab load 98-195",
               "limit": "An intermittent stall (GPU idle and process asleep for seconds, 3-6x slower) hit 5 of 17 runs at 22:47-23:10Z, cause UNKNOWN; not recurred in 30 runs and probes since, and host CPU starvation MEASURED absent at load up to 195 (run-queue wait 0.1-2 % of CPU time; CPUWeight 1000 changed nothing measurable); 2.16 GB a token at 44 tok/s = 95 GB/s, so dispatch-bound (a B=4 step is 50 ms GPU vs 76 ms wall)",
               "state": "kept",
@@ -2063,7 +2063,7 @@
               "best": "DEAD on the 3090 Ti (MEASURED 12-14, lab notes, c1s greedy 1,024 / set12 replay): bel-server plain 127.4 code / 131.2 prose; Sagittarius-A adaptive batched 135.8 / 108.8 (greedy text changes, not reproducible run to run); sequential n_max 7 117.7 / 117.1 (lossless, 0.92x of plain); qwen4svc live c131 199.0 / 201.3 (MTP main 357.6). -np 6 x set12 (9.7-54.9K): 74.4 tok/s plain, 40.2 drafted (0.13x / 0.07x of hq-a6h 559.0). 16 GB shape (UD-IQ4_XS, 14 host layers behind a 1 GiB cache, PCIe 4): 0.743x of whole-on-card, 3.08 ms a token of misses. frozen B1-B4 and unpublished N1/C1/C2 all missed low (C2 high)",
               "state": "dead",
               "limit": "single-slot engine: at 6 slots the adaptive policy falls back to width 0 in most rounds; its plain decode on SM86 3090 Ti is 0.70x of Strata on the same bytes (cause UNKNOWN); the harvest's 6-agent shape (n-cpu-moe 10, 2 GiB cache) does not fit beside the desktop margin: the expert cache is allocated at the first request and the layer-streamed prefill sizes itself to free VRAM",
-              "next": "L1 on the P100's first window (qwen4-card-suite): GSQ IQ3_XXS first; the measured 3.08 ms/token miss cost x2.5 for PCIe 3 re-derives UD-IQ4_XS to ~0.63x of IQ2_S (B6 forecast 0.78); nothing ports to qwen4svc",
+              "next": "L1 on the P100's first window (run-ee49be): GSQ IQ3_XXS first; the measured 3.08 ms/token miss cost x2.5 for PCIe 3 re-derives UD-IQ4_XS to ~0.63x of IQ2_S (B6 forecast 0.78); nothing ports to qwen4svc",
               "date": "2026-12-14",
               "src": "lab notes",
               "variant": "qwen4-35b-ud-iq4xs",
@@ -2652,7 +2652,7 @@
               "best": "MEASURED 12-16 on c0: a step that finds the pool full for all its rows, forced: 13 and 15 of 16 requests failed with the old rule, 0 and 0 with the cure; 24 conversations that need 6,000 of 5,884 pages: 1 failed against 0. Speed on the recorded schedule 0.996x [0.993, 1.000], four pairs. Tokens the same where no row is parked. INSTALLED on both cards 12-16 08:53Z",
               "state": "kept",
               "limit": "a parked row's later tokens are not bit for bit the same (13 and 14 of 16 replies were); the natural failure (21 requests at once on 12-16 02:05Z) came in 2 of 12 rounds and did not come back, so the proof is the forced cases",
-              "next": "done: image f32 (b70-q4-workers-1216: the copy workers end cleanly when a thread or a copy fails; same tokens) on both cards since 12-16 12:48Z",
+              "next": "done: image f32 (run-83953b: the copy workers end cleanly when a thread or a copy fails; same tokens) on both cards since 12-16 12:48Z",
               "recipe": "f31 (f28 + q4y-kvpark.patch); rollback ctl kvpark=0 or IMG=f28",
               "src": "lab notes",
               "date": "2026-12-16",
@@ -2714,7 +2714,7 @@
               "short": "one B70 as one agent team: a lead at 80K to 102K tokens of context and its helpers on the same card, as many as keep every lane near 40 tok/s",
               "best": "Load test, MEASURED 12-16 on c1 (recorded turns, image f31, two rounds of 240 s each, tok/s of the lead and of the slowest helper over whole turns): lead + 6 helpers 49.8 and 51.5, + 7 47.1 and 48.7, + 8 40.8 and 41.2; no request failed, first-token p90 at most 5.5 s. Set to 7 beside a lead on c0. MEASURED in real work on c1, 12-16 14:06Z to 14:35Z (one coding seat, its lead up to 190K tokens, one batch of 7 helpers, tok/s a helper over whole turns): 53.5 with 4 open, 41.6 with 5, 23.2 with 6, 31.1 with 7; first-token p90 11 to 22 s",
               "state": "kept",
-              "limit": "MEASURED on c0, 12-16 18:41Z to 20:41Z, 2,680 requests of 10 helpers, image f33 and writes staged in droopy's fast memory: 31 requests (1.2 %) lost their cached prompt and a returning prompt waited up to 9.3 s for room (6.7 s excluding the minutes when the c1 pool server registered memory; 72 of 292 waits over 2 s across the full window), so the gate (under 1 %, no wait over 2 s) FAILS; before it, 12:49Z to 16:41Z, 2.0 % and 15 s. A write takes 0.27 s instead of 0.4 to 1.1; nothing is pushed out of the write queue any more, the full pool of 96 GiB gave up 1,943 of 2,662 snapshots written (b70-q4-tierwrite-1216). CURED since 12-17 by image f37 (q4-35b-turnsnap-b70-1217). f33's rule not to write a resume point that a longer snapshot covers is off: with it 20 of 66 requests lost their prompt, because the seats send back only their newest thinking and resume at just such a point",
+              "limit": "MEASURED on c0, 12-16 18:41Z to 20:41Z, 2,680 requests of 10 helpers, image f33 and writes staged in droopy's fast memory: 31 requests (1.2 %) lost their cached prompt and a returning prompt waited up to 9.3 s for room (6.7 s excluding the minutes when the c1 pool server registered memory; 72 of 292 waits over 2 s across the full window), so the gate (under 1 %, no wait over 2 s) FAILS; before it, 12:49Z to 16:41Z, 2.0 % and 15 s. A write takes 0.27 s instead of 0.4 to 1.1; nothing is pushed out of the write queue any more, the full pool of 96 GiB gave up 1,943 of 2,662 snapshots written (run-ad6218). CURED since 12-17 by image f37 (q4-35b-turnsnap-b70-1217). f33's rule not to write a resume point that a longer snapshot covers is off: with it 20 of 66 requests lost their prompt, because the seats send back only their newest thinking and resume at just such a point",
               "next": "(1) DONE: ctl arhead_mb 1024 to 256 on c0 since 12-16 20:54Z, 760 ms a restore instead of 1,194. (2) DONE: image f37 live on c0 since 12-17 03:39Z (its own node). (3) next: five to seven helpers kept busy all the time, then count lost prompts and waits at 5 or more open requests; then only the new blocks of a snapshot",
               "recipe": "lab notes helper_engines odie-c0: helpers 8, beside_main 7, lanes 9",
               "src": "lab notes; lab notes; lab notes",
@@ -2729,10 +2729,10 @@
                 "q4-35b-team-b70-1216"
               ],
               "short": "the climb loop: odie's c1 B70 judges each change to the team card (c0) on recorded team turns, KEEP or UNDO with no person in the loop",
-              "best": "MEASURED 12-21 on c1, two KEEPs, each 4 ab/ba pairs a width (band tune 1.98 % / held 0.82 %) and each promoted to c0: f37e (QSA decode pack + ctl arq_mb=2048) against f37b +3.66 / +4.16 % at 12 lanes and +4.48 / +0.94 % at 8 (b70-q4-qsawait-1221); f37f (f37e + ctl kvreuse=1 + the q4t QSA prefill kernel) against f37e +4.27 / +3.82 % at 12 and +2.89 / +1.03 % at 8, on c0 since 12-21 22:36Z (b70-q4-f37e-split-1221). MEASURED 12-22, three arms on f37f, no KEEP: f37g (nb4 indexer score) UNDO at 12 lanes, +0.05 / +0.36 % (trial 3af7acf3845e); f37h (pfpack prefill kernels) 386.3 s off against 390.5 s on, one profile round each, closed without judged pairs, its kernels engaged in that round and saved about 2.1 s of their own time (b70-q4-f38-prefill-1222); f37i (decode host pipe) hung the server in 2 of 2 rounds at hpipe=3 (last trial 8f23478a6e84), closed, its token probes never engaged the pipe (piped=0). MEASURED 12-22, decode step only, NOT judged: image f38 (f37i + attention kernels, parallel launches, 3-bit gate_up) 22.26 -> 19.48 ms at 12 rows and 16.47 -> 15.06 at 8, tokens the same (b70-q4-f38-stack-1222); forecast frozen at 1.071 [1.057, 1.081] at 12 lanes and 1.049 [1.033, 1.06] at 8. Earlier: MEASURED 12-17 on c1 to 11:45Z: four challengers, none above the band (turn-off -26.7/-19.6 %, arhead-128 +0.63/+0.19 %, arhead-512 -2.18/-0.24 %, stock v0.15.0 base 0.43x/0.55x with 9.2 % prompts lost). The lane floor is 20 tok/s since the owner's 11:21Z word; f37's own noise band is 1.98 % tune / 0.82 % held. f38-mtp (lab notes, batched MTP verify, 8 slots / 16 verify rows) UNDO at both widths, MEASURED 12-17 on c1 one pair each (lab notes): 8 lanes -7.22 % tune / -8.19 % held-out, 16 lanes -21.99 % / -14.33 %; forecasts 1.17x [1.10, 1.23] and 0.97x [0.92, 1.03] both missed.",
+              "best": "MEASURED 12-21 on c1, two KEEPs, each 4 ab/ba pairs a width (band tune 1.98 % / held 0.82 %) and each promoted to c0: f37e (QSA decode pack + ctl arq_mb=2048) against f37b +3.66 / +4.16 % at 12 lanes and +4.48 / +0.94 % at 8 (run-b1e2c1); f37f (f37e + ctl kvreuse=1 + the q4t QSA prefill kernel) against f37e +4.27 / +3.82 % at 12 and +2.89 / +1.03 % at 8, on c0 since 12-21 22:36Z (run-000b4c). MEASURED 12-22, three arms on f37f, no KEEP: f37g (nb4 indexer score) UNDO at 12 lanes, +0.05 / +0.36 % (trial 3af7acf3845e); f37h (pfpack prefill kernels) 386.3 s off against 390.5 s on, one profile round each, closed without judged pairs, its kernels engaged in that round and saved about 2.1 s of their own time (run-2dbb14); f37i (decode host pipe) hung the server in 2 of 2 rounds at hpipe=3 (last trial 8f23478a6e84), closed, its token probes never engaged the pipe (piped=0). MEASURED 12-22, decode step only, NOT judged: image f38 (f37i + attention kernels, parallel launches, 3-bit gate_up) 22.26 -> 19.48 ms at 12 rows and 16.47 -> 15.06 at 8, tokens the same (run-45aa31); forecast frozen at 1.071 [1.057, 1.081] at 12 lanes and 1.049 [1.033, 1.06] at 8. Earlier: MEASURED 12-17 on c1 to 11:45Z: four challengers, none above the band (turn-off -26.7/-19.6 %, arhead-128 +0.63/+0.19 %, arhead-512 -2.18/-0.24 %, stock v0.15.0 base 0.43x/0.55x with 9.2 % prompts lost). The lane floor is 20 tok/s since the owner's 11:21Z word; f37's own noise band is 1.98 % tune / 0.82 % held. f38-mtp (lab notes, batched MTP verify, 8 slots / 16 verify rows) UNDO at both widths, MEASURED 12-17 on c1 one pair each (lab notes): 8 lanes -7.22 % tune / -8.19 % held-out, 16 lanes -21.99 % / -14.33 %; forecasts 1.17x [1.10, 1.23] and 0.97x [0.92, 1.03] both missed.",
               "state": "open",
-              "limit": "single prefill kernels are under the 1.98 % tune band: nb4 saves about 1 s of a scored 12-lane round (DERIVED) and pfpack 1.8 s of prefill forward (MEASURED, one round each), so neither can show as a KEEP alone. f37e's 12-lane round is decode 63.1 %, prefill forward 23.3 %, admission 6.6 %. Of upstream v0.14.0's prefill pack, nb4 and pfpack are built; newblocks (a block-shared spill layout, new design) is not, and batched GDN/QSA segments were refuted before building (at most 1.4 to 1.9 s a round, DERIVED). f37i's decode host pipe hangs (cause INFERRED: it replays the list the card still runs); the repaired one, f40, is forecast at 1.014 [0.971, 1.057] at 12 lanes, centre under the 1.0198 bar, and has never run on a card. Launches explain at most 18 % of the 2-row decode step and 9 % of the 12-row one, and merging them gives at most 0.40 and 0.47 ms (DERIVED, b70-q4-f42-ablate-1222). Prefill has about 2.5x left on a full pass of 2,048 rows, not 4x (DERIVED, b70-q4-f43-prefill-gaps-1222). c0 serves image f44b since 12-22 11:34:55Z, f38's words at 0 (b70-q4-f44-tokens-1222)",
-              "next": "the judged f38 rounds at 12 and 8 lanes; then drafts at 1 and 2 rows: f37w read 1.31 and 1.34 (MEASURED 12-22) but the greedy text differs, verdict TOKENS, so the speed does not count; the drafts are exact, the draft layer moved prompt windows of 25 to 32 rows to other kernels (DERIVED), and the cured image f37x keeps the text (48 of 48) and read 1.34, 1.33, 1.16 and 1.12 at 1 and 2 rows and on the 3- and 8-lane mixes, but its gate ended UNRESOLVED (own noise 4.2 % at 8 lanes over a limit of 3 %); f44y, the same drafts on c0's code, is not judged yet (b70-q4-lowwidth-1222), and pfchain's second build (b70-q4-f38-prefill-1222). Measure an arm's own code on the card before it is judged: the climb's speed forecasts hit 11 of 11 that way and 4 of 9 from arithmetic (b70-q4-forecast-calib-1222). f37i is not queued; f40 replaces it and gets a judged round only if its token check on c1 runs clean with piped > 0. DONE since 12-17: the noise band; drafts-2, UNDO; qsa-split, UNDO at 8 lanes (-1.90 / -1.31 %, trial baa0d44b32e6); arq_mb=2048, UNDO alone on f37 and KEPT inside f37e; width 16 and, on f37b, width 8.",
+              "limit": "single prefill kernels are under the 1.98 % tune band: nb4 saves about 1 s of a scored 12-lane round (DERIVED) and pfpack 1.8 s of prefill forward (MEASURED, one round each), so neither can show as a KEEP alone. f37e's 12-lane round is decode 63.1 %, prefill forward 23.3 %, admission 6.6 %. Of upstream v0.14.0's prefill pack, nb4 and pfpack are built; newblocks (a block-shared spill layout, new design) is not, and batched GDN/QSA segments were refuted before building (at most 1.4 to 1.9 s a round, DERIVED). f37i's decode host pipe hangs (cause INFERRED: it replays the list the card still runs); the repaired one, f40, is forecast at 1.014 [0.971, 1.057] at 12 lanes, centre under the 1.0198 bar, and has never run on a card. Launches explain at most 18 % of the 2-row decode step and 9 % of the 12-row one, and merging them gives at most 0.40 and 0.47 ms (DERIVED, run-c747a8). Prefill has about 2.5x left on a full pass of 2,048 rows, not 4x (DERIVED, run-9083b8). c0 serves image f44b since 12-22 11:34:55Z, f38's words at 0 (run-733883)",
+              "next": "the judged f38 rounds at 12 and 8 lanes; then drafts at 1 and 2 rows: f37w read 1.31 and 1.34 (MEASURED 12-22) but the greedy text differs, verdict TOKENS, so the speed does not count; the drafts are exact, the draft layer moved prompt windows of 25 to 32 rows to other kernels (DERIVED), and the cured image f37x keeps the text (48 of 48) and read 1.34, 1.33, 1.16 and 1.12 at 1 and 2 rows and on the 3- and 8-lane mixes, but its gate ended UNRESOLVED (own noise 4.2 % at 8 lanes over a limit of 3 %); f44y, the same drafts on c0's code, is not judged yet (run-e07699), and pfchain's second build (run-2dbb14). Measure an arm's own code on the card before it is judged: the climb's speed forecasts hit 11 of 11 that way and 4 of 9 from arithmetic (run-2124fc). f37i is not queued; f40 replaces it and gets a judged round only if its token check on c1 runs clean with piped > 0. DONE since 12-17: the noise band; drafts-2, UNDO; qsa-split, UNDO at 8 lanes (-1.90 / -1.31 %, trial baa0d44b32e6); arq_mb=2048, UNDO alone on f37 and KEPT inside f37e; width 16 and, on f37b, width 8.",
               "recipe": "lab notes (xeserve-climb unit on odie c1)",
               "src": "lab notes; lab notes; lab notes; lab notes; lab notes; lab notes; lab notes; lab notes; lab notes; lab notes; lab notes; lab notes; lab notes; lab notes; lab notes; lab notes",
               "date": "2026-12-22",
@@ -2754,8 +2754,8 @@
               "short": "where a step's time goes for a lead and its helpers on one B70 (image f31), and which lever is next",
               "best": "MEASURED from the server's own trace lines (always-busy c1 load, lead + 6 to 8 helpers, 72 lines of 20 s, 7.6 rows): decode-only steps 84.9 % of the time, steps that also read a prompt 13.8 %, admission 1.3 %; the live c0 seat spent 54.8 % on decode-only steps (10:20-11:20Z). FIT on c1, 2-8 rows: 6.7 ms + 1.45 ms a row (R² 0.90). DERIVED: 10.5 ms byte floor vs 15.2 ms GPU-active at 8 rows in a 10K-context profile, not the 38K-102K team load; the prefill attention kernel could give at most 1.02x",
               "state": "kept",
-              "limit": "no card time: the candidates are forecasts; 2.1 ms of the team's step (long contexts) are not split by kernel. A paper follow-up on 12-16 (b70-q4-step64-1216) found no exact kernel change with a supported central forecast of 1.08x: the best is 1.073x [1.029, 1.128]. One loose observation on c1, not a controlled test: 40.6 tok/s a lane with five of seven open requests past position 65,536, 41.5 with none, so the kernels stay as they are",
-              "next": "the drafts were run on 12-16 and are dead at 8 lanes (b70-q4-drafts-1216); prefill attention stays closed at 1.02x; left: the small kernels, forecast 1.06x; and a kernel profile at 8 rows with the team's real depths to name the 2.1 ms (at most 1.13x, derived), one of two leads from q4-climb-reads-1217",
+              "limit": "no card time: the candidates are forecasts; 2.1 ms of the team's step (long contexts) are not split by kernel. A paper follow-up on 12-16 (run-7226fa) found no exact kernel change with a supported central forecast of 1.08x: the best is 1.073x [1.029, 1.128]. One loose observation on c1, not a controlled test: 40.6 tok/s a lane with five of seven open requests past position 65,536, 41.5 with none, so the kernels stay as they are",
+              "next": "the drafts were run on 12-16 and are dead at 8 lanes (run-62a6eb); prefill attention stays closed at 1.02x; left: the small kernels, forecast 1.06x; and a kernel profile at 8 rows with the team's real depths to name the 2.1 ms (at most 1.13x, derived), one of two leads from run-ea3bd9",
               "recipe": "split.py and lookup.py in the record",
               "date": "2026-12-16",
               "box": "odie",
@@ -2789,7 +2789,7 @@
                 "q4-35b-team-step-b70-1216"
               ],
               "short": "drafts looked up in the conversation itself (the longest earlier occurrence of the last 3 to 8 tokens), no drafter model",
-              "best": "DEAD at 8 lanes, MEASURED 12-16 on c0 (b70-q4-drafts-1216): decode step 0.84x, the whole work 0.90x, 66.6 % of drafts kept, 3.3 ms a draft row. Forecast was 1.20x [1.06, 1.32] and 1.16x [1.05, 1.26]; MEASURED on 794K tokens the seat really wrote: the next token right for 67 % of tokens in tool calls, 46 % in text, 30 % in reasoning",
+              "best": "DEAD at 8 lanes, MEASURED 12-16 on c0 (run-62a6eb): decode step 0.84x, the whole work 0.90x, 66.6 % of drafts kept, 3.3 ms a draft row. Forecast was 1.20x [1.06, 1.32] and 1.16x [1.05, 1.26]; MEASURED on 794K tokens the seat really wrote: the next token right for 67 % of tokens in tool calls, 46 % in text, 30 % in reasoning",
               "state": "dead",
               "limit": "a draft row costs 3.3 ms at 8 lanes; NInfer's rule (look up only while the last 48 tokens are a copy) covers 5 % of what our helpers write and could save 1.05x of the steps at most",
               "next": "reopens if a step can verify a draft row for 1.2 ms or less on our fork",
@@ -3000,10 +3000,10 @@
                 "the 67K Ornith draft vocabulary instead of the 40.5K MTP vocabulary",
                 "AOT (bmg_g31) instead of SPIR-V JIT"
               ],
-              "next": "prefill FIXED 12-08 (lab-notes-4e41, unpublished): the halved prompt rate is the oneAPI 2026.2 SYCL runtime (libsycl/UR): the same 0.1.74 binary reads 831 tok/s on 2026.1.1 and 395 on 2026.2 (91 % of the gap); code, oneMKL, container, driver and CPU cap ruled out. The fork built with icpx 2026.1.1 + oneMKL 2026.1 on the 2026.1.1 runtime reads 352.0 -> 860.5 tok/s (2.44x, pp2048, one B70). Next: serve the fork from that build and rerun the agent rows, whose ~3K-token prompts set the rate.",
+              "next": "prefill FIXED 12-08 (run-4e418b, unpublished): the halved prompt rate is the oneAPI 2026.2 SYCL runtime (libsycl/UR): the same 0.1.74 binary reads 831 tok/s on 2026.1.1 and 395 on 2026.2 (91 % of the gap); code, oneMKL, container, driver and CPU cap ruled out. The fork built with icpx 2026.1.1 + oneMKL 2026.1 on the 2026.1.1 runtime reads 352.0 -> 860.5 tok/s (2.44x, pp2048, one B70). Next: serve the fork from that build and rerun the agent rows, whose ~3K-token prompts set the rate.",
               "date": "2026-12-08",
               "box": "odie",
-              "recipe": "fork commit df753c809 (branch sycl-dflash2-qwen4 on 7f7dda380) built q4_lite JIT in the strata-sycl-dev image; the qwen4-35b-a3b-b70-1204 launch + --draft dflash2 --draft-model qwen4-df2-q4_0.pack --draft-tap block-input --mtp MTP/rt --spec 8",
+              "recipe": "fork commit df753c809 (branch sycl-dflash2-qwen4 on 7f7dda380) built q4_lite JIT in the strata-sycl-dev image; the run-39432a launch + --draft dflash2 --draft-model qwen4-df2-q4_0.pack --draft-tap block-input --mtp MTP/rt --spec 8",
               "src": "lab notes",
               "variant": "qwen4-35b-ud-iq4xs",
               "cite": "data/predictions-ledger.jsonl#hw-dflash2-sycl-rerun-b70-1208"
@@ -3102,7 +3102,7 @@
               "box": "snoopy",
               "variant": "qwen4-35b-hyperqwen-nvfp4",
               "src": "lab notes:94",
-              "recipe": "lanes hyperqwen-q4-3090ti-1211, hyperqwen-long-3090ti-1211, hyperqwen-adopt-3090ti-1211; frozen PREDICTION.json / PREDICTION-long.json / PREDICTION-adopt.json",
+              "recipe": "lanes run-e14877, hyperqwen-long-3090ti-1211, hyperqwen-adopt-3090ti-1211; frozen PREDICTION.json / PREDICTION-long.json / PREDICTION-adopt.json",
               "cite": "runs/runs.jsonl#snoopy-qwen4-35b-a3b-hyperqwen-nvfp4-3090ti-vllm-mtp-a6-6x64k-1211, runs/runs.jsonl#snoopy-qwen4-35b-a3b-hyperqwen-nvfp4-3090ti-vllm-mtp-a6h-lmscreen0-6x64k-1211, runs/runs.jsonl#snoopy-qwen4-35b-a3b-hyperqwen-nvfp4-3090ti-vllm-mtp-l1-6x196k-offload16-1211, runs/runs.jsonl#snoopy-qwen4-35b-a3b-hyperqwen-nvfp4-3090ti-vllm-mtp-qwen4svc-6x216k-offload16-1211, runs/runs.jsonl#snoopy-qwen4-35b-a3b-gsqrco-iq3s-3090ti-strata-fork-qwen4svc-ctl-deep128-hqadopt-1211",
               "plain": {
                 "what": "A ready-made engine with drafts",
@@ -3830,7 +3830,7 @@
               "state": "dead",
               "limit": "cold prefill is a tie (sampled 150K: 19.3 s control, 18.1-18.5 s qwengine), and nodraft decode equals the control (193-199 vs 196-201 tok/s c1), so these cells cannot reach 1.25x; resume is cured by the boundary-park build (attempt 8, greedy answers unchanged), which removes the disk cache's answer changes but not the tie; attempt 7 with a working resume scored 0.89-0.99x",
               "next": "four full arms with --candidate park only if the lead wants the draft arms scored (forecast 0.85-1.10x, FAIL; not before 19:00Z, land gates come first); a gate pass needs a prefill or decode lever on top (batch2 list), not more resume work",
-              "recipe": "qwengine 40c0f48 stock and boundary-park (sha256 668c347c, fab a build-farm job); kit q4-qwengine-3090ti-1216 (snoopy.py 056aab29, --prefill-chunk 2048); weights 46,890,554,661 bytes (Integral-Inference/Qwen4-35B-A3B-NVFP4 763c554c + incoai/Qwen4-35B-A3B-DFlash2 c5a91526)",
+              "recipe": "qwengine 40c0f48 stock and boundary-park (sha256 668c347c, fab a build-farm job); kit run-3f2329 (snoopy.py 056aab29, --prefill-chunk 2048); weights 46,890,554,661 bytes (Integral-Inference/Qwen4-35B-A3B-NVFP4 763c554c + incoai/Qwen4-35B-A3B-DFlash2 c5a91526)",
               "src": "lab notes",
               "date": "2026-12-17",
               "box": "snoopy",
@@ -3945,20 +3945,20 @@
               "parents": [
                 "q4-35b-climb-b70-1217"
               ],
-              "short": "a LoRA for the team card's Qwen4 from our own seat transcripts: DPO+RPO on habit loop pairs (DeLoop's rule) and SFT on merged parallel read-only calls, trained on a Colab big card",
-              "best": "built, training NOT started. MEASURED 12-17 on our boxes: 79 sessions of both Qwen4 seats scrubbed (final verify 0 hits), 2,503 DeLoop pairs; a hand read of 50: habit 34, poll 16, justified re-read 0; 461 habit pairs train (167 held out), 4,033 parallel merges (802 held out); the seats run 1.10 calls a tool turn. Loop rate first (lab notes, 2026-12-17 section): scanner rule 0.29 and 0.75 loops per 1,000 tool calls, DeLoop's rule 30.1 and 58.1, 2,673 pairs a week",
-              "state": "planned",
-              "limit": "serve gate open: c0's XeBit xe-serve has never served an adapter; the habit/poll rule was tuned on the same 50-pair sample (47/50 in-sample); eval is greedy HF, thinking off, a 48,000-char window (a sixth of the seats' prompts)",
-              "next": "the climb runs the zero-adapter byte-exact merge and the rounding ratio on the XeBit targets (under ~0.6 the delta survives); then a queue line for the grabber (G4 -> H100 -> A100). Forecast frozen (PREDICTION.json): greedy repeat share on held-out habit pairs 0.35 -> 0.12, calls per tool turn 1.12 -> 1.45",
-              "date": "2026-12-17",
+              "short": "LoRAs for the team card's Qwen4 from our own agents' transcripts: four runs trained on a Colab G4 against repeated calls (12-18 to 12-21), a seventh on landed work with its thoughts kept forecast and not started",
+              "best": "MEASURED 12-18 to 12-28: four runs trained, none serves. Greedy repeats of a call against the base: run 1 (SFT) 11 for 8 of 40, run 2 (SFT then DPO) 10 for 8 of 30, run 3 (DPO on 451 pairs) 6 for 8, run 4 (the loss ends at the call) 0 for 8; in a larger exam run 4 went 75 to 0 of 200, but reports to the team 50 to 41 of 200. Half of run 4 in the pack: a new helper's replies 2 to 4 hold a thought in 41 % for 87, a quarter costs 12 points: its 902 taught replies held none. Run 7 (own landed work, thoughts kept): chance 0.08 that it solves more, not started",
+              "state": "dead",
+              "limit": "repeated calls cost 0.4 % of the seat's time, so their cure has little to win; the habits run 7 would teach stand as often in work that a reader sent back as in work right at once",
+              "next": "reopens only with some 300 pairs of the same task, once solved and once failed, from at least 80 tasks outside the exam; the trainer refuses rows without thoughts since 12-29",
+              "date": "2026-12-29",
               "box": "odie",
               "src": "lab notes",
               "variant": "qwen4-35b-xebit36m",
               "plain": {
                 "what": "Training it on our own agents, against bad habits",
-                "gave": "The material: 461 pairs against habits, 4,033 for doing several things at once. Not trained yet.",
-                "but": "The server has never run such an add-on. The rule that picks the pairs was checked on 50.",
-                "next": "See whether the add-on survives the rounding of the small file, then train."
+                "gave": "Trained four times. The last ended repeated calls, 75 to 0 of 200, but it reported less and new helpers stopped thinking.",
+                "but": "Its lessons held no thoughts. The next run, with thoughts, has 8 chances in 100 to solve more.",
+                "next": "Only again with tasks that were once solved and once failed."
               }
             },
             {
@@ -4004,6 +4004,115 @@
                 "but": "With more than 4 chats at once nothing is guessed. Chats have 13 % less room.",
                 "next": "Its speed by number of agents, with two words guessed ahead."
               }
+            },
+            {
+              "id": "q4-35b-mtpw-b70-1223",
+              "goal": "speed",
+              "parents": [
+                "q4-35b-c0-f44y-drafts-1222"
+              ],
+              "short": "up to how many writing chats the B70 guesses words ahead (ctl mtpw)",
+              "best": "MEASURED 12-23 on c1: 10 chats in place of 4, 1.169x. Live traffic keeps it but cannot size it (1.041x [0.748, 1.448] in the plain means). 12 chats: only in the first bundle, on in c1 since 12-28",
+              "state": "live",
+              "next": "read c0 with 12 once its image has the kernels of the bundle",
+              "date": "2026-12-23",
+              "box": "odie",
+              "src": "lab notes",
+              "variant": "qwen4-35b-xebit36m"
+            },
+            {
+              "id": "q4-35b-x3u-b70-1222",
+              "goal": "speed",
+              "parents": [
+                "q4-35b-climb-b70-1217"
+              ],
+              "short": "the 3-bit gate-and-up kernel of the experts, unpacked once and cheaply (ctl x3u)",
+              "best": "MEASURED 12-22 on c1, bench: 1.6 ms less a step at 11 rows, every output equal; served on c0 since 12-23 as part of image f38. For 17 to 32 rows (x3u=7): exact, alone nothing seen because few chats came; on in c1 since 12-28 with the first bundle",
+              "state": "live",
+              "next": "c0 with x3u=7 at its next image",
+              "date": "2026-12-22",
+              "box": "odie",
+              "src": "lab notes",
+              "variant": "qwen4-35b-xebit36m"
+            },
+            {
+              "id": "q4-35b-vrows-b70-1219",
+              "goal": "speed",
+              "parents": [
+                "q4-35b-climb-b70-1217",
+                "q4-35b-x3u-b70-1222"
+              ],
+              "short": "how many rows one guessing round may check (ctl vrows, 16 to 24)",
+              "best": "MEASURED 12-19: exact and 6.6 % cheaper a token, but stopped at its bench, 1.14 ms a row against a bar of 1.0: the experts' kernel was in the way. x3u cured that; vrows=24 is on in c1 since 12-28 with the first bundle",
+              "state": "live",
+              "next": "c0 with vrows=24 at its next image",
+              "date": "2026-12-28",
+              "box": "odie",
+              "src": "lab notes",
+              "variant": "qwen4-35b-xebit36m"
+            },
+            {
+              "id": "q4-35b-bfree-b70-1226",
+              "goal": "speed",
+              "parents": [
+                "q4-35b-climb-b70-1217"
+              ],
+              "short": "kernels of one guessing step side by side where their memory allows (ctl bfree=2)",
+              "best": "MEASURED 12-26 beside real work: 0.70 ms less a step, inside its forecast. Off again for texts that differed; on in c1 since 12-28 with the first bundle, whose texts were cleared (2 odd of 300, 3 without it)",
+              "state": "live",
+              "next": "c0 with bfree=2 at its next image",
+              "date": "2026-12-28",
+              "box": "odie",
+              "src": "lab notes",
+              "variant": "qwen4-35b-xebit36m"
+            },
+            {
+              "id": "q4-35b-pfpack-b70-1222",
+              "goal": "speed",
+              "parents": [
+                "q4-35b-climb-b70-1217"
+              ],
+              "short": "the maker's newer exact prompt kernels (ctl pfpack=7)",
+              "best": "MEASURED 12-22 on c1, one round each: its kernels 2.1 s quicker, the round 390.5 s against 386.3 s, so no gain seen. In the first bundle it did nothing: image f59 has the word and not the kernels. Played again 12-29: +0.3 % [-0.9, +1.5]",
+              "state": "dead",
+              "next": "none: closed 12-29, no gain seen in two trials",
+              "date": "2026-12-29",
+              "box": "odie",
+              "src": "lab notes",
+              "variant": "qwen4-35b-xebit36m"
+            },
+            {
+              "id": "q4-35b-bundle1-b70-1227",
+              "goal": "speed",
+              "parents": [
+                "q4-35b-x3u-b70-1222",
+                "q4-35b-vrows-b70-1219",
+                "q4-35b-mtpw-b70-1223",
+                "q4-35b-bfree-b70-1226"
+              ],
+              "short": "the first bundle of speed words at once: x3u=7 vrows=24 mtpw=12 bfree=2 (image f59)",
+              "best": "MEASURED 12-27 on c1, 12 recorded chats: 365 to 391 tok/s, +6.2 % [4.0, 8.4], slowest chat 30 to 32.5. On in c1 since 12-28, 5:52 AM PT",
+              "state": "live",
+              "next": "c0 at its next image",
+              "date": "2026-12-27",
+              "box": "odie",
+              "src": "lab notes",
+              "variant": "qwen4-35b-xebit36m"
+            },
+            {
+              "id": "q4-35b-f61-b70-1228",
+              "goal": "speed",
+              "parents": [
+                "q4-35b-bundle1-b70-1227"
+              ],
+              "short": "the second bundle (image f61): one launch a part for all chats in the guess pass, 16-bit matrices in one launch, the widest 4-bit product, prompts on the 4-bit index",
+              "best": "no speed yet: two plays on 12-28 broke off on faults of the build. MEASURED on the empty card, every byte as before: a prompt's index scan 83 to 94 us, now 32 to 42",
+              "state": "open",
+              "next": "12-28, 10:30 PM PT on c1: speed, then its texts, then the KL gate for the prompts' index. Forecast +5 % [2, 9]",
+              "date": "2026-12-28",
+              "box": "odie",
+              "src": "lab notes",
+              "variant": "qwen4-35b-xebit36m"
             }
           ],
           "lineage": {
@@ -4197,7 +4306,7 @@
                 "match": {
                   "quant": "XeBit3\\.6m"
                 },
-                "note": "odie c1 since 12-13 15:08Z, c0 12-13 19:17Z until its revert; quality read b70-q4-xebit-quality-1214 (FAST 1/2/2 of 12, 4.9 arm pending)"
+                "note": "odie c1 since 12-13 15:08Z, c0 12-13 19:17Z until its revert; quality read run-8214b0 (FAST 1/2/2 of 12, 4.9 arm pending)"
               },
               {
                 "id": "q4-ora",
@@ -4258,7 +4367,7 @@
                 "state": "measured",
                 "readings": [],
                 "src": "lab notes",
-                "note": "1.35x lane time per valid draft on pool work (omp-agent-loop-1209); 12-09 2x2 (lab-notes-2d40): in pi 15 valid / 5 strict of 18 in 38 card-min vs base 17 / 1 in 18.6; output tokens 0.82x on omp's own core suite (reasoning 0.61x): the saving is in thinking, the pool pays it back in turns. Not served"
+                "note": "1.35x lane time per valid draft on pool work (run-f26b4b); 12-09 2x2 (run-2d4075): in pi 15 valid / 5 strict of 18 in 38 card-min vs base 17 / 1 in 18.6; output tokens 0.82x on omp's own core suite (reasoning 0.61x): the saving is in thinking, the pool pays it back in turns. Not served"
               },
               {
                 "id": "q4-pilora-atomicchat",
@@ -4355,7 +4464,7 @@
                 "match": {
                   "engine": "strata"
                 },
-                "note": "engine 0.1.77 (3f72fa282604) = app v0.2.29, built and measured 12-08 (qwen4-strata077-gsq-1208); v0.2.29 adds opt-in DFlash2 on NVIDIA and the 12-07 MTP head"
+                "note": "engine 0.1.77 (3f72fa282604) = app v0.2.29, built and measured 12-08 (run-67c052); v0.2.29 adds opt-in DFlash2 on NVIDIA and the 12-07 MTP head"
               },
               {
                 "id": "q4-fork-strata-alesha",
@@ -4443,7 +4552,7 @@
                   "gh:Neroued/ninfer"
                 ],
                 "state": "read",
-                "note": "12-09 (ninfer-host-experts-1209, snoopy RTX 3090 Ti): host-resident experts fit qwen4svc's 6 x 64K but run 0.78x (MTP 2) / 0.79x (no drafts) of qwen4svc on the 6-agent load; one request drafts at 1.39x code / 1.10x prose; not the lane server"
+                "note": "12-09 (run-db5236, snoopy RTX 3090 Ti): host-resident experts fit qwen4svc's 6 x 64K but run 0.78x (MTP 2) / 0.79x (no drafts) of qwen4svc on the 6-agent load; one request drafts at 1.39x code / 1.10x prose; not the lane server"
               },
               {
                 "id": "q4-fork-ninfer-all",
@@ -4610,7 +4719,7 @@
                 ],
                 "state": "measured",
                 "src": "lab notes",
-                "note": "pool turns measured (b70-q4-hardtail-1209, b70-qwen4-batched-1209); no single-stream decode row"
+                "note": "pool turns measured (run-8b0916, run-44cfec); no single-stream decode row"
               },
               {
                 "id": "q4-eng-tensorfold",
@@ -4755,7 +4864,7 @@
                 "version": "1.0.2",
                 "state": "measured",
                 "src": "lab notes",
-                "note": "pool default. 12-09 2x2: 17 valid / 1 strict of 18 lanes in 18.6 card-min on qwen4svc 12-08 base (12-09 window: 16 / 4). 12-10 step 3, Qwen4 reasoning_effort through pi's thinking level (run_q4 pool config effort), live qwen4svc 6 x 128K q4_0, 18 lanes an arm run at once: low vs explicit high vs none sent: lane-s per valid 165.8 / 430.6 / 383.1, turns a lane 27.6 / 47.7 / 47.0, strict 2 / 1 / 4, strict per card-hour 14.4 / 2.9 / 12.8; 12-10 step 3b confirming run on the 6 x 256K default, 36 lanes an arm: low vs none sent 33 / 36 valid, strict 11 / 12, lane-s per valid 390 / 354, reasoning a request 194 / 179: FAILS, low not adopted, cause of the disagreement settled by a 12-10 11:20Z live probe: low reaches the template (reasoning 139 vs none 492 vs high 773 over 6 single-turn requests each) but its cut fades past ~30 messages in a lane, and 3b lanes ran longer; no fault, no rerun; step 4 (12-10, 36 lanes an arm) kept the line on every turn past message 30 (run_q4 effort_tail, pi-ext/effort-tail.ts, default off): 0.48x lane-s per valid and 1.24x strict per card-hour but strict 10 vs 14, FAILS the strict-first rule; deep-turn reasoning only 0.93x, so the fade is late turns being harder, not the header distance; pooled low-family vs none 23 vs 30 strict of 90 lanes (lab-notes-2d40 README steps 3, 3b, 4 and PROBE-effort-live.json)"
+                "note": "pool default. 12-09 2x2: 17 valid / 1 strict of 18 lanes in 18.6 card-min on qwen4svc 12-08 base (12-09 window: 16 / 4). 12-10 step 3, Qwen4 reasoning_effort through pi's thinking level (run_q4 pool config effort), live qwen4svc 6 x 128K q4_0, 18 lanes an arm run at once: low vs explicit high vs none sent: lane-s per valid 165.8 / 430.6 / 383.1, turns a lane 27.6 / 47.7 / 47.0, strict 2 / 1 / 4, strict per card-hour 14.4 / 2.9 / 12.8; 12-10 step 3b confirming run on the 6 x 256K default, 36 lanes an arm: low vs none sent 33 / 36 valid, strict 11 / 12, lane-s per valid 390 / 354, reasoning a request 194 / 179: FAILS, low not adopted, cause of the disagreement settled by a 12-10 11:20Z live probe: low reaches the template (reasoning 139 vs none 492 vs high 773 over 6 single-turn requests each) but its cut fades past ~30 messages in a lane, and 3b lanes ran longer; no fault, no rerun; step 4 (12-10, 36 lanes an arm) kept the line on every turn past message 30 (run_q4 effort_tail, pi-ext/effort-tail.ts, default off): 0.48x lane-s per valid and 1.24x strict per card-hour but strict 10 vs 14, FAILS the strict-first rule; deep-turn reasoning only 0.93x, so the fade is late turns being harder, not the header distance; pooled low-family vs none 23 vs 30 strict of 90 lanes (run-2d4075 README steps 3, 3b, 4 and PROBE-effort-live.json)"
               },
               {
                 "id": "q4-harness-omp",
@@ -4823,7 +4932,7 @@
               "date": "2026-11-25",
               "src": "lab notes",
               "variant": "orn35-gptq-int4",
-              "cite": "forecast lab notes, scored in data/predictions-ledger.jsonl hw-ornith-dflash7-b70-1125@ornith-dflash7-b70-2026-11-25"
+              "cite": "forecast lab notes, scored in data/predictions-ledger.jsonl hw-ornith-dflash7-b70-1125@run-268b98"
             },
             {
               "id": "orn35-pi-seat",
@@ -4922,7 +5031,7 @@
               "next": "Serve Ornith pools with STRATA_QSA_ATTN_LANES=1; then a quality gate for the mixer dense XMX product on agent text, then knob 4 by default for pools of 8+ rows; the remaining row cost (1.65 of 1.94 ms a row is outside the mixer); per-slot MTP drafts",
               "date": "2026-11-17",
               "variant": "orn35-q4km",
-              "src": "lab notes, lab notes, odie-timer-window-2026-11-16, plain-levers-2026-11-16"
+              "src": "lab notes, lab notes, odie-timer-window-2026-11-16, run-171fbb"
             },
             {
               "id": "orn35-attn-mass",
@@ -5448,7 +5557,7 @@
               "short": "lassie: llama.cpp CPU, dense q4_k, experts mxfp4, cpu",
               "best": "PREDICTED one agent 15.0 [11.3, 17.0] tok/s, 3.697 GB a token",
               "state": "untested",
-              "limit": "fits; the always-read tensors at Q4_K decide CPU speed (lab-notes-da77)",
+              "limit": "fits; the always-read tensors at Q4_K decide CPU speed (run-da77c5)",
               "date": "2026-12-18",
               "src": "lab notes",
               "variant_open": "a custom build (dense q4_k, experts mxfp4): no file yet"
@@ -5715,7 +5824,7 @@
               "date": "2026-11-25",
               "src": "lab notes",
               "variant": "bonsai25-ptq1_0-mtp",
-              "cite": "scored in data/predictions-ledger.jsonl hw-bonsai-25-27b-b70-1125@bonsai-25-27b-b70-2026-11-25; run rows odie-bonsai25-ptq10mtp-1xb70-*-1125"
+              "cite": "scored in data/predictions-ledger.jsonl hw-bonsai-25-27b-b70-1125@run-e7b6e4; run rows odie-bonsai25-ptq10mtp-1xb70-*-1125"
             },
             {
               "id": "bonsai-2-2b-algebraic-distill-1213",
@@ -5831,7 +5940,7 @@
               "short": "LoyalAI loyal-6gb: another ternary 27B from Qwen3.8-27B, 6.16 GB; its weights expect a rotated input, like Bonsai, with the signs after the rotation instead of before it",
               "best": "none of ours. The maker's table against Bonsai 2.5: tau3-bench 84.2 to 73.9, BFCL v4 75.0 to 67.2, tau2-bench 82.4 to 82.0, IFEval 91.8 to 90.8. Its tau2 run used the weights expanded to 16 bits and a presence penalty of 1.5; the card does not say how Bonsai was run",
               "state": "untested",
-              "limit": "READ from the file header and the patch (text only, not built): same rotation size (blocks of 1,024, three widths); timing untested. DERIVED: the signs can be folded into the ternary columns once, offline, and its TQ1_0 blocks (a scale per 256 weights) rewritten as Bonsai PTQ1_0 (the scale written twice), both without rounding, so the ternary layers could use our kernels with identity signs; estimated reads 5.87 GB a token against 5.60. Left over: a Q3_K output head and Q2_K embeddings, which the exact mode refuses and needs its own product for; no draft layer in the file. For comparison only, Bonsai 2.5 with two drafts on a B70 reached 2.26x plain decode at 28,315 tokens (bonsai-25-27b-b70-2026-11-25). Upstream SYCL refuses TQ1_0 products (ggml-sycl.cpp:7400 at 1f1e6cb2), so as published they would run on the CPU beside a B70",
+              "limit": "READ from the file header and the patch (text only, not built): same rotation size (blocks of 1,024, three widths); timing untested. DERIVED: the signs can be folded into the ternary columns once, offline, and its TQ1_0 blocks (a scale per 256 weights) rewritten as Bonsai PTQ1_0 (the scale written twice), both without rounding, so the ternary layers could use our kernels with identity signs; estimated reads 5.87 GB a token against 5.60. Left over: a Q3_K output head and Q2_K embeddings, which the exact mode refuses and needs its own product for; no draft layer in the file. For comparison only, Bonsai 2.5 with two drafts on a B70 reached 2.26x plain decode at 28,315 tokens (run-e7b6e4). Upstream SYCL refuses TQ1_0 products (ggml-sycl.cpp:7400 at 1f1e6cb2), so as published they would run on the CPU beside a B70",
               "next": "plan lead-scout-1216:loyal-vs-bonsai-tool-tasks: our own held-out tool tasks beside Bonsai 2.5 on the RTX 6000, with the maker's build as it is; kernels only if it wins",
               "src": "https://huggingface.co/LoyalAI/loyal-6gb (2026-12-16), card, header and runtime patch read",
               "variant": "loyal-6gb-tq1_0",
@@ -6392,7 +6501,7 @@
               "variant": "inkling2-mini-ad-iq3xxs"
             },
             {
-              "id": "mi25-preblower-baseline-1203",
+              "id": "run-58576a",
               "goal": "cost",
               "parents": [
                 "ink-mi25-lowconc-1127"
@@ -6413,14 +6522,14 @@
               "id": "mi25-postblower-1209",
               "goal": "cost",
               "parents": [
-                "mi25-preblower-baseline-1203"
+                "run-58576a"
               ],
               "short": "Post-blower rerun of the MI25 thermal baseline: the owner's new blower on lassie's motherboard FAN4 (~4,300 rpm), card moved to PCI 33:00.0, identical harness (launch.sh, same weights, engine, flags, request shape, 93 C guard)",
               "best": "MEASURED 12-09 04:15-04:33Z: zero guard pauses (227 before); peak junction 68 C (96), HBM 66 C (92); wall 15.91 / 20.26 tok/s np 8 cold / warm (14.96 / 16.09), 14.35 np 16 (11.08); batched decode 46.8 / 45.4 at B=8 / 16 (38.3 / 30.5 guarded before), prefill 221 / 221 (178 / 160); 48 of 48 requests",
               "limit": "Thermal limit gone; the card now sits at its 110 W vBIOS PPT cap (loaded median 113 W, p90 125). Clocks were not logged, so the cap's hold on sclk is INFERRED",
               "state": "kept",
               "untried": [],
-              "next": "done: the power-cap sweep (child mi25-power-sweep-1209) lifted the cap; 180 W is live",
+              "next": "done: the power-cap sweep (child run-14c92e) lifted the cap; 180 W is live",
               "date": "2026-12-09",
               "box": "lassie",
               "recipe": "Recipe Maker ledger rows lassie-inkling2mini-ad-iq3xxs-mi25-vk-fa9f928-postblower-{np8cold,np8warm,np16cold,bb}-1209 (engine llamacpp)",
@@ -6428,7 +6537,7 @@
               "variant": "inkling2-mini-ad-iq3xxs"
             },
             {
-              "id": "mi25-power-sweep-1209",
+              "id": "run-14c92e",
               "goal": "speed",
               "parents": [
                 "mi25-postblower-1209"
@@ -6508,7 +6617,7 @@
               "next": "superseded by ink-rtx6000-n16-1127: 16 x 24,576 does not fit on 4c7344447 and N16 adds 1.10x server for half the per-agent speed; the replica is 8 streams, q8_0 K/V at 28,672 a slot",
               "date": "2026-11-27",
               "box": "droopy",
-              "recipe": "Recipe Maker ledger rows droopy-inkling2mini-iq4nl-rtx6000-llamacpp-bench-{212c,4c73}-1127 and droopy-inkling2mini-iq4nl-rtx6000-llamacpp-4c73-pi-codingbag-n8-1127 (engine llamacpp); scored row hw-ink2mini-rtx6000-newllama-1127@inkling2mini-rtx6000-newllama-1127",
+              "recipe": "Recipe Maker ledger rows droopy-inkling2mini-iq4nl-rtx6000-llamacpp-bench-{212c,4c73}-1127 and droopy-inkling2mini-iq4nl-rtx6000-llamacpp-4c73-pi-codingbag-n8-1127 (engine llamacpp); scored row hw-ink2mini-rtx6000-newllama-1127@run-1493eb",
               "src": "lab notes",
               "variant": "inkling2-mini-iq4nl"
             },
@@ -6530,7 +6639,7 @@
               "next": "serve droopy as an 8-stream replica with q8_0 K/V at 28,672 a slot (equal speed, half the K/V error, 6 of 8 agents at >= 10 tok/s); route no more than 8 streams to it",
               "date": "2026-11-27",
               "box": "droopy",
-              "recipe": "Recipe Maker ledger rows droopy-inkling2mini-iq4nl-rtx6000-llamacpp-4c73-pi-codingbag-n16-22528-1127 and droopy-inkling2mini-iq4nl-rtx6000-llamacpp-4c73-pi-codingbag-n8-q8kv-1127 (engine llamacpp); scored row hw-ink2mini-rtx6000-n16-1127@inkling2mini-rtx6000-n16-1127",
+              "recipe": "Recipe Maker ledger rows droopy-inkling2mini-iq4nl-rtx6000-llamacpp-4c73-pi-codingbag-n16-22528-1127 and droopy-inkling2mini-iq4nl-rtx6000-llamacpp-4c73-pi-codingbag-n8-q8kv-1127 (engine llamacpp); scored row hw-ink2mini-rtx6000-n16-1127@run-61dc18",
               "src": "lab notes",
               "variant": "inkling2-mini-iq4nl"
             },
@@ -6792,7 +6901,7 @@
               "next": "keep AD-IQ3_XXS on the MI25; GSQ IQ3_S only as a smaller spare once LiveCodeBench says what the 1.4-1.5x KLD costs",
               "date": "2026-11-27",
               "box": "snoopy",
-              "recipe": "lab-notes-13f0 runs/bench.jsonl rows snoopy-cuda-inkling2mini-*-inkleads-1127-1527 (llama.cpp 4c7344447 tg128/pp512); scored row hw-ink2mini-leads-1127@inkling2mini-leads-1127",
+              "recipe": "lab-notes-13f0 runs/bench.jsonl rows snoopy-cuda-inkling2mini-*-inkleads-1127-1527 (llama.cpp 4c7344447 tg128/pp512); scored row hw-ink2mini-leads-1127@run-f111a1",
               "src": "lab notes",
               "variant": "inkling2-mini-gsq-rco-iq3s"
             },
@@ -6813,7 +6922,7 @@
               "next": "no live change: the 1080 Ti is at best an Inkling stand-by (IQ3_XXS, one 49K slot); no coding-agent replica",
               "date": "2026-11-27",
               "box": "lassie",
-              "recipe": "lab-notes-13f0 runs rows lassie-inkling2mini-gsq-{iq2s,q2kxl,iq3xxs,iq3s}-1080ti-llamacpp-4c73-1127, lassie-inkling2mini-ad-iq3xxs-ncmoe4-1080ti-llamacpp-4c73-1127; scored row hw-ink2mini-gsq-1080ti-1127@inkling2mini-gsq-1080ti-1127",
+              "recipe": "lab-notes-13f0 runs rows lassie-inkling2mini-gsq-{iq2s,q2kxl,iq3xxs,iq3s}-1080ti-llamacpp-4c73-1127, lassie-inkling2mini-ad-iq3xxs-ncmoe4-1080ti-llamacpp-4c73-1127; scored row hw-ink2mini-gsq-1080ti-1127@run-4c65a8",
               "src": "lab notes",
               "variant": "inkling2-mini-gsq-rco-iq3xxs"
             },
@@ -6833,7 +6942,7 @@
               "next": "every llama.cpp tree serving an NVFP4 GGUF goes past 690b87d88; rerun the Inkblot paths UD-Q4_K_XL arm on it",
               "date": "2026-11-27",
               "box": "snoopy",
-              "recipe": "lab-notes-13f0 runs/bench.jsonl rows snoopy-cuda-inkling2mini-*-inkleads-1127-1527 (llama.cpp 4c7344447 tg128/pp512); scored row hw-ink2mini-leads-1127@inkling2mini-leads-1127",
+              "recipe": "lab-notes-13f0 runs/bench.jsonl rows snoopy-cuda-inkling2mini-*-inkleads-1127-1527 (llama.cpp 4c7344447 tg128/pp512); scored row hw-ink2mini-leads-1127@run-f111a1",
               "src": "lab notes",
               "variant": "inkling2-mini-ud-q4kxl"
             },
@@ -6876,7 +6985,7 @@
               "next": "the single agent on the 3090 Ti is Inkling on the default stack (base for quality, Inkblot for 1.46x the accepted tasks an hour at -2 LCB problems)",
               "date": "2026-11-28",
               "box": "snoopy",
-              "recipe": "lab-notes-13f0 runs/runs.0333.jsonl rows snoopy-ornith35-int4-3090ti-vllm-dflash7-single-agent-hard-1127, snoopy-inkling2mini-l2023nvfp4{,-inkblot}-3090ti-vllm-dflash2-low-gw10k-single-agent-hard-1127; scored hw-single-agent-hard-3090ti-1127-vllm@single-agent-hard-3090ti-1127 (19 of 19) and hw-single-agent-hard-3090ti-1127@single-agent-hard-3090ti-1127 (Ornith only, 8 of 10)",
+              "recipe": "lab-notes-13f0 runs/runs.0333.jsonl rows snoopy-ornith35-int4-3090ti-vllm-dflash7-single-agent-hard-1127, snoopy-inkling2mini-l2023nvfp4{,-inkblot}-3090ti-vllm-dflash2-low-gw10k-single-agent-hard-1127; scored hw-single-agent-hard-3090ti-1127-vllm@run-9b3d5e (19 of 19) and hw-single-agent-hard-3090ti-1127@run-9b3d5e (Ornith only, 8 of 10)",
               "src": "lab notes",
               "variant": "inkling2-mini-nvfp4-l2023"
             },
@@ -6984,7 +7093,7 @@
               "next": "rule on the 11 no-red pieces with their owners; part B (draft ports) has no unowned candidate left on origin/main; the fix-draft passes ran on its op list: ink-fix-drafts-1-1129",
               "date": "2026-11-29",
               "box": "odie",
-              "recipe": "serve.sh DRAFTER=1 K=7 MBT=1024 MAX_LEN=131072 MAX_SEQS=16 GPU_UTIL=0.97; drain.py width-c<card>=12, DRAFT_FAB_PROJECT=lab-project; DRAIN_BATCH=inkling-drain-2-2026-11-29, --timeout-op 1800, op sparse_imports",
+              "recipe": "serve.sh DRAFTER=1 K=7 MBT=1024 MAX_LEN=131072 MAX_SEQS=16 GPU_UTIL=0.97; drain.py width-c<card>=12, DRAFT_FAB_PROJECT=lab-project; DRAIN_BATCH=run-7882a2, --timeout-op 1800, op sparse_imports",
               "src": "lab notes",
               "variant": "inkling2-mini-nvfp4-l2023"
             },
@@ -7860,7 +7969,7 @@
               "next": "parked for the pool: the gap is real but there is no lever in the graph path. The open lead is the switch cost on the 256-GRF MoE and attention kernels in mixed steps: measure it in the live trace before any card ask",
               "date": "2026-12-08",
               "box": "odie",
-              "recipe": "probe.sh 1 v1/v2/v3 on odie c1 (server and the c1 ink-pool driver stopped, restored), probe_graph.py one arm a process on pool-swa-verify-1207 ref.so (all kernels 256-GRF), 36 x 8 rows, U[4K,9K], window 1024",
+              "recipe": "probe.sh 1 v1/v2/v3 on odie c1 (server and the c1 ink-pool driver stopped, restored), probe_graph.py one arm a process on run-c3a961 ref.so (all kernels 256-GRF), 36 x 8 rows, U[4K,9K], window 1024",
               "src": "lab notes",
               "variant": "inkling2-mini-nvfp4-l2023"
             },
@@ -7938,7 +8047,7 @@
               "limit": "recovers 0.11 of the B path's removable 1.15 ms at 1,561: the B cost is not message count or lead (INFERRED: bytes + their dequant dependency arriving in bursts at each k-tile barrier); 4 k-tiles a message needs a non-transposed load + register transpose (untried)",
               "state": "parked",
               "parked": {
-                "by": "an agent (pool-moe-d3-1207 helper)",
+                "by": "an agent (run-026f99 helper)",
                 "when": "2026-12-08",
                 "src": "lab notes (D3w section): 0.961x D1 at 1,561, above the frozen 0.95 bar",
                 "resume": "a lever that changes when B arrives relative to the k-tile barrier, or an owner call to camp D3w's ~4 % without an ABBA"
@@ -7986,7 +8095,7 @@
               "limit": "the repack is the only B-layout gain and is not deployable (fx6 reads the original bytes for decode and below 896 tokens; 13.8 GB of experts cannot be held twice); register selects eat the transpose saving. D1 = DRAM byte floor + XMX time within 0.996-1.15x at all 8 counts: the weight stream and the math do not overlap",
               "state": "parked",
               "parked": {
-                "by": "an agent's helper (pool-moe-swsb-1208), on win2's gate GO=0",
+                "by": "an agent's helper (run-97f61a), on win2's gate GO=0",
                 "when": "2026-12-08",
                 "src": "lab notes + MEASURED_win2.json (win2.sh, booking b1796712283-28741d)",
                 "resume": "fx6's decode / below-896-token B read is ported to the repacked [E][K/8][N] layout (then w_brp's 0.949x is deployable), or a later window measures w_brp under 0.92x at 1,561 and 2,048"
@@ -8036,18 +8145,18 @@
               "untried": [
                 "256-row work items for 129-256-row experts (DERIVED 0.28 ms at 1,561, 0.48 at 2,048)"
               ],
-              "next": "none: D6 does not win at the pool shape (95 % cached prompts leave few steps above the tile kernel's 896-token floor); its drop-in was removed from both B70s 12-09 (pool-d6-abba-1209)",
+              "next": "none: D6 does not win at the pool shape (95 % cached prompts leave few steps above the tile kernel's 896-token floor); its drop-in was removed from both B70s 12-09 (run-7a44a3)",
               "date": "2026-12-08",
               "box": "odie",
               "recipe": "micro only",
               "src": "lab notes",
               "variant": "inkling2-mini-nvfp4-l2023",
               "parked": {
-                "by": "an agent's helper (pool-moe-swsb-1208), on the ABBA retry's frozen falsifier",
+                "by": "an agent's helper (run-97f61a), on the ABBA retry's frozen falsifier",
                 "when": "2026-12-08",
                 "src": "lab notes + README (D6 ABBA retry)",
                 "resume": "a balanced 4-arm 36w ABBA (~40 card-min, or two windows) at lower host load shows core turns/hr >= 1.02 with pass rows not down; then the prepared deploy (site-d6, lab notes)",
-                "outcome": "resume rule tested 12-09 by pool-d6-abba-1209: turns/hr 0.979x < 1.02 -> not resumed; removed from both cards"
+                "outcome": "resume rule tested 12-09 by run-7a44a3: turns/hr 0.979x < 1.02 -> not resumed; removed from both cards"
               }
             },
             {
@@ -8210,7 +8319,7 @@
               "variant": "inkling2-mini-ad-iq3xxs"
             },
             {
-              "id": "lab-notes-d3f4",
+              "id": "run-d3f458",
               "goal": "reach",
               "parents": [
                 "ink-gsq-1080ti-1127"
@@ -8764,7 +8873,7 @@
           "model": "q4-35b",
           "node": "q4-35b-c0-f44y-drafts-1222",
           "recipe": "Qwen4-35B-A3B XeBit3.6m on our xe-serve fork (f50), two MTP drafts a lane at 1 and 2 decode rows, one at 3 and 4: XE_MTP_WEIGHTS=/m/Qwen4-35B-A3B-PLE/qwen4_mtp_1207_xebit4.safetensors xe-serve --model /m/Qwen4-35B-A3B-XeBit3.6m --ngram-table /m/Qwen4-35B-A3B-PLE/ngram_int8_row128.bin --kv-quant int4 --max-concurrent 24 --max-seq 524288 --prefix-cache-mb 9860 --no-vision --reasoning-effort high --mtp-k 1 --prefill-chunk 4096; ctl mtp=1 mtpx=16 mtpup=1 domlive=1 lazyc=1 mtplag=32 mtpw=4 mtpd=2211 spsmall=16384 tok=2 upov=65; droopy RDMA KV tier",
-          "value": "MEASURED 12-22 on c1 against f44b as c0 ran it, rules frozen before: the 8-lane mix (4.3 rows on average) 1.150x [1.141, 1.159] over six pairs, two more set aside for CPU pressure; the same text in every compared reply of gate44 (48 + 24 turns asked one at a time, 16 played again from the pool; and in company, the same arrivals with drafts and without, 64 of 64 on f49; a reply in company can differ from the same one alone, with and without drafts), 32 joins and 16 hang-ups with drafts pending without a fault. On f37x, the same kernels: 1.34x at 1 row, 1.33x at 2, 1.16x on a mix of 2.3. With drafts at 3 and 4 rows too: 1.272x at 4 rows, text PASS. Gives up quality for speed, as this card has since 12-13: XeBit3.6m picks XeBit6.1's token 94.4 % of the time, XeBit4.9 97.1 % (b70-q4-xebit3-1212)",
+          "value": "MEASURED 12-22 on c1 against f44b as c0 ran it, rules frozen before: the 8-lane mix (4.3 rows on average) 1.150x [1.141, 1.159] over six pairs, two more set aside for CPU pressure; the same text in every compared reply of gate44 (48 + 24 turns asked one at a time, 16 played again from the pool; and in company, the same arrivals with drafts and without, 64 of 64 on f49; a reply in company can differ from the same one alone, with and without drafts), 32 joins and 16 hang-ups with drafts pending without a fault. On f37x, the same kernels: 1.34x at 1 row, 1.33x at 2, 1.16x on a mix of 2.3. With drafts at 3 and 4 rows too: 1.272x at 4 rows, text PASS. Gives up quality for speed, as this card has since 12-13: XeBit3.6m picks XeBit6.1's token 94.4 % of the time, XeBit4.9 97.1 % (run-38229a)",
           "date": "2026-12-22",
           "evidence": [
             "lab-notes-13f0 q4-35b-c0-f44y-drafts-1222",
@@ -8788,7 +8897,7 @@
           "model": "q4-35b",
           "node": "q4-35b-c0-f44y-drafts-1222",
           "recipe": "c0's settings on c1: XeBit3.6m on our xe-serve fork, int4 KV, MTP drafts, 24 lanes, MAXSEQ 524288, image as images.conf card 1 names it",
-          "value": "MEASURED 12-22 on c1 against f44b as c0 ran it, rules frozen before: the 8-lane mix (4.3 rows on average) 1.150x [1.141, 1.159] over six pairs, two more set aside for CPU pressure; the same text in every compared reply of gate44 (48 + 24 turns asked one at a time, 16 played again from the pool; and in company, the same arrivals with drafts and without, 64 of 64 on f49; a reply in company can differ from the same one alone, with and without drafts), 32 joins and 16 hang-ups with drafts pending without a fault. On f37x, the same kernels: 1.34x at 1 row, 1.33x at 2, 1.16x on a mix of 2.3. With drafts at 3 and 4 rows too: 1.272x at 4 rows, text PASS. Gives up quality for speed, as this card has since 12-13: XeBit3.6m picks XeBit6.1's token 94.4 % of the time, XeBit4.9 97.1 % (b70-q4-xebit3-1212)",
+          "value": "MEASURED 12-22 on c1 against f44b as c0 ran it, rules frozen before: the 8-lane mix (4.3 rows on average) 1.150x [1.141, 1.159] over six pairs, two more set aside for CPU pressure; the same text in every compared reply of gate44 (48 + 24 turns asked one at a time, 16 played again from the pool; and in company, the same arrivals with drafts and without, 64 of 64 on f49; a reply in company can differ from the same one alone, with and without drafts), 32 joins and 16 hang-ups with drafts pending without a fault. On f37x, the same kernels: 1.34x at 1 row, 1.33x at 2, 1.16x on a mix of 2.3. With drafts at 3 and 4 rows too: 1.272x at 4 rows, text PASS. Gives up quality for speed, as this card has since 12-13: XeBit3.6m picks XeBit6.1's token 94.4 % of the time, XeBit4.9 97.1 % (run-38229a)",
           "date": "2026-12-25",
           "evidence": [
             "lab-notes-13f0 q4-35b-c0-f44y-drafts-1222",
@@ -8812,7 +8921,7 @@
           "model": "q4-35b",
           "node": "q4-35b-qwengine-batch-3090ti-1217",
           "recipe": "qwengine (our batching fork), NVFP4, three drafts, up to three chats at once; the form with no desktop on the card",
-          "value": "MEASURED 12-25, 24 recorded agent turns: 216 to 240 tok/s all at three asked at once (q3090-chats-1223, section The keeper)",
+          "value": "MEASURED 12-25, 24 recorded agent turns: 216 to 240 tok/s all at three asked at once (run-cd9cc2, section The keeper)",
           "date": "2026-12-25",
           "evidence": [
             "lab-notes-13f0 q4-35b-qwengine-batch-3090ti-1217"

@@ -402,6 +402,65 @@ and the number of chats at once differ, so no speed here compares the files.
 The 3.3-bit pack scored 10 points under the 3.6-bit one, paired (-19.9 to -0.1). IQ3_S and the 3.6-bit pack tie at 16
 (-13 to +13, 90 % range): one round cannot tell them apart. Neither pack is published.
 
+## A newer build: kernels, a second guess, a fault and parked chats (2026-12-29)
+
+One Arc Pro B70, Qwen4-35B-A3B at 3.6 bits a weight, on our build of xe-serve (**not published**). Replays are recorded
+coding-agent chats, 8 or 12 at once, old and new on the same card in turns. Ratios are agent work a second; ranges are
+90 %. Forecasts were written before each run. Card power was not read.
+
+| change | measured | forecast |
+|---|---|---|
+| six more kernel changes at once | 1.051x [1.019, 1.082]; 457 to 470 tok/s at 12 chats, 413 to 434 on a second set | 1.045x [1.015, 1.08] |
+| a second guess for each chat at 5 to 8 chats too (8 chats, temperature 0) | 1.051x [1.019, 1.083]; 468 to 483 and 477 to 513 tok/s; 0.80 of second guesses kept | 1.03x [0.98, 1.06] |
+| prompts from 8 rows join the writing step | 0.993x [0.961, 1.025]: no gain seen | 1.007x [1.001, 1.013] |
+
+The kernels that change rounding pass our check against a reference: mean KL 0.0309 to 0.0311 (at most 0.0339), tool calls
+the same first token in 0.986 (at least 0.9845).
+
+**Live work, the first half hour** (writing alone, tok/s summed, reading time taken out; before and after are different
+hours, so the work is not matched):
+
+| chats writing | 6 | 7 | 8 | 9 | 10 | 11 |
+|---|---:|---:|---:|---:|---:|---:|
+| the build before | 587 | 627 | 660 | 686 | 714 | 727 |
+| the new build | 632 | 664 | 700 | 716 | 734 | 732 |
+
+Failed tool calls: 7 of 814 against 29 of 2,639 in the hour before; no difference shown.
+
+- **A fault we built in.** The guess pass made two small tables at its first use, and a snapshot its copy buffer. With 22
+  long prompts let in at once the chat pool had filled first and taken the last memory: 533 failed steps, 1,093 replies
+  lost. The working card had made the tables in its first minutes and showed nothing. Now everything is made before the
+  pool is sized: 0 failed steps and 0 lost requests with the same 22 chats, the pool 3.5 % smaller. A new build now plays
+  a full card before it takes live work.
+- **Room in host memory for parked chats** (12 chats): 9.9 GB stays. 3.7 GB was 0.856x as fast [0.824, 0.888], the loss
+  being the wait for chats that come back; 20.1 GB was 0.974x [0.952, 0.996], against a forecast of 1.015x.
+- **Letting 11 chats on the card in place of 22** (24 wanting in) does not change the total (416 and 418 tok/s). The one
+  lead chat's turns took 36 % less time (9 turns) and the helpers' 26 % more (131 turns), so 22 stays.
+
+## Two tries and a pick, first round, provisional (2026-12-29)
+
+Two chats of the same model make the same change, each alone, and a third, fresh, picks one. 19 changes of our own that a
+reader had sent back, replayed from their orders; marks by a model of another family, blind, each deciding mark checked
+against the code.
+
+| | right: one try | right: picked | difference |
+|---|---:|---:|---:|
+| after the check | 39.5 % | 52.6 % | +13.1 points (95 % range 0 to 26) |
+
+Forecast +5 points [-4, +15]. Only 9 changes decide, and in two of them the other try had changed nothing; without those
+two the result is open. No chat could build: counting the changes marked right that do not build as wrong, one try is 26 %
+and the pick 37 %. A second try costs as much as the first. Nothing is switched on. A second round has been played since; its numbers are not on this page.
+
+## Closed ideas (2026-12-29)
+
+- **LeanQwen's change at half strength in our 3.6-bit pack** (not published): on 40 of our own tasks, 1.00x the tokens a
+  task [0.86, 1.16] and 26 solved against 29 (-7.5 points [-22.5, +10]). Forecast 0.86x the tokens. The shorter thoughts
+  a single reply showed did not carry over to whole tasks.
+- **Drawing the drafter's guesses sharper than the reply:** words a round 2.417 at temperature 1.0, 2.394 at 0.5, one
+  round of 8 chats. Forecast 1.018x the speed. The head is as sure as it should be.
+- **Training the drafter's head on our own text:** not run. Live it already has 0.82 of first guesses and 0.80 of second
+  guesses kept, 5 % more tokens a second needs 4.7 points on both, and we put the chance of that at 0.03.
+
 ## Reproduce
 
 Build llama.cpp `59b716523f` with SYCL (oneAPI 2026.1) after `git apply sycl-small-k-batched-mul-mat.patch`. One server

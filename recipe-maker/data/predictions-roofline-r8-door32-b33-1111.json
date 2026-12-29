@@ -72,7 +72,7 @@
  "band_pct": 25,
  "conditions": {
   "run": "homelab lane r8-admission, odie R8 (flashnext-xestrata as installed, image 0de528f72871), r8-batch-sweep.py run --door-conversations 32, points 40 then 33, warm-up 600 s, window 600 s, stagger 0.02, recorded tool gaps, trace agent-long-16",
-  "frozen_before": "any door run; the six no-door points of r8-batch-sweep-2026-11-11 (B 1..40) were measured before this record and are not scored by it",
+  "frozen_before": "any door run; the six no-door points of run-dc64ef (B 1..40) were measured before this record and are not scored by it",
   "decode_curve": "the same synthetic curve the r8-agents-*-1111 records froze (its per-stream misses at B 8..24 are known: this record does not refit it)"
  },
  "predicted": {

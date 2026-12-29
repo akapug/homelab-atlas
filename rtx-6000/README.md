@@ -311,6 +311,13 @@ What the 2026-11-14 runs settled:
   Against 1.7x on the first token, this is no reason to hold the switch.
 - Still open: the 64k point, the port to the serving engine, and an n = 6 decode comparison on one warm load.
 
+## A day of the card, counted by requests (2026-12-29)
+
+One 24 GB Quadro RTX 6000 serves our voice assistant, Qwen4-35B-A3B, on an engine with four places. `nvidia-smi` showed
+99 % use; that says only that something ran at each sample. By the engine's own log over 24 hours: no request open 66 % of
+the time, one 19 %, two 6 %, three 3 %, four or more (they queue) 5 %. It wrote 3.96 million tokens, about a fifth of
+what it can. With nothing being read it writes 163 tok/s for one request, 223 for two and 238 for three, summed.
+
 ## What did not work
 
 - **Qwen3.8 Flash-Next on this card with llama.cpp**: IQ3_S with 44 of its 48 expert layers in RAM decoded 11.7 tok/s

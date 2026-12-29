@@ -2619,7 +2619,7 @@
      "where": "card VRAM, 6,400 slots",
      "bytes_gib": 11.54,
      "time_share_pct": null,
-     "candidate": "stays on the card; the cold pairs are the ones a third card could take. The MI25 is MEASURED for that role: routed experts bitwise at 0.34x a B70, attention 0.04x so it takes no K/V role (xstack-mi25-2026-11-18)",
+     "candidate": "stays on the card; the cold pairs are the ones a third card could take. The MI25 is MEASURED for that role: routed experts bitwise at 0.34x a B70, attention 0.04x so it takes no K/V role (run-0db930)",
      "tag": "MEASURED",
      "src": "out/t1/metrics-end.json engine.expert_cache_mib 11818, and the startup line 'filling the GPU's expert cache (6400 experts, 11.54 GiB of VRAM)'"
     },
@@ -2985,7 +2985,7 @@
     }
    },
    "tag": "MEASURED",
-   "src": "MEASURED lab notes:214-220, the RTX 6000's stage-0 window END TO END with the card free, at 25, 16 and 12 layers and 8, 16 and 32 rows (median of 3). This is the table a third stage must be priced from: a 12-layer stage is 17.6 / 27.5 / 46.8 ms, which is neither the 15.7 ms a linear layer scaling predicts nor the 35.5 ms a non-scaling intercept predicts. The B70 floor follows bytes read rather than launch count (odie-window-floor-ablation-2026-11-18: a 1-row window is 9.38 ms, R2 0.86-0.88 against bytes), so it does scale with the layers held."
+   "src": "MEASURED lab notes:214-220, the RTX 6000's stage-0 window END TO END with the card free, at 25, 16 and 12 layers and 8, 16 and 32 rows (median of 3). This is the table a third stage must be priced from: a 12-layer stage is 17.6 / 27.5 / 46.8 ms, which is neither the 15.7 ms a linear layer scaling predicts nor the 35.5 ms a non-scaling intercept predicts. The B70 floor follows bytes read rather than launch count (run-48d53b: a 1-row window is 9.38 ms, R2 0.86-0.88 against bytes), so it does scale with the layers held."
   },
   "window_total_ported": {
    "v": {

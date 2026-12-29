@@ -92,7 +92,7 @@
        "read": {
         "v": 240,
         "tag": "READ",
-        "src": "READ: lab notes (Drafts an hour): 4,080 turns/hr / 17 turns a draft = ~240 drafts/hr per card (ESTIMATE; the B1 arm of lab-notes-f186 READ 372/hr, same order)"
+        "src": "READ: lab notes (Drafts an hour): 4,080 turns/hr / 17 turns a draft = ~240 drafts/hr per card (ESTIMATE; the B1 arm of run-f1862f READ 372/hr, same order)"
        },
        "band": {
         "v": [
@@ -650,7 +650,7 @@
      "src": "MEASURED: lab notes base.cached_share (usage cacheRead / prompt)"
     }
    },
-   "note": "the speed is the A/B's own agent loop (real pool lanes, tool gaps between turns, not a replay), at its 409 tokens a turn, so settings.max_turn_tokens_ratio keeps it off samples with B70-sized turns (115); it replaced the lab-notes-eb9c replay rate (runs/runs.jsonl#snoopy-qwen4-35b-a3b-udiq4xs-3090ti-strata-main-lanes-6x64k-ctl-1209b aggregate_tps.replay6 218.5), which carried no turn size and priced this loop's turns at 11.2 s against the 8.1 s measured"
+   "note": "the speed is the A/B's own agent loop (real pool lanes, tool gaps between turns, not a replay), at its 409 tokens a turn, so settings.max_turn_tokens_ratio keeps it off samples with B70-sized turns (115); it replaced the run-eb9c24 replay rate (runs/runs.jsonl#snoopy-qwen4-35b-a3b-udiq4xs-3090ti-strata-main-lanes-6x64k-ctl-1209b aggregate_tps.replay6 218.5), which carried no turn size and priced this loop's turns at 11.2 s against the 8.1 s measured"
   },
   {
    "id": "snoopy-qwen4svc-omp-v3",

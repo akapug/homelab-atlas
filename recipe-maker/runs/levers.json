@@ -2889,7 +2889,7 @@
    "lever": "Pre-blower thermal baseline of lassie's MI25 (homemade 120 mm blower, BMC fans Full) under its 93 C pause guard: Inkling 2 Mini AD-IQ3_XXS, llama.cpp fa9f928, the 11-26 replica request shape at np 8 COLD/WARM and np 16 COLD plus llama-batched-bench B=8/16; the before half of the new-blower A/B (owner 12-03: more MI25s depend on it)",
    "goal": "cost",
    "means": "other",
-   "node": "mi25-preblower-baseline-1203",
+   "node": "run-58576a",
    "date": "2026-12-03",
    "verdict": "kept",
    "label": "MEASURED",
@@ -3820,7 +3820,7 @@
     "x": 1.17,
     "text": "50.2 to 58.5 tok/s, 8 agents, at 180 W in place of 110"
    },
-   "node": "mi25-power-sweep-1209",
+   "node": "run-14c92e",
    "date": "2026-12-09",
    "verdict": "kept",
    "label": "MEASURED",
@@ -3907,7 +3907,7 @@
   {
    "box": "lassie",
    "model": "q4-35b",
-   "lever": "Qwen4-35B-A3B GSQ-RCO IQ2_S whole on lassie's MI25 (Vega10 gfx900, 16 GB HBM2, 180 W soft PowerPlay table from mi25-power-sweep-1209), upstream llama.cpp 3a4d304 Vulkan (RADV): 42/42 layers on the card, the 39 GiB n-gram table read lazily from host RAM, 2 graph splits (input lookups only)",
+   "lever": "Qwen4-35B-A3B GSQ-RCO IQ2_S whole on lassie's MI25 (Vega10 gfx900, 16 GB HBM2, 180 W soft PowerPlay table from run-14c92e), upstream llama.cpp 3a4d304 Vulkan (RADV): 42/42 layers on the card, the 39 GiB n-gram table read lazily from host RAM, 2 graph splits (input lookups only)",
    "node": "q4-35b-mi25-vulkan-1209",
    "date": "2026-12-09",
    "verdict": "kept",
@@ -4902,7 +4902,7 @@
    "date": "2026-12-16",
    "verdict": "ruled-out",
    "label": "MEASURED",
-   "note": "DEAD at 8 lanes, MEASURED 12-16 on c0 (b70-q4-drafts-1216): decode step 0.84x, the whole work 0.90x, 66.6 % of drafts kept, 3.3 ms a draft row. Forecast was 1.20x [1.06, 1.32] and 1.16x [1.05, 1.26]; MEASURED on 794K tokens the seat really wrote: the next token right for 67 % of tokens in tool calls, 46 % in text, 30 % in reasoning",
+   "note": "DEAD at 8 lanes, MEASURED 12-16 on c0 (run-62a6eb): decode step 0.84x, the whole work 0.90x, 66.6 % of drafts kept, 3.3 ms a draft row. Forecast was 1.20x [1.06, 1.32] and 1.16x [1.05, 1.26]; MEASURED on 794K tokens the seat really wrote: the next token right for 67 % of tokens in tool calls, 46 % in text, 30 % in reasoning",
    "src": "lab notes",
    "checked": "13 of 17 numbers of the note found in the cited README at homelab master (12-17)",
    "class": "compute-slow-path",
@@ -5775,7 +5775,7 @@
    "date": "2026-12-17",
    "verdict": "open",
    "label": "DERIVED",
-   "note": "DERIVED 12-17 desk forecast, PREDICTION-3.json (lab notes, every rate measured on odie; supersedes 16.9 and 17.9): decode 16.6 [10.1, 31.6] tok/s for one agent, under the 25 tok/s waypoint; RAM size leaves 54.7 GB of corrections on NVMe; 29.1 if the correction stream hides behind the cards. Limits and ranked levers: ds41-limits-1217, the rows beside this one",
+   "note": "DERIVED 12-17 desk forecast, PREDICTION-3.json (lab notes, every rate measured on odie; supersedes 16.9 and 17.9): decode 16.6 [10.1, 31.6] tok/s for one agent, under the 25 tok/s waypoint; RAM size leaves 54.7 GB of corrections on NVMe; 29.1 if the correction stream hides behind the cards. Limits and ranked levers: run-63c851, the rows beside this one",
    "src": "lab notes",
    "class": "memory-tier",
    "kind": [
@@ -5872,23 +5872,6 @@
     "ear"
    ],
    "card": "1080ti"
-  },
-  {
-   "box": "odie",
-   "model": "q4-35b",
-   "lever": "rank-16 LoRA from our own seat transcripts: DPO+RPO on 461 habit loop pairs (DeLoop rule) + SFT on 4,033 merged parallel read-only calls",
-   "node": "q4-35b-fleet-lora-1217",
-   "date": "2026-12-17",
-   "verdict": "open",
-   "label": "PREDICTED",
-   "note": "PREDICTED, frozen before any training (PREDICTION.json): held-out habit greedy repeat share 0.35 [0.15, 0.6] -> 0.12 [0.03, 0.3]; calls per tool turn 1.12 [1.0, 1.3] -> 1.45 [1.15, 1.9]; carried to serving only if repeats fall by >= 50 % and calls rise by >= 0.10. Training NOT started: the serve gate (zero-adapter byte-exact XeBit merge, rounding ratio under ~0.6) is open",
-   "src": "lab notes",
-   "class": "harness",
-   "kind": [
-    "harness"
-   ],
-   "engine": "xe-serve",
-   "card": "b70"
   },
   {
    "box": "none",
@@ -6257,9 +6240,9 @@
    "lever": "lever 5: restores of a drafting engine on the upload worker again (ctl mtpup=1, image q4j2; f38 had turned q4u-upbg off for every engine with the MTP layer), stacked on lever 4",
    "node": "q4-35b-climb-b70-1217",
    "date": "2026-12-18",
-   "verdict": "open",
+   "verdict": "ruled-out",
    "label": "MEASURED",
-   "note": "MEASURED 12-18 on c1: restore uploads on the scheduler 70.4 s -> 29.3 s of the 12-lane window; turns 1.016x f37 at 8 lanes (inside f37's 3.2 % spread) and 0.941x at 12, the best drafted 12-lane result (q4g 0.84, L1 0.85-0.90). Not yet measured alone (mtpstore=1 mtpup=1), the next arm. Its first build (q4j) admitted a restored drafting job without its MTP layer; q4j2 fixed it",
+   "note": "MEASURED 12-18 on c1: restore uploads on the scheduler 70.4 s -> 29.3 s of the 12-lane window; turns 1.016x f37 at 8 lanes (inside f37's 3.2 % spread) and 0.941x at 12, the best drafted 12-lane result (q4g 0.84, L1 0.85-0.90). Not yet measured alone (mtpstore=1 mtpup=1), the next arm. Its first build (q4j) admitted a restored drafting job without its MTP layer; q4j2 fixed it 12-28, closed from its own record: 1.02 times at 8 chats is inside the noise, 0.94 at 12 is a loss.",
    "src": "lab notes",
    "class": "scheduler-slot",
    "kind": [
@@ -6267,7 +6250,7 @@
    ],
    "engine": "xe-serve",
    "card": "b70",
-   "plain": "Drafting chats loaded back by a helper thread: 1.02 times at 8, 0.94 at 12"
+   "plain": "Drafting chats loaded back by a helper thread: loses at 12"
   },
   {
    "box": "odie",
@@ -6275,9 +6258,9 @@
    "lever": "lever 5 alone: q4h plus restores of the drafting engine on the upload worker, MTP buffers included (ctl mtpstore=1 mtpup=1, image q4j2)",
    "node": "q4-35b-climb-b70-1217",
    "date": "2026-12-18",
-   "verdict": "open",
+   "verdict": "ruled-out",
    "label": "MEASURED",
-   "note": "MEASURED 12-18 on c1, block f: q4h plus restores on the worker (q4j2 mtpstore=1 mtpup=1), 2,600 turns an hour at 8 lanes = 1.054x f37, above every f37 8-lane run (one run); at 12 lanes 0.896x = q4h's 0.888x: uploads on the scheduler 66.8 -> 35.4 s, but the window computed 1.176M prompt tokens against q4h's 1.009M with the same evictions (cause UNKNOWN, lead: a prefix whose upload is still in flight is not a hit). Clause 1 not met; greedy parity alone exact",
+   "note": "MEASURED 12-18 on c1, block f: q4h plus restores on the worker (q4j2 mtpstore=1 mtpup=1), 2,600 turns an hour at 8 lanes = 1.054x f37, above every f37 8-lane run (one run); at 12 lanes 0.896x = q4h's 0.888x: uploads on the scheduler 66.8 -> 35.4 s, but the window computed 1.176M prompt tokens against q4h's 1.009M with the same evictions (cause UNKNOWN, lead: a prefix whose upload is still in flight is not a hit). Clause 1 not met; greedy parity alone exact 12-28, closed from its own record: 0.90 times at 12 chats. The cause was found the same day: stored chats thrown out too early, which has its own line.",
    "src": "lab notes",
    "class": "scheduler-slot",
    "kind": [
@@ -6285,7 +6268,7 @@
    ],
    "engine": "xe-serve",
    "card": "b70",
-   "plain": "Stored chats loaded back beside the main work: 1.05 times at 8, 0.90 at 12"
+   "plain": "Stored chats loaded back beside the work: loses at 12"
   },
   {
    "box": "odie",
@@ -6380,7 +6363,7 @@
    "box": "odie",
    "model": "q4-35b",
    "lever": "lever 8b: wide exact verify (ctl vrows on image q4p3: one MTP verify up to 24 exact rows, single-pass 24-row XeBit4 / HC / grouped-XeBit3 kernels, so every lane drafts at 12 lanes), card-only microbench",
-   "node": "q4-35b-climb-b70-1217",
+   "node": "q4-35b-vrows-b70-1219",
    "date": "2026-12-19",
    "verdict": "ruled-out",
    "label": "MEASURED",
@@ -6609,7 +6592,7 @@
    "date": "2026-12-20",
    "verdict": "ruled-out",
    "label": "MEASURED",
-   "note": "MEASURED 12-20 (no card time; lab notes, merge unpublished): REFUTED for the cure it named; no priority set, c0 not restarted. Within one spill-tier regime (12-19 18:10Z to 12-20 06:30Z, 15,839 requests; loadfit.py over c0's gate log and odie's sar) the context x load term is 0.18 [-1.05, 1.11] s per 100K and the context term flat at 0.55-0.66; the 76 h fit's 1.18 comes from mixing regimes. c0's cgroup cpu.pressure was 7.63 s over 07:45-08:29Z against a 245.7 s fitted context term, so a perfect priority could take at most 3 % (DERIVED bound). schedstat over 180 s at load1 73 -> 64: the busy loop thread ran 46.65 s and waited 0.86 s on a run queue. Slice A/B (system.slice against serving.slice, 8 pairs at load1 18-45): 0.988, weak. The slowdown with load is host steps running slower, not later (SMT siblings, governor, memory bandwidth: INFERRED). No frozen forecast: the fit was read before any freeze. Agrees with b70-q4-cpu-1215 (serving.slice 0.999x on c1).",
+   "note": "MEASURED 12-20 (no card time; lab notes, merge unpublished): REFUTED for the cure it named; no priority set, c0 not restarted. Within one spill-tier regime (12-19 18:10Z to 12-20 06:30Z, 15,839 requests; loadfit.py over c0's gate log and odie's sar) the context x load term is 0.18 [-1.05, 1.11] s per 100K and the context term flat at 0.55-0.66; the 76 h fit's 1.18 comes from mixing regimes. c0's cgroup cpu.pressure was 7.63 s over 07:45-08:29Z against a 245.7 s fitted context term, so a perfect priority could take at most 3 % (DERIVED bound). schedstat over 180 s at load1 73 -> 64: the busy loop thread ran 46.65 s and waited 0.86 s on a run queue. Slice A/B (system.slice against serving.slice, 8 pairs at load1 18-45): 0.988, weak. The slowdown with load is host steps running slower, not later (SMT siblings, governor, memory bandwidth: INFERRED). No frozen forecast: the fit was read before any freeze. Agrees with run-ea9271 (serving.slice 0.999x on c1).",
    "src": "lab notes section Arm 2",
    "class": "scheduler-slot",
    "kind": [
@@ -6811,7 +6794,7 @@
    "date": "2026-12-18",
    "verdict": "caveat",
    "label": "MEASURED",
-   "note": "MEASURED 12-18 22:49-23:18Z on droopy's MI50 (results dir mi50-first-light-1218, lab notes, merges unpublished and unpublished; no forecast frozen: an owner-asked taste). README answer: the card works on RADV Vulkan with no ROCm, its blower cannot carry the heat, and power delivery shows no fault on the card. llama-bench pp512 / tg128: at 150 W AFM-4.5B Q4_K_M 1207.5 / 121.3, HybridAgent 8B Q4_K_M 745.9 / 88.8, Ornith-1.5-35B-A3B Q2_K_L 777.5 / 85.5 (lassie's MI25 serves the same Ornith file at 58.3 single stream, another tool); at 100 W 1043.3 / 101.8, 643.7 / 71.9, 672.7 / 78.8 (150 -> 100 W costs 8-19 % of decode, Ornith only 8 %: memory-bound). 200 W stopped by the 95 C guard within 4 s (junction 102 C); at 100 W a cold card reached 95 C after about 50 s of steady decode, edge rising without a plateau. Both bond NICs dropped link 3 s after the 200 W step (cause unresolved). Qwen4-35B-A3B GSQ-RCO IQ2_S failed to load on this build; no HIP arm (that came in mi50-climb-1220). Cap left at 100 W until reboot.",
+   "note": "MEASURED 12-18 22:49-23:18Z on droopy's MI50 (results dir run-3992ec, lab notes, merges unpublished and unpublished; no forecast frozen: an owner-asked taste). README answer: the card works on RADV Vulkan with no ROCm, its blower cannot carry the heat, and power delivery shows no fault on the card. llama-bench pp512 / tg128: at 150 W AFM-4.5B Q4_K_M 1207.5 / 121.3, HybridAgent 8B Q4_K_M 745.9 / 88.8, Ornith-1.5-35B-A3B Q2_K_L 777.5 / 85.5 (lassie's MI25 serves the same Ornith file at 58.3 single stream, another tool); at 100 W 1043.3 / 101.8, 643.7 / 71.9, 672.7 / 78.8 (150 -> 100 W costs 8-19 % of decode, Ornith only 8 %: memory-bound). 200 W stopped by the 95 C guard within 4 s (junction 102 C); at 100 W a cold card reached 95 C after about 50 s of steady decode, edge rising without a plateau. Both bond NICs dropped link 3 s after the 200 W step (cause unresolved). Qwen4-35B-A3B GSQ-RCO IQ2_S failed to load on this build; no HIP arm (that came in run-53dc4d). Cap left at 100 W until reboot.",
    "src": "lab notes",
    "class": "ops",
    "kind": [
@@ -7116,7 +7099,7 @@
    "date": "2026-12-20",
    "verdict": "ruled-out",
    "label": "MEASURED",
-   "note": "MEASURED 2026-12-20 on odie B70 c1 (climb.py, 12 lanes width/w12 traces, f37b vs f37c sptrim_mb=1300 spkeep=1, 2 ab/ba pairs, f37's band tune 1.98 % / held 0.82 %, frozen PREDICTION unpublished): UNDO, tune -3.96 %, held +0.94 %; clean pair alone -1.23 % / -2.56 % (pair 1 had one round per arm at load1 > 120); greedy tokens the same, 0 lost, slowest lane 25.1 tok/s. Waits for host-cache room 9 (longest 1.597 s, none over 2 s) -> 0; threaded restores 9 -> 27 and admission 81.8 -> 100.7 s, as the trim ran 502 times a round holding the cache at its low-water mark. Ceiling (DERIVED floors from lab-notes-fa1e): the champion's whole wait was 0.7 % of the wall, below the held band; decode at 63 % of its byte floor, prefill about 25 %; both arms at 48-49 % of the per-component ceiling. 8 lanes not judged (a KEEP needs both widths). CPU guard tests/test_q4x_spilltrim_cpu.cpp: restore wait 623 -> 0 ms, off-tooth fails 4 checks. Same class as arq-w12 (b70-q4-cachewait-1217, UNDO).",
+   "note": "MEASURED 2026-12-20 on odie B70 c1 (climb.py, 12 lanes width/w12 traces, f37b vs f37c sptrim_mb=1300 spkeep=1, 2 ab/ba pairs, f37's band tune 1.98 % / held 0.82 %, frozen PREDICTION unpublished): UNDO, tune -3.96 %, held +0.94 %; clean pair alone -1.23 % / -2.56 % (pair 1 had one round per arm at load1 > 120); greedy tokens the same, 0 lost, slowest lane 25.1 tok/s. Waits for host-cache room 9 (longest 1.597 s, none over 2 s) -> 0; threaded restores 9 -> 27 and admission 81.8 -> 100.7 s, as the trim ran 502 times a round holding the cache at its low-water mark. Ceiling (DERIVED floors from run-fa1e6c): the champion's whole wait was 0.7 % of the wall, below the held band; decode at 63 % of its byte floor, prefill about 25 %; both arms at 48-49 % of the per-component ceiling. 8 lanes not judged (a KEEP needs both widths). CPU guard tests/test_q4x_spilltrim_cpu.cpp: restore wait 623 -> 0 ms, off-tooth fails 4 checks. Same class as arq-w12 (run-d51d17, UNDO).",
    "src": "lab notes",
    "class": "memory-tier",
    "kind": [
@@ -7129,7 +7112,7 @@
   {
    "box": "odie",
    "model": "q4-35b",
-   "lever": "lock Qwen4's host imports against compaction (lab-notes-ebca section 9 import-mlock + stage-retire, ported)",
+   "lever": "lock Qwen4's host imports against compaction (run-ebcaa3 section 9 import-mlock + stage-retire, ported)",
    "goal": "speed",
    "node": "q4-35b-climb-b70-1217",
    "date": "2026-12-20",
@@ -7226,9 +7209,9 @@
    "lever": "c1 decode step split on f37b at 12 lanes (dec_table.py: one ctl tsprof=8 profile round by kernel class against roofline9 floors + a HOSTPROF=1 host phase round), arms forecast before any build: QSA mixed-bucket path, top-512, indexer, their stack, gate_up pre-pass, HC, launch batching, dispatch fusion, slot-free graph key, gather/submit overlap, batched MTP verify",
    "node": "q4-35b-climb-b70-1217",
    "date": "2026-12-20",
-   "verdict": "open",
+   "verdict": "measured",
    "label": "MEASURED",
-   "note": "MEASURED 2026-12-20 on odie B70 c1 (f37b, 12 lanes, w12 traces): decode step 24.31 ms at 10.93 rows, position 82K, against a 12.47 ms floor (51 %); 8 lanes (f37 12-17 journal) 17.66 vs 9.66 ms (55 %). Seconds above floor over the 427 s round (trial c9c25f6e7a3d): experts gate_up 3-bit 35.1 (54.6 % of floor), QSA indexer + top-512 20.5 (36 %), QSA attention 19.1 (12 %), dense 16.3, host 16.3, HC 15.0, experts down 9.0 (76 %), MoE dispatch 8.9, bf16 8.4, LM head 1.1 (90 %); GDN floor over-counted. 9.9 % of 12-lane steps take the per-span attention loop (a row under position 2,051 beside sparse rows; 30.4 vs 22.2 ms GPU). Host split (trial 5a03c8b2d5f6, serve.sh HOSTPROF=1): gather 0.40 + submit 0.56 + graph records 0.16 ms a step. DERIVED forecasts frozen before any build (PREDICTION.json, PREDICTION-host.json): every single arm under f37's 1.98 % band at one width at least; batched MTP 1.011 at 12 lanes / 1.06 at 8 (STOP; f38mtp lost on speed, not acceptance 0.88 or token parity); only the stacked QSA decode pack clears both (1.038 / 1.035), the next build (days). No card time for any arm. f37b-w8 HOLDS (lanes 44.4 / 43.5 tok/s, 1,938 / 1,943 turns/h, p90 3.9 / 4.7 s; width forecast 8 of 8 inside); f37b-w32 cut twice by the window rule.",
+   "note": "MEASURED 2026-12-20 on odie B70 c1 (f37b, 12 lanes, w12 traces): decode step 24.31 ms at 10.93 rows, position 82K, against a 12.47 ms floor (51 %); 8 lanes (f37 12-17 journal) 17.66 vs 9.66 ms (55 %). Seconds above floor over the 427 s round (trial c9c25f6e7a3d): experts gate_up 3-bit 35.1 (54.6 % of floor), QSA indexer + top-512 20.5 (36 %), QSA attention 19.1 (12 %), dense 16.3, host 16.3, HC 15.0, experts down 9.0 (76 %), MoE dispatch 8.9, bf16 8.4, LM head 1.1 (90 %); GDN floor over-counted. 9.9 % of 12-lane steps take the per-span attention loop (a row under position 2,051 beside sparse rows; 30.4 vs 22.2 ms GPU). Host split (trial 5a03c8b2d5f6, serve.sh HOSTPROF=1): gather 0.40 + submit 0.56 + graph records 0.16 ms a step. DERIVED forecasts frozen before any build (PREDICTION.json, PREDICTION-host.json): every single arm under f37's 1.98 % band at one width at least; batched MTP 1.011 at 12 lanes / 1.06 at 8 (STOP; f38mtp lost on speed, not acceptance 0.88 or token parity); only the stacked QSA decode pack clears both (1.038 / 1.035), the next build (days). No card time for any arm. f37b-w8 HOLDS (lanes 44.4 / 43.5 tok/s, 1,938 / 1,943 turns/h, p90 3.9 / 4.7 s; width forecast 8 of 8 inside); f37b-w32 cut twice by the window rule. 12-28, closed from its own record: a reading, no try. What it asked for next, the stacked attention step, went live in image f38 on 12-23.",
    "src": "lab notes",
    "class": "compute-slow-path",
    "kind": [
@@ -7237,7 +7220,8 @@
     "batching-width"
    ],
    "engine": "xe-serve",
-   "card": "b70"
+   "card": "b70",
+   "plain": "Where a writing step's time went on 12-20"
   },
   {
    "box": "odie",
@@ -7269,7 +7253,7 @@
    "date": "2026-12-21",
    "verdict": "kept",
    "label": "MEASURED",
-   "note": "MEASURED 2026-12-21 on odie B70 c1 (climb.py, f37b vs f37e = f37d's QSA decode pack + ctl arq_mb=2048, c0's env and words, 4 ab/ba pairs a width, f37's band tune 1.98 % / held 0.82 %, frozen PREDICTION.json; verdict lines in the record's out/runs-qsawait.jsonl): 12 lanes (trial 288f85a45bf2) KEEP, turns/h +3.66 % tune / +4.16 % held, longest wait for host-cache room 0.886 s against f37b's 3.966 s (floor 2 s), lost 0, slowest lane 26.9 / 28.8 tok/s, tokens the champion's; 8 lanes (trial e41c05e5c9f9) KEEP, +4.48 % / +0.94 %, no waits in either arm. Forecasts: w12 speed 1.031 [1.012, 1.05] measured 1.039, wait 0.9 [0.4, 1.6] measured 0.886, w8 speed 1.022 [1.008, 1.035] measured 1.027, all hit; the w8 verdict was forecast UNDO (miss). f37d alone (b70-q4-qsapack-1221) was UNDO at 12 lanes on wait_max_s 2.75 s: 3 of its 4 waits over 2 s were snapshots stored during the restore's wait, the 4th a slow spill writer at odie load1 133 beside c0's writes into the same droopy modules. c0 on f37e with arq_mb=2048 since 14:16:42Z (promote.sh drop-in), its 30 min watch held: 313 requests, 0 lost, first token p90 0.82 s; c0's own restore wait on f37e UNKNOWN (no restore in the watch).",
+   "note": "MEASURED 2026-12-21 on odie B70 c1 (climb.py, f37b vs f37e = f37d's QSA decode pack + ctl arq_mb=2048, c0's env and words, 4 ab/ba pairs a width, f37's band tune 1.98 % / held 0.82 %, frozen PREDICTION.json; verdict lines in the record's out/runs-qsawait.jsonl): 12 lanes (trial 288f85a45bf2) KEEP, turns/h +3.66 % tune / +4.16 % held, longest wait for host-cache room 0.886 s against f37b's 3.966 s (floor 2 s), lost 0, slowest lane 26.9 / 28.8 tok/s, tokens the champion's; 8 lanes (trial e41c05e5c9f9) KEEP, +4.48 % / +0.94 %, no waits in either arm. Forecasts: w12 speed 1.031 [1.012, 1.05] measured 1.039, wait 0.9 [0.4, 1.6] measured 0.886, w8 speed 1.022 [1.008, 1.035] measured 1.027, all hit; the w8 verdict was forecast UNDO (miss). f37d alone (run-0d2cdf) was UNDO at 12 lanes on wait_max_s 2.75 s: 3 of its 4 waits over 2 s were snapshots stored during the restore's wait, the 4th a slow spill writer at odie load1 133 beside c0's writes into the same droopy modules. c0 on f37e with arq_mb=2048 since 14:16:42Z (promote.sh drop-in), its 30 min watch held: 313 requests, 0 lost, first token p90 0.82 s; c0's own restore wait on f37e UNKNOWN (no restore in the watch).",
    "src": "lab notes (lab notes)",
    "class": "memory-tier",
    "kind": [
@@ -7430,7 +7414,7 @@
    "box": "odie",
    "model": "q4-35b",
    "lever": "decode 3-bit expert gate_up with a cheaper exact weight unpack and row sums made once (ctl x3u), on f37i",
-   "node": "q4-35b-climb-b70-1217",
+   "node": "q4-35b-x3u-b70-1222",
    "date": "2026-12-22",
    "verdict": "measured",
    "label": "MEASURED",
@@ -7542,16 +7526,17 @@
    "lever": "cheaper launches in the decode step (image f39): merge the SiLU, rotation and reduce launches into their neighbours",
    "node": "q4-35b-climb-b70-1217",
    "date": "2026-12-22",
-   "verdict": "open",
+   "verdict": "measured",
    "label": "MEASURED",
-   "note": "DERIVED 2026-12-22 from the source and served profiles; no card run. CEILING: a decode step has 1,077 launches at 2 rows and 1,209 at 12; a fixed price is at most 1.42 us each, so all launches together explain at most 1.53 ms (18 %) of the 2-row step and 1.72 ms (9 %) of the 12-row step. Merging every launch a fused kernel could absorb gives at most 0.40 ms (4.6 %) at 2 rows and 0.47 ms (2.4 %) at 12. Of the 1.20 ms that dense and hyper-connection launches cost at 2 rows, at least 0.51 is something else, UNKNOWN. A bench that tells the causes apart is built and tested without a card and has not run. FORECAST, frozen: nothing reaches 0.30 ms at 2 rows (P 0.75, a guess), and then nothing is built. MEASURED on c1 12-23 03:01Z: the bench ran and that forecast missed. Dropping barriers is the only lever over the bar, ceiling 0.778 ms of the 2-row step and 1.059 of the 12-row one, true dependences included; merging launches 0.152 and 0.144. A patch that drops only the free ones is forecast at 0.13 ms [0.04, 0.22] at 2 rows and 0.35 [0.15, 0.60] on drafted steps (lab notes).",
+   "note": "DERIVED 2026-12-22 from the source and served profiles; no card run. CEILING: a decode step has 1,077 launches at 2 rows and 1,209 at 12; a fixed price is at most 1.42 us each, so all launches together explain at most 1.53 ms (18 %) of the 2-row step and 1.72 ms (9 %) of the 12-row step. Merging every launch a fused kernel could absorb gives at most 0.40 ms (4.6 %) at 2 rows and 0.47 ms (2.4 %) at 12. Of the 1.20 ms that dense and hyper-connection launches cost at 2 rows, at least 0.51 is something else, UNKNOWN. A bench that tells the causes apart is built and tested without a card and has not run. FORECAST, frozen: nothing reaches 0.30 ms at 2 rows (P 0.75, a guess), and then nothing is built. MEASURED on c1 12-23 03:01Z: the bench ran and that forecast missed. Dropping barriers is the only lever over the bar, ceiling 0.778 ms of the 2-row step and 1.059 of the 12-row one, true dependences included; merging launches 0.152 and 0.144. A patch that drops only the free ones is forecast at 0.13 ms [0.04, 0.22] at 2 rows and 0.35 [0.15, 0.60] on drafted steps (lab notes). 12-28, closed from its own record: the bench ran on 12-23: merging launches gives 0.15 ms and is not built; dropping the needless waits is ctl bfree, which is kept.",
    "src": "lab notes",
    "class": "compute-slow-path",
    "kind": [
     "kernel"
    ],
    "engine": "xe-serve",
-   "card": "b70"
+   "card": "b70",
+   "plain": "Launches are not the cost of a step; needless waits are"
   },
   {
    "box": "odie",
@@ -7579,7 +7564,7 @@
    "date": "2026-12-22",
    "verdict": "ruled-out",
    "label": "DERIVED",
-   "note": "DERIVED 2026-12-22 from served profiles and the disassembly; no card run. The dense, hyper-connection and gate_up gaps (3.3 ms of the 12-row step) are real time, but only 0.29 ms at 12 rows, 0.27 at 8 and 0.23 at 2 has a known cure, under the record's 1 ms bar, so nothing was built. Instructions do not limit dense or hyper-connections at any width. At 2 rows most of the gap is each launch's own start and end (0.54 and 0.66 ms a step). What would reopen it: the launch bench of b70-q4-f42-ablate-1222.",
+   "note": "DERIVED 2026-12-22 from served profiles and the disassembly; no card run. The dense, hyper-connection and gate_up gaps (3.3 ms of the 12-row step) are real time, but only 0.29 ms at 12 rows, 0.27 at 8 and 0.23 at 2 has a known cure, under the record's 1 ms bar, so nothing was built. Instructions do not limit dense or hyper-connections at any width. At 2 rows most of the gap is each launch's own start and end (0.54 and 0.66 ms a step). What would reopen it: the launch bench of run-c747a8.",
    "src": "lab notes",
    "class": "compute-slow-path",
    "kind": [
@@ -7613,7 +7598,7 @@
    "date": "2026-12-22",
    "verdict": "open",
    "label": "DERIVED",
-   "note": "DERIVED 2026-12-22 from c0's journal (83 big turns, image f37f) and a fit of 101 passes profiled on c1; no new card run. PREFILL HEADROOM: about 2.5x (2.3x to 2.6x) on a full pass of 2,048 rows, not the 4x read from \"about 25 % of the card\": such a pass is at 38 % of its floor, or 44 % with this record's own floors (271.4 ms now, MEASURED fit, against 120.2, DERIVED); the 25 % is MEASURED over whole iterations, small passes with decode rows in them. A big turn's first token is 1,746 ms on average: own prefill 859 (DERIVED from the fit), other prompts and their decode steps 550 (DERIVED, too high: see the end), read, render and tokenize 193, upload of the restored snapshot 108, queue and admission 37 (all three MEASURED). FORECAST, nothing built: main first with pfchain 250 ms [100, 450] saved; keeping token ids 100 [40, 150] on every turn; the upload behind the first pass 80 [30, 110]; any one kernel family 10 [0, 40]. They share the steps and do not add up. CORRECTED 11:25Z (b70-q4-f45-firsttoken-1222): two counting faults (one decoding row and one pass too few in the plan) put own steps under \"other prompts and unexplained\" (327 of the 550). The two host cures are built and live since as image f44b (its own row).",
+   "note": "DERIVED 2026-12-22 from c0's journal (83 big turns, image f37f) and a fit of 101 passes profiled on c1; no new card run. PREFILL HEADROOM: about 2.5x (2.3x to 2.6x) on a full pass of 2,048 rows, not the 4x read from \"about 25 % of the card\": such a pass is at 38 % of its floor, or 44 % with this record's own floors (271.4 ms now, MEASURED fit, against 120.2, DERIVED); the 25 % is MEASURED over whole iterations, small passes with decode rows in them. A big turn's first token is 1,746 ms on average: own prefill 859 (DERIVED from the fit), other prompts and their decode steps 550 (DERIVED, too high: see the end), read, render and tokenize 193, upload of the restored snapshot 108, queue and admission 37 (all three MEASURED). FORECAST, nothing built: main first with pfchain 250 ms [100, 450] saved; keeping token ids 100 [40, 150] on every turn; the upload behind the first pass 80 [30, 110]; any one kernel family 10 [0, 40]. They share the steps and do not add up. CORRECTED 11:25Z (run-04dbc8): two counting faults (one decoding row and one pass too few in the plan) put own steps under \"other prompts and unexplained\" (327 of the 550). The two host cures are built and live since as image f44b (its own row).",
    "src": "lab notes",
    "class": "prompt-read",
    "kind": [
@@ -7631,7 +7616,7 @@
    "date": "2026-12-22",
    "verdict": "open",
    "label": "MEASURED",
-   "note": "MEASURED 2026-12-22 on odie B70 c0. Second run, cut at 9.5 min for a hot disk: 185.5 -> 355.0 tok/s for the card, 2.34 -> 7.02 rows a step, 0 of 217 requests lost, but the first token of main and one-prompt runs p90 1.29 -> 2.33 s (floor 2 s) and its speed 95.8 -> 54.1 tok/s. First run, 36 min: 50.9 -> 354.5 tok/s, main and one-prompt runs p90 1.78 s over the window and 2.15 s over its last 30 min, which stopped it; the hour before had no helpers, so the two columns do not hold the same load. The filler is OFF and no watched hour is complete. Cause of the wait: not queueing (about 10 ms) but the decode steps run between main's own prefill passes (mean 117 -> 524 ms on turns with 3,000 or more new tokens), beside its own prefill (1331 -> 1509 ms). DERIVED by replaying the scheduler: main first takes the worst p90 to 1.73 / 1.94 s; holding back the filler's new requests changes nothing. FORECAST for the hour with main first, frozen: 1.7 s [0.9, 2.1], card 354 tok/s [335, 368]; built, not run. Image f39 (f38 with main first and pfchain) is frozen at 1.7 s [0.9, 2.1] and 380 tok/s [350, 398] for that hour, not run; its first check on c1 (MEASURED, 5 turns an arm, about 5,000 new tokens on 100K, seven rows decoding) FAILED its own rule: one reply differs with main first on (cause INFERRED: another number of rows beside it), one counter line was missing and the last words went unconfirmed (two faults of the check and its counter, cured, not rerun). First token there, off -> main first -> both: 1,271 -> 1,061 -> 1,052 ms alone, 2,020 -> 1,377 -> 1,348 ms beside a helper's 6,000-token prompt; the frozen levels missed low by about 200 ms, the savings hit. The first run also let a model-written test take about 61 GB of the box; every such run now has a 2 GB limit. CORRECTED 11:25Z (b70-q4-f45-firsttoken-1222): two counting faults (one decoding row and one pass too few in the plan) also touch this record's split of the wait. Main first stays off: its rerun on c1 (10:35Z, image f39b) FAILED its exact-text rule again.",
+   "note": "MEASURED 2026-12-22 on odie B70 c0. Second run, cut at 9.5 min for a hot disk: 185.5 -> 355.0 tok/s for the card, 2.34 -> 7.02 rows a step, 0 of 217 requests lost, but the first token of main and one-prompt runs p90 1.29 -> 2.33 s (floor 2 s) and its speed 95.8 -> 54.1 tok/s. First run, 36 min: 50.9 -> 354.5 tok/s, main and one-prompt runs p90 1.78 s over the window and 2.15 s over its last 30 min, which stopped it; the hour before had no helpers, so the two columns do not hold the same load. The filler is OFF and no watched hour is complete. Cause of the wait: not queueing (about 10 ms) but the decode steps run between main's own prefill passes (mean 117 -> 524 ms on turns with 3,000 or more new tokens), beside its own prefill (1331 -> 1509 ms). DERIVED by replaying the scheduler: main first takes the worst p90 to 1.73 / 1.94 s; holding back the filler's new requests changes nothing. FORECAST for the hour with main first, frozen: 1.7 s [0.9, 2.1], card 354 tok/s [335, 368]; built, not run. Image f39 (f38 with main first and pfchain) is frozen at 1.7 s [0.9, 2.1] and 380 tok/s [350, 398] for that hour, not run; its first check on c1 (MEASURED, 5 turns an arm, about 5,000 new tokens on 100K, seven rows decoding) FAILED its own rule: one reply differs with main first on (cause INFERRED: another number of rows beside it), one counter line was missing and the last words went unconfirmed (two faults of the check and its counter, cured, not rerun). First token there, off -> main first -> both: 1,271 -> 1,061 -> 1,052 ms alone, 2,020 -> 1,377 -> 1,348 ms beside a helper's 6,000-token prompt; the frozen levels missed low by about 200 ms, the savings hit. The first run also let a model-written test take about 61 GB of the box; every such run now has a 2 GB limit. CORRECTED 11:25Z (run-04dbc8): two counting faults (one decoding row and one pass too few in the plan) also touch this record's split of the wait. Main first stays off: its rerun on c1 (10:35Z, image f39b) FAILED its exact-text rule again.",
    "src": "lab notes",
    "class": "scheduler-slot",
    "kind": [
@@ -7649,7 +7634,7 @@
    "date": "2026-12-22",
    "verdict": "open",
    "label": "MEASURED",
-   "note": "MEASURED from the recorded trace of live 0019 on snoopy's RTX 3090 Ti, read again by cause on 2026-12-22; no new card run. Of 22.5 ms a chunk (a line fitted over 341 to 1,024 tokens): dense kernels 10.90, expert kernels 7.58, attention and GDN 3.42, gaps between 1,139 launches 0.57; host scheduling, uploads, waits and snapshots 0. So 97 % is kernel time and nothing is left in the host or driver. DERIVED: about 5.4 of the experts' 7.58 is part-full tiles and padding, and 8.6 of the dense 10.90 is whole tiles run for part of one. Cures, neither built: 2,048-token chunks, MEASURED before at -14.6 % cold and -12.5 % warm but greedy parity 0 of 7 and 236 MiB more; FORECAST on 0020 -13 % [-15, -6] cold, -11 % [-14, -3] warm. Anchor cuts in the server: DERIVED by replay of 34 recorded turns 23.61 -> 21.11 s, FORECAST -10.6 % [-14, 0] warm, +1.5 % [0, +4] on one cold prompt. CORRECTED the same day (qwengine-resume-parity-1222): that replay did not know live resumes at a prompt's end; with it the anchor cuts give one agent -2.8 % (DERIVED).",
+   "note": "MEASURED from the recorded trace of live 0019 on snoopy's RTX 3090 Ti, read again by cause on 2026-12-22; no new card run. Of 22.5 ms a chunk (a line fitted over 341 to 1,024 tokens): dense kernels 10.90, expert kernels 7.58, attention and GDN 3.42, gaps between 1,139 launches 0.57; host scheduling, uploads, waits and snapshots 0. So 97 % is kernel time and nothing is left in the host or driver. DERIVED: about 5.4 of the experts' 7.58 is part-full tiles and padding, and 8.6 of the dense 10.90 is whole tiles run for part of one. Cures, neither built: 2,048-token chunks, MEASURED before at -14.6 % cold and -12.5 % warm but greedy parity 0 of 7 and 236 MiB more; FORECAST on 0020 -13 % [-15, -6] cold, -11 % [-14, -3] warm. Anchor cuts in the server: DERIVED by replay of 34 recorded turns 23.61 -> 21.11 s, FORECAST -10.6 % [-14, 0] warm, +1.5 % [0, +4] on one cold prompt. CORRECTED the same day (run-4f1568): that replay did not know live resumes at a prompt's end; with it the anchor cuts give one agent -2.8 % (DERIVED).",
    "src": "lab notes",
    "class": "prompt-read",
    "kind": [
@@ -7859,9 +7844,9 @@
    "lever": "pfpack: xe-serve v0.14.0's bit-exact prefill kernels beside f37f's (ctl pfpack=7 on image f37h: GDN WY recurrence v2, hyper-connection down v2 + up v3, fused XeBit3 gate_up + SiLU + FWHT + ActQ8)",
    "node": "q4-35b-climb-b70-1217",
    "date": "2026-12-22",
-   "verdict": "open",
+   "verdict": "ruled-out",
    "label": "MEASURED",
-   "note": "MEASURED 2026-12-22 on odie B70 c1: greedy probe SAME at pfpack 0, 1, 2, 4 and 7 (4055 of 4330 tokens the champion's, each); the launch counters of those probes were not read, so SAME alone does not prove the new kernels exact; the image at pfpack=0 also ran two judged pairs at 8 lanes, inside the band (trial 8850b262d396, +1.12 % / -0.89 %). One profile round each at 12 lanes: wall 386.3 s at pfpack=0 (trial 30aeac4a7d28) against 390.5 s at pfpack=7 (trial d7d10bc27c6b), so no gain seen; the frozen forecast was 1.013 [1.004, 1.022], itself inside the 1.98 % tune band, so pfpack=7 got no judged pairs and was closed. In the pfpack=7 round the server's launch counters end at wy2 88,830, hc 269,920, w3gu 26,520, so the kernels ran there, and read by kernel their own seconds fell by about 2.1 s (b70-q4-f38-prefill-1222); split.py over the two journals: prefill forward fell 91.35 -> 89.55 s (167.9 -> 164.8 us a row), 1.8 s saved against a forecast of 5.16 [1.74, 8.59]; the rest of the round gave it back (decode-only 255.8 -> 257.8 s, admission 6.4 -> 8.6 s). One round each: a wall difference of 1.1 % is inside the noise, so this shows no gain, not a loss. 12-26: open again, to be run on image f59 on 12-27. Forecast 3.4 ms [1.5, 4.5] less a pass of 740 new tokens, 1.007 [1.003, 1.01] times the tokens at 12 chats; exact.",
+   "note": "MEASURED 2026-12-22 on odie B70 c1: greedy probe SAME at pfpack 0, 1, 2, 4 and 7 (4055 of 4330 tokens the champion's, each); the launch counters of those probes were not read, so SAME alone does not prove the new kernels exact; the image at pfpack=0 also ran two judged pairs at 8 lanes, inside the band (trial 8850b262d396, +1.12 % / -0.89 %). One profile round each at 12 lanes: wall 386.3 s at pfpack=0 (trial 30aeac4a7d28) against 390.5 s at pfpack=7 (trial d7d10bc27c6b), so no gain seen; the frozen forecast was 1.013 [1.004, 1.022], itself inside the 1.98 % tune band, so pfpack=7 got no judged pairs and was closed. In the pfpack=7 round the server's launch counters end at wy2 88,830, hc 269,920, w3gu 26,520, so the kernels ran there, and read by kernel their own seconds fell by about 2.1 s (run-2dbb14); split.py over the two journals: prefill forward fell 91.35 -> 89.55 s (167.9 -> 164.8 us a row), 1.8 s saved against a forecast of 5.16 [1.74, 8.59]; the rest of the round gave it back (decode-only 255.8 -> 257.8 s, admission 6.4 -> 8.6 s). One round each: a wall difference of 1.1 % is inside the noise, so this shows no gain, not a loss. 12-26: open again, to be run on image f59 on 12-27. Forecast 3.4 ms [1.5, 4.5] less a pass of 740 new tokens, 1.007 [1.003, 1.01] times the tokens at 12 chats; exact. 12-28, closed from its own record: no gain seen on image f37h. The try goes on in one place, the line \"exact prompt kernels of the newer engine release\".",
    "src": "lab notes",
    "class": "compute-slow-path",
    "kind": [
@@ -7869,7 +7854,8 @@
     "prompt-read"
    ],
    "engine": "xe-serve",
-   "card": "b70"
+   "card": "b70",
+   "plain": "Newer prompt kernels, first try: no gain seen"
   },
   {
    "box": "odie",
@@ -8021,7 +8007,7 @@
    "date": "2026-12-22",
    "verdict": "ruled-out",
    "label": "DERIVED",
-   "note": "DERIVED 12-22 from recorded turns and measured steps, nothing built: 1.11x [1.06, 1.14] at 2 rows and 1.17x [1.08, 1.21] at 4 with six agents, bar 1.5x. Prompts and copies are 27.2 of 43.1 s there; with answers free the run would be 1.59x as fast. Every lever on the prompts together forecasts 1.13x against a bar of 1.15x (q3090-prompts-1222). Which engine should serve a team on this card, ours or HyperQwen, has not been measured: one command waits for the card.",
+   "note": "DERIVED 12-22 from recorded turns and measured steps, nothing built: 1.11x [1.06, 1.14] at 2 rows and 1.17x [1.08, 1.21] at 4 with six agents, bar 1.5x. Prompts and copies are 27.2 of 43.1 s there; with answers free the run would be 1.59x as fast. Every lever on the prompts together forecasts 1.13x against a bar of 1.15x (run-6012a2). Which engine should serve a team on this card, ours or HyperQwen, has not been measured: one command waits for the card.",
    "src": "lab notes",
    "class": "scheduler-slot",
    "kind": [
@@ -8219,7 +8205,7 @@
    "date": "2026-12-22",
    "verdict": "kept",
    "label": "DERIVED",
-   "note": "The rule is kept, the memory is not: over six windows more room stayed under its bar of 5 % (12-23, pool-next-1223). DERIVED 12-22 by a replay of 2.28 days of c0's journal for three teams, not in use yet: 3.3 % [2.4, 4.2] fewer tokens read again at 96 GiB, 6.9 % [4.0, 8.5] with the rule beside it; 256 GiB on z840 adds 2.6 % more. The rule is on at c0 since 12-23 00:34Z, the 96 GiB is not. MEASURED 12-22 23:07Z on c1, the rule alone: 15 of 15 shared beginnings came back from the pool against 0 of 15 without it, and a new helper's first token fell from 0.92 to 0.24 s at the median; 45 replies, none changed. 12-24: 96 GiB for parked chats is live, on z840, with the short-beginnings rule.",
+   "note": "The rule is kept, the memory is not: over six windows more room stayed under its bar of 5 % (12-23, run-c7720b). DERIVED 12-22 by a replay of 2.28 days of c0's journal for three teams, not in use yet: 3.3 % [2.4, 4.2] fewer tokens read again at 96 GiB, 6.9 % [4.0, 8.5] with the rule beside it; 256 GiB on z840 adds 2.6 % more. The rule is on at c0 since 12-23 00:34Z, the 96 GiB is not. MEASURED 12-22 23:07Z on c1, the rule alone: 15 of 15 shared beginnings came back from the pool against 0 of 15 without it, and a new helper's first token fell from 0.92 to 0.24 s at the median; 45 replies, none changed. 12-24: 96 GiB for parked chats is live, on z840, with the short-beginnings rule.",
    "src": "lab notes; homelab lab notes",
    "class": "memory-tier",
    "kind": [
@@ -8254,9 +8240,9 @@
    "lever": "write the recurrent state back every N-th step (ctl gdnl)",
    "node": "q4-35b-climb-b70-1217",
    "date": "2026-12-22",
-   "verdict": "open",
+   "verdict": "kept",
    "label": "MEASURED",
-   "note": "MEASURED 12-22 22:57Z on odie c1, a kernel bench only: writing the state every fourth step saves 1.021 ms a step at 16 rows, 0.714 at 12, 0.426 at 8, every byte the same as the served kernel's. The line was 1.0 ms, so it passes by 2 %. Forecast for c0: 1.033x [1.01, 1.05] at 16 rows. On image f51 (c1, 12-23 03:00Z), together with the host pipe (hpipe=3): the same text in 24 of 24 and a mean step 0.874, 1.237, 0.442 and 0.425 ms shorter at 16, 12, 8 and 5 rows; gdnl alone was not read there. Live on c0 with the host pipe since 12-23 03:50:54Z (image f51); what they save there is not read.",
+   "note": "MEASURED 12-22 22:57Z on odie c1, a kernel bench only: writing the state every fourth step saves 1.021 ms a step at 16 rows, 0.714 at 12, 0.426 at 8, every byte the same as the served kernel's. The line was 1.0 ms, so it passes by 2 %. Forecast for c0: 1.033x [1.01, 1.05] at 16 rows. On image f51 (c1, 12-23 03:00Z), together with the host pipe (hpipe=3): the same text in 24 of 24 and a mean step 0.874, 1.237, 0.442 and 0.425 ms shorter at 16, 12, 8 and 5 rows; gdnl alone was not read there. Live on c0 with the host pipe since 12-23 03:50:54Z (image f51); what they save there is not read. 12-28, closed from its own record: live on c0 since 12-23 with the host pipe; what it saves there alone was not read.",
    "src": "lab notes",
    "class": "compute-slow-path",
    "kind": [
@@ -8264,7 +8250,8 @@
     "batching-width"
    ],
    "engine": "xe-serve",
-   "card": "b70"
+   "card": "b70",
+   "plain": "Memory state written back every fourth step: live since 12-23"
   },
   {
    "box": "odie",
@@ -9100,7 +9087,8 @@
    "gain": {
     "x": 1.169,
     "text": "1.17x [1.16, 1.18] in the controlled test on the second card; on live traffic the block test kept it, but cannot size the gain: 1.34x after weighing for unlike load, 1.04x [0.75, 1.45] in the plain means (corrected 2026-12-23: 1.34x stood here as the gain)"
-   }
+   },
+   "node": "q4-35b-mtpw-b70-1223"
   },
   {
    "box": "snoopy",
@@ -9164,7 +9152,7 @@
    "goal": "speed",
    "verdict": "ruled-out",
    "label": "DERIVED",
-   "note": "FAILED its rule in its first two hours on live c0, 12-23 (MEASURED): text of lost chats 20.5 % of new tokens, where 10 % [6, 14] was forecast; 3 of 5 waiting main chats still lost. Off since 23:40Z. The engine's table held 16 entries under a cache mark that moves, so waiting chats were forgotten in minutes. A form with one entry a chat passes on paper with a store of 96 GiB (DERIVED); its second exam on the other card is a PASS (12-24): with the word both waiting chats came back whole in 0.4 s, without it both were read again in 2.8 s; the first exam was undecided, its fill was too small. On paper 30 minutes are too short: of 16 chats that waited 30 to 90 minutes it keeps 1, 90 minutes keep 10. The store moved to 96 GiB on 12-24; the word goes on for 90 minutes, not 30, in the day, and only if in the hour before the card had room (none in under 20 % of the steps) and a replay has nobody else wait 10 s an hour longer; read 12-24 11:00Z the last bar was missed at 12.6 s. DERIVED 12-23 by replaying 11.4 hours of c0: main and one-prompt runs save 0.24 M tokens and 63 s of waiting an hour, helpers lose 0.014 M and 4 s. This form was chosen after two others had been read, so it has no forecast of its own. The newest record is the wrong one to keep: it ends after the last answer's thinking, which the next prompt drops. On 3.9 hours after the choice: 73 s an hour saved, helpers lose nothing. 35 minutes in place of 30 give main chats nothing more. Its check on c1 passed on the second play (12-23): both main chats came back after the pool was turned over and after a stop; the first play had a fault of the test. On c0 since 21:33Z, its first two hours are not read. Forecast there: tokens of main and one-prompt runs that waited fall from 15.6 % of all new ones to 10 % [6, 14]. 12-24 14:30Z: still off, the card had no room in 54 % of the steps of the hour before and a replay had helpers wait 104 s an hour more. 12-24: closed as not needed, the warm prompt met its bar. 12-26: a form of the word ran over a night and its watch turned it off at 5:09 AM PT (helpers and runners lost 3 of 1,362 chats). A last trial in turns follows. Its watch log: odie b70-lane/leadkeep-live/watch.log.",
+   "note": "FAILED its rule in its first two hours on live c0, 12-23 (MEASURED): text of lost chats 20.5 % of new tokens, where 10 % [6, 14] was forecast; 3 of 5 waiting main chats still lost. Off since 23:40Z. The engine's table held 16 entries under a cache mark that moves, so waiting chats were forgotten in minutes. A form with one entry a chat passes on paper with a store of 96 GiB (DERIVED); its second exam on the other card is a PASS (12-24): with the word both waiting chats came back whole in 0.4 s, without it both were read again in 2.8 s; the first exam was undecided, its fill was too small. On paper 30 minutes are too short: of 16 chats that waited 30 to 90 minutes it keeps 1, 90 minutes keep 10. The store moved to 96 GiB on 12-24; the word goes on for 90 minutes, not 30, in the day, and only if in the hour before the card had room (none in under 20 % of the steps) and a replay has nobody else wait 10 s an hour longer; read 12-24 11:00Z the last bar was missed at 12.6 s. DERIVED 12-23 by replaying 11.4 hours of c0: main and one-prompt runs save 0.24 M tokens and 63 s of waiting an hour, helpers lose 0.014 M and 4 s. This form was chosen after two others had been read, so it has no forecast of its own. The newest record is the wrong one to keep: it ends after the last answer's thinking, which the next prompt drops. On 3.9 hours after the choice: 73 s an hour saved, helpers lose nothing. 35 minutes in place of 30 give main chats nothing more. Its check on c1 passed on the second play (12-23): both main chats came back after the pool was turned over and after a stop; the first play had a fault of the test. On c0 since 21:33Z, its first two hours are not read. Forecast there: tokens of main and one-prompt runs that waited fall from 15.6 % of all new ones to 10 % [6, 14]. 12-24 14:30Z: still off, the card had no room in 54 % of the steps of the hour before and a replay had helpers wait 104 s an hour more. 12-24: closed as not needed, the warm prompt met its bar. 12-26: a form of the word ran over a night and its watch turned it off at 5:09 AM PT (helpers and runners lost 3 of 1,362 chats). A last trial in turns follows. Its watch log: odie lab notes.",
    "src": "lab notes; lab notes; lab notes",
    "kind": [
     "kv-cache",
@@ -9644,10 +9632,10 @@
    "model": "q4-35b",
    "date": "2026-12-24",
    "goal": "speed",
-   "verdict": "open",
+   "verdict": "measured",
    "label": "MEASURED",
    "lever": "parked chats in 96 GiB of another box's RAM over InfiniBand, in place of 64 GiB of Optane",
-   "note": "Live since 12-24 07:15Z. MEASURED over its first two hours: 1,110 large restores at 3.12 GB/s in the middle, where the old store gave 3.09 in healthy hours (2.8 in a bad one; forecast 2.9 [2.2, 3.6]), so no gain in speed. The 96 GiB were full within seven minutes. Tokens read twice: 0.85M an hour against 1.40M in the day before, unlike hours. Waiting for room 69.8 s for 1,000 records written against 30.4: no verdict, because the card itself had no room in 95 % of the steps after midnight. Forecast was half the waiting [0.3, 0.8]. The move: 35 s away, 99 of 99 parked chats found, no request lost.",
+   "note": "Live since 12-24 07:15Z. MEASURED over its first two hours: 1,110 large restores at 3.12 GB/s in the middle, where the old store gave 3.09 in healthy hours (2.8 in a bad one; forecast 2.9 [2.2, 3.6]), so no gain in speed. The 96 GiB were full within seven minutes. Tokens read twice: 0.85M an hour against 1.40M in the day before, unlike hours. Waiting for room 69.8 s for 1,000 records written against 30.4: no verdict, because the card itself had no room in 95 % of the steps after midnight. Forecast was half the waiting [0.3, 0.8]. The move: 35 s away, 99 of 99 parked chats found, no request lost. 12-28, closed from its own record: no gain in speed. It stays as the store because it is larger (its line for room is kept).",
    "src": "lab notes",
    "kind": [
     "kv-cache"
@@ -10096,7 +10084,7 @@
    "label": "PREDICTED",
    "lever": "without a net the box reads its finished answer and asks once more when it names a place that stands neither in the question nor in the calendar",
    "note": "The second day left 5 of 152 made-up answers, 3 of them without any tool call, where the tool's own words cannot reach. CLOSED 2026-12-25: the second look takes 5.7 s an answer (2 allowed); a check by code is free and leaves 8 of 12 hard ones (4 allowed); bar frozen before the play No number: counts made-up answers of 152 (3 without, 1 with the second look), not a speed on an atlas job",
-   "src": "lab notes; household-calls-1223 unpublished",
+   "src": "lab notes; run-8a76ec unpublished",
    "plain": "The box finds most of its own made-up names, but needs 6 seconds an answer"
   },
   {
@@ -11079,16 +11067,17 @@
    "card": "b70",
    "date": "2026-12-26",
    "goal": "speed",
-   "verdict": "open",
+   "verdict": "kept",
    "label": "MEASURED",
    "kind": [
-    "harness"
+    "kernel-change"
    ],
    "class": "compute-slow-path",
    "lever": "kernels of one drafted step run beside each other where their memory allows (bfree=2)",
-   "note": "Beside real work: -0.70 ms a step, inside forecast; no text changed over 12,522 drafted steps on a closed card. Off again: 4 loop cuts in 1,921 answers of that hour against 0.19 of 1,000 before; a cause is not shown. 12-26, later: kept by speed; with the wide kernel on as well one chat of 12 got other texts, so both are off until a run of 12-27 says whether it is a race or other rounding.",
+   "note": "Beside real work: -0.70 ms a step, inside forecast; no text changed over 12,522 drafted steps on a closed card. Off again: 4 loop cuts in 1,921 answers of that hour against 0.19 of 1,000 before; a cause is not shown. 12-26, later: kept by speed; with the wide kernel on as well one chat of 12 got other texts, so both are off until a run of 12-27 says whether it is a race or other rounding. 12-28, closed from its own record: on in c1 since 12-28, 5:52 AM PT with the first bundle, texts cleared: 2 odd of 300, 3 without it.",
    "src": "lab notes",
-   "plain": "Independent kernels side by side: 0.7 ms a step, held back"
+   "plain": "Kernels of a guessing step side by side: 0.7 ms less",
+   "node": "q4-35b-bfree-b70-1226"
   },
   {
    "box": "odie",
@@ -11106,7 +11095,8 @@
    "lever": "one kernel for drafted steps of 17 to 32 rows",
    "note": "Bit for bit on the bench. Beside real work: -0.02 ms (se 0.08), nothing seen; only 4 to 6 chats came, so 17 rows or more in 5 of 70 windows. Forecast 1.03 to 1.06 at 10 to 20 chats: not tested as said.",
    "src": "lab notes",
-   "plain": "Kernel for wide drafted steps: exact, no gain seen yet"
+   "plain": "Kernel for wide drafted steps: exact, no gain seen yet",
+   "node": "q4-35b-x3u-b70-1222"
   },
   {
    "box": "odie",
@@ -11169,16 +11159,16 @@
    "card": "b70",
    "lever": "one pack with two published think-less changes and our loop cure at half strength",
    "goal": "smarts",
-   "verdict": "open",
+   "verdict": "ruled-out",
    "label": "MEASURED",
    "kind": [
     "finetune",
     "quant"
    ],
    "class": "config-sampler",
-   "note": "Harm stop passed: on 184 recorded loop points repeats 60 to 19, team reports 99 against 95 of 150, thought 0.31 times as long (forecast 0.75, missed). One next reply a point: not whole tasks. Real work in turns with the old pack is running. It does not leave the house.",
-   "src": "lab notes; lab notes",
-   "plain": "Combined pack: fewer repeats, much shorter thought; real work not judged",
+   "note": "Harm stop passed: on 184 recorded loop points repeats 60 to 19, team reports 99 against 95 of 150, thought 0.31 times as long (forecast 0.75, missed). One next reply a point: not whole tasks. Real work in turns with the old pack is running. It does not leave the house. CLOSED 2026-12-29: it holds the same half of our own training, which alone silences new helpers (87 to 41 % of replies 2 to 4 with a thought), and it circled on real work in its first hour. No number: this pack was not played in the round of 12-28, only the part it holds",
+   "src": "lab notes; lab notes; lab notes (README, own new chats, 12-28 10:08 PM PT)",
+   "plain": "Combined pack: circled on real work, and part of it silences helpers",
    "date": "2026-12-26",
    "model": "q4-35b"
   },
@@ -11259,17 +11249,18 @@
    "card": "b70",
    "lever": "exact prompt kernels of the newer engine release (ctl pfpack=7) on the served image",
    "goal": "speed",
-   "verdict": "open",
-   "label": "PREDICTED",
+   "verdict": "ruled-out",
+   "label": "MEASURED",
    "kind": [
     "kernel"
    ],
    "class": "compute-slow-path",
-   "note": "In the image and off. Forecast 3.4 ms less a pass of 740 new tokens, 1.007 times the tokens at 12 chats; the run is set for 12-27.",
+   "note": "Ran in the night to 12-28 on image f60 (lab notes), with two other words: +0.3 % [-0.9, 1.5]. Alone never played: priced at 0.7 % (3.4 ms less a pass of 740 new tokens). The run of 12-27 on f59 did nothing, that image had the word and not the kernels. Off.",
    "src": "lab notes",
-   "plain": "Built-in faster prompt kernels: forecast small gain, not run yet",
-   "date": "2026-12-26",
-   "model": "q4-35b"
+   "plain": "Built-in faster prompt kernels: too small a gain to see",
+   "date": "2026-12-28",
+   "model": "q4-35b",
+   "node": "q4-35b-pfpack-b70-1222"
   },
   {
    "box": "odie",
@@ -11295,16 +11286,16 @@
    "card": "b70",
    "lever": "one think-less change at half strength and our loop cure, without the second change",
    "goal": "smarts",
-   "verdict": "open",
+   "verdict": "ruled-out",
    "label": "MEASURED",
    "kind": [
     "finetune",
     "quant"
    ],
    "class": "config-sampler",
-   "note": "Pack built. After a patch that failed, the combined pack tried again without a thought in 33 of 100 places (forecast 48, missed); the recorded chats did so in 30, so the set may not tell packs apart. No harm check yet. It does not leave the house.",
-   "src": "lab notes",
-   "plain": "A milder pack is built; not yet checked for harm",
+   "note": "Pack built. After a patch that failed, the combined pack tried again without a thought in 33 of 100 places (forecast 48, missed); the recorded chats did so in 30, so the set may not tell packs apart. No harm check yet. It does not leave the house. CLOSED 2026-12-29: new helpers fall silent on it: of their replies 2 to 4 fewer hold a thought than on the pack in use, 23 points less [-38, -9], 40 chats against 80. With a quarter of our own training in place of the half it is still 12 points less [-21, -3]. Measured: 87 to 63%.",
+   "src": "lab notes; lab notes (README, own new chats, 12-28 10:08 PM PT)",
+   "plain": "Milder pack: new helpers fall silent on it",
    "date": "2026-12-26",
    "model": "q4-35b"
   },
@@ -11496,16 +11487,16 @@
    "card": "b70",
    "date": "2026-12-26",
    "goal": "smarts",
-   "verdict": "open",
+   "verdict": "ruled-out",
    "label": "MEASURED",
    "kind": [
     "finetune"
    ],
    "class": "config-sampler",
    "lever": "the half-strength pack on real work beside the old pack in the same hours",
-   "note": "Failed calls 1.22 times (0.74 to 2.03), too few to decide. New helpers think in 58 % of replies 2 to 10, against 83 % (forecast: level, missed). Written tokens a call 1.20 times. It does not leave the house.",
-   "src": "lab notes; lab notes",
-   "plain": "Milder pack on real work: new helpers think less often",
+   "note": "Failed calls 1.22 times (0.74 to 2.03), too few to decide. New helpers think in 58 % of replies 2 to 10, against 83 % (forecast: level, missed). Written tokens a call 1.20 times. It does not leave the house. CLOSED 2026-12-29: our own training at half strength is what silences new helpers: 46 points fewer of their replies 2 to 4 hold a thought [-60, -32], 40 chats against 80. Measured: 87 to 41%.",
+   "src": "lab notes; lab notes; lab notes (README, own new chats, 12-28 10:08 PM PT)",
+   "plain": "Our own training at half strength silences new helpers",
    "model": "q4-35b"
   },
   {
@@ -11566,9 +11557,9 @@
    "box": "odie",
    "engine": "xe-serve",
    "card": "b70",
-   "date": "2026-12-27",
+   "date": "2026-12-29",
    "goal": "smarts",
-   "verdict": "open",
+   "verdict": "ruled-out",
    "label": "MEASURED",
    "kind": [
     "finetune",
@@ -11576,9 +11567,9 @@
    ],
    "class": "config-sampler",
    "lever": "the half-strength pack without our own training",
-   "note": "Built because new helpers think less on the pack with it. The rule for choosing between the two was frozen before the run. It does not leave the house.",
-   "src": "lab notes",
-   "plain": "A second milder pack, not yet judged",
+   "note": "Played 12-29 on 40 of our own tasks, once a pack: tokens 1.00 times today's pack [0.86, 1.16], solved 26 against 29, -7.5 points [-22.5, +10]. Forecast 0.86 times [0.74, 1.0]. It does not silence new helpers (3 points less [-11, +6]), but it repeats calls a little more and thinking shorter a reply does not make a task shorter. Closed.",
+   "src": "lab notes; lab notes (README, own new chats, 12-28 10:08 PM PT)",
+   "plain": "The shorter-thinking pack saves nothing on whole tasks: closed",
    "model": "q4-35b"
   },
   {
@@ -11849,7 +11840,8 @@
    "note": "6.2 % more tokens a second (4.0 to 8.4), 365 to 391, slowest chat 30 to 32.5. In real work on one card since 12-28, after its texts cleared (odd: 3 of 300 as before, 2 with it).",
    "src": "lab notes; lab notes; lab notes",
    "plain": "Four small speed changes together: 6 % faster, now on",
-   "model": "q4-35b"
+   "model": "q4-35b",
+   "node": "q4-35b-bundle1-b70-1227"
   },
   {
    "box": "odie",
@@ -12028,7 +12020,7 @@
    ],
    "class": "memory-tier",
    "lever": "the whole voice line (model, hearing, speaker) on one 16 GB card",
-   "note": "First sound in the middle 2.0 s on the MI50 at 50 W (2.3 in the morning), 2.9 s on the MI25, 1.2 s on the RTX 6000. Forecast 2.9 and 2.2. A short first sentence by the prompt gave 1.87 s but emptier answers: not kept.",
+   "note": "First sound in the middle 1.62 s on the MI50 at 50 W by night (2.46 at the start of the evening), 2.9 s on the MI25, 1.2 s on the RTX 6000. Forecast 2.9 and 2.2. A smaller hearer is faster but writes names wrong: not kept.",
    "src": "lab notes; lab notes",
    "plain": "Talking to the computer works on one 16 GB card"
   },
@@ -12046,7 +12038,7 @@
    ],
    "class": "harness",
    "lever": "a fresh chat names the one case that goes wrong in a change before it is handed in",
-   "note": "Named the reader's fault in 8 of 24 refused changes (bar 8), no false case on 24 quiet ones. On trial; what it adds is forecast +5 of 100, read 12-31.",
+   "note": "Named the reader's fault in 10 of 28 refused changes; 20 of 26 named cases true. Asked for as a step, 25 of 34 changes skipped it, so it runs by itself now. What it adds is forecast +5 of 100, read 12-31.",
    "src": "lab notes; lab notes",
    "plain": "A second look finds some faults before the reader does"
   },
@@ -12085,27 +12077,841 @@
    "note": "Of 195 sentences said to it none was judged not for it; of 156 said to somebody else it answered 121. It errs by answering.",
    "src": "lab notes; lab notes",
    "plain": "It often answers words meant for somebody else"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "engine": "xe-serve",
+   "card": "b70",
+   "date": "2026-12-28",
+   "goal": "speed",
+   "means": "kernel",
+   "verdict": "kept",
+   "label": "DERIVED",
+   "kind": [
+    "kernel-change"
+   ],
+   "class": "compute-slow-path",
+   "lever": "image f61, the second bundle: the guess pass in one launch a part (gpass), 16-bit matrices of 9 to 24 rows (bf24), the widest 4-bit product (d32), prompts on the 4-bit index (pi4)",
+   "node": "q4-35b-f61-b70-1228",
+   "note": "Forecast before its first full play: 1.05 times [1.02, 1.09] the tokens at 12 chats, 0.88 that it is better at all. Two plays on 12-28 broke off on faults of the build, no speed read. Runs 12-28, 10:30 PM PT. KEPT 2026-12-29: MEASURED 12-28 7:51 to 8:59 PM PT on odie B70 c1: the same work +5.3 % [3.1, 7.5] over two sets of 12 recorded agent chats, forecast 1.05 [1.02, 1.09]; no failed request. pi4 writes other texts in 3 rows of 12, each word alone; KL gate PASS 0.0311 (at most 0.0339), tool calls 0.98583. On the working card since 11:05 PM inside image f63.",
+   "src": "lab notes; odie lab notes",
+   "plain": "Second bundle of kernels: agent work 5.3 % faster at twelve chats",
+   "gain": {
+    "x": 1.053,
+    "text": "398 to 415 tok/s, the same recorded work 5.3 % sooner"
+   }
+  },
+  {
+   "date": "2026-12-28",
+   "label": "MEASURED",
+   "model": "q4-35b",
+   "box": "odie",
+   "engine": "xe-serve",
+   "card": "b70",
+   "goal": "speed",
+   "verdict": "kept",
+   "kind": [
+    "kernel"
+   ],
+   "lever": "the first kernel bundle (five words) on the main card",
+   "note": "On the first card since 9:16 PM PT, after 6.2 % [4.0, 8.4] more agent work on the replay. The change of image took 24 s and 192 of 193 parked chats were found again.",
+   "src": "lab notes",
+   "plain": "The faster kernels now serve the main card",
+   "class": "compute-slow-path"
+  },
+  {
+   "date": "2026-12-28",
+   "label": "MEASURED",
+   "model": "q4-35b",
+   "box": "odie",
+   "engine": "xe-serve",
+   "card": "b70",
+   "goal": "speed",
+   "verdict": "kept",
+   "kind": [
+    "kernel"
+   ],
+   "lever": "the next kernel image on the second card",
+   "note": "5.3 % [3.1, 7.5] faster and the quality check holds; one word writes other text in 3 of 12 fixed texts, each word alone tried. On the main card since 11:05 PM with four more words: writing alone 8 to 10 % faster than before at 6 to 9 chats (journal windows, work not matched). Card watts not read.",
+   "src": "lab notes; lab notes",
+   "plain": "The faster image is on the main card",
+   "class": "compute-slow-path"
+  },
+  {
+   "date": "2026-12-28",
+   "label": "MEASURED",
+   "model": "q4-35b",
+   "box": "odie",
+   "engine": "xe-serve",
+   "card": "b70",
+   "goal": "speed",
+   "verdict": "measured",
+   "kind": [
+    "kernel"
+   ],
+   "lever": "three new kernels for the writing step: experts down, experts gate and up, state written less often",
+   "note": "Bench on the empty card, ms a step at 24 rows: 1.18, 0.82 and 0.79 saved. The state written less often is on the main card; the experts' down and gate and up passed the quality check (0.0310 and 0.0309, at most 0.0339) and play in image f64, on c0 since 12-29.",
+   "src": "lab notes",
+   "plain": "Three kernels are faster on the bench",
+   "class": "compute-slow-path"
+  },
+  {
+   "date": "2026-12-28",
+   "label": "MEASURED",
+   "model": "q4-35b",
+   "box": "odie",
+   "engine": "xe-serve",
+   "card": "b70",
+   "goal": "speed",
+   "verdict": "ruled-out",
+   "kind": [
+    "kernel"
+   ],
+   "lever": "the attention step on the matrix unit",
+   "note": "Nothing gained in two forms: 1.65 ms for 1.60.",
+   "src": "lab notes; lab notes",
+   "plain": "The matrix unit does not speed up attention",
+   "class": "compute-slow-path"
+  },
+  {
+   "date": "2026-12-28",
+   "label": "MEASURED",
+   "model": "q4-35b",
+   "box": "odie",
+   "engine": "xe-serve",
+   "card": "b70",
+   "goal": "cost",
+   "verdict": "ruled-out",
+   "kind": [
+    "harness"
+   ],
+   "lever": "cutting the reminder blocks a coding harness adds to each request",
+   "note": "A find said single blocks of 22,000 characters repeat. Measured: it stands once in a request, older copies at most 664 characters.",
+   "src": "lab notes",
+   "plain": "Nothing to cut in the reminder blocks",
+   "class": "prompt-read"
+  },
+  {
+   "date": "2026-12-28",
+   "label": "MEASURED",
+   "model": "q4-35b",
+   "box": "odie",
+   "engine": "xe-serve",
+   "card": "b70",
+   "goal": "smarts",
+   "verdict": "measured",
+   "kind": [
+    "harness"
+   ],
+   "lever": "short read-only helpers that look for faults, their finds marked by another family",
+   "note": "53 finds, 33 true, 14 true and harmful. Kept for faults in new code and pages; out for ledgers and tuning numbers.",
+   "src": "lab notes",
+   "plain": "Small local helpers find real faults in new code",
+   "class": "harness"
+  },
+  {
+   "date": "2026-12-28",
+   "label": "MEASURED",
+   "model": "q4-35b",
+   "box": "odie",
+   "engine": "xe-serve",
+   "card": "b70",
+   "goal": "room",
+   "verdict": "measured",
+   "kind": [
+    "harness"
+   ],
+   "class": "scheduler-slot",
+   "lever": "16 or 24 chats on one card in place of 12",
+   "note": "Agent work: 384 tok/s at 16 against 419 at 12 (+0.8 % [-3.7, 5.3], forecast +8), 427 at 24 with the slowest chat at 7.6 tok/s. Card watts not read.",
+   "src": "lab notes",
+   "plain": "More than twelve chats only helps work nobody waits for"
+  },
+  {
+   "date": "2026-12-28",
+   "label": "MEASURED",
+   "model": "q4-35b",
+   "box": "c0",
+   "engine": "xe-serve",
+   "card": "b70",
+   "goal": "smarts",
+   "verdict": "ruled-out",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness",
+   "lever": "a second fresh chat asks who uses what was changed, beside the first look",
+   "note": "On 16 missed faults it named 4, and 3 false cases on 21 quiet changes, both exactly on the bar. Live, another family found 3 of its first 7 cases true (bar 5 of 10); the first look 4 of 4. Switched off. On c1 in 4 bits (12-29): 4 of 16, 2 false of 21, both bars passed, 18 of 22 cases marked true. The marks are too kind: of 4 followed up 1 stood, 1 was meant so, 1 was no fault (3 false of 21 with it), 1 cured since. Stays off: the bare second chat, on half the lanes by lot, finds as much (8 of 28).",
+   "src": "lab notes",
+   "plain": "A second look with other questions finds no more than the same questions again"
+  },
+  {
+   "date": "2026-12-28",
+   "label": "MEASURED",
+   "model": "q4-35b",
+   "box": "snoopy",
+   "engine": "llama.cpp",
+   "card": "3090ti",
+   "goal": "smarts",
+   "verdict": "ruled-out",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness",
+   "lever": "Agent-Venus-35B in place of its base for the second look at a change",
+   "note": "Names the reader's fault in 5 of 12 refused changes, its base in 4; the bar was 3 more, forecast 0. It wrote 3,300 tokens a change for 8,300.",
+   "src": "lab notes",
+   "plain": "A retrained model looks no better, only shorter",
+   "form": "own"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "lever": "rank-16 LoRA from our own seat transcripts: DPO+RPO on 461 habit loop pairs (DeLoop rule) + SFT on 4,033 merged parallel read-only calls",
+   "node": "q4-35b-fleet-lora-1217",
+   "date": "2026-12-19",
+   "verdict": "ruled-out",
+   "label": "MEASURED",
+   "note": "MEASURED 12-18 and 12-19, runs 1 and 2 on a Colab G4, never served. Run 1 (SFT, 306 steps): calls a tool turn on held-out parallel prompts 1.03 to 1.98, repeated calls 8 to 11 of 40. Run 2 (SFT then DPO+RPO, two arms): repeated calls 8 to 10 of 30 in both, bar 4; calls a tool turn 1.43 and 1.60, bar 1.7. Forecast before training: repeats 0.35 to 0.12, calls 1.12 to 1.45. Runs 3 and 4 have their own rows.",
+   "src": "lab notes",
+   "class": "harness",
+   "kind": [
+    "harness"
+   ],
+   "engine": "xe-serve",
+   "card": "b70",
+   "goal": "reliability",
+   "plain": "Trained twice on our own transcripts: more calls at once, repeated calls not cured"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "lever": "LoRA run 7: fine-tune Qwen4 on its own landed work with the thoughts kept, and on wrong steps that a reader sent back beside their cure, to solve more or be right at the first try",
+   "node": "q4-35b-fleet-lora-1217",
+   "date": "2026-12-29",
+   "verdict": "ruled-out",
+   "label": "DERIVED",
+   "note": "DERIVED 12-29 from counts, no training, 0 units: chance 0.08 that it solves 5 points more, 0.07 that it is right 3 points more often at the first try; the bar was 0.3. In 261 rows the good habits (who else uses the changed name, a test with an empty or old input, trying the code by hand) stand as often in work that came back as in work right at once: 0, -1 and 0 points. A thought stood before 29 % of the wrong edits and 28 % of the others. Of 185 changes sent back 5 sharp pairs are left. 678 taught replies, all with a thought, are ready; a G4 would take 3.9 hours. Opens again with some 300 pairs of the same task, once solved and once failed, from 80 tasks outside the exam.",
+   "src": "lab notes, PREDICTION-run7.json",
+   "class": "harness",
+   "kind": [
+    "finetune"
+   ],
+   "engine": "xe-serve",
+   "card": "b70",
+   "goal": "smarts",
+   "plain": "Training it on its own landed work: 0.08 that it solves more, not started"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "lever": "train the draft head (MTP head, drafter) of Qwen4 on our own agents' text against our own pack, the rest frozen, so that more guesses are kept",
+   "node": "q4-35b-c0-f44y-drafts-1222",
+   "date": "2026-12-29",
+   "verdict": "ruled-out",
+   "label": "DERIVED",
+   "note": "DERIVED 12-29 on paper, no training: chance 0.03 for +5 % tok/s, middle +0.7 % words a round [-1.2, +2.6]. Kept with the maker's 12-07 head: first guess 0.82 of 2.5 M live, second 0.80 of 30,225 on recorded chats drawn greedily. +5 % needs 4.7 points on both. READ: two others trained this very head from the old one; their first guess stood still (0.84 to 0.83), their second rose 0.58 to 0.78, which the 12-07 head already gives us (0.48 to 0.74). Our trained DFlash2 drafter for another model gained 24 % on paper and 2.4 % live.",
+   "src": "lab notes, PREDICTION.json",
+   "class": "compute-slow-path",
+   "kind": [
+    "drafting",
+    "finetune"
+   ],
+   "engine": "xe-serve",
+   "card": "b70",
+   "goal": "speed",
+   "plain": "Training the draft head on our own text: 0.03 for 5 % speed"
+  },
+  {
+   "box": "odie",
+   "model": "q4-35b",
+   "lever": "draw each guess of the draft head at a lower temperature than the reply (ctl dtemp); the check stays exact",
+   "node": "q4-35b-c0-f44y-drafts-1222",
+   "date": "2026-12-29",
+   "verdict": "ruled-out",
+   "label": "MEASURED",
+   "note": "MEASURED 12-29 on c1, one round of 8 recorded chats at the seats' temperature 1.0, 26,523 guesses checked: words a round 2.417 at 1.0 and 0.85, 2.411 at 0.7, 2.394 at 0.5, 2.348 at 0.2; the same for thought, prose and calls. Kept: first guess 0.785, second 0.806. The maker's head is as sure as it should be. Forecast +1.8 % [0, 4.6], bar 1 %.",
+   "src": "lab notes, lab notes",
+   "class": "config-sampler",
+   "kind": [
+    "drafting",
+    "sampler-thinking"
+   ],
+   "engine": "xe-serve",
+   "card": "b70",
+   "goal": "speed",
+   "plain": "Sharper guesses are not kept more often"
+  },
+  {
+   "date": "2026-12-29",
+   "label": "MEASURED",
+   "model": "q4-35b",
+   "box": "odie",
+   "engine": "xe-serve",
+   "card": "b70",
+   "goal": "speed",
+   "verdict": "kept",
+   "kind": [
+    "kernel"
+   ],
+   "lever": "image f64: six more kernel words at once (snapbk ixt hcd dnx gux ride) on those of f61 to f63",
+   "gain": {
+    "x": 1.051,
+    "text": "12 chats: 457 to 470 and 413 to 434 tok/s, the same recorded work 5.1 % sooner"
+   },
+   "note": "MEASURED 12-29 12:19 to 12:44 AM PT on c1, two pairs, 12 recorded agent chats: +5.1 % [1.9, 8.2], forecast 4.5 [1.5, 8]. KL gate for the three that round otherwise 0.0310, 0.0309, 0.0311 (at most 0.0339). Chats side by side can write other texts, as two runs without the words do too; the rule on that was changed after the result. Live on c0 inside f67.",
+   "src": "lab notes",
+   "plain": "Third bundle of kernels: agent work 5.1 % faster at twelve chats",
+   "class": "compute-slow-path"
+  },
+  {
+   "date": "2026-12-29",
+   "label": "MEASURED",
+   "model": "q4-35b",
+   "box": "odie",
+   "engine": "xe-serve",
+   "card": "b70",
+   "goal": "speed",
+   "verdict": "kept",
+   "kind": [
+    "drafting"
+   ],
+   "lever": "image f66: a second guess for each chat at 5 to 8 chats too (mtpd=22222222 in place of 2211)",
+   "gain": {
+    "x": 1.051,
+    "text": "8 chats: 468 to 483 and 477 to 513 tok/s"
+   },
+   "note": "MEASURED 12-29 1:33 to 1:48 AM PT on c1, two pairs, 8 recorded chats at temperature 0: +5.1 % [1.9, 8.3], forecast 3 [-2, 6]. A guess is checked before it is written, so no text can change. At the seats own temperature 1.0 the second guess is kept 0.806 of 11,418 (bar 0.70); the speed at 1.0 is not measured in pairs. Live on c0 since 4:20 AM in f67: writing alone against f63 +7.7 % at 6 chats, 5.9 at 7, 6.1 at 8, 4.4 at 9, 2.8 at 10, work not matched. Nothing from 9 chats on by the word itself. Live on c0 against the time before, 4 chats: 550 +-12 against 516 +-14 tok/s; at 3 chats too few windows; it stays.",
+   "src": "lab notes",
+   "plain": "Two guessed words a chat at five to eight chats: 5.1 % faster",
+   "class": "compute-slow-path"
+  },
+  {
+   "date": "2026-12-29",
+   "label": "MEASURED",
+   "model": "q4-35b",
+   "box": "odie",
+   "engine": "xe-serve",
+   "card": "b70",
+   "goal": "speed",
+   "verdict": "ruled-out",
+   "kind": [
+    "kernel",
+    "prompt-read"
+   ],
+   "lever": "image f65: prompts from 8 rows ride beside the writing chats too (ride=8, pfg=1)",
+   "note": "MEASURED 12-29 1:02 to 1:26 AM PT on c1, two pairs: -0.7 % [-3.9, 2.5], the same texts, no failed step. Rounds that read 8 to 64 rows went from 62.5 to 51.7 ms, but there are few of them. Even by its rule, so the words stay in and give nothing.",
+   "src": "lab notes",
+   "plain": "Short prompts read beside the writing chats: no gain",
+   "class": "prompt-read"
+  },
+  {
+   "date": "2026-12-29",
+   "label": "MEASURED",
+   "model": "q4-35b",
+   "box": "odie",
+   "engine": "xe-serve",
+   "card": "b70",
+   "goal": "reliability",
+   "verdict": "kept",
+   "kind": [
+    "kv-cache"
+   ],
+   "lever": "image f67: the guess pass and the ghost save banks get their tables before the chat pool takes the card",
+   "note": "MEASURED 12-29 on c1. Images f61 to f66 made two small tables at the first guess pass of several chats; with the pool filled before, every later guess pass failed: 533 steps, 1,093 replies lost in one trial (1:58 to 2:11 AM). f67 makes them first: the same 22 chats, 0 failed steps, 0 lost requests, 385 tok/s. The pool is 3.5 % smaller. On c0 since 4:20 AM, on c1 since 5:15 AM PT.",
+   "src": "lab notes",
+   "plain": "A full card no longer loses replies: 533 failed steps to none",
+   "class": "memory-tier"
+  },
+  {
+   "date": "2026-12-29",
+   "label": "MEASURED",
+   "model": "q4-35b",
+   "box": "odie",
+   "engine": "xe-serve",
+   "card": "b70",
+   "goal": "speed",
+   "verdict": "ruled-out",
+   "kind": [
+    "kv-cache"
+   ],
+   "lever": "another size of the room beside the card for parked chats: 3.7 GB or 20.1 GB in place of 9.9 (--prefix-cache-mb)",
+   "note": "MEASURED 12-29 on c1, image f63, 12 recorded chats: 3,716 MB -14.4 % [-17.6, -11.2] in two pairs, 20,100 MB -2.6 % [-4.8, -0.4] in four, forecast +1.5 [-1, 6]. The prompts read anew were the same, so the loss is the wait for chats that come back. 9,860 MB stays on both cards.",
+   "src": "lab notes",
+   "plain": "Room for parked chats: the size we have is the best of three",
+   "class": "memory-tier"
+  },
+  {
+   "date": "2026-12-29",
+   "label": "MEASURED",
+   "model": "q4-35b",
+   "box": "odie",
+   "engine": "xe-serve",
+   "card": "b70",
+   "goal": "speed",
+   "verdict": "ruled-out",
+   "kind": [
+    "batching-width"
+   ],
+   "lever": "let 11 chats into the card in place of 22 when 24 want in (admch)",
+   "note": "MEASURED 12-29 2:46 to 2:59 AM PT on c1, image f67, 24 recorded chats, one round a side: the total is the same, 416 and 418 tok/s. At 11 the main chat takes 36 % less time a turn (9 turns of one chat), the helpers 26 % more [22, 29]. The door only says who waits; 22 stays. More than 12 chats at 20 tok/s each need another card.",
+   "src": "lab notes",
+   "plain": "Fewer chats at once: same total, only others wait",
+   "class": "scheduler-slot"
+  },
+  {
+   "date": "2026-12-29",
+   "label": "MEASURED",
+   "model": "q4-35b",
+   "box": "snoopy",
+   "engine": "llama.cpp",
+   "card": "3090ti",
+   "form": "own",
+   "goal": "smarts",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness",
+   "verdict": "ruled-out",
+   "lever": "three like old faults with their cures beside the look at a finished change",
+   "note": "The reader's fault named in 28 of 60 changes, 32 without them; the bar was 6 more.",
+   "src": "lab notes",
+   "plain": "Similar old cases do not help the second look"
+  },
+  {
+   "date": "2026-12-29",
+   "label": "MEASURED",
+   "model": "q4-35b",
+   "box": "snoopy",
+   "engine": "llama.cpp",
+   "card": "3090ti",
+   "form": "own",
+   "goal": "smarts",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness",
+   "verdict": "kept",
+   "lever": "a second chat with the same bare questions looks at the finished change again",
+   "note": "Named 8 of the 28 faults the first chat had missed (forecast 5); 10 of its 18 cases on passed changes true. On half of one seat's work.",
+   "src": "lab notes",
+   "plain": "A second try finds faults the first one missed"
+  },
+  {
+   "date": "2026-12-29",
+   "label": "MEASURED",
+   "model": "q4-35b",
+   "box": "snoopy",
+   "engine": "llama.cpp",
+   "card": "3090ti",
+   "form": "own",
+   "goal": "smarts",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness",
+   "verdict": "ruled-out",
+   "lever": "one narrow question about a missing answer in place of the second bare chat",
+   "note": "Of its own kind 6 of 11 missed for 3, but over all faults 7 of 39 for 11.",
+   "src": "lab notes",
+   "plain": "One narrow question finds less than the plain ones"
+  },
+  {
+   "date": "2026-12-29",
+   "label": "MEASURED",
+   "model": "q4-35b",
+   "box": "none",
+   "engine": "none",
+   "goal": "reliability",
+   "verdict": "kept",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness",
+   "lever": "the landing door's quick checks asked before the hand-in",
+   "note": "They name 29 of 30 changes the door refused and trouble none of 30 passed ones, 38 s in the middle. Run on warm boxes the second time.",
+   "src": "lab notes",
+   "plain": "A refusal at the door is heard before the hand-in"
+  },
+  {
+   "date": "2026-12-29",
+   "label": "MEASURED",
+   "model": "q4-35b",
+   "box": "odie",
+   "engine": "xe-serve",
+   "card": "b70",
+   "goal": "smarts",
+   "verdict": "measured",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness",
+   "lever": "two chats make the same change and a third picks one",
+   "note": "Yes by its rule in a second round of 31 fresh changes (28 count), marked blind by another family: the picked change right in 54 of 100, one try in 39, +14 points [+4, +25]; forecast +7 [-2, +15], 0.4 for a yes. The pick was right in 10 of 12 rows with exactly one right try. In five of the 12 the loser only had an own new test that is red at its first run; without those (counted so afterwards) +9 [0, +18], 6 of 7. One of 9 changes that had passed was lost, by such a test. Telling the pick which change builds shows no gain. First round: 53 against 40. Cost a row: about 33,000 written tokens and 10 minutes of one chat, on the card that has free places. By size of the first try, both rounds, 43 orders: over 40 new program lines 43 to 57 of 100 right (pick right in 5 of 6), 40 or fewer 40 to 52 (10 of 13), so the gain is no larger there; but every order had been chosen, one try fails alike at each size. A real row costs more: a runner writes 128,000 tokens in 30 minutes of one chat at the mean. A trial on real rows runs until 12-31, 6 PM PT (RULE-LIVE.json).",
+   "src": "lab notes",
+   "plain": "Two tries and a pick: 54 of 100 changes right against 39 for one"
+  },
+  {
+   "date": "2026-12-29",
+   "label": "MEASURED",
+   "model": "q4-35b",
+   "box": "droopy",
+   "engine": "llama.cpp",
+   "card": "mi50",
+   "kind": [
+    "harness"
+   ],
+   "class": "prompt-read",
+   "goal": "speed",
+   "verdict": "kept",
+   "lever": "the voice line tells the status once and then only what changed",
+   "note": "MI50 at 50 W: nine of ten first sounds 2.39 s (40 turns) for 3.58 (60), middle 1.71 for 1.83. She looks up what she was told more often.",
+   "src": "lab notes",
+   "plain": "The slow answers of the voice line are shorter"
+  },
+  {
+   "date": "2026-12-29",
+   "label": "MEASURED",
+   "model": "q4-35b",
+   "box": "droopy",
+   "engine": "llama.cpp",
+   "card": "mi50",
+   "kind": [
+    "harness"
+   ],
+   "class": "prompt-read",
+   "goal": "room",
+   "verdict": "measured",
+   "lever": "the whole voice line in 4 cores and 28 GB beside one 16 GB card",
+   "note": "First sound 1.75 s in the middle, nine of ten 2.19, our programs 8 % of the threads. 0.9 GB free on the card at most with the hearing there too.",
+   "src": "lab notes",
+   "plain": "The voice line fits a small four-core computer"
+  },
+  {
+   "date": "2026-12-29",
+   "label": "MEASURED",
+   "model": "q4-35b",
+   "box": "droopy",
+   "engine": "llama.cpp",
+   "card": "mi50",
+   "kind": [
+    "harness"
+   ],
+   "class": "prompt-read",
+   "goal": "speed",
+   "verdict": "ruled-out",
+   "lever": "the MI50 at 100 W in bursts for the voice line, in place of 50 W",
+   "note": "Heat holds for a talk of five minutes; first sound 1.58 and 1.64 s against 1.62 and 1.63, forecast 1.40. 50 W stays.",
+   "src": "lab notes",
+   "plain": "Twice the power gains almost nothing in a talk"
+  },
+  {
+   "date": "2026-12-29",
+   "label": "MEASURED",
+   "model": "q4-35b",
+   "box": "lassie",
+   "engine": "llama.cpp",
+   "card": "mi25",
+   "kind": [
+    "harness"
+   ],
+   "class": "prompt-read",
+   "goal": "reach",
+   "verdict": "measured",
+   "lever": "the same voice line on one MI25 16 GB",
+   "note": "2.71 s at 180 W (92 C in the second talk, stopped), 2.79 at 110 W (76 C), 2.80 with our own kernels. Forecast 2.3, missed.",
+   "src": "lab notes",
+   "plain": "An MI25 answers, but clearly slower"
+  },
+  {
+   "date": "2026-12-29",
+   "label": "MEASURED",
+   "model": "q4-35b",
+   "box": "none",
+   "engine": "none",
+   "goal": "reliability",
+   "verdict": "measured",
+   "kind": [
+    "ops"
+   ],
+   "class": "ops",
+   "lever": "the heat stop of a small box with an AMD card, under a real system manager",
+   "note": "Ends the model at 95 C within 1 s and brings it back at 60 C, also when the watchers are killed or frozen. Made-up card; no real card has run it.",
+   "src": "lab notes; lab notes",
+   "plain": "A small box stops a hot card by itself, shown without one"
+  },
+  {
+   "date": "2026-12-29",
+   "label": "MEASURED",
+   "model": "q4-35b",
+   "box": "odie",
+   "engine": "xe-serve",
+   "card": "b70",
+   "goal": "smarts",
+   "verdict": "measured",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness",
+   "lever": "what a forced silence costs a Qwen helper in real work",
+   "note": "Read from two records of helpers that lost their new thought at once: undecided.",
+   "src": "lab notes",
+   "plain": "What a lost thought costs is not yet settled"
+  },
+  {
+   "date": "2026-12-29",
+   "label": "MEASURED",
+   "model": "q4-35b",
+   "box": "odie",
+   "engine": "xe-serve",
+   "card": "b70",
+   "goal": "speed",
+   "verdict": "kept",
+   "kind": [
+    "drafting"
+   ],
+   "lever": "a drafted step's recorded list goes by its number of rows and chats, not by which chats (ctl rowt, image f69), with the surest guesses on the freed rows (mtps=33)",
+   "gain": {
+    "x": 1.037,
+    "text": "+3.7 % at 8 chats, +2.8 % at 12"
+   },
+   "note": "MEASURED 12-29 8:26 to 9:11 AM PT on c1 against what c0 runs: +3.7 % [0.5, 6.9] at 8 chats, +2.8 [0.1, 5.5] at 12, better at both; forecast +4 [0, 7] and +4 [-1, 9]. New recordings fell from 13 to 4 of 100 steps. Full card check PASS. c0 takes f69 on 12-29 when its chats are silent.",
+   "src": "lab notes",
+   "plain": "Fewer new recordings a step and the surest guesses: 3.7 % faster",
+   "class": "compute-slow-path"
+  },
+  {
+   "box": "odie",
+   "model": "Qwen4-35B-A3B",
+   "engine": "xe-serve",
+   "card": "b70",
+   "date": "2026-12-29",
+   "goal": "speed",
+   "means": "drafting",
+   "verdict": "ruled-out",
+   "label": "MEASURED",
+   "lever": "A second guess only for a chat whose head is sure of it, at any number of chats (price each extra row by the head's own probability, after xe-serve 1b0aab62a9)",
+   "plain": "Guess only where the guesser is sure: closed, no gain on our card",
+   "note": "Closed 12-29 both ways on c1. xe-serve's form, weak guesses left out: counted, +0.4 to +0.9 % at most, not built. Ours, the freed rows given to the surest further guesses (ctl mtps=33): alone -1.8 % [-4.0, 0.5] at 8 chats, -2.8 [-6.0, 0.4] at 12, because each new split of rows was a new recorded list. It wins only on top of rowt, its own entry. Before: Now the chat count alone decides (mtpd=22222222: up to 8 chats). lab notes: a row costs 1.04 ms, a word 1.55, so a second guess pays only if kept 2 in 3; ours are kept 0.806 on average, and at 9 chats and more the word does nothing. First check, free: count with dtstat what share of second guesses the head gives under 0.67. From xe-serve their DFlash-2 rule only the pricing idea carries over; their proposal temperature is our dtemp (ruled out, l-e2f361dd).",
+   "src": "lab notes",
+   "class": "compute-slow-path"
+  },
+  {
+   "box": "snoopy",
+   "model": "Hy4.1-flash",
+   "card": "3090ti",
+   "form": "none",
+   "date": "2026-12-29",
+   "goal": "reach",
+   "means": "other",
+   "verdict": "open",
+   "label": "PREDICTED",
+   "lever": "Hy4.1-flash GSQ-RCO IQ2_XXS on Strata 0.2.45, on snoopy's 3090 Ti, experts and the 127 GB word table all in RAM",
+   "plain": "Run Hy4.1-flash from memory on the 3090 Ti: not tried yet",
+   "note": "The maker's own table: RTX 3090 with 62.6 GiB RAM, 39 to 50 tok/s, one chat. Our 182 GiB holds 44.4 GB trunk and 126.7 GB table. The INT4 upload itself is closed: 4.6 GB of experts a token. Licence tencent-hy-license, not accepted; needs the owner's yes before any download.",
+   "src": "https://github.com/Niko1221/Strata/releases/tag/v0.2.45",
+   "class": "ops"
+  },
+  {
+   "box": "lassie",
+   "model": "molmoweb2_2B",
+   "engine": "llama.cpp",
+   "card": "mi25",
+   "date": "2026-12-29",
+   "goal": "reach",
+   "means": "other",
+   "verdict": "ruled-out",
+   "label": "PREDICTED",
+   "lever": "MolmoWeb2-2B (Apache 2.0, 4.4 GB) as the hand that clicks, on the 16 GB card beside Qwen",
+   "plain": "Small web clicker lost to Qwen4: 15 of 20 against 19, slower",
+   "note": "A web agent on Qwen3.5-2B: screenshot in, one action out; card says it was not trained for logins or payment. Planner: 121 tok/s on a MI25 (ESTIMATE). Room beside the voice line is not counted. Judge: 20 tasks on our own pages. CLOSED 2026-12-29: Trial 12-29: MolmoWeb2-2B hit 15 of 20 click targets (4 of the first 5), Qwen4 on the RTX 6000 hit 19 of 20 on the same pictures; 2.55 s a picture on the MI25 against 0.65 s. Neither more often nor sooner; it took no target Qwen4 missed. 3 of its 5 misses it scrolled or closed a pop-up instead. Measured: 95 to 75 % solved.",
+   "src": "https://huggingface.co/allenai/molmoweb2_2B; 20 targets with boxes from the pages' own DOM, 8 pictures of our made exam desktop (Omarchy, one screenshot run), 1280 wide, temperature 0, one play each; llama.cpp Vulkan 3a4d304, Q8_0 and mmproj f16, MI25 capped at 110 W, junction 72 C at most",
+   "class": "ops"
+  },
+  {
+   "box": "droopy",
+   "model": "peel-listen-1",
+   "engine": "onnx",
+   "card": "mi50",
+   "date": "2026-12-29",
+   "goal": "smarts",
+   "means": "other",
+   "verdict": "kept",
+   "label": "PREDICTED",
+   "lever": "The ear hears our names: Peel Listen 1 (65 M, Apache 2.0, CPU, takes a list of names) beside or in place of Parakeet int8 on the 16 GB voice line",
+   "plain": "Two ears merged: missed names 26 to 17, nothing got worse",
+   "note": "The small hearing part we use misses names. 46 to 71 MB, English only; its own claim 93.5 % on seven public English tests, not checked by us. Judge: our recorded commands with names, missed names against Parakeet. NOTED 2026-12-29: Replay 12-29 on made Kokoro voices (304 clips, clean and with another voice 15 dB under): names missed 48 of 208 with today's Parakeet 0.6B int8, 46 with Peel Listen 1 alone, 25 with our names list (bar: 24). Other words wrong 167, 93, 82. No name put into a sentence without one. 14 of the 25 are one name written the way it sounds. Not yet a yes: by one name, and Peel trained partly on Kokoro voices, so these clips favour it. Measured: 48 to 25 names missed. NOTED 2026-12-29: Real voices 12-29 (LibriSpeech test, 200 clips with a person's name, 49 speakers, list of those names and 40 never said): names missed 26 of 216 with Parakeet 0.6B int8, 23 with Peel alone, 11 with Peel and the list. Other words wrong over 400 clips 392, 335, 329; on clean speech without a name Peel is worse (106 against 66 of 2118), it wins where a second voice talks. On a second port beside the old ear; nothing swapped. Measured: 26 to 11 names missed. KEPT 2026-12-29: bar missed, taken because nothing got worse. 12-29: today's Parakeet 0.6B int8 writes the sentence; a listed name goes in where Peel Listen 1 heard it and Parakeet something that sounds near. Counted on 400 LibriSpeech clips: names missed 26 to 17 of 216 (bar 13; Peel alone 11), other words wrong 392 to 382, clean speech without a name 66 to 66 (Peel alone 106), 10 clips better, none worse. Answers on the second voice port; the old ear is untouched. Measured: 26 to 17 names missed.",
+   "src": "https://huggingface.co/BananaPeelLabs/peel-listen-1; one run on lassie, 4 cores each, Peel 71 MB at its e0b0d515 revision, onnx-asr 0.12.0 for Parakeet; 120 names sentences of run-b78adb, 24 exam orders, the night sentence in 8 voices; one play; lassie loaded by other work; one run on lassie, 4 cores, Peel 71 MB at e0b0d515, onnx-asr 0.12.0 for Parakeet; every third clip with a second voice 15 dB under or pink noise at 10 dB; 200 more clips without a name: none had a name put in; one play; Peel trained partly on LibriSpeech train parts; counted from the texts of one replay on lassie, 4 cores; 304 made-voice clips beside it: 48 to 29 of 208, none worse; merge rule lab notes; Peel partly trained on LibriSpeech train parts",
+   "class": "ops"
+  },
+  {
+   "date": "2026-11-24",
+   "label": "MEASURED",
+   "model": "ornith-35b",
+   "box": "snoopy",
+   "engine": "vllm",
+   "goal": "cost",
+   "verdict": "measured",
+   "kind": [
+    "ops"
+   ],
+   "class": "ops",
+   "lever": "a metered gateway in front of a batched model server",
+   "note": "About 1 % of throughput and 13 to 30 ms to the first token at 1 to 64 chats; the ledger matched the usage exactly over 376 requests.",
+   "src": "lab notes",
+   "plain": "Counting every token costs almost no speed",
+   "card": "3090ti",
+   "form": "own"
+  },
+  {
+   "date": "2026-11-24",
+   "label": "MEASURED",
+   "model": "ornith-35b",
+   "box": "snoopy",
+   "engine": "vllm",
+   "goal": "smarts",
+   "verdict": "measured",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness",
+   "lever": "a small local model for sorting chat rows and ledger rows",
+   "note": "Chat rows 0.71 right of 200, ledger rows 0.485 of 97; a frontier model got 0.67 and 0.63 on the shared reference rows. 10 and 7 jobs a second at 32.",
+   "src": "lab notes",
+   "plain": "Fit for sorting messages, weak at closing tickets",
+   "card": "3090ti",
+   "form": "own"
+  },
+  {
+   "date": "2026-12-09",
+   "label": "MEASURED",
+   "model": "q4-35b",
+   "box": "snoopy",
+   "engine": "strata",
+   "goal": "smarts",
+   "verdict": "ruled-out",
+   "kind": [
+    "config"
+   ],
+   "class": "config-sampler",
+   "lever": "a more exact n-gram table (Q8_0 in place of IQ4_NL)",
+   "note": "Top-1 agreement with the exact table 96.9 against 97.0 %; a 20-problem spot 16 against 17. The smaller table stays.",
+   "src": "lab notes",
+   "plain": "A more exact word table changes nothing",
+   "card": "3090ti",
+   "form": "own"
+  },
+  {
+   "date": "2026-11-16",
+   "label": "MEASURED",
+   "model": "qfn-80b",
+   "box": "odie",
+   "engine": "strata",
+   "goal": "room",
+   "verdict": "open",
+   "kind": [
+    "model"
+   ],
+   "class": "memory-tier",
+   "lever": "drop the experts our agent traffic rarely uses from a large MoE",
+   "note": "At 480 experts a layer 99.5 % of picks are covered and KL rises by 0.056; the planted-defect screen did not run, so no pruned pack may be served.",
+   "src": "lab notes",
+   "plain": "A smaller expert set fits; quality not yet screened",
+   "card": "b70"
+  },
+  {
+   "date": "2026-11-26",
+   "label": "DERIVED",
+   "model": "q4-35b",
+   "box": "odie",
+   "engine": "none",
+   "goal": "speed",
+   "verdict": "measured",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness",
+   "lever": "read what other rigs run that our serving lacks",
+   "note": "A source read, no card run: the largest miss named was that we did not judge routes at real agent context depth. Every gain in it is derived or claimed by others.",
+   "src": "lab notes",
+   "plain": "Others test speed at long context; we did not",
+   "card": "b70"
+  },
+  {
+   "date": "2026-11-23",
+   "label": "MEASURED",
+   "model": "glm53-flash",
+   "box": "odie",
+   "engine": "strata",
+   "goal": "speed",
+   "verdict": "measured",
+   "kind": [
+    "kernel"
+   ],
+   "class": "compute-slow-path",
+   "lever": "time each processor kernel of a large model whose experts run on the processor",
+   "note": "The row kernels are a small part of each dispatch (about 1.5 of 16 ms with the measuring on); most is waiting and imbalance. The measuring itself halves the speed.",
+   "src": "lab notes",
+   "plain": "Most of the time is waiting, not arithmetic",
+   "card": "b70"
+  },
+  {
+   "date": "2026-12-08",
+   "label": "MEASURED",
+   "model": "q4-35b",
+   "box": "odie",
+   "engine": "xe-serve",
+   "goal": "reliability",
+   "verdict": "cured",
+   "kind": [
+    "ops"
+   ],
+   "class": "ops",
+   "lever": "pin the GPU runtime of every consumer after one version halved prompt reading",
+   "note": "The 2026.2 runtime reads prompts at 395 tok/s for 831 on 2026.1.1. No live service had it; the build images are pinned and an audit refuses 2026.2.",
+   "src": "lab notes",
+   "plain": "A newer driver library halved reading; pinned back",
+   "card": "b70"
+  },
+  {
+   "date": "2026-11-24",
+   "label": "MEASURED",
+   "model": "qfn-80b",
+   "box": "odie",
+   "engine": "strata",
+   "goal": "speed",
+   "verdict": "kept",
+   "kind": [
+    "config"
+   ],
+   "class": "scheduler-slot",
+   "lever": "each agent sends its own cache key and gets its old slot back",
+   "note": "No chat of over 20,000 tokens read again (9 before), 243 tok/s on the server, 4.4 % more, 32 real agents for two hours.",
+   "src": "lab notes",
+   "plain": "Agents get their own memory slot back",
+   "card": "b70"
   }
  ],
  "not_levers": {
   "q4-pool-drain-handoff-1213": "an ops record (the pool drain for the 12-13 hub move), its node says \"not a recipe\": no setting was tested",
   "glimmer15-snoopy-3090ti-q4k-screen": "a model screen: the maker's file in its card settings on one card, no setting varied against a control, so no lever row",
   "glimmer15-vs-qwen4-paired-snoopy-3090ti": "a model A/B on the same tasks and card, no setting varied against a control, so no lever row",
-  "qwen-census-1223": "a count, no setting tested (lab notes): 408 building jobs of the Qwen helpers sorted; 35 % had nothing to do or a brief that could not be done, 33 % (half of the work) were finished and then stopped, 7 % cut off or wrong",
-  "c0-busy-1223": "a price list, no setting tested (lab notes): of c0's wall at 99 % busy and 8 chats, 38 % is what each chat adds to a step, 29 % what every step costs, 22 % prompt passes, 4 % waiting for the host",
-  "mi25-screen-1223": "fitness of a card as a screen, no setting tested (lab notes): Qwen4 IQ2_S on the MI25 read 109 of 120 questions right against c0's 104 of 120, the same five weak ones; ideas are tried there first",
-  "qwen-causes-1223": "a count over records (lab notes): finished commits without a next owner, work nobody shows is needed, and a named test that stands for the whole promise",
-  "q4-lora-run5-1225": "dropped before training, no unit spent: hardly any lost work is training's to move (lab notes)",
+  "run-f69137": "a count, no setting tested (lab notes): 408 building jobs of the Qwen helpers sorted; 35 % had nothing to do or a brief that could not be done, 33 % (half of the work) were finished and then stopped, 7 % cut off or wrong",
+  "run-51d9c4": "a price list, no setting tested (lab notes): of c0's wall at 99 % busy and 8 chats, 38 % is what each chat adds to a step, 29 % what every step costs, 22 % prompt passes, 4 % waiting for the host",
+  "run-904ffc": "fitness of a card as a screen, no setting tested (lab notes): Qwen4 IQ2_S on the MI25 read 109 of 120 questions right against c0's 104 of 120, the same five weak ones; ideas are tried there first",
+  "run-f57962": "a count over records (lab notes): finished commits without a next owner, work nobody shows is needed, and a named test that stands for the whole promise",
+  "run-d882ad": "dropped before training, no unit spent: hardly any lost work is training's to move (lab notes)",
   "q4-nv4-check-1224": "a fault found in the solve runs' inputs, no setting tried (lab notes)",
-  "c1-room-1225": "room on the second card: armed, its plays are not all read; the lever row comes with the verdict (lab notes)",
-  "c0-clause9-1224": "one list of the numbers stated for c0; its two gate switches are built and off, not played (lab notes)",
-  "hq-hard40-1225": "an exam armed, not played: no result yet (lab notes)",
-  "skydive-touches-1224": "findings from outside reading, links and unconfirmed marks, no setting tried (lab notes)",
-  "q4-hard40-1225": "an exam of two packs, armed and not read: the lever row comes with the result (lab notes)",
-  "ib-one-use-1225": "ten uses of the InfiniBand ring priced, one test not run yet (lab notes)",
-  "mi50-cooling-z6-1225": "a cooling test with script and forecast ready, not run (lab notes)",
-  "iq3s-hard40-1225": "an exam of one file, not graded yet (lab notes)",
-  "think-test-1225": "armed for 12-25 11 PM PT, no result: short thoughts with a test after each against one long thought"
+  "run-01a6e0": "room on the second card: armed, its plays are not all read; the lever row comes with the verdict (lab notes)",
+  "run-8d9c4f": "one list of the numbers stated for c0; its two gate switches are built and off, not played (lab notes)",
+  "run-cda359": "an exam armed, not played: no result yet (lab notes)",
+  "run-86fc9f": "findings from outside reading, links and unconfirmed marks, no setting tried (lab notes)",
+  "run-0b8729": "an exam of two packs, armed and not read: the lever row comes with the result (lab notes)",
+  "run-bb6b50": "ten uses of the InfiniBand ring priced, one test not run yet (lab notes)",
+  "run-3ce93d": "a cooling test with script and forecast ready, not run (lab notes)",
+  "run-3d4dc8": "an exam of one file, not graded yet (lab notes)",
+  "run-a6a011": "armed for 12-25 11 PM PT, no result: short thoughts with a test after each against one long thought"
  },
  "about_next": "next: the planned next step per box and model (build-folder-d9c9 reads it into the box map as next_step / next_lever): step = what runs next, ref = its ledger row, blocker = what stops the lane today when no quality-gate FAIL says it. One entry per box and model; replace it when the step changes.",
  "next": [

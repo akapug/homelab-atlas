@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "arm": "odie-device-window-14-2026-11-18",
+ "arm": "run-f41a8a",
  "written_at": "2026-11-19T00:05Z",
  "what_this_is": "The steady-state ledger for window 14's four arms, and the fresh-conversation confound that makes their raw throughputs incomparable. Every number is MEASURED from the arm's own records, after 120 s, on the host clock.",
  "why_the_host_clock": "The two stages run on per-device timers that are 683 ms apart and drift about 40 ms over an arm (device_start - host_begin is 8,722.9 ms on stage 0 and 8,039.5 on stage 1). Any cross-stage comparison on device time is meaningless. The host stamps are steady_clock in one process and are shared.",

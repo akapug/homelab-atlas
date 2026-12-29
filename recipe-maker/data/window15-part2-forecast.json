@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "arm": "odie-device-window-15-2026-11-18 part 2 (resident FP16 with a layer split)",
+ "arm": "run-416165 part 2 (resident FP16 with a layer split)",
  "frozen_at": "2026-11-18T23:05:16Z",
  "frozen_at_base_commit": "0f9643f",
  "frozen_before": "any window 15 record exists. Graded when the reviewer's image prints its own admission and bytes at start-up.",

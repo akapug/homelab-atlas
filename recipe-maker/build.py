@@ -1012,7 +1012,7 @@ boxes = {
                   # the backend a CUDA0 + Vulkan split drives it with) and HIP gfx906 (bench.gpu.rocm-gfx906: recorded; no recipe selects HIP yet),
                   # not the MI25's vulkan-radv line and not nameplate x gpu_eta
                   'llama_backend': 'vulkan-radv-gfx906',
-                  'note': MI50_HL + ': llama.cpp Vulkan RADV (HIP gfx906 since mi50-climb-1220, ROCm 10.1 in docker); power cap 100 W (power limiter) because the blower cannot cool more '
+                  'note': MI50_HL + ': llama.cpp Vulkan RADV (HIP gfx906 since run-53dc4d, ROCm 10.1 in docker); power cap 100 W (power limiter) because the blower cannot cool more '
                           '(95 C junction after ~50 s of steady decode at 100 W); MEASURED at 100 W, Qwen4-35B-A3B GSQ-RCO IQ2_S whole on the card: '
                           '55.6 tok/s one stream, 687 prefill at 4K; Ornith-35B Q2_K_L tg128 78.8 (85.5 at 150 W: memory-bound). NUMA node 1, socket 1. '
                           'MEASURED 12-20 at 110 W, llama.cpp 3a4d304 tg128 (lab-notes-13f0 bench rows droopy-vulkan-radv-gfx906-* and droopy-rocm-gfx906-*): '
@@ -1216,7 +1216,7 @@ z840_NOW = 'probe z840 2026-12-19T01:58Z (data/boxes/z840.json)'
 boxes['z840'] = {
     'name': 'z840 (2x E5-2687W v4)', 'atlas': 'E', 'role': 'agent host + fab node; Quadro RTX 6000 (the household assistant) since 2026-12-18',
     'cpu': {'desc': '2x Xeon E5-2687W v4 (24 cores, Broadwell, AVX2, 2 NUMA nodes)', 'threads': n(48, M, z840 + ' online CPUs'), 'phys': n(24, M, z840),
-            'used': n(12, E, 'ESTIMATE: one socket (lab-notes-da77 booked 12 cores)'), 'smt_mult': n(1.0, E, 'unmeasured'), 'f_default': n(0.2, E, 'prior before fit')},
+            'used': n(12, E, 'ESTIMATE: one socket (run-da77c5 booked 12 cores)'), 'smt_mult': n(1.0, E, 'unmeasured'), 'f_default': n(0.2, E, 'prior before fit')},
     # z840's 12-10 GTX 1080 Ti stays first (retired) so the 12-10 rows' replays and anchors (gpus[0]) keep the card they saw
     # the GTX 1080 Ti that left lassie on 12-02 and went on to droopy on 12-18: listed (retired) for z840's
     # 12-10 ledger rows that name it. The 12-10 probe read no VRAM (nouveau then); NVIDIA 580 from 12-17

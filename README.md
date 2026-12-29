@@ -16,9 +16,30 @@ were measured in tokens per second, and some in pages of confident garbage text.
 Choose your graphics card and see which models run on it, how fast, and how to start them. Nothing to install.
 Recipe Maker and Path Tracker are now Hillclimb; the solver stays in [`recipe-maker/`](recipe-maker/).
 
-## Where it stands (2026-12-25)
+## Where it stands (2026-12-29)
 
 The target since 11-10: many coding agents at once from the boxes that run around the clock. Newest first:
+
+- **One B70, our newer build of xe-serve (not published), Qwen4-35B-A3B at 3.6 bits:** six more kernel changes are 1.051x as
+  fast on recorded agent chats [1.019, 1.082] (forecast 1.045), and a second guess at 5 to 8 chats another 1.051x
+  [1.019, 1.083] (forecast 1.03). In the first half hour of live work, writing alone went from 587 to 632 tok/s at 6
+  chats and from 714 to 734 at 10. [B70 entry](b70/qwen4-35b-a3b.md#a-newer-build-kernels-a-second-guess-a-fault-and-parked-chats-2026-12-29)
+- **A fault we built in and found:** a chat pool that filled before anybody wrote left no memory for tables made later:
+  533 failed steps and 1,093 lost replies in a test. Everything is now made before the pool: none with the same 22 chats.
+  [B70 entry](b70/qwen4-35b-a3b.md#a-newer-build-kernels-a-second-guess-a-fault-and-parked-chats-2026-12-29)
+- **A voice assistant on one 16 GB MI50 at 50 W, everything in 4 cores and 28 GB:** first sound 1.75 s after the last
+  word in the middle, nine of ten within 2.19 s (40 made questions, our unpublished kernels).
+  [MI25 page](mi25/qwen4-35b-a3b.md#a-voice-line-on-one-16-gb-mi50-at-50-w-2026-12-29)
+- **Two tries and a pick, first round, provisional:** two chats make the same change and a third picks. The picked one
+  was right in 53 of 100 against 40 for one try (+13 points, 95 % range 0 to 26; only 9 changes decide). Nothing is
+  switched on. [B70 entry](b70/qwen4-35b-a3b.md#two-tries-and-a-pick-first-round-provisional-2026-12-29)
+- **Our 24 GB RTX 6000, counted over a day:** no request was open 66 % of the time, though the driver's use figure read
+  99 %. [RTX 6000](rtx-6000/#a-day-of-the-card-counted-by-requests-2026-12-29)
+- **Losers:** LeanQwen's change at half strength used 1.00x the tokens of our pack on 40 of our own tasks and solved 26
+  against 29; drawing the drafter's guesses sharper keeps no more of them; 3.7 or 20.1 GB of room for parked chats in
+  place of 9.9 GB is slower. [B70 entry](b70/qwen4-35b-a3b.md#closed-ideas-2026-12-29)
+
+Earlier, up to 12-25:
 
 - **A file larger than the card: 30.4 tok/s from an 11 GB GTX 1080 Ti** (two passes, 26.8 and 34.1) for Qwen4-35B-A3B
   at 16.6 GB, with a 5,500 MiB cache of the busy experts and the rest in memory; 14.2 with fixed layers. One short chat,

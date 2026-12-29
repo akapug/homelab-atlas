@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "arm": "odie-device-window-15-2026-11-18 part 3 arm P, RE-FROZEN on the corrected basis",
+ "arm": "run-416165 part 3 arm P, RE-FROZEN on the corrected basis",
  "frozen_at": "2026-11-19T01:13Z",
  "supersedes": "data/window15-part3-P-forecast.json, which is KEPT as written so its miss stays visible. That file predicted a fall from a baseline that already had the setting on.",
  "what_changed_and_why_this_file_exists": {

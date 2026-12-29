@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "arm": "odie-device-window-14-2026-11-18",
+ "arm": "run-f41a8a",
  "frozen_at": "2026-11-18T23:00:42Z",
  "frozen_at_base_commit": "a7ce403",
  "frozen_before": "any window 14 record was opened - THIS IS AN ATTESTATION, NOT A FACT THE COMMIT ORDER SHOWS. Window 14's results commit unpublished is stamped 2026-11-18T14:50:20-08:00 = 22:50:20Z, ten minutes BEFORE this file's 23:00:42Z freeze stamp. I did not read, list or grep the results directory before writing this file, but a reader checking the commit order would reasonably conclude the freeze came after, and that is the honest reading of the evidence. The grade below should be discounted as a pre-registered result for that reason.",

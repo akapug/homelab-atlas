@@ -506,7 +506,7 @@ test('CLI JSON binds the same agentPlan query, and text leads with turns and pre
   TR.forEach(x => assert(text.includes(x.id), x.id));
 });
 
-test('resident plan: the decode fit reproduces its two anchors; agents split over instances; slots cap Dn; the frozen flint-1030 numbers still hold', () => {
+test('resident plan: the decode fit reproduces its two anchors; agents split over instances; slots cap Dn; the frozen run-4e94df numbers still hold', () => {
   const rec = JSON.parse(fs.readFileSync(path.join(ROOT, 'recipes', 'odie-flint-q4km-1perCard.json'), 'utf8')), R = rec.resident_plan;
   const one = Object.assign(clone(R), { inputs: Object.assign(clone(R.inputs), { engine_slowdown: tag(1, 'READ'), kv_read_eff: tag(1, 'READ') }) }), T = FM.residentTerms(one);
   v(R.inputs.decode_anchors).forEach(x => near(1000 / (x.read_gb * T.a_ms_per_gb + x.layers * T.layer_ms), x.tps, 1e-6));
@@ -527,7 +527,7 @@ test('resident plan levers: stall off, decode_mult, out_ratio and reread_per_tur
   const rec = JSON.parse(fs.readFileSync(path.join(ROOT, 'recipes', 'odie-flint-q4km-1perCard-fit1030.json'), 'utf8'));
   const run = (set, ns) => { const r = clone(rec); Object.entries(set).forEach(([k, x]) => { r.resident_plan.inputs[k] = tag(x, 'LEVER'); }); return FM.residentAgentPlan(data, r, ns).rows; };
   const base = run({}, [1, 2, 4]);
-  // with each run's own measured inputs the baseline lands within the pinned error of the flint-1030 replay rows
+  // with each run's own measured inputs the baseline lands within the pinned error of the run-4e94df replay rows
   near(run({ reread_per_turn: 1187 }, [1])[0].turns_per_agent_min, 8.1, 0.25);
   near(base[1].turns_per_agent_min, 9.2, 0.3);
   assert(run({ out_ratio: 0.325, reread_per_turn: 600 }, [4])[0].turns_per_agent_min > 4.6, 'RM is optimistic at 2 agents a card (stall model): a fix must update this pin');

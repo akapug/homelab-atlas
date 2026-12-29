@@ -34,8 +34,8 @@ ROOT = os.path.dirname(HERE)
 # the homelab checkout, which holds the engine's size script and the stage-0 spec. An absolute default with an
 # environment override, because a relative path from this repo does not reach it.
 HOMELAB = os.environ.get("HOMELAB_REPO") or os.path.join(os.path.expanduser("~"), "dev", "akapug", "homelab")
-VRAM = os.path.join(HOMELAB, "b70-rig", "bench", "results", "xstack-nvidia-kernels-2026-11-18", "stage_vram.py")
-SPEC = os.path.join(HOMELAB, "b70-rig", "bench", "results", "xstack-nvidia-kernels-2026-11-18", "scripts", "spec-s0.txt")
+VRAM = os.path.join(HOMELAB, "b70-rig", "bench", "results", "run-f7f9ba", "stage_vram.py")
+SPEC = os.path.join(HOMELAB, "b70-rig", "bench", "results", "run-f7f9ba", "scripts", "spec-s0.txt")
 # the RTX 6000's free memory, MEASURED: 23,040 MiB total, the embed service holds 5,004 MiB and could move
 FREE_WITH_EMBED_GIB = 17.08
 FREE_EMBED_MOVED_GIB = 22.08

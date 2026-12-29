@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "arm": "odie-device-window-15-2026-11-18 part 1 (the coupled-loop idle model, and its forecast)",
+ "arm": "run-416165 part 1 (the coupled-loop idle model, and its forecast)",
  "frozen_at": "2026-11-18T23:07:26Z",
  "frozen_at_base_commit": "bda3498",
  "frozen_before": "any window 15 record exists. The lead asked for this at 23:05Z and put it ahead of the split-by-budget table because window 15 part 1 lands first.",

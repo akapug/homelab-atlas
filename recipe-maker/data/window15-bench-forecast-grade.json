@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "written_at": "2026-11-19T07:22Z",
- "what": "The grade of my frozen bench forecast against the measured bench, odie-prefill-chunk-bench-2026-11-19.",
+ "what": "The grade of my frozen bench forecast against the measured bench, run-71c102.",
  "the_frozen_forecast": {
   "b_low": 0.199,
   "b_point": 0.277,

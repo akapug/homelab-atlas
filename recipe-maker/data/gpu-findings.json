@@ -71,7 +71,7 @@
      "date": "2026-12-20",
      "fact": "On a fresh auto governor the MI25 parks HBM at 167/500 MHz on its busy samples when another device (here the CPU) holds part of every token, and runs 0.74-0.89 of pinned (manual, top sclk 1500 + mclk 945) at -ngl 33-40 (Ornith-35B Q2_K_L, cap 110 W); alone (-ngl 42) auto and pinned tie (58.25 / 58.36 tok/s). The same on the stock 110 W and the 300 W soft PowerPlay table. Prices lassie's two-card -ts 10/12 split: planner +22.9 % -> +4.3 % held out.",
      "applies": "MI25 idle for part of every token, governor auto, any box or partner device",
-     "src": "lab-notes-13f0 111bd46b (lab-notes-b23c, raw lab notes); lab notes PREDICTION-2 (mi50-dpm-1220)",
+     "src": "lab-notes-13f0 111bd46b (lab-notes-b23c, raw lab notes); lab notes PREDICTION-2 (run-987a6b)",
      "priced_by": "engines.llamacpp.rate_own.dpm.cards.mi25.auto",
      "tag": "MEASURED",
      "paths": [
@@ -85,7 +85,7 @@
      "date": "2026-12-20",
      "fact": "After level high or manual, writing level auto leaves the MI25 reading 'auto' with HBM held at 945 MHz and sclk 991 (no parking); level low or unmasking all states does not release it. Only a PowerPlay table rewrite with AVFS (bit 0x400) back on returns the parking governor: lab notes reset. An auto arm after a forced arm is not an auto arm without it. The MI50 returns to parking by itself.",
      "applies": "any MI25 A/B that changes the DPM level; Vega10 SMU firmware",
-     "src": "lab notes (mi50-dpm-1220 kit: mi25-dpm.sh reset), lassie sweep 2 raw lab-notes-13f0 111bd46b lab notes*",
+     "src": "lab notes (run-987a6b kit: mi25-dpm.sh reset), lassie sweep 2 raw lab-notes-13f0 111bd46b lab notes*",
      "priced_by": null,
      "tag": "MEASURED",
      "paths": [

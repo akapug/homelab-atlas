@@ -125,7 +125,7 @@
     "value": "decode 7.65 tok/s median of every 16+-token request (GLM-5.3-Flash same quant 7.69: 0.995x), bench turns 7.88; prefill 35-36 at 478 tokens, 114-117 at 1,873; card peak 22,335 of 23,040 MiB; 4/4 ds41 tasks (a1-b3) as GLM; on those, output tokens 1.027x GLM and total tokens 0.841x; e3 not finished inside the frozen 3,600 s wall (a post-freeze 5,400 s run finished and failed like GLM, 2.3x its output)",
     "tag": "MEASURED",
     "src": "lab notes:1 (MEASURED.json)",
-    "run": "hydra-glm53f-paired-1219"
+    "run": "run-74e8c6"
    }
   ]
  }

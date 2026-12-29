@@ -3618,7 +3618,7 @@
     const hot = cpu + ' vs out/hot-t4.json (avg_ts, three samples)';
     const plain = demoBand(11, 8, 13, hot);
     // Separate host: two transfers per layer + submits. Not an independent prospective test.
-    const hybrid = demoBand(8, 5, 12, 'lab-notes-da77: replay, 15.9 CPU tok/s with ~1 extra CPU step of synchronization');
+    const hybrid = demoBand(8, 5, 12, 'run-da77c5: replay, 15.9 CPU tok/s with ~1 extra CPU step of synchronization');
     return [check('3620 Q4_K_M decode', plain, hotT4), check('3620 pp512', demoBand(40,25,60,hot),55.42),
       check('3620 one draft / plain (ratio, text changed)', demoBand(1.2,.95,1.5,
         cpu + ` vs out/srv1.json: mean mtp1 ${mtp1} / plain ${plainServer} tok/s, three requests each`), +(mtp1 / plainServer).toFixed(3)),
@@ -3648,14 +3648,14 @@
     let one, four, prompt, watts;
     if (cpu) {
       one = demoBand(bw * .81 / 2.294, bw * .58 / 2.294, bw * .95 / 2.294,
-        'q4-cpu-3620-1216: 2.294 GB/token × inverse effective bandwidth; 81% from 33.7 GB/s EPYC node, 58–95% sensitivity');
+        'run-d84190: 2.294 GB/token × inverse effective bandwidth; 81% from 33.7 GB/s EPYC node, 58–95% sensitivity');
       four = demoScale(one,1.5,1,2,'short requests: ~3.8 each vs 10 solo on 3620; 1–2× aggregate prior');
-      prompt = demoBand(40,25,60,'q4-cpu-3620-1216 frozen pp512 from EPYC node, four threads');
+      prompt = demoBand(40,25,60,'run-d84190 frozen pp512 from EPYC node, four threads');
       watts = demoBand(85,50,120,'Budget only: i7-6700 65 W class plus board, RAM and storage; not metered');
     } else {
-      const cap = b => demoScale(b,.85,.6,1,'110 W board cap scenario ×0.85 [0.60,1], q4-mi50-3620-1216; other cards extrapolated');
+      const cap = b => demoScale(b,.85,.6,1,'110 W board cap scenario ×0.85 [0.60,1], run-c09e86; other cards extrapolated');
       const fromMi25 = (rate, what) => cap(demoBand(rate * scale, rate * scale * .65, rate * scale * 1.4,
-        `q4-mi25-1209 ${what} at 180 W × sqrt(${v(card.bw_gbs)}/484 GB/s); kernel transfer prior 0.65–1.4×`));
+        `run-4122d5 ${what} at 180 W × sqrt(${v(card.bw_gbs)}/484 GB/s); kernel transfer prior 0.65–1.4×`));
       if (whole) {
         const mi50 = card.id === 'mi50', src = 'lab notes, frozen at shipping cap';
         one = mi50 ? cap(demoBand(62,40,90,src)) : fromMi25(44.4,'one stream');
@@ -3669,7 +3669,7 @@
         const host = active / (.73 * bw), refHost = active / (15.9 * 2.294);
         const seconds = fraction / local.mid + (1 - fraction) * (1 / 8 - refHost + host) + .005;
         one = demoBand(1 / seconds, .5 / seconds, 1.55 / seconds,
-          'Q4_K_M: interpolate seconds by GPU expert layers from EPYC MI25 RAM endpoint 8 tok/s (lab-notes-da77), replace 8/256 expert reads at 73% of Dell bandwidth; IQ2_S GPU proxy + 5 ms boundary; 0.5–1.55× sensitivity');
+          'Q4_K_M: interpolate seconds by GPU expert layers from EPYC MI25 RAM endpoint 8 tok/s (run-da77c5), replace 8/256 expert reads at 73% of Dell bandwidth; IQ2_S GPU proxy + 5 ms boundary; 0.5–1.55× sensitivity');
         four = demoScale(one,1.6,1,2.3,'unmeasured batching; between CPU and MI25 sharing, 1–2.3× aggregate sensitivity');
         const pp = 1 / (fraction / (580 * scale * .85) + (1 - fraction) / (103.6 * 55 / 96));
         prompt = demoBand(pp,pp * .4,pp * 2,'pp512: harmonic blend of EPYC hybrid 103.6 × Dell/EPYC CPU 55/96 and scaled MI25 pp4096 proxy; 0.4–2× prior, not a large ubatch');
