@@ -12028,7 +12028,7 @@
    ],
    "class": "memory-tier",
    "lever": "the whole voice line (model, hearing, speaker) on one 16 GB card",
-   "note": "First sound in the middle 1.87 s on the MI50 at 50 W with a short first sentence by the prompt (2.3 in the morning), 2.9 s on the MI25, 1.2 s on the RTX 6000. Forecast 2.9 and 2.2.",
+   "note": "First sound in the middle 2.0 s on the MI50 at 50 W (2.3 in the morning), 2.9 s on the MI25, 1.2 s on the RTX 6000. Forecast 2.9 and 2.2. A short first sentence by the prompt gave 1.87 s but emptier answers: not kept.",
    "src": "lab notes; lab notes",
    "plain": "Talking to the computer works on one 16 GB card"
   },
@@ -12067,6 +12067,24 @@
    "src": "lab notes; lab notes",
    "plain": "This old card adds nothing to the processor here",
    "model": "nemochonk-nano"
+  },
+  {
+   "date": "2026-12-28",
+   "label": "MEASURED",
+   "model": "q4-35b",
+   "box": "z840",
+   "engine": "llama.cpp",
+   "card": "rtx6000",
+   "goal": "smarts",
+   "verdict": "measured",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness",
+   "lever": "letting the voice judge whether a sentence was said to it",
+   "note": "Of 195 sentences said to it none was judged not for it; of 156 said to somebody else it answered 121. It errs by answering.",
+   "src": "lab notes; lab notes",
+   "plain": "It often answers words meant for somebody else"
   }
  ],
  "not_levers": {

@@ -5930,8 +5930,14 @@
       "saved_by": "local-ai",
       "proposer": "local-ai upstream read 12-22"
      },
-     "updated": "2026-12-22",
-     "status": "untested"
+     "updated": "2026-12-28",
+     "status": "failed",
+     "evidence": [
+      {
+       "src": "lab notes b70-q4-topk-1222",
+       "note": "Closed 12-22, booked on this lead 12-28: 6 experts of 8 cost KL 0.030 against 0.021 for the step from 4 to 3 bits, three times the gate's bar. Not worth kernels."
+      }
+     ]
     },
     {
      "id": "q4-lookup-drafts-fork-1222",
