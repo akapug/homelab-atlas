@@ -5999,7 +5999,7 @@
     },
     {
      "id": "lookup-drafts-on-fork",
-     "state": "todo",
+     "state": "dropped",
      "do": "Run the lookup drafter on our fork, drafting only at or under a set number of rows, at 5 and at 12 rows against no drafts.",
      "gate": "Proposed 12-22, to be frozen in a PREDICTION before the run: same greedy text, faster at 5 rows beyond the noise there, not slower at 12.",
      "falsifier": "Verify and commit cost over 2.5 ms fixed, or under 60 % of the drafts are kept.",
@@ -6007,7 +6007,7 @@
      "leads": [
       "q4-lookup-drafts-fork-1222"
      ],
-     "updated": "2026-12-22",
+     "updated": "2026-12-28",
      "origin": {
       "unit": "local-ai",
       "proposer": "local-ai upstream read 12-22",
@@ -6015,7 +6015,7 @@
       "run": "upstream read 12-22"
      },
      "evidence": [],
-     "note": "No card booked."
+     "note": "PARKED 12-28: drafts do not pay in a busy batch. Measured: lookup drafts at 8 chats ran the decode step at 0.84x on upstream v0.15.0 (12-16); the small drafter on a 3090 Ti had 1 of 10 guessed tokens right on recorded agent turns (12-25). Lookup on our own fork was never run. Opens again only for a card with one or two chats."
     },
     {
      "id": "index-2bit",
@@ -6027,7 +6027,7 @@
      "leads": [
       "q4-qsa-2bit-index-1222"
      ],
-     "updated": "2026-12-22",
+     "updated": "2026-12-28",
      "origin": {
       "unit": "local-ai",
       "proposer": "local-ai upstream read 12-22",
@@ -6035,7 +6035,7 @@
       "run": "upstream read 12-22"
      },
      "evidence": [],
-     "note": "Last of the three: most work, least gain. No card booked."
+     "note": "12-28: the B70 climb is asked for a forecast on paper by Tuesday 12-29 evening. Under +3 of 100 it closes, else it takes its turn on c1. No card booked."
     }
    ]
   }
