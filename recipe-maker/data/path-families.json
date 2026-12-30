@@ -3957,7 +3957,7 @@
               "plain": {
                 "what": "Training it on our own agents, against bad habits",
                 "gave": "Trained four times. The last ended repeated calls, 75 to 0 of 200, but it reported less and new helpers stopped thinking.",
-                "but": "Its lessons held no thoughts. The next run, with thoughts, has 8 chances in 100 to solve more.",
+                "but": "Its lessons held no thoughts. The next run, with thoughts, has a chance of only 0.08 to solve more.",
                 "next": "Only again with tasks that were once solved and once failed."
               }
             },
@@ -4113,6 +4113,32 @@
               "box": "odie",
               "src": "lab notes",
               "variant": "qwen4-35b-xebit36m"
+            },
+            {
+              "id": "q4-35b-ninfer-vision-2x131k-3090ti-1229",
+              "goal": "reach",
+              "parents": [
+                "q4-35b-qwengine-batch-3090ti-1217"
+              ],
+              "short": "NInfer 8d710e2 (the engine z840 runs, release build, sm_86) with GSQ-RCO IQ3_S and pictures, 2 places of 131,072, on the RTX 3090 Ti box (Ryzen 9 9950X3D)'s RTX 3090 Ti, in place of qwengine",
+              "best": "MEASURED 12-29: 18 of 20 click targets on 1280x720 pictures, 0.27 s a picture, 0.67 s a whole 3440x1440 screen; two chats at once write 326 to 342 tok/s together, one alone 270 to 284 (made texts, not the recorded agent turns qwengine was measured on)",
+              "limit": "two chats at most; away about 10 minutes after a game or a reboot; not measured on recorded agent turns; both misses of the 20 are no matter of pixels",
+              "state": "live",
+              "untried": [
+                "recorded agent turns, to set beside qwengine's 216 to 240 tok/s at three chats"
+              ],
+              "next": "way back to qwengine is the last comment line of lab notes",
+              "date": "2026-12-29",
+              "box": "the RTX 3090 Ti box (Ryzen 9 9950X3D)",
+              "variant": "qwen4-35b-gsqrco-iq3s",
+              "src": "lab notes",
+              "recipe": "lab notes (lab notes, lab notes)",
+              "plain": {
+                "what": "The gaming card serves with pictures",
+                "gave": "18 of 20 click targets right, 0.27 s a picture. Two chats write 326 to 342 tokens a second together.",
+                "but": "Two chats at once, not three. Not measured on recorded work.",
+                "next": "Time it on recorded agent turns."
+              }
             }
           ],
           "lineage": {
@@ -8915,35 +8941,23 @@
         "id": "snoopy-3090ti",
         "card": "snoopy RTX 3090 Ti (qwen4svc :8200)",
         "box": "snoopy",
-        "role": "seat and q4 pool engine (6 long lanes)",
-        "metric": "tok/s, all, on recorded agent turns; the form that fits beside what else holds the card",
+        "role": "seat and q4 pool engine (2 long lanes, with pictures)",
+        "metric": "serves text and pictures; tok/s, all; the form that fits beside what else holds the card",
         "best": {
           "model": "q4-35b",
-          "node": "q4-35b-qwengine-batch-3090ti-1217",
-          "recipe": "qwengine (our batching fork), NVFP4, three drafts, up to three chats at once; the form with no desktop on the card",
-          "value": "MEASURED 12-25, 24 recorded agent turns: 216 to 240 tok/s all at three asked at once (run-cd9cc2, section The keeper)",
-          "date": "2026-12-25",
+          "node": "q4-35b-ninfer-vision-2x131k-3090ti-1229",
+          "recipe": "NInfer 8d710e2, GSQ-RCO IQ3_S, pictures, 2 places of 131,072 (lab notes)",
+          "value": "MEASURED 12-29: 18 of 20 click targets on 1280x720 pictures, 0.27 s a picture, 0.67 s a whole 3440x1440 screen; two chats at once write 326 to 342 tok/s together, one alone 270 to 284 (made texts, not the recorded agent turns qwengine was measured on); chosen 12-29 for the pictures (lab notes)",
+          "date": "2026-12-29",
           "evidence": [
-            "lab-notes-13f0 q4-35b-qwengine-batch-3090ti-1217"
+            "lab-notes-13f0 q4-35b-ninfer-vision-2x131k-3090ti-1229"
           ],
           "src": "lab notes"
         },
         "live": {
           "host": "snoopy",
-          "running": "qwengine-serve --model-dir /mnt/build-folder-f154/Qwen4-35B-A3B-NVFP4",
+          "running": "ninfer-serve \\S*Qwen4-35B-A3B-GSQ-RCO-IQ3_S\\S* .*--max-concurrency 2\\b.* --vision\\b",
           "card": "vllm serve|qwengine-serve --model-dir|strata|ninfer-serve|exllama|sglang|llama-server(?!.*--embedding)"
-        },
-        "chosen": {
-          "node": "q4-35b-gsqrco-iq3s-arm2-gate-3090ti-1208",
-          "recipe": "llama.cpp GSQ-RCO IQ3_S, no drafter, three chats in one room of 188,416 tokens (the form beside a desktop in use)",
-          "running": "llama-server -m /scratch/qwen4svc/iq3s/Qwen4-35B-A3B-GSQ-RCO-IQ3_S-",
-          "why": "beside a desktop in use the NVFP4 form would not leave 1.5 GB of the card free; the keeper starts this form then",
-          "gives_up": "speed: 117 tok/s all at three agents beside the desktop (MEASURED 12-25), and no drafts",
-          "date": "2026-12-25",
-          "evidence": [
-            "lab-notes-13f0 q4-35b-gsqrco-iq3s-arm2-gate-3090ti-1208"
-          ],
-          "src": "lab notes"
         }
       },
       {

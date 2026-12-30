@@ -5910,7 +5910,7 @@
   },
   {
    "id": "b70-q4-upstream-1222",
-   "state": "open",
+   "state": "closed",
    "goal": "Batched Qwen4-35B-A3B decode on one B70: three leads from a read of xe-serve v0.15.0 to main (579 commits by title, about 25 read) and of the forks around it, 12-22. All forecasts are INFERRED from our measured kernel times and not frozen; our draft forecasts came in 11 to 25 points too high. CLOSED by the same read: 'one kernel with register spills slows the B70's later kernels' (llama.cpp PR 35083, Mesa work item 17300) is a Mesa setting (OverDispatchControl=2, never reset); our Level Zero driver 26.05.37020.3 always turns overdispatch off (READ, not card-tested), and the 41 of 914 kernels of image f44y that spill (MEASURED from their zeinfo) are never fetched by its source. Record: lab notes",
    "binds": {
     "models": [
@@ -5966,8 +5966,14 @@
       "saved_by": "local-ai",
       "proposer": "local-ai upstream read 12-22"
      },
-     "updated": "2026-12-22",
-     "status": "untested"
+     "updated": "2026-12-29",
+     "status": "failed",
+     "evidence": [
+      {
+       "src": "lab notes",
+       "note": "Closed on paper 12-29, DERIVED: +0.5 % [0.2, 1.1] on c0's load (6.4 chats writing, 101K tokens a chat), +0.3 % [0.1, 0.8] on c1, +0.5 to +0.7 at 8, 12 and 22 chats; the bar was +3. With the whole scan free +2.1. The scan is 0.22 ms of a 22.2 ms writing step (MEASURED, 1,026 steps, 12-29): since the forecast of 12-22 the 4-bit codes took three quarters of its bytes. Memory +1.2 % tokens; quality unmeasured. Reopen: chats of 400K tokens and more as the usual load."
+      }
+     ]
     }
    ],
    "steps": [
@@ -6019,7 +6025,7 @@
     },
     {
      "id": "index-2bit",
-     "state": "todo",
+     "state": "dropped",
      "do": "Build the 2-bit index score kernel with snapshots and many slots, and time it alone first.",
      "gate": "Proposed 12-22, to be frozen in a PREDICTION before the build: the score kernel saves at least 0.3 ms a step at 12 rows and quality holds.",
      "falsifier": "The score kernel saves under 0.3 ms at 12 rows, or KL fails.",
@@ -6027,17 +6033,27 @@
      "leads": [
       "q4-qsa-2bit-index-1222"
      ],
-     "updated": "2026-12-28",
+     "updated": "2026-12-29",
      "origin": {
       "unit": "local-ai",
       "proposer": "local-ai upstream read 12-22",
       "refuter": "none yet",
       "run": "upstream read 12-22"
      },
-     "evidence": [],
-     "note": "12-28: the B70 climb is asked for a forecast on paper by Tuesday 12-29 evening. Under +3 of 100 it closes, else it takes its turn on c1. No card booked."
+     "evidence": [
+      {
+       "src": "lab notes",
+       "note": "the paper: xe/idx2_paper.py"
+      }
+     ],
+     "note": "Closed on paper 12-29, DERIVED: +0.5 % [0.2, 1.1] on c0's load (6.4 chats writing, 101K tokens a chat), +0.3 % [0.1, 0.8] on c1, +0.5 to +0.7 at 8, 12 and 22 chats; the bar was +3. With the whole scan free +2.1. The scan is 0.22 ms of a 22.2 ms writing step (MEASURED, 1,026 steps, 12-29): since the forecast of 12-22 the 4-bit codes took three quarters of its bytes. Memory +1.2 % tokens; quality unmeasured. Reopen: chats of 400K tokens and more as the usual load."
     }
-   ]
+   ],
+   "closed": {
+    "when": "2026-12-29",
+    "why": "All three leads are answered: fewer experts costs three times the allowed quality, drafts looked up on the fork were dropped 12-28, and the 2-bit index saves +0.5 % on paper where the bar was +3.",
+    "reopen": "Chats of 400K tokens and more as the usual load, for the 2-bit index; for looked-up drafts, what the note of their step says."
+   }
   }
  ]
 }

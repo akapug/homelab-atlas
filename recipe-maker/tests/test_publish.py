@@ -469,6 +469,11 @@ class Curate(unittest.TestCase):
     def setUp(self):
         self.d = tempfile.mkdtemp(prefix='curate-')
         self.addCleanup(shutil.rmtree, self.d)
+        names = os.path.join(self.d, 'own-names.json')   # made up, as in test_export.py: the real ones are gathered from repositories only the hub has
+        with open(names, 'w') as f:
+            f.write('{}')
+        made = mock.patch.dict(os.environ, FITVIZ_OWN_NAMES=names)
+        made.start(), self.addCleanup(made.stop)
         src = self.src = os.path.join(self.d, 'repo')
         man = {'ship': ['README.md', 'build.py', 'runs/runs.jsonl', 'runs/labels.json', 'runs/levers.json', 'tests/*.js'],
                'never': {'runs/secret*': 'x'},

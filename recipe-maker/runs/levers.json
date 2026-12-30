@@ -11255,7 +11255,7 @@
     "kernel"
    ],
    "class": "compute-slow-path",
-   "note": "Ran in the night to 12-28 on image f60 (lab notes), with two other words: +0.3 % [-0.9, 1.5]. Alone never played: priced at 0.7 % (3.4 ms less a pass of 740 new tokens). The run of 12-27 on f59 did nothing, that image had the word and not the kernels. Off.",
+   "note": "Ran in the night to 12-28 on image f60 (lab notes), with two other words: +0.3 % [-0.9, 1.5]. Alone never played: priced at 0.7 % (3.4 ms less a pass of 740 new tokens). The run of 12-27 on f59 did nothing, that image had the word and not the kernels. Off. Yardstick: the play gain is by the tool as it was before 12-29 2 PM, which could be up to 6 % off; not read again.",
    "src": "lab notes",
    "plain": "Built-in faster prompt kernels: too small a gain to see",
    "date": "2026-12-28",
@@ -12094,7 +12094,7 @@
    "class": "compute-slow-path",
    "lever": "image f61, the second bundle: the guess pass in one launch a part (gpass), 16-bit matrices of 9 to 24 rows (bf24), the widest 4-bit product (d32), prompts on the 4-bit index (pi4)",
    "node": "q4-35b-f61-b70-1228",
-   "note": "Forecast before its first full play: 1.05 times [1.02, 1.09] the tokens at 12 chats, 0.88 that it is better at all. Two plays on 12-28 broke off on faults of the build, no speed read. Runs 12-28, 10:30 PM PT. KEPT 2026-12-29: MEASURED 12-28 7:51 to 8:59 PM PT on odie B70 c1: the same work +5.3 % [3.1, 7.5] over two sets of 12 recorded agent chats, forecast 1.05 [1.02, 1.09]; no failed request. pi4 writes other texts in 3 rows of 12, each word alone; KL gate PASS 0.0311 (at most 0.0339), tool calls 0.98583. On the working card since 11:05 PM inside image f63.",
+   "note": "Forecast before its first full play: 1.05 times [1.02, 1.09] the tokens at 12 chats, 0.88 that it is better at all. Two plays on 12-28 broke off on faults of the build, no speed read. Runs 12-28, 10:30 PM PT. KEPT 2026-12-29: MEASURED 12-28 7:51 to 8:59 PM PT on the Arc Pro B70 box (Threadripper 3960X) B70 c1: the same work +5.3 % [3.1, 7.5] over two sets of 12 recorded agent chats, forecast 1.05 [1.02, 1.09]; no failed request. pi4 writes other texts in 3 rows of 12, each word alone; KL gate PASS 0.0311 (at most 0.0339), tool calls 0.98583. On the working card since 11:05 PM inside image f63. Yardstick: the play gain is by the tool as it was before 12-29 2 PM, which could be up to 6 % off; not read again.",
    "src": "lab notes; odie lab notes",
    "plain": "Second bundle of kernels: agent work 5.3 % faster at twelve chats",
    "gain": {
@@ -12133,7 +12133,7 @@
     "kernel"
    ],
    "lever": "the next kernel image on the second card",
-   "note": "5.3 % [3.1, 7.5] faster and the quality check holds; one word writes other text in 3 of 12 fixed texts, each word alone tried. On the main card since 11:05 PM with four more words: writing alone 8 to 10 % faster than before at 6 to 9 chats (journal windows, work not matched). Card watts not read.",
+   "note": "5.3 % [3.1, 7.5] faster and the quality check holds; one word writes other text in 3 of 12 fixed texts, each word alone tried. On the main card since 11:05 PM with four more words: writing alone 8 to 10 % faster than before at 6 to 9 chats (journal windows, work not matched). Card watts not read. Yardstick: the play gain is by the tool as it was before 12-29 2 PM, which could be up to 6 % off; not read again.",
    "src": "lab notes; lab notes",
    "plain": "The faster image is on the main card",
    "class": "compute-slow-path"
@@ -12360,7 +12360,7 @@
     "x": 1.051,
     "text": "12 chats: 457 to 470 and 413 to 434 tok/s, the same recorded work 5.1 % sooner"
    },
-   "note": "MEASURED 12-29 12:19 to 12:44 AM PT on c1, two pairs, 12 recorded agent chats: +5.1 % [1.9, 8.2], forecast 4.5 [1.5, 8]. KL gate for the three that round otherwise 0.0310, 0.0309, 0.0311 (at most 0.0339). Chats side by side can write other texts, as two runs without the words do too; the rule on that was changed after the result. Live on c0 inside f67.",
+   "note": "MEASURED 12-29 12:19 to 12:44 AM PT on c1, two pairs, 12 recorded agent chats: +5.1 % [1.9, 8.2], forecast 4.5 [1.5, 8]. KL gate for the three that round otherwise 0.0310, 0.0309, 0.0311 (at most 0.0339). Chats side by side can write other texts, as two runs without the words do too; the rule on that was changed after the result. Live on c0 inside f67. Yardstick: the play gain is by the tool as it was before 12-29 2 PM, which could be up to 6 % off; not read again.",
    "src": "lab notes",
    "plain": "Third bundle of kernels: agent work 5.1 % faster at twelve chats",
    "class": "compute-slow-path"
@@ -12382,7 +12382,7 @@
     "x": 1.051,
     "text": "8 chats: 468 to 483 and 477 to 513 tok/s"
    },
-   "note": "MEASURED 12-29 1:33 to 1:48 AM PT on c1, two pairs, 8 recorded chats at temperature 0: +5.1 % [1.9, 8.3], forecast 3 [-2, 6]. A guess is checked before it is written, so no text can change. At the seats own temperature 1.0 the second guess is kept 0.806 of 11,418 (bar 0.70); the speed at 1.0 is not measured in pairs. Live on c0 since 4:20 AM in f67: writing alone against f63 +7.7 % at 6 chats, 5.9 at 7, 6.1 at 8, 4.4 at 9, 2.8 at 10, work not matched. Nothing from 9 chats on by the word itself. Live on c0 against the time before, 4 chats: 550 +-12 against 516 +-14 tok/s; at 3 chats too few windows; it stays.",
+   "note": "MEASURED 12-29 1:33 to 1:48 AM PT on c1, two pairs, 8 recorded chats at temperature 0: +5.1 % [1.9, 8.3], forecast 3 [-2, 6]. A guess is checked before it is written, so no text can change. At the seats own temperature 1.0 the second guess is kept 0.806 of 11,418 (bar 0.70); the speed at 1.0 is not measured in pairs. Live on c0 since 4:20 AM in f67: writing alone against f63 +7.7 % at 6 chats, 5.9 at 7, 6.1 at 8, 4.4 at 9, 2.8 at 10, work not matched. Nothing from 9 chats on by the word itself. Live on c0 against the time before, 4 chats: 550 +-12 against 516 +-14 tok/s; at 3 chats too few windows; it stays. Yardstick: the play gain is by the tool as it was before 12-29 2 PM, which could be up to 6 % off; not read again.",
    "src": "lab notes",
    "plain": "Two guessed words a chat at five to eight chats: 5.1 % faster",
    "class": "compute-slow-path"
@@ -12401,7 +12401,7 @@
     "prompt-read"
    ],
    "lever": "image f65: prompts from 8 rows ride beside the writing chats too (ride=8, pfg=1)",
-   "note": "MEASURED 12-29 1:02 to 1:26 AM PT on c1, two pairs: -0.7 % [-3.9, 2.5], the same texts, no failed step. Rounds that read 8 to 64 rows went from 62.5 to 51.7 ms, but there are few of them. Even by its rule, so the words stay in and give nothing.",
+   "note": "MEASURED 12-29 1:02 to 1:26 AM PT on c1, two pairs: -0.7 % [-3.9, 2.5], the same texts, no failed step. Rounds that read 8 to 64 rows went from 62.5 to 51.7 ms, but there are few of them. Even by its rule, so the words stay in and give nothing. Yardstick: the play gain is by the tool as it was before 12-29 2 PM, which could be up to 6 % off; not read again.",
    "src": "lab notes",
    "plain": "Short prompts read beside the writing chats: no gain",
    "class": "prompt-read"
@@ -12437,7 +12437,7 @@
     "kv-cache"
    ],
    "lever": "another size of the room beside the card for parked chats: 3.7 GB or 20.1 GB in place of 9.9 (--prefix-cache-mb)",
-   "note": "MEASURED 12-29 on c1, image f63, 12 recorded chats: 3,716 MB -14.4 % [-17.6, -11.2] in two pairs, 20,100 MB -2.6 % [-4.8, -0.4] in four, forecast +1.5 [-1, 6]. The prompts read anew were the same, so the loss is the wait for chats that come back. 9,860 MB stays on both cards.",
+   "note": "MEASURED 12-29 on c1, image f63, 12 recorded chats: 3,716 MB -14.4 % [-17.6, -11.2] in two pairs, 20,100 MB -2.6 % [-4.8, -0.4] in four, forecast +1.5 [-1, 6]. The prompts read anew were the same, so the loss is the wait for chats that come back. 9,860 MB stays on both cards. Yardstick: the play gain is by the tool as it was before 12-29 2 PM, which could be up to 6 % off; not read again.",
    "src": "lab notes",
    "plain": "Room for parked chats: the size we have is the best of three",
    "class": "memory-tier"
@@ -12548,7 +12548,7 @@
    ],
    "class": "harness",
    "lever": "two chats make the same change and a third picks one",
-   "note": "Yes by its rule in a second round of 31 fresh changes (28 count), marked blind by another family: the picked change right in 54 of 100, one try in 39, +14 points [+4, +25]; forecast +7 [-2, +15], 0.4 for a yes. The pick was right in 10 of 12 rows with exactly one right try. In five of the 12 the loser only had an own new test that is red at its first run; without those (counted so afterwards) +9 [0, +18], 6 of 7. One of 9 changes that had passed was lost, by such a test. Telling the pick which change builds shows no gain. First round: 53 against 40. Cost a row: about 33,000 written tokens and 10 minutes of one chat, on the card that has free places. By size of the first try, both rounds, 43 orders: over 40 new program lines 43 to 57 of 100 right (pick right in 5 of 6), 40 or fewer 40 to 52 (10 of 13), so the gain is no larger there; but every order had been chosen, one try fails alike at each size. A real row costs more: a runner writes 128,000 tokens in 30 minutes of one chat at the mean. A trial on real rows runs until 12-31, 6 PM PT (RULE-LIVE.json).",
+   "note": "Yes by its rule in a second round of 31 fresh changes (28 count), marked blind by another family: the picked change right in 54 of 100, one try in 39, +14 points [+4, +25]; forecast +7 [-2, +15], 0.4 for a yes. The pick was right in 10 of 12 rows with exactly one right try. In five of the 12 the loser only had an own new test that is red at its first run; without those (counted so afterwards) +9 [0, +18], 6 of 7. One of 9 changes that had passed was lost, by such a test. Telling the pick which change builds shows no gain. First round: 53 against 40. Cost a row: about 33,000 written tokens and 10 minutes of one chat, on the card that has free places. By size of the first try, both rounds, 43 orders: over 40 new program lines 43 to 57 of 100 right (pick right in 5 of 6), 40 or fewer 40 to 52 (10 of 13), so the gain is no larger there; but every order had been chosen, one try fails alike at each size. A real row costs more: a runner writes 128,000 tokens in 30 minutes of one chat at the mean. On real rows since 12-29 11:55 AM PT, by turns, until 12-31 6 PM PT (RULE-LIVE.json): P0, P1, money, logins, data; over 40 new lines; since 1:28 PM also 11 to 40, each counted by itself.",
    "src": "lab notes",
    "plain": "Two tries and a pick: 54 of 100 changes right against 39 for one"
   },
@@ -12673,10 +12673,10 @@
    ],
    "lever": "a drafted step's recorded list goes by its number of rows and chats, not by which chats (ctl rowt, image f69), with the surest guesses on the freed rows (mtps=33)",
    "gain": {
-    "x": 1.037,
-    "text": "+3.7 % at 8 chats, +2.8 % at 12"
+    "x": 1.048,
+    "text": "+4.8 % at 8 chats, +2.4 % at 12 (open), read again"
    },
-   "note": "MEASURED 12-29 8:26 to 9:11 AM PT on c1 against what c0 runs: +3.7 % [0.5, 6.9] at 8 chats, +2.8 [0.1, 5.5] at 12, better at both; forecast +4 [0, 7] and +4 [-1, 9]. New recordings fell from 13 to 4 of 100 steps. Full card check PASS. c0 takes f69 on 12-29 when its chats are silent.",
+   "note": "MEASURED 12-29 8:26 to 9:11 AM PT on c1 against what c0 runs: +3.7 % [0.5, 6.9] at 8 chats, +2.8 [0.1, 5.5] at 12, better at both; forecast +4 [0, 7] and +4 [-1, 9]. New recordings fell from 13 to 4 of 100 steps. Full card check PASS. On c0 since 12-29 11:57 AM PT. First half hour of writing there against f67 the same morning, work not matched: 4 chats 566 tok/s (542), 5 chats 632 (608), 6 chats 683 (660); no failed step. Read again 12-29 with the cured yardstick: +4.8 % [1.6, 8.0] at 8 chats, +2.4 [-4.7, 9.5] at 12, so open by itself at 12.",
    "src": "lab notes",
    "plain": "Fewer new recordings a step and the surest guesses: 3.7 % faster",
    "class": "compute-slow-path"
@@ -12891,6 +12891,337 @@
    "src": "lab notes",
    "plain": "Agents get their own memory slot back",
    "card": "b70"
+  },
+  {
+   "date": "2026-12-29",
+   "label": "MEASURED",
+   "model": "qwen3.8-flash-next",
+   "box": "z840",
+   "engine": "strata",
+   "card": "rtx6000",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness",
+   "goal": "smarts",
+   "verdict": "open",
+   "lever": "a bigger local model for the first try of a change over 40 lines",
+   "note": "Playing: first four orders marked blind, 1 of 4 right for each model (Qwen4 the same hour), too few for a share. 48 to 53 written tokens a second over a whole try, 7 tries. Forecast 54 of 100 right against 40.",
+   "src": "lab notes",
+   "plain": "Does a bigger model get big changes right more often"
+  },
+  {
+   "date": "2026-12-29",
+   "label": "MEASURED",
+   "model": "q4-35b",
+   "box": "the Instinct MI25 box (two EPYC 7601)",
+   "engine": "llama.cpp",
+   "card": "mi25",
+   "kind": [
+    "harness"
+   ],
+   "class": "prompt-read",
+   "goal": "speed",
+   "verdict": "measured",
+   "lever": "the picture shrunk by the sender before a slow card sees it",
+   "note": "A 3440 x 1440 screen: 16 s as sent, about 6 s at 900 picture tokens. 20 targets: 19 at 900 (5.5 s), 16 at 800, forecast 19.",
+   "src": "lab notes",
+   "plain": "A smaller picture lets an old card see a wide screen"
+  },
+  {
+   "box": "the Arc Pro B70 box (Threadripper 3960X)",
+   "model": "five public models",
+   "card": "b70",
+   "date": "2026-12-29",
+   "goal": "speed",
+   "means": "kernel",
+   "verdict": "kept",
+   "label": "MEASURED",
+   "lever": "llama.cpp's SYCL build in place of its Vulkan build on an Arc Pro B70, the same line",
+   "plain": "SYCL in place of Vulkan: one chat writes 1.4 to 3.1 times faster",
+   "note": "All five models wrote faster, one chat, the same files and line. The two close ones were measured again the same afternoon with sixteen answers of 512 tokens for each build, in two starts: Gemma-4-E4B 59.3 to 86.3 (1.46 times), Ornith 56.7 to 77.5 (1.37; its two starts wrote 73.3 and 82.1). The other three rest on two answers of 256 tokens. The first start of the SYCL build took ten minutes with eight threads: it builds its kernels once and keeps them; later starts took 3 to 10 seconds. On Linux it needs Intel's run-time files beside it, 830 MB. Way back: the Vulkan build.",
+   "src": "the Arc Pro B70 box (Threadripper 3960X) b70-1, 2026-12-29 12:14 to 12:23 PM PT, llama.cpp b13733 (Vulkan) and b13735 (SYCL), two answers of 256 tokens after one to warm up; Ornith and E4B again 4:48 to 4:59 PM PT, b13806 for both",
+   "class": "compute-slow-path",
+   "gain": {
+    "x": 1.9,
+    "text": "five models, 1.37 to 3.10 times: 59 to 86, 40 to 124, 41 to 86, 57 to 78, 15 to 29 tok/s"
+   }
+  },
+  {
+   "box": "the Arc Pro B70 box (Threadripper 3960X)",
+   "model": "q4-35b",
+   "card": "b70",
+   "date": "2026-12-29",
+   "goal": "speed",
+   "means": "kernel",
+   "verdict": "kept",
+   "label": "MEASURED",
+   "lever": "image f67 on the main card in place of f63: six more kernel words, a second guess up to 8 chats, a step's tables before the pool",
+   "plain": "The main card writes 4 to 8 % faster at 6 to 9 chats",
+   "note": "First half hour on the main card, 4:20 to 4:52 AM, against f63 in the evening before; tokens a second of writing, reading taken out, work not matched. 6 chats 587 to 632, 9 chats 686 to 716, 11 chats 727 to 732. No failed step; failed calls not shown to be more. No forecast was made for this pair of images. Way back: image f63 and its words.",
+   "src": "lab notes",
+   "class": "compute-slow-path",
+   "gain": {
+    "x": 1.05,
+    "text": "6 to 11 chats writing: +7.7, 5.9, 6.1, 4.4, 2.8, 0.7 %"
+   }
+  },
+  {
+   "box": "the Arc Pro B70 box (Threadripper 3960X)",
+   "model": "q4-35b",
+   "card": "b70",
+   "date": "2026-12-29",
+   "goal": "speed",
+   "means": "kernel",
+   "verdict": "measured",
+   "label": "MEASURED",
+   "lever": "the writing step's attention on the matrix unit (ctl attx, image f70)",
+   "plain": "A faster attention kernel: 1.4 % more, not yet sure",
+   "note": "Four plays at 8 and 12 chats against f69's words. The kernel itself takes 0.83 ms less a writing step in all four, but the whole gain may still be nothing. Passed the check of the text. Off by default, for the next bundle. Way back: attx=0. Measured: +1.4 % [-0.3, 3.1]. Yardstick cured 12-29 2 PM: the two 8-chat plays read again +2.9 % [0.7, 5.1] and +2.1 [-1.4, 5.6]; the four together not read again.",
+   "src": "lab notes",
+   "class": "compute-slow-path"
+  },
+  {
+   "box": "the Arc Pro B70 box (Threadripper 3960X)",
+   "model": "q4-35b",
+   "card": "b70",
+   "date": "2026-12-29",
+   "goal": "speed",
+   "means": "kernel",
+   "verdict": "ruled-out",
+   "label": "DERIVED",
+   "lever": "a 2-bit key index in place of the 4-bit one",
+   "plain": "A 2-bit index would give half a percent: not built",
+   "note": "Worked out from the main card's own hour, the bar was +3 %. Were the whole scan free it would be 2.1 %. The 4-bit index since 12-28 took the first three quarters. Worked out: +0.5 % [0.2, 1.1].",
+   "src": "lab notes",
+   "class": "compute-slow-path"
+  },
+  {
+   "date": "2026-12-29",
+   "label": "MEASURED",
+   "model": "q4-35b",
+   "box": "the Arc Pro B70 box (Threadripper 3960X)",
+   "engine": "xe-serve",
+   "card": "b70",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness",
+   "goal": "smarts",
+   "verdict": "ruled-out",
+   "lever": "ask for each part of a criterion when a row is closed",
+   "note": "13 of about 215 closes had a named part open. The question named 5 of 12 such parts where the bar was 6; the close door's own note would have named 0 of the 13. Nothing went in.",
+   "src": "lab notes",
+   "plain": "Asking part by part at the close misses its bar"
+  },
+  {
+   "date": "2026-12-29",
+   "label": "MEASURED",
+   "model": "q4-35b",
+   "box": "the Arc Pro B70 box (Threadripper 3960X)",
+   "engine": "xe-serve",
+   "card": "b70",
+   "kind": [
+    "kernel"
+   ],
+   "class": "prompt-read",
+   "goal": "speed",
+   "verdict": "open",
+   "lever": "a prompt's pieces in one pass beside a draft layer (ctl pfchain=3, image f71)",
+   "note": "149 of 149 snapshots the same. Played with attx +6.6 % at 8 chats and +7.0 at 12, and refused for the live card at 2:38 PM: on fresh prompts 2 of 15 long and 16 of 17 short replies differ. The 7 % is for a form nobody runs. Next: short pieces read alone (pfcmin). Later on 12-29 cured with pfcmin=25 and live on c0 since 4:29 PM (image f74).",
+   "src": "lab notes",
+   "plain": "Reading in one pass changed replies; cured later that day"
+  },
+  {
+   "box": "z840",
+   "model": "qwen3.8-flash-next",
+   "card": "rtx6000",
+   "date": "2026-12-29",
+   "goal": "smarts",
+   "means": "other",
+   "verdict": "measured",
+   "label": "MEASURED",
+   "lever": "Qwen3.8-Flash-Next 3-bit on z840's RTX 6000 writes the big changes in place of Qwen4",
+   "plain": "Bigger model wrote 5 of 14 big changes right, Qwen4 3: second round deferred.",
+   "note": "5 right of 14 against 3 in the same hour: 14 points, range -21 to 50, far under the 25 with its lower end above 5 that a card of its own needs; both write most big changes wrong. Measured: +14 % [-21, 50]. Second round DEFERRED, not closed: it would change no decision.",
+   "src": "lab notes",
+   "class": "ops"
+  },
+  {
+   "box": "z840",
+   "model": "qwen3.8-flash-next",
+   "card": "rtx6000",
+   "date": "2026-12-29",
+   "goal": "smarts",
+   "means": "other",
+   "verdict": "measured",
+   "label": "MEASURED",
+   "lever": "A second round of the bigger model writing the big changes",
+   "plain": "Second writing round deferred: it would change no decision.",
+   "note": "deferred, not closed: the frozen rule said yes to it, but Qwen or the bigger model was right on 8 of 14 and two Qwen tries on 9, so it would change no decision; this corrects the word closed of the line before No number: not run",
+   "src": "lab notes",
+   "class": "ops"
+  },
+  {
+   "date": "2026-12-29",
+   "label": "MEASURED",
+   "model": "q4-35b",
+   "box": "the Arc Pro B70 box (Threadripper 3960X)",
+   "engine": "xe-serve",
+   "card": "b70",
+   "goal": "smarts",
+   "kind": [
+    "harness"
+   ],
+   "verdict": "ruled-out",
+   "lever": "each of two tries runs the other's own new tests before one is picked",
+   "note": "19 pairs with exactly one right change. It decided 3 and was right in 2; as the first word it would have made 14 right, the pick alone 15. Of 13 tests that were green on their own change 9 did not compile on the other: two tries choose other names. Forecast: 5 decided [2, 9], 75 % right [55, 100].",
+   "src": "lab notes",
+   "plain": "Two tries testing each other: their tests seldom fit the other's code",
+   "class": "harness"
+  },
+  {
+   "date": "2026-12-29",
+   "label": "MEASURED",
+   "model": "q4-35b",
+   "box": "the Arc Pro B70 box (Threadripper 3960X)",
+   "engine": "xe-serve",
+   "card": "b70",
+   "goal": "smarts",
+   "kind": [
+    "harness"
+   ],
+   "verdict": "ruled-out",
+   "lever": "a fresh chat asks the order's points one by one of each change alone, before one of two is picked",
+   "note": "19 pairs with exactly one right change. It decided 9 and was right in 7, forecast 8 [4, 13] and 65 % [45, 85]. As the first word it makes 15 right, as the pick alone; told to the pick as a fact 15 against 16 of a bare pick in the same hour. Beside it: a pick that calls itself a guess was right in 16 of 22, one that calls itself sure in 15 of 16.",
+   "src": "lab notes",
+   "plain": "Asking point by point did not make the pick better",
+   "class": "harness"
+  },
+  {
+   "date": "2026-12-29",
+   "label": "MEASURED",
+   "model": "q4-35b",
+   "card": "b70",
+   "box": "the Arc Pro B70 box (Threadripper 3960X)",
+   "engine": "xe-serve",
+   "kind": [
+    "harness"
+   ],
+   "class": "scheduler-slot",
+   "goal": "speed",
+   "verdict": "kept",
+   "lever": "a person's question is read before the helpers' on the shared card (x_priority high)",
+   "note": "First word 0.21 s against 0.49 in 20 pairs; made call of twenty 0.15 in the middle, 0.52 at nine of ten, bar 0.4 and 0.8. No forecast was frozen. His own five turns after it are too few to tell.",
+   "src": "lab notes",
+   "plain": "A person's question goes first on the shared card"
+  },
+  {
+   "date": "2026-12-29",
+   "label": "MEASURED",
+   "model": "q4-35b",
+   "card": "3090ti",
+   "box": "the RTX 3090 Ti box (Ryzen 9 9950X3D)",
+   "engine": "ninfer",
+   "form": "own",
+   "kind": [
+    "harness"
+   ],
+   "class": "prompt-read",
+   "goal": "reach",
+   "verdict": "measured",
+   "lever": "NInfer with pictures serves the 3090 Ti in place of qwengine, 2 places",
+   "note": "18 of 20 click targets, 0.27 s a picture; two chats write 326 to 342 tok/s together, one 270 to 284 (made texts). Live about 2:09 PM.",
+   "src": "lab notes",
+   "plain": "The gaming card can see pictures now, two chats at once",
+   "node": "q4-35b-ninfer-vision-2x131k-3090ti-1229"
+  },
+  {
+   "date": "2026-12-29",
+   "label": "MEASURED",
+   "model": "q4-35b",
+   "card": "rtx6000",
+   "box": "z840",
+   "engine": "ninfer",
+   "kind": [
+    "harness"
+   ],
+   "class": "scheduler-slot",
+   "goal": "room",
+   "verdict": "measured",
+   "lever": "all of Qwen on one B70, the other cards standing by",
+   "note": "Two hours from 10:06 AM: not choked, the load was light; runners waited 2.4 hours an hour in the first, 0.5 in the second.",
+   "src": "lab notes",
+   "plain": "One B70 carried all the Qwen work of a light morning"
+  },
+  {
+   "date": "2026-12-29",
+   "label": "MEASURED",
+   "model": "q4-35b",
+   "card": "none",
+   "box": "hub",
+   "engine": "other",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness",
+   "goal": "smarts",
+   "verdict": "kept",
+   "lever": "a phone call stops the voice only on words two hearers both heard",
+   "note": "Noise cuts her in 0 of 104 places (before 64). His word stops her within 1.0 s in 18 of 20 (19), middle 0.63 s: that bar missed by one.",
+   "src": "lab notes",
+   "plain": "Road noise no longer cuts the voice off"
+  },
+  {
+   "box": "z840",
+   "model": "qwen3.8-flash-next",
+   "card": "rtx6000",
+   "date": "2026-12-30",
+   "goal": "smarts",
+   "means": "other",
+   "verdict": "measured",
+   "label": "MEASURED",
+   "lever": "Qwen3.8-Flash-Next 3-bit on z840's RTX 6000 reads finished changes for faults in place of Qwen4",
+   "plain": "Bigger model named 14 of 24 faults as reader, Qwen4 8.",
+   "note": "bar passed on its edge: the reader's fault named on 14 of 24, Qwen4 8 a day earlier with an older brief; 4 false cases on 24 passed changes; not switched on, one bed beside Qwen4 still to play Measured: 8 to 14 faults named of 24.",
+   "src": "lab notes",
+   "class": "ops"
+  },
+  {
+   "box": "the Arc Pro B70 box (Threadripper 3960X)",
+   "model": "q4-35b",
+   "card": "b70",
+   "date": "2026-12-30",
+   "goal": "speed",
+   "means": "kernel",
+   "verdict": "kept",
+   "label": "MEASURED",
+   "lever": "image f74 on the main card: prompt pieces in one pass (pfchain=3, pfcmin=25), pfone, arfast and the attx attention kernel",
+   "plain": "A newer image for the main card: 4.9 % faster",
+   "note": "one pair of 8 chats, 526 against 505 tok/s, +4.9 % [0.4, 9.4], forecast +5.5 [2, 9]; same texts and snapshots on 48 fresh chats; on c0 since 4:29 PM 12-29, gain over all its work not shown yet",
+   "src": "lab notes",
+   "class": "compute-slow-path",
+   "gain": {
+    "x": 1.049,
+    "text": "+4.9 % [0.4, 9.4] at 8 chats"
+   }
+  },
+  {
+   "date": "2026-12-30",
+   "label": "MEASURED",
+   "model": "gpt-oss-20b",
+   "box": "none",
+   "engine": "none",
+   "goal": "reliability",
+   "verdict": "ruled-out",
+   "kind": [
+    "harness"
+   ],
+   "class": "harness",
+   "lever": "gpt-oss-20b, another maker's model, as the second look at a finished change in place of the second Qwen chat",
+   "note": "reader's fault named on 1 of 15, the second Qwen chat 5 of the same 15, marked blind; stopped after 15 of 39, about 7 minutes a look",
+   "src": "lab notes",
+   "plain": "Another maker's small model as second look: 1 of 15"
   }
  ],
  "not_levers": {
@@ -12911,7 +13242,8 @@
   "run-bb6b50": "ten uses of the InfiniBand ring priced, one test not run yet (lab notes)",
   "run-3ce93d": "a cooling test with script and forecast ready, not run (lab notes)",
   "run-3d4dc8": "an exam of one file, not graded yet (lab notes)",
-  "run-a6a011": "armed for 12-25 11 PM PT, no result: short thoughts with a test after each against one long thought"
+  "run-a6a011": "armed for 12-25 11 PM PT, no result: short thoughts with a test after each against one long thought",
+  "run-476bb2": "a study on paper, nothing switched: one main card carries all of Qwen and nobody who matters waits (lab notes)"
  },
  "about_next": "next: the planned next step per box and model (build-folder-d9c9 reads it into the box map as next_step / next_lever): step = what runs next, ref = its ledger row, blocker = what stops the lane today when no quality-gate FAIL says it. One entry per box and model; replace it when the step changes.",
  "next": [

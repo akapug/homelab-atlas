@@ -6,6 +6,8 @@ day). Results that change a headline number say so.
 
 ## [Unreleased]
 
+- Recipe Maker updated to fit-viz `dd386388a2`; rebuilt the planner and checked its accuracy table.
+
 - 2026-12-29, **B70, Qwen4-35B-A3B:** newer build results (kernels 1.051x, second guess 1.051x, live writing 587 to 632
   tok/s at 6 chats), a late-allocation fault and its cure, room for parked chats, two tries and a pick (provisional),
   three closed ideas. **MI50:** a voice line in 4 cores and 28 GB at 50 W, 1.75 s to first sound. **RTX 6000:** no
