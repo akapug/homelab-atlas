@@ -92,12 +92,18 @@
    "name": "Radeon Instinct MI25",
    "vendor": "amd",
    "arch": "gfx900",
+   "family": "vega",
+   "products": 12.3,
+   "products_src": "24.6 TFLOPS with 16 bit numbers, two of them a product and a sum (AMD, Radeon Instinct MI25)",
    "match": "mi25|gfx900"
   },
   "mi50": {
    "name": "Radeon Instinct MI50",
    "vendor": "amd",
    "arch": "gfx906",
+   "family": "vega",
+   "products": 26.5,
+   "products_src": "53 TOPS with 8 bit numbers, two of them a product and a sum (AMD, Radeon Instinct MI50)",
    "match": "mi50|gfx906"
   },
   "1080ti": {

@@ -6,6 +6,8 @@ day). Results that change a headline number say so.
 
 ## [Unreleased]
 
+- Recipe Maker updated to fit-viz `06ead09b20`; rebuilt the planner and checked its accuracy table.
+
 - Recipe Maker updated to fit-viz `dd386388a2`; rebuilt the planner and checked its accuracy table.
 
 - 2026-12-29, **B70, Qwen4-35B-A3B:** newer build results (kernels 1.051x, second guess 1.051x, live writing 587 to 632
