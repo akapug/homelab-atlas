@@ -2629,7 +2629,11 @@
     "batching-width",
     "quant",
     "sampler-thinking"
-   ]
+   ],
+   "idle": {
+    "why": "the model is not served any more",
+    "pays": "Inkling 2 Mini served again"
+   }
   },
   {
    "box": "snoopy",
@@ -2669,7 +2673,11 @@
    "kind": [
     "drafting",
     "sampler-thinking"
-   ]
+   ],
+   "idle": {
+    "why": "the model is not served any more",
+    "pays": "an agent on Ornith on the 3090 Ti again"
+   }
   },
   {
    "box": "odie",
@@ -3982,7 +3990,11 @@
    "kind": [
     "batching-width",
     "quant"
-   ]
+   ],
+   "idle": {
+    "why": "the server it was measured on is retired; NInfer keeps 8-bit K and V",
+    "pays": "more chats or longer ones on the 3090 Ti, and room for experts with a model that does not fit"
+   }
   },
   {
    "box": "odie",
@@ -4182,7 +4194,11 @@
    "class": "scheduler-slot",
    "kind": [
     "batching-width"
-   ]
+   ],
+   "idle": {
+    "why": "engine replaced: NInfer keeps the word table in the box's own memory",
+    "pays": "a box short of memory, as with a model of 61 GB held there"
+   }
   },
   {
    "box": "snoopy",
@@ -4286,7 +4302,11 @@
     "kv-cache",
     "expert-placement",
     "quant"
-   ]
+   ],
+   "idle": {
+    "why": "taken out on 12-20 for its room beside the desktop and its slow start, not for its speed; NInfer serves since 12-29",
+    "pays": "the 3090 Ti with four and more chats, if int4 experts give the room (run-3cd7c1)"
+   }
   },
   {
    "box": "odie",
@@ -4736,7 +4756,11 @@
     "drafting",
     "quant",
     "cpu-threads"
-   ]
+   ],
+   "idle": {
+    "why": "no program serves from a box without a card",
+    "pays": "a box with no card and a free hour"
+   }
   },
   {
    "box": "droopy",
@@ -5101,7 +5125,11 @@
    "date": "2026-11-20",
    "note": "MEASURED 11-20 on snoopy's RTX 3090 Ti: without the drafter one pi agent decodes at a median 31.2 tok/s over 33 requests (p10 24.0); with the drafter loaded (as the setup ships it, before its speed calibration) decode is 14-23 on the same box. The drafter (4.25 GB) and its verify buffers take VRAM the auto pool gives experts: 882-902 experts in VRAM with it, 2,195 without; its drafts are kept (61-100 % at position 1), so acceptance is not the loss, the expert room is. Confound named: the def arm ran beside 7-27 fab cores; def2 (4-15) also 14-23.",
    "src": "lab notes",
-   "checked": "numbers read by hand from the README (lines 12-15, 35-40, 60-67), 12-17"
+   "checked": "numbers read by hand from the README (lines 12-15, 35-40, 60-67), 12-17",
+   "braked": {
+    "what": "memory speed on the 3090 box (a forecast), the processor on the RTX 6000 box",
+    "when": "2026-11-20"
+   }
   },
   {
    "box": "external",
@@ -5138,7 +5166,11 @@
    "note": "DERIVED 12-16 (forecast, never run): with both tables on USB decode about 27 tok/s and prompts at most about 100 tok/s (the disk's); with layer 1's table on NVMe decode 31 and prompts at most about 210. MEASURED 12-17 with both tables still on USB: decode median 32.4 (06:30 run) and 30.57 (07:05 run, 16 threads), prompts 109.9 tok/s at 2,052 tokens and 220.6 at 8,196; prompts used the CPU lane for 0.0 % of experts. So the no-copy forecast is beaten on both counts, the copy's gain is unpriced, and the disk is not the whole prompt story. 12-25: not the way now; the DeepSeek window holds these tables in two other boxes' memory, and a run that would read a disk does not start.",
    "src": "lab notes; lab notes",
    "checked": "numbers read by hand from the README sections 3, 3a and 3b, 12-17",
-   "plain": "Tables on a faster disk: replaced by tables in other boxes' memory"
+   "plain": "Tables on a faster disk: replaced by tables in other boxes' memory",
+   "braked": {
+    "what": "the processor computing its part of the experts",
+    "when": "2026-12-17"
+   }
   },
   {
    "box": "snoopy",
@@ -5992,7 +6024,11 @@
    "engine": "xe-serve",
    "card": "b70",
    "before": "forecast plain 21-29, drafted 33-44 tok/s (PREDICTION.json)",
-   "after": "plain 28.5-29.0 warm, drafted 66.9-70.3 tok/s (1,024-token code answers); 3 of 4 agent tasks; conversation-turn KL 0.120 / top-1 89.0 % vs 2.9 bpw (12-19)"
+   "after": "plain 28.5-29.0 warm, drafted 66.9-70.3 tok/s (1,024-token code answers); 3 of 4 agent tasks; conversation-turn KL 0.120 / top-1 89.0 % vs 2.9 bpw (12-19)",
+   "braked": {
+    "what": "the card itself, 80 % of the time, with experts in memory",
+    "when": "2026-12-18"
+   }
   },
   {
    "box": "snoopy",
@@ -6450,7 +6486,11 @@
     "expert-placement"
    ],
    "engine": "llama.cpp 858a5fe92c",
-   "card": "rtx6000"
+   "card": "rtx6000",
+   "idle": {
+    "why": "Nano has no job yet",
+    "pays": "Nano solving what our Qwen fails, which is being asked now"
+   }
   },
   {
    "box": "odie",
@@ -8286,7 +8326,11 @@
     "expert-placement"
    ],
    "engine": "xe-serve",
-   "card": "b70"
+   "card": "b70",
+   "braked": {
+    "what": "the disk",
+    "when": "2026-12-24"
+   }
   },
   {
    "box": "snoopy",
@@ -9378,6 +9422,14 @@
    "gain": {
     "x": 2.5,
     "text": "28.3 tok/s over two boxes against 10.8 and 11.3 on one card with the rest in memory"
+   },
+   "idle": {
+    "why": "no program of ours serves it, and the Qwen we serve fits one card",
+    "pays": "a model that does not fit one card (Mistral 5 Nano is one); needs two cards with a fast link"
+   },
+   "braked": {
+    "what": "the cards: with one model over two boxes each holds its part",
+    "when": "2026-12-23"
    }
   },
   {
@@ -9403,6 +9455,10 @@
    "gain": {
     "x": 1.48,
     "text": "60,000 tokens read in 128 s against 189 s on the better card at the same power (0.68); 0.77 against its best single run at 50 W"
+   },
+   "idle": {
+    "why": "no program of ours reads one prompt on two boxes",
+    "pays": "long fresh prompts: it was measured at 60,000 tokens on two Vega cards. Of our agents' turns on the main B70 (12-22/23, about 16,000 turns) the median brought 1,800 new tokens and one in ten over 3,900; 63 chats were read whole again, about 41,000 tokens each (3 an hour)"
    }
   },
   {
@@ -10228,7 +10284,15 @@
    "plain": "An expert cache on the card doubles writing for a file larger than the card",
    "note": "The planner has one run of a file that only partly fits; three splits and the expert cache give it a curve. KEPT 2026-12-25: Every expert layer kept in memory costs about 3.3 ms a word with four cores, so half the file beside the card leaves 14 tok/s. With all experts in memory and a 5,500 MiB cache of the busy ones on the card one chat writes 26.8 and 34.1. From passes that did not stream weights from disk; without experts on the card there is no clean pass.",
    "src": "lab notes",
-   "class": "memory-tier"
+   "class": "memory-tier",
+   "idle": {
+    "why": "nothing serves a model from the 1080 Ti",
+    "pays": "a model larger than the card in that box"
+   },
+   "braked": {
+    "what": "memory; reading sends every expert again for each 512 words",
+    "when": "2026-12-25"
+   }
   },
   {
    "box": "odie",
@@ -10877,7 +10941,11 @@
    "note": "MEASURED 12-25, one run: 116 GB of weights read from a neighbour's memory in 61 s; an 8K prompt read at 666 tok/s (bar 300), writing 21.0 tok/s over 152 tokens (bar 25, forecast 31 [24, 42]), one agent task passed. NO by the bar frozen before it. Over the whole stay 28.4 tok/s (1,664 tokens). Table rows of a step came in 1 to 3 ms, so the link did not hold it back; nothing was read from a disk after the load. The 200K chat was not asked.",
    "src": "lab notes",
    "checked": "numbers read by hand from the README section 4 and its out/ file, 12-25",
-   "plain": "DeepSeek with its tables in other boxes: runs, 21 tokens a second, 25 asked"
+   "plain": "DeepSeek with its tables in other boxes: runs, 21 tokens a second, 25 asked",
+   "braked": {
+    "what": "not the link to the box that holds the word tables (about 1 ms a word)",
+    "when": "2026-12-25"
+   }
   },
   {
    "box": "odie",
@@ -13300,7 +13368,11 @@
    "plain": "Four chats: 6 % of experts on the processor cost 41 % of time.",
    "note": "one chat 53 tok/s: card 59 %, processor experts 26 %, drafts 8 %; four chats 72 while writing: card 54 %, processor 41 % for 6 % of expert uses; long prompts 1,700 tok/s, bound by the card No number: a reading of parts, nothing changed",
    "src": "lab notes",
-   "class": "memory-tier"
+   "class": "memory-tier",
+   "braked": {
+    "what": "the 6 % of expert uses the processor computes take 41 % of the time",
+    "when": "2026-12-29"
+   }
   },
   {
    "box": "z840",
@@ -13498,6 +13570,619 @@
    "class": "compute-slow-path",
    "engine": "ruby-gfx900",
    "form": "own"
+  },
+  {
+   "box": "the RTX 6000 box (two Xeon Gold 5215)",
+   "model": "q4-35b",
+   "card": "mi50",
+   "date": "2026-12-30",
+   "goal": "smarts",
+   "means": "kernel",
+   "verdict": "kept",
+   "label": "MEASURED",
+   "lever": "IQ3_XXS in place of IQ2_S on a 16 GB card, the least used experts in memory",
+   "plain": "A larger file fits 16 GB and is nearer the model",
+   "note": "KL to the 8 bit file on code 0.110 for 0.166; five hard rows 3 green for 1, too few alone. Two chats of 131,072 keep 93 % of experts on the card.",
+   "src": "lab notes",
+   "class": "compute-slow-path",
+   "engine": "ruby-gfx900",
+   "form": "own"
+  },
+  {
+   "box": "the RTX 6000 box (two Xeon Gold 5215)",
+   "model": "q4-35b",
+   "card": "mi50",
+   "date": "2026-12-30",
+   "goal": "speed",
+   "means": "kernel",
+   "verdict": "cured",
+   "label": "MEASURED",
+   "lever": "a chat written to disk and taken back after a server restart, keys and values in memory",
+   "plain": "A chat comes back after a restart in seconds",
+   "note": "79,000 tokens with 2,800 new answered in 10.5 s, not 191 to 280 s. The one memory fault had its cause in unfilled cells being read; cured, 0 of 90 poisoned starts; chats kept by default.",
+   "src": "lab notes",
+   "class": "compute-slow-path",
+   "engine": "ruby-gfx900",
+   "form": "own"
+  },
+  {
+   "box": "the Arc Pro B70 box (Threadripper 3960X)",
+   "model": "q4-35b",
+   "card": "b70",
+   "date": "2026-12-30",
+   "goal": "speed",
+   "means": "kernel",
+   "verdict": "kept",
+   "label": "MEASURED",
+   "lever": "f75c's words on the main B70: guess on while sure and copy (image f75c)",
+   "plain": "Guessing while sure: 4 % faster on the main card",
+   "note": "+4.0 % [2.7, 5.4] on all writing over 48 blocks of ten minutes of real work; slowest tenth at 6 to 10 chats -13.9 % [-27.8, 2.6]; copies now only up to 4 writing chats. Copies start no loops by the direct test.",
+   "src": "lab notes",
+   "class": "scheduler-slot"
+  },
+  {
+   "box": "the Arc Pro B70 box (Threadripper 3960X)",
+   "model": "q4-35b",
+   "card": "b70",
+   "date": "2026-12-30",
+   "goal": "room",
+   "means": "kernel",
+   "verdict": "kept",
+   "label": "MEASURED",
+   "lever": "128 GiB in place of 64 for the second B70's parked chats",
+   "plain": "A bigger chat store: far less read twice",
+   "note": "chats thrown out and read again 3.6 to 1.2 per ten minutes, 23 to 3 % of its reading; one hour of different work.",
+   "src": "lab notes",
+   "class": "scheduler-slot"
+  },
+  {
+   "date": "2026-12-30",
+   "label": "PREDICTED",
+   "model": "q4-35b",
+   "box": "z840",
+   "engine": "ninfer",
+   "card": "rtx6000",
+   "goal": "reach",
+   "src": "lab notes",
+   "lever": "RTX 6000 + V100 16 GB: two NInfer servers, one a card, chats shared out",
+   "verdict": "open",
+   "note": "PREDICTED from 7 days of recorded turns (4.0 read for one written): 295 [230, 350] written tok/s with reads counted against 171 for the RTX 6000 alone; one chat no faster",
+   "plain": "Two cards as two servers: 1.7 times one card",
+   "class": "scheduler-slot",
+   "kind": [
+    "harness"
+   ]
+  },
+  {
+   "date": "2026-12-30",
+   "label": "PREDICTED",
+   "model": "q4-35b",
+   "box": "z840",
+   "engine": "ninfer",
+   "card": "rtx6000",
+   "goal": "reach",
+   "src": "lab notes",
+   "lever": "RTX 6000 + V100: one card reads, the other writes",
+   "verdict": "ruled-out",
+   "note": "PREDICTED: at most the writing card alone (260, or 170 on the V100) under two servers' 295, because reading is a third of a card's time; NInfer also cannot hand a chat to another server",
+   "plain": "A reader card and a writer card would leave the reader idle",
+   "class": "scheduler-slot",
+   "kind": [
+    "harness"
+   ]
+  },
+  {
+   "date": "2026-12-30",
+   "label": "PREDICTED",
+   "model": "q4-35b",
+   "box": "z840",
+   "engine": "ninfer",
+   "card": "rtx6000",
+   "goal": "reach",
+   "src": "lab notes",
+   "lever": "RTX 6000 + V100: every layer split over both (NInfer --tensor-parallel)",
+   "verdict": "open",
+   "note": "PREDICTED: one chat 170 [150, 200] against 150 on one card; four chats with reads 185 [150, 230]; reads long prompts slower",
+   "plain": "Splitting every layer may speed one chat a little",
+   "class": "scheduler-slot",
+   "kind": [
+    "harness"
+   ]
+  },
+  {
+   "date": "2026-12-30",
+   "label": "PREDICTED",
+   "model": "q4-35b",
+   "box": "z840",
+   "engine": "ninfer",
+   "card": "rtx6000",
+   "goal": "reach",
+   "src": "lab notes",
+   "lever": "RTX 6000 + V100: layers in two stages with a bigger file (NInfer --devices)",
+   "verdict": "open",
+   "note": "PREDICTED: four chats with reads 170 [140, 200]; buys a 4-bit file and long chats, not speed; 8 bit passed as often as the small file (q8)",
+   "plain": "A bigger file over both cards buys room, not speed",
+   "class": "scheduler-slot",
+   "kind": [
+    "harness"
+   ]
+  },
+  {
+   "date": "2026-12-30",
+   "label": "PREDICTED",
+   "model": "q4-35b",
+   "box": "the Arc Pro B70 box (Threadripper 3960X)",
+   "engine": "xeserve",
+   "card": "b70",
+   "goal": "reach",
+   "kind": [
+    "harness"
+   ],
+   "class": "scheduler-slot",
+   "verdict": "ruled-out",
+   "lever": "a long new read goes to the B70 writing less, the chat stays there",
+   "note": "PREDICTED from c0 and c1's logs of 12-30: 0.8 % [0.5, 1.5] more written tokens over three cards, 3.5 % even with a free idle destination; bar 3 %",
+   "plain": "Sending long reads to the quieter card gives under 1 %",
+   "src": "lab notes"
+  },
+  {
+   "date": "2026-12-30",
+   "label": "MEASURED",
+   "model": "q4-35b",
+   "box": "z840",
+   "engine": "ninfer",
+   "card": "rtx6000",
+   "goal": "reach",
+   "kind": [
+    "harness"
+   ],
+   "class": "scheduler-slot",
+   "verdict": "kept",
+   "lever": "NInfer --decode-rounds-per-prefill 80: a writer gets 80 tokens after each 1,024 tokens another chat reads",
+   "note": "MEASURED 12-30, arms A B B A C C, 8 trials a value: writers keep 0.53 of their speed beside a long read (16: 0.26; 64: 0.498, missed the rule by 0.002), all work 0.84 (0.73); long prompts take 1.5 to 1.65 times as long beside writers; a short ask 0.27 s later",
+   "plain": "Chats keep half their speed while another long prompt is read",
+   "src": "lab notes"
+  },
+  {
+   "box": "the Arc Pro B70 box (Threadripper 3960X)",
+   "model": "Qwen4-35B-A3B",
+   "card": "b70",
+   "date": "2026-12-31",
+   "goal": "smarts",
+   "means": "harness",
+   "verdict": "measured",
+   "label": "MEASURED",
+   "lever": "a second Qwen chat writes everyday inputs as tests on a finished change and runs them on the build boxes",
+   "plain": "A chat that runs tests named 14 of 25 missed faults, reading 3 of 13",
+   "note": "Yes by its rule: 25 faults that had passed all looks and 25 good changes, marked blind by another family. Named 14 of 25 (forecast 7 [3, 12], bar 6), 12 of them not by the live look (bar 4); a wrong case on 1 of 25 good changes (bar 5), a true fault nobody had named on 2 more. Cost a change: 26,600 written tokens, 11 minutes of a chat, 5.5 of test runs. Not live; the cure is not measured. No number: a count of named faults, no speed",
+   "src": "lab notes README.md, RULE.json",
+   "class": "harness"
+  },
+  {
+   "date": "2026-12-30",
+   "label": "MEASURED",
+   "model": "q4-35b",
+   "box": "z840",
+   "engine": "ninfer",
+   "card": "rtx6000",
+   "goal": "reach",
+   "src": "lab notes",
+   "class": "memory-tier",
+   "kind": [
+    "harness"
+   ],
+   "lever": "16 GB card (RTX 6000 held to 15.8 GiB): MACaQ-R 3bit, every expert on the card, K/V spilling to host",
+   "verdict": "kept",
+   "note": "MEASURED: two chats of 131,072 fit; two long chats write 182.5 tok/s together (187.5 at 65,536); a V100 about 0.72-0.76 of that, DERIVED",
+   "plain": "The smaller file keeps every expert on a 16 GB card with two long chats"
+  },
+  {
+   "date": "2026-12-30",
+   "label": "MEASURED",
+   "model": "q4-35b",
+   "box": "z840",
+   "engine": "ninfer",
+   "card": "rtx6000",
+   "goal": "reach",
+   "src": "lab notes",
+   "class": "memory-tier",
+   "kind": [
+    "harness"
+   ],
+   "lever": "16 GB card: experts partly in host memory by our map (MACaQ-R, or GSQ-RCO IQ3_XXS)",
+   "verdict": "ruled-out",
+   "note": "MEASURED: two long chats at 65,536 write 172-176 (MACaQ-R) and 159 (IQ3_XXS) against 187.5 with every expert on the card; uses the processor too",
+   "plain": "Moving experts off a 16 GB card only costs speed"
+  },
+  {
+   "date": "2026-12-30",
+   "label": "PREDICTED",
+   "model": "q4-35b",
+   "box": "the RTX 3090 Ti box (Ryzen 9 9950X3D)",
+   "engine": "ninfer",
+   "card": "3090ti",
+   "goal": "speed",
+   "src": "lab notes",
+   "lever": "NInfer --peer-prefill-span-chunks 1 on the 3090 Ti: a short prompt no longer waits behind a long one",
+   "verdict": "open",
+   "note": "PREDICTED: first token of a short prompt behind a long one at 0.5 of today [0.3, 1.0]; 15 card minutes, a flag. A GUESS, not frozen: freeze a forecast before it books the card.",
+   "plain": "A short prompt stops waiting behind a long one",
+   "class": "scheduler-slot",
+   "kind": [
+    "harness"
+   ],
+   "from": "l-c69fe67a",
+   "form": "own"
+  },
+  {
+   "date": "2026-12-30",
+   "label": "PREDICTED",
+   "model": "q4-35b",
+   "box": "the RTX 3090 Ti box (Ryzen 9 9950X3D)",
+   "engine": "ninfer",
+   "card": "3090ti",
+   "goal": "speed",
+   "src": "lab notes",
+   "lever": "NInfer --decode-rounds-per-prefill 80 (40 today) on the 3090 Ti",
+   "verdict": "open",
+   "note": "PREDICTED: writers keep 0.08 [0.02, 0.15] more of their speed beside a long read, long reads 10 % slower [5, 25]; 20 card minutes, a flag. A GUESS, not frozen: freeze a forecast before it books the card.",
+   "plain": "Writers keep more speed while a long prompt is read",
+   "class": "scheduler-slot",
+   "kind": [
+    "harness"
+   ],
+   "from": "l-f314ea47",
+   "form": "own"
+  },
+  {
+   "date": "2026-12-30",
+   "label": "PREDICTED",
+   "model": "q4-35b",
+   "box": "the RTX 3090 Ti box (Ryzen 9 9950X3D)",
+   "engine": "ninfer",
+   "card": "3090ti",
+   "goal": "speed",
+   "src": "lab notes",
+   "lever": "NInfer --lookup-ngram on the 3090 Ti: copies from the chat beside the draft layer",
+   "verdict": "open",
+   "note": "PREDICTED: one chat on edit turns +5 % [0, 15], two chats and more 0; 20 card minutes, a flag. A GUESS, not frozen: freeze a forecast before it books the card.",
+   "plain": "Words copied from the chat may speed one edit turn",
+   "class": "scheduler-slot",
+   "kind": [
+    "harness"
+   ],
+   "from": "l-99127998",
+   "form": "own"
+  },
+  {
+   "date": "2026-12-30",
+   "label": "PREDICTED",
+   "model": "q4-35b",
+   "box": "the RTX 3090 Ti box (Ryzen 9 9950X3D)",
+   "engine": "ninfer",
+   "card": "3090ti",
+   "goal": "speed",
+   "src": "lab notes",
+   "lever": "NInfer --prefix-cache-file on the 3090 Ti: kept chats live through a restart or a game",
+   "verdict": "open",
+   "note": "PREDICTED: a kept chat of 60,000 tokens answered after 3 s [2, 8] in place of about 31; 30 card minutes; the stop that saves must not delay game mode. A GUESS, not frozen: freeze a forecast before it books the card.",
+   "plain": "A chat may come back after a game in seconds",
+   "class": "harness",
+   "kind": [
+    "harness"
+   ],
+   "from": "l-3e65a26b",
+   "form": "own"
+  },
+  {
+   "date": "2026-12-30",
+   "label": "PREDICTED",
+   "model": "q4-35b",
+   "box": "the RTX 3090 Ti box (Ryzen 9 9950X3D)",
+   "engine": "ninfer",
+   "card": "3090ti",
+   "goal": "speed",
+   "src": "lab notes",
+   "lever": "the maker's 12-07 draft layer in NInfer's artifact, if ours holds an older one",
+   "verdict": "open",
+   "note": "PREDICTED: one or two chats +3 % [0, 8], 0 if the artifact holds it already; first read it, no card; then 30 card minutes. A GUESS, not frozen: freeze a forecast before it books the card.",
+   "plain": "A newer draft layer may guess more words right",
+   "class": "compute-slow-path",
+   "kind": [
+    "harness"
+   ],
+   "from": "l-bca0f757",
+   "form": "own"
+  },
+  {
+   "date": "2026-12-30",
+   "label": "PREDICTED",
+   "model": "q4-35b",
+   "box": "the RTX 6000 box (two Xeon Gold 5215)",
+   "engine": "ruby-gfx900",
+   "card": "mi50",
+   "goal": "speed",
+   "src": "lab notes",
+   "lever": "our Vega engine: guesses when two to four chats write",
+   "verdict": "open",
+   "note": "PREDICTED: two chats writing +20 % [0, 40] (today 103 tok/s, as one chat; four 147); 25 card minutes; read its own log of guesses first. A GUESS, not frozen: freeze a forecast before it books the card.",
+   "plain": "Two chats may write faster with guesses",
+   "class": "scheduler-slot",
+   "kind": [
+    "harness"
+   ],
+   "from": "l-a089fbed"
+  },
+  {
+   "date": "2026-12-30",
+   "label": "PREDICTED",
+   "model": "q4-35b",
+   "box": "the RTX 6000 box (two Xeon Gold 5215)",
+   "engine": "ruby-gfx900",
+   "card": "mi50",
+   "goal": "speed",
+   "src": "lab notes",
+   "lever": "our Vega engine: turn only the new words of a long chat into tokens (ruby-gfx900 v0.18)",
+   "verdict": "open",
+   "note": "PREDICTED: a next turn begins 0.2 s sooner [0.0, 0.5]; 20 card minutes; code from v0.18. A GUESS, not frozen: freeze a forecast before it books the card.",
+   "plain": "A next turn may begin a little sooner",
+   "class": "prompt-read",
+   "kind": [
+    "harness"
+   ],
+   "from": "l-602b45ef"
+  },
+  {
+   "date": "2026-12-31",
+   "label": "PREDICTED",
+   "model": "nemochonk-nano",
+   "box": "the RTX 3090 Ti box (Ryzen 9 9950X3D)",
+   "engine": "ninfer",
+   "card": "3090ti",
+   "form": "own",
+   "goal": "speed",
+   "src": "lab notes",
+   "lever": "Nano: busy experts as the maker made them, rare ones in fewer bits (as chonk.cpp: 128 of 512 whole, the rest IQ3_S). Worth: a miss carries about half the bytes. May differ: NInfer has no such file yet; chonk.cpp measured 0.030 KLD by its own test.",
+   "verdict": "open",
+   "note": "READ in chonk.cpp 7310c976; nothing run. Nearest kept of our own: mixed 3-bit Ornith, chat exam 8.72 to 9.13. A GUESS, no forecast frozen.",
+   "plain": "Nano: rare experts in fewer bits, half the bytes a miss",
+   "class": "memory-tier",
+   "kind": [
+    "harness"
+   ],
+   "from": "l-641c2ffd"
+  },
+  {
+   "date": "2026-12-31",
+   "label": "PREDICTED",
+   "model": "nemochonk-nano",
+   "box": "the RTX 3090 Ti box (Ryzen 9 9950X3D)",
+   "engine": "ninfer",
+   "card": "3090ti",
+   "form": "own",
+   "goal": "speed",
+   "src": "lab notes",
+   "lever": "Nano: more room on the card for experts (smaller K/V, places as needed, pictures off). Worth on Qwen: 4-bit K/V gave twice the tokens an agent and 1.08 times the speed. May differ: here the room buys experts, so fewer bytes cross the bus; ceiling.py says 8 chats 165 tok/s at 8.3 GiB, 247 at 14.",
+   "verdict": "open",
+   "note": "DERIVED from ceiling.py, a floor for the bus; nothing run. A GUESS, no forecast frozen.",
+   "plain": "Nano: smaller K/V leaves more experts on the card",
+   "class": "memory-tier",
+   "kind": [
+    "harness"
+   ],
+   "from": "l-a3ba346c"
+  },
+  {
+   "date": "2026-12-31",
+   "label": "MEASURED",
+   "model": "nemochonk-nano",
+   "box": "the RTX 3090 Ti box (Ryzen 9 9950X3D)",
+   "engine": "ninfer",
+   "card": "3090ti",
+   "form": "own",
+   "goal": "speed",
+   "src": "lab notes at unpublished",
+   "lever": "Nano: guesses and copies as drafts beside other chats. Worth on the B70: 4 % on all writing. May differ: each word more in a step fetches its own experts over the bus, so a guess costs more here than on a card that holds the model.",
+   "verdict": "ruled-out",
+   "note": "Wrong on this card: guesses pay a lot. Words of one agent share their experts; 7 words take 47 ms as guesses of few, 80 ms as words of 8 agents. 1, 4, 8 agents with guesses 104, 140, 159; without 73, 66, 86.",
+   "plain": "Nano: more guesses may not pay, each word fetches experts",
+   "class": "scheduler-slot",
+   "kind": [
+    "harness"
+   ],
+   "from": "l-54eb966f",
+   "why": "guesses pay: words of one agent ask for the same experts"
+  },
+  {
+   "date": "2026-12-31",
+   "label": "PREDICTED",
+   "model": "nemochonk-nano",
+   "box": "the RTX 3090 Ti box (Ryzen 9 9950X3D)",
+   "engine": "ninfer",
+   "card": "3090ti",
+   "form": "own",
+   "goal": "speed",
+   "src": "lab notes",
+   "lever": "Nano: the order of reading beside writing (rounds of writing after each piece read). Worth on the RTX 6000 with Qwen: writers keep 0.53 of their speed beside a long read in place of 0.26. May differ: reading here goes layer by layer over the same bus.",
+   "verdict": "open",
+   "note": "Not measured on a model that does not fit. A GUESS, no forecast frozen.",
+   "plain": "Nano: more writing rounds beside a long read",
+   "class": "scheduler-slot",
+   "kind": [
+    "harness"
+   ],
+   "from": "l-674393d7"
+  },
+  {
+   "date": "2026-12-31",
+   "label": "PREDICTED",
+   "model": "nemochonk-nano",
+   "box": "the RTX 3090 Ti box (Ryzen 9 9950X3D)",
+   "engine": "ninfer",
+   "card": "3090ti",
+   "form": "own",
+   "goal": "speed",
+   "src": "lab notes",
+   "lever": "Nano: move fewer expert bytes: start from our own map of busy experts, seat together agents on one subject, favour experts on the card. Worth: an expert cache doubled writing on the 1080 Ti. May differ: NInfer swaps already every four words; our map is forecast 1.02 [0.97, 1.08].",
+   "verdict": "open",
+   "note": "Favouring card experts changes answers and needs the exam. A GUESS, no forecast frozen.",
+   "plain": "Nano: our expert map and who shares a step move fewer bytes",
+   "class": "memory-tier",
+   "kind": [
+    "harness"
+   ],
+   "from": "l-5d0e6ce2"
+  },
+  {
+   "box": "the RTX 3090 Ti box (Ryzen 9 9950X3D)",
+   "model": "nemochonk-nano",
+   "card": "3090ti",
+   "date": "2026-12-31",
+   "goal": "speed",
+   "means": "expert-placement",
+   "verdict": "measured",
+   "label": "MEASURED",
+   "lever": "Mistral 5 Nano with NInfer-all on the 3090 Ti, experts in the box's memory",
+   "plain": "Mistral 5 Nano with NInfer-all on the 3090 Ti, experts in the box's memory",
+   "note": "Played 1:51 to 4:03 AM PT. Writing alone with guesses, 1, 4, 8 agents: 104, 140, 159 tok/s; without guesses 73, 66, 86. Three real agents 85 with their reading. Long prompts read at 6,000 tok/s. The brake is the bus. Quality rows not in.",
+   "src": "frozen 2026-12-31 1:05 AM PT before any run (8 agents and N3 added 1:15 AM), lab notes; first play 2026-12-31 2:00 AM PT (arm N2, 60 s each), lab notes at unpublished; lab notes at unpublished",
+   "class": "memory-tier",
+   "form": "own",
+   "braked": {
+    "what": "the bus, by experts missing while writing: three real agents write 85 tok/s, 99 without reading; one alone 92 to 104, more agents add nothing",
+    "when": "2026-12-31"
+   }
+  },
+  {
+   "label": "MEASURED",
+   "model": "glm53",
+   "box": "the RTX 3090 Ti box (Ryzen 9 9950X3D)",
+   "engine": "maya",
+   "card": "3090ti",
+   "goal": "speed",
+   "class": "memory-tier",
+   "kind": [
+    "harness"
+   ],
+   "date": "2026-11-21",
+   "verdict": "ruled-out",
+   "src": "lab notes unpublished",
+   "lever": "static mixed-bit experts on one 3090 Ti: the hot set pinned on the card at UD-IQ2_XXS, the cold experts in the box memory at Maya-XS quality",
+   "plain": "Mixed-bit experts split by what lies on the card: quality broke",
+   "note": "MEASURED 11-21: 0 of 5 planted defects, no answers. The 2,071 experts on the card carried only ~21 % of picks, so ~79 % of every token ran at low bits. A split by card residency fails; a split by how often an expert is picked has not been tried here.",
+   "brake": [
+    "bus"
+   ]
+  },
+  {
+   "label": "MEASURED",
+   "model": "glm53",
+   "box": "the RTX 3090 Ti box (Ryzen 9 9950X3D)",
+   "engine": "maya",
+   "card": "3090ti",
+   "goal": "speed",
+   "class": "memory-tier",
+   "kind": [
+    "harness"
+   ],
+   "date": "2026-11-21",
+   "verdict": "measured",
+   "src": "lab notes unpublished",
+   "lever": "GLM-5.3-Flash on Maya on one 3090 Ti: what binds when most experts are read from main memory, and the processor share of them (MAYA_GLM_PCIE_SHARE)",
+   "plain": "Experts read from memory bind the speed; the processor share gained 7 %",
+   "note": "MEASURED 11-21: ~15 ms of card work a token plus every expert read from RAM at ~0.28 ms (7.54 MB) whichever lane takes it, scaling with its bytes. Share 0.25 gave 22.9 tok/s against 21.3 at the engine default 0.33; 0 gave 19.2, 0.75 gave 18.4.",
+   "brake": [
+    "bus",
+    "processor"
+   ],
+   "braked": {
+    "what": "every expert from memory costs 0.28 ms whichever way it takes",
+    "when": "2026-11-21"
+   }
+  },
+  {
+   "box": "the RTX 3090 Ti box (Ryzen 9 9950X3D)",
+   "model": "nemochonk-nano",
+   "card": "3090ti",
+   "date": "2026-12-31",
+   "goal": "speed",
+   "means": "prompt-read",
+   "class": "prompt-read",
+   "verdict": "open",
+   "label": "INFERRED",
+   "form": "own",
+   "lever": "Several agents' new words read in one pass, so short prompts fetch the experts once",
+   "plain": "Read several agents' new words in one pass",
+   "note": "A turn of real agents reads for about 1.7 s and writing takes 85 % of the time, so this is worth little beside keeping missing experts off the bus. No forecast yet.",
+   "src": "first play 2026-12-31 2:00 AM PT (arm N2, 60 s each), lab notes at unpublished",
+   "brake": "card-reads"
+  },
+  {
+   "box": "the RTX 3090 Ti box (Ryzen 9 9950X3D)",
+   "model": "nemochonk-nano",
+   "card": "3090ti",
+   "date": "2026-12-31",
+   "goal": "speed",
+   "means": "layer-split",
+   "class": "memory-tier",
+   "verdict": "open",
+   "label": "DERIVED",
+   "form": "own",
+   "brake": "bus",
+   "lever": "Nano's rarer experts on the RTX 6000 and the 1080 Ti instead of behind the bus",
+   "plain": "Put the rarer experts on the other cards",
+   "note": "A sum with the engine cost and the reading, three agents: 121 tok/s on the house network, 149 over the ring (a guess), against 85 measured on the 3090 alone. A worker has to be built. The worker side alone, MEASURED 12-31 on the RTX 6000: 75 / 151 / 304 us a question for 1 / 3 / 8 words (forecast 70 / 130 / 250); not yet played with the engine.",
+   "src": "lab notes at unpublished"
+  },
+  {
+   "box": "no box",
+   "model": "q4-35b",
+   "card": "tesla-v100-16-gb",
+   "engine": "ninfer",
+   "date": "2026-12-31",
+   "goal": "smarts",
+   "means": "quant",
+   "class": "memory-tier",
+   "verdict": "open",
+   "label": "INFERRED",
+   "form": "own",
+   "lever": "16 GB card, not in a box: MACaQ-R 3bit; 182 tok/s for two chats on an RTX 6000 held to 16 GB, NOT measured on a V100; 12 of 40 hard",
+   "plain": "Serve the MACaQ 3 bit file, unmeasured here",
+   "note": "Not measured on a V100. On an RTX 6000 held to a 16 GB limit: 182 tok/s for two chats of 131,072; 12 of 40 hard problems (15 by their own rules).",
+   "src": "lab notes, lab notes"
+  },
+  {
+   "box": "no box",
+   "model": "q4-35b",
+   "card": "tesla-p100",
+   "engine": "ninfer",
+   "date": "2026-12-31",
+   "goal": "smarts",
+   "means": "quant",
+   "class": "memory-tier",
+   "verdict": "open",
+   "label": "INFERRED",
+   "form": "own",
+   "lever": "16 GB card, not in a box: MACaQ-R 3bit; 182 tok/s for two chats on an RTX 6000 held to 16 GB, NOT measured on a P100; 12 of 40 hard",
+   "plain": "Serve the MACaQ 3 bit file, unmeasured here",
+   "note": "Not measured on a P100. On an RTX 6000 held to a 16 GB limit: 182 tok/s for two chats of 131,072; 12 of 40 hard problems (15 by their own rules).",
+   "src": "lab notes, lab notes"
+  },
+  {
+   "box": "the RTX 3090 Ti box (Ryzen 9 9950X3D)",
+   "model": "nemochonk-nano",
+   "card": "3090ti",
+   "date": "2026-12-31",
+   "goal": "speed",
+   "means": "quant",
+   "verdict": "measured",
+   "label": "MEASURED",
+   "lever": "Nano: the 3 bit STQ file (39.5 GB) in place of the maker's 61 GB, more experts stay on the card",
+   "note": "1 / 4 / 8 agents with reading; writing alone 122 / 101 / 184 against 104 / 140 / 159. One play each. Its judgment was not asked.",
+   "src": "lab notes at unpublished",
+   "class": "memory-tier",
+   "form": "own",
+   "plain": "3 bit Nano file: 88, 57, 67 tok/s with reading, was 75, 43, 34"
   }
  ],
  "not_levers": {
@@ -13522,7 +14207,8 @@
   "run-476bb2": "a study on paper, nothing switched: one main card carries all of Qwen and nobody who matters waits (lab notes)",
   "web-search-1229": "the house's own web search for the Qwen seats (lab notes): a tool, no speed or quality lever tried",
   "run-ed8112": "a table of the values our model servers set on their boxes; no speed or quality lever tried (lab notes)",
-  "run-971a09": "one page of the numbers of a night, each taken from another results folder; nothing of its own measured (lab notes)"
+  "run-971a09": "one page of the numbers of a night, each taken from another results folder; nothing of its own measured (lab notes)",
+  "run-96b666": "whether two speech engines agree on short noises and short commands, a gate of the phone line; no model speed or quality lever (lab notes)"
  },
  "about_next": "next: the planned next step per box and model (build-folder-d9c9 reads it into the box map as next_step / next_lever): step = what runs next, ref = its ledger row, blocker = what stops the lane today when no quality-gate FAIL says it. One entry per box and model; replace it when the step changes.",
  "next": [
@@ -13545,6 +14231,42 @@
    "model": "glm",
    "step": "usage-weighted mixed-bit GLM quant that fits odie's 128 GB",
    "ref": "lab notes"
+  },
+  {
+   "date": "2026-12-31",
+   "label": "MEASURED",
+   "model": "q4-35b",
+   "box": "z840",
+   "engine": "ninfer",
+   "card": "rtx6000",
+   "goal": "smarts",
+   "src": "lab notes",
+   "class": "quant",
+   "kind": [
+    "harness"
+   ],
+   "lever": "16 GB NVIDIA card (V100 and the like): serve MACaQ-R 3bit, not a file that needs experts in host memory",
+   "verdict": "kept",
+   "note": "MEASURED: 12 of 40 hard problems (15 by their own rules), 142,800 tokens a solved one, KL 0.033; IQ3_XXS 16, IQ3_S 14, IQ2_S 10; one draw, gaps under 5 are no difference; 182 tok/s two long chats (gib16)",
+   "plain": "For a 16 GB NVIDIA card take the MACaQ 3bit file"
+  },
+  {
+   "date": "2026-12-31",
+   "label": "MEASURED",
+   "model": "q4-35b",
+   "box": "the Instinct MI25 box (two EPYC 7601)",
+   "engine": "llama.cpp",
+   "card": "mi25",
+   "goal": "smarts",
+   "src": "lab notes",
+   "class": "quant",
+   "kind": [
+    "harness"
+   ],
+   "lever": "MI25 16 GB: serve GSQ-RCO IQ3_XXS rather than IQ2_S",
+   "verdict": "kept",
+   "note": "MEASURED on the RTX 6000, same files: IQ3_XXS 16 of 40 hard problems against IQ2_S 10, 103,208 tokens a solved one; speed on the MI25 not measured",
+   "plain": "For the MI25 take the IQ3_XXS file"
   }
  ]
 }

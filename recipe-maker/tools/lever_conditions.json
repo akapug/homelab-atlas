@@ -112,6 +112,18 @@
    "arch": "sm_61",
    "match": "1080 ?ti|sm_?61"
   },
+  "tesla-v100-16-gb": {
+   "name": "Tesla V100 16 GB",
+   "vendor": "nvidia",
+   "arch": "sm_70",
+   "match": "tesla v100|sm_?70"
+  },
+  "tesla-p100": {
+   "name": "Tesla P100 16 GB",
+   "vendor": "nvidia",
+   "arch": "sm_60",
+   "match": "tesla p100|sm_?60"
+  },
   "cpu": {
    "name": "CPU / PMem lane",
    "vendor": "cpu",

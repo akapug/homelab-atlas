@@ -10,7 +10,7 @@
           "name": "GLM-5.3-Flash",
           "size": "320B MoE, 18B active",
           "state": "open",
-          "role": "Smartest local coder (owner, 11-15). Target: 4-8 agents at 15-20+ tok/s each, off snoopy.",
+          "role": "Smartest local coder among those tried. Target: 4 to 8 agents at 15 to 20 tok/s each or more.",
           "rm_path": "glm53-batched",
           "overlay": {
             "odie-sycl": {
@@ -293,7 +293,7 @@
           "name": "DeepSeek V4.1 Flash",
           "size": "748B MoE",
           "state": "caveat",
-          "role": "Co-best quality (hosted 22/24). Goal: one agent at 25+.",
+          "role": "Co-best quality (22 of 24 on the hosted test). Goal: one agent at 25 tok/s or more.",
           "rm_path": "ds41-one-agent",
           "overlay": {
             "lassie-q8": {
@@ -444,7 +444,7 @@
           "name": "DeepSeek V4.0 Flash",
           "size": "MoE",
           "state": "dead",
-          "role": "\"Fast but still pretty dumb\" (10-16); dropped 10-17.",
+          "role": "Fast but not smart enough; dropped.",
           "extra": [
             {
               "id": "lassie-cpu",
@@ -478,7 +478,7 @@
           "name": "Post-trained Qwen Flash-Next Coder",
           "size": "125B MoE, 6B active (the served QFN-Coder quant family)",
           "state": "planned",
-          "role": "Post-train (low-rank adapters on the served quantized model) so the pool's coder plans like a systems engineer when asked in goal language. Nothing measured.",
+          "role": "Post-train (low-rank adapters on the served quantized model) so that a coder plans like a systems engineer when asked in goal language. Nothing measured.",
           "rm_path": "qfn-odie-agents",
           "variants_from": "qfn",
           "overlay": {
@@ -564,7 +564,7 @@
           "name": "Qwen3.8 Flash-Next",
           "size": "125B MoE, 6B active",
           "state": "open",
-          "role": "Coding floor. Batch target: 16-40 agents on two B70s.",
+          "role": "Coding floor. Batch target: 16 to 40 agents on two B70s.",
           "rm_path": "qfn-odie-agents",
           "overlay": {
             "comp1": {
@@ -1604,7 +1604,7 @@
           "name": "Qwen3.8-27B",
           "size": "27B dense",
           "state": "dead",
-          "role": "\"Not smart enough to be a real coder\" (10-19); parked.",
+          "role": "Not smart enough to be a coder; parked.",
           "extra": [
             {
               "id": "q27-cuda",
@@ -1714,7 +1714,7 @@
           "name": "Qwen3.6-35B-A3B",
           "size": "35B MoE, 3B active",
           "state": "dead",
-          "role": "First coder and household assistant; replaced by Ornith (09-29 / 10-05).",
+          "role": "First coder and household assistant; replaced by Ornith.",
           "extra": [
             {
               "id": "q36-b70",
@@ -1740,7 +1740,7 @@
           "name": "Qwen4-35B-A3B",
           "size": "35B MoE, 3B active (+20B n-gram table, 2B MTP)",
           "state": "open",
-          "role": "Newest Qwen family member (qwen4exp, same arch family as Flash-Next; same 35B-A3B skeleton as Ornith-1.5-35B-A3B plus sparse attention, hyper-connections and an n-gram table). Fastest capable single-agent model on one 3090 Ti; not a pool swap (LiveCodeBench hard 40: 11/40 at high with the budget, 16/40 at xhigh without; ties Inkling-2-Mini). Serves the fleet's drafting lanes on the 3090 Ti since 12-07 (6 x 64K a slot, q4-35b-concurrency-strata-3090ti-1207).",
+          "role": "Newest Qwen family member (qwen4exp, same arch family as Flash-Next; same 35B-A3B skeleton as Ornith-1.5-35B-A3B plus sparse attention, hyper-connections and an n-gram table). Fastest capable single-agent model on one RTX 3090 Ti; not a pool swap (LiveCodeBench hard 40: 11 of 40 at high with the budget, 16 of 40 at xhigh without; ties Inkling-2-Mini).",
           "extra": [
             {
               "id": "q4-35b-strata-3090ti-1204",
@@ -4924,7 +4924,7 @@
           "name": "Ornith-1.5-35B-A3B",
           "size": "35B MoE, 3B active",
           "state": "live",
-          "role": "Household assistant. \"Not SOTA enough for coding seats\" (10-27).",
+          "role": "Household assistant. Not strong enough for coding.",
           "extra": [
             {
               "id": "orn35-b70",
@@ -5276,7 +5276,7 @@
           "name": "Ornith-1.5-122B-A10B",
           "size": "122B MoE, 10B active",
           "state": "caveat",
-          "role": "Experiment: 0/3 then 1/3 real lanes.",
+          "role": "Experiment: passed 0 of 3, then 1 of 3 real tasks.",
           "extra": [
             {
               "id": "orn122-rtx6000",
@@ -5412,7 +5412,7 @@
           "name": "NemoChonk Nano 95B-A7B (Mistral 5 Nano Preview)",
           "size": "95.2B MoE, 6.7B active, MXFP4 experts, 1M context, vision",
           "state": "open",
-          "role": "Screened for the offline fleet (owner 12-18: eval every open model; store eval-every-open-model-local-fleet-must-survive-offline). Card: data/models/nemochonk_nano.json fit_options.",
+          "role": "A Mistral mixture of experts larger than one 24 GB card; screened as a local model.",
           "extra": [
             {
               "id": "nc-nano-droopy-llamacpp-mxfp4-q8",
@@ -5726,7 +5726,7 @@
           "name": "NemoChonk Flash 422B-A24B (Mistral 5 Flash Preview)",
           "size": "422.1B MoE, 24.1B active, MXFP4 experts, 1M context, vision",
           "state": "open",
-          "role": "Screened for the offline fleet (owner 12-18: eval every open model; store eval-every-open-model-local-fleet-must-survive-offline). Card: data/models/nemochonk_flash.json fit_options.",
+          "role": "The larger of the two, screened as a local model.",
           "extra": [
             {
               "id": "nc-flash-lassie-cpu-q4dense",
@@ -5816,7 +5816,7 @@
           "name": "Ternary Bonsai 2 / 2.5 27B",
           "size": "27B dense, 1.58-bit",
           "state": "dead",
-          "role": "Offline since 10-03 (worst performer in use).",
+          "role": "Retired: the weakest performer in use.",
           "extra": [
             {
               "id": "bonsai-b70",
@@ -6015,7 +6015,7 @@
           "name": "Nanbeige4.3-33B",
           "size": "33B",
           "state": "dead",
-          "role": "Screen PASS, reliability 3/5; not adopted (10-25).",
+          "role": "Screen passed, reliability 3 of 5; not adopted.",
           "links": [
             [
               "model",
@@ -6028,7 +6028,7 @@
           "name": "Kimi-K3",
           "size": "MoE",
           "state": "untested",
-          "role": "Target for lassie (10-17). Only a contaminated CPU smoke (0.71 tok/s).",
+          "role": "A target for a box with much memory. Only a disturbed smoke run on a processor (0.71 tok/s).",
           "links": [
             [
               "model",
@@ -6041,7 +6041,7 @@
           "name": "Diffusion LMs (LLaDA, Dream, Ling-mini)",
           "size": "small",
           "state": "caveat",
-          "role": "Benched on odie 10-19; no agent eval.",
+          "role": "Benched; no agent eval.",
           "links": [
             [
               "models",
@@ -6054,7 +6054,7 @@
           "name": "Memorilla (latent memory tokens on Qwen3-8B)",
           "size": "8B dense + 194 M module",
           "state": "caveat",
-          "role": "Paper lead (11-17): 16 soft memory tokens in place of re-read context. The released checkpoint reproduces its benchmark here and answers nothing about our own documents.",
+          "role": "Paper lead: 16 soft memory tokens in place of re-read context. The released checkpoint reproduces its benchmark here and answers nothing about our own documents.",
           "extra": [
             {
               "id": "memorilla-screen-1117",
@@ -8827,7 +8827,7 @@
           "name": "Muse Glimmer 1.5 30B (Meta)",
           "size": "29.6B dense incl. a 1.8B ViT, 13 global + 39 sliding-2048 layers, INT4 QAT",
           "state": "open",
-          "role": "Screened 12-19 on the ds41 kit (build-folder-b7b0 scout-1219). Card: data/models/glimmer15.json, option glimmer15_q4k.",
+          "role": "Screened as a candidate; its files and their room are listed below.",
           "links": [
             [
               "model",

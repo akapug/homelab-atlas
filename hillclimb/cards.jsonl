@@ -5,4 +5,6 @@
 {"kind": "cpu", "id": "akapug/a-processor-alone", "name": "A processor alone", "box": "a machine with no card", "quiet": true}
 {"kind": "mi50", "gb": 16, "gb_s": 1024.0, "maker": "amd", "id": "akapug/radeon-instinct-mi50", "name": "Radeon Instinct MI50", "box": "a machine with a Radeon Instinct MI50"}
 {"kind": "1080ti", "gb": 11, "gb_s": 484.0, "maker": "nvidia", "id": "akapug/gtx-1080-ti", "name": "GTX 1080 Ti", "box": "a machine with a GTX 1080 Ti", "quiet": true}
+{"kind": "tesla-v100-16-gb", "gb": 16, "gb_s": 900, "maker": "nvidia", "quiet": true, "id": "akapug/tesla-v100-16-gb", "name": "Tesla V100 16 GB", "box": "a machine with a Tesla V100 16 GB"}
+{"kind": "tesla-p100", "gb": 16, "gb_s": 732, "maker": "nvidia", "quiet": true, "id": "akapug/tesla-p100-16-gb", "name": "Tesla P100 16 GB", "box": "a machine with a Tesla P100 16 GB"}
 {"kind": "cpu", "quiet": true, "id": "akapug/an-office-computer-without-a-card", "name": "An office computer without a card", "box": "a machine with no card"}

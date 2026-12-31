@@ -1,0 +1,3 @@
+{
+ "akapug/m-nemochonk-nano": "Tried on work, 12-31, on one RTX 3090 Ti. Tok/s with reading at 1 / 4 / 8 agents: the 3 bit file 88 / 57 / 67, the maker's file 75 / 43 / 34. The maker's file as a writer of our code changes: 2 of 10 right by blind marks, 0 fit to go in (our Qwen's second try: 3 and 1). As a finder of faults: named 5 of 5 known ones, and wrongly flagged 3 of 5 good changes."
+}
