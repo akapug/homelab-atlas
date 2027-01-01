@@ -6,6 +6,11 @@ day). Results that change a headline number say so.
 
 ## [Unreleased]
 
+- 2027-01-01, [FORKS.md](FORKS.md): every other public repository and fork of ours, with its branch, purpose and upstream state; linked from the
+  README, PATCHES.md and the card pages, and as `repos` in `atlas.json`, which `tools/check_atlas.py` compares. Until now
+  our `xe-serve` and `ruby-gfx900` forks, among others, were linked nowhere here.
+- 2027-01-01, **MI25, Qwen4-35B-A3B:** our HIP engine is public; 109 tok/s for one chat, 159 for four, an hour of agents' work at 120 W.
+
 - Recipe Maker updated to fit-viz `2dca40155a`; rebuilt the planner and checked its accuracy table.
 
 - Recipe Maker updated to fit-viz `39734a1b82`; rebuilt the planner and checked its accuracy table.

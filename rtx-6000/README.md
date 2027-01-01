@@ -1,5 +1,7 @@
 # NVIDIA Quadro RTX 6000 (24 GB, Turing) with Optane PMem
 
+Engines with our changes, as public forks: [FORKS.md](../FORKS.md).
+
 **Box:** droopy, an HP Z8 G4 workstation from 2019: 2x Xeon Gold 5215 (10 cores each, Cascade Lake, AVX-512 VNNI),
 192 GB DDR4-2666 on 12 channels, plus 256 GB of Intel Optane PMem 100 (2 x 128 GB in App Direct mode, onlined as
 a CPU-less NUMA node), the card on PCIe 3 x16. The [MoE offload entry](../moe-offload/) calls this box B.

@@ -98,6 +98,13 @@ for d, dirs, files in os.walk(ROOT):
             if frag and dest.endswith('.md') and os.path.exists(dest) and frag not in anchors(dest):
                 misses.append(f'{os.path.relpath(md, ROOT)}: no heading for {link}')
 
+# every repository in atlas.json's "repos" is linked in FORKS.md, and FORKS.md links none of ours that the list lacks
+forks = open(os.path.join(ROOT, 'FORKS.md')).read()
+listed = {r['name'] for r in json.load(open(os.path.join(ROOT, 'atlas.json')))['repos']}
+linked = set(re.findall(r'https://github\.com/(akapug/[\w.-]+)', forks))
+misses += [f'FORKS.md: no link to {n}, which atlas.json "repos" names' for n in sorted(listed - linked)]
+misses += [f'atlas.json "repos": {n} is missing, FORKS.md links it' for n in sorted(linked - listed)]
+
 # --accuracy: the planner accuracy table in recipe-maker/README.md against what `node report.js --accuracy` prints
 # (builds data.json first if it is missing or older than any other file of recipe-maker/). Each cell "P % (N runs, bias B %)" must be a line of the matching section
 # for the row's box: column 1 the launch-time decode lines, 2 the no-draft lines, 3 the replay with today's planner.

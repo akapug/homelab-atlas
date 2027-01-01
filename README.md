@@ -16,11 +16,15 @@ were measured in tokens per second, and some in pages of confident garbage text.
 Choose your graphics card and see which models run on it, how fast, and how to start them. Nothing to install.
 Recipe Maker and Path Tracker are now Hillclimb; the solver stays in [`recipe-maker/`](recipe-maker/).
 
-## Where it stands (2026-12-29)
+## Where it stands (2027-01-01)
 
 The target since 11-10: many coding agents at once from the boxes that run around the clock. Newest first:
 
-- **One B70, our newer build of xe-serve (not published), Qwen4-35B-A3B at 3.6 bits:** six more kernel changes are 1.051x as
+- **Our engine for one 16 GB MI25 is public:** Qwen4-35B-A3B at 109 tok/s for one chat and 159 for four together at 120 W, and an hour
+  of agents' work with 691 answers and no failure. With real agents, which mostly read, four get 71 to 72 tok/s over all time.
+  [MI25 page](mi25/qwen4-35b-a3b.md#our-hip-engine-on-one-mi25-four-agents-for-an-hour-2027-01-01)
+- **Every repository and fork of ours, in one list:** [FORKS.md](FORKS.md), with the branch, what it is for and what was merged upstream.
+- **One B70, our newer build of xe-serve (not published; [what is public](FORKS.md#engines-with-our-changes)), Qwen4-35B-A3B at 3.6 bits:** six more kernel changes are 1.051x as
   fast on recorded agent chats [1.019, 1.082] (forecast 1.045), and a second guess at 5 to 8 chats another 1.051x
   [1.019, 1.083] (forecast 1.03). In the first half hour of live work, writing alone went from 587 to 632 tok/s at 6
   chats and from 714 to 734 at 10. [B70 entry](b70/qwen4-35b-a3b.md#a-newer-build-kernels-a-second-guess-a-fault-and-parked-chats-2026-12-29)
@@ -343,7 +347,7 @@ The ones we are proudest of, each with its conditions and quality check one clic
 
 ## Find your patch
 
-[PATCHES.md](PATCHES.md) lists every patch and tool here by the hardware it needs, then the software,
+Whole engines we changed are in [FORKS.md](FORKS.md). [PATCHES.md](PATCHES.md) lists every patch and tool here by the hardware it needs, then the software,
 with the symptom it fixes and how to apply it, check it and undo it. Start from your hardware:
 
 | your hardware | what applies | where |
@@ -356,7 +360,7 @@ with the symptom it fixes and how to apply it, check it and undo it. Start from 
 | AMD or Apple GPUs | the fixes not tied to a GPU (untested there), the tools | [other GPUs](PATCHES.md#amd-apple-and-other-nvidia-gpus) |
 | PyTorch (training) on a B70, a Turing or Pascal card, or an MI25 | which torch build works on each, install scripts, an op probe | [PyTorch per card](PATCHES.md#7-pytorch-on-older-and-other-cards-which-torch-build-works) |
 | A Ryzen with two CCDs that serves a model and also runs builds | a CPU guard | [host CPU](PATCHES.md#4-the-host-cpu-a-ryzen-with-two-ccds) |
-| A used AMD Radeon Instinct MI25 (Vega 10, 16 GB HBM2) | a cold-boot fix for `amdgpu`, llama.cpp Vulkan numbers, heat; 180 W without a flash (a soft PowerPlay table); Qwen4-35B-A3B whole on the card; a MoE model's experts split between it and a CUDA card | [MI25](mi25/), [Qwen4 and 180 W](mi25/qwen4-35b-a3b.md) |
+| A used AMD Radeon Instinct MI25 (Vega 10, 16 GB HBM2) | [our HIP engine for one card](mi25/qwen4-35b-a3b.md#our-hip-engine-on-one-mi25-four-agents-for-an-hour-2027-01-01); a cold-boot fix for `amdgpu`, llama.cpp Vulkan numbers, heat; 180 W without a flash (a soft PowerPlay table); Qwen4-35B-A3B whole on the card; a MoE model's experts split between it and a CUDA card | [MI25](mi25/), [Qwen4 and 180 W](mi25/qwen4-35b-a3b.md) |
 | A MoE model too big for your VRAM, on any box | a planner that places it across VRAM, DRAM, PMem and disk before you run it | [Recipe Maker](PATCHES.md#recipe-maker-plan-a-moe-layout-before-you-run-it) |
 | Any, or none: you want to test a local model on real work | the agent eval, benchmarks and probes | [tools](PATCHES.md#6-tools-that-need-no-particular-gpu) |
 
@@ -393,6 +397,7 @@ harnesses and memory tools), each with what we ran it on, our verdict and the ev
 | [`recipe-maker/`](recipe-maker/) | the planner: probe a box, place a model's experts, predict speed and quality, refuse bad launches |
 | [`replay-eval/`](replay-eval/) | your own history as your private eval set: landed changes become tasks judged by the tests they landed, to score a local agent on the work you actually do |
 | [`PATCHES.md`](PATCHES.md) | every patch and tool, by hardware |
+| [`FORKS.md`](FORKS.md) | our other public repositories and forks: the branch, what it is for, what was merged upstream |
 | [`GLOSSARY.md`](GLOSSARY.md) | the words: MTP, n4, KL, route trim, row split, PMem and the rest |
 | [`AGENTS.md`](AGENTS.md), [`atlas.json`](atlas.json) | for coding agents: a dense map, naming crosswalk, and every headline result as data |
 | [`CHANGELOG.md`](CHANGELOG.md), [`CONTRIBUTING.md`](CONTRIBUTING.md) | what changed when, and how a result gets in |

@@ -246,6 +246,22 @@ The same line on the MI25 answers every question but slower: 2.71 s at 180 W, wh
 talk and was stopped, 2.79 s at 110 W (76 C), 2.80 s with our own kernels. A real small case and its air were not tried,
 and the MI50 still overheats in half an hour of unbroken writing (above).
 
+## Our HIP engine on one MI25: four agents for an hour (2027-01-01)
+
+The same card and model on ROCm/HIP instead of Vulkan: our fork of [ruby-gfx900](https://github.com/vega-bench/ruby-gfx900),
+public as [akapug/ruby-gfx900, branch `agents-vega`](https://github.com/akapug/ruby-gfx900/tree/agents-vega) on upstream v0.25
+([all our forks](../FORKS.md)). GSQ-RCO IQ2_S, four slots of 65,536 tokens with K and V in the machine's memory, the card held at 120 W.
+
+- **Writing only, greedy:** one chat **109** tok/s, four chats **159** together; a new chat after a long one starts in 1.4 s. Measured one
+  commit before the last kernel change, which touches only wide passes and passes beside a reader.
+- **Recorded agents, which read about five tokens for each one they write:** 71 and 72 tok/s over all time for four, with prompts read
+  beside the writing (`G9_READER_SPARE_MB=96`); 64 to 66 without.
+- **One hour of agents' work,** one to four at a time, prompts up to 42,000 tokens: 691 answers, 138,572 tokens written, none failed, no
+  broken text, no fault of the card. Junction 79 C and memory 82 C at most, 96 W in the mean. With four at a time a chat wrote 41 tok/s in the median and
+  its first word came after 4.1 s; the longest wait was 23 s. The same hour on 2026-12-31 (an older build, prompts read in turns with writing)
+  wrote 114,484 tokens, 90 tok/s a chat, and its longest wait was 180 s.
+- **Quality:** a code word given at the start came back right at the end of 45 of 45 chats in that hour. No coding evaluation of this 2-bit file on this engine.
+
 ## Limits
 
 - **One card, one model.** Everything here is one MI25 serving one model. We have not split a model over two MI25s.

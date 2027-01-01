@@ -1,5 +1,7 @@
 # NVIDIA RTX 3090 Ti (24 GB, Ampere)
 
+Engines with our changes, as public forks: [FORKS.md](../FORKS.md).
+
 **Box:** snoopy, an AM5 desktop: Ryzen 9 9950X3D (16 cores, AVX-512), 192 GB DDR5 as 4 DIMMs at 5200 MT/s, the card
 on PCIe 4 x16. The [MoE offload entry](../moe-offload/) calls this box A. It is also a desktop in daily use, so the
 servers on it stop when the desktop needs the card. The two B70s of [the B70 entry](../b70/) sat in this box until

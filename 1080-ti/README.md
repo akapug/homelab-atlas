@@ -1,5 +1,7 @@
 # NVIDIA GTX 1080 Ti (11 GB, Pascal)
 
+Engines with our changes, as public forks: [FORKS.md](../FORKS.md).
+
 **Box:** lassie, a two-socket server from 2017 (Supermicro H11DSi): 2x EPYC 7601 (32 cores each, Zen 1, AVX2, 8 NUMA
 nodes), 1 TB DDR4-2400 on 16 channels, the card on PCIe 3. The box also holds an [AMD MI25](../mi25/). The
 [MoE offload entry](../moe-offload/) calls this box D. The box's CPUs alone have [their own page](../epyc-cpu/).

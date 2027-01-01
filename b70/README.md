@@ -1,5 +1,7 @@
 # Intel Arc Pro B70 (32 GB): serving Qwen3.8-27B
 
+Engines with our changes, as public forks: [FORKS.md](../FORKS.md).
+
 The Arc Pro B70 is a 32 GB Xe2 (Battlemage) workstation card. One card holds a 27B model at
 4 bits with room for a useful KV cache. This entry is what we measured serving
 [Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B) on it (a hybrid model: 48 Gated DeltaNet

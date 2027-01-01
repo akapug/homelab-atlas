@@ -1,5 +1,7 @@
 # AMD Radeon Instinct MI25 (16 GB HBM2): a $50 card under Vulkan
 
+Engines with our changes, as public forks: [FORKS.md](../FORKS.md).
+
 The MI25 is a 2017 AMD datacenter card: Vega 10 (gfx900), 16 GB of HBM2 on a 2048-bit bus, about 484 GB/s on
 paper, passive cooling. We paid about $50 for ours. AMD's current ROCm releases dropped gfx900, so this entry runs
 it on Vulkan, with no ROCm installed. The question: what does a card this cheap add to an old server, alone, as a
