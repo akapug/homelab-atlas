@@ -6,6 +6,8 @@ day). Results that change a headline number say so.
 
 ## [Unreleased]
 
+- Recipe Maker updated to fit-viz `492068f730`; rebuilt the planner and checked its accuracy table.
+
 - 2027-01-01, [FORKS.md](FORKS.md): every other public repository and fork of ours, with its branch, purpose and upstream state; linked from the
   README, PATCHES.md and the card pages, and as `repos` in `atlas.json`, which `tools/check_atlas.py` compares. Until now
   our `xe-serve` and `ruby-gfx900` forks, among others, were linked nowhere here.
