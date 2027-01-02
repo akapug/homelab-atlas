@@ -6,6 +6,10 @@ day). Results that change a headline number say so.
 
 ## [Unreleased]
 
+- 2027-01-01, **MI25, Qwen4-35B-A3B:** a word table on a spinning disk held four chats at 15.6 tok/s, now 159.9; one checkpoint at the
+  reply 1.07 times with four agents. **B70:** the output head read in two passes, 0.33 to 0.38 ms a writing step less. **GTX 1080 Ti:**
+  experts left off the card by a map 1.12 times whole layers, where 2.0 had been forecast.
+
 - Recipe Maker updated to fit-viz `492068f730`; rebuilt the planner and checked its accuracy table.
 
 - 2027-01-01, [FORKS.md](FORKS.md): Hillclimb's own repository is listed too, so every public repository of ours is now linked here.

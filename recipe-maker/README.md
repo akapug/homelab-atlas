@@ -162,7 +162,7 @@ Ranges are engineering scenarios, not statistical confidence bounds. The scoreca
 separate from retrospective calibration (including the missed MI25 prompt interval). It does not qualify the Dell GPU arms.
 Only `kind: demo-box` queries get this specialized estimate; `--check` always refuses those as launch recipes.
 
-The page over our record is Hillclimb, https://akapug.github.io/project-d355/ (nothing to install): choose a card and see which models
+The page over our record is [Hillclimb](../docs/hillclimb.html) (nothing to install; if the raw file does not run by itself, open it in the browser from the front page of this repository): choose a card and see which models
 run on it, how fast, and how to start them. It took the place of the planner page and the path tracker that were built here until 12-27.
 
 ### Decode: charge the whole checking step

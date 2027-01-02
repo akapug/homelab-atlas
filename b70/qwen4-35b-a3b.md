@@ -461,6 +461,16 @@ and the pick 37 %. A second try costs as much as the first. Nothing is switched 
 - **Training the drafter's head on our own text:** not run. Live it already has 0.82 of first guesses and 0.80 of second
   guesses kept, 5 % more tokens a second needs 4.7 points on both, and we put the chance of that at 0.03.
 
+## The last layer reads half its bytes (2027-01-01)
+
+The model's output head has 248,320 words of 2,048 bytes, and every writing step read all 485 MiB of it: it stood at the memory's
+floor. Now a step scores every word with the upper four bits of each weight, half the bytes, and computes only the best 64 of each
+row again from the whole 8-bit weights. In service on one B70 a writing step is **0.38 ms shorter at 3 chats and 0.33 ms at 7**
+(2.7 % and 1.6 % of the step; forecast 2.3 %). The words and scores the sampler sees are the old ones unless a word falls outside
+the 64: 9 of 2,020 true best 20 were not listed on made-up states, and the quality check on 50,615 rows passed (KL 0.0312 against
+0.0311). Not decided: pairs of recorded chats, where 2 % cannot be seen in a few minutes. A fault of the first image: it named
+itself by the new setting and found none of the parked chats.
+
 ## Reproduce
 
 Build llama.cpp `59b716523f` with SYCL (oneAPI 2026.1) after `git apply sycl-small-k-batched-mul-mat.patch`. One server

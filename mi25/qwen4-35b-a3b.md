@@ -262,6 +262,21 @@ public as [akapug/ruby-gfx900, branch `agents-vega`](https://github.com/akapug/r
   wrote 114,484 tokens, 90 tok/s a chat, and its longest wait was 180 s.
 - **Quality:** a code word given at the start came back right at the end of 45 of 45 chats in that hour. No coding evaluation of this 2-bit file on this engine.
 
+### The word table on a spinning disk (2027-01-01)
+
+The model's word table (n-gram rows) is read from a file while the engine writes. On a spinning disk that stalled everything:
+**four chats wrote 15.6 tok/s** on the MI25 at 120 W. The engine now times 128 rows at its start and, when the disk is slow and
+memory has room, reads the whole file once (about 5 minutes on this machine) and takes the rows from memory: **159.9 tok/s**.
+Tried first and dropped: reading the file beside the work, which slowed that read to 15 MB/s. A fault we found in our own cure: the
+start timed the same 128 rows every time, so the disk's cache made a spinning disk look fast; each start now times other rows.
+
+### A checkpoint where the reply begins (2027-01-01)
+
+With `--reply-checkpoint` a prompt is read in one pass with one checkpoint where the reply begins. Four recorded agents on an
+MI50 at 70 W: 74.3 and 74.9 tok/s over all against 70.3 and 68.8 (1.07 times). On the MI25 a prompt's fixed cost fell from 0.32 to
+0.16 s. We had also expected 10 % fewer tokens read; there were none, because the recorded prompts keep each reply as it was
+written. Not yet in the MI25's standing setup: it has not had an hour of its own.
+
 ## Limits
 
 - **One card, one model.** Everything here is one MI25 serving one model. We have not split a model over two MI25s.

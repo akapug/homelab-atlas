@@ -270,7 +270,7 @@
             ],
             [
               "atlas: 3090 Ti GLM",
-              "https://github.com/akapug/project-d355/tree/main/3090-ti#glm-53-flash-a-route-trim-clears-25-toks"
+              "https://github.com/akapug/homelab-atlas/tree/main/3090-ti#glm-53-flash-a-route-trim-clears-25-toks"
             ],
             [
               "glmlite",
@@ -365,11 +365,11 @@
             ],
             [
               "atlas: 3090 Ti V4.1",
-              "https://github.com/akapug/project-d355/tree/main/3090-ti#deepseek-v41-flash-27-toks-on-a-gaming-card"
+              "https://github.com/akapug/homelab-atlas/tree/main/3090-ti#deepseek-v41-flash-27-toks-on-a-gaming-card"
             ],
             [
               "atlas: RTX 6000",
-              "https://github.com/akapug/project-d355/tree/main/rtx-6000"
+              "https://github.com/akapug/homelab-atlas/tree/main/rtx-6000"
             ],
             [
               "ik_llama.cpp",
@@ -436,6 +436,22 @@
               "box": "odie",
               "src": "lab notes",
               "variant_open": "DS4.1F 1214 LookAtMyQuant 69-175GB (shinmegamiboson, tier4_stacked_0p5_2p0)"
+            },
+            {
+              "id": "run-748d39",
+       "date": "2027-01-01",
+       "variant_open": "a 1.5-bit file of the model, played as it lies; no form of it is being chosen",
+       "src": "lab notes",
+       "next": "play it the night of 1-1 and score the forecast",
+              "goal": "smarts",
+              "state": "planned",
+              "parents": [
+                "ds41-1214-climb-3090ti-1217"
+              ],
+              "short": "DeepSeek 4.1 Flash 1214 on one B70 for a few hard jobs: ten orders our own model failed, every weight and table in memory",
+              "candidates": "Not run when written. Forecast frozen before the play: 3 of ten fit to go in [1, 6], 8 orders ended [6, 10], 27 minutes an order [20, 34]; worth 0.20, no 0.35. A no counts for this 1.5-bit file without thinking and closes nothing for a larger one over more cards.",
+              "best": "none yet",
+              "limit": "one chat at a time at about 27 tokens a second, so the clock decides an order"
             }
           ]
         },
@@ -1591,11 +1607,11 @@
             ],
             [
               "atlas: many agents",
-              "https://github.com/akapug/project-d355/blob/main/b70/many-agents.md"
+              "https://github.com/akapug/homelab-atlas/blob/main/b70/many-agents.md"
             ],
             [
               "atlas: host-bound decode",
-              "https://github.com/akapug/project-d355/blob/main/b70/host-submission-bound-decode.md"
+              "https://github.com/akapug/homelab-atlas/blob/main/b70/host-submission-bound-decode.md"
             ]
           ]
         },
@@ -1701,7 +1717,7 @@
             ],
             [
               "atlas: 3090 Ti",
-              "https://github.com/akapug/project-d355/tree/main/3090-ti#qwen38-27b-on-vllm-cuda-about-104-toks"
+              "https://github.com/akapug/homelab-atlas/tree/main/3090-ti#qwen38-27b-on-vllm-cuda-about-104-toks"
             ],
             [
               "vLLM",
@@ -5263,11 +5279,11 @@
             ],
             [
               "atlas: B70",
-              "https://github.com/akapug/project-d355/tree/main/b70"
+              "https://github.com/akapug/homelab-atlas/tree/main/b70"
             ],
             [
               "atlas: MI25",
-              "https://github.com/akapug/project-d355/tree/main/mi25"
+              "https://github.com/akapug/homelab-atlas/tree/main/mi25"
             ]
           ]
         },
@@ -5393,11 +5409,11 @@
             ],
             [
               "atlas: host-bound decode",
-              "https://github.com/akapug/project-d355/blob/main/b70/host-submission-bound-decode.md#a-second-model-ornith-15-122b-with-experts-on-the-cpu"
+              "https://github.com/akapug/homelab-atlas/blob/main/b70/host-submission-bound-decode.md#a-second-model-ornith-15-122b-with-experts-on-the-cpu"
             ],
             [
               "atlas: RTX 6000",
-              "https://github.com/akapug/project-d355/tree/main/rtx-6000"
+              "https://github.com/akapug/homelab-atlas/tree/main/rtx-6000"
             ]
           ]
         }
@@ -5980,7 +5996,7 @@
             ],
             [
               "atlas: Bonsai on B70",
-              "https://github.com/akapug/project-d355/blob/main/b70/bonsai-2-27b.md"
+              "https://github.com/akapug/homelab-atlas/blob/main/b70/bonsai-2-27b.md"
             ]
           ]
         },

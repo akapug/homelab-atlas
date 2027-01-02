@@ -1,7 +1,7 @@
 """README.md's planner accuracy table against what `node report.js --accuracy` prints.
 
-lab-notes-13f0's own copy of the accuracy part of the public Atlas checker (project-d355 tools/check_atlas.py --accuracy, which reads this
-tree as recipe-maker/): a planner change that moves a row and leaves README.md stale is refused here, at the land, and not at the
+This repository's own copy of the accuracy part of the public Atlas's checker (tools/check_atlas.py --accuracy there, which reads
+this tree as recipe-maker/): a planner change that moves a row and leaves README.md stale is refused here, at the land, and not at the
 public publish (12-20: the publish refused the lassie / Ornith-1.5-35B-A3B / mainline llama.cpp row after a planner lane moved it).
 Each cell "P % (N runs, bias B %)" must match the row's box/model/engine in the corresponding report section: column 1 uses the
 launch capture or post-hoc prediction, 2 the no-draft lines, 3 today's replay; every first-column line must be in the table, as its

@@ -95,6 +95,14 @@ Every expert layer left in memory costs about 3.3 ms a token (two points, so no 
 not stream weights from disk are counted. The first word of four long chats at once takes minutes: 525 s for the last
 one with the cache. Quality was not measured on this run.
 
+## Qwen4-35B-A3B on our own engine: which experts leave the card (2027-01-01)
+
+The same model at 2 bits on our CUDA engine, 11 GB card with 3.1 GB in use by a voice model. Leaving the rarest experts off the
+card by a map of their use, in place of whole layers, writes **1.12 times** as fast with two chats (41 against 37 words a second;
+1.10 with one). We had forecast 2.0 [1.4, 2.9]: only 1.8 GB are left for experts, and the processor computes a missing one
+quickly. Reading is the same both ways, 975 tokens a second. Two chats with guesses crash the engine on this card (a Pascal limit),
+so more than one chat runs without them.
+
 ## Reproduce
 
 - The Ornith-1.5-35B-A3B layout, with every command and switch: [the MI25 entry, To run it](../mi25/#to-run-it).
