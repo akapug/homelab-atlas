@@ -104,6 +104,10 @@ listed = {r['name'] for r in json.load(open(os.path.join(ROOT, 'atlas.json')))['
 linked = set(re.findall(r'https://github\.com/(akapug/[\w.-]+)', forks))
 misses += [f'FORKS.md: no link to {n}, which atlas.json "repos" names' for n in sorted(listed - linked)]
 misses += [f'atlas.json "repos": {n} is missing, FORKS.md links it' for n in sorted(linked - listed)]
+# the word our private-name check stops stands in these two files only in public names: of our repositories, and of a branch
+lab = re.compile(r'(?i)home' + r'lab(?!-(?:hillclimb|atlas|batched)(?![\w-]))')
+misses += [f'{n}: our lab is named outside a public name: {t[max(0, m.start() - 30):m.end() + 20]!r}'
+           for n, t in (('FORKS.md', forks), ('atlas.json', open(os.path.join(ROOT, 'atlas.json')).read())) for m in lab.finditer(t)]
 
 # --accuracy: the planner accuracy table in recipe-maker/README.md against what `node report.js --accuracy` prints
 # (builds data.json first if it is missing or older than any other file of recipe-maker/). Each cell "P % (N runs, bias B %)" must be a line of the matching section

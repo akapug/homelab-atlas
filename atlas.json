@@ -958,6 +958,10 @@
   ],
   "repos": [
     {
+      "name": "akapug/homelab-hillclimb",
+      "kind": "own"
+    },
+    {
       "name": "akapug/ruby-gfx900",
       "branches": [
         "agents-vega"

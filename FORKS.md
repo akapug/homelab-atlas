@@ -10,7 +10,8 @@ Data for programs: `repos` in [atlas.json](atlas.json).
 ## Our own
 
 - **This repository:** results, recipes, patches and tools, with the losers.
-- **Hillclimb:** which model runs on your card, how fast, and what to try next. [The page](docs/hillclimb.html).
+- **Hillclimb:** which model runs on your card, how fast, and what to try next. [The page](docs/hillclimb.html),
+  [the program to run on your own computer](https://github.com/akapug/homelab-hillclimb).
 
 ## Engines with our changes
 
